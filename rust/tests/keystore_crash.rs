@@ -1,0 +1,309 @@
+//! Crash injection (spec §7.2/§7.3): a scripted workload runs on the crash-simulating
+//! file system and is interrupted at EVERY mutating file operation, under several models
+//! of what survives power loss, optionally followed by a second crash during recovery.
+//! After every crash the store is reopened and we check:
+//!
+//! * `next` never falls below any value that was acknowledged to the caller;
+//! * every acknowledged binding and every released signature survives unchanged
+//!   (re-signing returns identical bytes; binding the leaf to another digest fails);
+//! * `reserve` never hands out a leaf twice, across all crashes;
+//! * no leaf is ever released with two different digests (P1).
+
+use pqaa_signer::keystore::{Error, KeyStore, KeygenOptions, LeafState};
+use pqaa_signer::lms::{LmsType, OtsType};
+use pqaa_signer::vfs::{CrashPolicy, SimFs, Vfs};
+use std::collections::BTreeMap;
+use std::path::{Path, PathBuf};
+use std::sync::Arc;
+
+fn d(i: u8) -> [u8; 32] {
+    [i.wrapping_mul(17).wrapping_add(1); 32]
+}
+
+#[derive(Clone, Copy, Debug)]
+enum Step {
+    Reserve(usize),
+    ReserveRotation(usize),
+    Bind(usize, u8),
+    Sign(usize, u8),
+    BindSign(usize, u8),
+    Sync(u32),
+}
+
+use Step::*;
+
+const SCRIPT: &[Step] = &[
+    Reserve(0),
+    Bind(0, 0),
+    Sign(0, 0),
+    Reserve(1),
+    Reserve(2),
+    Bind(2, 2),
+    Sign(2, 2),
+    Bind(1, 1),
+    Sign(1, 1),
+    Reserve(3), // left dangling (reserved, never bound)
+    Sync(5),    // chain says nonces up to 5 are used: burns 3..=5
+    Reserve(4),
+    BindSign(4, 4),
+    Reserve(5),
+    BindSign(5, 5),
+    Sign(4, 4), // idempotent retry
+    ReserveRotation(6),
+    BindSign(6, 6),
+];
+
+/// Everything the "client" has been told so far, across crashes.
+#[derive(Default, Debug)]
+struct Model {
+    slots: BTreeMap<usize, u32>,
+    handed: Vec<u32>,
+    acked_next: u32,
+    acked_bound: BTreeMap<u32, [u8; 32]>,
+    emitted: BTreeMap<u32, ([u8; 32], Vec<u8>)>,
+}
+
+impl Model {
+    fn handed_out(&mut self, slot: usize, n: u32) {
+        assert!(!self.handed.contains(&n), "leaf {n} handed out twice");
+        self.handed.push(n);
+        self.slots.insert(slot, n);
+        self.acked_next = self.acked_next.max(n + 1);
+    }
+    fn released(&mut self, n: u32, dg: [u8; 32], sig: Vec<u8>) {
+        if let Some((d0, s0)) = self.emitted.get(&n) {
+            assert_eq!(d0, &dg, "P1 violated: leaf {n} released for two digests");
+            assert_eq!(s0, &sig, "re-sign of leaf {n} not identical");
+        }
+        self.emitted.insert(n, (dg, sig));
+        self.acked_bound.insert(n, dg);
+    }
+}
+
+const PRIMARY: &str = "/disk0/key";
+const W1: &str = "/disk1/witness";
+const W2: &str = "/disk2/witness";
+
+fn fresh() -> SimFs {
+    let fs = Arc::new(SimFs::new());
+    let mut o = KeygenOptions::new(LmsType::H5, OtsType::W2);
+    o.witnesses = vec![PathBuf::from(W1), PathBuf::from(W2)];
+    o.seed = Some(([1; 32], [2; 16]));
+    o.reserved_tail = 1;
+    KeyStore::create(fs.clone(), Path::new(PRIMARY), &o).unwrap();
+    SimFs::clone(&fs)
+}
+
+fn open(fs: &Arc<SimFs>) -> Result<KeyStore, Error> {
+    KeyStore::open(fs.clone() as Arc<dyn Vfs>, Path::new(PRIMARY), &[])
+}
+
+/// Spec §7.2: whatever was acknowledged is in EVERY replica, because A-MONO allows any
+/// single replica to be the only one that survives.
+fn assert_every_replica_has(ks: &KeyStore, next_at_least: u32, binding: Option<(u32, [u8; 32])>) {
+    for (p, st) in ks.replica_states().unwrap() {
+        let st = st.unwrap_or_else(|| panic!("{} has no state", p.display()));
+        assert!(st.next >= next_at_least, "{}: next {} < {next_at_least}", p.display(), st.next);
+        if let Some((n, dg)) = binding {
+            assert_eq!(st.bound.get(&n), Some(&dg), "{}: binding of leaf {n} missing", p.display());
+        }
+    }
+}
+
+/// Runs one step; `Ok(false)` if the simulated machine crashed.
+fn run_step(ks: &KeyStore, fs: &SimFs, m: &mut Model, step: Step) -> bool {
+    let crashed = |e: &Error| {
+        assert!(fs.has_crashed(), "unexpected error without a crash at {step:?}: {e}");
+        false
+    };
+    match step {
+        Reserve(s) | ReserveRotation(s) => {
+            let r =
+                if matches!(step, Reserve(_)) { ks.reserve() } else { ks.reserve_for_rotation() };
+            match r {
+                Ok(n) => {
+                    assert_every_replica_has(ks, n + 1, None);
+                    m.handed_out(s, n);
+                    true
+                }
+                Err(e) => crashed(&e),
+            }
+        }
+        Bind(s, i) => match ks.bind(m.slots[&s], &d(i)) {
+            Ok(()) => {
+                assert_every_replica_has(ks, 0, Some((m.slots[&s], d(i))));
+                m.acked_bound.insert(m.slots[&s], d(i));
+                true
+            }
+            Err(e) => crashed(&e),
+        },
+        Sign(s, i) => match ks.sign(m.slots[&s], &d(i)) {
+            Ok(sig) => {
+                assert_every_replica_has(ks, 0, Some((m.slots[&s], d(i))));
+                m.released(m.slots[&s], d(i), sig);
+                true
+            }
+            Err(e) => crashed(&e),
+        },
+        BindSign(s, i) => match ks.bind_and_sign(m.slots[&s], &d(i)) {
+            Ok(sig) => {
+                assert_every_replica_has(ks, 0, Some((m.slots[&s], d(i))));
+                m.released(m.slots[&s], d(i), sig);
+                true
+            }
+            Err(e) => crashed(&e),
+        },
+        Sync(n) => match ks.sync_with_chain(n) {
+            Ok(_) => {
+                assert_every_replica_has(ks, n + 1, None);
+                m.acked_next = m.acked_next.max(n + 1);
+                true
+            }
+            Err(e) => crashed(&e),
+        },
+    }
+}
+
+/// Invariants after a crash + successful reopen.
+fn check(ks: &KeyStore, m: &Model) {
+    let st = ks.status().unwrap();
+    assert!(st.next >= m.acked_next, "next decreased: {} < acked {}", st.next, m.acked_next);
+    for (&n, dg) in &m.acked_bound {
+        assert_eq!(ks.leaf_state(n).unwrap(), LeafState::Bound(*dg), "binding of leaf {n} lost");
+    }
+    for (&n, (dg, sig)) in &m.emitted {
+        assert_eq!(&ks.sign(n, dg).unwrap(), sig, "re-sign of leaf {n} differs");
+        let other = [dg[0] ^ 0xFF; 32];
+        assert!(
+            matches!(ks.bind(n, &other), Err(Error::NotReserved { .. })),
+            "leaf {n} could be re-bound"
+        );
+        assert!(ks.sign(n, &other).is_err());
+    }
+}
+
+/// Runs the script with crashes at absolute op counts `faults` (in order). Each crash is
+/// followed by `policy`, a reopen (which itself may hit the next fault) and `check`.
+fn run(base: &SimFs, faults: &[u64], policy: CrashPolicy) -> Model {
+    let fs = Arc::new(base.clone());
+    let mut faults = faults.iter().copied();
+    fs.fail_at(faults.next());
+    let mut m = Model::default();
+    let mut ks = open(&fs).expect("initial open");
+    let mut pc = 0;
+    while pc < SCRIPT.len() {
+        let step = SCRIPT[pc];
+        // A slot whose reservation never got acknowledged is re-reserved on retry.
+        let step = match step {
+            Bind(s, _) | Sign(s, _) | BindSign(s, _) if !m.slots.contains_key(&s) => Reserve(s),
+            other => other,
+        };
+        if run_step(&ks, &fs, &mut m, step) {
+            if !matches!((step, SCRIPT[pc]), (Reserve(_), Bind(..) | Sign(..) | BindSign(..))) {
+                pc += 1;
+            }
+            continue;
+        }
+        // Crash: reboot and reopen. If another fault is scheduled it stays armed through
+        // recovery and the retried steps; invariants are checked once no fault is pending.
+        loop {
+            fs.crash(policy);
+            let next_fault = faults.next();
+            fs.fail_at(next_fault.map(|k| fs.ops() + k));
+            match open(&fs) {
+                Ok(new) => {
+                    ks = new;
+                    if next_fault.is_none() {
+                        check(&ks, &m);
+                    }
+                    break;
+                }
+                Err(e) => assert!(fs.has_crashed(), "reopen failed without a crash: {e}"),
+            }
+        }
+    }
+    fs.fail_at(None);
+    check(&ks, &m);
+    m
+}
+
+fn total_ops(base: &SimFs) -> u64 {
+    let fs = Arc::new(base.clone());
+    let start = fs.ops();
+    let ks = open(&fs).unwrap();
+    let mut m = Model::default();
+    for &s in SCRIPT {
+        assert!(run_step(&ks, &fs, &mut m, s));
+    }
+    fs.ops() - start
+}
+
+const POLICIES: [CrashPolicy; 6] = [
+    CrashPolicy::LoseUnsynced,
+    CrashPolicy::KeepAll,
+    CrashPolicy::Mixed(1),
+    CrashPolicy::Mixed(2),
+    CrashPolicy::Mixed(3),
+    CrashPolicy::Mixed(0xDEAD_BEEF),
+];
+
+#[test]
+fn crash_at_every_fault_point() {
+    let base = fresh();
+    let k_total = total_ops(&base);
+    assert!(k_total > 50, "script too small: {k_total} ops");
+    let start = base.ops();
+    let mut runs = 0;
+    for k in 1..=k_total {
+        for p in POLICIES {
+            let m = run(&base, &[start + k], p);
+            assert_eq!(m.emitted.len(), 6, "fault {k} {p:?}: script did not finish");
+            runs += 1;
+        }
+    }
+    eprintln!("single-fault runs: {runs} ({k_total} fault points x {} policies)", POLICIES.len());
+}
+
+/// A second crash at each of the first operations after the first reboot (i.e. during
+/// recovery and repair of the replicas).
+#[test]
+fn crash_during_recovery() {
+    let base = fresh();
+    let k_total = total_ops(&base);
+    let start = base.ops();
+    let mut runs = 0;
+    for k in 1..=k_total {
+        for k2 in 1..=14 {
+            for p in [CrashPolicy::LoseUnsynced, CrashPolicy::Mixed(k * 31 + k2)] {
+                run(&base, &[start + k, k2], p);
+                runs += 1;
+            }
+        }
+    }
+    eprintln!("double-fault runs: {runs}");
+}
+
+/// The rotation reserve survives crashes too: normal reservations stop one short of the
+/// end, and only `reserve_for_rotation` gets the last leaf.
+#[test]
+fn exhaustion_reserve() {
+    let fs = Arc::new(fresh());
+    let ks = open(&fs).unwrap();
+    let mut got = Vec::new();
+    loop {
+        match ks.reserve() {
+            Ok(n) => got.push(n),
+            Err(Error::Exhausted { next, limit, capacity }) => {
+                assert_eq!((next, limit, capacity), (31, 31, 32));
+                break;
+            }
+            Err(e) => panic!("{e}"),
+        }
+    }
+    assert_eq!(got, (0..31).collect::<Vec<_>>());
+    fs.crash(CrashPolicy::LoseUnsynced);
+    let ks = open(&fs).unwrap();
+    assert!(matches!(ks.reserve(), Err(Error::Exhausted { .. })));
+    assert_eq!(ks.reserve_for_rotation().unwrap(), 31);
+    assert!(matches!(ks.reserve_for_rotation(), Err(Error::Exhausted { .. })));
+}

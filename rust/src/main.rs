@@ -1,0 +1,346 @@
+//! `pqaa` command-line interface. Every command prints one JSON object on stdout; errors
+//! print `{"error": "..."}` on stderr and exit with status 1 (2 for usage errors).
+
+use pqaa_signer::eip712::{self, parse_u256, parse_uint, Domain, Op};
+use pqaa_signer::keystore::{KeyStore, KeygenOptions, Warning, DEFAULT_RESERVED_TAIL};
+use pqaa_signer::lms::{self, LmsType, OtsType};
+use pqaa_signer::vectors;
+use serde_json::{json, Value};
+use std::path::PathBuf;
+use std::process::ExitCode;
+
+const USAGE: &str = "\
+usage:
+  pqaa keygen  --dir D [--lms H10] [--ots W4] [--witness W]... [--reserved-tail N]
+  pqaa pubkey  --dir D
+  pqaa status  --dir D [--witness W]...
+  pqaa reserve --dir D [--witness W]... [--for-rotation]
+  pqaa sign    --dir D --leaf N --digest 0x<32 bytes> [--witness W]...   (bind, then sign)
+  pqaa sync    --dir D --max-used-nonce N [--witness W]...
+  pqaa verify  --public-key 0x.. (--digest 0x<32 bytes> | --message 0x..) --signature 0x..
+  pqaa keyid   --public-key 0x..
+  pqaa vectors --out FILE
+  pqaa digest execute --chain-id N --account 0xA --grant-id N --nonce N --target 0xA
+                      --value N --data 0x.. --call-gas N --deadline N
+  pqaa digest approve --chain-id N --account 0xA --grant-id N --nonce N --domain-separator 0x..
+                      --type-hash 0x.. --encoded-data 0x.. --approval-expiry N --deadline N
+  pqaa digest grant   --chain-id N --account 0xA --grant-id N --nonce N --delegate-key-id 0x..
+                      --scope-root 0x.. --max-value-per-call N --value-budget N --max-uses N
+                      --valid-after N --valid-until N --deadline N
+  pqaa digest revoke  --chain-id N --account 0xA --grant-id N --nonce N --target-grant-id N --deadline N
+  pqaa digest rotate  --chain-id N --account 0xA --grant-id N --nonce N --new-key-id 0x.. --deadline N
+Integers are decimal or 0x-hex. Output hex is 0x-prefixed.";
+
+enum Fail {
+    Usage(String),
+    Run(String),
+}
+
+impl<E: std::fmt::Display> From<E> for Fail {
+    fn from(e: E) -> Self {
+        Fail::Run(e.to_string())
+    }
+}
+
+fn usage(msg: impl Into<String>) -> Fail {
+    Fail::Usage(msg.into())
+}
+
+/// `--name value` options (repeatable ones collected in order) and bare `--flag`s.
+struct Args {
+    opts: Vec<(String, String)>,
+    flags: Vec<String>,
+}
+
+const FLAGS: &[&str] = &["for-rotation"];
+
+impl Args {
+    fn parse(raw: &[String], allowed: &[&str]) -> Result<Self, Fail> {
+        let mut opts = Vec::new();
+        let mut flags = Vec::new();
+        let mut it = raw.iter();
+        while let Some(a) = it.next() {
+            let name =
+                a.strip_prefix("--").ok_or_else(|| usage(format!("unexpected argument {a:?}")))?;
+            if !allowed.contains(&name) {
+                return Err(usage(format!("unknown option --{name}")));
+            }
+            if FLAGS.contains(&name) {
+                flags.push(name.to_string());
+                continue;
+            }
+            let v = it.next().ok_or_else(|| usage(format!("--{name} needs a value")))?;
+            if opts.iter().any(|(k, _)| k == name) && name != "witness" {
+                return Err(usage(format!("--{name} given twice")));
+            }
+            opts.push((name.to_string(), v.clone()));
+        }
+        Ok(Self { opts, flags })
+    }
+    fn get(&self, name: &str) -> Option<&str> {
+        self.opts.iter().find(|(k, _)| k == name).map(|(_, v)| v.as_str())
+    }
+    fn req(&self, name: &str) -> Result<&str, Fail> {
+        self.get(name).ok_or_else(|| usage(format!("missing --{name}")))
+    }
+    fn all(&self, name: &str) -> Vec<PathBuf> {
+        self.opts.iter().filter(|(k, _)| k == name).map(|(_, v)| PathBuf::from(v)).collect()
+    }
+    fn flag(&self, name: &str) -> bool {
+        self.flags.iter().any(|f| f == name)
+    }
+    fn hex(&self, name: &str) -> Result<Vec<u8>, Fail> {
+        let v = self.req(name)?;
+        let h = v
+            .strip_prefix("0x")
+            .ok_or_else(|| usage(format!("--{name} must be 0x-prefixed hex")))?;
+        hex::decode(h).map_err(|e| usage(format!("--{name}: {e}")))
+    }
+    fn hex_n<const N: usize>(&self, name: &str) -> Result<[u8; N], Fail> {
+        let b = self.hex(name)?;
+        let len = b.len();
+        b.try_into().map_err(|_| usage(format!("--{name} must be {N} bytes, got {len}")))
+    }
+    fn u256(&self, name: &str) -> Result<eip712::U256, Fail> {
+        parse_u256(self.req(name)?).map_err(|e| usage(format!("--{name}: {e}")))
+    }
+    fn uint(&self, name: &str, bits: u32) -> Result<u64, Fail> {
+        parse_uint(self.req(name)?, bits).map_err(|e| usage(format!("--{name}: {e}")))
+    }
+}
+
+fn hx(b: &[u8]) -> String {
+    format!("0x{}", hex::encode(b))
+}
+
+fn with_warnings(mut v: Value, ks: &KeyStore) -> Value {
+    let w: Vec<String> = ks.take_warnings().iter().map(Warning::to_string).collect();
+    if !w.is_empty() {
+        v["warnings"] = json!(w);
+    }
+    v
+}
+
+fn open(a: &Args) -> Result<KeyStore, Fail> {
+    Ok(KeyStore::open_dir(&PathBuf::from(a.req("dir")?), &a.all("witness"))?)
+}
+
+fn key_info(ks: &KeyStore) -> Value {
+    let pk = ks.lms_public_key();
+    json!({
+        "publicKey": hx(ks.public_key()),
+        "keyId": hx(&ks.key_id()),
+        "h": pk.lms.height(),
+        "w": pk.ots.w(),
+        "lmsType": pk.lms.name(),
+        "otsType": pk.ots.name(),
+    })
+}
+
+fn run(argv: &[String]) -> Result<Value, Fail> {
+    let cmd = argv.first().map(String::as_str).ok_or_else(|| usage("missing command"))?;
+    let rest = &argv[1..];
+    match cmd {
+        "keygen" => {
+            let a = Args::parse(rest, &["dir", "lms", "ots", "witness", "reserved-tail"])?;
+            let lms = LmsType::parse(a.get("lms").unwrap_or("H10"))
+                .ok_or_else(|| usage("--lms must be one of H5, H10, H15, H20, H25"))?;
+            let ots = OtsType::parse(a.get("ots").unwrap_or("W4"))
+                .ok_or_else(|| usage("--ots must be one of W1, W2, W4, W8"))?;
+            let mut o = KeygenOptions::new(lms, ots);
+            o.witnesses = a.all("witness");
+            o.reserved_tail = match a.get("reserved-tail") {
+                Some(_) => a.uint("reserved-tail", 32)? as u32,
+                None => DEFAULT_RESERVED_TAIL,
+            };
+            let start = std::time::Instant::now();
+            let ks = KeyStore::create_dir(&PathBuf::from(a.req("dir")?), &o)?;
+            let mut v = key_info(&ks);
+            v["reservedTail"] = json!(o.reserved_tail);
+            v["replicas"] = json!(ks.replicas());
+            v["keygenMs"] = json!(start.elapsed().as_millis() as u64);
+            Ok(with_warnings(v, &ks))
+        }
+        "pubkey" => {
+            let a = Args::parse(rest, &["dir", "witness"])?;
+            let ks = open(&a)?;
+            Ok(with_warnings(key_info(&ks), &ks))
+        }
+        "status" => {
+            let a = Args::parse(rest, &["dir", "witness"])?;
+            let ks = open(&a)?;
+            let s = ks.status()?;
+            let replicas: Vec<Value> = ks
+                .replica_states()?
+                .into_iter()
+                .map(|(p, st)| json!({"path": p, "next": st.map(|s| s.next)}))
+                .collect();
+            let v = json!({
+                "keyId": hx(&ks.key_id()),
+                "next": s.next,
+                "capacity": s.capacity,
+                "reservedTail": s.reserved_tail,
+                "remaining": s.capacity.saturating_sub(s.reserved_tail).saturating_sub(s.next),
+                "reserved": s.reserved,
+                "bound": s.bound,
+                "burnt": s.burnt,
+                "replicas": replicas,
+            });
+            Ok(with_warnings(v, &ks))
+        }
+        "reserve" => {
+            let a = Args::parse(rest, &["dir", "witness", "for-rotation"])?;
+            let ks = open(&a)?;
+            let leaf =
+                if a.flag("for-rotation") { ks.reserve_for_rotation()? } else { ks.reserve()? };
+            Ok(with_warnings(json!({"leaf": leaf}), &ks))
+        }
+        "sign" => {
+            let a = Args::parse(rest, &["dir", "witness", "leaf", "digest"])?;
+            let leaf = a.uint("leaf", 32)? as u32;
+            let digest = a.hex_n::<32>("digest")?;
+            let ks = open(&a)?;
+            let sig = ks.bind_and_sign(leaf, &digest)?;
+            Ok(with_warnings(json!({"leaf": leaf, "signature": hx(&sig)}), &ks))
+        }
+        "sync" => {
+            let a = Args::parse(rest, &["dir", "witness", "max-used-nonce"])?;
+            let n = a.uint("max-used-nonce", 32)? as u32;
+            let ks = open(&a)?;
+            let burnt = ks.sync_with_chain(n)?;
+            let next = ks.status()?.next;
+            Ok(with_warnings(json!({"next": next, "burnt": burnt}), &ks))
+        }
+        "verify" => {
+            let a = Args::parse(rest, &["public-key", "digest", "message", "signature"])?;
+            let pk = a.hex("public-key")?;
+            let msg = match (a.get("digest"), a.get("message")) {
+                (Some(_), None) => a.hex_n::<32>("digest")?.to_vec(),
+                (None, Some(_)) => a.hex("message")?,
+                _ => return Err(usage("give exactly one of --digest or --message")),
+            };
+            let sig = a.hex("signature")?;
+            Ok(match lms::hss_verify(&pk, &msg, &sig) {
+                Ok(v) => {
+                    json!({"valid": true, "index": v.index_decimal(), "levels": v.levels.len()})
+                }
+                Err(e) => json!({"valid": false, "error": e.to_string()}),
+            })
+        }
+        "keyid" => {
+            let a = Args::parse(rest, &["public-key"])?;
+            Ok(json!({"keyId": hx(&eip712::key_id(&a.hex("public-key")?))}))
+        }
+        "vectors" => {
+            let a = Args::parse(rest, &["out"])?;
+            let out = PathBuf::from(a.req("out")?);
+            let v = vectors::generate();
+            let mut text = serde_json::to_string_pretty(&v)?;
+            text.push('\n');
+            std::fs::write(&out, text)
+                .map_err(|e| Fail::Run(format!("writing {}: {e}", out.display())))?;
+            Ok(json!({
+                "out": out,
+                "lms": v["lms"].as_array().map_or(0, Vec::len),
+                "negative": v["negative"].as_array().map_or(0, Vec::len),
+            }))
+        }
+        "digest" => digest(rest),
+        "help" | "--help" | "-h" => Ok(json!({"usage": USAGE})),
+        other => Err(usage(format!("unknown command {other:?}"))),
+    }
+}
+
+fn digest(argv: &[String]) -> Result<Value, Fail> {
+    let op = argv.first().map(String::as_str).ok_or_else(|| usage("missing digest operation"))?;
+    let common = ["chain-id", "account", "grant-id", "nonce", "deadline"];
+    let extra: &[&str] = match op {
+        "execute" => &["target", "value", "data", "call-gas"],
+        "approve" | "approve-typed" => {
+            &["domain-separator", "type-hash", "encoded-data", "approval-expiry"]
+        }
+        "grant" => &[
+            "delegate-key-id",
+            "scope-root",
+            "max-value-per-call",
+            "value-budget",
+            "max-uses",
+            "valid-after",
+            "valid-until",
+        ],
+        "revoke" => &["target-grant-id"],
+        "rotate" => &["new-key-id"],
+        other => return Err(usage(format!("unknown digest operation {other:?}"))),
+    };
+    let allowed: Vec<&str> = common.iter().chain(extra).copied().collect();
+    let a = Args::parse(&argv[1..], &allowed)?;
+    let domain = Domain { chain_id: a.u256("chain-id")?, verifying_contract: a.hex_n("account")? };
+    let (grant_id, nonce, deadline) =
+        (a.u256("grant-id")?, a.u256("nonce")?, a.uint("deadline", 64)?);
+    let op = match op {
+        "execute" => Op::Execute {
+            grant_id,
+            nonce,
+            target: a.hex_n("target")?,
+            value: a.u256("value")?,
+            data: a.hex("data")?,
+            call_gas: a.u256("call-gas")?,
+            deadline,
+        },
+        "grant" => Op::Grant {
+            grant_id,
+            nonce,
+            delegate_key_id: a.hex_n("delegate-key-id")?,
+            scope_root: a.hex_n("scope-root")?,
+            max_value_per_call: a.u256("max-value-per-call")?,
+            value_budget: a.u256("value-budget")?,
+            max_uses: a.uint("max-uses", 32)? as u32,
+            valid_after: a.uint("valid-after", 64)?,
+            valid_until: a.uint("valid-until", 64)?,
+            deadline,
+        },
+        "revoke" => {
+            Op::Revoke { grant_id, nonce, target_grant_id: a.u256("target-grant-id")?, deadline }
+        }
+        "rotate" => Op::Rotate { grant_id, nonce, new_key_id: a.hex_n("new-key-id")?, deadline },
+        _ => Op::ApproveTyped {
+            grant_id,
+            nonce,
+            domain_separator: a.hex_n("domain-separator")?,
+            type_hash: a.hex_n("type-hash")?,
+            encoded_data: a.hex("encoded-data")?,
+            approval_expiry: a.uint("approval-expiry", 64)?,
+            deadline,
+        },
+    };
+    let mut v = json!({
+        "type": op.type_string(),
+        "primaryTypeHash": hx(&op.type_hash()),
+        "domainSeparator": hx(&domain.separator()),
+        "structHash": hx(&op.struct_hash()),
+        "digest": hx(&op.digest(&domain)),
+    });
+    if let Op::ApproveTyped { domain_separator, type_hash, encoded_data, .. } = &op {
+        v["approvalDigest"] =
+            json!(hx(&eip712::approval_digest(domain_separator, type_hash, encoded_data)));
+    }
+    Ok(v)
+}
+
+fn main() -> ExitCode {
+    let argv: Vec<String> = std::env::args().skip(1).collect();
+    match run(&argv) {
+        Ok(v) => {
+            println!("{v}");
+            ExitCode::SUCCESS
+        }
+        Err(Fail::Usage(m)) => {
+            eprintln!("{}", json!({"error": m, "usage": USAGE}));
+            ExitCode::from(2)
+        }
+        Err(Fail::Run(m)) => {
+            eprintln!("{}", json!({"error": m}));
+            ExitCode::FAILURE
+        }
+    }
+}
