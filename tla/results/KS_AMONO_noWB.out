@@ -1,0 +1,27 @@
+TLC2 Version 2026.11.28.004411 (rev: 40a7882)
+Running breadth-first search Model-Checking with fp 72 and seed 1443257075515571428 with 2 workers on 4 cores with 2731MB heap and 64MB offheap memory [pid: 2754] (Linux 6.1.155+ amd64, Debian 17.0.21.1 64bit, MSBDiskFPSet, DiskStateQueue).
+Parsing file /code/post-quantum-agent-authority/tla/KeyStore.tla
+Parsing file /tmp/tlc-6861423753638335509/Naturals.tla (jar:file:/tmp/tla/tla2tools.jar!/tla2sany/StandardModules/Naturals.tla)
+Parsing file /tmp/tlc-6861423753638335509/FiniteSets.tla (jar:file:/tmp/tla/tla2tools.jar!/tla2sany/StandardModules/FiniteSets.tla)
+Parsing file /tmp/tlc-6861423753638335509/TLC.tla (jar:file:/tmp/tla/tla2tools.jar!/tla2sany/StandardModules/TLC.tla)
+Parsing file /tmp/tlc-6861423753638335509/Sequences.tla (jar:file:/tmp/tla/tla2tools.jar!/tla2sany/StandardModules/Sequences.tla)
+Semantic processing of module Naturals
+Semantic processing of module Sequences
+Semantic processing of module FiniteSets
+Semantic processing of module TLC
+Semantic processing of module KeyStore
+Linting of module KeyStore
+Starting... (2026-12-01 13:29:51)
+Computing initial states...
+Finished computing initial states: 1 distinct state generated at 2026-12-01 13:29:51.
+Progress(19) at 2026-12-01 13:29:54: 451,516 states generated (451,516 s/min), 163,830 distinct states found (163,830 ds/min), 47,974 states left on queue.
+Model checking completed. No error has been found.
+  Estimates of the probability that TLC did not check all reachable states
+  because two distinct states had the same fingerprint:
+  calculated (optimistic):  val = 2.0E-7
+  based on the actual fingerprints:  val = 3.3E-7
+4126554 states generated, 1364493 distinct states found, 0 states left on queue.
+The depth of the complete state graph search is 39.
+The average outdegree of the complete state graph is 1 (minimum is 0, the maximum 6 and the 95th percentile is 3).
+Finished in 20s at (2026-12-01 13:30:11)
+exit=0 wall=20s
