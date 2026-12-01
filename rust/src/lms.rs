@@ -187,7 +187,7 @@ fn sha256_55(input: &[u8; 55]) -> [u8; 32] {
     let mut state = SHA256_IV;
     sha2::compress256(&mut state, &[*GenericArray::from_slice(&block)]);
     let mut out = [0u8; 32];
-    for (o, s) in out.chunks_exact_mut(4).zip(state) {
+    for (o, s) in out.as_chunks_mut::<4>().0.iter_mut().zip(state) {
         o.copy_from_slice(&s.to_be_bytes());
     }
     out
@@ -464,8 +464,8 @@ impl Tree {
             return Err("tree cache header does not match the key".into());
         }
         let mut nodes = vec![[0u8; 32]; n_nodes + 1];
-        for (k, c) in b[28..].chunks_exact(32).enumerate() {
-            nodes[k + 1].copy_from_slice(c);
+        for (k, c) in b[28..].as_chunks::<32>().0.iter().enumerate() {
+            nodes[k + 1] = *c;
         }
         if &nodes[1] != expected_root {
             return Err("tree cache root does not match the public key".into());
@@ -610,13 +610,11 @@ impl LmsPublicKey {
         // RFC 8554 Algorithm 6a: candidate root.
         let mut r = lms.leaves() + q;
         let mut tmp = leaf_node(&self.id, r, &kc);
-        for node in sig[ots_end + 4..total].chunks_exact(N) {
-            let mut sib = [0u8; 32];
-            sib.copy_from_slice(node);
+        for sib in sig[ots_end + 4..total].as_chunks::<N>().0 {
             tmp = if r % 2 == 1 {
-                interior_node(&self.id, r / 2, &sib, &tmp)
+                interior_node(&self.id, r / 2, sib, &tmp)
             } else {
-                interior_node(&self.id, r / 2, &tmp, &sib)
+                interior_node(&self.id, r / 2, &tmp, sib)
             };
             r /= 2;
         }
