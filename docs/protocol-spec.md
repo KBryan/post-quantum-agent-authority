@@ -148,7 +148,7 @@ All operations are EIP-712 typed data under the domain
 Every operation starts with `grantId` (the authorising grant, `0` = master) and `nonce`.
 
 ```
-Execute(uint256 grantId,uint256 nonce,address target,uint256 value,bytes data,uint64 deadline)
+Execute(uint256 grantId,uint256 nonce,address target,uint256 value,bytes data,uint256 callGas,uint64 deadline)
 ApproveTyped(uint256 grantId,uint256 nonce,bytes32 domainSeparator,bytes32 typeHash,bytes encodedData,uint64 approvalExpiry,uint64 deadline)
 Grant(uint256 grantId,uint256 nonce,bytes32 delegateKeyId,bytes32 scopeRoot,uint256 maxValuePerCall,uint256 valueBudget,uint32 maxUses,uint64 validAfter,uint64 validUntil,uint64 deadline)
 Revoke(uint256 grantId,uint256 nonce,uint256 targetGrantId,uint64 deadline)
@@ -200,7 +200,7 @@ The master (`grantId = 0`) is authorised for every item with no bounds.
 
 | Operation | Scope item required (if `grantId ≠ 0`) | Effect |
 |---|---|---|
-| `Execute` | `item(call: target, selector(data))` | `target.call{value}(data)`. If the inner call fails, the leaf and use are still consumed and the value is not deducted. Emits `Executed(…, success)`; does not revert. |
+| `Execute` | `item(call: target, selector(data))` | Requires `gasleft() ≥ callGas + callGas/63 + 10 000`, else the whole call reverts and nothing is consumed (so a relayer cannot burn an authorisation by under-funding it). Then `target.call{gas: callGas, value}(data)`. If the inner call fails, the leaf and use are still consumed and the value is not deducted. Emits `Executed(…, success)`; does not revert. |
 | `ApproveTyped` | `item(approve: domainSeparator, typeHash)` | `D = keccak(0x1901 ‖ domainSeparator ‖ keccak(typeHash ‖ encodedData))`; requires `approvals[D]` absent or expired; stores `approvals[D] = {grantId, epoch, approvalExpiry}`, where `approvalExpiry > now` |
 | `Grant` | `item(delegate)` | Creates grant `nextGrantId++` with `parent = grantId`, `depth = parent.depth + 1 ≤ 4`, `epoch = epoch`, and `validAfter < validUntil` |
 | `Revoke` | none: the signer must be the master or the key of `targetGrantId` or of one of its ancestors. The authoriser need not be live. | `grants[target].revoked = true` (permanent) |
