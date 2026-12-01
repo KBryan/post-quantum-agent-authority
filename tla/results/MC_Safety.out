@@ -1,0 +1,20 @@
+TLC2 Version 2026.11.28.004411 (rev: 40a7882)
+Running breadth-first search Model-Checking with fp 50 and seed -6158154704741324941 with 2 workers on 4 cores with 2731MB heap and 64MB offheap memory [pid: 11926] (Linux 6.1.155+ amd64, Debian 17.0.21.1 64bit, MSBDiskFPSet, DiskStateQueue).
+Parsing file /code/post-quantum-agent-authority/tla/MCAccount.tla
+Parsing file /code/post-quantum-agent-authority/tla/Account.tla
+Parsing file /tmp/tlc-1627830269561062448/Naturals.tla (jar:file:/tmp/tla/tla2tools.jar!/tla2sany/StandardModules/Naturals.tla)
+Parsing file /tmp/tlc-1627830269561062448/Sequences.tla (jar:file:/tmp/tla/tla2tools.jar!/tla2sany/StandardModules/Sequences.tla)
+Parsing file /tmp/tlc-1627830269561062448/FiniteSets.tla (jar:file:/tmp/tla/tla2tools.jar!/tla2sany/StandardModules/FiniteSets.tla)
+Parsing file /tmp/tlc-1627830269561062448/TLC.tla (jar:file:/tmp/tla/tla2tools.jar!/tla2sany/StandardModules/TLC.tla)
+Semantic processing of module Naturals
+Semantic processing of module Sequences
+Semantic processing of module FiniteSets
+Semantic processing of module TLC
+Semantic processing of module Account
+Semantic processing of module MCAccount
+Linting of module Account
+Linting of module MCAccount
+Starting... (2026-12-01 14:40:05)
+Computing initial states...
+Finished computing initial states: 1 distinct state generated at 2026-12-01 14:40:05.
+Progress(7) at 2026-12-01 14:40:08: 48,082 states generated (48,082 s/min), 19,868 distinct states found (19,868 ds/min), 15,914 states left on queue.

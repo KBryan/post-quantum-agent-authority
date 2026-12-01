@@ -1,11 +1,11 @@
 TLC2 Version 2026.11.28.004411 (rev: 40a7882)
-Running breadth-first search Model-Checking with fp 68 and seed -6773662257421939822 with 2 workers on 4 cores with 2731MB heap and 64MB offheap memory [pid: 8418] (Linux 6.1.155+ amd64, Debian 17.0.21.1 64bit, MSBDiskFPSet, DiskStateQueue).
+Running breadth-first search Model-Checking with fp 104 and seed -8637600673643352712 with 2 workers on 4 cores with 2731MB heap and 64MB offheap memory [pid: 10122] (Linux 6.1.155+ amd64, Debian 17.0.21.1 64bit, MSBDiskFPSet, DiskStateQueue).
 Parsing file /code/post-quantum-agent-authority/tla/MCAccount.tla
 Parsing file /code/post-quantum-agent-authority/tla/Account.tla
-Parsing file /tmp/tlc-17750488774023623707/Naturals.tla (jar:file:/tmp/tla/tla2tools.jar!/tla2sany/StandardModules/Naturals.tla)
-Parsing file /tmp/tlc-17750488774023623707/Sequences.tla (jar:file:/tmp/tla/tla2tools.jar!/tla2sany/StandardModules/Sequences.tla)
-Parsing file /tmp/tlc-17750488774023623707/FiniteSets.tla (jar:file:/tmp/tla/tla2tools.jar!/tla2sany/StandardModules/FiniteSets.tla)
-Parsing file /tmp/tlc-17750488774023623707/TLC.tla (jar:file:/tmp/tla/tla2tools.jar!/tla2sany/StandardModules/TLC.tla)
+Parsing file /tmp/tlc-8504265795386276965/Naturals.tla (jar:file:/tmp/tla/tla2tools.jar!/tla2sany/StandardModules/Naturals.tla)
+Parsing file /tmp/tlc-8504265795386276965/Sequences.tla (jar:file:/tmp/tla/tla2tools.jar!/tla2sany/StandardModules/Sequences.tla)
+Parsing file /tmp/tlc-8504265795386276965/FiniteSets.tla (jar:file:/tmp/tla/tla2tools.jar!/tla2sany/StandardModules/FiniteSets.tla)
+Parsing file /tmp/tlc-8504265795386276965/TLC.tla (jar:file:/tmp/tla/tla2tools.jar!/tla2sany/StandardModules/TLC.tla)
 Semantic processing of module Naturals
 Semantic processing of module Sequences
 Semantic processing of module FiniteSets
@@ -14,9 +14,9 @@ Semantic processing of module Account
 Semantic processing of module MCAccount
 Linting of module Account
 Linting of module MCAccount
-Starting... (2026-12-01 14:11:02)
+Starting... (2026-12-01 14:24:01)
 Computing initial states...
-Finished computing initial states: 1 distinct state generated at 2026-12-01 14:11:02.
+Finished computing initial states: 1 distinct state generated at 2026-12-01 14:24:01.
 Error: Invariant P6 is violated.
 Error: The behavior up to this point is:
 State 1: <Initial predicate>
@@ -258,7 +258,7 @@ State 3: <AdvSubmit line 289, col 9 to line 291, col 73 of module Account>
                         {<<"delegate">>, <<"call", "t1">>, <<"approve", "m1">>},
                     maxPer |-> 1,
                     budget |-> 2,
-                    uses |-> 2,
+                    uses |-> 3,
                     va |-> 0,
                     vu |-> 2,
                     key |-> <<1, "ak2">>,
@@ -277,7 +277,7 @@ State 3: <AdvSubmit line 289, col 9 to line 291, col 73 of module Account>
                           <<"approve", "m1">> },
                     maxPer |-> 2,
                     budget |-> 3,
-                    uses |-> 3,
+                    uses |-> 2,
                     va |-> 0,
                     vu |-> 3,
                     key |-> <<1, "ak2">>,
@@ -288,7 +288,7 @@ State 3: <AdvSubmit line 289, col 9 to line 291, col 73 of module Account>
                     budget0 |-> 3,
                     uses0 |-> 3,
                     moved |-> 0,
-                    count |-> 0 ],
+                    count |-> 1 ],
                   [ scope |->
                         { <<"delegate">>,
                           <<"call", "t1">>,
@@ -301,8 +301,8 @@ State 3: <AdvSubmit line 289, col 9 to line 291, col 73 of module Account>
                     vu |-> 3,
                     key |-> <<1, "ak2">>,
                     epoch |-> 0,
-                    parent |-> 2,
-                    depth |-> 2,
+                    parent |-> 3,
+                    depth |-> 3,
                     revoked |-> FALSE,
                     budget0 |-> 3,
                     uses0 |-> 3,
@@ -319,12 +319,12 @@ State 3: <AdvSubmit line 289, col 9 to line 291, col 73 of module Account>
                        exp |-> 0,
                        leaf |-> 0 ] ] ],
      ev |->
-         [ chain |-> <<2>>,
+         [ chain |-> <<3, 2>>,
            op |->
                [ type |-> "Grant",
                  msg |-> "none",
                  dom |-> "A",
-                 gid |-> 2,
+                 gid |-> 3,
                  nonce |-> 1,
                  target |-> "none",
                  value |-> 0,
@@ -350,7 +350,7 @@ State 3: <AdvSubmit line 289, col 9 to line 291, col 73 of module Account>
            item |-> <<"delegate">>,
            kid |-> <<1, "ak2">>,
            alg |-> 1,
-           ach |-> <<2>>,
+           ach |-> <<3, 2>>,
            consumed |-> TRUE ],
      ts |-> 0 ] >>
 /\ released = {}
@@ -482,7 +482,7 @@ State 4: <AdvSubmit line 289, col 9 to line 291, col 73 of module Account>
                         {<<"delegate">>, <<"call", "t1">>, <<"approve", "m1">>},
                     maxPer |-> 1,
                     budget |-> 2,
-                    uses |-> 2,
+                    uses |-> 3,
                     va |-> 0,
                     vu |-> 2,
                     key |-> <<1, "ak2">>,
@@ -501,7 +501,7 @@ State 4: <AdvSubmit line 289, col 9 to line 291, col 73 of module Account>
                           <<"approve", "m1">> },
                     maxPer |-> 2,
                     budget |-> 3,
-                    uses |-> 3,
+                    uses |-> 2,
                     va |-> 0,
                     vu |-> 3,
                     key |-> <<1, "ak2">>,
@@ -512,7 +512,7 @@ State 4: <AdvSubmit line 289, col 9 to line 291, col 73 of module Account>
                     budget0 |-> 3,
                     uses0 |-> 3,
                     moved |-> 0,
-                    count |-> 0 ],
+                    count |-> 1 ],
                   [ scope |->
                         { <<"delegate">>,
                           <<"call", "t1">>,
@@ -525,8 +525,8 @@ State 4: <AdvSubmit line 289, col 9 to line 291, col 73 of module Account>
                     vu |-> 3,
                     key |-> <<1, "ak2">>,
                     epoch |-> 0,
-                    parent |-> 2,
-                    depth |-> 2,
+                    parent |-> 3,
+                    depth |-> 3,
                     revoked |-> FALSE,
                     budget0 |-> 3,
                     uses0 |-> 3,
@@ -543,12 +543,12 @@ State 4: <AdvSubmit line 289, col 9 to line 291, col 73 of module Account>
                        exp |-> 0,
                        leaf |-> 0 ] ] ],
      ev |->
-         [ chain |-> <<2>>,
+         [ chain |-> <<3, 2>>,
            op |->
                [ type |-> "Grant",
                  msg |-> "none",
                  dom |-> "A",
-                 gid |-> 2,
+                 gid |-> 3,
                  nonce |-> 1,
                  target |-> "none",
                  value |-> 0,
@@ -574,7 +574,7 @@ State 4: <AdvSubmit line 289, col 9 to line 291, col 73 of module Account>
            item |-> <<"delegate">>,
            kid |-> <<1, "ak2">>,
            alg |-> 1,
-           ach |-> <<2>>,
+           ach |-> <<3, 2>>,
            consumed |-> TRUE ],
      ts |-> 0 ],
    [ src |-> "compromised",
@@ -600,7 +600,7 @@ State 4: <AdvSubmit line 289, col 9 to line 291, col 73 of module Account>
                         {<<"delegate">>, <<"call", "t1">>, <<"approve", "m1">>},
                     maxPer |-> 1,
                     budget |-> 2,
-                    uses |-> 2,
+                    uses |-> 3,
                     va |-> 0,
                     vu |-> 2,
                     key |-> <<1, "ak2">>,
@@ -619,7 +619,7 @@ State 4: <AdvSubmit line 289, col 9 to line 291, col 73 of module Account>
                           <<"approve", "m1">> },
                     maxPer |-> 2,
                     budget |-> 3,
-                    uses |-> 3,
+                    uses |-> 2,
                     va |-> 0,
                     vu |-> 3,
                     key |-> <<1, "ak2">>,
@@ -630,7 +630,7 @@ State 4: <AdvSubmit line 289, col 9 to line 291, col 73 of module Account>
                     budget0 |-> 3,
                     uses0 |-> 3,
                     moved |-> 0,
-                    count |-> 0 ],
+                    count |-> 2 ],
                   [ scope |->
                         { <<"delegate">>,
                           <<"call", "t1">>,
@@ -643,8 +643,8 @@ State 4: <AdvSubmit line 289, col 9 to line 291, col 73 of module Account>
                     vu |-> 3,
                     key |-> <<1, "ak2">>,
                     epoch |-> 0,
-                    parent |-> 2,
-                    depth |-> 2,
+                    parent |-> 3,
+                    depth |-> 3,
                     revoked |-> FALSE,
                     budget0 |-> 3,
                     uses0 |-> 3,
@@ -662,7 +662,7 @@ State 4: <AdvSubmit line 289, col 9 to line 291, col 73 of module Account>
                        exp |-> 0,
                        leaf |-> 0 ] ] ],
      ev |->
-         [ chain |-> <<4, 2>>,
+         [ chain |-> <<4, 3, 2>>,
            op |->
                [ type |-> "Execute",
                  msg |-> "none",
@@ -689,14 +689,14 @@ State 4: <AdvSubmit line 289, col 9 to line 291, col 73 of module Account>
            item |-> <<"call", "t2">>,
            kid |-> <<1, "ak2">>,
            alg |-> 1,
-           ach |-> <<4, 2>>,
+           ach |-> <<4, 3, 2>>,
            consumed |-> TRUE ],
      ts |-> 0 ] >>
 /\ released = {}
 /\ reorgs = 0
 /\ hnext = [mk1 |-> 0, ak2 |-> 0]
 
-193 states generated, 124 distinct states found, 108 states left on queue.
-The depth of the complete state graph search is 5.
-Finished in 01s at (2026-12-01 14:11:03)
+225 states generated, 146 distinct states found, 130 states left on queue.
+The depth of the complete state graph search is 4.
+Finished in 01s at (2026-12-01 14:24:02)
 exit=12 wall=2s

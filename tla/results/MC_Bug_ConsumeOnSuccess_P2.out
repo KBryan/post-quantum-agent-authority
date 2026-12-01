@@ -1,11 +1,11 @@
 TLC2 Version 2026.11.28.004411 (rev: 40a7882)
-Running breadth-first search Model-Checking with fp 57 and seed -3514491387122383538 with 2 workers on 4 cores with 2731MB heap and 64MB offheap memory [pid: 4833] (Linux 6.1.155+ amd64, Debian 17.0.21.1 64bit, MSBDiskFPSet, DiskStateQueue).
+Running breadth-first search Model-Checking with fp 36 and seed -3414013220873094956 with 2 workers on 4 cores with 2731MB heap and 64MB offheap memory [pid: 9942] (Linux 6.1.155+ amd64, Debian 17.0.21.1 64bit, MSBDiskFPSet, DiskStateQueue).
 Parsing file /code/post-quantum-agent-authority/tla/MCAccount.tla
 Parsing file /code/post-quantum-agent-authority/tla/Account.tla
-Parsing file /tmp/tlc-4128651852335443187/Naturals.tla (jar:file:/tmp/tla/tla2tools.jar!/tla2sany/StandardModules/Naturals.tla)
-Parsing file /tmp/tlc-4128651852335443187/Sequences.tla (jar:file:/tmp/tla/tla2tools.jar!/tla2sany/StandardModules/Sequences.tla)
-Parsing file /tmp/tlc-4128651852335443187/FiniteSets.tla (jar:file:/tmp/tla/tla2tools.jar!/tla2sany/StandardModules/FiniteSets.tla)
-Parsing file /tmp/tlc-4128651852335443187/TLC.tla (jar:file:/tmp/tla/tla2tools.jar!/tla2sany/StandardModules/TLC.tla)
+Parsing file /tmp/tlc-15274561745283808207/Naturals.tla (jar:file:/tmp/tla/tla2tools.jar!/tla2sany/StandardModules/Naturals.tla)
+Parsing file /tmp/tlc-15274561745283808207/Sequences.tla (jar:file:/tmp/tla/tla2tools.jar!/tla2sany/StandardModules/Sequences.tla)
+Parsing file /tmp/tlc-15274561745283808207/FiniteSets.tla (jar:file:/tmp/tla/tla2tools.jar!/tla2sany/StandardModules/FiniteSets.tla)
+Parsing file /tmp/tlc-15274561745283808207/TLC.tla (jar:file:/tmp/tla/tla2tools.jar!/tla2sany/StandardModules/TLC.tla)
 Semantic processing of module Naturals
 Semantic processing of module Sequences
 Semantic processing of module FiniteSets
@@ -14,9 +14,9 @@ Semantic processing of module Account
 Semantic processing of module MCAccount
 Linting of module Account
 Linting of module MCAccount
-Starting... (2026-12-01 13:40:58)
+Starting... (2026-12-01 14:23:54)
 Computing initial states...
-Finished computing initial states: 1 distinct state generated at 2026-12-01 13:40:58.
+Finished computing initial states: 1 distinct state generated at 2026-12-01 14:23:54.
 Error: Invariant P2 is violated.
 Error: The behavior up to this point is:
 State 1: <Initial predicate>
@@ -77,7 +77,7 @@ State 2: <HonestSign([key |-> "mk1", t |-> [type |-> "Revoke", msg |-> "none", d
 /\ reorgs = 0
 /\ hnext = [mk1 |-> 1, mk2 |-> 0, ak1 |-> 0, ak2 |-> 0]
 
-State 3: <AdvSubmit line 282, col 9 to line 284, col 73 of module Account>
+State 3: <AdvSubmit line 289, col 9 to line 291, col 73 of module Account>
 /\ signed = { [ key |-> "mk1",
     t |->
         [ type |-> "Revoke",
@@ -201,7 +201,7 @@ State 3: <AdvSubmit line 282, col 9 to line 284, col 73 of module Account>
 /\ reorgs = 0
 /\ hnext = [mk1 |-> 1, mk2 |-> 0, ak1 |-> 0, ak2 |-> 0]
 
-State 4: <AdvSubmit line 282, col 9 to line 284, col 73 of module Account>
+State 4: <AdvSubmit line 289, col 9 to line 291, col 73 of module Account>
 /\ signed = { [ key |-> "mk1",
     t |->
         [ type |-> "Revoke",
@@ -423,7 +423,7 @@ State 4: <AdvSubmit line 282, col 9 to line 284, col 73 of module Account>
 /\ reorgs = 0
 /\ hnext = [mk1 |-> 1, mk2 |-> 0, ak1 |-> 0, ak2 |-> 0]
 
-235 states generated, 150 distinct states found, 131 states left on queue.
+245 states generated, 153 distinct states found, 133 states left on queue.
 The depth of the complete state graph search is 4.
-Finished in 00s at (2026-12-01 13:40:58)
-exit=12 wall=0s
+Finished in 01s at (2026-12-01 14:23:55)
+exit=12 wall=1s

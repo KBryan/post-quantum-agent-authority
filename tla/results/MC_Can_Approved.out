@@ -1,11 +1,11 @@
 TLC2 Version 2026.11.28.004411 (rev: 40a7882)
-Running breadth-first search Model-Checking with fp 0 and seed 1455293788637494029 with 2 workers on 4 cores with 2731MB heap and 64MB offheap memory [pid: 4483] (Linux 6.1.155+ amd64, Debian 17.0.21.1 64bit, MSBDiskFPSet, DiskStateQueue).
+Running breadth-first search Model-Checking with fp 89 and seed -428391955716969776 with 2 workers on 4 cores with 2731MB heap and 64MB offheap memory [pid: 9541] (Linux 6.1.155+ amd64, Debian 17.0.21.1 64bit, MSBDiskFPSet, DiskStateQueue).
 Parsing file /code/post-quantum-agent-authority/tla/MCAccount.tla
 Parsing file /code/post-quantum-agent-authority/tla/Account.tla
-Parsing file /tmp/tlc-4077566068536833824/Naturals.tla (jar:file:/tmp/tla/tla2tools.jar!/tla2sany/StandardModules/Naturals.tla)
-Parsing file /tmp/tlc-4077566068536833824/Sequences.tla (jar:file:/tmp/tla/tla2tools.jar!/tla2sany/StandardModules/Sequences.tla)
-Parsing file /tmp/tlc-4077566068536833824/FiniteSets.tla (jar:file:/tmp/tla/tla2tools.jar!/tla2sany/StandardModules/FiniteSets.tla)
-Parsing file /tmp/tlc-4077566068536833824/TLC.tla (jar:file:/tmp/tla/tla2tools.jar!/tla2sany/StandardModules/TLC.tla)
+Parsing file /tmp/tlc-2950809090885157836/Naturals.tla (jar:file:/tmp/tla/tla2tools.jar!/tla2sany/StandardModules/Naturals.tla)
+Parsing file /tmp/tlc-2950809090885157836/Sequences.tla (jar:file:/tmp/tla/tla2tools.jar!/tla2sany/StandardModules/Sequences.tla)
+Parsing file /tmp/tlc-2950809090885157836/FiniteSets.tla (jar:file:/tmp/tla/tla2tools.jar!/tla2sany/StandardModules/FiniteSets.tla)
+Parsing file /tmp/tlc-2950809090885157836/TLC.tla (jar:file:/tmp/tla/tla2tools.jar!/tla2sany/StandardModules/TLC.tla)
 Semantic processing of module Naturals
 Semantic processing of module Sequences
 Semantic processing of module FiniteSets
@@ -14,9 +14,9 @@ Semantic processing of module Account
 Semantic processing of module MCAccount
 Linting of module Account
 Linting of module MCAccount
-Starting... (2026-12-01 13:40:52)
+Starting... (2026-12-01 14:23:42)
 Computing initial states...
-Finished computing initial states: 1 distinct state generated at 2026-12-01 13:40:52.
+Finished computing initial states: 1 distinct state generated at 2026-12-01 14:23:42.
 Error: Invariant Can_Approved is violated.
 Error: The behavior up to this point is:
 State 1: <Initial predicate>
@@ -77,7 +77,7 @@ State 2: <HonestSign([key |-> "ak1", t |-> [type |-> "ApproveTyped", msg |-> "m1
 /\ reorgs = 0
 /\ hnext = [mk1 |-> 0, mk2 |-> 0, ak1 |-> 1, ak2 |-> 0]
 
-State 3: <RelayerSubmit line 274, col 5 to line 276, col 104 of module Account>
+State 3: <RelayerSubmit line 281, col 5 to line 283, col 104 of module Account>
 /\ signed = { [ key |-> "ak1",
     t |->
         [ type |-> "ApproveTyped",
@@ -201,7 +201,7 @@ State 3: <RelayerSubmit line 274, col 5 to line 276, col 104 of module Account>
 /\ reorgs = 0
 /\ hnext = [mk1 |-> 0, mk2 |-> 0, ak1 |-> 1, ak2 |-> 0]
 
-140 states generated, 103 distinct states found, 91 states left on queue.
-The depth of the complete state graph search is 4.
-Finished in 00s at (2026-12-01 13:40:52)
-exit=12 wall=0s
+97 states generated, 71 distinct states found, 63 states left on queue.
+The depth of the complete state graph search is 3.
+Finished in 00s at (2026-12-01 14:23:42)
+exit=12 wall=1s

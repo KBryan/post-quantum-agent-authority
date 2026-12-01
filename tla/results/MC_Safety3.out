@@ -1,11 +1,11 @@
 TLC2 Version 2026.11.28.004411 (rev: 40a7882)
-Running breadth-first search Model-Checking with fp 103 and seed -4826018118177022575 with 2 workers on 4 cores with 2731MB heap and 64MB offheap memory [pid: 3154] (Linux 6.1.155+ amd64, Debian 17.0.21.1 64bit, MSBDiskFPSet, DiskStateQueue).
+Running breadth-first search Model-Checking with fp 54 and seed 8542042651664091099 with 2 workers on 4 cores with 2731MB heap and 64MB offheap memory [pid: 10847] (Linux 6.1.155+ amd64, Debian 17.0.21.1 64bit, MSBDiskFPSet, DiskStateQueue).
 Parsing file /code/post-quantum-agent-authority/tla/MCAccount.tla
 Parsing file /code/post-quantum-agent-authority/tla/Account.tla
-Parsing file /tmp/tlc-14230303630981192095/Naturals.tla (jar:file:/tmp/tla/tla2tools.jar!/tla2sany/StandardModules/Naturals.tla)
-Parsing file /tmp/tlc-14230303630981192095/Sequences.tla (jar:file:/tmp/tla/tla2tools.jar!/tla2sany/StandardModules/Sequences.tla)
-Parsing file /tmp/tlc-14230303630981192095/FiniteSets.tla (jar:file:/tmp/tla/tla2tools.jar!/tla2sany/StandardModules/FiniteSets.tla)
-Parsing file /tmp/tlc-14230303630981192095/TLC.tla (jar:file:/tmp/tla/tla2tools.jar!/tla2sany/StandardModules/TLC.tla)
+Parsing file /tmp/tlc-2513669280465356900/Naturals.tla (jar:file:/tmp/tla/tla2tools.jar!/tla2sany/StandardModules/Naturals.tla)
+Parsing file /tmp/tlc-2513669280465356900/Sequences.tla (jar:file:/tmp/tla/tla2tools.jar!/tla2sany/StandardModules/Sequences.tla)
+Parsing file /tmp/tlc-2513669280465356900/FiniteSets.tla (jar:file:/tmp/tla/tla2tools.jar!/tla2sany/StandardModules/FiniteSets.tla)
+Parsing file /tmp/tlc-2513669280465356900/TLC.tla (jar:file:/tmp/tla/tla2tools.jar!/tla2sany/StandardModules/TLC.tla)
 Semantic processing of module Naturals
 Semantic processing of module Sequences
 Semantic processing of module FiniteSets
@@ -14,20 +14,21 @@ Semantic processing of module Account
 Semantic processing of module MCAccount
 Linting of module Account
 Linting of module MCAccount
-Starting... (2026-12-01 13:34:58)
+Starting... (2026-12-01 14:26:29)
 Computing initial states...
-Finished computing initial states: 1 distinct state generated at 2026-12-01 13:34:58.
-Progress(7) at 2026-12-01 13:35:01: 51,646 states generated (51,646 s/min), 20,971 distinct states found (20,971 ds/min), 16,674 states left on queue.
-Progress(10) at 2026-12-01 13:36:01: 1,604,321 states generated (1,552,675 s/min), 471,044 distinct states found (450,073 ds/min), 247,373 states left on queue.
-Progress(11) at 2026-12-01 13:37:01: 3,047,672 states generated (1,443,351 s/min), 815,321 distinct states found (344,277 ds/min), 285,932 states left on queue.
-Progress(13) at 2026-12-01 13:38:01: 4,168,412 states generated (1,120,740 s/min), 1,099,059 distinct states found (283,738 ds/min), 217,503 states left on queue.
+Finished computing initial states: 1 distinct state generated at 2026-12-01 14:26:30.
+Progress(6) at 2026-12-01 14:26:33: 22,810 states generated (22,810 s/min), 9,560 distinct states found (9,560 ds/min), 7,714 states left on queue.
+Progress(9) at 2026-12-01 14:27:33: 1,187,818 states generated (1,165,008 s/min), 356,855 distinct states found (347,295 ds/min), 205,120 states left on queue.
+Progress(11) at 2026-12-01 14:28:33: 2,419,033 states generated (1,231,215 s/min), 671,663 distinct states found (314,808 ds/min), 293,335 states left on queue.
+Progress(12) at 2026-12-01 14:29:33: 3,465,437 states generated (1,046,404 s/min), 901,585 distinct states found (229,922 ds/min), 265,531 states left on queue.
+Progress(13) at 2026-12-01 14:30:33: 4,250,616 states generated (785,179 s/min), 1,108,572 distinct states found (206,987 ds/min), 186,870 states left on queue.
 Model checking completed. No error has been found.
   Estimates of the probability that TLC did not check all reachable states
   because two distinct states had the same fingerprint:
   calculated (optimistic):  val = 2.1E-7
-  based on the actual fingerprints:  val = 4.0E-8
+  based on the actual fingerprints:  val = 8.9E-9
 4505929 states generated, 1177488 distinct states found, 0 states left on queue.
 The depth of the complete state graph search is 13.
 The average outdegree of the complete state graph is 1 (minimum is 0, the maximum 15 and the 95th percentile is 6).
-Finished in 03min 39s at (2026-12-01 13:38:37)
-exit=0 wall=220s
+Finished in 04min 40s at (2026-12-01 14:31:09)
+exit=0 wall=280s

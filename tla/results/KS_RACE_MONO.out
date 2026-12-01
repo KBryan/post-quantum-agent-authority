@@ -1,19 +1,19 @@
 TLC2 Version 2026.11.28.004411 (rev: 40a7882)
-Running breadth-first search Model-Checking with fp 8 and seed -3661002253786371176 with 2 workers on 4 cores with 2731MB heap and 64MB offheap memory [pid: 6857] (Linux 6.1.155+ amd64, Debian 17.0.21.1 64bit, MSBDiskFPSet, DiskStateQueue).
+Running breadth-first search Model-Checking with fp 61 and seed -904968089106868800 with 2 workers on 4 cores with 2731MB heap and 64MB offheap memory [pid: 11227] (Linux 6.1.155+ amd64, Debian 17.0.21.1 64bit, MSBDiskFPSet, DiskStateQueue).
 Parsing file /code/post-quantum-agent-authority/tla/KeyStore.tla
-Parsing file /tmp/tlc-4049966287899559708/Naturals.tla (jar:file:/tmp/tla/tla2tools.jar!/tla2sany/StandardModules/Naturals.tla)
-Parsing file /tmp/tlc-4049966287899559708/FiniteSets.tla (jar:file:/tmp/tla/tla2tools.jar!/tla2sany/StandardModules/FiniteSets.tla)
-Parsing file /tmp/tlc-4049966287899559708/TLC.tla (jar:file:/tmp/tla/tla2tools.jar!/tla2sany/StandardModules/TLC.tla)
-Parsing file /tmp/tlc-4049966287899559708/Sequences.tla (jar:file:/tmp/tla/tla2tools.jar!/tla2sany/StandardModules/Sequences.tla)
+Parsing file /tmp/tlc-5911186435009574492/Naturals.tla (jar:file:/tmp/tla/tla2tools.jar!/tla2sany/StandardModules/Naturals.tla)
+Parsing file /tmp/tlc-5911186435009574492/FiniteSets.tla (jar:file:/tmp/tla/tla2tools.jar!/tla2sany/StandardModules/FiniteSets.tla)
+Parsing file /tmp/tlc-5911186435009574492/TLC.tla (jar:file:/tmp/tla/tla2tools.jar!/tla2sany/StandardModules/TLC.tla)
+Parsing file /tmp/tlc-5911186435009574492/Sequences.tla (jar:file:/tmp/tla/tla2tools.jar!/tla2sany/StandardModules/Sequences.tla)
 Semantic processing of module Naturals
 Semantic processing of module Sequences
 Semantic processing of module FiniteSets
 Semantic processing of module TLC
 Semantic processing of module KeyStore
 Linting of module KeyStore
-Starting... (2026-12-01 14:01:51)
+Starting... (2026-12-01 14:31:56)
 Computing initial states...
-Finished computing initial states: 1 distinct state generated at 2026-12-01 14:01:51.
+Finished computing initial states: 1 distinct state generated at 2026-12-01 14:31:56.
 Error: Action property MonoNext is violated.
 Error: The behavior up to this point is:
 State 1: <Initial predicate>
@@ -345,7 +345,7 @@ State 7: <WriteReplica(o1,"p") line 172, col 5 to line 181, col 92 of module Key
 /\ mem = [next |-> 2, floor |-> 0, bound |-> (0 :> NoOp @@ 1 :> NoOp @@ 2 :> NoOp)]
 /\ outages = 0
 
-412 states generated, 218 distinct states found, 121 states left on queue.
+295 states generated, 163 distinct states found, 91 states left on queue.
 The depth of the complete state graph search is 7.
-Finished in 00s at (2026-12-01 14:01:51)
-exit=13 wall=0s
+Finished in 00s at (2026-12-01 14:31:56)
+exit=13 wall=1s

@@ -1,0 +1,324 @@
+# TLA+ models of PQAA (spec §6–§8)
+
+Every result here is **[MC]**: TLC model checking with small, fixed constants. It shows that
+no counterexample exists *within those bounds and under the stated abstractions*. None of
+it is a proof. The spec is [`docs/protocol-spec.md`](../docs/protocol-spec.md) on
+`research/v0.1` (it includes the `callGas` change and the §7.3 update from the Rust review).
+
+| File | Contents |
+|---|---|
+| `KeyStore.tla` | Signer key store, spec §7 (property P1, crash/rollback rules, A-MONO) |
+| `Account.tla` | On-chain account, spec §4–§6, adversarial environment (P2–P9) |
+| `MCAccount.tla` | Concrete constants for the `MC_*.cfg` configurations |
+| `KS_*.cfg`, `MC_*.cfg` | One TLC configuration per check |
+| `results/*.out` | TLC output, including every counterexample trace |
+| `results/SUMMARY.md` | Table generated from `results/*.out` by `summarize.py` |
+| `run.sh`, `gen.sh` | Run one config; regenerate an `MC_*.cfg` |
+
+Running a check: `TLA2TOOLS=/path/tla2tools.jar ./run.sh KeyStore KS_AMONO` or
+`./run.sh MCAccount MC_Safety3`. Results were produced with the `tla2tools.jar` asset of the
+TLA+ v1.8.0 release (it reports `Version 2026.11.28.004411`), OpenJDK 17, `-workers 2
+-Xmx3g`, on a 4-core / 7 GB machine. TLC's deadlock check is off: a finished system may stop.
+
+## 1. KeyStore.tla (spec §7)
+
+**State.** One LMS key with `N` leaves. Each replica (a primary `p` and a witness `w`) holds
+a persistent `[next, floor, bound]`. The process holds the same thing in memory. There are
+offline backups, a set of unreachable replicas, and one client request per operation in
+`Ops`. Each request moves through `idle → wrsv → bind → wbind → sign → done`. A signature
+on leaf `n` for operation `o` is the digest `<<n, o>>`, because the EIP-712 digest commits
+to `nonce = n`.
+
+**Actions → spec.**
+
+| Action | Spec |
+|---|---|
+| `Reserve`, `Bind`, `BindRefused`, `Sign` | §7.1 leaf state machine. `bind` only for Reserved (`floor ≤ n < next`, no digest) or the same `Bound(D)`. Sign only for `Bound(D)`, after the binding is durable. |
+| `StartWrite`, `WriteReplica` | §7.2 durable write: snapshot memory, then write every replica in any order. Each replica write is atomic (tmp + fsync + rename + dir fsync). `SerializeWrites` = mutex + `flock`. |
+| `WriteFails`, `Outage`, `Heal` | §7.3 unreachable replica ⇒ the operation fails; never write to fewer replicas |
+| `Crash` | §7.3 crash at any step. A request holding a durable reservation MAY keep it across the restart (separate reserve and sign processes); other in-flight leaves are lost. |
+| `Open`, `Repair` | §7.3 recovery: `next = max`, union of bindings, `Equivocation` halts signing, `RollbackDetected`. Differing replicas are repaired before any further operation (`WriteBackOnOpen`). |
+| `ChainSync` | §7.3 `next := max(next, maxUsed+1)`. Leaves skipped by the jump and Reserved leaves `≤ maxUsed` are burnt (`floor`). |
+| `Backup`, `Restore` | Restore-from-backup of a replica subset allowed by `RollbackMode` |
+| `Include` | Compromised relayer: may put any released signature on chain, or withhold it forever |
+
+**Properties.** `P1`: no leaf released for two digests. `P1Bound`: no leaf is ever bound, even
+only in memory, to two digests. `CrashWaste`: every burnt leaf was held by a request that
+crashed or failed, or was burnt by chain sync. `NoSyncJump`: under A-MONO the chain-sync
+jump never moves `next`. `MonoNext` (action property): `next` never decreases on a replica
+that is never restored, and never decreases in memory while the process stays up.
+
+**Constants.** `Replicas = {p, w}`, `Witness = w`, `N = 3`, `Ops = {o1, o2}` (two
+concurrent requests), `ChainSyncOn = TRUE`. The rest are per config, below.
+
+## 2. Account.tla (spec §4–§6)
+
+**State.** `chain` is a sequence of blocks. Each block holds one transaction, the event it
+produced, the full account state after it, and its timestamp, so "same transaction" = "same
+block" = "same TLC step". The other variables are `now`, `released` (every signature an
+honest signer released, all of them known to the adversary), the honest signers' cursors,
+and a reorg counter. The account state is `[epoch, master, used, grants, appr]` (§4).
+
+**Transaction processing** (`Process`) follows §6.1 steps 1–5 in order, then the §6.2
+chain checks and consumption, then the §6.3 effect. A failed check reverts and nothing
+changes. Where the spec is silent the model follows `contracts/src/PQAuthorityAccount.sol`:
+- `Revoke` requires `op.grantId` to be the target or one of its ancestors (a grant-chain check).
+- Value is pre-deducted from budgets and refunded if the call fails.
+- `ApproveRule` switches between the spec's and the contract's `ApproveTyped` rule (§5, issue S3).
+
+**Environment.**
+
+| Actor | Modelled as |
+|---|---|
+| Honest master and honest agent `ak1` | `HonestSign`: sign an intent on the next fresh leaf |
+| Signer with a broken store (`DoubleSign`) | `DoubleSignStep`: re-signs an already used leaf for another intent (A-MONO violated) |
+| Compromised relayer | `RelayerSubmit`: replays, reorders or withholds any released signature, on any fork, at any time. Chooses the gas (`GasGrief`: under-funded `callGas`) and, where targets may fail, the inner-call outcome. |
+| Adversarial agent `ak2` (`Compromised`) | `AdvSubmit`: any template in `AdvIntents` on any nonce. Templates exceed scope or `maxValuePerCall`, sub-delegate wider authority, use revoked grants, revoke as a non-live authoriser, and attempt master takeover. |
+| Forger | `AdvSubmit` on a `(key, leaf)` with **two distinct released messages**: any message (idealised OTS security) |
+| Downgrade | `AdvDowngrade`: signatures under a weak algorithm id 2 that anyone can forge for any key |
+| Chain | `Reorg(k)`: drop the last `k ≤ MaxReorgDepth` blocks (at most `MaxReorgs` times). Dropped transactions stay known and can be re-included. |
+| Time | `Tick`: `now` advances to `MaxTime`; deadlines, windows and expiry use it |
+
+Domain `"A"` is this account on this chain. Domain `"B"` stands for any other (account,
+chainId) pair. The honest agent signs for both domains with one key (P3).
+
+**Properties** (all are invariants over the current chain; every reorged history is itself
+a reachable state, so they hold "on every chain history"):
+
+| ID | Formula | Meaning |
+|---|---|---|
+| P2 | `P2` | No two blocks share `(keyId, leaf)`, and no `(keyId, leaf)` backs two different accepted operations, counting signature-based ERC-1271 acceptances in the view variant |
+| P3 | `P3` | No operation accepted twice; every accepted op was signed for domain A |
+| P4 | `P4` | For every grant, value moved through it and its descendants ≤ initial `valueBudget`, and uses ≤ `maxUses` (ghost counters charged to the whole chain) |
+| P5 | `P5` | No `Execute`/`ApproveTyped`/`Grant` through a chain containing a grant revoked in an earlier block of the same chain; `isValidSignature` rejects approvals made through a revoked chain |
+| P6 | `P6` | Whatever a child grant did, its parent chain alone was authorised to do in the same pre-state (same item, value, time) |
+| P7 | `P7`, `Authentic` | Every accepted signature was verified under LMS, the algorithm its keyId commits to; every accepted op was released by its key's holder, made with a compromised key, or forged on a double-signed leaf |
+| P8 | `P8` | The block's leaf is unused before and used after, nothing else is consumed, and every honoured ERC-1271 approval's leaf is consumed |
+| P9 | `P9`, `P9R`, `P9Effect` | Temporal, see §4 |
+
+## 3. Results
+
+Distinct-state counts and TLC wall-clock times are copied from `results/*.out`
+(`results/SUMMARY.md` lists every run).
+
+### 3.1 Properties that hold [MC]
+
+| Property | Config | Constants (beyond the defaults in §1/§2) | Distinct states | Time | Result |
+|---|---|---|---|---|---|
+| P1, P1Bound, CrashWaste, NoSyncJump, MonoNext | `KS_AMONO` | A-MONO (witness never restored), serialised writes, repair on open, ≤2 crashes, ≤2 restores, ≤1 extra backup, ≤1 replica outage | 28,861,197 | 489 s | holds [MC] |
+| same | `KS_AMONO_noWB` | as above, no repair on open | 30,488,854 | 626 s | holds [MC] |
+| same | `KS_AMONO_L` | ≤3 crashes, ≤3 restores, ≤2 extra backups, no outages | 68,725,662 | 1,642 s | holds [MC] |
+| P2, P3, P4, P5, P6, P7, P8, Authentic, Forged | `MC_Safety3` | keys mk1, mk2, ak1, ak2; ak2 compromised; ak1's store double-signs; 2 leaves/key; `MaxTime = 2`; ≤3 grants; chains of ≤3 blocks; 1 reorg of depth ≤2; gas griefing and failing targets on; contract approve rule; 5 honest intents, 11 adversarial templates | 1,177,488 | 280 s | holds [MC] |
+| same | `MC_Safety` | as above with chains of ≤4 blocks | SAFETY_STATES | SAFETY_TIME | SAFETY_RESULT |
+| P2, P4, P5, P6, P8 at delegation depth 3 | `MC_Deleg` | keys mk1, ak2 (compromised); 4 leaves; ≤4 grants; chain g2 → g3 → g4 with wider declared params at every level; master may revoke g2; ≤5 blocks | 345,224 | 106 s | holds [MC] |
+| P7, Authentic under downgrade attempts | `MC_Down_P7` | `MC_Safety3` plus weak-algorithm (id 2) signatures for any key | 43,506 | 11 s | holds [MC] |
+| P9R, P9Effect | `MC_Live_P9R` | keys mk1, ak1, ak2; `MaxTime = 1`; 1 reorg of depth 1; contract approve rule; `callGas` check on; relayer may under-fund gas; ak2 may approve m1 | 808 | 2 s | holds [MC] |
+| P9R, P9Effect | `MC_Live2_P9R` | 4 keys, 3 leaves, `MaxTime = 2`, 2 reorgs of depth ≤2, master revoke + rotate, two honest Executes sharing a budget, adversarial co-delegate that approves and spends | 4,099,053 | 1,707 s | holds [MC] |
+
+### 3.2 Counterexamples TLC must find (the models have teeth)
+
+| Config | What is broken | Violated | Trace states | Counterexample |
+|---|---|---|---|---|
+| `KS_ALL` | all-replica restore allowed (A-MONO violated) | P1 | 22 | o1 signs leaf 0; the relayer withholds it; crash; both replicas restored from the key-generation backup; recovery sees `next = 0`, with no `RollbackDetected`; o2 signs leaf 0 |
+| `KS_PARTIAL` | each restore partial, but two in a row | P1 | 23 | as `KS_ALL`, with p and then w restored separately while the process is down (issue S2) |
+| `KS_RACE` | durable writes not serialised, no rollback at all | P1 | 25 | an older snapshot is renamed over a newer one; after a crash leaf 1 is re-issued (issue S1) |
+| `KS_RACE_MONO` | same | MonoNext | 7 | `next` decreases on a replica that was never restored |
+| `MC_Bug_View1271_P2` | ERC-1271 verifies the PQ signature in a view, without consuming | P2 | 4 | ak1's store double-signs leaf 0 (for domains A and B); the honest op on leaf 0 lands on chain, and a forged 1271 signature on the same leaf is also honoured |
+| `MC_Bug_View1271_P8` | same | P8 | 3 | a 1271 signature is honoured while its leaf is unconsumed |
+| `MC_Bug_ConsumeOnSuccess_P2` | `used` set only when the inner call succeeds | P2 | 4 | the relayer lands an Execute with a failing call, then the same leaf is used again |
+| `MC_Bug_ConsumeOnSuccess_P3` | same | P3 | 4 | the same signed op is accepted twice |
+| `MC_Bug_ConsumeOnSuccess_P8` | same | P8 | 3 | a use is consumed without the leaf |
+| `MC_Bug_NoAncestorCheck_P4/P5/P6` | `authorised`/`live` check only the grant itself | P4, P5, P6 | 4, 5, 3 | ak2 creates a wide child g3: spends beyond g2's budget (P4); approves after g2 is revoked (P5); does what g2 could not (P6) |
+| `MC_Bug_NoAncestorCheck_Deleg_P4/P6` | same, depth-3 chain | P4, P6 | 5, 4 | the same through g2 → g3 → g4 |
+| `MC_Bug_NoAlgCommit_P7` | `keyId = H(pk)`; algorithm taken from the envelope | P7 | 2 | a weak-algorithm forgery under an honest key is accepted |
+| `MC_Bug_NoDomain_P3` | digest does not bind chainId / account | P3 | 3 | ak1's signature for domain B is replayed on A |
+| `MC_P5Literal` | none (protocol as specified); checks P5's literal wording | P5Literal | 5 | revoked g2's key still revokes its child g3 (issue S5) |
+| `MC_Live_P9` | none; unrefined P9 | P9 | 8 | ak2's live approval of m1 blocks ak1's `ApproveTyped(m1)` forever (issue S4) |
+| `MC_Live_SPEC_P9R`, `MC_Live2_SPEC_P9R` | spec's approve rule ("absent or expired") | P9R | 10, 6 | ak2 approves m1; the master revokes ak2's grant; ak1's `ApproveTyped(m1)` still reverts (issue S3) |
+| `MC_Live_NoGasCheck_Effect`, `MC_Live2_NoGasCheck_Effect` | no `callGas` check | P9Effect | 10, 5 | the relayer submits ak1's Execute with too little gas; the call fails, and the leaf and use are burnt |
+
+Liveness traces end in a lasso: the last state stutters forever while the honest op stays
+viable and unincluded.
+
+### 3.3 Reachability canaries
+
+Each `MC_Can_*` invariant states that something does **not** happen. TLC refutes every
+one, so each of these behaviours is reachable and the passing safety results are not
+vacuous:
+- an op accepted on a forged, double-signed leaf;
+- an op signed with a compromised key;
+- a wide child grant created, and used through a chain of depth 2 and of depth 3;
+- a revoke, a master rotation, and a valid ERC-1271 approval;
+- a failed inner call;
+- a reorg;
+- a signature released for the other domain.
+
+## 4. P9 (trust liveness): formalisation and fairness
+
+`SpecViable(s)` encodes P9's preconditions for a released honest operation:
+- it is signed for this domain and within its deadline;
+- its nonce is unused;
+- its key is the master, or every grant on its chain is live (not revoked, current epoch,
+  inside its window) with uses, budget, per-call value and scope for the op;
+- an `ApproveTyped` has `approvalExpiry > now`.
+
+`SpecViableR` adds "no approval of the same digest is currently valid". The properties are:
+- `P9  ≜ ∀ s: <>[](s ∉ released ∨ OnChain(s) ∨ ¬SpecViable(s))`
+- `P9R`: the same with `SpecViableR`
+- `P9Effect ≜ ∀ s: <>[](s ∉ released ∨ OnChainWithSuccessfulCall(s) ∨ (¬OnChain(s) ∧ ¬SpecViableR(s)))`.
+  An op that is on chain with a failed call is not excused.
+
+**Fairness assumptions** (`LiveSpec`):
+1. Weak fairness of `HonestInclude(s)` for every possible honest signature: if a released
+   honest op stays includable, some honest path eventually includes it with full gas. The
+   relayer may still withhold, reorder, front-run, or submit with too little gas.
+2. Reorgs are bounded: at most `MaxReorgs` of depth ≤ `MaxReorgDepth`.
+3. Nothing else is fair. The adversary may act or idle, honest signers need not sign, and
+   time may stop.
+4. Honest targets never revert (`TargetsMayFail = FALSE`), so any failed inner call comes
+   from the relayer.
+
+`MaxChain` limits only adversarial submissions. Honest inclusion is never cut off by the
+bound, which would otherwise create false liveness violations. The chain stays finite
+because each block consumes a distinct `(keyId, leaf)`.
+
+## 5. Spec §7.3 update (Rust review): how the model covers it
+
+1. *Reserved-without-digest leaves MAY persist across restarts.* `Crash` lets any request
+   with a durable reservation keep it and call `bind` after recovery. P1 and P1Bound still
+   hold under A-MONO in `KS_AMONO`, `KS_AMONO_noWB` and `KS_AMONO_L`.
+2. *Chain sync burns skipped leaves and Reserved leaves ≤ maxUsed.* A persistent `floor`
+   (max-merged on recovery) blocks `bind` below it; `BindRefused` returns an error. In the
+   model, chain sync burns surviving reservations, while under A-MONO its jump never moves
+   `next` (`NoSyncJump`).
+3. *Unreachable replica ⇒ operation fails.* `Outage`/`Heal` plus `WriteFails`. A write
+   never completes on fewer replicas, and the failed request's leaf counts in `CrashWaste`.
+4. *Differing replicas are repaired before any further operation.* `Open` computes the
+   differing set and `Repair` writes the merged state. Every request action waits for the
+   repair (`Ready`). `KS_AMONO_noWB` shows P1 does not depend on repair as long as A-MONO
+   holds; repair still matters for the next rollback (issue S2).
+
+## 6. Spec issues found
+
+Numbered S1–S10. Each says whether TLC demonstrates it [MC] or whether it is an analytical
+observation that was not model-checked [ANALYSIS]. The model does **not** patch any of
+them away: where the spec and the contract differ, both behaviours are configurable.
+
+**S1. §7.2 must require serialised durable writes. [MC, `KS_RACE`, `KS_RACE_MONO`]**
+§7.2 defines one durable write but does not say that concurrent writes (two threads, or
+the separate `reserve` and `sign` processes that §7.3 now allows) must be serialised.
+Without that, P1 fails with no rollback at all (25-state trace):
+1. Request o1 snapshots `next = 1`.
+2. Request o2 reserves leaf 1, binds it, writes, and signs `<<1, o2>>`.
+3. o1's older snapshot is renamed over both replicas.
+4. The process crashes and recovers with `next = 1`.
+5. Leaf 1 is reserved again and signed for o1.
+
+`MonoNext` breaks after 7 steps. The Rust store already takes an in-process mutex plus
+`flock` on every replica and reloads under the lock (`rust/README.md`). The spec should
+make this normative: *all reads-modify-writes of the store are serialised across threads
+and processes*.
+
+**S2. A-MONO has to be read literally: "partial" restores can add up to a total one. [MC, `KS_PARTIAL`]**
+With every individual restore partial (never all replicas at once), TLC finds a P1
+violation:
+1. Leaf 0 is signed for o1.
+2. The process crashes.
+3. The primary is restored from the key-generation backup, then the witness is restored too.
+4. On recovery both replicas agree (`RollbackDetected` is not even raised), and leaf 0 is
+   signed for o2.
+
+A-MONO as written ("at least one replica is never rolled back") excludes this, but
+operators will read "restore one replica at a time" as safe. Suggested operational
+wording: *never restore a replica unless another replica is current, and finish repair
+before restoring another one.* `KS_ALL` is the required all-replica counterexample
+(22 states). The relayer withholds the first signature, so chain sync cannot help.
+
+**S3. §6.3 `ApproveTyped` "absent or expired" blocks re-approval; the contract differs. [MC, `MC_Live_SPEC_P9R`, `MC_Live2_SPEC_P9R`]**
+The spec rejects `ApproveTyped` while `approvals[D]` exists and is unexpired, even when
+that approval is no longer valid (grant revoked, or old epoch after `Rotate`). The trace:
+1. Adversarial delegate `ak2` approves `m1`.
+2. The master revokes `ak2`'s grant.
+3. The honest, live delegate's `ApproveTyped(m1)` now reverts until the stale approval's
+   expiry, which the attacker chose.
+
+The same happens to the master after a rotation. P9 (and P9R) fail. The contract instead
+reverts only if the existing approval is *currently valid* (`_approvalValid`). With that
+rule P9R holds (`MC_Live_P9R`, `MC_Live2_P9R`). The spec should adopt the contract's rule.
+
+**S4. P9 as stated is not satisfiable: a valid approval by another authority front-runs. [MC, `MC_Live_P9`]**
+Even with the contract rule, a *live* co-delegate can approve the same digest first, and
+the honest delegate's op then reverts `AlreadyApproved` for as long as that approval is
+valid. P9 must also excuse "an approval of the same digest is already valid". That is P9R.
+Its preconditions should also say explicitly: within `deadline`, every ancestor live,
+budget and uses left on the whole chain, current epoch. `SpecViable` encodes them.
+
+**S5. P5 wording contradicts §6.3 `Revoke`. [MC, `MC_P5Literal`]**
+P5 says no operation authorised through a revoked grant succeeds. But §6.3 lets a
+non-live authoriser `Revoke`, so after the master revokes g2, g2's key can still revoke its
+child g3 (4-step trace). This is harmless, since revoking only restricts. P5 should be
+scoped to `Execute`, `ApproveTyped` and `Grant`, as `P5` in the model is.
+
+**S6. P8 wording vs failed `Execute`; P4 "uses". [ANALYSIS]**
+§6.3 consumes the leaf and a use when the inner call fails. "Effect applied" in P8 must
+therefore mean the account-level effect (use consumed plus the `Executed(…, false)`
+event), not the inner call. That is how `P8` is stated. Likewise P4's "number of uses"
+must count only `Execute`, `ApproveTyped` and `Grant`, because `Revoke` and `Rotate`
+consume no grant use.
+
+**S7. Revoke authority: "key of" vs grant chain. [ANALYSIS]**
+§6.3 says the signer must be "the master or the key of `targetGrantId` or of one of its
+ancestors". The contract checks that `op.grantId` *is* the target or an ancestor (grant
+identity, not key identity). The two differ when one key holds grants in different
+subtrees. The model follows the contract; the spec text should say "grant".
+
+**S8. P2's scope is per account. [ANALYSIS, not modelled]**
+`used` is per account. If one delegate key is registered in two accounts and its store
+double-signs a leaf, the forger can use that leaf once in *each* account. P2 should say
+"per account", and the signer guidance should say one store per key across all accounts.
+P3's cross-domain part holds [MC] because the digest binds the domain
+(`MC_Bug_NoDomain_P3` shows what fails without it).
+
+**S9. Exhaustion reserve vs censorship of `Rotate`. [ANALYSIS, not modelled]**
+With `R = 1`, the master's last leaf is held back for `Rotate`. If that signed `Rotate`
+has a finite `deadline` and is withheld past it, the leaf is spent off-chain (re-signing
+it would break P1) and the master can never act again: the account is locked. Recommend
+signing the reserved `Rotate` with `deadline = 2^64-1` and submitting it directly, or
+`R ≥ 2` for master keys.
+
+**S10. "A crash loses at most the in-flight leaf" is per concurrent request. [MC, `CrashWaste`]**
+With k concurrent requests, a crash or a failed write (unreachable replica) can burn up to
+k leaves. Chain sync additionally burns reservations below the on-chain maximum (§7.3 (2)).
+`CrashWaste` checks that every burnt leaf falls in one of these classes.
+
+The `callGas` change (§6.3) closes the gas-griefing hole: with the check, P9Effect holds
+(`MC_Live_P9R`, `MC_Live2_P9R`). Without it (`BugNoGasCheck`) a compromised relayer
+under-funds the call, burns the honest delegate's leaf and use, and P9Effect fails
+(`MC_Live_NoGasCheck_Effect`, `MC_Live2_NoGasCheck_Effect`). Plain P9 still "holds" in
+that variant (`MC_Live_NoGasCheck`) because the op *was* accepted. That is why the
+effect-level property is needed.
+
+## 7. What is NOT covered (abstraction gaps)
+
+- **Cryptography is idealised.** Signatures are records and verification is equality. LMS
+  is unforgeable unless one leaf has two released messages, in which case everything on
+  that leaf is forgeable. Hashes, Merkle proofs and EIP-712 encodings are collision-free:
+  a scope proof exists iff the item is in the scope set. Nothing here checks
+  `LmsVerifier.sol` or the Rust signer against RFC 8554. That is [TEST] evidence elsewhere.
+- **Bounds.** Values ≤ 3, uses ≤ 4, `MaxTime ≤ 2`, 2–4 leaves per key, ≤ 4 grants,
+  delegation depth ≤ 3 (`MAX_DEPTH = 4` in the spec), chains of 3–6 blocks, one or two
+  reorgs of depth ≤ 2, ≤ 3 crashes/restores, two replicas, two concurrent requests, one
+  counterparty message. A bug that needs more of any of these is not excluded.
+- **One account.** The second account and chain appear only as a second domain in signed
+  messages. Cross-account P2 (one key registered in two accounts) is not modelled (issue S8).
+- **EVM details are abstracted.** One transaction per block; no gas accounting beyond the
+  `callGas` check (the relayer's choice of `gasOk`); no re-entrancy (the contract is
+  `nonReentrant`); balances are folded into the inner call's nondeterministic outcome; no
+  `block.chainid` changes.
+- **Off-chain counterparties.** ERC-8001/8107 counterparties are reduced to "query
+  `isValidSignature` now". What they do with an approval later is out of scope.
+- **Key store.** One key, writes to one replica are atomic (no torn files, `fsync` is
+  honest), and the exhaustion reserve `R` is not modelled. P1 is only as good as A-MONO
+  plus serialised writes (issues S1, S2).
+- **Liveness** relies on the fairness assumptions in §4 and is checked only on the small
+  `MC_Live*` models.

@@ -2,7 +2,7 @@
 # gen.sh NAME CHAIN "INVARIANTS" [VAR=VAL ...]  -> tla/NAME.cfg  (Account configs)
 n=$1; CHAIN=$2; INV=$3; shift 3
 for kv in "$@"; do export "$kv"; done
-cd /code/post-quantum-agent-authority/tla
+cd "$(dirname "$0")"
 [ -z "$KEYS" ] && KEYS='{"mk1", "mk2", "ak1", "ak2"}'
 [ -z "$DS" ] && DS='{"ak1"}'
 cat > $n.cfg <<EOF

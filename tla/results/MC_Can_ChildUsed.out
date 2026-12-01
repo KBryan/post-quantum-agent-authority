@@ -1,11 +1,11 @@
 TLC2 Version 2026.11.28.004411 (rev: 40a7882)
-Running breadth-first search Model-Checking with fp 6 and seed 2579497443294297965 with 2 workers on 4 cores with 2731MB heap and 64MB offheap memory [pid: 4518] (Linux 6.1.155+ amd64, Debian 17.0.21.1 64bit, MSBDiskFPSet, DiskStateQueue).
+Running breadth-first search Model-Checking with fp 95 and seed 4246730800579410473 with 2 workers on 4 cores with 2731MB heap and 64MB offheap memory [pid: 9576] (Linux 6.1.155+ amd64, Debian 17.0.21.1 64bit, MSBDiskFPSet, DiskStateQueue).
 Parsing file /code/post-quantum-agent-authority/tla/MCAccount.tla
 Parsing file /code/post-quantum-agent-authority/tla/Account.tla
-Parsing file /tmp/tlc-2452373114721591673/Naturals.tla (jar:file:/tmp/tla/tla2tools.jar!/tla2sany/StandardModules/Naturals.tla)
-Parsing file /tmp/tlc-2452373114721591673/Sequences.tla (jar:file:/tmp/tla/tla2tools.jar!/tla2sany/StandardModules/Sequences.tla)
-Parsing file /tmp/tlc-2452373114721591673/FiniteSets.tla (jar:file:/tmp/tla/tla2tools.jar!/tla2sany/StandardModules/FiniteSets.tla)
-Parsing file /tmp/tlc-2452373114721591673/TLC.tla (jar:file:/tmp/tla/tla2tools.jar!/tla2sany/StandardModules/TLC.tla)
+Parsing file /tmp/tlc-14639019827016937961/Naturals.tla (jar:file:/tmp/tla/tla2tools.jar!/tla2sany/StandardModules/Naturals.tla)
+Parsing file /tmp/tlc-14639019827016937961/Sequences.tla (jar:file:/tmp/tla/tla2tools.jar!/tla2sany/StandardModules/Sequences.tla)
+Parsing file /tmp/tlc-14639019827016937961/FiniteSets.tla (jar:file:/tmp/tla/tla2tools.jar!/tla2sany/StandardModules/FiniteSets.tla)
+Parsing file /tmp/tlc-14639019827016937961/TLC.tla (jar:file:/tmp/tla/tla2tools.jar!/tla2sany/StandardModules/TLC.tla)
 Semantic processing of module Naturals
 Semantic processing of module Sequences
 Semantic processing of module FiniteSets
@@ -14,9 +14,9 @@ Semantic processing of module Account
 Semantic processing of module MCAccount
 Linting of module Account
 Linting of module MCAccount
-Starting... (2026-12-01 13:40:53)
+Starting... (2026-12-01 14:23:43)
 Computing initial states...
-Finished computing initial states: 1 distinct state generated at 2026-12-01 13:40:53.
+Finished computing initial states: 1 distinct state generated at 2026-12-01 14:23:43.
 Error: Invariant Can_ChildUsed is violated.
 Error: The behavior up to this point is:
 State 1: <Initial predicate>
@@ -27,78 +27,8 @@ State 1: <Initial predicate>
 /\ reorgs = 0
 /\ hnext = [mk1 |-> 0, mk2 |-> 0, ak1 |-> 0, ak2 |-> 0]
 
-State 2: <HonestSign([key |-> "mk1", t |-> [type |-> "Revoke", msg |-> "none", dom |-> "A", gid |-> 0, nonce |-> 0, target |-> "none", value |-> 0, aexp |-> 0, dkey |-> "none", gp |-> [scope |-> {}, maxPer |-> 0, budget |-> 0, uses |-> 0, va |-> 0, vu |-> 0], rtarget |-> 2, newKey |-> "none", deadline |-> 2]]) line 245, col 5 to line 250, col 39 of module Account>
-/\ signed = { [ key |-> "mk1",
-    t |->
-        [ type |-> "Revoke",
-          msg |-> "none",
-          dom |-> "A",
-          gid |-> 0,
-          nonce |-> 0,
-          target |-> "none",
-          value |-> 0,
-          aexp |-> 0,
-          dkey |-> "none",
-          gp |->
-              [ scope |-> {},
-                maxPer |-> 0,
-                budget |-> 0,
-                uses |-> 0,
-                va |-> 0,
-                vu |-> 0 ],
-          rtarget |-> 2,
-          newKey |-> "none",
-          deadline |-> 2 ] ] }
-/\ now = 0
-/\ chain = <<>>
-/\ released = { [ msg |->
-        [ type |-> "Revoke",
-          msg |-> "none",
-          dom |-> "A",
-          gid |-> 0,
-          nonce |-> 0,
-          target |-> "none",
-          value |-> 0,
-          aexp |-> 0,
-          dkey |-> "none",
-          gp |->
-              [ scope |-> {},
-                maxPer |-> 0,
-                budget |-> 0,
-                uses |-> 0,
-                va |-> 0,
-                vu |-> 0 ],
-          rtarget |-> 2,
-          newKey |-> "none",
-          deadline |-> 2 ],
-    pk |-> "mk1",
-    leaf |-> 0,
-    alg |-> 1 ] }
-/\ reorgs = 0
-/\ hnext = [mk1 |-> 1, mk2 |-> 0, ak1 |-> 0, ak2 |-> 0]
-
-State 3: <AdvSubmit line 282, col 9 to line 284, col 73 of module Account>
-/\ signed = { [ key |-> "mk1",
-    t |->
-        [ type |-> "Revoke",
-          msg |-> "none",
-          dom |-> "A",
-          gid |-> 0,
-          nonce |-> 0,
-          target |-> "none",
-          value |-> 0,
-          aexp |-> 0,
-          dkey |-> "none",
-          gp |->
-              [ scope |-> {},
-                maxPer |-> 0,
-                budget |-> 0,
-                uses |-> 0,
-                va |-> 0,
-                vu |-> 0 ],
-          rtarget |-> 2,
-          newKey |-> "none",
-          deadline |-> 2 ] ] }
+State 2: <AdvSubmit line 289, col 9 to line 291, col 73 of module Account>
+/\ signed = {}
 /\ now = 0
 /\ chain = << [ src |-> "compromised",
      post |->
@@ -198,54 +128,12 @@ State 3: <AdvSubmit line 282, col 9 to line 284, col 73 of module Account>
            ach |-> <<2>>,
            consumed |-> TRUE ],
      ts |-> 0 ] >>
-/\ released = { [ msg |->
-        [ type |-> "Revoke",
-          msg |-> "none",
-          dom |-> "A",
-          gid |-> 0,
-          nonce |-> 0,
-          target |-> "none",
-          value |-> 0,
-          aexp |-> 0,
-          dkey |-> "none",
-          gp |->
-              [ scope |-> {},
-                maxPer |-> 0,
-                budget |-> 0,
-                uses |-> 0,
-                va |-> 0,
-                vu |-> 0 ],
-          rtarget |-> 2,
-          newKey |-> "none",
-          deadline |-> 2 ],
-    pk |-> "mk1",
-    leaf |-> 0,
-    alg |-> 1 ] }
+/\ released = {}
 /\ reorgs = 0
-/\ hnext = [mk1 |-> 1, mk2 |-> 0, ak1 |-> 0, ak2 |-> 0]
+/\ hnext = [mk1 |-> 0, mk2 |-> 0, ak1 |-> 0, ak2 |-> 0]
 
-State 4: <AdvSubmit line 282, col 9 to line 284, col 73 of module Account>
-/\ signed = { [ key |-> "mk1",
-    t |->
-        [ type |-> "Revoke",
-          msg |-> "none",
-          dom |-> "A",
-          gid |-> 0,
-          nonce |-> 0,
-          target |-> "none",
-          value |-> 0,
-          aexp |-> 0,
-          dkey |-> "none",
-          gp |->
-              [ scope |-> {},
-                maxPer |-> 0,
-                budget |-> 0,
-                uses |-> 0,
-                va |-> 0,
-                vu |-> 0 ],
-          rtarget |-> 2,
-          newKey |-> "none",
-          deadline |-> 2 ] ] }
+State 3: <AdvSubmit line 289, col 9 to line 291, col 73 of module Account>
+/\ signed = {}
 /\ now = 0
 /\ chain = << [ src |-> "compromised",
      post |->
@@ -439,33 +327,11 @@ State 4: <AdvSubmit line 282, col 9 to line 284, col 73 of module Account>
            ach |-> <<3, 2>>,
            consumed |-> TRUE ],
      ts |-> 0 ] >>
-/\ released = { [ msg |->
-        [ type |-> "Revoke",
-          msg |-> "none",
-          dom |-> "A",
-          gid |-> 0,
-          nonce |-> 0,
-          target |-> "none",
-          value |-> 0,
-          aexp |-> 0,
-          dkey |-> "none",
-          gp |->
-              [ scope |-> {},
-                maxPer |-> 0,
-                budget |-> 0,
-                uses |-> 0,
-                va |-> 0,
-                vu |-> 0 ],
-          rtarget |-> 2,
-          newKey |-> "none",
-          deadline |-> 2 ],
-    pk |-> "mk1",
-    leaf |-> 0,
-    alg |-> 1 ] }
+/\ released = {}
 /\ reorgs = 0
-/\ hnext = [mk1 |-> 1, mk2 |-> 0, ak1 |-> 0, ak2 |-> 0]
+/\ hnext = [mk1 |-> 0, mk2 |-> 0, ak1 |-> 0, ak2 |-> 0]
 
-188 states generated, 130 distinct states found, 115 states left on queue.
+186 states generated, 128 distinct states found, 113 states left on queue.
 The depth of the complete state graph search is 4.
-Finished in 00s at (2026-12-01 13:40:53)
+Finished in 01s at (2026-12-01 14:23:43)
 exit=12 wall=1s
