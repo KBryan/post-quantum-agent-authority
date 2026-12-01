@@ -91,6 +91,10 @@ On-chain facts were read from Ethereum mainnet at block ≈ 26,535,569 (Fusaka/B
 | EIP-8052 / EIP-7619 | Falcon-512 precompile(s) | Draft | Same, for Falcon |
 | EIP-7885 | NTT precompile | Draft | Building block for lattice verifiers in EVM |
 | EIP-8288 | In-mempool STARK aggregation of PQ signatures (frame mode) | Draft | Long-term cost reduction; orthogonal |
+| ERC-7710 | Smart-contract delegation: `redeemDelegations` with an opaque permission context | Draft | Same *category* as PQAA grants. Authority encoding is implementation-defined, so PQAA could be exposed as a 7710 manager |
+| ERC-7715 | Wallet RPC to request permissions | Draft | Natural home for an "approve this typed message" request to PQ accounts |
+| ERC-7579 / ERC-6900 | Modular accounts (validators, executors) | Draft | PQAA's checks could be packaged as a validator module |
+| Safe `signMessage` | Pre-approved message hashes; `isValidSignature` with an empty signature | De-facto standard | Precedent for PQAA's bind-then-verify |
 
 No precompile for LMS, XMSS or SLH-DSA has been proposed. LMS needs none, because
 `SHA256` (0x02) has been available since Frontier.
