@@ -10,7 +10,7 @@ contract Target { uint256 public x; function set(uint256 v) external { x = v; } 
 contract RustXCheck is Test {
     LmsHarness h;
     string j;
-    string constant BIN = "/code/post-quantum-agent-authority/rust/target/release/pqaa";
+    string constant BIN = "../rust/target/release/pqaa"; // build first: cargo build --release (in rust/)
 
     function setUp() public {
         h = new LmsHarness();
@@ -107,7 +107,12 @@ contract RustXCheck is Test {
     }
 
     /// End to end: rust keygen -> account -> `pqaa digest execute` -> `pqaa reserve/sign` -> execute.
+    /// Rust CLI signs, Solidity account accepts. Run: PQAA_FFI=true forge test --profile ffi --match-test Ffi
     function testFfiEndToEnd() public {
+        if (!vm.envOr("PQAA_FFI", false)) {
+            vm.skip(true);
+            return;
+        }
         string memory dir = string.concat("/tmp/xcheck-key-", vm.toString(block.timestamp + gasleft()));
         _ffi(string.concat("rm -rf ", dir));
         string memory kg = _ffi(string.concat(BIN, " keygen --dir ", dir, " --lms H5 --ots W4 --witness ", dir, "-w"));

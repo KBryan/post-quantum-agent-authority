@@ -177,7 +177,8 @@ Steps 3–5 happen in the same transaction as the operation's effect. The effect
 happens together with step 5 or the transaction reverts and nothing is consumed. This is
 **atomic authority consumption**.
 
-Binding `nonce` to the LMS leaf `q` means that **each one-time key authorises at most one
+For LMS, `nonce < 2^h` always (`q` is a 32-bit index below `2^h`), so a larger `nonce` can never
+verify. Binding `nonce` to the LMS leaf `q` means that **each one-time key authorises at most one
 operation on-chain**. That holds even if the signer has leaked two signatures from the
 same leaf: whichever lands first consumes the leaf, and every later use is rejected.
 
@@ -251,14 +252,21 @@ independent medium) before the operation returns.
 
 ### 7.3 Crash and rollback rules
 
-- **Crash** at any point loses at most the in-flight leaf. A `Reserved` leaf with no
-  recorded digest is never signed after restart: it is skipped and counted as burnt.
+- **Crash** at any point loses at most the in-flight leaf. A leaf that is `Reserved` with no
+  recorded digest MAY be kept across restarts (so `reserve` and `sign` can be separate processes)
+  or burnt (`burn_reserved`). Either is safe, because binding happens before signing.
 - **Open/recovery:** load every replica and take `next = max(next_r)`. The bound-digest
   map is the union of all replicas. If two replicas record different digests for the
   same leaf, the store MUST refuse to sign (`Equivocation`). If the replicas disagree on
-  `next`, the store reports `RollbackDetected` and continues from the maximum.
-- **Chain sync (optional):** `next := max(next, maxUsedNonceOnChain + 1)`.
-- **Exhaustion reserve:** the last `R = 1` leaf of a master key is reserved for `Rotate`.
+  `next`, the store reports `RollbackDetected` and continues from the maximum. A rollback and a
+  crash between two replica writes look identical, so this is a warning, not proof of tampering.
+  Replicas that differ are repaired before any further operation.
+- **Unreachable replica:** the operation fails. The store never writes to fewer replicas than
+  the set fixed at key generation.
+- **Chain sync (optional):** `next := max(next, maxUsedNonceOnChain + 1)`. Leaves skipped by the
+  jump, and `Reserved` leaves `≤ maxUsedNonceOnChain`, become burnt and can never be bound.
+- **Exhaustion reserve:** the last `R` leaves are held back for `Rotate` (default `R = 1`). Delegate
+  keys, which are replaced through `Grant` rather than `Rotate`, SHOULD use `R = 0`.
 
 **Assumption A-MONO.** At least one replica is never rolled back. If every replica is
 restored from the same old snapshot, local state cannot detect it. Chain sync then closes
