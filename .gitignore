@@ -1,0 +1,9 @@
+contracts/out/
+contracts/cache/
+contracts/broadcast/
+rust/target/
+tla/**/states/
+tla/**/*.old
+*.toolbox/
+.env
+.env.*

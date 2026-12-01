@@ -1,0 +1,288 @@
+# PQAA Protocol Specification (v0.1, draft)
+
+Status: draft for review. Every normative statement here is mirrored by a check in
+`contracts/src`, `rust/`, or `tla/`. The evidence for each one is listed in
+[assurance-ledger.md](assurance-ledger.md).
+
+The key words MUST, MUST NOT, SHOULD and MAY are used as in RFC 2119.
+
+## 1. Layers and the one thing each layer owns
+
+| Layer | Owner in PQAA | Existing standard reused |
+|---|---|---|
+| Identity | ENS name → account address | ENS / ERC-137 (via ERC-8107) |
+| Trust | Web-of-trust edges between names | ERC-8107 (unchanged) |
+| Coordination | Multi-party intents and acceptances | ERC-8001 (unchanged) |
+| Authentication | Proving that a key signed a message | RFC 8554 LMS (NIST SP 800-208) |
+| Authorisation | Which key may do what, how often, until when | **PQAA account (this spec)** |
+| Execution | Performing the authorised call | The PQAA account / ERC-4337 / EIP-8141 |
+
+PQAA adds no identity, trust or coordination semantics. It is an **ERC-1271 smart
+account** whose signers use hash-based post-quantum keys and whose authority is
+explicit, bounded, revocable and single-use. ERC-8001 and ERC-8107 already accept
+ERC-1271 signers, so a PQAA account can take part in both without changing either.
+
+## 2. Notation
+
+- `H` = SHA-256. `keccak` = Keccak-256 as used by the EVM.
+- `u32(x)`, `u16(x)`, `u8(x)` = big-endian fixed-width encodings (RFC 8554 §3.1.1).
+- `‖` = byte concatenation.
+- `now` = `block.timestamp`.
+- An *account* `A` is one deployed `PQAuthorityAccount`.
+
+## 3. Authentication: algorithm suite
+
+### 3.1 Algorithm identifiers
+
+```
+ALG_LMS_SHA256 = 1   // RFC 8554 HSS/LMS with SHA-256/M32/N32. Stateful.
+// Reserved (not implemented in v0.1; dispatch reverts UnsupportedAlgorithm):
+ALG_ML_DSA_44  = 2   // FIPS 204, via a precompile (EIP-8051/EIP-8355) when available. Stateless.
+ALG_SLH_DSA    = 3   // FIPS 205. Stateless.
+ALG_FALCON_512 = 4   // via a precompile (EIP-8052) when available. Stateless.
+```
+
+A **key** is the pair `(alg, publicKeyBytes)`. Its identifier is
+
+```
+keyId = keccak(u8(alg) ‖ publicKeyBytes)
+```
+
+`keyId` commits to the algorithm, so a signature can only be checked under the
+algorithm that the key was registered with (downgrade resistance, §8.6).
+
+### 3.2 ALG_LMS_SHA256 encoding
+
+Public keys and signatures use the HSS encoding of RFC 8554 §6 so that the RFC's test
+vectors apply directly:
+
+```
+publicKeyBytes = u32(L) ‖ lms_type ‖ lmots_type ‖ I[16] ‖ T1[32]       (L = number of levels)
+signature      = u32(L-1) ‖ (signed_pub_key ‖ lms_sig)* ‖ lms_sig       (RFC 8554 §6.2)
+lms_sig        = u32(q) ‖ lmots_sig ‖ lms_type ‖ path[h][32]
+lmots_sig      = lmots_type ‖ C[32] ‖ y[p][32]
+```
+
+Permitted parameter sets (anything else MUST be rejected):
+
+| Kind | Names | Codes |
+|---|---|---|
+| LMS | `LMS_SHA256_M32_H5/H10/H15/H20/H25` | `0x05`–`0x09` |
+| LM-OTS | `LMOTS_SHA256_N32_W1/W2/W4/W8` | `0x01`–`0x04` |
+
+The verifier library (`LmsVerifier.sol`) accepts `1 ≤ L ≤ 8` so that RFC 8554 test
+vectors can be checked. **The account accepts only `L = 1`** (see §8.8 for why).
+
+Verification MUST:
+1. reject any input whose length differs from the exact length implied by its type codes;
+2. reject a signature whose `lms_type` or `lmots_type` differs from the public key's;
+3. reject `q ≥ 2^h`;
+4. compute the candidate root as in RFC 8554 Algorithms 4b and 6a, and accept iff it
+   equals `T1`.
+
+For `L = 1` the **signature index** is `q`. For `L > 1` it is
+`Σ q_i · Π_{j>i} 2^{h_j}` (reported by the library, unused by the account).
+
+### 3.3 Deterministic randomiser (signer-side)
+
+RFC 8554 lets the signer choose `C` at random. PQAA signers MUST derive it
+deterministically, so that signing the same `(q, message)` twice yields the same bytes:
+
+```
+C = H(I ‖ u32(q) ‖ u16(0xFFFD) ‖ u8(0xFF) ‖ SEED)
+x_q[i] = H(I ‖ u32(q) ‖ u16(i) ‖ u8(0xFF) ‖ SEED)          (RFC 8554 Appendix A)
+```
+
+This makes a retry after a crash idempotent. It does not make reuse of `q` for a
+*different* message safe: that still exposes chain values and enables forgery.
+
+## 4. Authorisation state (on-chain, per account)
+
+```
+epoch            : uint64                 // bumped on master rotation
+masterKeyId      : bytes32
+used[keyId][n]   : bitmap                 // consumed (keyId, nonce) pairs
+grants[g]        : Grant                  // g ≥ 1, sequential
+approvals[D]     : Approval               // ERC-1271 standing approvals
+nextGrantId      : uint256
+
+Grant {
+  parent        : uint256   // 0 = issued by master
+  keyId         : bytes32   // delegate key
+  scopeRoot     : bytes32   // Merkle root of permitted scope items (§5)
+  maxValuePerCall, valueBudget : uint256   // valueBudget decreases with use
+  usesLeft      : uint32
+  validAfter, validUntil : uint64
+  epoch         : uint64
+  depth         : uint8     // 1 for master-issued grants; ≤ MAX_DEPTH = 4
+  revoked       : bool
+}
+Approval { grantId : uint256, epoch : uint64, expiry : uint64 }   // exists iff expiry ≠ 0
+```
+
+## 5. Scope items (Merkle-committed authority)
+
+A grant's `scopeRoot` is the root of an OpenZeppelin `StandardMerkleTree`-compatible tree
+(sorted pairs, leaves double-hashed): `leaf = keccak(keccak(item))`.
+
+```
+SCOPE_CALL     = keccak("pqaa.scope.call")
+SCOPE_APPROVE  = keccak("pqaa.scope.approve")
+SCOPE_DELEGATE = keccak("pqaa.scope.delegate")
+
+item(call)     = abi.encode(SCOPE_CALL, target, bytes4 selector)    // selector 0x00000000 for empty calldata
+item(approve)  = abi.encode(SCOPE_APPROVE, domainSeparator, typeHash)
+item(delegate) = abi.encode(SCOPE_DELEGATE)
+```
+
+There is no wildcard. Calldata of length 1–3 MUST be rejected.
+An approve item names the counterparty's full EIP-712 domain separator, which already
+commits to its `chainId` and `verifyingContract`. A delegate therefore can only approve
+typed messages of one type for one contract on one chain. It can never approve, for
+example, a Permit2 transfer.
+
+## 6. Operations
+
+All operations are EIP-712 typed data under the domain
+`{name: "PQAA", version: "1", chainId, verifyingContract: A}`.
+Every operation starts with `grantId` (the authorising grant, `0` = master) and `nonce`.
+
+```
+Execute(uint256 grantId,uint256 nonce,address target,uint256 value,bytes data,uint64 deadline)
+ApproveTyped(uint256 grantId,uint256 nonce,bytes32 domainSeparator,bytes32 typeHash,bytes encodedData,uint64 approvalExpiry,uint64 deadline)
+Grant(uint256 grantId,uint256 nonce,bytes32 delegateKeyId,bytes32 scopeRoot,uint256 maxValuePerCall,uint256 valueBudget,uint32 maxUses,uint64 validAfter,uint64 validUntil,uint64 deadline)
+Revoke(uint256 grantId,uint256 nonce,uint256 targetGrantId,uint64 deadline)
+Rotate(uint256 grantId,uint256 nonce,bytes32 newKeyId,uint64 deadline)
+```
+
+Each call carries an `Auth` envelope:
+
+```
+Auth { bytes publicKey; bytes signature; bytes32[][] proofs }   // proofs[i] = scope proof for chain level i
+```
+
+### 6.1 Common checks (all operations)
+
+Let `op` be the typed operation and `D_op` its EIP-712 digest. The account MUST, in order:
+
+1. `now ≤ op.deadline`, else `Expired`.
+2. Resolve the authorising key: `keyId = keccak(u8(ALG_LMS_SHA256) ‖ auth.publicKey)`.
+   If `op.grantId = 0` then `keyId = masterKeyId`; otherwise `keyId = grants[op.grantId].keyId`. Else `WrongKey`.
+3. `used[keyId][op.nonce] = false`, else `NonceUsed`.
+4. Verify `auth.signature` over the 32-byte message `D_op` under `auth.publicKey` (§3.2), with
+   `L = 1`, and require that the signature index `q = op.nonce`. Else `BadSignature`.
+5. Set `used[keyId][op.nonce] = true`.
+
+Steps 3–5 happen in the same transaction as the operation's effect. The effect either
+happens together with step 5 or the transaction reverts and nothing is consumed. This is
+**atomic authority consumption**.
+
+Binding `nonce` to the LMS leaf `q` means that **each one-time key authorises at most one
+operation on-chain**. That holds even if the signer has leaked two signatures from the
+same leaf: whichever lands first consumes the leaf, and every later use is rejected.
+
+### 6.2 Chain validity
+
+`live(g)` holds iff, for `g` and every ancestor `g'` reached through `parent`:
+`g'` exists, `¬g'.revoked`, `g'.epoch = epoch`, and `g'.validAfter ≤ now ≤ g'.validUntil`.
+
+`authorised(g, item, value)` holds iff `live(g)` and, for every grant `g_i` on the chain
+from `g` up to the master (`i = 0` is `g`):
+`MerkleVerify(proofs[i], g_i.scopeRoot, leaf(item))`, `g_i.usesLeft > 0`,
+`value ≤ g_i.maxValuePerCall`, and `value ≤ g_i.valueBudget`.
+
+**Consumption:** when an operation is authorised through `g`, every `g_i` on the chain
+gets `usesLeft -= 1`, and `valueBudget -= value` if the operation is an `Execute`.
+
+The master (`grantId = 0`) is authorised for every item with no bounds.
+
+### 6.3 Operation semantics
+
+| Operation | Scope item required (if `grantId ≠ 0`) | Effect |
+|---|---|---|
+| `Execute` | `item(call: target, selector(data))` | `target.call{value}(data)`. If the inner call fails, the leaf and use are still consumed and the value is not deducted. Emits `Executed(…, success)`; does not revert. |
+| `ApproveTyped` | `item(approve: domainSeparator, typeHash)` | `D = keccak(0x1901 ‖ domainSeparator ‖ keccak(typeHash ‖ encodedData))`; requires `approvals[D]` absent or expired; stores `approvals[D] = {grantId, epoch, approvalExpiry}`, where `approvalExpiry > now` |
+| `Grant` | `item(delegate)` | Creates grant `nextGrantId++` with `parent = grantId`, `depth = parent.depth + 1 ≤ 4`, `epoch = epoch`, and `validAfter < validUntil` |
+| `Revoke` | none: the signer must be the master or the key of `targetGrantId` or of one of its ancestors. The authoriser need not be live. | `grants[target].revoked = true` (permanent) |
+| `Rotate` | master only | `masterKeyId = newKeyId`, `epoch += 1` |
+
+`Execute` with `value > 0` requires `address(A).balance ≥ value`, else the inner call fails.
+
+### 6.4 ERC-1271
+
+```
+isValidSignature(D, sig) = MAGIC  iff  a = approvals[D] exists ∧ now ≤ a.expiry
+                                     ∧ a.epoch = epoch ∧ (a.grantId = 0 ∨ live(a.grantId))
+```
+
+`sig` is ignored, and callers SHOULD pass empty bytes. `isValidSignature` is `view`.
+It performs no cryptography: the PQ signature was checked and its leaf consumed when the
+approval was created.
+
+This **bind-then-verify** split is required because ERC-1271 is called via `STATICCALL`
+(ERC-8001 reference implementation; ERC-8107 §Signature Authority) and so cannot consume
+a one-time key. Revoking a grant, rotating the master, or reaching expiry withdraws all
+pending approvals at once.
+
+## 7. Signer-side key management (Rust `pqaa-signer`)
+
+### 7.1 Leaf state machine
+
+Each leaf `n` of a key is in exactly one state:
+
+```
+Free ──reserve──▶ Reserved ──bind(D)──▶ Bound(D)
+```
+
+- The persistent cursor `next` satisfies: every `n < next` is not `Free`.
+- `reserve()` returns `n = next` after `next := n + 1` has been durably written.
+- `bind(n, D)` succeeds iff `n` is `Reserved`, or `Bound(D)` with the same `D`. It is
+  durably recorded **before** any signature bytes leave the process.
+- `sign(n, D)` produces the signature only for a leaf in state `Bound(D)`. Since `C` is
+  deterministic (§3.3), repeated calls return identical bytes.
+- No transition ever leads back to `Free`, and `Bound(D)` never changes to `Bound(D')`.
+
+### 7.2 Durability
+
+A write is *durable* when the new state has been written to a temporary file, the file has
+been `fsync`ed, renamed over the old file, and the parent directory has been `fsync`ed.
+Every durable write goes to **all** replicas (a primary and at least one witness on an
+independent medium) before the operation returns.
+
+### 7.3 Crash and rollback rules
+
+- **Crash** at any point loses at most the in-flight leaf. A `Reserved` leaf with no
+  recorded digest is never signed after restart: it is skipped and counted as burnt.
+- **Open/recovery:** load every replica and take `next = max(next_r)`. The bound-digest
+  map is the union of all replicas. If two replicas record different digests for the
+  same leaf, the store MUST refuse to sign (`Equivocation`). If the replicas disagree on
+  `next`, the store reports `RollbackDetected` and continues from the maximum.
+- **Chain sync (optional):** `next := max(next, maxUsedNonceOnChain + 1)`.
+- **Exhaustion reserve:** the last `R = 1` leaf of a master key is reserved for `Rotate`.
+
+**Assumption A-MONO.** At least one replica is never rolled back. If every replica is
+restored from the same old snapshot, local state cannot detect it. Chain sync then closes
+the gap only for leaves that were already consumed on-chain. This assumption is stated in
+the threat model and is shown to be necessary by a TLC counterexample (`tla/`).
+
+## 8. Security properties (targets)
+
+| ID | Property | Statement |
+|---|---|---|
+| P1 | Single-use key safety (signer) | Under A-MONO, no leaf is ever bound to two different digests. |
+| P2 | On-chain single use | For every `(keyId, n)`, at most one operation is ever accepted, on every chain history. |
+| P3 | Replay resistance | An accepted signature cannot be accepted again on the same account, on another account, or on another chain. |
+| P4 | Bounded execution | The total value moved through grant `g` and its descendants is at most `g.valueBudget`, and the number of uses is at most `g.maxUses`. |
+| P5 | Revocation correctness | After `Revoke(g)` is included, no operation authorised through `g` or any descendant succeeds, and `isValidSignature` rejects every approval made through them. |
+| P6 | Delegation monotonicity | The effective authority of a grant (scope, time window, per-call value, budget, uses) is a subset of its parent's effective authority. |
+| P7 | Downgrade resistance | A signature is verified only under the algorithm and parameter set committed to by `keyId`. |
+| P8 | Atomic consumption | A leaf is consumed iff the operation's state effect is applied in the same transaction. |
+| P9 | Trust liveness | An honest, non-revoked delegate with leaves and budget left, whose operations are eventually included, eventually has each operation accepted. |
+
+### 8.8 Why the account uses L = 1
+
+With HSS (`L > 1`), each upper-level leaf signs a child public key. If an upper leaf were
+ever reused, an attacker could certify a child key of their own and obtain fresh
+bottom-level indices, which the per-index bitmap would not catch. Making that safe needs
+on-chain bind-then-verify of child keys per upper leaf. v0.1 omits this and accepts only
+single-level LMS (up to 2^25 signatures per key; agents rotate keys via `Grant`).
