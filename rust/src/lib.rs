@@ -5,4 +5,5 @@
 pub mod eip712;
 pub mod keystore;
 pub mod lms;
+pub mod vectors;
 pub mod vfs;
