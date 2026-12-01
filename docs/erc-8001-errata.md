@@ -1,4 +1,8 @@
-# ERC-8001 Errata (proposed)
+# ERC-8001 Errata
+
+**Filed:** [ethereum/ERCs#2258](https://github.com/ethereum/ERCs/pull/2258) (2026-12-01), with the
+recommended options D1-A, D2-A, D3 (note) and D4 (leave as is). The PR's asset test adds 8
+specification-derived tests. Against the previous contract, 7 of them fail, each on its erratum.
 
 Target: `ethereum/ERCs`, commit `d4ede02`. Covers `ERCS/erc-8001.md` (status **Final**, last changed
 2025-12-16 in `110d5c24`) and `assets/erc-8001/` (last changed in `212d0167`).
