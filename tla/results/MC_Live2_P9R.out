@@ -1,0 +1,29 @@
+TLC2 Version 2026.11.28.004411 (rev: 40a7882)
+Running breadth-first search Model-Checking with fp 96 and seed 1933412875723458295 with 2 workers on 4 cores with 2731MB heap and 64MB offheap memory [pid: 7957] (Linux 6.1.155+ amd64, Debian 17.0.21.1 64bit, MSBDiskFPSet, DiskStateQueue).
+Parsing file /code/post-quantum-agent-authority/tla/MCAccount.tla
+Parsing file /code/post-quantum-agent-authority/tla/Account.tla
+Parsing file /tmp/tlc-17024891145953421807/Naturals.tla (jar:file:/tmp/tla/tla2tools.jar!/tla2sany/StandardModules/Naturals.tla)
+Parsing file /tmp/tlc-17024891145953421807/Sequences.tla (jar:file:/tmp/tla/tla2tools.jar!/tla2sany/StandardModules/Sequences.tla)
+Parsing file /tmp/tlc-17024891145953421807/FiniteSets.tla (jar:file:/tmp/tla/tla2tools.jar!/tla2sany/StandardModules/FiniteSets.tla)
+Parsing file /tmp/tlc-17024891145953421807/TLC.tla (jar:file:/tmp/tla/tla2tools.jar!/tla2sany/StandardModules/TLC.tla)
+Semantic processing of module Naturals
+Semantic processing of module Sequences
+Semantic processing of module FiniteSets
+Semantic processing of module TLC
+Semantic processing of module Account
+Semantic processing of module MCAccount
+Linting of module Account
+Linting of module MCAccount
+Starting... (2026-12-01 14:08:27)
+Implied-temporal checking--satisfiability problem has 1 branches.
+Computing initial states...
+Finished computing initial states: 1 distinct state generated at 2026-12-01 14:08:27.
+Checking temporal properties for the current state space with 4275 total distinct states at (2026-12-01 14:08:30)
+Finished checking temporal properties in 00s at 2026-12-01 14:08:30
+Progress(7) at 2026-12-01 14:08:30: 46,547 states generated (46,547 s/min), 15,784 distinct states found (15,784 ds/min), 11,508 states left on queue.
+Checking temporal properties for the current state space with 112911 total distinct states at (2026-12-01 14:09:31)
+Finished checking temporal properties in 01s at 2026-12-01 14:09:32
+Progress(10) at 2026-12-01 14:09:32: 944,640 states generated (898,093 s/min), 274,397 distinct states found (258,613 ds/min), 161,458 states left on queue.
+Checking temporal properties for the current state space with 213478 total distinct states at (2026-12-01 14:10:32)
+Finished checking temporal properties in 02s at 2026-12-01 14:10:35
+Progress(11) at 2026-12-01 14:10:35: 1,644,701 states generated (700,061 s/min), 458,059 distinct states found (183,662 ds/min), 244,557 states left on queue.
