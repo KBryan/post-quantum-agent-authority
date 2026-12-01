@@ -20,11 +20,14 @@ contract GasBench is Test {
                 uint256 len;
                 uint256 samples = 8;
                 for (uint256 s; s < samples; ++s) {
-                    (LmsTestSigner.Key memory k, bytes32[] memory path) =
-                        LmsTestSigner.syntheticKey(keccak256(abi.encode(lt, ot, s)), bytes16(uint128(lt * 100 + ot)), lt, ot, s);
+                    (LmsTestSigner.Key memory k, bytes32[] memory path) = LmsTestSigner.syntheticKey(
+                        keccak256(abi.encode(lt, ot, s)), bytes16(uint128(lt * 100 + ot)), lt, ot, s
+                    );
                     bytes32 d = keccak256(abi.encode("msg", s));
-                    bytes memory sig =
-                        abi.encodePacked(uint32(0), LmsTestSigner.signLms(k, s, abi.encodePacked(d), LmsTestSigner.randomiser(k, s), path));
+                    bytes memory sig = abi.encodePacked(
+                        uint32(0),
+                        LmsTestSigner.signLms(k, s, abi.encodePacked(d), LmsTestSigner.randomiser(k, s), path)
+                    );
                     bytes memory pub = LmsTestSigner.publicKey(k);
                     uint256 g = gasleft();
                     (bool ok,) = h.verifySingleLevel(pub, sig, d);
@@ -37,8 +40,18 @@ contract GasBench is Test {
                 }
                 csv = string.concat(
                     csv,
-                    vm.toString(5 * (lt - 4)), ",", vm.toString(uint256(1) << (ot - 1)), ",", vm.toString(len), ",",
-                    vm.toString(sum / samples), ",", vm.toString(mn), ",", vm.toString(mx), "\n"
+                    vm.toString(5 * (lt - 4)),
+                    ",",
+                    vm.toString(uint256(1) << (ot - 1)),
+                    ",",
+                    vm.toString(len),
+                    ",",
+                    vm.toString(sum / samples),
+                    ",",
+                    vm.toString(mn),
+                    ",",
+                    vm.toString(mx),
+                    "\n"
                 );
             }
         }

@@ -173,7 +173,11 @@ contract PQAuthorityAccount is EIP712, IERC1271, ReentrancyGuardTransient {
 
     /// @notice Create a standing ERC-1271 approval for one EIP-712 message of a permitted type in a
     ///         permitted domain (bind-then-verify, section 6.4).
-    function approveTyped(ApproveRequest calldata r, Auth calldata auth) external nonReentrant returns (bytes32 digest) {
+    function approveTyped(ApproveRequest calldata r, Auth calldata auth)
+        external
+        nonReentrant
+        returns (bytes32 digest)
+    {
         bytes32 structHash = keccak256(
             abi.encode(
                 APPROVE_TYPEHASH,
@@ -193,9 +197,7 @@ contract PQAuthorityAccount is EIP712, IERC1271, ReentrancyGuardTransient {
         if (r.approvalExpiry <= block.timestamp) revert InvalidParameters();
 
         digest = keccak256(
-            abi.encodePacked(
-                hex"1901", r.domainSeparator, keccak256(abi.encodePacked(r.typeHash, r.encodedData))
-            )
+            abi.encodePacked(hex"1901", r.domainSeparator, keccak256(abi.encodePacked(r.typeHash, r.encodedData)))
         );
         if (_approvalValid(_approvals[digest])) revert AlreadyApproved();
         _approvals[digest] = Approval({grantId: r.grantId, epoch: epoch, expiry: r.approvalExpiry});

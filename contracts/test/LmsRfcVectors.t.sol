@@ -7,8 +7,12 @@ import {LmsHarness} from "./utils/LmsHarness.sol";
 /// RFC 8554 Appendix F known-answer tests (HSS, L = 2).
 contract LmsRfcVectorsTest is Test {
     LmsHarness h;
-    bytes pub1; bytes msg1; bytes sig1;
-    bytes pub2; bytes msg2; bytes sig2;
+    bytes pub1;
+    bytes msg1;
+    bytes sig1;
+    bytes pub2;
+    bytes msg2;
+    bytes sig2;
 
     function setUp() public {
         h = new LmsHarness();
@@ -60,7 +64,9 @@ contract LmsRfcVectorsTest is Test {
 
     /// Every single-bit flip in the signature, public key or message must be rejected.
     function testFuzz_rfc_bitflip_rejected(uint256 where, uint8 bit, uint8 target) public view {
-        bytes memory p = pub2; bytes memory s = sig2; bytes memory m = msg2;
+        bytes memory p = pub2;
+        bytes memory s = sig2;
+        bytes memory m = msg2;
         bytes memory t = target % 3 == 0 ? s : (target % 3 == 1 ? p : m);
         uint256 i = where % t.length;
         t[i] = bytes1(uint8(t[i]) ^ uint8(1 << (bit % 8)));

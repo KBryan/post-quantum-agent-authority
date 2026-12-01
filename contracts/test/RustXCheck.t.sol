@@ -5,7 +5,13 @@ import {Test} from "forge-std/Test.sol";
 import {LmsHarness} from "./utils/LmsHarness.sol";
 import {PQAuthorityAccount} from "../src/PQAuthorityAccount.sol";
 
-contract Target { uint256 public x; function set(uint256 v) external { x = v; } }
+contract Target {
+    uint256 public x;
+
+    function set(uint256 v) external {
+        x = v;
+    }
+}
 
 contract RustXCheck is Test {
     LmsHarness h;
@@ -60,49 +66,105 @@ contract RustXCheck is Test {
 
             string memory e = string.concat(p, ".ops.execute");
             for (uint256 t = 0; t < 2; t++) {
-                bytes32 sh = keccak256(abi.encode(a.EXECUTE_TYPEHASH(),
-                    vm.parseJsonUint(j, string.concat(e, ".grantId")), vm.parseJsonUint(j, string.concat(e, ".nonce")),
-                    vm.parseJsonAddress(j, string.concat(e, ".target")), vm.parseJsonUint(j, string.concat(e, ".value")),
-                    keccak256(vm.parseJsonBytes(j, string.concat(e, ".data"))), vm.parseJsonUint(j, string.concat(e, ".callGas")),
-                    uint64(vm.parseJsonUint(j, string.concat(e, ".deadline")))));
+                bytes32 sh = keccak256(
+                    abi.encode(
+                        a.EXECUTE_TYPEHASH(),
+                        vm.parseJsonUint(j, string.concat(e, ".grantId")),
+                        vm.parseJsonUint(j, string.concat(e, ".nonce")),
+                        vm.parseJsonAddress(j, string.concat(e, ".target")),
+                        vm.parseJsonUint(j, string.concat(e, ".value")),
+                        keccak256(vm.parseJsonBytes(j, string.concat(e, ".data"))),
+                        vm.parseJsonUint(j, string.concat(e, ".callGas")),
+                        uint64(vm.parseJsonUint(j, string.concat(e, ".deadline")))
+                    )
+                );
                 assertEq(sh, vm.parseJsonBytes32(j, string.concat(e, ".structHash")));
                 assertEq(a.hashTypedData(sh), vm.parseJsonBytes32(j, string.concat(e, ".digest")));
                 e = string.concat(p, ".ops.executeEmptyDataMaxValues");
             }
             e = string.concat(p, ".ops.approveTyped");
-            bytes32 shA = keccak256(abi.encode(a.APPROVE_TYPEHASH(),
-                vm.parseJsonUint(j, string.concat(e, ".grantId")), vm.parseJsonUint(j, string.concat(e, ".nonce")),
-                vm.parseJsonBytes32(j, string.concat(e, ".domainSeparator")), vm.parseJsonBytes32(j, string.concat(e, ".typeHash")),
-                keccak256(vm.parseJsonBytes(j, string.concat(e, ".encodedData"))),
-                uint64(vm.parseJsonUint(j, string.concat(e, ".approvalExpiry"))), uint64(vm.parseJsonUint(j, string.concat(e, ".deadline")))));
+            bytes32 shA = keccak256(
+                abi.encode(
+                    a.APPROVE_TYPEHASH(),
+                    vm.parseJsonUint(j, string.concat(e, ".grantId")),
+                    vm.parseJsonUint(j, string.concat(e, ".nonce")),
+                    vm.parseJsonBytes32(j, string.concat(e, ".domainSeparator")),
+                    vm.parseJsonBytes32(j, string.concat(e, ".typeHash")),
+                    keccak256(vm.parseJsonBytes(j, string.concat(e, ".encodedData"))),
+                    uint64(vm.parseJsonUint(j, string.concat(e, ".approvalExpiry"))),
+                    uint64(vm.parseJsonUint(j, string.concat(e, ".deadline")))
+                )
+            );
             assertEq(a.hashTypedData(shA), vm.parseJsonBytes32(j, string.concat(e, ".digest")));
-            assertEq(keccak256(abi.encodePacked(hex"1901", vm.parseJsonBytes32(j, string.concat(e, ".domainSeparator")),
-                keccak256(abi.encodePacked(vm.parseJsonBytes32(j, string.concat(e, ".typeHash")), vm.parseJsonBytes(j, string.concat(e, ".encodedData")))))),
-                vm.parseJsonBytes32(j, string.concat(e, ".approvalDigest")));
+            assertEq(
+                keccak256(
+                    abi.encodePacked(
+                        hex"1901",
+                        vm.parseJsonBytes32(j, string.concat(e, ".domainSeparator")),
+                        keccak256(
+                            abi.encodePacked(
+                                vm.parseJsonBytes32(j, string.concat(e, ".typeHash")),
+                                vm.parseJsonBytes(j, string.concat(e, ".encodedData"))
+                            )
+                        )
+                    )
+                ),
+                vm.parseJsonBytes32(j, string.concat(e, ".approvalDigest"))
+            );
 
             e = string.concat(p, ".ops.grant");
             PQAuthorityAccount.GrantRequest memory g = PQAuthorityAccount.GrantRequest({
-                grantId: vm.parseJsonUint(j, string.concat(e, ".grantId")), nonce: vm.parseJsonUint(j, string.concat(e, ".nonce")),
-                delegateKeyId: vm.parseJsonBytes32(j, string.concat(e, ".delegateKeyId")), scopeRoot: vm.parseJsonBytes32(j, string.concat(e, ".scopeRoot")),
-                maxValuePerCall: vm.parseJsonUint(j, string.concat(e, ".maxValuePerCall")), valueBudget: vm.parseJsonUint(j, string.concat(e, ".valueBudget")),
-                maxUses: uint32(vm.parseJsonUint(j, string.concat(e, ".maxUses"))), validAfter: uint64(vm.parseJsonUint(j, string.concat(e, ".validAfter"))),
-                validUntil: uint64(vm.parseJsonUint(j, string.concat(e, ".validUntil"))), deadline: uint64(vm.parseJsonUint(j, string.concat(e, ".deadline")))});
+                grantId: vm.parseJsonUint(j, string.concat(e, ".grantId")),
+                nonce: vm.parseJsonUint(j, string.concat(e, ".nonce")),
+                delegateKeyId: vm.parseJsonBytes32(j, string.concat(e, ".delegateKeyId")),
+                scopeRoot: vm.parseJsonBytes32(j, string.concat(e, ".scopeRoot")),
+                maxValuePerCall: vm.parseJsonUint(j, string.concat(e, ".maxValuePerCall")),
+                valueBudget: vm.parseJsonUint(j, string.concat(e, ".valueBudget")),
+                maxUses: uint32(vm.parseJsonUint(j, string.concat(e, ".maxUses"))),
+                validAfter: uint64(vm.parseJsonUint(j, string.concat(e, ".validAfter"))),
+                validUntil: uint64(vm.parseJsonUint(j, string.concat(e, ".validUntil"))),
+                deadline: uint64(vm.parseJsonUint(j, string.concat(e, ".deadline")))
+            });
             assertEq(a.hashTypedData(a.grantStructHash(g)), vm.parseJsonBytes32(j, string.concat(e, ".digest")));
 
             e = string.concat(p, ".ops.revoke");
-            assertEq(a.hashTypedData(keccak256(abi.encode(a.REVOKE_TYPEHASH(), vm.parseJsonUint(j, string.concat(e, ".grantId")),
-                vm.parseJsonUint(j, string.concat(e, ".nonce")), vm.parseJsonUint(j, string.concat(e, ".targetGrantId")),
-                uint64(vm.parseJsonUint(j, string.concat(e, ".deadline")))))), vm.parseJsonBytes32(j, string.concat(e, ".digest")));
+            assertEq(
+                a.hashTypedData(
+                    keccak256(
+                        abi.encode(
+                            a.REVOKE_TYPEHASH(),
+                            vm.parseJsonUint(j, string.concat(e, ".grantId")),
+                            vm.parseJsonUint(j, string.concat(e, ".nonce")),
+                            vm.parseJsonUint(j, string.concat(e, ".targetGrantId")),
+                            uint64(vm.parseJsonUint(j, string.concat(e, ".deadline")))
+                        )
+                    )
+                ),
+                vm.parseJsonBytes32(j, string.concat(e, ".digest"))
+            );
             e = string.concat(p, ".ops.rotate");
-            assertEq(a.hashTypedData(keccak256(abi.encode(a.ROTATE_TYPEHASH(), vm.parseJsonUint(j, string.concat(e, ".grantId")),
-                vm.parseJsonUint(j, string.concat(e, ".nonce")), vm.parseJsonBytes32(j, string.concat(e, ".newKeyId")),
-                uint64(vm.parseJsonUint(j, string.concat(e, ".deadline")))))), vm.parseJsonBytes32(j, string.concat(e, ".digest")));
+            assertEq(
+                a.hashTypedData(
+                    keccak256(
+                        abi.encode(
+                            a.ROTATE_TYPEHASH(),
+                            vm.parseJsonUint(j, string.concat(e, ".grantId")),
+                            vm.parseJsonUint(j, string.concat(e, ".nonce")),
+                            vm.parseJsonBytes32(j, string.concat(e, ".newKeyId")),
+                            uint64(vm.parseJsonUint(j, string.concat(e, ".deadline")))
+                        )
+                    )
+                ),
+                vm.parseJsonBytes32(j, string.concat(e, ".digest"))
+            );
         }
     }
 
     function _ffi(string memory cmd) internal returns (string memory) {
         string[] memory c = new string[](3);
-        c[0] = "sh"; c[1] = "-c"; c[2] = cmd;
+        c[0] = "sh";
+        c[1] = "-c";
+        c[2] = cmd;
         return string(vm.ffi(c));
     }
 
@@ -123,14 +185,41 @@ contract RustXCheck is Test {
             uint256 leaf = vm.parseJsonUint(_ffi(string.concat(BIN, " reserve --dir ", dir)), ".leaf");
             assertEq(leaf, i);
             bytes memory data = abi.encodeCall(Target.set, (100 + i));
-            string memory dj = _ffi(string.concat(BIN, " digest execute --chain-id ", vm.toString(block.chainid),
-                " --account ", vm.toString(address(a)), " --grant-id 0 --nonce ", vm.toString(leaf),
-                " --target ", vm.toString(address(t)), " --value 0 --data ", vm.toString(data),
-                " --call-gas 100000 --deadline ", vm.toString(block.timestamp + 100)));
+            string memory dj = _ffi(
+                string.concat(
+                    BIN,
+                    " digest execute --chain-id ",
+                    vm.toString(block.chainid),
+                    " --account ",
+                    vm.toString(address(a)),
+                    " --grant-id 0 --nonce ",
+                    vm.toString(leaf),
+                    " --target ",
+                    vm.toString(address(t)),
+                    " --value 0 --data ",
+                    vm.toString(data),
+                    " --call-gas 100000 --deadline ",
+                    vm.toString(block.timestamp + 100)
+                )
+            );
             bytes32 digest = vm.parseJsonBytes32(dj, ".digest");
-            string memory sj = _ffi(string.concat(BIN, " sign --dir ", dir, " --leaf ", vm.toString(leaf), " --digest ", vm.toString(digest)));
-            PQAuthorityAccount.Auth memory auth = PQAuthorityAccount.Auth({publicKey: pk, signature: vm.parseJsonBytes(sj, ".signature"), proofs: new bytes32[][](0)});
-            PQAuthorityAccount.ExecuteRequest memory r = PQAuthorityAccount.ExecuteRequest({grantId: 0, nonce: leaf, target: address(t), value: 0, data: data, callGas: 100000, deadline: uint64(block.timestamp + 100)});
+            string memory sj = _ffi(
+                string.concat(
+                    BIN, " sign --dir ", dir, " --leaf ", vm.toString(leaf), " --digest ", vm.toString(digest)
+                )
+            );
+            PQAuthorityAccount.Auth memory auth = PQAuthorityAccount.Auth({
+                publicKey: pk, signature: vm.parseJsonBytes(sj, ".signature"), proofs: new bytes32[][](0)
+            });
+            PQAuthorityAccount.ExecuteRequest memory r = PQAuthorityAccount.ExecuteRequest({
+                grantId: 0,
+                nonce: leaf,
+                target: address(t),
+                value: 0,
+                data: data,
+                callGas: 100000,
+                deadline: uint64(block.timestamp + 100)
+            });
             (bool ok,) = a.execute(r, auth);
             assertTrue(ok);
             assertEq(t.x(), 100 + i);

@@ -45,11 +45,8 @@ contract Erc8001IntegrationTest is PQAABase {
             a.items.push(_approveItem(dom, INTENT_TYPEHASH));
             a.items.push(_approveItem(dom, ACCEPT_TYPEHASH));
             account = a.acct;
-            a.grantId = _grant(
-                a.masterKey,
-                _grantReq(0, 0, _keyId(a.agentKey), _scope(a.items), 0, 0, 100),
-                _noProofs()
-            );
+            a.grantId =
+                _grant(a.masterKey, _grantReq(0, 0, _keyId(a.agentKey), _scope(a.items), 0, 0, 100), _noProofs());
         }
     }
 
@@ -63,7 +60,10 @@ contract Erc8001IntegrationTest is PQAABase {
         }
     }
 
-    function _approve(Agent storage a, bytes32 typeHash, bytes memory encodedData, uint256 itemIndex) internal returns (bytes32) {
+    function _approve(Agent storage a, bytes32 typeHash, bytes memory encodedData, uint256 itemIndex)
+        internal
+        returns (bytes32)
+    {
         account = a.acct;
         PQAuthorityAccount.ApproveRequest memory r = PQAuthorityAccount.ApproveRequest({
             grantId: a.grantId,
@@ -74,13 +74,18 @@ contract Erc8001IntegrationTest is PQAABase {
             approvalExpiry: uint64(block.timestamp + 1 hours),
             deadline: uint64(block.timestamp + 10 minutes)
         });
-        PQAuthorityAccount.Auth memory auth = _auth(a.agentKey, a.nextAgentLeaf, _approveHash(r), _single(_proof(a.items, itemIndex)));
+        PQAuthorityAccount.Auth memory auth =
+            _auth(a.agentKey, a.nextAgentLeaf, _approveHash(r), _single(_proof(a.items, itemIndex)));
         a.nextAgentLeaf++;
         vm.prank(relayer);
         return a.acct.approveTyped(r, auth);
     }
 
-    function _intent() internal view returns (IAgentCoordination.AgentIntent memory it, IAgentCoordination.CoordinationPayload memory pl) {
+    function _intent()
+        internal
+        view
+        returns (IAgentCoordination.AgentIntent memory it, IAgentCoordination.CoordinationPayload memory pl)
+    {
         pl = IAgentCoordination.CoordinationPayload({
             version: keccak256("v1"),
             coordinationType: keccak256("PQAA_DEMO_V1"),

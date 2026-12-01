@@ -17,7 +17,11 @@ contract BenchFork is Script {
             for (uint32 ot = 2; ot <= 4; ++ot) {
                 uint256 q = 3;
                 (LmsTestSigner.Key memory k, bytes32[] memory path) = LmsTestSigner.syntheticKey(
-                    keccak256(abi.encode("bench", heights[hi], ot)), bytes16(uint128(heights[hi] * 16 + ot)), heights[hi], ot, q
+                    keccak256(abi.encode("bench", heights[hi], ot)),
+                    bytes16(uint128(heights[hi] * 16 + ot)),
+                    heights[hi],
+                    ot,
+                    q
                 );
                 bytes memory pub = LmsTestSigner.publicKey(k);
                 vm.startBroadcast(pk);
@@ -27,16 +31,32 @@ contract BenchFork is Script {
                 vm.stopBroadcast();
 
                 PQAuthorityAccount.ExecuteRequest memory r = PQAuthorityAccount.ExecuteRequest({
-                    grantId: 0, nonce: q, target: sink, value: 1, data: "", callGas: 50_000, deadline: uint64(block.timestamp + 1 days)
+                    grantId: 0,
+                    nonce: q,
+                    target: sink,
+                    value: 1,
+                    data: "",
+                    callGas: 50_000,
+                    deadline: uint64(block.timestamp + 1 days)
                 });
                 bytes32 sh = keccak256(
-                    abi.encode(acct.EXECUTE_TYPEHASH(), r.grantId, r.nonce, r.target, r.value, keccak256(r.data), r.callGas, r.deadline)
+                    abi.encode(
+                        acct.EXECUTE_TYPEHASH(),
+                        r.grantId,
+                        r.nonce,
+                        r.target,
+                        r.value,
+                        keccak256(r.data),
+                        r.callGas,
+                        r.deadline
+                    )
                 );
                 bytes32 digest = acct.hashTypedData(sh);
                 PQAuthorityAccount.Auth memory a;
                 a.publicKey = pub;
                 a.signature = abi.encodePacked(
-                    uint32(0), LmsTestSigner.signLms(k, q, abi.encodePacked(digest), LmsTestSigner.randomiser(k, q), path)
+                    uint32(0),
+                    LmsTestSigner.signLms(k, q, abi.encodePacked(digest), LmsTestSigner.randomiser(k, q), path)
                 );
                 a.proofs = new bytes32[][](0);
                 vm.startBroadcast(pk);

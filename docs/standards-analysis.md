@@ -18,6 +18,7 @@ On-chain facts were read from Ethereum mainnet at block ≈ 26,535,569 (Fusaka/B
 - **No authority semantics.** It answers "did participant P agree?", not "was the key
   that agreed allowed to agree to this, how often, and until when?". It leaves equivocation
   to modules (reputation, slashing).
+- Full audit, evidence and proposed PR: [erc-8001-errata.md](erc-8001-errata.md) (E1–E9, D1–D4).
 - **Finding F-1 (reference implementation).** The Final spec says the EIP-712 domain
   name MUST be `"ERC-8001"`, but `assets/erc-8001/contracts/AgentCoordination.sol` uses
   `"ERC-8001-Core"` (both in `DOMAIN_SEPARATOR` and in `eip712Domain()`). Wallets that

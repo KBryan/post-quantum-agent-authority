@@ -108,15 +108,31 @@ abstract contract PQAABase is Test {
         );
     }
 
-    function _revokeHash(uint256 grantId, uint256 nonce, uint256 target, uint64 deadline) internal pure returns (bytes32) {
+    function _revokeHash(uint256 grantId, uint256 nonce, uint256 target, uint64 deadline)
+        internal
+        pure
+        returns (bytes32)
+    {
         return keccak256(
-            abi.encode(keccak256("Revoke(uint256 grantId,uint256 nonce,uint256 targetGrantId,uint64 deadline)"), grantId, nonce, target, deadline)
+            abi.encode(
+                keccak256("Revoke(uint256 grantId,uint256 nonce,uint256 targetGrantId,uint64 deadline)"),
+                grantId,
+                nonce,
+                target,
+                deadline
+            )
         );
     }
 
     function _rotateHash(uint256 nonce, bytes32 newKeyId, uint64 deadline) internal pure returns (bytes32) {
         return keccak256(
-            abi.encode(keccak256("Rotate(uint256 grantId,uint256 nonce,bytes32 newKeyId,uint64 deadline)"), uint256(0), nonce, newKeyId, deadline)
+            abi.encode(
+                keccak256("Rotate(uint256 grantId,uint256 nonce,bytes32 newKeyId,uint64 deadline)"),
+                uint256(0),
+                nonce,
+                newKeyId,
+                deadline
+            )
         );
     }
 
@@ -203,11 +219,15 @@ abstract contract PQAABase is Test {
         account.grant(r, a);
     }
 
-    function _grantReq(uint256 parent, uint256 nonce, bytes32 keyId, bytes32 scopeRoot, uint256 perCall, uint256 budget, uint32 uses)
-        internal
-        view
-        returns (PQAuthorityAccount.GrantRequest memory)
-    {
+    function _grantReq(
+        uint256 parent,
+        uint256 nonce,
+        bytes32 keyId,
+        bytes32 scopeRoot,
+        uint256 perCall,
+        uint256 budget,
+        uint32 uses
+    ) internal view returns (PQAuthorityAccount.GrantRequest memory) {
         return PQAuthorityAccount.GrantRequest({
             grantId: parent,
             nonce: nonce,
@@ -222,10 +242,11 @@ abstract contract PQAABase is Test {
         });
     }
 
-    function _grant(LmsTestSigner.Key memory signer, PQAuthorityAccount.GrantRequest memory r, bytes32[][] memory proofs)
-        internal
-        returns (uint256)
-    {
+    function _grant(
+        LmsTestSigner.Key memory signer,
+        PQAuthorityAccount.GrantRequest memory r,
+        bytes32[][] memory proofs
+    ) internal returns (uint256) {
         return account.grant(r, _auth(signer, r.nonce, _grantHash(r), proofs));
     }
 

@@ -36,7 +36,12 @@ contract Handler is PQAABase {
     PQAuthorityAccount.Auth lastAuth;
     bool haveLast;
 
-    constructor(PQAuthorityAccount acct, LmsTestSigner.Key memory m, LmsTestSigner.Key memory a1, LmsTestSigner.Key memory a2) {
+    constructor(
+        PQAuthorityAccount acct,
+        LmsTestSigner.Key memory m,
+        LmsTestSigner.Key memory a1,
+        LmsTestSigner.Key memory a2
+    ) {
         account = acct;
         keys[0] = m;
         keys[1] = a1;
@@ -66,8 +71,15 @@ contract Handler is PQAABase {
         uint256 ai = 1 + (agent % 2);
         (bool ok, uint256 leaf) = _take(0);
         if (!ok) return;
-        PQAuthorityAccount.GrantRequest memory r =
-            _grantReq(0, leaf, _keyId(keys[ai]), _scope(items), uint256(perCall) % 3 ether, uint256(budget) % 5 ether, uint32(1 + usesSeed % 8));
+        PQAuthorityAccount.GrantRequest memory r = _grantReq(
+            0,
+            leaf,
+            _keyId(keys[ai]),
+            _scope(items),
+            uint256(perCall) % 3 ether,
+            uint256(budget) % 5 ether,
+            uint32(1 + usesSeed % 8)
+        );
         try account.grant(r, _auth(keys[0], leaf, _grantHash(r), _noProofs())) returns (uint256 id) {
             _record(id, ai, 0, r);
         } catch {}
@@ -80,8 +92,15 @@ contract Handler is PQAABase {
         (bool ok, uint256 leaf) = _take(signer);
         if (!ok) return;
         uint256 ai = 1 + (agent % 2);
-        PQAuthorityAccount.GrantRequest memory r =
-            _grantReq(p, leaf, _keyId(keys[ai]), _scope(items), uint256(perCall) % 3 ether, uint256(budget) % 5 ether, uint32(1 + usesSeed % 8));
+        PQAuthorityAccount.GrantRequest memory r = _grantReq(
+            p,
+            leaf,
+            _keyId(keys[ai]),
+            _scope(items),
+            uint256(perCall) % 3 ether,
+            uint256(budget) % 5 ether,
+            uint32(1 + usesSeed % 8)
+        );
         try account.grant(r, _auth(keys[signer], leaf, _grantHash(r), _proofs(p, 1))) returns (uint256 id) {
             if (_chainRevoked(p)) violationRevoked = true;
             _record(id, ai, p, r);
@@ -97,7 +116,13 @@ contract Handler is PQAABase {
         if (!ok) return;
         uint256 value = uint256(valueSeed) % 2 ether;
         PQAuthorityAccount.ExecuteRequest memory r = PQAuthorityAccount.ExecuteRequest({
-            grantId: g, nonce: leaf, target: BOB, value: value, data: "", callGas: 50_000, deadline: uint64(block.timestamp + 1 hours)
+            grantId: g,
+            nonce: leaf,
+            target: BOB,
+            value: value,
+            data: "",
+            callGas: 50_000,
+            deadline: uint64(block.timestamp + 1 hours)
         });
         PQAuthorityAccount.Auth memory a = _auth(keys[k], leaf, _execHash(r), _proofs(g, 0));
         try account.execute(r, a) returns (bool success, bytes memory) {

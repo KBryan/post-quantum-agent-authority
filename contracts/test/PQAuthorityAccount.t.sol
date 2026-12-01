@@ -132,7 +132,10 @@ contract PQAuthorityAccountTest is PQAABase {
 
     // ───────── grants (bounded authority) ─────────
 
-    function _agentGrant(uint256 perCall, uint256 budget, uint32 uses) internal returns (uint256 id, bytes32[] memory items) {
+    function _agentGrant(uint256 perCall, uint256 budget, uint32 uses)
+        internal
+        returns (uint256 id, bytes32[] memory items)
+    {
         items = new bytes32[](3);
         items[0] = _callItem(address(sink), Sink.ping.selector);
         items[1] = _callItem(bob, bytes4(0));
@@ -142,7 +145,9 @@ contract PQAuthorityAccountTest is PQAABase {
 
     function test_grant_in_scope_executes() public {
         (uint256 g, bytes32[] memory items) = _agentGrant(1 ether, 5 ether, 10);
-        assertTrue(_exec(agent, g, 0, address(sink), 0.5 ether, abi.encodeCall(Sink.ping, (1)), _single(_proof(items, 0))));
+        assertTrue(
+            _exec(agent, g, 0, address(sink), 0.5 ether, abi.encodeCall(Sink.ping, (1)), _single(_proof(items, 0)))
+        );
         assertEq(sink.calls(), 1);
         PQAuthorityAccount.Grant memory gr = account.getGrant(g);
         assertEq(gr.valueBudget, 4.5 ether);
@@ -152,15 +157,28 @@ contract PQAuthorityAccountTest is PQAABase {
     function test_grant_out_of_scope_rejected() public {
         (uint256 g, bytes32[] memory items) = _agentGrant(1 ether, 5 ether, 10);
         // proof for `ping` does not authorise `fail`
-        _execExpect(agent, g, 0, address(sink), 0, abi.encodeCall(Sink.fail, ()), _single(_proof(items, 0)), PQAuthorityAccount.OutOfScope.selector);
+        _execExpect(
+            agent,
+            g,
+            0,
+            address(sink),
+            0,
+            abi.encodeCall(Sink.fail, ()),
+            _single(_proof(items, 0)),
+            PQAuthorityAccount.OutOfScope.selector
+        );
     }
 
     /// P4: per-call and cumulative value limits.
     function test_value_bounds() public {
         (uint256 g, bytes32[] memory items) = _agentGrant(1 ether, 1.5 ether, 10);
-        _execExpect(agent, g, 0, bob, 1.1 ether, "", _single(_proof(items, 1)), PQAuthorityAccount.ValueExceeded.selector);
+        _execExpect(
+            agent, g, 0, bob, 1.1 ether, "", _single(_proof(items, 1)), PQAuthorityAccount.ValueExceeded.selector
+        );
         assertTrue(_exec(agent, g, 1, bob, 1 ether, "", _single(_proof(items, 1))));
-        _execExpect(agent, g, 2, bob, 0.6 ether, "", _single(_proof(items, 1)), PQAuthorityAccount.ValueExceeded.selector);
+        _execExpect(
+            agent, g, 2, bob, 0.6 ether, "", _single(_proof(items, 1)), PQAuthorityAccount.ValueExceeded.selector
+        );
         assertTrue(_exec(agent, g, 3, bob, 0.5 ether, "", _single(_proof(items, 1))));
         assertEq(bob.balance, 1.5 ether);
     }
@@ -184,7 +202,9 @@ contract PQAuthorityAccountTest is PQAABase {
         (uint256 g, bytes32[] memory items) = _agentGrant(1 ether, 5 ether, 10);
         // `ping` is payable; make it fail by sending more than the account holds.
         vm.deal(address(account), 0.1 ether);
-        assertFalse(_exec(agent, g, 0, address(sink), 0.5 ether, abi.encodeCall(Sink.ping, (1)), _single(_proof(items, 0))));
+        assertFalse(
+            _exec(agent, g, 0, address(sink), 0.5 ether, abi.encodeCall(Sink.ping, (1)), _single(_proof(items, 0)))
+        );
         PQAuthorityAccount.Grant memory gr = account.getGrant(g);
         assertEq(gr.valueBudget, 5 ether);
         assertEq(gr.usesLeft, 9);
@@ -192,11 +212,18 @@ contract PQAuthorityAccountTest is PQAABase {
 
     // ───────── delegation chains ─────────
 
-    function _subGrant(uint256 parent, bytes32[] memory parentItems, bytes32[] memory subItems, uint256 perCall, uint256 budget)
-        internal
-        returns (uint256)
-    {
-        return _grant(agent, _grantReq(parent, 1, _keyId(sub), _scope(subItems), perCall, budget, 100), _single(_proof(parentItems, 2)));
+    function _subGrant(
+        uint256 parent,
+        bytes32[] memory parentItems,
+        bytes32[] memory subItems,
+        uint256 perCall,
+        uint256 budget
+    ) internal returns (uint256) {
+        return _grant(
+            agent,
+            _grantReq(parent, 1, _keyId(sub), _scope(subItems), perCall, budget, 100),
+            _single(_proof(parentItems, 2))
+        );
     }
 
     /// P6: a child cannot act outside its parent's scope, even if its own scope says it may.
@@ -207,7 +234,9 @@ contract PQAuthorityAccountTest is PQAABase {
         subItems[1] = _callItem(address(sink), Sink.fail.selector); // parent never had this
         uint256 c = _subGrant(g, items, subItems, 100 ether, 100 ether);
         bytes32[][] memory proofs = _pair(_proof(subItems, 1), _proof(items, 0));
-        _execExpect(sub, c, 0, address(sink), 0, abi.encodeCall(Sink.fail, ()), proofs, PQAuthorityAccount.OutOfScope.selector);
+        _execExpect(
+            sub, c, 0, address(sink), 0, abi.encodeCall(Sink.fail, ()), proofs, PQAuthorityAccount.OutOfScope.selector
+        );
     }
 
     /// P4/P6: a child's spending counts against every ancestor; a generous child limit does not help.
@@ -226,7 +255,12 @@ contract PQAuthorityAccountTest is PQAABase {
         bytes32[] memory items = new bytes32[](1);
         items[0] = _callItem(bob, bytes4(0));
         uint256 g = _grant(master, _grantReq(0, 21, _keyId(agent), _scope(items), 1 ether, 1 ether, 10), _noProofs());
-        _grantExpect(agent, _grantReq(g, 0, _keyId(sub), _scope(items), 1, 1, 1), _single(_proof(items, 0)), PQAuthorityAccount.OutOfScope.selector);
+        _grantExpect(
+            agent,
+            _grantReq(g, 0, _keyId(sub), _scope(items), 1, 1, 1),
+            _single(_proof(items, 0)),
+            PQAuthorityAccount.OutOfScope.selector
+        );
     }
 
     function test_depth_limit() public {
@@ -239,7 +273,12 @@ contract PQAuthorityAccountTest is PQAABase {
             parent = _grant(agent, _grantReq(parent, d, _keyId(agent), root_, 0, 0, 100), proofs);
             proofs = _extend(proofs, _proof(items, 0));
         }
-        _grantExpect(agent, _grantReq(parent, 10, _keyId(agent), root_, 0, 0, 100), proofs, PQAuthorityAccount.DepthExceeded.selector);
+        _grantExpect(
+            agent,
+            _grantReq(parent, 10, _keyId(agent), root_, 0, 0, 100),
+            proofs,
+            PQAuthorityAccount.DepthExceeded.selector
+        );
     }
 
     // ───────── revocation and rotation ─────────
@@ -252,7 +291,9 @@ contract PQAuthorityAccountTest is PQAABase {
         uint256 c = _subGrant(g, items, subItems, 1 ether, 1 ether);
         uint64 dl = uint64(block.timestamp + 1 hours);
         account.revoke(0, 30, g, dl, _auth(master, 30, _revokeHash(0, 30, g, dl), _noProofs()));
-        _execExpect(sub, c, 0, bob, 1, "", _pair(_proof(subItems, 0), _proof(items, 1)), PQAuthorityAccount.Revoked.selector);
+        _execExpect(
+            sub, c, 0, bob, 1, "", _pair(_proof(subItems, 0), _proof(items, 1)), PQAuthorityAccount.Revoked.selector
+        );
         assertFalse(account.isLive(c));
     }
 

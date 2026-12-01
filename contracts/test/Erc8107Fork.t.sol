@@ -56,7 +56,8 @@ contract Erc8107ForkTest is PQAABase {
         assertEq(ENS.owner(trustorNode), address(account));
 
         // The PQ master itself creates a subname for a peer agent: ENS management is PQ-authorised.
-        bytes memory call = abi.encodeCall(IENSRegistry.setSubnodeOwner, (trustorNode, keccak256("peer"), address(0xBEEF)));
+        bytes memory call =
+            abi.encodeCall(IENSRegistry.setSubnodeOwner, (trustorNode, keccak256("peer"), address(0xBEEF)));
         assertTrue(_exec(master, 0, 0, address(ENS), 0, call, _noProofs()));
         trusteeNode = keccak256(abi.encodePacked(trustorNode, keccak256("peer")));
         assertEq(ENS.owner(trusteeNode), address(0xBEEF));
@@ -101,7 +102,9 @@ contract Erc8107ForkTest is PQAABase {
             nonce: leaf,
             domainSeparator: dom,
             typeHash: TRUST_TYPEHASH,
-            encodedData: abi.encode(att.trustorNode, att.trusteeNode, uint8(att.level), att.scope, att.expiry, att.nonce),
+            encodedData: abi.encode(
+                att.trustorNode, att.trusteeNode, uint8(att.level), att.scope, att.expiry, att.nonce
+            ),
             approvalExpiry: uint64(block.timestamp + 1 hours),
             deadline: uint64(block.timestamp + 1 hours)
         });
