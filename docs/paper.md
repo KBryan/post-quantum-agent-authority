@@ -19,9 +19,11 @@ a coordination through the unmodified ERC-8001 reference implementation, and a P
 mainnet ENS name and sets ERC-8107 trust edges through the unmodified reference registry. LMS-W4
 verification costs 0.23–0.35 Mgas, and a complete PQ-authorised transaction costs 0.32–0.34 Mgas on
 a mainnet fork. We provide paper proofs for on-chain single use, replay resistance, bounded execution,
-revocation, delegation monotonicity, downgrade resistance and atomic consumption. We give TLA+ models,
-checked with TLC, for signer-side single use under crashes, rollback and concurrency, and for adversarial
-relayers, agents and reorgs. Evidence favours **no new ERC at this time**. We instead propose errata and
+revocation, delegation monotonicity, downgrade resistance and atomic consumption. TLA+ models checked
+with TLC (bounded) find no violation of any of these, nor of signer-side single use (28.9M–68.7M states
+under crashes, concurrency and partial rollback), nor of a refined liveness property under explicit
+fairness. Every deliberately broken variant is caught, and so are the two necessary assumptions: an
+all-replica rollback and the absence of the signed `callGas` check. Evidence favours **no new ERC at this time**. We instead propose errata and
 security considerations for ERC-8001 and ERC-8107, and feedback on EIP-8141.
 
 ## 1. Introduction
@@ -91,7 +93,11 @@ rolled back). The TLA+ model shows this assumption is necessary.
 
 ## 6. Evidence
 
-See `docs/assurance-ledger.md` for the property-by-evidence matrix. Four classes are kept apart:
+See `docs/assurance-ledger.md` for the property-by-evidence matrix. Model checking also corrected the
+specification in five places. Key-store writes must be serialised. A-MONO must be read literally:
+sequential restores of different replicas count as an all-replica rollback. The approval-overwrite
+rule must match the contract, because "absent or expired" breaks liveness. P9 needs explicit
+preconditions and a co-delegate exception. P5 must allow a revoked key to revoke its own descendants. Four classes are kept apart:
 **[PROOF]** paper proofs (`docs/proofs.md`), **[MC]** TLC model checking with bounded constants
 (`tla/`), **[TEST]** Foundry unit, fuzz and stateful-invariant tests plus Rust tests (with mutation
 testing showing that the invariants catch injected bugs), and **[ASSUMPTION]**.
