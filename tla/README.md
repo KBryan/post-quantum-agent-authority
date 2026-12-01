@@ -64,7 +64,7 @@ chain checks and consumption, then the §6.3 effect. A failed check reverts and 
 changes. Where the spec is silent the model follows `contracts/src/PQAuthorityAccount.sol`:
 - `Revoke` requires `op.grantId` to be the target or one of its ancestors (a grant-chain check).
 - Value is pre-deducted from budgets and refunded if the call fails.
-- `ApproveRule` switches between the spec's and the contract's `ApproveTyped` rule (§5, issue S3).
+- `ApproveRule` switches between the spec's and the contract's `ApproveTyped` rule (issue S3, §6 below).
 
 **Environment.**
 
@@ -109,7 +109,7 @@ Distinct-state counts and TLC wall-clock times are copied from `results/*.out`
 | same | `KS_AMONO_noWB` | as above, no repair on open | 30,488,854 | 626 s | holds [MC] |
 | same | `KS_AMONO_L` | ≤3 crashes, ≤3 restores, ≤2 extra backups, no outages | 68,725,662 | 1,642 s | holds [MC] |
 | P2, P3, P4, P5, P6, P7, P8, Authentic, Forged | `MC_Safety3` | keys mk1, mk2, ak1, ak2; ak2 compromised; ak1's store double-signs; 2 leaves/key; `MaxTime = 2`; ≤3 grants; chains of ≤3 blocks; 1 reorg of depth ≤2; gas griefing and failing targets on; contract approve rule; 5 honest intents, 11 adversarial templates | 1,177,488 | 280 s | holds [MC] |
-| same | `MC_Safety` | as above with chains of ≤4 blocks | SAFETY_STATES | SAFETY_TIME | SAFETY_RESULT |
+| same | `MC_Safety` | as above with chains of ≤4 blocks | 4,105,800 | 1,028 s | holds [MC] |
 | P2, P4, P5, P6, P8 at delegation depth 3 | `MC_Deleg` | keys mk1, ak2 (compromised); 4 leaves; ≤4 grants; chain g2 → g3 → g4 with wider declared params at every level; master may revoke g2; ≤5 blocks | 345,224 | 106 s | holds [MC] |
 | P7, Authentic under downgrade attempts | `MC_Down_P7` | `MC_Safety3` plus weak-algorithm (id 2) signatures for any key | 43,506 | 11 s | holds [MC] |
 | P9R, P9Effect | `MC_Live_P9R` | keys mk1, ak1, ak2; `MaxTime = 1`; 1 reorg of depth 1; contract approve rule; `callGas` check on; relayer may under-fund gas; ak2 may approve m1 | 808 | 2 s | holds [MC] |

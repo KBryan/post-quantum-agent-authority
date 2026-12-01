@@ -45,5 +45,5 @@ All results are [MC]: bounded model checking, not proofs.
 | MC_Live_P9R | P9R P9Effect | holds | 808 | 2s |  |
 | MC_Live_SPEC_P9R | P9R | VIOLATED: P9R | 712 | 2s | 10 |
 | MC_P5Literal | P5Literal | VIOLATED: P5Literal | 903 | 2s | 5 |
-| MC_Safety | P2 P3 P4 P5 P6 P7 P8 Authentic Forged | incomplete | 19,868 | ? |  |
+| MC_Safety | P2 P3 P4 P5 P6 P7 P8 Authentic Forged | holds | 4105800 | 1028s |  |
 | MC_Safety3 | P2 P3 P4 P5 P6 P7 P8 Authentic Forged | holds | 1177488 | 280s |  |
