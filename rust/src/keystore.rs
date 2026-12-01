@@ -723,6 +723,19 @@ impl KeyStore {
         })
     }
 
+    /// Burns every `Reserved` leaf (spec §7.3 "a Reserved leaf with no recorded digest is
+    /// never signed after restart"). Reservations persist across processes by default so
+    /// that `pqaa reserve` and `pqaa sign` can run as separate processes; a signer that
+    /// wants the spec's stricter restart rule calls this once after `open`.
+    /// Returns the number of leaves burnt.
+    pub fn burn_reserved(&self) -> Result<u32, Error> {
+        self.transact(|st| {
+            let n = st.reserved.len() as u32;
+            st.reserved.clear();
+            Ok(n)
+        })
+    }
+
     pub fn leaf_state(&self, leaf: u32) -> Result<LeafState, Error> {
         self.check_leaf(leaf)?;
         self.transact(|st| Ok(st.leaf(leaf)))

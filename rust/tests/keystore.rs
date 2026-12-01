@@ -66,9 +66,16 @@ fn state_machine() {
     assert_eq!(ks.leaf_state(n).unwrap(), LeafState::Bound(d(1)));
     assert_eq!(ks.leaf_state(m).unwrap(), LeafState::Reserved);
     assert_eq!(ks.sign(n, &d(1)).unwrap(), s1);
+    // Spec §7.3 strict restart rule, on request: unbound reservations are burnt.
+    let extra = ks.reserve().unwrap();
+    assert_eq!(ks.burn_reserved().unwrap(), 2);
+    assert_eq!(ks.leaf_state(m).unwrap(), LeafState::Burnt);
+    assert!(matches!(ks.bind(extra, &d(4)), Err(Error::NotReserved { .. })));
+    let m = ks.reserve().unwrap();
+    assert_eq!(m, 3);
 
     // Chain sync burns reserved leaves at or below the nonce and skips ahead.
-    assert_eq!(ks.sync_with_chain(4).unwrap(), 4); // leaf 1 (reserved) + 2, 3, 4
+    assert_eq!(ks.sync_with_chain(4).unwrap(), 2); // leaf 3 (reserved) + leaf 4
     assert_eq!(ks.leaf_state(m).unwrap(), LeafState::Burnt);
     assert!(matches!(ks.bind(m, &d(3)), Err(Error::NotReserved { state: LeafState::Burnt, .. })));
     assert_eq!(ks.reserve().unwrap(), 5);
