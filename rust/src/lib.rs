@@ -2,4 +2,7 @@
 //! PQAA EIP-712 digests. See `README.md` and `docs/protocol-spec.md`.
 #![forbid(unsafe_code)]
 
+pub mod eip712;
+pub mod keystore;
 pub mod lms;
+pub mod vfs;
