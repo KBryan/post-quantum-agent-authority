@@ -24,7 +24,11 @@ ln -s "$REPO/contracts/lib" "$R/contracts/lib"
 git_q -C "$R" init -q && git_q -C "$R" add -A && git_q -C "$R" commit -q -m fixture
 VD=$R/contracts/external/erc8107/contracts
 SRC=$R/contracts/external/SOURCE.md
-tree_sum() { (cd "$1" && find . -type f | LC_ALL=C sort | xargs shasum -a 256) | shasum -a 256 | cut -d' ' -f1; }
+# The tests' own hashing: shasum if present, else sha256sum (same output format).
+if command -v shasum >/dev/null; then SUM=(shasum -a 256)
+elif command -v sha256sum >/dev/null; then SUM=(sha256sum)
+else echo "neither shasum nor sha256sum found" >&2; exit 2; fi
+tree_sum() { (cd "$1" && find . -type f | LC_ALL=C sort | xargs "${SUM[@]}") | "${SUM[@]}" | cut -d' ' -f1; }
 
 # --- Fixture ERCs repo: five commits ---------------------------------------------------------
 F=$T/ERCs
@@ -85,7 +89,7 @@ SECRETS='SECRETKEY|p4ssw0rd|rpc\.example\.test|MAINKEY|other\.example\.test'
 replay() { local rc=0; "$R/scripts/erc8107-replay.sh" "$@" > "$T/out.txt" 2>&1 || rc=$?; echo $rc; }
 out_dir() { echo "$R/replays/erc-8107/$(date -u +%Y-%m-%d)-${1:0:12}"; }
 
-VD0=$(tree_sum "$VD"); SRC0=$(shasum -a 256 < "$SRC")
+VD0=$(tree_sum "$VD"); SRC0=$("${SUM[@]}" < "$SRC")
 
 # 1. Clean run: no secret anywhere in the record or on stdout; constructor recorded.
 rc=$(replay "$SHA_SAME")
@@ -97,13 +101,13 @@ check "no secret on any forge command line (fix 4)" '[ -s "$T/argv.log" ] && ! g
 check "continuity run uses the named endpoint (fix 4)" 'grep -q -- "--fork-url replay_archive --fork-block-number 1000" "$T/argv.log"'
 check "harness config refers to the variable, not the URL (fix 4)" 'grep -qF "replay_archive = \"\${ARCHIVE_RPC_URL}\"" "$T/fork-foundry.toml" && ! grep -qE "$SECRETS" "$T/fork-foundry.toml"'
 check "constructor recorded (fix 3)" 'grep -qF "(address ensRegistry,address nameWrapper_)" "$O/REPORT.md"'
-check "repo unchanged without --vendor" '[ "$(tree_sum "$VD")" = "$VD0" ] && [ "$(shasum -a 256 < "$SRC")" = "$SRC0" ]'
+check "repo unchanged without --vendor" '[ "$(tree_sum "$VD")" = "$VD0" ] && [ "$("${SUM[@]}" < "$SRC")" = "$SRC0" ]'
 
 # 2. Same commit, same day: refuses, and leaves the existing record alone (fix 5).
-R0=$(shasum -a 256 < "$O/REPORT.md")
+R0=$("${SUM[@]}" < "$O/REPORT.md")
 rc=$(replay "$SHA_SAME")
 check "existing record folder: exits 2 (fix 5)" '[ "$rc" = 2 ] && grep -q "already exists" "$T/out.txt"'
-check "existing record untouched (fix 5)" '[ "$(shasum -a 256 < "$O/REPORT.md")" = "$R0" ]'
+check "existing record untouched (fix 5)" '[ "$("${SUM[@]}" < "$O/REPORT.md")" = "$R0" ]'
 
 # 3. --vendor on a failing replay: repo unchanged (fix 2).
 touch "$VD/Stale.sol"; git_q -C "$R" add -A; git_q -C "$R" commit -q -m stale
@@ -111,7 +115,7 @@ VD1=$(tree_sum "$VD")
 rc=$(FAKE_MODE=fail replay --vendor "$SHA_DIFF")
 check "failing --vendor exits 1" '[ "$rc" = 1 ]'
 check "failing --vendor leaves vendored contracts unchanged (fix 2)" '[ "$(tree_sum "$VD")" = "$VD1" ]'
-check "failing --vendor leaves SOURCE.md unchanged (fix 2)" '[ "$(shasum -a 256 < "$SRC")" = "$SRC0" ]'
+check "failing --vendor leaves SOURCE.md unchanged (fix 2)" '[ "$("${SUM[@]}" < "$SRC")" = "$SRC0" ]'
 check "report says not vendored" 'grep -q "Not vendored" "$(out_dir "$SHA_DIFF")/REPORT.md"'
 
 # 4. --vendor on a clean replay: folder replaced (stale file gone), only the erc-8107 line moves (fix 2).
@@ -171,9 +175,10 @@ bin_without() { # label, then the tools to leave out
   done
   echo "$dir"
 }
-SPEC_SUM=$(git -C "$F" show "$SHA_SAME:ERCS/erc-8107.md" | shasum -a 256 | cut -d' ' -f1)
+SPEC_SUM=$(git -C "$F" show "$SHA_SAME:ERCS/erc-8107.md" | "${SUM[@]}" | cut -d' ' -f1)
 for tool in shasum sha256sum; do
   other=$([ $tool = shasum ] && echo sha256sum || echo shasum)
+  if ! command -v $tool >/dev/null; then echo "skip - only $tool: $tool is not on this system's PATH"; continue; fi
   B=$(bin_without "$other" "$other")
   check "only $tool: $other is off the test PATH" '! PATH=$B command -v $other >/dev/null && PATH=$B command -v $tool >/dev/null'
   rm -rf "$(out_dir "$SHA_SAME")"
