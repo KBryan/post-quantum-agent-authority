@@ -77,8 +77,9 @@ Normative text: `docs/protocol-spec.md`. Key ideas:
   uses and validity window. Each use debits every ancestor. Monotonic attenuation therefore holds
   by construction (P6), and revoking any ancestor disables the subtree instantly (P5).
 - ERC-1271 approvals are typed: a delegate may approve only messages whose
-  `(domainSeparator, typeHash)` is in its scope, so it can never approve a raw digest such as a Permit2
-  permit. `isValidSignature` re-checks the approving grant's liveness.
+  `(domainSeparator, typeHash)` is in its scope, so it can never approve a raw digest. It can
+  approve a Permit2 permit only if the grantor puts Permit2's `(domainSeparator, typeHash)` in its
+  scope. `isValidSignature` re-checks the approving grant's liveness.
 - A relayer cannot burn an authorisation by under-funding gas: `callGas` is signed, and the
   account reverts, consuming nothing, if it cannot forward that much gas.
 
