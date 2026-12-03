@@ -400,7 +400,9 @@ contract PQAuthorityAccountTest is PQAABase {
 
     function _extend(bytes32[][] memory a, bytes32[] memory p) internal pure returns (bytes32[][] memory out) {
         out = new bytes32[][](a.length + 1);
-        for (uint256 i; i < a.length; ++i) out[i] = a[i];
+        for (uint256 i; i < a.length; ++i) {
+            out[i] = a[i];
+        }
         out[a.length] = p;
     }
 }

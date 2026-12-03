@@ -72,7 +72,9 @@ library LmsTestSigner {
         uint256 top = (uint256(1) << k.ots.w) - 1;
         bytes memory z = new bytes(22 + 32 * p);
         bytes memory prefix = abi.encodePacked(k.id, uint32(q), D_PBLC);
-        for (uint256 i; i < 22; ++i) z[i] = prefix[i];
+        for (uint256 i; i < 22; ++i) {
+            z[i] = prefix[i];
+        }
         for (uint256 i; i < p; ++i) {
             bytes32 y = _chain(k.id, q, i, 0, top, _secret(k, q, i));
             assembly { mstore(add(add(z, 54), mul(32, i)), y) }

@@ -52,7 +52,9 @@ contract Erc8001IntegrationTest is PQAABase {
 
     function _sortedParticipants() internal view returns (address[] memory ps) {
         ps = new address[](3);
-        for (uint256 i; i < 3; ++i) ps[i] = address(agents[i].acct);
+        for (uint256 i; i < 3; ++i) {
+            ps[i] = address(agents[i].acct);
+        }
         for (uint256 i; i < 3; ++i) {
             for (uint256 j = i + 1; j < 3; ++j) {
                 if (ps[j] < ps[i]) (ps[i], ps[j]) = (ps[j], ps[i]);
