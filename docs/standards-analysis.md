@@ -1,0 +1,137 @@
+# Standards Analysis and Compatibility Matrix
+
+Question: do existing standards already provide **post-quantum, explicit, bounded, revocable,
+single-use authority** for autonomous agents? If not, exactly what is missing?
+
+Sources were read in full from `ethereum/ERCs` and `ethereum/EIPs` at `master` on 2026-12-01.
+On-chain facts were read from Ethereum mainnet at block ≈ 26,535,569 (Fusaka/BPO2).
+
+## 1. What each standard actually guarantees
+
+### ERC-8001 — Agent Coordination Framework (Final)
+- Typed-data intents (`AgentIntent`) plus one `AcceptanceAttestation` per participant.
+  Lifecycle: `Proposed → Ready → Executed | Cancelled | Expired`.
+- Signatures are "ECDSA (65 or 64 bytes) **or ERC-1271**". The reference `_isValidSig`
+  sends any address with code to ERC-1271, called via `STATICCALL` (`view`).
+- Replay protection: EIP-712 domain, per-agent monotonic intent nonce, one acceptance per
+  participant per intent.
+- **No authority semantics.** It answers "did participant P agree?", not "was the key
+  that agreed allowed to agree to this, how often, and until when?". It leaves equivocation
+  to modules (reputation, slashing).
+- Full audit, evidence and proposed PR: [erc-8001-errata.md](erc-8001-errata.md) (E1–E9, D1–D4).
+- **Finding F-1 (reference implementation).** The Final spec says the EIP-712 domain
+  name MUST be `"ERC-8001"`, but `assets/erc-8001/contracts/AgentCoordination.sol` uses
+  `"ERC-8001-Core"` (both in `DOMAIN_SEPARATOR` and in `eip712Domain()`). Wallets that
+  build the domain from the spec will produce signatures the reference contract rejects.
+  PQAA is unaffected because the master commits to the exact `domainSeparator` (spec §5).
+- **Finding F-2 (spec wording vs implementation).** The spec says `acceptCoordination`
+  MUST revert if "the caller is not listed as a participant". The reference implementation
+  checks `attestation.participant` and lets anyone relay. Relaying is what PQ accounts
+  need, so the reference behaviour is the useful one. The spec text should say
+  "the attestation's participant".
+
+### ERC-8107 — ENS Trust Registry (Review)
+- Web-of-trust edges between ENS names, with levels `Unknown/None/Marginal/Full`, scopes,
+  denial, and path verification. Identity = ENS name; authority = the name's controller.
+- Signature authority: "Implementations **MUST attempt ECDSA recovery before ERC-1271**".
+  The order exists to support EIP-7702 EOAs.
+- Gates for ERC-8001: `validateParticipantWithPath` / `validateParticipantAddress`.
+- **No key-level authority semantics either.** Authority follows ENS ownership. Operators
+  (`isApprovedForAll`) may withdraw edges, and anything else requires the controller.
+- **Finding F-3 (residual).** ECDSA-first means a quantum adversary that finds *any*
+  secp256k1 key whose address equals a contract controller's address could sign as that
+  controller. That is a 160-bit preimage search: about 2^80 Grover iterations, each one an
+  EC scalar multiplication plus Keccak computed in superposition. This is far beyond
+  foreseeable capability and below the 128-bit post-quantum target only in a generic sense.
+  The same bound already protects every Ethereum contract address (EIP-3607), so PQAA does
+  not try to close it. It is recorded as an assumption, A-ADDR.
+
+### ERC-1271 — Contract signatures
+- `isValidSignature(bytes32, bytes) → bytes4`. It is `view` and called via `STATICCALL`.
+- **Consequence (central to PQAA):** a one-time (stateful) key cannot be *consumed* inside
+  ERC-1271. Either the PQ signature is verified statelessly in the view call, which allows
+  replays and, after any key reuse, forgeries, or consumption happens **before** the
+  view call. PQAA does the latter (bind-then-verify, spec §6.4).
+
+### ERC-4337 — Account abstraction via EntryPoint
+- `validateUserOp` is a normal (state-changing) call. Under ERC-7562 an account may read
+  and write its own storage during validation.
+- 2-D nonce: `uint192 key ‖ uint64 sequence`, where the EntryPoint enforces `sequence`
+  strictly per `key`.
+- **Native one-time-key enforcement is available.** Set `key = uint192(H(keyId, q))` and
+  `sequence = 0`. The EntryPoint then rejects any second use of `(keyId, q)` with no
+  account storage at all. (Using `sequence = q` with a fixed key would also work, but it
+  forces strictly in-order leaves, so one dropped operation stalls the key forever.
+  Hashing per leaf avoids that.)
+- Bundlers are untrusted relayers. They can censor or delay, and the PQAA `callGas`
+  rule (spec §6.3) stops them from griefing by under-funding gas.
+
+### EIP-8141 — Frame transactions (Core, Draft)
+- Native AA. `VERIFY` frames run with `STATICCALL` semantics plus `APPROVE`.
+  **`SSTORE` is banned in the validation prefix**, and mempool validation may read only
+  `tx.sender` storage.
+- The protocol nonce is consumed exactly once per transaction at `APPROVE`. It is never
+  rolled back, even if later frames fail. Pending transactions are identified by
+  `(sender, nonce)`.
+- Signature schemes: `SECP256K1`, `P256`, and `ARBITRARY` (bespoke witness, introspectable via
+  `SIGDATACOPY`). No PQ scheme is enshrined.
+- **Consequence:** an LMS leaf cannot be marked used in validation. The safe binding is
+  `q ∈ [K·nonce, K·nonce + K)`: each nonce gets `K` leaves, so up to `K − 1` fee-bump
+  replacements are possible without key reuse. Once the nonce is consumed, every leaked
+  signature for it is dead. The alternative is to sign a message that excludes fee
+  fields and includes a signed `maxCost` cap, so fee bumps need no re-signature.
+  Neither is implemented in v0.1, because no client supports EIP-8141 on mainnet.
+- `MAX_VERIFY_GAS` bounds mempool validation work. An LMS-W4 verify is about 0.25–0.35 Mgas
+  (measured, see `bench/`), which must fit that budget.
+
+### Other relevant drafts (as of 2026-12-01)
+| EIP | Scope | Status | Relevance |
+|---|---|---|---|
+| EIP-7932 | Secondary signature-algorithm registry + `SIGRECOVER` precompile | Draft | Agility at the protocol level; complementary to PQAA's `alg` byte |
+| EIP-8051 / EIP-8355 | ML-DSA verification precompiles (8355: ML-DSA-44/65/87) | Draft | Would make stateless ML-DSA viable on-chain; slot in as `ALG_ML_DSA_44` |
+| EIP-8052 / EIP-7619 | Falcon-512 precompile(s) | Draft | Same, for Falcon |
+| EIP-7885 | NTT precompile | Draft | Building block for lattice verifiers in EVM |
+| EIP-8288 | In-mempool STARK aggregation of PQ signatures (frame mode) | Draft | Long-term cost reduction; orthogonal |
+| ERC-7710 | Smart-contract delegation: `redeemDelegations` with an opaque permission context | Draft | Same *category* as PQAA grants. Authority encoding is implementation-defined, so PQAA could be exposed as a 7710 manager |
+| ERC-7715 | Wallet RPC to request permissions | Draft | Natural home for an "approve this typed message" request to PQ accounts |
+| ERC-7579 / ERC-6900 | Modular accounts (validators, executors) | Draft | PQAA's checks could be packaged as a validator module |
+| Safe `signMessage` | Pre-approved message hashes; `isValidSignature` with an empty signature | De-facto standard | Precedent for PQAA's bind-then-verify |
+
+No precompile for LMS, XMSS or SLH-DSA has been proposed. LMS needs none, because
+`SHA256` (0x02) has been available since Frontier.
+
+## 2. Compatibility matrix
+
+Legend: ✅ supported as-is, ⚠️ supported with a stated caveat, ❌ not supported.
+
+| Requirement | ERC-8001 | ERC-8107 | ERC-1271 | ERC-4337 | EIP-8141 | PQAA account (this work) |
+|---|---|---|---|---|---|---|
+| Accept a PQ-controlled participant/controller | ✅ via 1271 | ✅ via 1271 (ECDSA tried first, F-3) | ✅ | ✅ | ✅ (`ARBITRARY`) | ✅ |
+| Verify PQ signature on-chain | ❌ (delegates) | ❌ (delegates) | ⚠️ `view` only | ✅ in `validateUserOp` | ✅ in `VERIFY` | ✅ LMS (RFC 8554) |
+| **Consume a one-time key atomically** | ❌ | ❌ | ❌ (`STATICCALL`) | ✅ (own storage, or 2-D nonce) | ⚠️ only via `tx.nonce` binding | ✅ bitmap, `nonce = q` |
+| Bounded authority (scope/value/uses/time) for a delegate key | ❌ | ❌ | ❌ | ❌ (account-specific) | ❌ (account-specific) | ✅ Merkle scope + counters |
+| Delegation with monotonic attenuation | ❌ | ⚠️ trust edges, not authority | ❌ | ❌ | ❌ | ✅ use-time intersection over chain |
+| Revocation that also withdraws pending signatures | ⚠️ cancel intent only | ✅ edges/denial | ❌ | ❌ | ❌ | ✅ grant revoke / epoch |
+| Algorithm agility without downgrade | ❌ | ❌ | ❌ | ❌ | ⚠️ scheme byte, 3 schemes | ✅ `keyId` commits to `alg` |
+| Replay across accounts/chains | ✅ domain | ✅ domain | n/a | ✅ | ✅ | ✅ domain + bitmap |
+| Relayer cannot burn authority | n/a | n/a | n/a | ⚠️ gas rules | ⚠️ | ✅ signed `callGas` |
+
+## 3. The genuine gap
+
+1. **Identity, trust, coordination: no gap.** ERC-8001 and ERC-8107 work unchanged with a
+   PQ-controlled ERC-1271 account. This is demonstrated by `contracts/test/Erc8001Integration.t.sol`,
+   which runs three PQ agents through the unmodified reference implementation.
+2. **Authentication: no standards gap, a cost gap.** RFC 8554 LMS verifies on today's EVM
+   at about 0.25–0.35 Mgas (W4) using only the SHA-256 precompile. Stateless schemes
+   (ML-DSA, Falcon) wait on precompiles that already have EIP drafts.
+3. **Authorisation: this is the gap.** No standard defines how a **stateful** PQ key's
+   single-use property survives the `view` boundary of ERC-1271. None defines how an agent
+   key's authority is **scoped, bounded, attenuated on delegation, and revoked** in a way
+   that also withdraws signatures it already produced. Every smart-account vendor would
+   otherwise invent its own, and verifiers such as ERC-8001 and ERC-8107 could not reason
+   about any of it.
+4. **Execution: partial gap.** ERC-4337 can enforce single use natively (2-D nonce).
+   EIP-8141 cannot enforce it during validation and needs the `tx.nonce`-binding convention
+   above. Both are conventions, not new interfaces.
+
+Whether gap 3 warrants an ERC is argued in [erc-recommendation.md](erc-recommendation.md).

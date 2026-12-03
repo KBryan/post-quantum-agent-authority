@@ -148,7 +148,7 @@ All operations are EIP-712 typed data under the domain
 Every operation starts with `grantId` (the authorising grant, `0` = master) and `nonce`.
 
 ```
-Execute(uint256 grantId,uint256 nonce,address target,uint256 value,bytes data,uint64 deadline)
+Execute(uint256 grantId,uint256 nonce,address target,uint256 value,bytes data,uint256 callGas,uint64 deadline)
 ApproveTyped(uint256 grantId,uint256 nonce,bytes32 domainSeparator,bytes32 typeHash,bytes encodedData,uint64 approvalExpiry,uint64 deadline)
 Grant(uint256 grantId,uint256 nonce,bytes32 delegateKeyId,bytes32 scopeRoot,uint256 maxValuePerCall,uint256 valueBudget,uint32 maxUses,uint64 validAfter,uint64 validUntil,uint64 deadline)
 Revoke(uint256 grantId,uint256 nonce,uint256 targetGrantId,uint64 deadline)
@@ -177,7 +177,8 @@ Steps 3–5 happen in the same transaction as the operation's effect. The effect
 happens together with step 5 or the transaction reverts and nothing is consumed. This is
 **atomic authority consumption**.
 
-Binding `nonce` to the LMS leaf `q` means that **each one-time key authorises at most one
+For LMS, `nonce < 2^h` always (`q` is a 32-bit index below `2^h`), so a larger `nonce` can never
+verify. Binding `nonce` to the LMS leaf `q` means that **each one-time key authorises at most one
 operation on-chain**. That holds even if the signer has leaked two signatures from the
 same leaf: whichever lands first consumes the leaf, and every later use is rejected.
 
@@ -200,10 +201,10 @@ The master (`grantId = 0`) is authorised for every item with no bounds.
 
 | Operation | Scope item required (if `grantId ≠ 0`) | Effect |
 |---|---|---|
-| `Execute` | `item(call: target, selector(data))` | `target.call{value}(data)`. If the inner call fails, the leaf and use are still consumed and the value is not deducted. Emits `Executed(…, success)`; does not revert. |
-| `ApproveTyped` | `item(approve: domainSeparator, typeHash)` | `D = keccak(0x1901 ‖ domainSeparator ‖ keccak(typeHash ‖ encodedData))`; requires `approvals[D]` absent or expired; stores `approvals[D] = {grantId, epoch, approvalExpiry}`, where `approvalExpiry > now` |
+| `Execute` | `item(call: target, selector(data))` | Requires `gasleft() ≥ callGas + callGas/63 + 10 000`, else the whole call reverts and nothing is consumed (so a relayer cannot burn an authorisation by under-funding it). Then `target.call{gas: callGas, value}(data)`. If the inner call fails, the leaf and use are still consumed and the value is not deducted. Emits `Executed(…, success)`; does not revert. |
+| `ApproveTyped` | `item(approve: domainSeparator, typeHash)` | `D = keccak(0x1901 ‖ domainSeparator ‖ keccak(typeHash ‖ encodedData))`; requires that `approvals[D]` is not currently valid (as defined in §6.4: absent, expired, from an old epoch, or made through a grant that is no longer live); stores `approvals[D] = {grantId, epoch, approvalExpiry}`, where `approvalExpiry > now` |
 | `Grant` | `item(delegate)` | Creates grant `nextGrantId++` with `parent = grantId`, `depth = parent.depth + 1 ≤ 4`, `epoch = epoch`, and `validAfter < validUntil` |
-| `Revoke` | none: the signer must be the master or the key of `targetGrantId` or of one of its ancestors. The authoriser need not be live. | `grants[target].revoked = true` (permanent) |
+| `Revoke` | none: `grantId` must be `0` (master), `targetGrantId` itself, or one of its ancestors, and the signer is that grant's key. The authoriser need not be live. | `grants[target].revoked = true` (permanent) |
 | `Rotate` | master only | `masterKeyId = newKeyId`, `epoch += 1` |
 
 `Execute` with `value > 0` requires `address(A).balance ≥ value`, else the inner call fails.
@@ -249,18 +250,34 @@ been `fsync`ed, renamed over the old file, and the parent directory has been `fs
 Every durable write goes to **all** replicas (a primary and at least one witness on an
 independent medium) before the operation returns.
 
+State transitions MUST be serialised: one transition at a time across all threads and processes
+using the store (in-process mutex plus an inter-process file lock), and each one re-reads the
+replicas under the lock. Without this, two writers can overwrite a newer state with an older
+snapshot and reissue a leaf with no rollback at all (TLC counterexample `KS_RACE`).
+
 ### 7.3 Crash and rollback rules
 
-- **Crash** at any point loses at most the in-flight leaf. A `Reserved` leaf with no
-  recorded digest is never signed after restart: it is skipped and counted as burnt.
+- **Crash** at any point loses at most one leaf per in-flight request. A leaf that is `Reserved` with no
+  recorded digest MAY be kept across restarts (so `reserve` and `sign` can be separate processes)
+  or burnt (`burn_reserved`). Either is safe, because binding happens before signing.
 - **Open/recovery:** load every replica and take `next = max(next_r)`. The bound-digest
   map is the union of all replicas. If two replicas record different digests for the
   same leaf, the store MUST refuse to sign (`Equivocation`). If the replicas disagree on
-  `next`, the store reports `RollbackDetected` and continues from the maximum.
-- **Chain sync (optional):** `next := max(next, maxUsedNonceOnChain + 1)`.
-- **Exhaustion reserve:** the last `R = 1` leaf of a master key is reserved for `Rotate`.
+  `next`, the store reports `RollbackDetected` and continues from the maximum. A rollback and a
+  crash between two replica writes look identical, so this is a warning, not proof of tampering.
+  Replicas that differ are repaired before any further operation.
+- **Unreachable replica:** the operation fails. The store never writes to fewer replicas than
+  the set fixed at key generation.
+- **Chain sync (optional):** `next := max(next, maxUsedNonceOnChain + 1)`. Leaves skipped by the
+  jump, and `Reserved` leaves `≤ maxUsedNonceOnChain`, become burnt and can never be bound.
+- **Exhaustion reserve:** the last `R` leaves are held back for `Rotate` (default `R = 1`). Delegate
+  keys, which are replaced through `Grant` rather than `Rotate`, SHOULD use `R = 0`. A `Rotate` signed
+  with the last reserved leaf SHOULD use `deadline = 2^64 − 1`, so a relayer that withholds it until
+  its deadline passes cannot lock the account; alternatively reserve `R ≥ 2`.
 
-**Assumption A-MONO.** At least one replica is never rolled back. If every replica is
+**Assumption A-MONO.** At least one replica is never rolled back, ever. Restoring one replica and
+later the other counts as rolling back every replica, even if the two restores are far apart and from
+different snapshots (TLC finds a P1 violation, and `RollbackDetected` does not fire). If every replica is
 restored from the same old snapshot, local state cannot detect it. Chain sync then closes
 the gap only for leaves that were already consumed on-chain. This assumption is stated in
 the threat model and is shown to be necessary by a TLC counterexample (`tla/`).
@@ -270,14 +287,14 @@ the threat model and is shown to be necessary by a TLC counterexample (`tla/`).
 | ID | Property | Statement |
 |---|---|---|
 | P1 | Single-use key safety (signer) | Under A-MONO, no leaf is ever bound to two different digests. |
-| P2 | On-chain single use | For every `(keyId, n)`, at most one operation is ever accepted, on every chain history. |
+| P2 | On-chain single use | For every account and every `(keyId, n)`, at most one operation is ever accepted by that account, on every chain history. (A key registered in two accounts is tracked separately in each.) |
 | P3 | Replay resistance | An accepted signature cannot be accepted again on the same account, on another account, or on another chain. |
-| P4 | Bounded execution | The total value moved through grant `g` and its descendants is at most `g.valueBudget`, and the number of uses is at most `g.maxUses`. |
-| P5 | Revocation correctness | After `Revoke(g)` is included, no operation authorised through `g` or any descendant succeeds, and `isValidSignature` rejects every approval made through them. |
+| P4 | Bounded execution | The total value moved through grant `g` and its descendants is at most `g.valueBudget`, and the number of `Execute`, `ApproveTyped` and `Grant` operations authorised through `g` (and its descendants) is at most `g.maxUses`. `Revoke` and `Rotate` consume no uses. |
+| P5 | Revocation correctness | After `Revoke(g)` is included, no `Execute`, `ApproveTyped` or `Grant` authorised through `g` or any descendant succeeds (a revoked grant's key may still `Revoke` its own descendants), and `isValidSignature` rejects every approval made through them. |
 | P6 | Delegation monotonicity | The effective authority of a grant (scope, time window, per-call value, budget, uses) is a subset of its parent's effective authority. |
 | P7 | Downgrade resistance | A signature is verified only under the algorithm and parameter set committed to by `keyId`. |
-| P8 | Atomic consumption | A leaf is consumed iff the operation's state effect is applied in the same transaction. |
-| P9 | Trust liveness | An honest, non-revoked delegate with leaves and budget left, whose operations are eventually included, eventually has each operation accepted. |
+| P8 | Atomic consumption | A leaf is consumed iff the operation's account-level effect is applied in the same transaction. For `Execute`, the effect is the consumed use plus the attempted call; a failed inner call is still an applied effect. |
+| P9 | Trust liveness | Let an honest delegate sign an operation through grant `g` with leaves and budget left. Assume every grant on `g`'s chain stays live, the epoch does not change, the deadline has not passed, the operation stays includable, and inclusion with full `callGas` is weakly fair. Then the operation is eventually accepted, unless a different live key approved the same digest first (`AlreadyApproved`). Relayers may still withhold, reorder or under-fund; reorgs are bounded. |
 
 ### 8.8 Why the account uses L = 1
 

@@ -1,0 +1,299 @@
+# pqaa-signer
+
+The Rust half of the PQAA research prototype. It contains:
+
+- `lms`: RFC 8554 LMS / LM-OTS (SHA-256, M = N = 32) key generation and signing, plus
+  strict HSS verification for 1 ≤ L ≤ 8.
+- `keystore`: the crash-safe, rollback-detecting leaf state machine of spec §7.
+- `eip712`: the spec §6 EIP-712 digests and `keyId`.
+- `pqaa`: a CLI that prints JSON.
+
+[`docs/protocol-spec.md`](../docs/protocol-spec.md) is normative. This file records how the
+code implements it, where it interprets the spec, and what is tested versus assumed.
+
+```
+cargo fmt --check && cargo clippy --all-targets -- -D warnings && cargo test --release
+cargo run --release --example bench -- H20 W4 200       # performance numbers below
+pqaa vectors --out ../contracts/test/vectors/rust-lms.json
+```
+
+Dependencies: `sha2` (`compress` feature), `getrandom`, `hex`, `serde` + `serde_json`
+(CLI and `key.json`), and `tiny-keccak`. Dev-only: `hbs-lms` 0.1.1, `proptest`, `tempfile`.
+`unsafe` is forbidden. MSRV is 1.89, for `std::fs::File::lock`.
+
+| File | Scope | Role |
+|---|---|---|
+| `src/lms.rs` | LMS/LM-OTS/HSS | keygen (App. A), deterministic `C`, sign, strict verify, tree + cache |
+| `src/keystore.rs` | spec §7 | state machine, replicas, merge/repair, locking |
+| `src/vfs.rs` | durability | `Vfs` trait, `durable_write`, `RealFs`, crash-simulating `SimFs` |
+| `src/eip712.rs` | spec §3.1, §6 | `keyId`, domain separator, typed-data digests |
+| `src/vectors.rs` | Foundry vectors | deterministic `rust-lms.json` generator |
+| `src/main.rs` | CLI | `pqaa …` |
+
+## CLI
+
+Every command prints one JSON object on stdout. Hex is `0x`-prefixed. Integers can be
+given in decimal or `0x` hex. On failure, `{"error": …}` goes to stderr and the exit code
+is 1 (2 for usage errors).
+
+```
+pqaa keygen  --dir D [--lms H10] [--ots W4] [--witness W]... [--reserved-tail N]  -> {publicKey,keyId,h,w,...}
+pqaa pubkey  --dir D                                                              -> {publicKey,keyId,h,w,...}
+pqaa reserve --dir D [--witness W]... [--for-rotation]                            -> {leaf}
+pqaa sign    --dir D --leaf N --digest 0x.. [--witness W]...                      -> {leaf,signature}  (bind, then sign)
+pqaa verify  --public-key 0x.. --digest 0x.. --signature 0x..                     -> {valid,index[,error]}
+pqaa status  --dir D            pqaa sync --dir D --max-used-nonce N              pqaa keyid --public-key 0x..
+pqaa vectors --out FILE
+pqaa digest execute|approve|grant|revoke|rotate --chain-id N --account 0x.. --grant-id N --nonce N --deadline N <op fields>
+```
+
+`digest execute` takes `--target --value --data --call-gas`, using the `callGas` field
+added in spec commit 10e702d. `digest` prints `primaryTypeHash`, `domainSeparator`,
+`structHash` and `digest`. `approve` also prints the spec §6.3 `approvalDigest`. Any
+warning (see below) is added as a `"warnings"` array. `verify` reports `index` as a
+decimal string because for L > 1 it can reach 200 bits.
+
+## LMS implementation (`src/lms.rs`)
+
+- **Key generation** follows RFC 8554 Appendix A: `x_q[i] = H(I ‖ u32(q) ‖ u16(i) ‖ 0xFF ‖ SEED)`.
+  The randomiser follows spec §3.3: `C = H(I ‖ u32(q) ‖ u16(0xFFFD) ‖ 0xFF ‖ SEED)`, so
+  signing the same `(q, msg)` twice gives identical bytes.
+- **Hashing fast path.** Every chain step, every `x_q[i]` and `C` hashes exactly 55
+  bytes, which is a single SHA-256 block. These call `sha2::compress256` directly; the
+  `sha2` crate picks SHA-NI at runtime. A unit test checks the fast path against
+  `Sha256::digest`.
+- **Tree.** Keygen computes all `2^(h+1) − 1` nodes, spreading the leaves over all cores.
+  The tree is kept in memory and in `tree.cache`. On load the cache is checked for
+  exact length, matching header (type, `I`), root equal to the public key's `T1`, and
+  every interior node equal to the hash of its children. Leaf nodes cannot be checked
+  without regenerating them, so `KeyStore::sign` verifies every signature before
+  releasing it (`SelfCheckFailed` otherwise). A missing or invalid cache is rebuilt from
+  the seed, with warning `TreeCacheRebuilt`.
+- **Verification** (spec §3.2) rejects:
+  - any length other than the one implied by the type codes, including trailing bytes;
+  - type codes outside the permitted sets;
+  - signature types that differ from the key's;
+  - `q ≥ 2^h`;
+  - `L ∉ 1..=8`;
+  - `Nspk ≠ L − 1`.
+
+  It then computes the candidate root per Algorithms 4b and 6a. For any L it reports
+  `index = Σ q_i · Π_{j>i} 2^{h_j}`.
+- Signing is implemented for L = 1 only. HSS verification covers L ≤ 8.
+
+## Key store (`src/keystore.rs`, spec §7)
+
+### Files
+
+| Where | File | Contents | Mode |
+|---|---|---|---|
+| primary | `seed.bin` | `"PQAASD01" ‖ u32 lms ‖ u32 ots ‖ I ‖ SEED` | 0600 |
+| primary | `key.json` | params, publicKey, keyId, reservedTail, witness paths. Written **last** at keygen | 0644 |
+| primary | `tree.cache` | `"PQAATR01" ‖ u32 lms ‖ I ‖ nodes[1..2^(h+1))` | 0600 |
+| every replica | `state-<keyId>.bin` | `"PQAAST01" ‖ keyId ‖ u32 next ‖ reserved set ‖ bound map ‖ SHA-256 checksum` | 0600 |
+| every replica | `.pqaa.lock` | `flock` target | |
+
+Witness directories are recorded in `key.json` at keygen, and every later open uses
+them. `--witness` on later commands adds replicas only for that call. A configured
+witness that cannot be reached is an error (`WitnessUnavailable`): the store fails closed
+instead of writing to fewer replicas. Witnesses hold only state, never the seed. One
+witness directory can serve many keys.
+
+### State machine
+
+`Free → Reserved → Bound(D)`, plus `Burnt`. A leaf is `Burnt` if it is below `next` but
+neither reserved nor bound: lost to a crash, skipped by chain sync, or given up through
+`burn_reserved`. Nothing goes back to `Free`. `Bound(D)` never changes.
+
+| Call | Precondition | Effect (durable on all replicas before return) |
+|---|---|---|
+| `reserve()` | `next < capacity − reservedTail` | `reserved += {next}`, `next += 1`, returns the leaf |
+| `reserve_for_rotation()` | `next < capacity` | same, and may use the tail |
+| `bind(n, D)` | `n` Reserved, or already `Bound(D)` (idempotent) | `Bound(D)` |
+| `sign(n, D)` | `n` is `Bound(D)` in the merged and repaired state | deterministic signature. No state change. Self-verified before release |
+| `sync_with_chain(m)` | `m < capacity` | `next := max(next, m+1)`; reserved leaves `≤ m` become Burnt |
+| `burn_reserved()` | none | every Reserved leaf becomes Burnt |
+
+### Exact durability and locking protocol
+
+Every operation (`open`, `reserve`, `bind`, `sign`, `status`, …) runs this sequence. No
+state is cached between calls.
+
+1. Take the in-process mutex. This serialises threads that share one `KeyStore`.
+2. Take an exclusive `File::lock` (`flock`) on `.pqaa.lock` in **every** replica, in
+   sorted path order so no two processes can deadlock. Every call opens a new
+   descriptor, so separate handles in one process also exclude each other.
+3. Read and decode every replica's state file. Strict checks: checksum, key id, sorted
+   and disjoint sets, everything below `next`, `next ≤ capacity`. A corrupt file is an
+   error (`Corrupt`). A missing file counts as an empty replica. If no replica has a
+   state file, the call fails with `StateMissing` and the store refuses to restart from
+   leaf 0.
+4. Merge (spec §7.3):
+   - `next = max(next_r)`.
+   - `bound = ⋃ bound_r`. Two different digests for one leaf → `Equivocation`, and every
+     operation, including `sign`, is refused.
+   - A leaf is Reserved iff some replica reserves it, no replica binds it, and no replica
+     considers it Burnt.
+5. If any replica differs from the merged state, report the difference and rewrite every
+   replica from the merged state (**repair before acting**):
+   - `RollbackDetected` if `next` differs, or a state file is missing.
+   - `ReplicasRepaired` otherwise.
+6. Apply the transition. If the state changed, write it to every replica in order.
+7. Each replica write is `durable_write`: write `state-….bin.tmp` → `fsync(file)` →
+   `rename` over `state-….bin` → `fsync(directory)`. The call returns only after all
+   replicas are done. Any I/O error aborts it.
+8. `sign` computes and self-verifies the signature only after steps 1–7 succeeded. By
+   then the binding is durable in every replica.
+
+Repair-before-acting (step 5) is required, not cosmetic. Without it, `sign` could release
+a signature whose binding reached only the primary because a crash interrupted the
+replicated write. If that replica were later rolled back, the leaf could be re-bound.
+The crash test catches this (see "Sabotage checks" below).
+
+## Threat model and assumptions
+
+- **A-MONO [ASSUMPTION]: at least one replica is never rolled back.** If every replica is
+  restored from the same old snapshot, nothing local can detect it. The test
+  `amono_all_replicas_rolled_back` demonstrates both halves:
+  - Without chain sync, the store hands leaf 2 out again and binds it to a new digest.
+  - With `sync_with_chain(2)` (leaf 2 was consumed on-chain), leaf 2 is protected, but
+    leaf 3 is still reused. It was signed locally but never consumed on-chain. Chain sync
+    closes the gap only for consumed leaves, exactly as spec §7.3 says.
+- **Independent media [ASSUMPTION].** Witnesses must live on media that cannot be rolled
+  back together with the primary. This is the operator's job; the code cannot check it.
+- **`fsync` honesty [ASSUMPTION].** Durability is only as good as the platform's `fsync`
+  and directory `fsync`. A disk or hypervisor that acknowledges writes it has not
+  persisted breaks the protocol.
+- **Rollback warnings are heuristics.** A crash between two replica writes leaves the
+  replicas differing on `next`, exactly like a rollback. Both produce `RollbackDetected`,
+  and both are handled safely by continuing from the maximum.
+- **Chain sync input [ASSUMPTION].** An RPC that reports too *high* a nonce only burns
+  leaves (a liveness loss). One that reports too low a nonce has no effect.
+- **Out of scope:**
+  - Seed confidentiality beyond file mode 0600. The seed file is not encrypted.
+  - Memory zeroisation (there is no `zeroize` dependency).
+  - Side channels. Chain lengths depend on the message digest, which is public anyway.
+  - Malicious local users with write access to the directories.
+
+## What is tested vs assumed
+
+`cargo test --release` runs 37 tests in about 14 s. The property test counts
+once.
+
+| Claim | Evidence | Where |
+|---|---|---|
+| RFC 8554 Test Cases 1 and 2 (HSS, L = 2) verify | [TEST] | `tests/rfc8554.rs` |
+| Appendix A keygen reproduces both TC2 public keys from the published SEED/I, and the TC2 auth path | [TEST] | `test_case_2_keygen_from_seed` |
+| Every single-bit flip in RFC sig / pub / msg is rejected (one bit per byte, all bytes) | [TEST] | `mutations_fail_case_{1,2}` |
+| Structural rejections: L, Nspk, unknown types, type mismatch, q ≥ 2^h, trailing, truncated | [TEST] | `structural_rejections`, 27 negative vectors |
+| Our signatures (W1/2/4/8 × H5, W4/W8 × H10) verify under hbs-lms; hbs-lms signatures (L = 1, 2; all W) verify under ours with the right index | [TEST] differential | `tests/differential.rs` |
+| Both verifiers agree on 600 random corruptions of the RFC vectors | [TEST] differential | `verifiers_agree_on_rfc_vectors_and_corruptions` |
+| Random messages and leaves verify; any single bit flip in sig/pub/msg fails (96 cases × 4 W) | [TEST] proptest | `tests/proptest_lms.rs` |
+| P1 under crashes: no leaf is ever released for two digests; `next` never falls below an acknowledged value; acknowledged bindings and signatures survive; every acknowledged transition is in **every** replica | [TEST] crash injection | `tests/keystore_crash.rs` |
+| … at every one of 144 fault points × 6 crash models (lose unsynced, keep all, 4 mixed), 3 replicas | 864 runs | `crash_at_every_fault_point` |
+| … with a second crash at each of the first 14 operations of recovery | 4032 runs | `crash_during_recovery` |
+| Equivocating replicas → `Equivocation`; open and sign refused | [TEST] | `equivocation_refuses_to_sign` |
+| Old primary restored while the witness is newer → `RollbackDetected`, continue from max, no reuse, primary repaired | [TEST] | `rollback_of_primary_is_detected_and_no_leaf_is_reused` |
+| All replicas restored → reuse is possible (A-MONO is necessary); chain sync protects only consumed leaves | [TEST] | `amono_all_replicas_rolled_back` |
+| 8 threads × 25 reserves, 6 independent handles, and 12 processes × 3 CLI reserves → all leaves unique and contiguous | [TEST] | `threads_…`, `independent_handles_…`, `processes_…` |
+| Exhaustion reserve: normal reserves stop at `capacity − 1`; only rotation gets the last leaf | [TEST] | `exhaustion_reserve` |
+| EIP-712 encoder matches the EIP-712 specification's `Mail` example (domain separator, struct hash, digest) | [TEST] KAT | `eip712::tests` |
+| Committed `rust-lms.json` equals the generator's output; CLI `digest` matches the KATs | [TEST] | `tests/vectors_cli.rs` |
+| `rust-lms.json` against **Solidity**: 28 positive sigs pass `LmsVerifier.verifySingleLevel`, 27 negatives fail `verifyHss`, all EIP-712 KATs equal `PQAuthorityAccount.hashTypedData`/`domainSeparator` (2 domains), FFI end-to-end `keygen → digest execute → reserve/sign → execute` succeeds and replay reverts | [TEST] run once, by hand | `xcheck/RustXCheck.t.sol` (see below) |
+| `fsync` and rename atomicity of the real FS; A-MONO; independent media | [ASSUMPTION] | |
+| The `SimFs` crash model is faithful. It models per-directory durability of renames and per-inode durability of data. Directory creation is treated as durable, and there are no torn writes within an fsynced file | [ASSUMPTION] | `src/vfs.rs` |
+
+**Sabotage checks.** I broke the implementation four ways to confirm the crash test is
+sensitive, and it failed every time:
+1. skipping the directory `fsync`;
+2. merging with `min(next)`;
+3. writing only the primary;
+4. not repairing diverged replicas before acting.
+
+The fourth was caught only after adding the per-replica assertion. Before that, the test
+would have missed it.
+
+**Solidity cross-check.** `xcheck/RustXCheck.t.sol` is a Foundry test that was run against
+`contracts/` at `10e702d`, with forge 1.10.1, solc 0.8.30, and `FOUNDRY_PROFILE=ffi`. It
+passed 4 of 4. It is kept here rather than in `contracts/test` so that it does not collide
+with the Solidity work. To run it, copy it to `contracts/test/` and build the release
+binary first.
+
+## Performance (measured)
+
+Machine: Cloudroom cloud sandbox, 4 vCPU AMD EPYC with SHA-NI, 7 GB RAM, ext4 on a
+virtual disk. Release build, `cargo run --release --example bench -- <H> W4 200`. The
+primary and one witness sit on the same ext4 volume, so one state transition costs 4
+`fsync`s (file + directory × 2 replicas).
+
+| Parameter set | Keygen (4 threads, incl. durable writes) | Open (load + check cache) | Tree cache |
+|---|---|---|---|
+| H10 / W4 | 0.02 s | < 1 ms | 64 KiB |
+| H15 / W4 | 0.43 s | 6 ms | 2 MiB |
+| H20 / W4 | 13.5 s | 180 ms | 64 MiB |
+| H25 / W4 | **not measured**; extrapolated ≈ 32 × H20 ≈ 7–8 min | ≈ 6 s | 2 GiB (and 2 GiB RAM) |
+
+| Operation (H20/W4, 200 iterations) | mean | p50 | p99 |
+|---|---|---|---|
+| `reserve` (2 replicas, 4 fsyncs) | 2.57 ms | 2.55 ms | 3.31 ms |
+| `bind` (2 replicas, 4 fsyncs) | 2.55 ms | 2.53 ms | 3.48 ms |
+| `sign` (lock + reload + LM-OTS + self-verify) | 0.12 ms | 0.11 ms | 0.58 ms |
+| reserve + bind + sign | **5.24 ms** | 5.18 ms | 7.25 ms |
+| verify | 0.026 ms | 0.026 ms | 0.061 ms |
+
+H10 and H15 give the same per-operation latencies within noise (5.4 ms and 5.2 ms per
+reserve + bind + sign). Through the CLI, each call is a new process that loads the tree
+cache. That costs about 7 ms per call at H10 and about 190 ms at H20, dominated by the
+64 MiB cache load and check. A long-running signer should keep one `KeyStore` open. The
+fsync latency reflects this virtual disk. Expect different numbers on real hardware, and
+much larger ones with network-attached witnesses.
+
+## Interpretations of and deviations from the spec
+
+1. **Reserved leaves persist across restarts.** Spec §7.3 says a Reserved leaf with no
+   digest "is never signed after restart". Here, reservations are durable state, so the
+   CLI's separate `reserve` and `sign` processes work (the requested CLI shape needs
+   this). Safety is unchanged: P1 depends only on bind-before-sign and immutable
+   bindings. `KeyStore::burn_reserved()` gives the spec's strict behaviour on request,
+   e.g. right after `open` in a long-running signer.
+2. **Chain sync burns, it does not reserve.** Leaves skipped by `sync_with_chain`, and
+   reserved leaves `≤ m`, become Burnt. Making them Reserved would let them be bound.
+3. **Burnt in the merge rule.** Burnt beats Reserved, and Bound beats Burnt. A replica
+   with no state file is "all Free" and burns nothing. The store refuses to open if no
+   replica has a state file.
+4. **Repair before acting.** Diverged replicas are rewritten before any transition and
+   before any signature is released. The spec only says "continue from the maximum".
+5. **Extra warning.** `ReplicasRepaired` covers replicas that agree on `next` but differ
+   otherwise. `RollbackDetected` also fires for a missing state file and for a crash
+   between replica writes.
+6. **Fail closed on a missing witness.** Spec §7.2 requires writing to all replicas but
+   does not say what to do if one is unavailable. Here the operation fails.
+7. **Exhaustion reserve for all keys.** The default `reservedTail = 1` applies to every
+   key. Use `--reserved-tail 0` for delegate keys, which never sign `Rotate`.
+
+## Spec issues and ambiguities found
+
+- §7.3 "never signed after restart" conflicts with any two-process reserve/sign flow
+  (item 1 above). Suggest restating it as policy ("MAY burn") rather than a safety rule.
+- §7.3 chain sync should say skipped leaves are **burnt** and reserved leaves ≤ m are
+  burnt (item 2). As written, `next := max(…)` alone leaves this open.
+- §7.2 does not define behaviour when a witness is unreachable, or whether the witness
+  set may change after keygen.
+- §7.3 `RollbackDetected` cannot distinguish a rollback from a crash between replica
+  writes. Worth stating, so operators do not treat it as proof of tampering.
+- §6 `nonce` is `uint256` while the leaf `q` is `u32`, so `nonce ≥ 2^h` can never verify.
+  This is harmless but could be stated.
+- Not a spec issue, but relevant to the differential evidence: **hbs-lms 0.1.1 accepts
+  trailing bytes** after both the signature and the public key, and **panics** instead of
+  returning an error on several malformed inputs (unknown LM-OTS code, truncations). Both
+  violate spec §3.2 rule 1. The tests pin these deviations, so the differential claim is
+  exact.
+
+## Limitations
+
+- Every state transition rewrites the whole state file. Its size is O(#bound) at 36
+  bytes per signature: about 36 MiB if every leaf of an H20 key has been signed. That is
+  fine for research-scale keys; a production signer would use an append-only log with
+  the same fsync discipline.
+- H25 needs about 2 GiB of RAM and 2 GiB of cache, and keygen takes minutes.
+- No HSS signing (L > 1), by design; the account accepts only L = 1 (spec §8.8).

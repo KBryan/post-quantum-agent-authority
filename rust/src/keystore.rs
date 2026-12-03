@@ -1,0 +1,905 @@
+//! Crash-safe, rollback-detecting LMS key store (PQAA spec §7).
+//!
+//! # Leaf states (spec §7.1)
+//!
+//! `Free ──reserve──▶ Reserved ──bind(D)──▶ Bound(D)`, plus `Burnt` (a leaf below `next`
+//! that is neither reserved nor bound: lost to a crash or skipped by chain sync). Nothing
+//! ever returns to `Free`, and `Bound(D)` never changes.
+//!
+//! # Persistence (spec §7.2)
+//!
+//! Every replica directory (the primary plus one or more witnesses) holds a state file
+//! `state-<keyId>.bin` containing `next`, the reserved set and the bound map. Every state
+//! change is written with [`vfs::durable_write`] to **all** replicas before the call
+//! returns. There is no cached state: each operation takes the in-process mutex and the
+//! inter-process lock of every replica, re-reads and merges every replica, repairs
+//! diverged replicas, applies the transition and writes it everywhere.
+//!
+//! # Merge / recovery (spec §7.3)
+//!
+//! `next = max(next_r)`; bound maps are united, and two different digests for the same
+//! leaf is [`Error::Equivocation`] (the store refuses every operation). A leaf is
+//! `Reserved` only if no replica considers it burnt. Replicas that disagree on `next`
+//! produce a [`Warning::RollbackDetected`] and are rewritten from the merged state.
+
+use crate::eip712::key_id;
+use crate::lms::{self, LmsPublicKey, LmsType, OtsType, PrivateKey, Tree};
+use crate::vfs::{durable_write, LockGuard, RealFs, Vfs};
+use serde::{Deserialize, Serialize};
+use sha2::{Digest, Sha256};
+use std::collections::{BTreeMap, BTreeSet};
+use std::fmt;
+use std::path::{Path, PathBuf};
+use std::sync::{Arc, Mutex};
+
+pub const META_FILE: &str = "key.json";
+pub const SEED_FILE: &str = "seed.bin";
+pub const TREE_FILE: &str = "tree.cache";
+pub const LOCK_FILE: &str = ".pqaa.lock";
+const SEED_MAGIC: &[u8; 8] = b"PQAASD01";
+const STATE_MAGIC: &[u8; 8] = b"PQAAST01";
+
+/// Default exhaustion reserve: the last leaf of a master key is kept for `Rotate`.
+pub const DEFAULT_RESERVED_TAIL: u32 = 1;
+
+pub type Digest32 = [u8; 32];
+
+// ---------------------------------------------------------------------------------------
+// Errors and warnings
+// ---------------------------------------------------------------------------------------
+
+#[derive(Debug)]
+pub enum Error {
+    Io {
+        context: String,
+        source: std::io::Error,
+    },
+    /// A key (or a state file for it) already exists where keygen would write.
+    AlreadyExists(PathBuf),
+    /// No `key.json` in the directory.
+    NotInitialized(PathBuf),
+    Corrupt {
+        path: PathBuf,
+        reason: String,
+    },
+    /// Seed, public key, key id or tree do not belong together.
+    KeyMismatch(String),
+    /// A configured witness directory cannot be reached.
+    WitnessUnavailable {
+        path: PathBuf,
+        reason: String,
+    },
+    /// No replica has a state file for this key.
+    StateMissing,
+    /// Two replicas bind `leaf` to different digests. The store refuses to sign.
+    Equivocation {
+        leaf: u32,
+        a: Digest32,
+        b: Digest32,
+    },
+    /// No leaf can be handed out (`limit` excludes the rotation reserve unless requested).
+    Exhausted {
+        next: u32,
+        limit: u32,
+        capacity: u32,
+    },
+    /// `bind` on a leaf that is not `Reserved` (or `Bound` to the same digest).
+    NotReserved {
+        leaf: u32,
+        state: LeafState,
+    },
+    /// `sign` on a leaf that is not `Bound(digest)`.
+    NotBound {
+        leaf: u32,
+        state: LeafState,
+        digest: Digest32,
+    },
+    LeafOutOfRange {
+        leaf: u32,
+        capacity: u32,
+    },
+    InvalidArgument(String),
+    /// The freshly produced signature did not verify (corrupted tree cache leaf?).
+    /// It has not been released.
+    SelfCheckFailed {
+        leaf: u32,
+        reason: lms::LmsError,
+    },
+    Random(String),
+}
+
+impl fmt::Display for Error {
+    fn fmt(&self, f: &mut fmt::Formatter<'_>) -> fmt::Result {
+        let h = |d: &Digest32| format!("0x{}", hex::encode(d));
+        match self {
+            Self::Io { context, source } => write!(f, "I/O error while {context}: {source}"),
+            Self::AlreadyExists(p) => write!(f, "refusing to overwrite existing key material at {}", p.display()),
+            Self::NotInitialized(p) => write!(f, "no key in {} (missing {META_FILE}); run keygen first", p.display()),
+            Self::Corrupt { path, reason } => write!(f, "corrupt file {}: {reason}", path.display()),
+            Self::KeyMismatch(r) => write!(f, "key material mismatch: {r}"),
+            Self::WitnessUnavailable { path, reason } => {
+                write!(f, "witness replica {} unavailable: {reason}", path.display())
+            }
+            Self::StateMissing => write!(f, "no replica has a state file for this key; refusing to start from leaf 0"),
+            Self::Equivocation { leaf, a, b } => write!(
+                f,
+                "EQUIVOCATION: replicas bind leaf {leaf} to different digests {} and {}; refusing to sign",
+                h(a),
+                h(b)
+            ),
+            Self::Exhausted { next, limit, capacity } => write!(
+                f,
+                "key exhausted: next leaf {next} >= limit {limit} (capacity {capacity}; the remaining tail is reserved for rotation)"
+            ),
+            Self::NotReserved { leaf, state } => write!(f, "cannot bind leaf {leaf}: it is {state}, not reserved"),
+            Self::NotBound { leaf, state, digest } => {
+                write!(f, "cannot sign leaf {leaf} for digest {}: leaf is {state}", h(digest))
+            }
+            Self::LeafOutOfRange { leaf, capacity } => write!(f, "leaf {leaf} out of range (capacity {capacity})"),
+            Self::InvalidArgument(s) => write!(f, "invalid argument: {s}"),
+            Self::SelfCheckFailed { leaf, reason } => write!(
+                f,
+                "signature for leaf {leaf} failed self-verification ({reason}); not released. Delete {TREE_FILE} to rebuild the tree cache"
+            ),
+            Self::Random(s) => write!(f, "OS random number generator failed: {s}"),
+        }
+    }
+}
+
+impl std::error::Error for Error {}
+
+fn io(context: impl Into<String>) -> impl FnOnce(std::io::Error) -> Error {
+    let context = context.into();
+    move |source| Error::Io { context, source }
+}
+
+/// Non-fatal conditions reported by the store.
+#[derive(Clone, Debug, PartialEq, Eq)]
+pub enum Warning {
+    /// Replicas disagreed on `next` (`None` = state file absent). The store continued from
+    /// the maximum and rewrote every replica. This is also the signature of a crash between
+    /// two replica writes, which cannot be distinguished locally.
+    RollbackDetected { replicas: Vec<(PathBuf, Option<u32>)>, next: u32 },
+    /// Replicas agreed on `next` but differed otherwise (e.g. a crash between two replica
+    /// writes of a `bind`); they were rewritten from the merged state.
+    ReplicasRepaired { replicas: Vec<PathBuf> },
+    /// The tree cache was missing or invalid and was rebuilt from the seed.
+    TreeCacheRebuilt { reason: String },
+}
+
+impl fmt::Display for Warning {
+    fn fmt(&self, f: &mut fmt::Formatter<'_>) -> fmt::Result {
+        match self {
+            Self::RollbackDetected { replicas, next } => {
+                write!(f, "RollbackDetected: replicas disagree on next (")?;
+                for (i, (p, n)) in replicas.iter().enumerate() {
+                    let n = n.map(|n| n.to_string()).unwrap_or_else(|| "missing".into());
+                    write!(f, "{}{}={n}", if i > 0 { ", " } else { "" }, p.display())?;
+                }
+                write!(f, "); continuing from next={next}")
+            }
+            Self::ReplicasRepaired { replicas } => {
+                write!(f, "ReplicasRepaired: rewrote {} diverged replica(s)", replicas.len())
+            }
+            Self::TreeCacheRebuilt { reason } => write!(f, "TreeCacheRebuilt: {reason}"),
+        }
+    }
+}
+
+// ---------------------------------------------------------------------------------------
+// Leaf state
+// ---------------------------------------------------------------------------------------
+
+#[derive(Clone, Copy, Debug, PartialEq, Eq)]
+pub enum LeafState {
+    Free,
+    Reserved,
+    Bound(Digest32),
+    /// Below `next`, never bound, no longer reserved. Never signed.
+    Burnt,
+}
+
+impl fmt::Display for LeafState {
+    fn fmt(&self, f: &mut fmt::Formatter<'_>) -> fmt::Result {
+        match self {
+            Self::Free => f.write_str("free (not yet reserved)"),
+            Self::Reserved => f.write_str("reserved"),
+            Self::Bound(d) => write!(f, "bound to 0x{}", hex::encode(d)),
+            Self::Burnt => f.write_str("burnt"),
+        }
+    }
+}
+
+/// Persistent per-key state of one replica.
+#[derive(Clone, Debug, Default, PartialEq, Eq)]
+struct State {
+    next: u32,
+    reserved: BTreeSet<u32>,
+    bound: BTreeMap<u32, Digest32>,
+}
+
+impl State {
+    fn leaf(&self, n: u32) -> LeafState {
+        if let Some(d) = self.bound.get(&n) {
+            LeafState::Bound(*d)
+        } else if self.reserved.contains(&n) {
+            LeafState::Reserved
+        } else if n < self.next {
+            LeafState::Burnt
+        } else {
+            LeafState::Free
+        }
+    }
+
+    /// `magic ‖ keyId ‖ u32 next ‖ u32 #reserved ‖ u32* ‖ u32 #bound ‖ (u32 ‖ digest)* ‖ sha256`
+    fn encode(&self, key_id: &Digest32) -> Vec<u8> {
+        let mut b = Vec::with_capacity(84 + 4 * self.reserved.len() + 36 * self.bound.len());
+        b.extend_from_slice(STATE_MAGIC);
+        b.extend_from_slice(key_id);
+        b.extend_from_slice(&self.next.to_be_bytes());
+        b.extend_from_slice(&(self.reserved.len() as u32).to_be_bytes());
+        for n in &self.reserved {
+            b.extend_from_slice(&n.to_be_bytes());
+        }
+        b.extend_from_slice(&(self.bound.len() as u32).to_be_bytes());
+        for (n, d) in &self.bound {
+            b.extend_from_slice(&n.to_be_bytes());
+            b.extend_from_slice(d);
+        }
+        let sum: [u8; 32] = Sha256::digest(&b).into();
+        b.extend_from_slice(&sum);
+        b
+    }
+
+    fn decode(b: &[u8], key_id: &Digest32, capacity: u32) -> Result<Self, String> {
+        if b.len() < 8 + 32 + 4 + 4 + 4 + 32 {
+            return Err("too short".into());
+        }
+        let (body, sum) = b.split_at(b.len() - 32);
+        if Sha256::digest(body).as_slice() != sum {
+            return Err("checksum mismatch".into());
+        }
+        if &body[..8] != STATE_MAGIC {
+            return Err("bad magic".into());
+        }
+        if &body[8..40] != key_id {
+            return Err("state file belongs to a different key".into());
+        }
+        let mut off = 40;
+        let take = |off: &mut usize, n: usize| -> Result<&[u8], String> {
+            let s = body.get(*off..*off + n).ok_or("truncated")?;
+            *off += n;
+            Ok(s)
+        };
+        let u32_at = |off: &mut usize| -> Result<u32, String> {
+            Ok(u32::from_be_bytes(take(off, 4)?.try_into().expect("4 bytes")))
+        };
+        let next = u32_at(&mut off)?;
+        if next > capacity {
+            return Err(format!("next {next} exceeds capacity {capacity}"));
+        }
+        let n_res = u32_at(&mut off)? as usize;
+        let mut reserved = BTreeSet::new();
+        let mut prev: Option<u32> = None;
+        for _ in 0..n_res {
+            let n = u32_at(&mut off)?;
+            if prev.is_some_and(|p| p >= n) || n >= next {
+                return Err("reserved set not sorted or not below next".into());
+            }
+            prev = Some(n);
+            reserved.insert(n);
+        }
+        let n_bound = u32_at(&mut off)? as usize;
+        let mut bound = BTreeMap::new();
+        let mut prev: Option<u32> = None;
+        for _ in 0..n_bound {
+            let n = u32_at(&mut off)?;
+            if prev.is_some_and(|p| p >= n) || n >= next || reserved.contains(&n) {
+                return Err("bound map not sorted, not below next, or overlaps reserved".into());
+            }
+            prev = Some(n);
+            let d = take(&mut off, 32)?;
+            bound.insert(n, d.try_into().expect("32 bytes"));
+        }
+        if off != body.len() {
+            return Err("trailing bytes".into());
+        }
+        Ok(Self { next, reserved, bound })
+    }
+}
+
+/// Merge rule of spec §7.3. `None` entries are replicas without a state file.
+fn merge(replicas: &[Option<State>]) -> Result<State, Error> {
+    let present: Vec<&State> = replicas.iter().flatten().collect();
+    if present.is_empty() {
+        return Err(Error::StateMissing);
+    }
+    let next = present.iter().map(|s| s.next).max().expect("non-empty");
+    let mut bound: BTreeMap<u32, Digest32> = BTreeMap::new();
+    for s in &present {
+        for (&n, d) in &s.bound {
+            match bound.get(&n) {
+                Some(e) if e != d => return Err(Error::Equivocation { leaf: n, a: *e, b: *d }),
+                _ => {
+                    bound.insert(n, *d);
+                }
+            }
+        }
+    }
+    let reserved = present
+        .iter()
+        .flat_map(|s| s.reserved.iter().copied())
+        .filter(|n| !bound.contains_key(n))
+        .filter(|&n| present.iter().all(|s| s.leaf(n) != LeafState::Burnt))
+        .collect();
+    Ok(State { next, reserved, bound })
+}
+
+// ---------------------------------------------------------------------------------------
+// Files
+// ---------------------------------------------------------------------------------------
+
+#[derive(Serialize, Deserialize)]
+#[serde(rename_all = "camelCase", deny_unknown_fields)]
+struct Meta {
+    version: u32,
+    lms_type: String,
+    ots_type: String,
+    public_key: String,
+    key_id: String,
+    reserved_tail: u32,
+    witnesses: Vec<PathBuf>,
+}
+
+fn encode_seed(sk: &PrivateKey) -> Vec<u8> {
+    let mut b = SEED_MAGIC.to_vec();
+    b.extend_from_slice(&sk.lms.code().to_be_bytes());
+    b.extend_from_slice(&sk.ots.code().to_be_bytes());
+    b.extend_from_slice(&sk.id);
+    b.extend_from_slice(sk.seed());
+    b
+}
+
+fn decode_seed(b: &[u8]) -> Option<PrivateKey> {
+    if b.len() != 8 + 4 + 4 + 16 + 32 || &b[..8] != SEED_MAGIC {
+        return None;
+    }
+    let lms = LmsType::from_code(u32::from_be_bytes(b[8..12].try_into().ok()?))?;
+    let ots = OtsType::from_code(u32::from_be_bytes(b[12..16].try_into().ok()?))?;
+    Some(PrivateKey::new(lms, ots, b[32..64].try_into().ok()?, b[16..32].try_into().ok()?))
+}
+
+fn state_file(dir: &Path, key_id: &Digest32) -> PathBuf {
+    dir.join(format!("state-{}.bin", hex::encode(key_id)))
+}
+
+fn threads() -> usize {
+    std::thread::available_parallelism().map(|n| n.get()).unwrap_or(1)
+}
+
+// ---------------------------------------------------------------------------------------
+// Key store
+// ---------------------------------------------------------------------------------------
+
+/// Options for [`KeyStore::create`].
+#[derive(Clone, Debug)]
+pub struct KeygenOptions {
+    pub lms: LmsType,
+    pub ots: OtsType,
+    /// Witness replica directories (recorded in `key.json` and used on every open).
+    pub witnesses: Vec<PathBuf>,
+    /// Number of final leaves that only [`KeyStore::reserve_for_rotation`] may hand out.
+    pub reserved_tail: u32,
+    /// Fixed `(SEED, I)` for deterministic tests; `None` draws from the OS CSPRNG.
+    pub seed: Option<([u8; 32], [u8; 16])>,
+}
+
+impl KeygenOptions {
+    pub fn new(lms: LmsType, ots: OtsType) -> Self {
+        Self { lms, ots, witnesses: Vec::new(), reserved_tail: DEFAULT_RESERVED_TAIL, seed: None }
+    }
+}
+
+/// Summary of the merged state.
+#[derive(Clone, Debug, PartialEq, Eq)]
+pub struct Status {
+    pub next: u32,
+    pub capacity: u32,
+    pub reserved_tail: u32,
+    pub reserved: Vec<u32>,
+    pub bound: usize,
+    pub burnt: u32,
+}
+
+/// One replica's persisted state, as returned by [`KeyStore::replica_states`].
+#[derive(Clone, Debug, PartialEq, Eq)]
+pub struct ReplicaState {
+    pub next: u32,
+    pub reserved: Vec<u32>,
+    pub bound: BTreeMap<u32, Digest32>,
+}
+
+pub struct KeyStore {
+    fs: Arc<dyn Vfs>,
+    /// Canonical replica directories, primary first.
+    replicas: Vec<PathBuf>,
+    sk: PrivateKey,
+    tree: Tree,
+    public_key: Vec<u8>,
+    key_id: Digest32,
+    reserved_tail: u32,
+    /// Serialises operations within the process and collects warnings.
+    inner: Mutex<Vec<Warning>>,
+}
+
+impl fmt::Debug for KeyStore {
+    fn fmt(&self, f: &mut fmt::Formatter<'_>) -> fmt::Result {
+        f.debug_struct("KeyStore")
+            .field("replicas", &self.replicas)
+            .field("key_id", &hex::encode(self.key_id))
+            .finish_non_exhaustive()
+    }
+}
+
+fn canonical_dirs(
+    fs: &dyn Vfs,
+    primary: &Path,
+    witnesses: &[PathBuf],
+    create: bool,
+) -> Result<Vec<PathBuf>, Error> {
+    let mut out: Vec<PathBuf> = Vec::new();
+    for (i, d) in std::iter::once(primary).chain(witnesses.iter().map(|p| p.as_path())).enumerate()
+    {
+        if create {
+            fs.create_dir_all(d).map_err(io(format!("creating {}", d.display())))?;
+        }
+        let c = fs.canonicalize(d).map_err(|e| {
+            if i == 0 {
+                Error::Io { context: format!("opening {}", d.display()), source: e }
+            } else {
+                Error::WitnessUnavailable { path: d.to_path_buf(), reason: e.to_string() }
+            }
+        })?;
+        if i > 0 && c == out[0] {
+            return Err(Error::InvalidArgument(format!(
+                "witness {} is the primary directory",
+                d.display()
+            )));
+        }
+        if !out.contains(&c) {
+            out.push(c);
+        }
+    }
+    Ok(out)
+}
+
+impl KeyStore {
+    /// Generates a key in `dir` (which must not already hold one) and initialises the state
+    /// in every replica. `key.json` is written last and marks a complete key.
+    pub fn create(fs: Arc<dyn Vfs>, dir: &Path, opts: &KeygenOptions) -> Result<Self, Error> {
+        let capacity = opts.lms.leaves();
+        if opts.reserved_tail >= capacity {
+            return Err(Error::InvalidArgument(format!(
+                "reserved tail {} must be smaller than the {capacity} leaves",
+                opts.reserved_tail
+            )));
+        }
+        let replicas = canonical_dirs(fs.as_ref(), dir, &opts.witnesses, true)?;
+        let primary = replicas[0].clone();
+        let _locks = lock_all(fs.as_ref(), &replicas)?;
+        for f in [META_FILE, SEED_FILE] {
+            let p = primary.join(f);
+            if fs.read(&p).map_err(io(format!("reading {}", p.display())))?.is_some() {
+                return Err(Error::AlreadyExists(p));
+            }
+        }
+        let sk = match opts.seed {
+            Some((seed, id)) => PrivateKey::new(opts.lms, opts.ots, seed, id),
+            None => PrivateKey::generate(opts.lms, opts.ots)
+                .map_err(|e| Error::Random(e.to_string()))?,
+        };
+        let tree = sk.build_tree(threads());
+        let public_key = sk.public_key(&tree).to_hss_bytes();
+        let kid = key_id(&public_key);
+        for r in &replicas {
+            let p = state_file(r, &kid);
+            if fs.read(&p).map_err(io(format!("reading {}", p.display())))?.is_some() {
+                return Err(Error::AlreadyExists(p));
+            }
+        }
+        let w = |name: &str, data: &[u8], mode: u32| {
+            let p = primary.join(name);
+            durable_write(fs.as_ref(), &p, data, mode)
+                .map_err(io(format!("writing {}", p.display())))
+        };
+        w(SEED_FILE, &encode_seed(&sk), 0o600)?;
+        w(TREE_FILE, &tree.to_bytes(sk.lms, &sk.id), 0o600)?;
+        let store = Self {
+            fs: fs.clone(),
+            replicas: replicas.clone(),
+            sk,
+            tree,
+            public_key,
+            key_id: kid,
+            reserved_tail: opts.reserved_tail,
+            inner: Mutex::new(Vec::new()),
+        };
+        store.write_all(&State::default())?;
+        let meta = Meta {
+            version: 1,
+            lms_type: opts.lms.name().into(),
+            ots_type: opts.ots.name().into(),
+            public_key: format!("0x{}", hex::encode(&store.public_key)),
+            key_id: format!("0x{}", hex::encode(kid)),
+            reserved_tail: opts.reserved_tail,
+            witnesses: replicas[1..].to_vec(),
+        };
+        let json = serde_json::to_vec_pretty(&meta).expect("serialisable");
+        w(META_FILE, &json, 0o644)?;
+        Ok(store)
+    }
+
+    /// Opens the key in `dir` with the witnesses recorded at keygen plus `extra_witnesses`,
+    /// then loads, checks and repairs every replica (spec §7.3). Warnings are available via
+    /// [`KeyStore::take_warnings`].
+    pub fn open(fs: Arc<dyn Vfs>, dir: &Path, extra_witnesses: &[PathBuf]) -> Result<Self, Error> {
+        let primary = fs.canonicalize(dir).map_err(io(format!("opening {}", dir.display())))?;
+        let meta_path = primary.join(META_FILE);
+        let meta_bytes = fs
+            .read(&meta_path)
+            .map_err(io(format!("reading {}", meta_path.display())))?
+            .ok_or_else(|| Error::NotInitialized(primary.clone()))?;
+        let meta: Meta = serde_json::from_slice(&meta_bytes)
+            .map_err(|e| Error::Corrupt { path: meta_path.clone(), reason: e.to_string() })?;
+        let seed_path = primary.join(SEED_FILE);
+        let sk = fs
+            .read(&seed_path)
+            .map_err(io(format!("reading {}", seed_path.display())))?
+            .and_then(|b| decode_seed(&b))
+            .ok_or_else(|| Error::Corrupt {
+                path: seed_path.clone(),
+                reason: "missing or malformed seed file".into(),
+            })?;
+        let public_key =
+            meta.public_key.strip_prefix("0x").and_then(|h| hex::decode(h).ok()).ok_or_else(
+                || Error::Corrupt { path: meta_path.clone(), reason: "publicKey".into() },
+            )?;
+        let pk = lms::HssPublicKey::parse(&public_key)
+            .map_err(|e| Error::Corrupt { path: meta_path.clone(), reason: e.to_string() })?;
+        if pk.levels != 1 || pk.top.lms != sk.lms || pk.top.ots != sk.ots || pk.top.id != sk.id {
+            return Err(Error::KeyMismatch("seed file does not match key.json".into()));
+        }
+        let kid = key_id(&public_key);
+        if meta.key_id != format!("0x{}", hex::encode(kid)) {
+            return Err(Error::KeyMismatch("keyId in key.json does not match publicKey".into()));
+        }
+        let mut witnesses = meta.witnesses.clone();
+        witnesses.extend(extra_witnesses.iter().cloned());
+        let replicas = canonical_dirs(fs.as_ref(), &primary, &witnesses, false)?;
+
+        let mut warnings = Vec::new();
+        let tree_path = primary.join(TREE_FILE);
+        let cached = fs.read(&tree_path).map_err(io(format!("reading {}", tree_path.display())))?;
+        let tree = match cached.map(|b| Tree::from_bytes(&b, sk.lms, &sk.id, &pk.top.root)) {
+            Some(Ok(t)) => t,
+            other => {
+                let reason = match other {
+                    Some(Err(e)) => e,
+                    _ => "tree cache missing".into(),
+                };
+                let t = sk.build_tree(threads());
+                if t.root() != pk.top.root {
+                    return Err(Error::KeyMismatch("seed does not generate the public key".into()));
+                }
+                let _locks = lock_all(fs.as_ref(), &replicas[..1])?;
+                durable_write(fs.as_ref(), &tree_path, &t.to_bytes(sk.lms, &sk.id), 0o600)
+                    .map_err(io(format!("writing {}", tree_path.display())))?;
+                warnings.push(Warning::TreeCacheRebuilt { reason });
+                t
+            }
+        };
+        let store = Self {
+            fs,
+            replicas,
+            sk,
+            tree,
+            public_key,
+            key_id: kid,
+            reserved_tail: meta.reserved_tail,
+            inner: Mutex::new(warnings),
+        };
+        store.transact(|_| Ok(()))?;
+        Ok(store)
+    }
+
+    /// [`KeyStore::create`] on the real file system.
+    pub fn create_dir(dir: &Path, opts: &KeygenOptions) -> Result<Self, Error> {
+        Self::create(Arc::new(RealFs), dir, opts)
+    }
+
+    /// [`KeyStore::open`] on the real file system.
+    pub fn open_dir(dir: &Path, extra_witnesses: &[PathBuf]) -> Result<Self, Error> {
+        Self::open(Arc::new(RealFs), dir, extra_witnesses)
+    }
+
+    /// HSS-encoded (L = 1) public key.
+    pub fn public_key(&self) -> &[u8] {
+        &self.public_key
+    }
+    pub fn key_id(&self) -> Digest32 {
+        self.key_id
+    }
+    pub fn lms_public_key(&self) -> LmsPublicKey {
+        self.sk.public_key(&self.tree)
+    }
+    pub fn capacity(&self) -> u32 {
+        self.sk.lms.leaves()
+    }
+    pub fn replicas(&self) -> &[PathBuf] {
+        &self.replicas
+    }
+
+    /// Drains the accumulated warnings.
+    pub fn take_warnings(&self) -> Vec<Warning> {
+        std::mem::take(&mut *self.inner.lock().unwrap_or_else(|e| e.into_inner()))
+    }
+
+    /// `Free → Reserved` for `n = next`, durably, never touching the rotation reserve.
+    pub fn reserve(&self) -> Result<u32, Error> {
+        self.reserve_inner(false)
+    }
+
+    /// Like [`KeyStore::reserve`] but may hand out the reserved tail (for `Rotate`).
+    pub fn reserve_for_rotation(&self) -> Result<u32, Error> {
+        self.reserve_inner(true)
+    }
+
+    fn reserve_inner(&self, for_rotation: bool) -> Result<u32, Error> {
+        let capacity = self.capacity();
+        let limit = if for_rotation { capacity } else { capacity - self.reserved_tail };
+        self.transact(|st| {
+            if st.next >= limit {
+                return Err(Error::Exhausted { next: st.next, limit, capacity });
+            }
+            let n = st.next;
+            st.reserved.insert(n);
+            st.next = n + 1;
+            Ok(n)
+        })
+    }
+
+    /// `Reserved → Bound(digest)`, durably on every replica. Idempotent for the same digest.
+    pub fn bind(&self, leaf: u32, digest: &Digest32) -> Result<(), Error> {
+        self.check_leaf(leaf)?;
+        self.transact(|st| match st.leaf(leaf) {
+            LeafState::Bound(d) if &d == digest => Ok(()),
+            LeafState::Reserved => {
+                st.reserved.remove(&leaf);
+                st.bound.insert(leaf, *digest);
+                Ok(())
+            }
+            state => Err(Error::NotReserved { leaf, state }),
+        })
+    }
+
+    /// Signature over `digest` with leaf `leaf`, only if the leaf is `Bound(digest)` in the
+    /// merged state, which this call has (re)written to every replica. Deterministic.
+    pub fn sign(&self, leaf: u32, digest: &Digest32) -> Result<Vec<u8>, Error> {
+        self.check_leaf(leaf)?;
+        self.transact(|st| match st.leaf(leaf) {
+            LeafState::Bound(d) if &d == digest => Ok(()),
+            state => Err(Error::NotBound { leaf, state, digest: *digest }),
+        })?;
+        let sig = self
+            .sk
+            .sign_hss(&self.tree, leaf, digest)
+            .map_err(|e| Error::SelfCheckFailed { leaf, reason: e })?;
+        match lms::hss_verify(&self.public_key, digest, &sig) {
+            Ok(v) if v.levels == [(leaf, self.sk.lms.height())] => Ok(sig),
+            Ok(_) => Err(Error::SelfCheckFailed { leaf, reason: lms::LmsError::Invalid }),
+            Err(e) => Err(Error::SelfCheckFailed { leaf, reason: e }),
+        }
+    }
+
+    /// `bind` followed by `sign`.
+    pub fn bind_and_sign(&self, leaf: u32, digest: &Digest32) -> Result<Vec<u8>, Error> {
+        self.bind(leaf, digest)?;
+        self.sign(leaf, digest)
+    }
+
+    /// Chain sync (spec §7.3): `next := max(next, max_used_nonce + 1)`; reserved leaves at or
+    /// below `max_used_nonce` become burnt. Returns the number of leaves newly burnt.
+    pub fn sync_with_chain(&self, max_used_nonce: u32) -> Result<u32, Error> {
+        self.check_leaf(max_used_nonce)?;
+        self.transact(|st| {
+            let mut burnt = 0;
+            if st.next <= max_used_nonce {
+                burnt += max_used_nonce + 1 - st.next;
+                st.next = max_used_nonce + 1;
+            }
+            let before = st.reserved.len();
+            st.reserved.retain(|&n| n > max_used_nonce);
+            Ok(burnt + (before - st.reserved.len()) as u32)
+        })
+    }
+
+    /// Burns every `Reserved` leaf (spec §7.3 "a Reserved leaf with no recorded digest is
+    /// never signed after restart"). Reservations persist across processes by default so
+    /// that `pqaa reserve` and `pqaa sign` can run as separate processes; a signer that
+    /// wants the spec's stricter restart rule calls this once after `open`.
+    /// Returns the number of leaves burnt.
+    pub fn burn_reserved(&self) -> Result<u32, Error> {
+        self.transact(|st| {
+            let n = st.reserved.len() as u32;
+            st.reserved.clear();
+            Ok(n)
+        })
+    }
+
+    pub fn leaf_state(&self, leaf: u32) -> Result<LeafState, Error> {
+        self.check_leaf(leaf)?;
+        self.transact(|st| Ok(st.leaf(leaf)))
+    }
+
+    pub fn status(&self) -> Result<Status, Error> {
+        self.transact(|st| {
+            Ok(Status {
+                next: st.next,
+                capacity: self.capacity(),
+                reserved_tail: self.reserved_tail,
+                reserved: st.reserved.iter().copied().collect(),
+                bound: st.bound.len(),
+                burnt: st.next - st.reserved.len() as u32 - st.bound.len() as u32,
+            })
+        })
+    }
+
+    /// Raw per-replica states (no merge, no repair), for diagnostics and tests.
+    pub fn replica_states(&self) -> Result<Vec<(PathBuf, Option<ReplicaState>)>, Error> {
+        let _g = self.inner.lock().unwrap_or_else(|e| e.into_inner());
+        let _locks = lock_all(self.fs.as_ref(), &self.replicas)?;
+        self.replicas
+            .iter()
+            .zip(self.load_replicas()?)
+            .map(|(p, s)| {
+                Ok((
+                    p.clone(),
+                    s.map(|s| ReplicaState {
+                        next: s.next,
+                        reserved: s.reserved.into_iter().collect(),
+                        bound: s.bound,
+                    }),
+                ))
+            })
+            .collect()
+    }
+
+    fn load_replicas(&self) -> Result<Vec<Option<State>>, Error> {
+        let mut loaded = Vec::with_capacity(self.replicas.len());
+        for r in &self.replicas {
+            let p = state_file(r, &self.key_id);
+            let bytes = self.fs.read(&p).map_err(io(format!("reading {}", p.display())))?;
+            let st = bytes
+                .map(|b| State::decode(&b, &self.key_id, self.capacity()))
+                .transpose()
+                .map_err(|reason| Error::Corrupt { path: p.clone(), reason })?;
+            loaded.push(st);
+        }
+        Ok(loaded)
+    }
+
+    fn check_leaf(&self, leaf: u32) -> Result<(), Error> {
+        if leaf >= self.capacity() {
+            return Err(Error::LeafOutOfRange { leaf, capacity: self.capacity() });
+        }
+        Ok(())
+    }
+
+    /// Lock, load + merge + repair every replica, apply `f`, write the result everywhere.
+    fn transact<R>(&self, f: impl FnOnce(&mut State) -> Result<R, Error>) -> Result<R, Error> {
+        let mut warnings = self.inner.lock().unwrap_or_else(|e| e.into_inner());
+        let _locks = lock_all(self.fs.as_ref(), &self.replicas)?;
+        let loaded = self.load_replicas()?;
+        let mut st = merge(&loaded)?;
+        if loaded.iter().any(|s| s.as_ref() != Some(&st)) {
+            if loaded.iter().any(|s| s.as_ref().map(|s| s.next) != Some(st.next)) {
+                warnings.push(Warning::RollbackDetected {
+                    replicas: self
+                        .replicas
+                        .iter()
+                        .cloned()
+                        .zip(loaded.iter().map(|s| s.as_ref().map(|s| s.next)))
+                        .collect(),
+                    next: st.next,
+                });
+            } else {
+                warnings.push(Warning::ReplicasRepaired {
+                    replicas: self
+                        .replicas
+                        .iter()
+                        .zip(&loaded)
+                        .filter(|(_, s)| s.as_ref() != Some(&st))
+                        .map(|(p, _)| p.clone())
+                        .collect(),
+                });
+            }
+            self.write_all(&st)?;
+        }
+        let before = st.clone();
+        let r = f(&mut st)?;
+        if st != before {
+            self.write_all(&st)?;
+        }
+        Ok(r)
+    }
+
+    fn write_all(&self, st: &State) -> Result<(), Error> {
+        let bytes = st.encode(&self.key_id);
+        for r in &self.replicas {
+            let p = state_file(r, &self.key_id);
+            durable_write(self.fs.as_ref(), &p, &bytes, 0o600)
+                .map_err(io(format!("writing {}", p.display())))?;
+        }
+        Ok(())
+    }
+}
+
+/// Exclusive locks on every replica, in sorted path order (no lock-order deadlocks).
+fn lock_all(fs: &dyn Vfs, replicas: &[PathBuf]) -> Result<Vec<LockGuard>, Error> {
+    let mut sorted: Vec<&PathBuf> = replicas.iter().collect();
+    sorted.sort();
+    sorted
+        .into_iter()
+        .map(|d| {
+            let p = d.join(LOCK_FILE);
+            fs.lock(&p).map_err(io(format!("locking {}", p.display())))
+        })
+        .collect()
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+
+    fn st(next: u32, res: &[u32], bound: &[(u32, u8)]) -> State {
+        State {
+            next,
+            reserved: res.iter().copied().collect(),
+            bound: bound.iter().map(|&(n, d)| (n, [d; 32])).collect(),
+        }
+    }
+
+    #[test]
+    fn encode_decode_roundtrip_and_strictness() {
+        let k = [3u8; 32];
+        let s = st(9, &[2, 7], &[(0, 1), (5, 2)]);
+        let b = s.encode(&k);
+        assert_eq!(State::decode(&b, &k, 32).unwrap(), s);
+        assert!(State::decode(&b, &[4u8; 32], 32).is_err());
+        assert!(State::decode(&b, &k, 8).is_err());
+        let mut c = b.clone();
+        c[45] ^= 1;
+        assert!(State::decode(&c, &k, 32).is_err());
+        let mut c = b.clone();
+        c.push(0);
+        assert!(State::decode(&c, &k, 32).is_err());
+    }
+
+    #[test]
+    fn merge_rules() {
+        // next = max, union of bindings, burnt beats reserved, bound beats burnt.
+        let a = st(6, &[5], &[(1, 1)]);
+        let b = st(10, &[], &[(1, 1), (5, 9)]);
+        let m = merge(&[Some(a.clone()), Some(b)]).unwrap();
+        assert_eq!(m, st(10, &[], &[(1, 1), (5, 9)]));
+        let c = st(10, &[8], &[]);
+        let m = merge(&[Some(a.clone()), Some(c), None]).unwrap();
+        // leaf 5 is burnt in c (5 < 10, not reserved there).
+        assert_eq!(m, st(10, &[8], &[(1, 1)]));
+        // Missing replicas do not burn anything.
+        assert_eq!(merge(&[Some(a.clone()), None]).unwrap(), a);
+        assert!(matches!(merge(&[None, None]), Err(Error::StateMissing)));
+        let e = merge(&[Some(st(3, &[], &[(2, 1)])), Some(st(3, &[], &[(2, 2)]))]);
+        assert!(matches!(e, Err(Error::Equivocation { leaf: 2, .. })));
+    }
+}
