@@ -48,6 +48,9 @@ SHA_CTOR=$(git -C "$F" rev-parse HEAD)
 FAKE=$T/forge
 cat > "$FAKE" <<'EOF'
 #!/usr/bin/env bash
+# Record the raw, unredacted command line, and the config a fork run was given.
+printf '%s\n' "$*" >> "$FAKE_LOG/argv.log"
+case " $* " in *" --fork-url "*) cp foundry.toml "$FAKE_LOG/fork-foundry.toml" ;; esac
 case "$1" in
   --version) echo "forge Version: fake"; exit 0 ;;
   inspect) exec "$REAL_FORGE" "$@" ;;
@@ -68,7 +71,7 @@ fi
 EOF
 chmod +x "$FAKE"
 
-export REAL_FORGE FORGE=$FAKE ERCS_REMOTE=file://$F
+export REAL_FORGE FORGE=$FAKE ERCS_REMOTE=file://$F FAKE_LOG=$T
 export ARCHIVE_RPC_URL='https://user:p4ssw0rd-secret@rpc.example.test/v2/SECRETKEY0123456789/'
 export MAINNET_RPC_URL='https://other.example.test/v3/MAINKEY987654321'
 SECRETS='SECRETKEY|p4ssw0rd|rpc\.example\.test|MAINKEY|other\.example\.test'
@@ -83,6 +86,9 @@ O=$(out_dir "$SHA_SAME")
 check "clean run exits 0" '[ "$rc" = 0 ]'
 check "no secret in report, logs or stdout (fix 1)" '[ -f "$O/REPORT.md" ] && ! grep -rqE "$SECRETS" "$O" "$T/out.txt"'
 check "redaction markers present in logs" 'grep -q "<ARCHIVE_RPC_URL>" "$O/reference.log" && grep -q "<REDACTED>" "$O/reference.log"'
+check "no secret on any forge command line (fix 4)" '[ -s "$T/argv.log" ] && ! grep -qE "$SECRETS" "$T/argv.log"'
+check "continuity run uses the named endpoint (fix 4)" 'grep -q -- "--fork-url replay_archive --fork-block-number 1000" "$T/argv.log"'
+check "harness config refers to the variable, not the URL (fix 4)" 'grep -qF "replay_archive = \"\${ARCHIVE_RPC_URL}\"" "$T/fork-foundry.toml" && ! grep -qE "$SECRETS" "$T/fork-foundry.toml"'
 check "constructor recorded (fix 3)" 'grep -qF "(address ensRegistry,address nameWrapper_)" "$O/REPORT.md"'
 check "repo unchanged without --vendor" '[ "$(tree_sum "$VD")" = "$VD0" ] && [ "$(shasum -a 256 < "$SRC")" = "$SRC0" ]'
 

@@ -28,14 +28,16 @@
 # RPC URL, with and without a trailing slash, and each part of it that can carry a key: the host,
 # the user-info, the path and query, and every path or query segment of 8 or more characters.
 # A key that a provider transforms (re-encodes, truncates) before printing is not caught.
-# The continuity run passes ARCHIVE_RPC_URL to forge as an argument, so other processes on this
-# machine can read it (ps) while that run lasts.
+# No RPC URL is ever passed on a command line, where any process on the machine could read it
+# (ps): forge gets the archive URL through a named endpoint (replay_archive) that the harness's
+# foundry.toml reads from ARCHIVE_RPC_URL, and the fork test reads MAINNET_RPC_URL itself. Both
+# are environment variables, which only processes of the same user (and root) can read.
 #
 # Exit status: 0 only if every run passed with nothing skipped; 2 for a usage or setup error.
 
 set -euo pipefail
 
-usage() { sed -n '2,34p' "$0" | sed 's/^# \{0,1\}//'; exit 2; }
+usage() { sed -n '2,36p' "$0" | sed 's/^# \{0,1\}//'; exit 2; }
 
 VENDOR=0
 REF=""
@@ -56,6 +58,7 @@ ERCS_REMOTE=${ERCS_REMOTE:-https://github.com/ethereum/ERCs.git}
 command -v jq >/dev/null || { echo "jq not found" >&2; exit 2; }
 : "${ARCHIVE_RPC_URL:?set ARCHIVE_RPC_URL to a mainnet archive RPC (the continuity tests need state at their pinned block)}"
 MAINNET_RPC_URL=${MAINNET_RPC_URL:-$ARCHIVE_RPC_URL}
+export ARCHIVE_RPC_URL MAINNET_RPC_URL # read by forge (replay_archive) and by Erc8107ForkTest
 for lib in forge-std openzeppelin-contracts; do
   [ -e "$ROOT/contracts/lib/$lib/.git" ] || { echo "contracts/lib/$lib missing: run git submodule update --init --recursive" >&2; exit 2; }
 done
@@ -178,6 +181,9 @@ remappings = [
   "forge-std/=lib/forge-std/src/",
   "@openzeppelin/contracts/=lib/openzeppelin-contracts/contracts/",
 ]
+
+[rpc_endpoints]
+replay_archive = "\${ARCHIVE_RPC_URL}"
 EOF
 
 # Each run: name | dir | log | forge args. Records pass/fail/skip counts from forge's summary.
@@ -210,7 +216,7 @@ run "Reference suite (TrustRegistry.t.sol)" "$H" reference.log \
 # 2b. Continuity suite, on a fork at its own pinned block (the tests skip at any other block).
 for b in $PINNED; do
   run "Continuity suite at block $b" "$H" "continuity-$b.log" \
-    --match-path 'tests/continuity/*' --fork-url "$ARCHIVE_RPC_URL" --fork-block-number "$b" -vv
+    --match-path 'tests/continuity/*' --fork-url replay_archive --fork-block-number "$b" -vv
 done
 [ -n "$PINNED" ] || RUNS+=("Continuity suite|0|0|0||NOT RUN (no PINNED_BLOCK found)|-|-")
 
@@ -229,7 +235,6 @@ else
   ln -s "$ROOT/contracts/lib" "$IT/lib"
   rm -rf "$IT/external/erc8107/contracts"
   cp -R "$ASSET/contracts" "$IT/external/erc8107/contracts"
-  export MAINNET_RPC_URL # the test forks the latest block itself, from this variable
   run "$IT_NAME" "$IT" integration.log --match-contract Erc8107ForkTest -vv
 fi
 
@@ -295,7 +300,7 @@ FSTD=$(git -C "$ROOT/contracts/lib/forge-std" describe --tags --always)
     echo "| $n | $p | $f | $k | ${b:--} | $v | $([ "$l" = - ] && echo - || echo "[\`$l\`]($l)") |"
   done
   echo
-  echo "The continuity suite runs at its own pinned block; the integration test forks the latest block, so the two describe different chain states."
+  echo "\`replay_archive\` is the harness's named endpoint for ARCHIVE_RPC_URL. The continuity suite runs at its own pinned block; the integration test forks the latest block, so the two describe different chain states."
   echo
   echo "## Commands"
   echo
