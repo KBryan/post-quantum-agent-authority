@@ -102,8 +102,14 @@ Evidence classes: **[PROOF]**, **[MC]** TLC model-checked (bounded), **[TEST]** 
 
 ### T7. Hostile counterparty (ADV-X)
 - Reentrancy: every mutating entry point is `nonReentrant` (transient storage guard).
-- Return bombs: return data is not emitted. The caller pays only for copying it, inside the
-  relayer's own gas.
+- Return bombs: `execute` copies the target's return data into memory and returns it, so the
+  account pays to expand its memory outside `callGas`. A target that returns a large buffer can
+  make the whole transaction run out of gas at a limit that would suffice for a quiet target.
+  This is a liveness cost, not a loss: the revert consumes nothing (no leaf, use or value budget),
+  and the request lands when resubmitted with enough gas before its deadline. A 400,000-byte
+  return needed about 1.2M more outer gas at `callGas` = 500,000 [TEST
+  `test_return_bomb_reverts_whole_execute_and_consumes_nothing`]. Relayers should simulate
+  before submitting. Return data is not emitted.
 - Lying domain: approvals bind to the exact `domainSeparator` committed by the master, and are
   only meaningful to the contract whose domain that is.
 
