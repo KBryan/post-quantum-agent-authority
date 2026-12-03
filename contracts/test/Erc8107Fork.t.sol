@@ -50,8 +50,10 @@ contract Erc8107ForkTest is PQAABase {
         // ERCs master's TrustRegistry takes (ens, nameWrapper); the Last Call proposal (ethereum/ERCs#2099)
         // adds resolveGas_ and its reference tests pass 50_000, the old fixed RESOLVE_GAS. Deploying from
         // the artifact with all three encoded works for both: a two-argument constructor decodes its
-        // arguments and ignores the trailing word. Switch back to `new TrustRegistry(...)` once the
-        // vendored copy has the three-argument constructor.
+        // arguments and ignores the trailing word. The test cannot see which constructor ran, so a
+        // constructor other than these two would go unnoticed here: scripts/erc8107-replay.sh checks
+        // the constructor (KNOWN_CTORS) before running this test. Switch back to
+        // `new TrustRegistry(...)` once the vendored copy has the three-argument constructor.
         registry = TrustRegistry(
             vm.deployCode("TrustRegistry.sol:TrustRegistry", abi.encode(address(ENS), NAME_WRAPPER, RESOLVE_GAS))
         );
