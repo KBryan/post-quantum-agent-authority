@@ -283,6 +283,18 @@ restored from the same old snapshot, local state cannot detect it. Chain sync th
 the gap only for leaves that were already consumed on-chain. This assumption is stated in
 the threat model and is shown to be necessary by a TLC counterexample (`tla/`).
 
+### 7.4 One key in several accounts
+
+A `keyId` MAY be registered in more than one account, as a master or in grants. Each account
+tracks used leaves only for itself (P2), so no account can see that a leaf was used in another,
+and on-chain single use does not stop one leaf from signing for two accounts. Leaf uniqueness
+across accounts rests on the key store alone: every signature for the key MUST go through one
+store (one replica set) under §7.1–§7.3, whichever account it is for. Two stores holding the same
+seed can issue one leaf twice, which is one-time-key reuse and enables forgery against any account
+where that leaf is still unused. For the same reason, under a rollback (A-MONO) a use landing
+on-chain in one account does not protect the others, and chain sync MUST take the largest used
+leaf across all accounts that register the key. One key per account avoids all of this.
+
 ## 8. Security properties (targets)
 
 | ID | Property | Statement |
