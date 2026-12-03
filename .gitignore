@@ -11,6 +11,3 @@ tla/**/*.old
 # Editor and OS files
 .idea/
 .DS_Store
-
-# TLC jar (downloaded locally; see tla/README.md)
-tla/tla2tools.jar
