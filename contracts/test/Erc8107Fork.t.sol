@@ -22,6 +22,7 @@ contract Erc8107ForkTest is PQAABase {
 
     IENSRegistry constant ENS = IENSRegistry(0x00000000000C2E074eC69A0dFb2997BA6C7d2e1e);
     address constant NAME_WRAPPER = 0xD4416b13d2b3a9aBae7AcD5D6C2BbDBE25686401;
+    uint256 constant RESOLVE_GAS = 50_000;
     bytes32 constant ETH_NODE = 0x93cdeb708b7545dc668eb9280176169d1c33cfd8ed6f04690a0bcc88a93fc4ae;
     bytes32 constant TRUST_TYPEHASH = keccak256(
         "TrustAttestation(bytes32 trustorNode,bytes32 trusteeNode,uint8 level,bytes32 scope,uint64 expiry,uint64 nonce)"
@@ -46,7 +47,14 @@ contract Erc8107ForkTest is PQAABase {
         master = _key("ens-master");
         agent = _key("ens-agent");
         account = new PQAuthorityAccount(_keyId(master));
-        registry = new TrustRegistry(address(ENS), NAME_WRAPPER);
+        // ERCs master's TrustRegistry takes (ens, nameWrapper); the Last Call proposal (ethereum/ERCs#2099)
+        // adds resolveGas_ and its reference tests pass 50_000, the old fixed RESOLVE_GAS. Deploying from
+        // the artifact with all three encoded works for both: a two-argument constructor decodes its
+        // arguments and ignores the trailing word. Switch back to `new TrustRegistry(...)` once the
+        // vendored copy has the three-argument constructor.
+        registry = TrustRegistry(
+            vm.deployCode("TrustRegistry.sol:TrustRegistry", abi.encode(address(ENS), NAME_WRAPPER, RESOLVE_GAS))
+        );
 
         // Simulated registration: pqaa-<random>.eth owned (registry level) by the PQ account.
         bytes32 label = keccak256(abi.encodePacked("pqaa-demo-", vm.toString(block.number)));
