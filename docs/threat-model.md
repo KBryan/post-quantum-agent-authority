@@ -32,7 +32,7 @@ contracts that consume `A`'s ERC-1271 approvals.
 |---|---|---|
 | A-HASH | SHA-256 is second-preimage and multi-target resistant at the RFC 8554 security level (≈128-bit post-quantum for M=N=32) | LMS forgeries |
 | A-KECCAK | Keccak-256 is collision resistant (EIP-712 digests, keyId, Merkle scope) | Message substitution |
-| A-MONO | At least one key-store replica is never rolled back (spec §7.3) | Local leaf reuse, which enables forgery **until** the first use of that leaf lands on-chain |
+| A-MONO | At least one key-store replica is never rolled back (spec §7.3) | Local leaf reuse, which enables forgery **until** the first use of that leaf lands on-chain in that account. A key registered in several accounts stays exposed in every account where the leaf is unused (spec §7.4) |
 | A-RNG | Seeds come from a CSPRNG | Key recovery |
 | A-ADDR | No adversary finds a secp256k1 key for a given contract address (160-bit preimage, ≈2^80 Grover) | ECDSA-first checks (ERC-8107) accept a forged controller signature |
 | A-REORG | Reorg depth ≤ the deadline/expiry slack chosen by operators | A revocation could be reorged out after the operator acted on it |
