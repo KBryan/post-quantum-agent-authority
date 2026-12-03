@@ -27,7 +27,7 @@ CONSTANTS
     AdvDowngradeOn = ${DOWN:-FALSE}
     GasGrief = TRUE
     TargetsMayFail = ${TMF:-TRUE}
-    ApproveRule = "${AR:-IMPL}"
+    ApproveRule = "${AR:-REPLACE}"
     BugView1271 = ${B1:-FALSE}
     BugConsumeOnSuccess = ${B2:-FALSE}
     BugNoAncestorCheck = ${B3:-FALSE}

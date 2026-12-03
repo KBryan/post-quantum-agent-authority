@@ -1,11 +1,11 @@
-TLC2 Version 2026.11.28.004411 (rev: 40a7882)
-Running breadth-first search Model-Checking with fp 32 and seed -7030004391902705296 with 2 workers on 4 cores with 2731MB heap and 64MB offheap memory [pid: 10299] (Linux 6.1.155+ amd64, Debian 17.0.21.1 64bit, MSBDiskFPSet, DiskStateQueue).
-Parsing file /code/post-quantum-agent-authority/tla/MCAccount.tla
-Parsing file /code/post-quantum-agent-authority/tla/Account.tla
-Parsing file /tmp/tlc-3463711948683253830/Naturals.tla (jar:file:/tmp/tla/tla2tools.jar!/tla2sany/StandardModules/Naturals.tla)
-Parsing file /tmp/tlc-3463711948683253830/Sequences.tla (jar:file:/tmp/tla/tla2tools.jar!/tla2sany/StandardModules/Sequences.tla)
-Parsing file /tmp/tlc-3463711948683253830/FiniteSets.tla (jar:file:/tmp/tla/tla2tools.jar!/tla2sany/StandardModules/FiniteSets.tla)
-Parsing file /tmp/tlc-3463711948683253830/TLC.tla (jar:file:/tmp/tla/tla2tools.jar!/tla2sany/StandardModules/TLC.tla)
+TLC2 Version 2026.12.01.201816 (rev: faafd17)
+Running breadth-first search Model-Checking with fp 116 and seed -6204034562395300624 with 2 workers on 15 cores with 2731MB heap and 64MB offheap memory [pid: 56310] (Mac OS X 26.6.2 aarch64, Homebrew 17.0.21.1 64bit, MSBDiskFPSet, DiskStateQueue).
+Parsing file <repo>/tla/MCAccount.tla
+Parsing file <repo>/tla/Account.tla
+Parsing file <tmp>/tlc-5650752394443197068/Naturals.tla (jar:file:<repo>/tla/tla2tools.jar!/tla2sany/StandardModules/Naturals.tla)
+Parsing file <tmp>/tlc-5650752394443197068/Sequences.tla (jar:file:<repo>/tla/tla2tools.jar!/tla2sany/StandardModules/Sequences.tla)
+Parsing file <tmp>/tlc-5650752394443197068/FiniteSets.tla (jar:file:<repo>/tla/tla2tools.jar!/tla2sany/StandardModules/FiniteSets.tla)
+Parsing file <tmp>/tlc-5650752394443197068/TLC.tla (jar:file:<repo>/tla/tla2tools.jar!/tla2sany/StandardModules/TLC.tla)
 Semantic processing of module Naturals
 Semantic processing of module Sequences
 Semantic processing of module FiniteSets
@@ -14,9 +14,9 @@ Semantic processing of module Account
 Semantic processing of module MCAccount
 Linting of module Account
 Linting of module MCAccount
-Starting... (2026-12-01 14:24:08)
+Starting... (2026-12-03 13:02:10)
 Computing initial states...
-Finished computing initial states: 1 distinct state generated at 2026-12-01 14:24:08.
+Finished computing initial states: 1 distinct state generated at 2026-12-03 13:02:10.
 Error: Invariant P2 is violated.
 Error: The behavior up to this point is:
 State 1: <Initial predicate>
@@ -27,12 +27,12 @@ State 1: <Initial predicate>
 /\ reorgs = 0
 /\ hnext = [mk1 |-> 0, mk2 |-> 0, ak1 |-> 0, ak2 |-> 0]
 
-State 2: <HonestSign([key |-> "ak1", t |-> [type |-> "Execute", msg |-> "none", dom |-> "B", gid |-> 1, nonce |-> 0, target |-> "t1", value |-> 1, aexp |-> 0, dkey |-> "none", gp |-> [scope |-> {}, maxPer |-> 0, budget |-> 0, uses |-> 0, va |-> 0, vu |-> 0], rtarget |-> 0, newKey |-> "none", deadline |-> 2]]) line 245, col 5 to line 250, col 39 of module Account>
+State 2: <HonestSign([key |-> "ak1", t |-> [type |-> "Execute", msg |-> "none", dom |-> "A", gid |-> 1, nonce |-> 0, target |-> "t1", value |-> 1, aexp |-> 0, dkey |-> "none", gp |-> [scope |-> {}, maxPer |-> 0, budget |-> 0, uses |-> 0, va |-> 0, vu |-> 0], rtarget |-> 0, newKey |-> "none", deadline |-> 2]]) line 256, col 5 to line 261, col 39 of module Account>
 /\ signed = { [ key |-> "ak1",
     t |->
         [ type |-> "Execute",
           msg |-> "none",
-          dom |-> "B",
+          dom |-> "A",
           gid |-> 1,
           nonce |-> 0,
           target |-> "t1",
@@ -54,7 +54,7 @@ State 2: <HonestSign([key |-> "ak1", t |-> [type |-> "Execute", msg |-> "none", 
 /\ released = { [ msg |->
         [ type |-> "Execute",
           msg |-> "none",
-          dom |-> "B",
+          dom |-> "A",
           gid |-> 1,
           nonce |-> 0,
           target |-> "t1",
@@ -77,8 +77,29 @@ State 2: <HonestSign([key |-> "ak1", t |-> [type |-> "Execute", msg |-> "none", 
 /\ reorgs = 0
 /\ hnext = [mk1 |-> 0, mk2 |-> 0, ak1 |-> 1, ak2 |-> 0]
 
-State 3: <DoubleSignStep([key |-> "ak1", t |-> [type |-> "ApproveTyped", msg |-> "m1", dom |-> "A", gid |-> 1, nonce |-> 0, target |-> "none", value |-> 0, aexp |-> 2, dkey |-> "none", gp |-> [scope |-> {}, maxPer |-> 0, budget |-> 0, uses |-> 0, va |-> 0, vu |-> 0], rtarget |-> 0, newKey |-> "none", deadline |-> 2]],0) line 254, col 5 to line 258, col 46 of module Account>
+State 3: <DoubleSignStep([key |-> "ak1", t |-> [type |-> "Execute", msg |-> "none", dom |-> "B", gid |-> 1, nonce |-> 0, target |-> "t1", value |-> 1, aexp |-> 0, dkey |-> "none", gp |-> [scope |-> {}, maxPer |-> 0, budget |-> 0, uses |-> 0, va |-> 0, vu |-> 0], rtarget |-> 0, newKey |-> "none", deadline |-> 2]],0) line 265, col 5 to line 269, col 46 of module Account>
 /\ signed = { [ key |-> "ak1",
+    t |->
+        [ type |-> "Execute",
+          msg |-> "none",
+          dom |-> "A",
+          gid |-> 1,
+          nonce |-> 0,
+          target |-> "t1",
+          value |-> 1,
+          aexp |-> 0,
+          dkey |-> "none",
+          gp |->
+              [ scope |-> {},
+                maxPer |-> 0,
+                budget |-> 0,
+                uses |-> 0,
+                va |-> 0,
+                vu |-> 0 ],
+          rtarget |-> 0,
+          newKey |-> "none",
+          deadline |-> 2 ] ],
+  [ key |-> "ak1",
     t |->
         [ type |-> "Execute",
           msg |-> "none",
@@ -98,34 +119,13 @@ State 3: <DoubleSignStep([key |-> "ak1", t |-> [type |-> "ApproveTyped", msg |->
                 vu |-> 0 ],
           rtarget |-> 0,
           newKey |-> "none",
-          deadline |-> 2 ] ],
-  [ key |-> "ak1",
-    t |->
-        [ type |-> "ApproveTyped",
-          msg |-> "m1",
-          dom |-> "A",
-          gid |-> 1,
-          nonce |-> 0,
-          target |-> "none",
-          value |-> 0,
-          aexp |-> 2,
-          dkey |-> "none",
-          gp |->
-              [ scope |-> {},
-                maxPer |-> 0,
-                budget |-> 0,
-                uses |-> 0,
-                va |-> 0,
-                vu |-> 0 ],
-          rtarget |-> 0,
-          newKey |-> "none",
           deadline |-> 2 ] ] }
 /\ now = 0
 /\ chain = <<>>
 /\ released = { [ msg |->
         [ type |-> "Execute",
           msg |-> "none",
-          dom |-> "B",
+          dom |-> "A",
           gid |-> 1,
           nonce |-> 0,
           target |-> "t1",
@@ -146,14 +146,14 @@ State 3: <DoubleSignStep([key |-> "ak1", t |-> [type |-> "ApproveTyped", msg |->
     leaf |-> 0,
     alg |-> 1 ],
   [ msg |->
-        [ type |-> "ApproveTyped",
-          msg |-> "m1",
-          dom |-> "A",
+        [ type |-> "Execute",
+          msg |-> "none",
+          dom |-> "B",
           gid |-> 1,
           nonce |-> 0,
-          target |-> "none",
-          value |-> 0,
-          aexp |-> 2,
+          target |-> "t1",
+          value |-> 1,
+          aexp |-> 0,
           dkey |-> "none",
           gp |->
               [ scope |-> {},
@@ -171,8 +171,29 @@ State 3: <DoubleSignStep([key |-> "ak1", t |-> [type |-> "ApproveTyped", msg |->
 /\ reorgs = 0
 /\ hnext = [mk1 |-> 0, mk2 |-> 0, ak1 |-> 1, ak2 |-> 0]
 
-State 4: <RelayerSubmit line 281, col 5 to line 283, col 104 of module Account>
+State 4: <RelayerSubmit line 292, col 5 to line 294, col 104 of module Account>
 /\ signed = { [ key |-> "ak1",
+    t |->
+        [ type |-> "Execute",
+          msg |-> "none",
+          dom |-> "A",
+          gid |-> 1,
+          nonce |-> 0,
+          target |-> "t1",
+          value |-> 1,
+          aexp |-> 0,
+          dkey |-> "none",
+          gp |->
+              [ scope |-> {},
+                maxPer |-> 0,
+                budget |-> 0,
+                uses |-> 0,
+                va |-> 0,
+                vu |-> 0 ],
+          rtarget |-> 0,
+          newKey |-> "none",
+          deadline |-> 2 ] ],
+  [ key |-> "ak1",
     t |->
         [ type |-> "Execute",
           msg |-> "none",
@@ -192,30 +213,10 @@ State 4: <RelayerSubmit line 281, col 5 to line 283, col 104 of module Account>
                 vu |-> 0 ],
           rtarget |-> 0,
           newKey |-> "none",
-          deadline |-> 2 ] ],
-  [ key |-> "ak1",
-    t |->
-        [ type |-> "ApproveTyped",
-          msg |-> "m1",
-          dom |-> "A",
-          gid |-> 1,
-          nonce |-> 0,
-          target |-> "none",
-          value |-> 0,
-          aexp |-> 2,
-          dkey |-> "none",
-          gp |->
-              [ scope |-> {},
-                maxPer |-> 0,
-                budget |-> 0,
-                uses |-> 0,
-                va |-> 0,
-                vu |-> 0 ],
-          rtarget |-> 0,
-          newKey |-> "none",
           deadline |-> 2 ] ] }
 /\ now = 0
 /\ chain = << [ src |-> "released",
+     ts |-> 0,
      post |->
          [ grants |->
                << [ scope |->
@@ -254,22 +255,22 @@ State 4: <RelayerSubmit line 281, col 5 to line 283, col 104 of module Account>
            used |-> {<<<<1, "ak1">>, 0>>},
            appr |->
                [ m1 |->
-                     [ key |-> <<1, "ak1">>,
+                     [ key |-> <<0, "none">>,
                        epoch |-> 0,
-                       gid |-> 1,
-                       exp |-> 2,
+                       gid |-> 0,
+                       exp |-> 0,
                        leaf |-> 0 ] ] ],
      ev |->
          [ chain |-> <<1>>,
            op |->
-               [ type |-> "ApproveTyped",
-                 msg |-> "m1",
+               [ type |-> "Execute",
+                 msg |-> "none",
                  dom |-> "A",
                  gid |-> 1,
                  nonce |-> 0,
-                 target |-> "none",
-                 value |-> 0,
-                 aexp |-> 2,
+                 target |-> "t1",
+                 value |-> 1,
+                 aexp |-> 0,
                  dkey |-> "none",
                  gp |->
                      [ scope |-> {},
@@ -281,16 +282,38 @@ State 4: <RelayerSubmit line 281, col 5 to line 283, col 104 of module Account>
                  rtarget |-> 0,
                  newKey |-> "none",
                  deadline |-> 2 ],
-           success |-> TRUE,
-           v |-> 0,
+           success |-> FALSE,
+           v |-> 1,
            leaf |-> 0,
-           item |-> <<"approve", "m1">>,
+           item |-> <<"call", "t1">>,
            kid |-> <<1, "ak1">>,
            alg |-> 1,
            ach |-> <<1>>,
-           consumed |-> TRUE ],
-     ts |-> 0 ] >>
+           consumed |-> TRUE ] ] >>
 /\ released = { [ msg |->
+        [ type |-> "Execute",
+          msg |-> "none",
+          dom |-> "A",
+          gid |-> 1,
+          nonce |-> 0,
+          target |-> "t1",
+          value |-> 1,
+          aexp |-> 0,
+          dkey |-> "none",
+          gp |->
+              [ scope |-> {},
+                maxPer |-> 0,
+                budget |-> 0,
+                uses |-> 0,
+                va |-> 0,
+                vu |-> 0 ],
+          rtarget |-> 0,
+          newKey |-> "none",
+          deadline |-> 2 ],
+    pk |-> "ak1",
+    leaf |-> 0,
+    alg |-> 1 ],
+  [ msg |->
         [ type |-> "Execute",
           msg |-> "none",
           dom |-> "B",
@@ -312,34 +335,11 @@ State 4: <RelayerSubmit line 281, col 5 to line 283, col 104 of module Account>
           deadline |-> 2 ],
     pk |-> "ak1",
     leaf |-> 0,
-    alg |-> 1 ],
-  [ msg |->
-        [ type |-> "ApproveTyped",
-          msg |-> "m1",
-          dom |-> "A",
-          gid |-> 1,
-          nonce |-> 0,
-          target |-> "none",
-          value |-> 0,
-          aexp |-> 2,
-          dkey |-> "none",
-          gp |->
-              [ scope |-> {},
-                maxPer |-> 0,
-                budget |-> 0,
-                uses |-> 0,
-                va |-> 0,
-                vu |-> 0 ],
-          rtarget |-> 0,
-          newKey |-> "none",
-          deadline |-> 2 ],
-    pk |-> "ak1",
-    leaf |-> 0,
     alg |-> 1 ] }
 /\ reorgs = 0
 /\ hnext = [mk1 |-> 0, mk2 |-> 0, ak1 |-> 1, ak2 |-> 0]
 
-711 states generated, 406 distinct states found, 356 states left on queue.
-The depth of the complete state graph search is 4.
-Finished in 01s at (2026-12-01 14:24:08)
+1340 states generated, 745 distinct states found, 659 states left on queue.
+The depth of the complete state graph search is 5.
+Finished in 00s at (2026-12-03 13:02:11)
 exit=12 wall=1s

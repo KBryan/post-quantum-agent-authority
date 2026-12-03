@@ -55,7 +55,11 @@ CONSTANTS
     GasGrief,         \* relayer may submit Execute with gas < callGas + callGas/63 + 10000
     TargetsMayFail,   \* the inner call of Execute may fail
     ApproveRule,      \* "SPEC": approvals[D] must be absent or expired (§6.3 text)
-                      \* "IMPL": approvals[D] must not currently be valid (contract)
+                      \* "IMPL": approvals[D] must not currently be valid (contract before
+                      \*         replacement was allowed)
+                      \* "REPLACE": as IMPL, but a valid approval may be replaced through its
+                      \*         own grant or a grant above it; the master is above every grant
+                      \*         (contract)
     \* Deliberately broken variants (all FALSE = the protocol as specified):
     BugView1271,          \* isValidSignature verifies a PQ signature in a view, no consumption
     BugConsumeOnSuccess,  \* used[k][n] set only if the inner call succeeds
@@ -64,7 +68,7 @@ CONSTANTS
     BugNoDomain,          \* digest does not bind chainId/verifyingContract
     BugNoGasCheck         \* no callGas check: under-funded inner call fails, tx succeeds
 
-ASSUME ApproveRule \in {"SPEC", "IMPL"}
+ASSUME ApproveRule \in {"SPEC", "IMPL", "REPLACE"}
 
 Nonces   == 0 .. NL-1
 ALG_LMS  == 1
@@ -129,6 +133,10 @@ ApprValid(s, t, m) ==
     IN  /\ a.exp # 0 /\ t <= a.exp /\ a.epoch = s.epoch
         /\ (a.gid = 0 \/ Live(s, t, a.gid))
 
+\* §6.3 ApproveTyped: grant g may replace the approval of m if g is the master
+\* (0), the approval's own grant, or one of its ancestors.
+CanReplace(s, g, m) == g = 0 \/ g \in Range(ChainOf(s.grants, s.appr[m].gid))
+
 (* ---------------- transaction processing (§6.1 - §6.3) ---------------- *)
 (* tx = [op, pk (Auth.publicKey), alg (algorithm the signature bytes are  *)
 (* for), gasOk (relayer forwarded enough gas), innerOk (inner call does   *)
@@ -170,9 +178,12 @@ Process(s, t, tx) ==
             CASE op.type = "Execute" -> TRUE
               [] op.type = "ApproveTyped" ->
                     /\ op.aexp > t
-                    /\ IF ApproveRule = "SPEC"
-                       THEN s.appr[m].exp = 0 \/ s.appr[m].exp < t    \* absent or expired
-                       ELSE ~ApprValid(s, t, m)                         \* not currently valid
+                    /\ CASE ApproveRule = "SPEC" ->
+                              s.appr[m].exp = 0 \/ s.appr[m].exp < t    \* absent or expired
+                         [] ApproveRule = "IMPL" ->
+                              ~ApprValid(s, t, m)                        \* not currently valid
+                         [] ApproveRule = "REPLACE" ->
+                              ~ApprValid(s, t, m) \/ CanReplace(s, g, m) \* or replaceable by g
               [] op.type = "Grant" ->
                     /\ op.gp.va < op.gp.vu /\ op.gp.uses > 0 /\ newDepth <= MaxDepth
                     /\ Len(s.grants) < MaxGrants                         \* model bound
@@ -433,8 +444,11 @@ LiveSpec == Init /\ [][Next \/ \E s \in HonestSigUniverse : HonestInclude(s)]_va
 P9 == \A s \in HonestSigUniverse :
         <>[](s \notin released \/ OnChain(s.msg) \/ ~SpecViable(s))
 \* P9 refined: an ApproveTyped is also excused while an approval of the
-\* same digest D is currently valid (it was made by another authority).
-SpecViableR(s) == SpecViable(s) /\ (s.msg.type = "ApproveTyped" => ~ApprValid(Tip, now, s.msg.msg))
+\* same digest D is currently valid and the op's grant g cannot replace it
+\* (the approval was made through a grant that is neither g nor below g).
+SpecViableR(s) == SpecViable(s) /\
+    (s.msg.type = "ApproveTyped" =>
+        ~ApprValid(Tip, now, s.msg.msg) \/ CanReplace(Tip, s.msg.gid, s.msg.msg))
 P9R == \A s \in HonestSigUniverse :
         <>[](s \notin released \/ OnChain(s.msg) \/ ~SpecViableR(s))
 \* P9 for effects: the op is on chain with its inner call succeeding

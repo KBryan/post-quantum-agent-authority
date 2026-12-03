@@ -1,20 +1,20 @@
-TLC2 Version 2026.11.28.004411 (rev: 40a7882)
-Running breadth-first search Model-Checking with fp 126 and seed 528845750142520237 with 2 workers on 4 cores with 2731MB heap and 64MB offheap memory [pid: 11082] (Linux 6.1.155+ amd64, Debian 17.0.21.1 64bit, MSBDiskFPSet, DiskStateQueue).
-Parsing file /code/post-quantum-agent-authority/tla/KeyStore.tla
-Parsing file /tmp/tlc-11129295218419870265/Naturals.tla (jar:file:/tmp/tla/tla2tools.jar!/tla2sany/StandardModules/Naturals.tla)
-Parsing file /tmp/tlc-11129295218419870265/FiniteSets.tla (jar:file:/tmp/tla/tla2tools.jar!/tla2sany/StandardModules/FiniteSets.tla)
-Parsing file /tmp/tlc-11129295218419870265/TLC.tla (jar:file:/tmp/tla/tla2tools.jar!/tla2sany/StandardModules/TLC.tla)
-Parsing file /tmp/tlc-11129295218419870265/Sequences.tla (jar:file:/tmp/tla/tla2tools.jar!/tla2sany/StandardModules/Sequences.tla)
+TLC2 Version 2026.12.01.201816 (rev: faafd17)
+Running breadth-first search Model-Checking with fp 92 and seed 2970754953791827031 with 2 workers on 15 cores with 2731MB heap and 64MB offheap memory [pid: 55992] (Mac OS X 26.6.2 aarch64, Homebrew 17.0.21.1 64bit, MSBDiskFPSet, DiskStateQueue).
+Parsing file <repo>/tla/KeyStore.tla
+Parsing file <tmp>/tlc-10777041272864864154/Naturals.tla (jar:file:<repo>/tla/tla2tools.jar!/tla2sany/StandardModules/Naturals.tla)
+Parsing file <tmp>/tlc-10777041272864864154/FiniteSets.tla (jar:file:<repo>/tla/tla2tools.jar!/tla2sany/StandardModules/FiniteSets.tla)
+Parsing file <tmp>/tlc-10777041272864864154/TLC.tla (jar:file:<repo>/tla/tla2tools.jar!/tla2sany/StandardModules/TLC.tla)
+Parsing file <tmp>/tlc-10777041272864864154/Sequences.tla (jar:file:<repo>/tla/tla2tools.jar!/tla2sany/StandardModules/Sequences.tla)
 Semantic processing of module Naturals
 Semantic processing of module Sequences
 Semantic processing of module FiniteSets
 Semantic processing of module TLC
 Semantic processing of module KeyStore
 Linting of module KeyStore
-Starting... (2026-12-01 14:31:10)
+Starting... (2026-12-03 13:01:45)
 Computing initial states...
-Finished computing initial states: 1 distinct state generated at 2026-12-01 14:31:10.
-Progress(14) at 2026-12-01 14:31:13: 133,421 states generated (133,421 s/min), 53,614 distinct states found (53,614 ds/min), 20,775 states left on queue.
+Finished computing initial states: 1 distinct state generated at 2026-12-03 13:01:45.
+Progress(19) at 2026-12-03 13:01:48: 804,643 states generated (804,643 s/min), 302,096 distinct states found (302,096 ds/min), 77,852 states left on queue.
 Error: Invariant P1 is violated.
 Error: The behavior up to this point is:
 State 1: <Initial predicate>
@@ -1027,7 +1027,7 @@ State 22: <Sign(o2) line 194, col 5 to line 198, col 94 of module KeyStore>
 /\ mem = [next |-> 1, floor |-> 0, bound |-> (0 :> o2 @@ 1 :> NoOp @@ 2 :> NoOp)]
 /\ outages = 0
 
-1700921 states generated, 625314 distinct states found, 116362 states left on queue.
+1691042 states generated, 622035 distinct states found, 116807 states left on queue.
 The depth of the complete state graph search is 22.
-Finished in 12s at (2026-12-01 14:31:21)
-exit=12 wall=13s
+Finished in 05s at (2026-12-03 13:01:51)
+exit=12 wall=6s
