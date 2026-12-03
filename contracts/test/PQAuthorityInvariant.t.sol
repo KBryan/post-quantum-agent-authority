@@ -57,13 +57,19 @@ contract Handler is PQAABase {
 
     function _proofs(uint256 g, uint256 itemIdx) internal view returns (bytes32[][] memory p) {
         uint256 depth;
-        for (uint256 c = g; c != 0; c = parentOf[c]) depth++;
+        for (uint256 c = g; c != 0; c = parentOf[c]) {
+            depth++;
+        }
         p = new bytes32[][](depth);
-        for (uint256 i; i < depth; ++i) p[i] = _proof(items, itemIdx);
+        for (uint256 i; i < depth; ++i) {
+            p[i] = _proof(items, itemIdx);
+        }
     }
 
     function _chainRevoked(uint256 g) internal view returns (bool) {
-        for (uint256 c = g; c != 0; c = parentOf[c]) if (ghostRevoked[c]) return true;
+        for (uint256 c = g; c != 0; c = parentOf[c]) {
+            if (ghostRevoked[c]) return true;
+        }
         return false;
     }
 
@@ -104,7 +110,9 @@ contract Handler is PQAABase {
         try account.grant(r, _auth(keys[signer], leaf, _grantHash(r), _proofs(p, 1))) returns (uint256 id) {
             if (_chainRevoked(p)) violationRevoked = true;
             _record(id, ai, p, r);
-            for (uint256 c = p; c != 0; c = parentOf[c]) uses[c]++;
+            for (uint256 c = p; c != 0; c = parentOf[c]) {
+                uses[c]++;
+            }
         } catch {}
     }
 

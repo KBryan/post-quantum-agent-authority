@@ -27,7 +27,9 @@ contract LmsSignerKatTest is Test {
 
     function _slice(bytes memory b, uint256 from, uint256 to) internal pure returns (bytes memory out) {
         out = new bytes(to - from);
-        for (uint256 i; i < out.length; ++i) out[i] = b[from + i];
+        for (uint256 i; i < out.length; ++i) {
+            out[i] = b[from + i];
+        }
     }
 
     /// Bottom tree (H5/W8): reproduce its public key and the final LMS signature byte for byte.
