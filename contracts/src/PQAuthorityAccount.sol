@@ -17,6 +17,12 @@ contract PQAuthorityAccount is EIP712, IERC1271, ReentrancyGuardTransient {
 
     uint8 public constant ALG_LMS_SHA256 = 1;
     uint256 public constant MAX_DEPTH = 4;
+    /// @notice Upper bound on what `execute` spends between its last gas check and the CALL
+    ///         forwarding gas: cold target 2,600 (EIP-2929), a delegated target's code another
+    ///         2,600 (EIP-7702), value transfer 9,000, plus a few opcodes. Not counted: the 25,000
+    ///         for sending value to an empty account, which has no code, so the gas forwarded to it
+    ///         is irrelevant; if `execute` cannot pay that charge, the whole call reverts.
+    uint256 public constant CALL_OVERHEAD = 2_600 + 2_600 + 9_000 + 300;
 
     bytes32 public constant SCOPE_CALL = keccak256("pqaa.scope.call");
     bytes32 public constant SCOPE_APPROVE = keccak256("pqaa.scope.approve");
@@ -163,10 +169,21 @@ contract PQAuthorityAccount is EIP712, IERC1271, ReentrancyGuardTransient {
         _authenticate(r.grantId, r.nonce, r.deadline, structHash, auth, "Execute");
         if (r.grantId != 0) _authorise(r.grantId, _callLeaf(r.target, r.data), r.value, auth.proofs);
 
-        // A relayer must not be able to burn the authorisation by under-funding the inner call.
-        // If the signed callGas cannot be forwarded in full, revert so that nothing is consumed.
+        // A relayer must not be able to burn the authorisation by under-funding the inner call:
+        // if the signed callGas cannot be forwarded in full, revert so that nothing is consumed.
+        // 1. Pre-check: cheap early rejection of a gas limit that is plainly too low.
+        // 2. Copy r.data to memory, then check again immediately before the CALL. The copy's
+        //    memory expansion grows with r.data, so no fixed margin taken before it can bound it.
+        //    After the copy, only the CALL's own charge (CALL_OVERHEAD) precedes forwarding, and
+        //    the 63/64 rule forwards all of callGas when callGas + callGas/63 + 1 remains.
+        // 3. Post-check: if the call failed with at most callGas/63 left, it may have been capped
+        //    by the 63/64 rule, so revert rather than consume. This alone does not suffice: a
+        //    target that checks gasleft() and reverts early hands its gas back.
         if (gasleft() < r.callGas + r.callGas / 63 + 10_000) revert InsufficientGas();
-        (success, result) = r.target.call{gas: r.callGas, value: r.value}(r.data);
+        bytes memory data = r.data;
+        if (gasleft() < r.callGas + r.callGas / 63 + 1 + CALL_OVERHEAD) revert InsufficientGas();
+        (success, result) = r.target.call{gas: r.callGas, value: r.value}(data);
+        if (!success && gasleft() <= r.callGas / 63) revert InsufficientGas();
         if (!success && r.grantId != 0 && r.value != 0) _refundValue(r.grantId, r.value);
         emit Executed(r.grantId, r.target, r.value, success);
     }
