@@ -138,8 +138,9 @@ item(delegate) = abi.encode(SCOPE_DELEGATE)
 There is no wildcard. Calldata of length 1–3 MUST be rejected.
 An approve item names the counterparty's full EIP-712 domain separator, which already
 commits to its `chainId` and `verifyingContract`. A delegate therefore can only approve
-typed messages of one type for one contract on one chain. It can never approve, for
-example, a Permit2 transfer.
+typed messages of one type for one contract on one chain per approve item. It can approve,
+for example, a Permit2 transfer only if the grantor puts Permit2's `(domainSeparator, typeHash)`
+in its scope.
 
 ## 6. Operations
 
@@ -201,7 +202,7 @@ The master (`grantId = 0`) is authorised for every item with no bounds.
 
 | Operation | Scope item required (if `grantId ≠ 0`) | Effect |
 |---|---|---|
-| `Execute` | `item(call: target, selector(data))` | Requires `gasleft() ≥ callGas + callGas/63 + 10 000`, else the whole call reverts and nothing is consumed (so a relayer cannot burn an authorisation by under-funding it). Then `target.call{gas: callGas, value}(data)`. If the inner call fails, the leaf and use are still consumed and the value is not deducted. Emits `Executed(…, success)`; does not revert. |
+| `Execute` | `item(call: target, selector(data))` | A relayer must not be able to burn an authorisation by under-funding it, so the whole call reverts with `InsufficientGas` and nothing is consumed unless the full `callGas` is forwarded. (1) Pre-check, for cheap early rejection: `gasleft() ≥ callGas + callGas/63 + 10 000`. (2) Copy `data` to memory, then, immediately before the call, `gasleft() ≥ callGas + callGas/63 + 1 + CALL_OVERHEAD`, where `CALL_OVERHEAD = 14 500` bounds the call's own charge (cold target, an EIP-7702 delegate's code, value transfer, a few opcodes). The copy's memory cost grows with `data`, so no fixed margin taken before it can bound it; after it, the 63/64 rule forwards all of `callGas`. Then `target.call{gas: callGas, value}(data)`. (3) Post-check, defence in depth: if the call failed with at most `callGas/63` left, revert. Otherwise, if the inner call fails, the leaf and use are still consumed and the value is not deducted. Emits `Executed(…, success)`; does not revert on an inner failure. |
 | `ApproveTyped` | `item(approve: domainSeparator, typeHash)` | `D = keccak(0x1901 ‖ domainSeparator ‖ keccak(typeHash ‖ encodedData))`; requires that `approvals[D]` is not currently valid (as defined in §6.4: absent, expired, from an old epoch, or made through a grant that is no longer live); stores `approvals[D] = {grantId, epoch, approvalExpiry}`, where `approvalExpiry > now` |
 | `Grant` | `item(delegate)` | Creates grant `nextGrantId++` with `parent = grantId`, `depth = parent.depth + 1 ≤ 4`, `epoch = epoch`, and `validAfter < validUntil` |
 | `Revoke` | none: `grantId` must be `0` (master), `targetGrantId` itself, or one of its ancestors, and the signer is that grant's key. The authoriser need not be live. | `grants[target].revoked = true` (permanent) |
@@ -289,7 +290,7 @@ the threat model and is shown to be necessary by a TLC counterexample (`tla/`).
 | P1 | Single-use key safety (signer) | Under A-MONO, no leaf is ever bound to two different digests. |
 | P2 | On-chain single use | For every account and every `(keyId, n)`, at most one operation is ever accepted by that account, on every chain history. (A key registered in two accounts is tracked separately in each.) |
 | P3 | Replay resistance | An accepted signature cannot be accepted again on the same account, on another account, or on another chain. |
-| P4 | Bounded execution | The total value moved through grant `g` and its descendants is at most `g.valueBudget`, and the number of `Execute`, `ApproveTyped` and `Grant` operations authorised through `g` (and its descendants) is at most `g.maxUses`. `Revoke` and `Rotate` consume no uses. |
+| P4 | Bounded execution | The total native ETH (`value`) moved through grant `g` and its descendants is at most `g.valueBudget`, and the number of `Execute`, `ApproveTyped` and `Grant` operations authorised through `g` (and its descendants) is at most `g.maxUses`. `Revoke` and `Rotate` consume no uses. `valueBudget` bounds native ETH only: ERC-20 and other token amounts are not bounded, because call scope is target + selector and calldata arguments (such as a `transfer` amount) are free, and `ApproveTyped` consumes no value budget (only a use). |
 | P5 | Revocation correctness | After `Revoke(g)` is included, no `Execute`, `ApproveTyped` or `Grant` authorised through `g` or any descendant succeeds (a revoked grant's key may still `Revoke` its own descendants), and `isValidSignature` rejects every approval made through them. |
 | P6 | Delegation monotonicity | The effective authority of a grant (scope, time window, per-call value, budget, uses) is a subset of its parent's effective authority. |
 | P7 | Downgrade resistance | A signature is verified only under the algorithm and parameter set committed to by `keyId`. |

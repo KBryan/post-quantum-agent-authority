@@ -28,6 +28,9 @@ cd contracts && BENCH_PK=<anvil test key 0> \
   first use of the bitmap word (cold `SSTORE` 0→1), and a cold target.
 - `eip7623_floor` is `21000 + 10·(zero_bytes + 4·nonzero_bytes)`. Every PQAA transaction is above
   the floor, so execution cost, not calldata, dominates.
+- These receipts predate the gas check that `execute` now makes immediately before its call.
+  Measured in-EVM on the same tests, that check adds about 500 gas per `execute`. The receipts
+  were not re-recorded, because re-forking the block needs an archive RPC.
 - **Reproducibility caveat:** re-forking a past block needs an archive RPC. The public endpoint
   used here only serves recent state. Any archive endpoint reproduces these numbers exactly.
 

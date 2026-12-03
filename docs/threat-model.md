@@ -69,8 +69,14 @@ Evidence classes: **[PROOF]**, **[MC]** TLC model-checked (bounded), **[TEST]** 
   its first inclusion was reorged out, which means "once on every chain history" [MC P2].
 
 ### T4. Relayer griefing (ADV-R)
-- *Burning authority with low gas*: signed `callGas`, and the account reverts if it cannot
-  forward it [TEST `test_relayer_cannot_burn_leaf_with_low_gas`].
+- *Burning authority with low gas*: `callGas` is signed, and `execute` reverts (nothing consumed)
+  unless it forwards all of it. A pre-check rejects plainly low gas early. A second check, after
+  `data` is copied to memory and immediately before the call, covers the copy's memory cost, which
+  grows with `data`, and the call's own charge (`CALL_OVERHEAD`); without it, a relayer could pick
+  a gas limit at which a 100 KB `data` left the target with about 430k of a signed 500k. A
+  post-check reverts if the call failed with at most `callGas/63` left (defence in depth)
+  [TEST `test_relayer_cannot_burn_leaf_with_low_gas`, `test_relayer_burns_leaf_with_large_calldata`,
+  `test_tightest_gas_forwards_full_callGas_*`, `testFuzz_tightest_gas_forwards_full_callGas`].
 - *Withholding*: bounded by `deadline`. An operator can re-submit through another relayer
   (signatures are relayer-agnostic). Liveness requires at least one honest relayer [MC P9 fairness].
 - *Front-running*: anyone may submit a signed operation. The result is identical whoever submits
@@ -81,7 +87,8 @@ Evidence classes: **[PROOF]**, **[MC]** TLC model-checked (bounded), **[TEST]** 
   ancestors, operating after rotation: all are checked at use time across the whole chain
   [TEST suite `PQAuthorityAccountTest`, MC P4–P6].
 - *1271 escalation*: a delegate may approve only typed messages whose `(domainSeparator, typeHash)`
-  is in its scope. It cannot approve raw digests, for example a Permit2 permit
+  is in its scope. It cannot approve raw digests. It can approve a Permit2 permit only if the
+  grantor put Permit2's `(domainSeparator, typeHash)` in its scope
   [TEST `test_approval_wrong_type_rejected`, `test_agent_scope_is_bound_to_one_contract`].
 
 ### T6. Revocation races (ADV-C, ADV-R)
