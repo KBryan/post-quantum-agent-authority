@@ -189,7 +189,8 @@ contract PQAuthorityAccount is EIP712, IERC1271, ReentrancyGuardTransient {
     }
 
     /// @notice Create a standing ERC-1271 approval for one EIP-712 message of a permitted type in a
-    ///         permitted domain (bind-then-verify, section 6.4).
+    ///         permitted domain (bind-then-verify, section 6.4). Replaces a still-valid approval of the
+    ///         same message only when made through that approval's grant or one above it.
     function approveTyped(ApproveRequest calldata r, Auth calldata auth)
         external
         nonReentrant
@@ -216,7 +217,11 @@ contract PQAuthorityAccount is EIP712, IERC1271, ReentrancyGuardTransient {
         digest = keccak256(
             abi.encodePacked(hex"1901", r.domainSeparator, keccak256(abi.encodePacked(r.typeHash, r.encodedData)))
         );
-        if (_approvalValid(_approvals[digest])) revert AlreadyApproved();
+        // A valid approval may be replaced (extended or shortened) only through its own grant or a grant
+        // above it; the master is above every grant. Anyone else, such as a sibling or a sub-delegate with
+        // the same scope item, gets AlreadyApproved and cannot shorten it or tie it to a grant of theirs.
+        Approval memory prev = _approvals[digest];
+        if (_approvalValid(prev) && !_atOrAbove(r.grantId, prev.grantId)) revert AlreadyApproved();
         _approvals[digest] = Approval({grantId: r.grantId, epoch: epoch, expiry: r.approvalExpiry});
         emit TypedApproval(digest, r.grantId, r.approvalExpiry);
     }
@@ -395,6 +400,15 @@ contract PQAuthorityAccount is EIP712, IERC1271, ReentrancyGuardTransient {
             ) return false;
         }
         return true;
+    }
+
+    /// @dev True if g is the master (0), grant a itself, or an ancestor of grant a. Bounded by MAX_DEPTH.
+    function _atOrAbove(uint256 g, uint256 a) internal view returns (bool) {
+        if (g == 0) return true;
+        for (uint256 cur = a; cur != 0; cur = _grants[cur].parent) {
+            if (cur == g) return true;
+        }
+        return false;
     }
 
     function _approvalValid(Approval memory a) internal view returns (bool) {

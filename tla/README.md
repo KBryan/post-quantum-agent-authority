@@ -17,8 +17,8 @@ it is a proof. The spec is [`docs/protocol-spec.md`](../docs/protocol-spec.md) o
 
 Running a check: `TLA2TOOLS=/path/tla2tools.jar ./run.sh KeyStore KS_AMONO` or
 `./run.sh MCAccount MC_Safety3`. Results were produced with the `tla2tools.jar` asset of the
-TLA+ v1.8.0 release (it reports `Version 2026.11.28.004411`), OpenJDK 17, `-workers 2
--Xmx3g`, on a 4-core / 7 GB machine. TLC's deadlock check is off: a finished system may stop.
+TLA+ v1.8.0 release (it reports `Version 2026.12.01.201816`), OpenJDK 17, `-workers 2
+-Xmx3g`, four configs at a time on a 15-core / 24 GB machine. TLC's deadlock check is off: a finished system may stop.
 
 ## 1. KeyStore.tla (spec §7)
 
@@ -64,7 +64,11 @@ chain checks and consumption, then the §6.3 effect. A failed check reverts and 
 changes. Where the spec is silent the model follows `contracts/src/PQAuthorityAccount.sol`:
 - `Revoke` requires `op.grantId` to be the target or one of its ancestors (a grant-chain check).
 - Value is pre-deducted from budgets and refunded if the call fails.
-- `ApproveRule` switches between the spec's and the contract's `ApproveTyped` rule (issue S3, §6 below).
+- `ApproveRule` selects the `ApproveTyped` rule. `REPLACE` is the contract's: a currently valid
+  approval may be replaced only through its own grant or a grant above it (the master is above
+  every grant). `IMPL` is the contract's earlier rule (a valid approval is never replaced), and
+  `SPEC` the spec's original "absent or expired" rule (issue S3, §6 below). Both are kept only
+  for the counterexamples in §3.2.
 
 **Environment.**
 
@@ -105,15 +109,15 @@ Distinct-state counts and TLC wall-clock times are copied from `results/*.out`
 
 | Property | Config | Constants (beyond the defaults in §1/§2) | Distinct states | Time | Result |
 |---|---|---|---|---|---|
-| P1, P1Bound, CrashWaste, NoSyncJump, MonoNext | `KS_AMONO` | A-MONO (witness never restored), serialised writes, repair on open, ≤2 crashes, ≤2 restores, ≤1 extra backup, ≤1 replica outage | 28,861,197 | 489 s | holds [MC] |
-| same | `KS_AMONO_noWB` | as above, no repair on open | 30,488,854 | 626 s | holds [MC] |
-| same | `KS_AMONO_L` | ≤3 crashes, ≤3 restores, ≤2 extra backups, no outages | 68,725,662 | 1,642 s | holds [MC] |
-| P2, P3, P4, P5, P6, P7, P8, Authentic, Forged | `MC_Safety3` | keys mk1, mk2, ak1, ak2; ak2 compromised; ak1's store double-signs; 2 leaves/key; `MaxTime = 2`; ≤3 grants; chains of ≤3 blocks; 1 reorg of depth ≤2; gas griefing and failing targets on; contract approve rule; 5 honest intents, 11 adversarial templates | 1,177,488 | 280 s | holds [MC] |
-| same | `MC_Safety` | as above with chains of ≤4 blocks | 4,105,800 | 1,028 s | holds [MC] |
-| P2, P4, P5, P6, P8 at delegation depth 3 | `MC_Deleg` | keys mk1, ak2 (compromised); 4 leaves; ≤4 grants; chain g2 → g3 → g4 with wider declared params at every level; master may revoke g2; ≤5 blocks | 345,224 | 106 s | holds [MC] |
-| P7, Authentic under downgrade attempts | `MC_Down_P7` | `MC_Safety3` plus weak-algorithm (id 2) signatures for any key | 43,506 | 11 s | holds [MC] |
-| P9R, P9Effect | `MC_Live_P9R` | keys mk1, ak1, ak2; `MaxTime = 1`; 1 reorg of depth 1; contract approve rule; `callGas` check on; relayer may under-fund gas; ak2 may approve m1 | 808 | 2 s | holds [MC] |
-| P9R, P9Effect | `MC_Live2_P9R` | 4 keys, 3 leaves, `MaxTime = 2`, 2 reorgs of depth ≤2, master revoke + rotate, two honest Executes sharing a budget, adversarial co-delegate that approves and spends | 4,099,053 | 1,707 s | holds [MC] |
+| P1, P1Bound, CrashWaste, NoSyncJump, MonoNext | `KS_AMONO` | A-MONO (witness never restored), serialised writes, repair on open, ≤2 crashes, ≤2 restores, ≤1 extra backup, ≤1 replica outage | 28,861,197 | 521 s | holds [MC] |
+| same | `KS_AMONO_noWB` | as above, no repair on open | 30,488,854 | 575 s | holds [MC] |
+| same | `KS_AMONO_L` | ≤3 crashes, ≤3 restores, ≤2 extra backups, no outages | 68,725,662 | 1,622 s | holds [MC] |
+| P2, P3, P4, P5, P6, P7, P8, Authentic, Forged | `MC_Safety3` | keys mk1, mk2, ak1, ak2; ak2 compromised; ak1's store double-signs; 2 leaves/key; `MaxTime = 2`; ≤3 grants; chains of ≤3 blocks; 1 reorg of depth ≤2; gas griefing and failing targets on; contract approve rule (replacement through the same grant or one above); 6 honest intents (including a master approval of m1 that may replace ak1's), 11 adversarial templates | 2,733,920 | 550 s | holds [MC] |
+| same | `MC_Safety` | as above with chains of ≤4 blocks | 11,235,344 | 2,676 s | holds [MC] |
+| P2, P4, P5, P6, P8 at delegation depth 3 | `MC_Deleg` | keys mk1, ak2 (compromised); 4 leaves; ≤4 grants; chain g2 → g3 → g4 with wider declared params at every level; g2 may replace g4's approval of m1 from above; master may revoke g2; ≤5 blocks | 633,424 | 152 s | holds [MC] |
+| P7, Authentic under downgrade attempts | `MC_Down_P7` | `MC_Safety3` plus weak-algorithm (id 2) signatures for any key | 112,794 | 15 s | holds [MC] |
+| P9R, P9Effect | `MC_Live_P9R` | keys mk1, ak1, ak2; `MaxTime = 1`; 1 reorg of depth 1; contract approve rule; `callGas` check on; relayer may under-fund gas; ak2 may approve m1; the master also approves m1 and may replace any approval of it | 7,740 | 2 s | holds [MC] |
+| P9R, P9Effect | `MC_Live2_P9R` | 4 keys, 3 leaves, `MaxTime = 2`, 2 reorgs of depth ≤2, master revoke + rotate, two honest Executes sharing a budget, adversarial co-delegate that approves and spends | 5,356,623 | 2,151 s | holds [MC] |
 
 ### 3.2 Counterexamples TLC must find (the models have teeth)
 
@@ -124,18 +128,19 @@ Distinct-state counts and TLC wall-clock times are copied from `results/*.out`
 | `KS_RACE` | durable writes not serialised, no rollback at all | P1 | 25 | an older snapshot is renamed over a newer one; after a crash leaf 1 is re-issued (issue S1) |
 | `KS_RACE_MONO` | same | MonoNext | 7 | `next` decreases on a replica that was never restored |
 | `MC_Bug_View1271_P2` | ERC-1271 verifies the PQ signature in a view, without consuming | P2 | 4 | ak1's store double-signs leaf 0 (for domains A and B); the honest op on leaf 0 lands on chain, and a forged 1271 signature on the same leaf is also honoured |
-| `MC_Bug_View1271_P8` | same | P8 | 3 | a 1271 signature is honoured while its leaf is unconsumed |
-| `MC_Bug_ConsumeOnSuccess_P2` | `used` set only when the inner call succeeds | P2 | 4 | the relayer lands an Execute with a failing call, then the same leaf is used again |
-| `MC_Bug_ConsumeOnSuccess_P3` | same | P3 | 4 | the same signed op is accepted twice |
-| `MC_Bug_ConsumeOnSuccess_P8` | same | P8 | 3 | a use is consumed without the leaf |
-| `MC_Bug_NoAncestorCheck_P4/P5/P6` | `authorised`/`live` check only the grant itself | P4, P5, P6 | 4, 5, 3 | ak2 creates a wide child g3: spends beyond g2's budget (P4); approves after g2 is revoked (P5); does what g2 could not (P6) |
-| `MC_Bug_NoAncestorCheck_Deleg_P4/P6` | same, depth-3 chain | P4, P6 | 5, 4 | the same through g2 → g3 → g4 |
+| `MC_Bug_View1271_P8` | same | P8 | 2 | a 1271 signature is honoured while its leaf is unconsumed |
+| `MC_Bug_ConsumeOnSuccess_P2` | `used` set only when the inner call succeeds | P2 | 3 | an Execute with a failing call lands, then the same leaf is used again |
+| `MC_Bug_ConsumeOnSuccess_P3` | same | P3 | 3 | the same signed op is accepted twice |
+| `MC_Bug_ConsumeOnSuccess_P8` | same | P8 | 2 | a use is consumed without the leaf |
+| `MC_Bug_NoAncestorCheck_P4/P5/P6` | `authorised`/`live` check only the grant itself | P4, P5, P6 | 3, 5, 3 | ak2 creates a wide child g3: spends beyond g2's budget (P4); approves after g2 is revoked (P5); does what g2 could not (P6) |
+| `MC_Bug_NoAncestorCheck_Deleg_P4/P6` | same, depth-3 chain | P4, P6 | 5, 5 | the same through g2 → g3 → g4 |
 | `MC_Bug_NoAlgCommit_P7` | `keyId = H(pk)`; algorithm taken from the envelope | P7 | 2 | a weak-algorithm forgery under an honest key is accepted |
 | `MC_Bug_NoDomain_P3` | digest does not bind chainId / account | P3 | 3 | ak1's signature for domain B is replayed on A |
-| `MC_P5Literal` | none (protocol as specified); checks P5's literal wording | P5Literal | 5 | revoked g2's key still revokes its child g3 (issue S5) |
-| `MC_Live_P9` | none; unrefined P9 | P9 | 8 | ak2's live approval of m1 blocks ak1's `ApproveTyped(m1)` forever (issue S4) |
-| `MC_Live_SPEC_P9R`, `MC_Live2_SPEC_P9R` | spec's approve rule ("absent or expired") | P9R | 10, 6 | ak2 approves m1; the master revokes ak2's grant; ak1's `ApproveTyped(m1)` still reverts (issue S3) |
-| `MC_Live_NoGasCheck_Effect`, `MC_Live2_NoGasCheck_Effect` | no `callGas` check | P9Effect | 10, 5 | the relayer submits ak1's Execute with too little gas; the call fails, and the leaf and use are burnt |
+| `MC_P5Literal` | none (protocol as specified); checks P5's literal wording | P5Literal | 6 | revoked g2's key still revokes its child g3 (issue S5) |
+| `MC_Live_P9` | none; unrefined P9 | P9 | 11 | the master's valid approval of m1, which ak1's grant cannot replace, blocks ak1's `ApproveTyped(m1)` forever (issue S4) |
+| `MC_Live_SPEC_P9R`, `MC_Live2_SPEC_P9R` | spec's approve rule ("absent or expired") | P9R | 11, 7 | ak2 approves m1; the master revokes ak2's grant; ak1's `ApproveTyped(m1)` still reverts (issue S3) |
+| `MC_Live_IMPL_P9R` | the contract's earlier rule: a valid approval is never replaced | P9R | 12 | ak2 approves m1; the master revokes ak2's grant; ak1 approves m1; the master's own `ApproveTyped(m1)` then reverts `AlreadyApproved` for as long as ak1's approval is valid, although the master is above ak1's grant |
+| `MC_Live_NoGasCheck_Effect`, `MC_Live2_NoGasCheck_Effect` | no `callGas` check | P9Effect | 12, 6 | the relayer submits ak1's Execute with too little gas; the call fails, and the leaf and use are burnt |
 
 Liveness traces end in a lasso: the last state stutters forever while the honest op stays
 viable and unincluded.
@@ -149,6 +154,7 @@ vacuous:
 - an op signed with a compromised key;
 - a wide child grant created, and used through a chain of depth 2 and of depth 3;
 - a revoke, a master rotation, and a valid ERC-1271 approval;
+- a valid approval replaced by another `ApproveTyped` (`MC_Can_Replaced`);
 - a failed inner call;
 - a reorg;
 - a signature released for the other domain.
@@ -162,7 +168,9 @@ vacuous:
   inside its window) with uses, budget, per-call value and scope for the op;
 - an `ApproveTyped` has `approvalExpiry > now`.
 
-`SpecViableR` adds "no approval of the same digest is currently valid". The properties are:
+`SpecViableR` adds "no approval of the same digest is currently valid that this op's grant
+cannot replace" (one made through a grant that is neither the op's grant nor below it). The
+properties are:
 - `P9  ≜ ∀ s: <>[](s ∉ released ∨ OnChain(s) ∨ ¬SpecViable(s))`
 - `P9R`: the same with `SpecViableR`
 - `P9Effect ≜ ∀ s: <>[](s ∉ released ∨ OnChainWithSuccessfulCall(s) ∨ (¬OnChain(s) ∧ ¬SpecViableR(s)))`.
@@ -250,13 +258,16 @@ rule P9R holds (`MC_Live_P9R`, `MC_Live2_P9R`). The spec should adopt the contra
 Even with the contract rule, a *live* co-delegate can approve the same digest first, and
 the honest delegate's op then reverts `AlreadyApproved` for as long as that approval is
 valid. P9 must also excuse "an approval of the same digest is already valid". That is P9R.
+Since the contract lets an approval be replaced through its own grant or one above it, P9R
+excuses only an approval that the op's grant cannot replace; under the earlier rule that
+stronger P9R fails (`MC_Live_IMPL_P9R`).
 Its preconditions should also say explicitly: within `deadline`, every ancestor live,
 budget and uses left on the whole chain, current epoch. `SpecViable` encodes them.
 
 **S5. P5 wording contradicts §6.3 `Revoke`. [MC, `MC_P5Literal`]**
 P5 says no operation authorised through a revoked grant succeeds. But §6.3 lets a
 non-live authoriser `Revoke`, so after the master revokes g2, g2's key can still revoke its
-child g3 (4-step trace). This is harmless, since revoking only restricts. P5 should be
+child g3 (6-state trace). This is harmless, since revoking only restricts. P5 should be
 scoped to `Execute`, `ApproveTyped` and `Grant`, as `P5` in the model is.
 
 **S6. P8 wording vs failed `Execute`; P4 "uses". [ANALYSIS]**

@@ -90,10 +90,21 @@ Evidence classes: **[PROOF]**, **[MC]** TLC model-checked (bounded), **[TEST]** 
   is in its scope. It cannot approve raw digests. It can approve a Permit2 permit only if the
   grantor put Permit2's `(domainSeparator, typeHash)` in its scope
   [TEST `test_approval_wrong_type_rejected`, `test_agent_scope_is_bound_to_one_contract`].
+- *Approval griefing*: a valid approval can be replaced, with a later or earlier expiry, only
+  through its own grant or a grant above it (the master is above every grant). A sibling or a
+  sub-delegate with the same scope item gets `AlreadyApproved`, so it cannot shorten someone
+  else's approval or tie it to a grant it controls [TEST `ApproveReplaceTest`:
+  `test_sibling_cannot_replace`, `test_child_cannot_replace_parent_approval`,
+  `test_delegate_cannot_replace_master_approval`]. While such an approval is valid, it blocks
+  the honest delegate's own `ApproveTyped` of that digest; this is the exception in P9.
 
 ### T6. Revocation races (ADV-C, ADV-R)
 - A revoked grant's pending approvals die instantly, because `isValidSignature` rechecks
   liveness [TEST `test_typed_approval_and_1271`, `test_revoked_agent_cannot_accept`].
+- An approval replaced from above belongs to the replacing grant (or the master) from then on:
+  revoking the grant that first made it no longer withdraws it, but revoking the replacing
+  grant does [TEST `test_parent_replaces_child_approval_and_takes_it_over`,
+  `test_master_replaces_delegate_approval`].
 - A revocation reorged out restores authority until it is re-included [MC P5 on the canonical
   chain]. Operators should pair revocation with short deadlines.
 - Already-consumed approvals stay consumed: an ERC-8001 acceptance recorded before revocation

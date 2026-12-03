@@ -1,20 +1,20 @@
-TLC2 Version 2026.11.28.004411 (rev: 40a7882)
-Running breadth-first search Model-Checking with fp 39 and seed -1371006827216058714 with 2 workers on 4 cores with 2731MB heap and 64MB offheap memory [pid: 11182] (Linux 6.1.155+ amd64, Debian 17.0.21.1 64bit, MSBDiskFPSet, DiskStateQueue).
-Parsing file /code/post-quantum-agent-authority/tla/KeyStore.tla
-Parsing file /tmp/tlc-18430586193981783663/Naturals.tla (jar:file:/tmp/tla/tla2tools.jar!/tla2sany/StandardModules/Naturals.tla)
-Parsing file /tmp/tlc-18430586193981783663/FiniteSets.tla (jar:file:/tmp/tla/tla2tools.jar!/tla2sany/StandardModules/FiniteSets.tla)
-Parsing file /tmp/tlc-18430586193981783663/TLC.tla (jar:file:/tmp/tla/tla2tools.jar!/tla2sany/StandardModules/TLC.tla)
-Parsing file /tmp/tlc-18430586193981783663/Sequences.tla (jar:file:/tmp/tla/tla2tools.jar!/tla2sany/StandardModules/Sequences.tla)
+TLC2 Version 2026.12.01.201816 (rev: faafd17)
+Running breadth-first search Model-Checking with fp 72 and seed -327234085919544462 with 2 workers on 15 cores with 2731MB heap and 64MB offheap memory [pid: 56067] (Mac OS X 26.6.2 aarch64, Homebrew 17.0.21.1 64bit, MSBDiskFPSet, DiskStateQueue).
+Parsing file <repo>/tla/KeyStore.tla
+Parsing file <tmp>/tlc-3888218982198096912/Naturals.tla (jar:file:<repo>/tla/tla2tools.jar!/tla2sany/StandardModules/Naturals.tla)
+Parsing file <tmp>/tlc-3888218982198096912/FiniteSets.tla (jar:file:<repo>/tla/tla2tools.jar!/tla2sany/StandardModules/FiniteSets.tla)
+Parsing file <tmp>/tlc-3888218982198096912/TLC.tla (jar:file:<repo>/tla/tla2tools.jar!/tla2sany/StandardModules/TLC.tla)
+Parsing file <tmp>/tlc-3888218982198096912/Sequences.tla (jar:file:<repo>/tla/tla2tools.jar!/tla2sany/StandardModules/Sequences.tla)
 Semantic processing of module Naturals
 Semantic processing of module Sequences
 Semantic processing of module FiniteSets
 Semantic processing of module TLC
 Semantic processing of module KeyStore
 Linting of module KeyStore
-Starting... (2026-12-01 14:31:46)
+Starting... (2026-12-03 13:02:02)
 Computing initial states...
-Finished computing initial states: 1 distinct state generated at 2026-12-01 14:31:46.
-Progress(17) at 2026-12-01 14:31:49: 130,010 states generated (130,010 s/min), 50,397 distinct states found (50,397 ds/min), 15,526 states left on queue.
+Finished computing initial states: 1 distinct state generated at 2026-12-03 13:02:02.
+Progress(24) at 2026-12-03 13:02:05: 735,756 states generated (735,756 s/min), 280,349 distinct states found (280,349 ds/min), 45,065 states left on queue.
 Error: Invariant P1 is violated.
 Error: The behavior up to this point is:
 State 1: <Initial predicate>
@@ -252,14 +252,14 @@ State 5: <StartWrite(o2) line 165, col 5 to line 169, col 60 of module KeyStore>
 /\ mem = [next |-> 2, floor |-> 0, bound |-> (0 :> NoOp @@ 1 :> NoOp @@ 2 :> NoOp)]
 /\ outages = 0
 
-State 6: <WriteReplica(o2,"w") line 172, col 5 to line 181, col 92 of module KeyStore>
+State 6: <WriteReplica(o2,"p") line 172, col 5 to line 181, col 92 of module KeyStore>
 /\ unreach = {}
 /\ disk = [ p |->
-      [ next |-> 0,
+      [ next |-> 2,
         floor |-> 0,
         bound |-> (0 :> NoOp @@ 1 :> NoOp @@ 2 :> NoOp) ],
   w |->
-      [ next |-> 2,
+      [ next |-> 0,
         floor |-> 0,
         bound |-> (0 :> NoOp @@ 1 :> NoOp @@ 2 :> NoOp) ] ]
 /\ lock = NoOp
@@ -280,7 +280,7 @@ State 6: <WriteReplica(o2,"w") line 172, col 5 to line 181, col 92 of module Key
             [ next |-> 2,
               floor |-> 0,
               bound |-> (0 :> NoOp @@ 1 :> NoOp @@ 2 :> NoOp) ],
-        todo |-> {"p"},
+        todo |-> {"w"},
         writing |-> TRUE ] )
 /\ jumped = {}
 /\ released = {}
@@ -299,7 +299,7 @@ State 6: <WriteReplica(o2,"w") line 172, col 5 to line 181, col 92 of module Key
 /\ mem = [next |-> 2, floor |-> 0, bound |-> (0 :> NoOp @@ 1 :> NoOp @@ 2 :> NoOp)]
 /\ outages = 0
 
-State 7: <WriteReplica(o2,"p") line 172, col 5 to line 181, col 92 of module KeyStore>
+State 7: <WriteReplica(o2,"w") line 172, col 5 to line 181, col 92 of module KeyStore>
 /\ unreach = {}
 /\ disk = [ p |->
       [ next |-> 2,
@@ -1176,7 +1176,7 @@ State 25: <Sign(o1) line 194, col 5 to line 198, col 94 of module KeyStore>
 /\ mem = [next |-> 2, floor |-> 0, bound |-> (0 :> NoOp @@ 1 :> o1 @@ 2 :> NoOp)]
 /\ outages = 0
 
-840448 states generated, 320147 distinct states found, 45703 states left on queue.
+862658 states generated, 328465 distinct states found, 44920 states left on queue.
 The depth of the complete state graph search is 25.
-Finished in 09s at (2026-12-01 14:31:55)
-exit=12 wall=9s
+Finished in 03s at (2026-12-03 13:02:05)
+exit=12 wall=4s

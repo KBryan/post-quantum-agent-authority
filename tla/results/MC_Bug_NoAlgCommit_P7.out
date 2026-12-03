@@ -1,11 +1,11 @@
-TLC2 Version 2026.11.28.004411 (rev: 40a7882)
-Running breadth-first search Model-Checking with fp 52 and seed -6485460217780420694 with 2 workers on 4 cores with 2731MB heap and 64MB offheap memory [pid: 10051] (Linux 6.1.155+ amd64, Debian 17.0.21.1 64bit, MSBDiskFPSet, DiskStateQueue).
-Parsing file /code/post-quantum-agent-authority/tla/MCAccount.tla
-Parsing file /code/post-quantum-agent-authority/tla/Account.tla
-Parsing file /tmp/tlc-1710024158005328564/Naturals.tla (jar:file:/tmp/tla/tla2tools.jar!/tla2sany/StandardModules/Naturals.tla)
-Parsing file /tmp/tlc-1710024158005328564/Sequences.tla (jar:file:/tmp/tla/tla2tools.jar!/tla2sany/StandardModules/Sequences.tla)
-Parsing file /tmp/tlc-1710024158005328564/FiniteSets.tla (jar:file:/tmp/tla/tla2tools.jar!/tla2sany/StandardModules/FiniteSets.tla)
-Parsing file /tmp/tlc-1710024158005328564/TLC.tla (jar:file:/tmp/tla/tla2tools.jar!/tla2sany/StandardModules/TLC.tla)
+TLC2 Version 2026.12.01.201816 (rev: faafd17)
+Running breadth-first search Model-Checking with fp 34 and seed -4755797748580582125 with 2 workers on 15 cores with 2731MB heap and 64MB offheap memory [pid: 56172] (Mac OS X 26.6.2 aarch64, Homebrew 17.0.21.1 64bit, MSBDiskFPSet, DiskStateQueue).
+Parsing file <repo>/tla/MCAccount.tla
+Parsing file <repo>/tla/Account.tla
+Parsing file <tmp>/tlc-17847180592319272955/Naturals.tla (jar:file:<repo>/tla/tla2tools.jar!/tla2sany/StandardModules/Naturals.tla)
+Parsing file <tmp>/tlc-17847180592319272955/Sequences.tla (jar:file:<repo>/tla/tla2tools.jar!/tla2sany/StandardModules/Sequences.tla)
+Parsing file <tmp>/tlc-17847180592319272955/FiniteSets.tla (jar:file:<repo>/tla/tla2tools.jar!/tla2sany/StandardModules/FiniteSets.tla)
+Parsing file <tmp>/tlc-17847180592319272955/TLC.tla (jar:file:<repo>/tla/tla2tools.jar!/tla2sany/StandardModules/TLC.tla)
 Semantic processing of module Naturals
 Semantic processing of module Sequences
 Semantic processing of module FiniteSets
@@ -14,9 +14,9 @@ Semantic processing of module Account
 Semantic processing of module MCAccount
 Linting of module Account
 Linting of module MCAccount
-Starting... (2026-12-01 14:23:58)
+Starting... (2026-12-03 13:02:07)
 Computing initial states...
-Finished computing initial states: 1 distinct state generated at 2026-12-01 14:23:58.
+Finished computing initial states: 1 distinct state generated at 2026-12-03 13:02:07.
 Error: Invariant P7 is violated.
 Error: The behavior up to this point is:
 State 1: <Initial predicate>
@@ -27,10 +27,11 @@ State 1: <Initial predicate>
 /\ reorgs = 0
 /\ hnext = [mk1 |-> 0, mk2 |-> 0, ak1 |-> 0, ak2 |-> 0]
 
-State 2: <AdvDowngrade line 295, col 5 to line 298, col 28 of module Account>
+State 2: <AdvDowngrade line 306, col 5 to line 309, col 28 of module Account>
 /\ signed = {}
 /\ now = 0
 /\ chain = << [ src |-> "downgrade",
+     ts |-> 0,
      post |->
          [ grants |->
                << [ scope |->
@@ -103,13 +104,12 @@ State 2: <AdvDowngrade line 295, col 5 to line 298, col 28 of module Account>
            kid |-> <<1, "mk1">>,
            alg |-> 2,
            ach |-> <<>>,
-           consumed |-> TRUE ],
-     ts |-> 0 ] >>
+           consumed |-> TRUE ] ] >>
 /\ released = {}
 /\ reorgs = 0
 /\ hnext = [mk1 |-> 0, mk2 |-> 0, ak1 |-> 0, ak2 |-> 0]
 
-14 states generated, 13 distinct states found, 9 states left on queue.
+16 states generated, 15 distinct states found, 11 states left on queue.
 The depth of the complete state graph search is 3.
-Finished in 00s at (2026-12-01 14:23:58)
-exit=12 wall=1s
+Finished in 00s at (2026-12-03 13:02:07)
+exit=12 wall=0s

@@ -1,11 +1,11 @@
-TLC2 Version 2026.11.28.004411 (rev: 40a7882)
-Running breadth-first search Model-Checking with fp 5 and seed 452740170330111359 with 2 workers on 4 cores with 2731MB heap and 64MB offheap memory [pid: 10682] (Linux 6.1.155+ amd64, Debian 17.0.21.1 64bit, MSBDiskFPSet, DiskStateQueue).
-Parsing file /code/post-quantum-agent-authority/tla/MCAccount.tla
-Parsing file /code/post-quantum-agent-authority/tla/Account.tla
-Parsing file /tmp/tlc-156392463228473203/Naturals.tla (jar:file:/tmp/tla/tla2tools.jar!/tla2sany/StandardModules/Naturals.tla)
-Parsing file /tmp/tlc-156392463228473203/Sequences.tla (jar:file:/tmp/tla/tla2tools.jar!/tla2sany/StandardModules/Sequences.tla)
-Parsing file /tmp/tlc-156392463228473203/FiniteSets.tla (jar:file:/tmp/tla/tla2tools.jar!/tla2sany/StandardModules/FiniteSets.tla)
-Parsing file /tmp/tlc-156392463228473203/TLC.tla (jar:file:/tmp/tla/tla2tools.jar!/tla2sany/StandardModules/TLC.tla)
+TLC2 Version 2026.12.01.201816 (rev: faafd17)
+Running breadth-first search Model-Checking with fp 32 and seed 3884083439283358214 with 2 workers on 15 cores with 2731MB heap and 64MB offheap memory [pid: 56826] (Mac OS X 26.6.2 aarch64, Homebrew 17.0.21.1 64bit, MSBDiskFPSet, DiskStateQueue).
+Parsing file <repo>/tla/MCAccount.tla
+Parsing file <repo>/tla/Account.tla
+Parsing file <tmp>/tlc-16327850436397351254/Naturals.tla (jar:file:<repo>/tla/tla2tools.jar!/tla2sany/StandardModules/Naturals.tla)
+Parsing file <tmp>/tlc-16327850436397351254/Sequences.tla (jar:file:<repo>/tla/tla2tools.jar!/tla2sany/StandardModules/Sequences.tla)
+Parsing file <tmp>/tlc-16327850436397351254/FiniteSets.tla (jar:file:<repo>/tla/tla2tools.jar!/tla2sany/StandardModules/FiniteSets.tla)
+Parsing file <tmp>/tlc-16327850436397351254/TLC.tla (jar:file:<repo>/tla/tla2tools.jar!/tla2sany/StandardModules/TLC.tla)
 Semantic processing of module Naturals
 Semantic processing of module Sequences
 Semantic processing of module FiniteSets
@@ -14,19 +14,19 @@ Semantic processing of module Account
 Semantic processing of module MCAccount
 Linting of module Account
 Linting of module MCAccount
-Starting... (2026-12-01 14:26:17)
+Starting... (2026-12-03 13:02:45)
 Implied-temporal checking--satisfiability problem has 1 branches.
 Computing initial states...
-Finished computing initial states: 1 distinct state generated at 2026-12-01 14:26:17.
-Progress(11) at 2026-12-01 14:26:18: 2,371 states generated, 808 distinct states found, 0 states left on queue.
-Checking temporal properties for the complete state space with 808 total distinct states at (2026-12-01 14:26:18)
-Finished checking temporal properties in 00s at 2026-12-01 14:26:18
+Finished computing initial states: 1 distinct state generated at 2026-12-03 13:02:45.
+Progress(14) at 2026-12-03 13:02:47: 22,901 states generated, 7,740 distinct states found, 0 states left on queue.
+Checking temporal properties for the complete state space with 7740 total distinct states at (2026-12-03 13:02:47)
+Finished checking temporal properties in 00s at 2026-12-03 13:02:47
 Model checking completed. No error has been found.
   Estimates of the probability that TLC did not check all reachable states
   because two distinct states had the same fingerprint:
-  calculated (optimistic):  val = 6.8E-14
-2371 states generated, 808 distinct states found, 0 states left on queue.
-The depth of the complete state graph search is 11.
-The average outdegree of the complete state graph is 1 (minimum is 0, the maximum 6 and the 95th percentile is 3).
-Finished in 02s at (2026-12-01 14:26:18)
+  calculated (optimistic):  val = 6.4E-12
+22901 states generated, 7740 distinct states found, 0 states left on queue.
+The depth of the complete state graph search is 14.
+The average outdegree of the complete state graph is 1 (minimum is 0, the maximum 7 and the 95th percentile is 3).
+Finished in 01s at (2026-12-03 13:02:47)
 exit=0 wall=2s

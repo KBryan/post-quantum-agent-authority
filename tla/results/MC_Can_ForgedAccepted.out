@@ -1,11 +1,11 @@
-TLC2 Version 2026.11.28.004411 (rev: 40a7882)
-Running breadth-first search Model-Checking with fp 94 and seed 8482931887703675563 with 2 workers on 4 cores with 2731MB heap and 64MB offheap memory [pid: 9682] (Linux 6.1.155+ amd64, Debian 17.0.21.1 64bit, MSBDiskFPSet, DiskStateQueue).
-Parsing file /code/post-quantum-agent-authority/tla/MCAccount.tla
-Parsing file /code/post-quantum-agent-authority/tla/Account.tla
-Parsing file /tmp/tlc-2736442768341774292/Naturals.tla (jar:file:/tmp/tla/tla2tools.jar!/tla2sany/StandardModules/Naturals.tla)
-Parsing file /tmp/tlc-2736442768341774292/Sequences.tla (jar:file:/tmp/tla/tla2tools.jar!/tla2sany/StandardModules/Sequences.tla)
-Parsing file /tmp/tlc-2736442768341774292/FiniteSets.tla (jar:file:/tmp/tla/tla2tools.jar!/tla2sany/StandardModules/FiniteSets.tla)
-Parsing file /tmp/tlc-2736442768341774292/TLC.tla (jar:file:/tmp/tla/tla2tools.jar!/tla2sany/StandardModules/TLC.tla)
+TLC2 Version 2026.12.01.201816 (rev: faafd17)
+Running breadth-first search Model-Checking with fp 46 and seed 3372007194902198439 with 2 workers on 15 cores with 2731MB heap and 64MB offheap memory [pid: 56433] (Mac OS X 26.6.2 aarch64, Homebrew 17.0.21.1 64bit, MSBDiskFPSet, DiskStateQueue).
+Parsing file <repo>/tla/MCAccount.tla
+Parsing file <repo>/tla/Account.tla
+Parsing file <tmp>/tlc-1822750514029114151/Naturals.tla (jar:file:<repo>/tla/tla2tools.jar!/tla2sany/StandardModules/Naturals.tla)
+Parsing file <tmp>/tlc-1822750514029114151/Sequences.tla (jar:file:<repo>/tla/tla2tools.jar!/tla2sany/StandardModules/Sequences.tla)
+Parsing file <tmp>/tlc-1822750514029114151/FiniteSets.tla (jar:file:<repo>/tla/tla2tools.jar!/tla2sany/StandardModules/FiniteSets.tla)
+Parsing file <tmp>/tlc-1822750514029114151/TLC.tla (jar:file:<repo>/tla/tla2tools.jar!/tla2sany/StandardModules/TLC.tla)
 Semantic processing of module Naturals
 Semantic processing of module Sequences
 Semantic processing of module FiniteSets
@@ -14,9 +14,9 @@ Semantic processing of module Account
 Semantic processing of module MCAccount
 Linting of module Account
 Linting of module MCAccount
-Starting... (2026-12-01 14:23:46)
+Starting... (2026-12-03 13:02:13)
 Computing initial states...
-Finished computing initial states: 1 distinct state generated at 2026-12-01 14:23:46.
+Finished computing initial states: 1 distinct state generated at 2026-12-03 13:02:13.
 Error: Invariant Can_ForgedAccepted is violated.
 Error: The behavior up to this point is:
 State 1: <Initial predicate>
@@ -27,7 +27,7 @@ State 1: <Initial predicate>
 /\ reorgs = 0
 /\ hnext = [mk1 |-> 0, mk2 |-> 0, ak1 |-> 0, ak2 |-> 0]
 
-State 2: <HonestSign([key |-> "ak1", t |-> [type |-> "Execute", msg |-> "none", dom |-> "A", gid |-> 1, nonce |-> 0, target |-> "t1", value |-> 1, aexp |-> 0, dkey |-> "none", gp |-> [scope |-> {}, maxPer |-> 0, budget |-> 0, uses |-> 0, va |-> 0, vu |-> 0], rtarget |-> 0, newKey |-> "none", deadline |-> 2]]) line 245, col 5 to line 250, col 39 of module Account>
+State 2: <HonestSign([key |-> "ak1", t |-> [type |-> "Execute", msg |-> "none", dom |-> "A", gid |-> 1, nonce |-> 0, target |-> "t1", value |-> 1, aexp |-> 0, dkey |-> "none", gp |-> [scope |-> {}, maxPer |-> 0, budget |-> 0, uses |-> 0, va |-> 0, vu |-> 0], rtarget |-> 0, newKey |-> "none", deadline |-> 2]]) line 256, col 5 to line 261, col 39 of module Account>
 /\ signed = { [ key |-> "ak1",
     t |->
         [ type |-> "Execute",
@@ -77,7 +77,7 @@ State 2: <HonestSign([key |-> "ak1", t |-> [type |-> "Execute", msg |-> "none", 
 /\ reorgs = 0
 /\ hnext = [mk1 |-> 0, mk2 |-> 0, ak1 |-> 1, ak2 |-> 0]
 
-State 3: <DoubleSignStep([key |-> "ak1", t |-> [type |-> "Execute", msg |-> "none", dom |-> "B", gid |-> 1, nonce |-> 0, target |-> "t1", value |-> 1, aexp |-> 0, dkey |-> "none", gp |-> [scope |-> {}, maxPer |-> 0, budget |-> 0, uses |-> 0, va |-> 0, vu |-> 0], rtarget |-> 0, newKey |-> "none", deadline |-> 2]],0) line 254, col 5 to line 258, col 46 of module Account>
+State 3: <DoubleSignStep([key |-> "ak1", t |-> [type |-> "Execute", msg |-> "none", dom |-> "B", gid |-> 1, nonce |-> 0, target |-> "t1", value |-> 1, aexp |-> 0, dkey |-> "none", gp |-> [scope |-> {}, maxPer |-> 0, budget |-> 0, uses |-> 0, va |-> 0, vu |-> 0], rtarget |-> 0, newKey |-> "none", deadline |-> 2]],0) line 265, col 5 to line 269, col 46 of module Account>
 /\ signed = { [ key |-> "ak1",
     t |->
         [ type |-> "Execute",
@@ -171,7 +171,7 @@ State 3: <DoubleSignStep([key |-> "ak1", t |-> [type |-> "Execute", msg |-> "non
 /\ reorgs = 0
 /\ hnext = [mk1 |-> 0, mk2 |-> 0, ak1 |-> 1, ak2 |-> 0]
 
-State 4: <AdvSubmit line 289, col 9 to line 291, col 73 of module Account>
+State 4: <AdvSubmit line 300, col 9 to line 302, col 73 of module Account>
 /\ signed = { [ key |-> "ak1",
     t |->
         [ type |-> "Execute",
@@ -216,6 +216,7 @@ State 4: <AdvSubmit line 289, col 9 to line 291, col 73 of module Account>
           deadline |-> 2 ] ] }
 /\ now = 0
 /\ chain = << [ src |-> "forged",
+     ts |-> 0,
      post |->
          [ grants |->
                << [ scope |->
@@ -311,8 +312,7 @@ State 4: <AdvSubmit line 289, col 9 to line 291, col 73 of module Account>
            kid |-> <<1, "ak1">>,
            alg |-> 1,
            ach |-> <<1>>,
-           consumed |-> TRUE ],
-     ts |-> 0 ] >>
+           consumed |-> TRUE ] ] >>
 /\ released = { [ msg |->
         [ type |-> "Execute",
           msg |-> "none",
@@ -362,7 +362,7 @@ State 4: <AdvSubmit line 289, col 9 to line 291, col 73 of module Account>
 /\ reorgs = 0
 /\ hnext = [mk1 |-> 0, mk2 |-> 0, ak1 |-> 1, ak2 |-> 0]
 
-497 states generated, 289 distinct states found, 250 states left on queue.
-The depth of the complete state graph search is 4.
-Finished in 01s at (2026-12-01 14:23:47)
-exit=12 wall=1s
+904 states generated, 511 distinct states found, 447 states left on queue.
+The depth of the complete state graph search is 5.
+Finished in 00s at (2026-12-03 13:02:13)
+exit=12 wall=0s

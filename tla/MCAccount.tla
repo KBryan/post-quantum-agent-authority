@@ -25,6 +25,7 @@ T == 2   \* deadline used by intents (= MaxTime in the safety configs)
 HI_Safety ==
   { [key |-> "mk1", t |-> RevokeT("A", 0, 2, T)],         \* master revokes the adversarial grant
     [key |-> "mk1", t |-> RotateT("A", "mk2", T)],        \* master rotation
+    [key |-> "mk1", t |-> ApproveT("A", 0, "m1", T, T)],  \* master approves m1 (may replace ak1's)
     [key |-> "ak1", t |-> ExecT("A", 1, "t1", 1, T)],
     [key |-> "ak1", t |-> ApproveT("A", 1, "m1", T, T)],
     [key |-> "ak1", t |-> ExecT("B", 1, "t1", 1, T)] }    \* same key used for another account/chain
@@ -52,6 +53,7 @@ AI_View == AI_Safety \cup { Sig1271T(1, "m1") }
 \* ---------------- liveness --------------------------------------------------
 HI_Live ==
   { [key |-> "mk1", t |-> RevokeT("A", 0, 2, 1)],
+    [key |-> "mk1", t |-> ApproveT("A", 0, "m1", 1, 1)],  \* master may replace any approval of m1
     [key |-> "ak1", t |-> ApproveT("A", 1, "m1", 1, 1)],
     [key |-> "ak1", t |-> ExecT("A", 1, "t1", 1, 1)] }
 AI_Live == { ApproveT("A", 2, "m1", 1, 1) }    \* adversarial co-delegate approves m1 first
@@ -79,6 +81,7 @@ AI_Deleg ==
     ExecT("A", 4, "t2", 2, T),
     ExecT("A", 3, "t1", 1, T),
     ApproveT("A", 4, "m1", T, T),
+    ApproveT("A", 2, "m1", T, T),         \* replaces g4's approval from above
     RevokeT("A", 3, 4, T) }
 Can_Depth3Used == ~\E i \in Idx : Len(Ev(i).chain) >= 3
 
@@ -92,6 +95,7 @@ Can_ChildUsed        == ~\E i \in Idx : Len(Ev(i).chain) >= 2
 Can_Revoked          == ~\E i \in Idx : Ev(i).op.type = "Revoke"
 Can_Rotated          == Tip.epoch = 0
 Can_Approved         == \A m \in Msgs : ~ApprValid(Tip, now, m)
+Can_Replaced         == ~\E i \in Idx : Ev(i).op.type = "ApproveTyped" /\ ApprValid(Pre(i), chain[i].ts, Ev(i).op.msg)
 Can_InnerFailed      == ~\E i \in Idx : ~Ev(i).success
 Can_Reorged          == reorgs = 0
 Can_OtherDomSigned   == ~\E s \in released : s.msg.dom # SelfDom

@@ -1,11 +1,11 @@
-TLC2 Version 2026.11.28.004411 (rev: 40a7882)
-Running breadth-first search Model-Checking with fp 113 and seed -3361238207313686862 with 2 workers on 4 cores with 2731MB heap and 64MB offheap memory [pid: 10447] (Linux 6.1.155+ amd64, Debian 17.0.21.1 64bit, MSBDiskFPSet, DiskStateQueue).
-Parsing file /code/post-quantum-agent-authority/tla/MCAccount.tla
-Parsing file /code/post-quantum-agent-authority/tla/Account.tla
-Parsing file /tmp/tlc-11294740963188470123/Naturals.tla (jar:file:/tmp/tla/tla2tools.jar!/tla2sany/StandardModules/Naturals.tla)
-Parsing file /tmp/tlc-11294740963188470123/Sequences.tla (jar:file:/tmp/tla/tla2tools.jar!/tla2sany/StandardModules/Sequences.tla)
-Parsing file /tmp/tlc-11294740963188470123/FiniteSets.tla (jar:file:/tmp/tla/tla2tools.jar!/tla2sany/StandardModules/FiniteSets.tla)
-Parsing file /tmp/tlc-11294740963188470123/TLC.tla (jar:file:/tmp/tla/tla2tools.jar!/tla2sany/StandardModules/TLC.tla)
+TLC2 Version 2026.12.01.201816 (rev: faafd17)
+Running breadth-first search Model-Checking with fp 35 and seed -7626289109043419371 with 2 workers on 15 cores with 2731MB heap and 64MB offheap memory [pid: 55908] (Mac OS X 26.6.2 aarch64, Homebrew 17.0.21.1 64bit, MSBDiskFPSet, DiskStateQueue).
+Parsing file <repo>/tla/MCAccount.tla
+Parsing file <repo>/tla/Account.tla
+Parsing file <tmp>/tlc-13613628207693730524/Naturals.tla (jar:file:<repo>/tla/tla2tools.jar!/tla2sany/StandardModules/Naturals.tla)
+Parsing file <tmp>/tlc-13613628207693730524/Sequences.tla (jar:file:<repo>/tla/tla2tools.jar!/tla2sany/StandardModules/Sequences.tla)
+Parsing file <tmp>/tlc-13613628207693730524/FiniteSets.tla (jar:file:<repo>/tla/tla2tools.jar!/tla2sany/StandardModules/FiniteSets.tla)
+Parsing file <tmp>/tlc-13613628207693730524/TLC.tla (jar:file:<repo>/tla/tla2tools.jar!/tla2sany/StandardModules/TLC.tla)
 Semantic processing of module Naturals
 Semantic processing of module Sequences
 Semantic processing of module FiniteSets
@@ -14,18 +14,19 @@ Semantic processing of module Account
 Semantic processing of module MCAccount
 Linting of module Account
 Linting of module MCAccount
-Starting... (2026-12-01 14:24:23)
+Starting... (2026-12-03 13:01:21)
 Computing initial states...
-Finished computing initial states: 1 distinct state generated at 2026-12-01 14:24:23.
-Progress(7) at 2026-12-01 14:24:26: 17,962 states generated (17,962 s/min), 10,806 distinct states found (10,806 ds/min), 9,358 states left on queue.
-Progress(10) at 2026-12-01 14:25:26: 635,120 states generated (617,158 s/min), 231,277 distinct states found (220,471 ds/min), 85,818 states left on queue.
+Finished computing initial states: 1 distinct state generated at 2026-12-03 13:01:21.
+Progress(7) at 2026-12-03 13:01:24: 54,415 states generated (54,415 s/min), 29,164 distinct states found (29,164 ds/min), 24,290 states left on queue.
+Progress(9) at 2026-12-03 13:02:24: 896,149 states generated (841,734 s/min), 359,942 distinct states found (330,778 ds/min), 181,056 states left on queue.
+Progress(11) at 2026-12-03 13:03:24: 1,563,155 states generated (667,006 s/min), 567,298 distinct states found (207,356 ds/min), 139,090 states left on queue.
 Model checking completed. No error has been found.
   Estimates of the probability that TLC did not check all reachable states
   because two distinct states had the same fingerprint:
-  calculated (optimistic):  val = 1.1E-8
-  based on the actual fingerprints:  val = 1.0E-9
-931303 states generated, 345224 distinct states found, 0 states left on queue.
+  calculated (optimistic):  val = 3.7E-8
+  based on the actual fingerprints:  val = 2.4E-8
+1722191 states generated, 633424 distinct states found, 0 states left on queue.
 The depth of the complete state graph search is 11.
-The average outdegree of the complete state graph is 1 (minimum is 0, the maximum 14 and the 95th percentile is 5).
-Finished in 01min 45s at (2026-12-01 14:26:08)
-exit=0 wall=106s
+The average outdegree of the complete state graph is 1 (minimum is 0, the maximum 17 and the 95th percentile is 5).
+Finished in 02min 32s at (2026-12-03 13:03:53)
+exit=0 wall=152s
