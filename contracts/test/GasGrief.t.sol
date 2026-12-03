@@ -50,6 +50,23 @@ contract Switch {
     }
 }
 
+/// Returns `size` bytes of zeros: a return bomb when size is large. The memory it returns from is
+/// paid for out of its own callGas.
+contract ReturnBomb {
+    uint256 public size;
+
+    function setSize(uint256 s) external {
+        size = s;
+    }
+
+    fallback() external {
+        uint256 s = size;
+        assembly {
+            return(0, s)
+        }
+    }
+}
+
 /// P8/P9: the pre-call check `gasleft() >= callGas + callGas/63 + 10_000` runs before r.data is
 /// copied to memory for the CALL. With large calldata the copy costs more than the 10_000 margin,
 /// so a relayer can pick a gas limit at which execute() succeeds (leaf + use consumed) while the
@@ -257,6 +274,35 @@ contract GasGriefTest is PQAABase {
         assertTrue(ok, "execute at the tightest limit");
         (bool inner,) = abi.decode(ret, (bool, bytes));
         assertFalse(inner, "target used all of callGas");
+        assertTrue(account.isNonceUsed(_keyId(master), nonce), "leaf consumed");
+    }
+
+    // ───────── return bombs (threat model T7) ─────────
+
+    /// execute copies the target's return data into memory and returns it, so the account pays to
+    /// expand its own memory for it, outside callGas. A target that returns a large buffer makes the
+    /// whole transaction run out of gas at a limit that suffices for a quiet target. Nothing is
+    /// consumed: the leaf stays unused and the request can be resubmitted with more gas.
+    function test_return_bomb_reverts_whole_execute_and_consumes_nothing() public {
+        ReturnBomb b = new ReturnBomb();
+        address[] memory cold = _cold(address(b), address(b));
+        (bytes memory cd, uint256 nonce) = _request(address(b), 0, "");
+        uint256 quiet = _lowestOk(cd, cold);
+
+        b.setSize(400_000);
+        (bool ok,) = _call(cd, quiet, cold);
+        assertFalse(ok, "a limit enough for a quiet target is not enough for the bomb");
+        assertFalse(account.isNonceUsed(_keyId(master), nonce), "leaf not consumed");
+
+        uint256 bombLowest = _lowestOk(cd, cold);
+        emit log_named_uint("extra outer gas for a 400,000-byte return", bombLowest - quiet);
+        assertGt(bombLowest, quiet + CALL_GAS, "the bomb costs the relayer more than callGas again");
+
+        bytes memory ret;
+        (ok, ret) = _call(cd, bombLowest, cold);
+        assertTrue(ok, "with enough gas the request lands");
+        (bool inner,) = abi.decode(ret, (bool, bytes));
+        assertTrue(inner, "inner call");
         assertTrue(account.isNonceUsed(_keyId(master), nonce), "leaf consumed");
     }
 }
