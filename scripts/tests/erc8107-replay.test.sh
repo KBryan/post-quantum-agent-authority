@@ -26,7 +26,7 @@ VD=$R/contracts/external/erc8107/contracts
 SRC=$R/contracts/external/SOURCE.md
 tree_sum() { (cd "$1" && find . -type f | LC_ALL=C sort | xargs shasum -a 256) | shasum -a 256 | cut -d' ' -f1; }
 
-# --- Fixture ERCs repo: three commits ---------------------------------------------------------
+# --- Fixture ERCs repo: five commits ---------------------------------------------------------
 F=$T/ERCs
 mkdir -p "$F/ERCS" "$F/assets/erc-8107/contracts" "$F/assets/erc-8107/tests/continuity"
 printf -- '---\neip: 8107\nstatus: Last Call\nlast-call-deadline: 2026-12-31\n---\n\n## Abstract\n' > "$F/ERCS/erc-8107.md"
@@ -38,6 +38,13 @@ SHA_SAME=$(git -C "$F" rev-parse HEAD)
 echo "// differs from the vendored copy" >> "$F/assets/erc-8107/contracts/TrustRegistry.sol"
 git_q -C "$F" commit -q -am differs
 SHA_DIFF=$(git -C "$F" rev-parse HEAD)
+printf 'pragma solidity ^0.8.20;\ncontract ContB { uint256 constant PINNED_BLOCK = 2_000; }\n' > "$F/assets/erc-8107/tests/continuity/B.fork.t.sol"
+git_q -C "$F" add -A && git_q -C "$F" commit -q -m two-pins
+SHA_PINS=$(git -C "$F" rev-parse HEAD)
+printf 'pragma solidity ^0.8.20;\ncontract ContC {}\n' > "$F/assets/erc-8107/tests/continuity/C.fork.t.sol"
+printf 'pragma solidity ^0.8.20;\ncontract ContD { uint256 constant PINNED_BLOCK = 1; uint256 constant X = 0; }\n// PINNED_BLOCK = 2\n' > "$F/assets/erc-8107/tests/continuity/D.fork.t.sol"
+git_q -C "$F" add -A && git_q -C "$F" commit -q -m unpinned
+SHA_UNPIN=$(git -C "$F" rev-parse HEAD)
 sed -i.bak 's/constructor(address ensRegistry, address nameWrapper_)/constructor(address ensRegistry, address nameWrapper_, address extra_)/' \
   "$F/assets/erc-8107/contracts/TrustRegistry.sol" && rm "$F/assets/erc-8107/contracts/TrustRegistry.sol.bak"
 grep -q 'address extra_' "$F/assets/erc-8107/contracts/TrustRegistry.sol" || { echo "fixture: constructor edit did not apply" >&2; exit 2; }
@@ -123,12 +130,31 @@ rm -rf "$(out_dir "$SHA_SAME")"
 rc=$(replay --vendor "$SHA_SAME")
 check "second --vendor from per-asset SOURCE.md exits 0" '[ "$rc" = 0 ] && grep -qx -- "- assets/erc-8107: ethereum/ERCs@$SHA_SAME" "$SRC"'
 
-# 6. Unknown constructor: integration NOT VALID, overall not clean, even though forge "passes" (fix 3).
+# 6a. Two files pinning different blocks: each runs alone at its own block, and the replay is clean (finding 6).
+: > "$T/argv.log"
+rc=$(replay "$SHA_PINS")
+check "two pinned blocks: clean run exits 0 (finding 6)" '[ "$rc" = 0 ]'
+check "A runs alone at 1000 (finding 6)" 'grep -q -- "--match-path tests/continuity/A.fork.t.sol --fork-url replay_archive --fork-block-number 1000" "$T/argv.log"'
+check "B runs alone at 2000 (finding 6)" 'grep -q -- "--match-path tests/continuity/B.fork.t.sol --fork-url replay_archive --fork-block-number 2000" "$T/argv.log"'
+check "no file runs at another file's block (finding 6)" '! grep -qE "A\.fork\.t\.sol .*2000|B\.fork\.t\.sol .*1000|continuity/\*" "$T/argv.log"'
+check "report lists each file with its block (finding 6)" 'grep -qF "\`A.fork.t.sol\` 1000, \`B.fork.t.sol\` 2000" "$(out_dir "$SHA_PINS")/REPORT.md"'
+
+# 6b. A file pinning no block, and one pinning two: both NOT RUN, never run at a guessed block (finding 6).
+: > "$T/argv.log"
+rc=$(replay "$SHA_UNPIN")
+O6=$(out_dir "$SHA_UNPIN")/REPORT.md
+check "unpinned files: exits 1 (finding 6)" '[ "$rc" = 1 ]'
+check "file with no pin reported NOT RUN (finding 6)" 'grep -q "^| Continuity: C.fork.t.sol |.*NOT RUN (file pins no single PINNED_BLOCK)" "$O6"'
+check "file with two pins reported NOT RUN (finding 6)" 'grep -q "^| Continuity: D.fork.t.sol |.*NOT RUN (file pins no single PINNED_BLOCK)" "$O6"'
+check "C and D never run (finding 6)" '! grep -qE "continuity/(C|D)\.fork\.t\.sol" "$T/argv.log"'
+check "A and B still run (finding 6)" 'grep -q "A.fork.t.sol --fork-url replay_archive --fork-block-number 1000" "$T/argv.log" && grep -q "B.fork.t.sol --fork-url replay_archive --fork-block-number 2000" "$T/argv.log"'
+
+# 7. Unknown constructor: integration NOT VALID, overall not clean, even though forge "passes" (fix 3).
 rc=$(replay "$SHA_CTOR")
 check "unknown constructor exits 1 (fix 3)" '[ "$rc" = 1 ]'
 check "unknown constructor reported NOT VALID (fix 3)" 'grep -q "NOT VALID (constructor (address ensRegistry,address nameWrapper_,address extra_)" "$(out_dir "$SHA_CTOR")/REPORT.md"'
 
-# 7. Unrecognised SOURCE.md: --vendor refuses before doing anything.
+# 8. Unrecognised SOURCE.md: --vendor refuses before doing anything.
 echo "hand-edited" >> "$SRC"
 rc=$(replay --vendor "$SHA_CTOR")
 check "unrecognised SOURCE.md: --vendor exits 2 before fetching" '[ "$rc" = 2 ] && ! grep -q fetching "$T/out.txt"'

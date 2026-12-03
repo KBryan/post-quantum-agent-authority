@@ -13,7 +13,7 @@
 #                 the repo is never changed by a replay that is not clean.
 #
 # environment
-#   ARCHIVE_RPC_URL   Mainnet RPC that serves state at the continuity suite's PINNED_BLOCK
+#   ARCHIVE_RPC_URL   Mainnet RPC that serves state at each continuity file's PINNED_BLOCK
 #                     (an archive node). Required: without it the continuity tests skip, and a
 #                     skip is recorded as NOT RUN, never as a pass.
 #   MAINNET_RPC_URL   Mainnet RPC for this repo's Erc8107ForkTest, which forks the latest block.
@@ -152,7 +152,18 @@ ASSET=$ERCS/assets/erc-8107
 front() { awk -v k="$1" 'NR==1&&/^---$/{f=1;next} f&&/^---$/{exit} f&&index($0,k": ")==1{sub(k": ","");print}' "$SPEC"; }
 STATUS=$(front status)
 DEADLINE=$(front last-call-deadline)
-PINNED=$(grep -h -o 'PINNED_BLOCK = [0-9_]*' "$ASSET"/tests/continuity/*.t.sol 2>/dev/null | tr -d '_' | awk '{print $3}' | sort -u | tr '\n' ' ' | sed 's/ $//' || true)
+# Each continuity test file pins its own block and skips at any other, so each file runs alone at
+# its block. CONT holds "file|block"; block is empty when a file pins no block or several.
+CONT=()
+NCONT=0
+CONT_DESC=""
+while IFS= read -r f; do
+  blocks=$(grep -o 'PINNED_BLOCK = [0-9_]*' "$ASSET/tests/$f" | tr -d '_' | awk '{print $3}' | sort -u || true)
+  [ "$(grep -c . <<<"$blocks" || true)" = 1 ] || blocks=""
+  CONT+=("$f|$blocks")
+  NCONT=$((NCONT + 1))
+  CONT_DESC="$CONT_DESC${CONT_DESC:+, }\`${f#continuity/}\` ${blocks:-(no single PINNED_BLOCK)}"
+done < <(cd "$ASSET/tests" && find continuity -name '*.t.sol' 2>/dev/null | LC_ALL=C sort)
 
 OUT=$ROOT/replays/erc-8107/$(date -u +%Y-%m-%d)-$SHORT
 [ ! -e "$OUT" ] || { echo "${OUT#$ROOT/} already exists; move or delete it to replay again" >&2; exit 2; }
@@ -213,12 +224,17 @@ run() {
 run "Reference suite (TrustRegistry.t.sol)" "$H" reference.log \
   --match-path 'tests/TrustRegistry.t.sol' -vv
 
-# 2b. Continuity suite, on a fork at its own pinned block (the tests skip at any other block).
-for b in $PINNED; do
-  run "Continuity suite at block $b" "$H" "continuity-$b.log" \
-    --match-path 'tests/continuity/*' --fork-url replay_archive --fork-block-number "$b" -vv
+# 2b. Continuity suite: each file on a fork at the block it pins.
+for c in ${CONT[@]+"${CONT[@]}"}; do
+  f=${c%|*}; b=${c#*|}
+  if [ -z "$b" ]; then
+    RUNS+=("Continuity: ${f#continuity/}|0|0|0||NOT RUN (file pins no single PINNED_BLOCK)|-|-")
+  else
+    run "Continuity: ${f#continuity/} at block $b" "$H" "continuity-$(basename "$f" .t.sol)-$b.log" \
+      --match-path "tests/$f" --fork-url replay_archive --fork-block-number "$b" -vv
+  fi
 done
-[ -n "$PINNED" ] || RUNS+=("Continuity suite|0|0|0||NOT RUN (no PINNED_BLOCK found)|-|-")
+[ $NCONT -gt 0 ] || RUNS+=("Continuity suite|0|0|0||NOT RUN (no continuity test files found)|-|-")
 
 # --- 3. This repo's integration against that commit's TrustRegistry, in a temporary copy -----
 CTOR=$(cd "$H" && "$FORGE" inspect TrustRegistry abi --json 2>/dev/null |
@@ -274,7 +290,7 @@ FSTD=$(git -C "$ROOT/contracts/lib/forge-std" describe --tags --always)
   echo "| ERCs commit | \`$SHA\` ($COMMIT_DATE) |"
   echo "| Spec status | \`${STATUS:-?}\`$([ -n "$DEADLINE" ] && echo ", last-call-deadline \`$DEADLINE\`") |"
   echo "| Replayed at | $(date -u +%Y-%m-%dT%H:%M:%SZ) |"
-  echo "| Continuity pinned block | ${PINNED:-none found} |"
+  echo "| Continuity files and pinned blocks | ${CONT_DESC:-none found} |"
   echo "| TrustRegistry constructor | \`(${CTOR:-unreadable})\` |"
   echo
   echo "| File at that commit | sha256 |"
