@@ -159,5 +159,33 @@ echo "hand-edited" >> "$SRC"
 rc=$(replay --vendor "$SHA_CTOR")
 check "unrecognised SOURCE.md: --vendor exits 2 before fetching" '[ "$rc" = 2 ] && ! grep -q fetching "$T/out.txt"'
 
+# 9. Hashing tool: shasum (macOS) or sha256sum (coreutils), whichever exists; neither is an error.
+# Each run gets a PATH of links to every tool on the real PATH except the excluded ones.
+bin_without() { # label, then the tools to leave out
+  local dir=$T/bin-$1 skip=" ${*:2} " d f; mkdir -p "$dir"
+  local IFS=:; for d in $PATH; do
+    for f in "$d"/*; do
+      case "$skip" in *" ${f##*/} "*) continue ;; esac
+      [ -x "$f" ] && [ ! -e "$dir/${f##*/}" ] && ln -s "$f" "$dir/${f##*/}"
+    done
+  done
+  echo "$dir"
+}
+SPEC_SUM=$(git -C "$F" show "$SHA_SAME:ERCS/erc-8107.md" | shasum -a 256 | cut -d' ' -f1)
+for tool in shasum sha256sum; do
+  other=$([ $tool = shasum ] && echo sha256sum || echo shasum)
+  B=$(bin_without "$other" "$other")
+  check "only $tool: $other is off the test PATH" '! PATH=$B command -v $other >/dev/null && PATH=$B command -v $tool >/dev/null'
+  rm -rf "$(out_dir "$SHA_SAME")"
+  rc=$(PATH=$B replay "$SHA_SAME")
+  check "only $tool: clean run exits 0" '[ "$rc" = 0 ]'
+  check "only $tool: report has the right spec hash" 'grep -qF "| \`ERCS/erc-8107.md\` | \`$SPEC_SUM\` |" "$(out_dir "$SHA_SAME")/REPORT.md"'
+done
+B=$(bin_without none shasum sha256sum)
+check "no hashing tool: both are off the test PATH" '! PATH=$B command -v shasum >/dev/null && ! PATH=$B command -v sha256sum >/dev/null'
+rm -rf "$(out_dir "$SHA_SAME")"
+rc=$(PATH=$B replay "$SHA_SAME")
+check "no hashing tool: exits 2 before fetching" '[ "$rc" = 2 ] && grep -q "neither shasum nor sha256sum" "$T/out.txt" && ! grep -q fetching "$T/out.txt"'
+
 echo
 [ $FAILS = 0 ] && echo "all checks passed" || { echo "$FAILS check(s) failed"; exit 1; }

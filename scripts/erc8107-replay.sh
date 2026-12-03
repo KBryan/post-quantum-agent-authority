@@ -56,6 +56,9 @@ FORGE=${FORGE:-$(command -v forge || echo "$HOME/.foundry/bin/forge")}
 ERCS_REMOTE=${ERCS_REMOTE:-https://github.com/ethereum/ERCs.git}
 [ -x "$FORGE" ] || { echo "forge not found; set FORGE" >&2; exit 2; }
 command -v jq >/dev/null || { echo "jq not found" >&2; exit 2; }
+if command -v shasum >/dev/null; then sha256() { shasum -a 256 "$1" | cut -d' ' -f1; }
+elif command -v sha256sum >/dev/null; then sha256() { sha256sum "$1" | cut -d' ' -f1; }
+else echo "neither shasum nor sha256sum found" >&2; exit 2; fi
 : "${ARCHIVE_RPC_URL:?set ARCHIVE_RPC_URL to a mainnet archive RPC (the continuity tests need state at their pinned block)}"
 MAINNET_RPC_URL=${MAINNET_RPC_URL:-$ARCHIVE_RPC_URL}
 export ARCHIVE_RPC_URL MAINNET_RPC_URL # read by forge (replay_archive) and by Erc8107ForkTest
@@ -124,7 +127,6 @@ redact() { # stdin -> stdout
       for (j = 1; j <= n; j++) if (t[j] != "") $0 = sub_all($0, t[j], "<REDACTED>")
       print }'
 }
-sha256() { shasum -a 256 "$1" | cut -d' ' -f1; }
 
 WORK=$(mktemp -d "${TMPDIR:-/tmp}/erc8107-replay.XXXXXX")
 trap 'rm -rf "$WORK"' EXIT
