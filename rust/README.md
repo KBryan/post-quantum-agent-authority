@@ -47,6 +47,9 @@ pqaa vectors --out FILE
 pqaa digest execute|approve|grant|revoke|rotate --chain-id N --account 0x.. --grant-id N --nonce N --deadline N <op fields>
 ```
 
+`pubkey`, `status`, `reserve`, `sign` and `sync` also take `--repair-missing-replica`, for a
+replica that has no state file (see "Missing state files" below).
+
 `digest execute` takes `--target --value --data --call-gas`, using the `callGas` field
 added in spec commit 10e702d. `digest` prints `primaryTypeHash`, `domainSeparator`,
 `structHash` and `digest`. `approve` also prints the spec §6.3 `approvalDigest`. Any
@@ -125,9 +128,10 @@ state is cached between calls.
    descriptor, so separate handles in one process also exclude each other.
 3. Read and decode every replica's state file. Strict checks: checksum, key id, sorted
    and disjoint sets, everything below `next`, `next ≤ capacity`. A corrupt file is an
-   error (`Corrupt`). A missing file counts as an empty replica. If no replica has a
-   state file, the call fails with `StateMissing` and the store refuses to restart from
-   leaf 0.
+   error (`Corrupt`). If no replica has a state file, the call fails with `StateMissing`
+   and the store refuses to restart from leaf 0. If some replicas have one and others do
+   not, the call fails with `ReplicaStateMissing` and changes nothing, unless the store was
+   opened with the repair option (see "Missing state files" below).
 4. Merge (spec §7.3):
    - `next = max(next_r)`.
    - `bound = ⋃ bound_r`. Two different digests for one leaf → `Equivocation`, and every
@@ -136,7 +140,8 @@ state is cached between calls.
      considers it Burnt.
 5. If any replica differs from the merged state, report the difference and rewrite every
    replica from the merged state (**repair before acting**):
-   - `RollbackDetected` if `next` differs, or a state file is missing.
+   - `RollbackDetected` if `next` differs, or a state file was missing and is being
+     repaired.
    - `ReplicasRepaired` otherwise.
 6. Apply the transition. If the state changed, write it to every replica in order.
 7. Each replica write is `durable_write`: write `state-….bin.tmp` → `fsync(file)` →
@@ -144,6 +149,22 @@ state is cached between calls.
    replicas are done. Any I/O error aborts it.
 8. `sign` computes and self-verifies the signature only after steps 1–7 succeeded. By
    then the binding is durable in every replica.
+
+### Missing state files
+
+A reachable replica without a state file, next to replicas that have one, is either a wiped
+replica or a witness that was just added. A wiped witness next to a primary restored from an
+old backup is an A-MONO violation that the store could not otherwise notice: it would
+continue from the stale `next` and reuse leaves (test
+`rolled_back_primary_with_wiped_witness_is_refused`). So the store refuses
+(`ReplicaStateMissing`) on every operation, on an open handle as well as on open.
+
+To repair, check that no replica was rolled back, then open once with
+`OpenOptions { repair_missing_replica: true }` (`KeyStore::open_with`), or pass
+`--repair-missing-replica` to `pubkey`, `status`, `reserve`, `sign` or `sync`. That open
+rewrites the missing replicas from the others and reports `RollbackDetected`. The option
+lasts for that open only. Adding a witness with `--witness` works the same way: the first
+call needs the flag.
 
 Repair-before-acting (step 5) is required, not cosmetic. Without it, `sign` could release
 a signature whose binding reached only the primary because a crash interrupted the

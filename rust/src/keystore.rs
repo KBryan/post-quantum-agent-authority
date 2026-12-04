@@ -21,6 +21,12 @@
 //! leaf is [`Error::Equivocation`] (the store refuses every operation). A leaf is
 //! `Reserved` only if no replica considers it burnt. Replicas that disagree on `next`
 //! produce a [`Warning::RollbackDetected`] and are rewritten from the merged state.
+//!
+//! A reachable replica with no state file, while another replica has one, is refused with
+//! [`Error::ReplicaStateMissing`]: a wiped witness next to a rolled-back primary would
+//! otherwise let the store continue from a stale `next`. Opening with
+//! [`OpenOptions::repair_missing_replica`] rewrites such replicas once, during the open,
+//! after the operator has checked that no replica was rolled back.
 
 use crate::eip712::key_id;
 use crate::lms::{self, LmsPublicKey, LmsType, OtsType, PrivateKey, Tree};
@@ -71,6 +77,12 @@ pub enum Error {
     },
     /// No replica has a state file for this key.
     StateMissing,
+    /// These reachable replicas have no state file while another replica has one (a wiped
+    /// or newly added replica). Nothing was changed. Open with
+    /// [`OpenOptions::repair_missing_replica`] to rewrite them from the other replicas.
+    ReplicaStateMissing {
+        missing: Vec<PathBuf>,
+    },
     /// Two replicas bind `leaf` to different digests. The store refuses to sign.
     Equivocation {
         leaf: u32,
@@ -121,6 +133,17 @@ impl fmt::Display for Error {
                 write!(f, "witness replica {} unavailable: {reason}", path.display())
             }
             Self::StateMissing => write!(f, "no replica has a state file for this key; refusing to start from leaf 0"),
+            Self::ReplicaStateMissing { missing } => {
+                write!(f, "replica(s) without a state file for this key while another replica has one: ")?;
+                for (i, p) in missing.iter().enumerate() {
+                    write!(f, "{}{}", if i > 0 { ", " } else { "" }, p.display())?;
+                }
+                write!(
+                    f,
+                    "; refusing to continue. If no replica was rolled back (or a witness was just added), \
+                     reopen with the repair option (CLI: --repair-missing-replica) to rewrite them"
+                )
+            }
             Self::Equivocation { leaf, a, b } => write!(
                 f,
                 "EQUIVOCATION: replicas bind leaf {leaf} to different digests {} and {}; refusing to sign",
@@ -184,6 +207,16 @@ impl fmt::Display for Warning {
             Self::TreeCacheRebuilt { reason } => write!(f, "TreeCacheRebuilt: {reason}"),
         }
     }
+}
+
+/// Options for [`KeyStore::open_with`].
+#[derive(Clone, Debug, Default)]
+pub struct OpenOptions {
+    /// Rewrite reachable replicas that have no state file from the other replicas, during
+    /// this open only. Use it after checking that no replica was rolled back, or when a
+    /// witness has just been added. Without it the open fails with
+    /// [`Error::ReplicaStateMissing`].
+    pub repair_missing_replica: bool,
 }
 
 // ---------------------------------------------------------------------------------------
@@ -541,8 +574,22 @@ impl KeyStore {
 
     /// Opens the key in `dir` with the witnesses recorded at keygen plus `extra_witnesses`,
     /// then loads, checks and repairs every replica (spec §7.3). Warnings are available via
-    /// [`KeyStore::take_warnings`].
+    /// [`KeyStore::take_warnings`]. A replica without a state file is refused
+    /// ([`Error::ReplicaStateMissing`]); see [`KeyStore::open_with`].
     pub fn open(fs: Arc<dyn Vfs>, dir: &Path, extra_witnesses: &[PathBuf]) -> Result<Self, Error> {
+        Self::open_with(fs, dir, extra_witnesses, &OpenOptions::default())
+    }
+
+    /// [`KeyStore::open`] with options. With `repair_missing_replica`, replicas that have no
+    /// state file are rewritten from the others during this open (a `RollbackDetected`
+    /// warning names them). The option does not outlive the open: if a state file goes
+    /// missing again later, operations are refused.
+    pub fn open_with(
+        fs: Arc<dyn Vfs>,
+        dir: &Path,
+        extra_witnesses: &[PathBuf],
+        opts: &OpenOptions,
+    ) -> Result<Self, Error> {
         let primary = fs.canonicalize(dir).map_err(io(format!("opening {}", dir.display())))?;
         let meta_path = primary.join(META_FILE);
         let meta_bytes = fs
@@ -608,7 +655,7 @@ impl KeyStore {
             reserved_tail: meta.reserved_tail,
             inner: Mutex::new(warnings),
         };
-        store.transact(|_| Ok(()))?;
+        store.transact_inner(|_| Ok(()), opts.repair_missing_replica)?;
         Ok(store)
     }
 
@@ -620,6 +667,15 @@ impl KeyStore {
     /// [`KeyStore::open`] on the real file system.
     pub fn open_dir(dir: &Path, extra_witnesses: &[PathBuf]) -> Result<Self, Error> {
         Self::open(Arc::new(RealFs), dir, extra_witnesses)
+    }
+
+    /// [`KeyStore::open_with`] on the real file system.
+    pub fn open_dir_with(
+        dir: &Path,
+        extra_witnesses: &[PathBuf],
+        opts: &OpenOptions,
+    ) -> Result<Self, Error> {
+        Self::open_with(Arc::new(RealFs), dir, extra_witnesses, opts)
     }
 
     /// HSS-encoded (L = 1) public key.
@@ -797,10 +853,29 @@ impl KeyStore {
 
     /// Lock, load + merge + repair every replica, apply `f`, write the result everywhere.
     fn transact<R>(&self, f: impl FnOnce(&mut State) -> Result<R, Error>) -> Result<R, Error> {
+        self.transact_inner(f, false)
+    }
+
+    /// `transact`, optionally rewriting replicas that have no state file instead of refusing.
+    fn transact_inner<R>(
+        &self,
+        f: impl FnOnce(&mut State) -> Result<R, Error>,
+        repair_missing: bool,
+    ) -> Result<R, Error> {
         let mut warnings = self.inner.lock().unwrap_or_else(|e| e.into_inner());
         let _locks = lock_all(self.fs.as_ref(), &self.replicas)?;
         let loaded = self.load_replicas()?;
         let mut st = merge(&loaded)?;
+        let missing: Vec<PathBuf> = self
+            .replicas
+            .iter()
+            .zip(&loaded)
+            .filter(|(_, s)| s.is_none())
+            .map(|(p, _)| p.clone())
+            .collect();
+        if !missing.is_empty() && !repair_missing {
+            return Err(Error::ReplicaStateMissing { missing });
+        }
         if loaded.iter().any(|s| s.as_ref() != Some(&st)) {
             if loaded.iter().any(|s| s.as_ref().map(|s| s.next) != Some(st.next)) {
                 warnings.push(Warning::RollbackDetected {
