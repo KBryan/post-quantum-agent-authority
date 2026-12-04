@@ -102,6 +102,13 @@ witness that cannot be reached is an error (`WitnessUnavailable`): the store fai
 instead of writing to fewer replicas. Witnesses hold only state, never the seed. One
 witness directory can serve many keys.
 
+The replica set is whatever `key.json` lists plus the `--witness` flags of the current
+call. Nothing else records it, and `key.json` is not integrity-protected. So if a witness is
+deleted from `key.json`, or a witness that was added later with `--witness` is left off a
+later command, the store opens with fewer replicas and gives no warning. A primary rolled
+back at the same time then goes unnoticed. Treat `key.json` as read-only after keygen, and
+pass every added witness on every command (a wrapper script helps).
+
 ### State machine
 
 `Free → Reserved → Bound(D)`, plus `Burnt`. A leaf is `Burnt` if it is below `next` but
@@ -304,7 +311,10 @@ much larger ones with network-attached witnesses.
 - §7.3 chain sync should say skipped leaves are **burnt** and reserved leaves ≤ m are
   burnt (item 2). As written, `next := max(…)` alone leaves this open.
 - §7.2 does not define behaviour when a witness is unreachable, or whether the witness
-  set may change after keygen.
+  set may change after keygen. Here the set is configuration that is not protected (see
+  "Files"): §7.3's "never writes to fewer replicas than the set fixed at key generation"
+  holds only while that configuration is not shrunk. Recording the set in each state file
+  would let the store detect a dropped replica, at the cost of a state-format change.
 - §7.3 `RollbackDetected` cannot distinguish a rollback from a crash between replica
   writes. Worth stating, so operators do not treat it as proof of tampering.
 - §6 `nonce` is `uint256` while the leaf `q` is `u32`, so `nonce ≥ 2^h` can never verify.
