@@ -248,6 +248,9 @@ Free ──reserve──▶ Reserved ──bind(D)──▶ Bound(D)
 
 A write is *durable* when the new state has been written to a temporary file, the file has
 been `fsync`ed, renamed over the old file, and the parent directory has been `fsync`ed.
+A directory created for a replica (at key generation) is durable once the parent of each
+newly created directory has been `fsync`ed; this MUST happen before anything is written
+inside it, or power loss can drop the directory with every durable file in it.
 Every durable write goes to **all** replicas (a primary and at least one witness on an
 independent medium) before the operation returns.
 

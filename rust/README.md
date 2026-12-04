@@ -25,7 +25,7 @@ Dependencies: `sha2` (`compress` feature), `getrandom`, `hex`, `serde` + `serde_
 |---|---|---|
 | `src/lms.rs` | LMS/LM-OTS/HSS | keygen (App. A), deterministic `C`, sign, strict verify, tree + cache |
 | `src/keystore.rs` | spec §7 | state machine, replicas, merge/repair, locking |
-| `src/vfs.rs` | durability | `Vfs` trait, `durable_write`, `RealFs`, crash-simulating `SimFs` |
+| `src/vfs.rs` | durability | `Vfs` trait, `durable_write`, `create_dir_durable`, `RealFs`, crash-simulating `SimFs` |
 | `src/eip712.rs` | spec §3.1, §6 | `keyId`, domain separator, typed-data digests |
 | `src/vectors.rs` | Foundry vectors | deterministic `rust-lms.json` generator |
 | `src/main.rs` | CLI | `pqaa …` |
@@ -190,8 +190,9 @@ once.
 | Both verifiers agree on 600 random corruptions of the RFC vectors | [TEST] differential | `verifiers_agree_on_rfc_vectors_and_corruptions` |
 | Random messages and leaves verify; any single bit flip in sig/pub/msg fails (96 cases × 4 W) | [TEST] proptest | `tests/proptest_lms.rs` |
 | P1 under crashes: no leaf is ever released for two digests; `next` never falls below an acknowledged value; acknowledged bindings and signatures survive; every acknowledged transition is in **every** replica | [TEST] crash injection | `tests/keystore_crash.rs` |
-| … at every one of 144 fault points × 6 crash models (lose unsynced, keep all, 4 mixed), 3 replicas | 864 runs | `crash_at_every_fault_point` |
-| … with a second crash at each of the first 14 operations of recovery | 4032 runs | `crash_during_recovery` |
+| … at every one of 168 fault points × 6 crash models (lose unsynced, keep all, 4 mixed), 3 replicas | 1008 runs | `crash_at_every_fault_point` |
+| … with a second crash at each of the first 14 operations of recovery | 4704 runs | `crash_during_recovery` |
+| Keygen into new directories, crashed at each of its 34 fault points or after it returns, × 6 crash models: either `key.json` is lost, or every replica directory and state file survives. The crash model loses a new directory whose parent was not fsynced | 210 runs | `crash_during_keygen`, `sim_new_directory_needs_a_parent_sync` |
 | Equivocating replicas → `Equivocation`; open and sign refused | [TEST] | `equivocation_refuses_to_sign` |
 | Old primary restored while the witness is newer → `RollbackDetected`, continue from max, no reuse, primary repaired | [TEST] | `rollback_of_primary_is_detected_and_no_leaf_is_reused` |
 | All replicas restored → reuse is possible (A-MONO is necessary); chain sync protects only consumed leaves | [TEST] | `amono_all_replicas_rolled_back` |
@@ -201,7 +202,7 @@ once.
 | Committed `rust-lms.json` equals the generator's output; CLI `digest` matches the KATs | [TEST] | `tests/vectors_cli.rs` |
 | `rust-lms.json` against **Solidity**: 28 positive sigs pass `LmsVerifier.verifySingleLevel`, 27 negatives fail `verifyHss`, all EIP-712 KATs equal `PQAuthorityAccount.hashTypedData`/`domainSeparator` (2 domains), FFI end-to-end `keygen → digest execute → reserve/sign → execute` succeeds and replay reverts | [TEST] run once, by hand | `xcheck/RustXCheck.t.sol` (see below) |
 | `fsync` and rename atomicity of the real FS; A-MONO; independent media | [ASSUMPTION] | |
-| The `SimFs` crash model is faithful. It models per-directory durability of renames and per-inode durability of data. Directory creation is treated as durable, and there are no torn writes within an fsynced file | [ASSUMPTION] | `src/vfs.rs` |
+| The `SimFs` crash model is faithful. It models per-directory durability of renames and new subdirectories, and per-inode durability of data. There are no torn writes within an fsynced file | [ASSUMPTION] | `src/vfs.rs` |
 
 **Sabotage checks.** I broke the implementation four ways to confirm the crash test is
 sensitive, and it failed every time:

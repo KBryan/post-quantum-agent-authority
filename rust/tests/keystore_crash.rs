@@ -307,3 +307,52 @@ fn exhaustion_reserve() {
     assert_eq!(ks.reserve_for_rotation().unwrap(), 31);
     assert!(matches!(ks.reserve_for_rotation(), Err(Error::Exhausted { .. })));
 }
+
+/// Keygen interrupted at every fault point, or completed and then followed by power loss,
+/// under every power-loss model, into directories that do not exist yet. Afterwards either
+/// `key.json` is gone (the key never existed) or the store opens with every replica
+/// present and a state file in each: a crash never leaves a key whose witness directory or
+/// state file was lost, and a key that keygen acknowledged is never lost.
+#[test]
+fn crash_during_keygen() {
+    let keygen = |fs: &Arc<SimFs>| {
+        let mut o = KeygenOptions::new(LmsType::H5, OtsType::W2);
+        o.witnesses = vec![PathBuf::from(W1), PathBuf::from(W2)];
+        o.seed = Some(([1; 32], [2; 16]));
+        KeyStore::create(fs.clone() as Arc<dyn Vfs>, Path::new(PRIMARY), &o)
+    };
+    let probe = Arc::new(SimFs::new());
+    keygen(&probe).unwrap();
+    let k_total = probe.ops();
+    assert!(k_total > 10, "keygen too small: {k_total} ops");
+    let mut runs = 0;
+    // k = k_total + 1: keygen completes and returns Ok, then the power fails.
+    for k in 1..=k_total + 1 {
+        for p in POLICIES {
+            let fs = Arc::new(SimFs::new());
+            fs.fail_at(Some(k));
+            assert_eq!(keygen(&fs).is_ok(), k > k_total, "fault {k}");
+            fs.crash(p);
+            let has_meta = fs.read(&Path::new(PRIMARY).join("key.json")).unwrap().is_some();
+            match open(&fs) {
+                Ok(ks) => {
+                    assert!(has_meta);
+                    let states = ks.replica_states().unwrap();
+                    assert_eq!(states.len(), 3, "fault {k} {p:?}");
+                    for (r, st) in states {
+                        assert_eq!(st.map(|s| s.next), Some(0), "fault {k} {p:?}: {}", r.display());
+                    }
+                }
+                Err(e) => {
+                    assert!(!has_meta, "fault {k} {p:?}: key.json survived but open failed: {e}");
+                    assert!(k <= k_total, "{p:?}: keygen returned Ok but the key was lost: {e}");
+                }
+            }
+            runs += 1;
+        }
+    }
+    eprintln!(
+        "keygen fault runs: {runs} ({k_total} fault points + completion x {} policies)",
+        POLICIES.len()
+    );
+}

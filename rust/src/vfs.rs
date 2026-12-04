@@ -2,6 +2,8 @@
 //!
 //! [`durable_write`] is the only way the key store persists data (spec §7.2):
 //! write a temporary file → fsync it → rename over the target → fsync the directory.
+//! [`create_dir_durable`] creates a directory and fsyncs the parent of every directory it
+//! created, so the new directory entries survive power loss too.
 //!
 //! [`SimFs`] is an in-memory model of a POSIX file system with a volatile cache. It counts
 //! mutating operations, can "crash" at any chosen operation, and then discards some or all
@@ -47,6 +49,33 @@ pub fn durable_write(fs: &dyn Vfs, path: &Path, data: &[u8], mode: u32) -> io::R
     fs.sync_file(&tmp)?;
     fs.rename(&tmp, path)?;
     fs.sync_dir(dir)
+}
+
+/// Creates `dir` and any missing ancestors, then fsyncs the parent of each directory it
+/// created (outermost first), so the new entries are durable before anything is written
+/// inside them. Without this, power loss can drop a new directory, and every file in it,
+/// even though each file was written durably.
+pub fn create_dir_durable(fs: &dyn Vfs, dir: &Path) -> io::Result<()> {
+    let mut created = Vec::new();
+    for a in dir.ancestors() {
+        if a.as_os_str().is_empty() {
+            break;
+        }
+        match fs.canonicalize(a) {
+            Ok(_) => break,
+            Err(e) if e.kind() == io::ErrorKind::NotFound => created.push(a),
+            Err(e) => return Err(e),
+        }
+    }
+    fs.create_dir_all(dir)?;
+    for a in created.iter().rev() {
+        let parent = match a.parent() {
+            Some(p) if !p.as_os_str().is_empty() => p,
+            _ => Path::new("."),
+        };
+        fs.sync_dir(parent)?;
+    }
+    Ok(())
 }
 
 /// The real file system. Locks use `std::fs::File::lock` (`flock(2)` on Linux), which also
@@ -118,6 +147,9 @@ struct SimState {
     /// Namespace as of the last `sync_dir` of each parent directory.
     durable: BTreeMap<PathBuf, usize>,
     dirs: BTreeSet<PathBuf>,
+    /// Directories whose entry in their parent is durable (the parent was synced after
+    /// they were created). A root has no parent and is always durable.
+    durable_dirs: BTreeSet<PathBuf>,
     ops: u64,
     fail_at: Option<u64>,
     crashed: bool,
@@ -180,6 +212,7 @@ impl SimFs {
             }
         };
         let dirs: Vec<PathBuf> = st.dirs.iter().cloned().collect();
+        let mut lost_dirs = Vec::new();
         for d in dirs {
             if !coin(policy) {
                 let in_dir = |p: &PathBuf| p.parent() == Some(d.as_path());
@@ -191,7 +224,15 @@ impl SimFs {
                     .collect();
                 st.entries.retain(|p, _| !in_dir(p));
                 st.entries.extend(durable);
+                lost_dirs.extend(
+                    st.dirs.iter().filter(|c| in_dir(c) && !st.durable_dirs.contains(*c)).cloned(),
+                );
             }
+        }
+        // A lost directory takes its whole subtree with it.
+        for l in lost_dirs {
+            st.dirs.retain(|d| !d.starts_with(&l));
+            st.entries.retain(|p, _| !p.starts_with(&l));
         }
         for k in 0..st.inodes.len() {
             if !coin(policy) {
@@ -203,6 +244,7 @@ impl SimFs {
             st.inodes[k].synced = st.inodes[k].data.clone();
         }
         st.durable = st.entries.clone();
+        st.durable_dirs = st.dirs.clone();
         st.crashed = false;
         st.fail_at = None;
     }
@@ -292,24 +334,27 @@ impl Vfs for SimFs {
                 .collect();
             st.durable.retain(|p, _| !in_dir(p));
             st.durable.extend(now);
+            let children: Vec<PathBuf> = st.dirs.iter().filter(|c| in_dir(c)).cloned().collect();
+            st.durable_dirs.extend(children);
             Ok(())
         })
     }
     fn create_dir_all(&self, dir: &Path) -> io::Result<()> {
-        // Directory creation is modelled as immediately durable.
-        let mut st = self.st.lock().unwrap();
-        if st.crashed {
-            return Err(crashed_err());
-        }
-        let mut p = Some(dir);
-        while let Some(d) = p {
-            if d.as_os_str().is_empty() {
-                break;
+        // A new directory's entry in its parent is durable only once the parent is synced
+        // (`durable_dirs`); a root is durable at once.
+        self.mutate(|st| {
+            let mut p = Some(dir);
+            while let Some(d) = p {
+                if d.as_os_str().is_empty() {
+                    break;
+                }
+                if st.dirs.insert(d.to_path_buf()) && d.parent().is_none() {
+                    st.durable_dirs.insert(d.to_path_buf());
+                }
+                p = d.parent();
             }
-            st.dirs.insert(d.to_path_buf());
-            p = d.parent();
-        }
-        Ok(())
+            Ok(())
+        })
     }
     fn canonicalize(&self, path: &Path) -> io::Result<PathBuf> {
         let st = self.st.lock().unwrap();
@@ -332,7 +377,7 @@ mod tests {
     fn sim_durable_write_survives_and_partial_write_does_not() {
         let fs = SimFs::new();
         let d = Path::new("/r");
-        fs.create_dir_all(d).unwrap();
+        create_dir_durable(&fs, d).unwrap();
         let p = d.join("f");
         durable_write(&fs, &p, b"one", 0o600).unwrap();
         fs.crash(CrashPolicy::LoseUnsynced);
@@ -356,5 +401,31 @@ mod tests {
         fs.write_file(&p, b"three", 0o600).unwrap();
         fs.crash(CrashPolicy::LoseUnsynced);
         assert_eq!(fs.read(&p).unwrap().unwrap(), b"two");
+    }
+
+    /// A new directory whose parent was never synced is lost on power loss, with the
+    /// files in it, even if they were written durably. `create_dir_durable` keeps it.
+    #[test]
+    fn sim_new_directory_needs_a_parent_sync() {
+        let fs = SimFs::new();
+        fs.create_dir_all(Path::new("/disk")).unwrap();
+        fs.crash(CrashPolicy::LoseUnsynced); // `/disk` is now durable
+
+        let lost = Path::new("/disk/a/b");
+        fs.create_dir_all(lost).unwrap();
+        durable_write(&fs, &lost.join("f"), b"x", 0o600).unwrap();
+        fs.crash(CrashPolicy::KeepAll);
+        assert!(fs.canonicalize(lost).is_ok(), "KeepAll keeps everything");
+        fs.create_dir_all(Path::new("/disk/c/d")).unwrap();
+        durable_write(&fs, Path::new("/disk/c/d/f"), b"x", 0o600).unwrap();
+        fs.crash(CrashPolicy::LoseUnsynced);
+        assert!(fs.canonicalize(Path::new("/disk/c")).is_err(), "unsynced dir lost");
+        assert_eq!(fs.read(Path::new("/disk/c/d/f")).unwrap(), None, "with its files");
+
+        let kept = Path::new("/disk/e/f");
+        create_dir_durable(&fs, kept).unwrap();
+        durable_write(&fs, &kept.join("f"), b"y", 0o600).unwrap();
+        fs.crash(CrashPolicy::LoseUnsynced);
+        assert_eq!(fs.read(&kept.join("f")).unwrap().unwrap(), b"y");
     }
 }

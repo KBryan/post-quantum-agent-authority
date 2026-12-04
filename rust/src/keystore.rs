@@ -24,7 +24,7 @@
 
 use crate::eip712::key_id;
 use crate::lms::{self, LmsPublicKey, LmsType, OtsType, PrivateKey, Tree};
-use crate::vfs::{durable_write, LockGuard, RealFs, Vfs};
+use crate::vfs::{create_dir_durable, durable_write, LockGuard, RealFs, Vfs};
 use serde::{Deserialize, Serialize};
 use sha2::{Digest, Sha256};
 use std::collections::{BTreeMap, BTreeSet};
@@ -451,7 +451,7 @@ fn canonical_dirs(
     for (i, d) in std::iter::once(primary).chain(witnesses.iter().map(|p| p.as_path())).enumerate()
     {
         if create {
-            fs.create_dir_all(d).map_err(io(format!("creating {}", d.display())))?;
+            create_dir_durable(fs, d).map_err(io(format!("creating {}", d.display())))?;
         }
         let c = fs.canonicalize(d).map_err(|e| {
             if i == 0 {
