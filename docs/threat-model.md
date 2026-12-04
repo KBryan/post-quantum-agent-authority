@@ -79,6 +79,11 @@ Evidence classes: **[PROOF]**, **[MC]** TLC model-checked (bounded), **[TEST]** 
   `test_tightest_gas_forwards_full_callGas_*`, `testFuzz_tightest_gas_forwards_full_callGas`].
 - *Withholding*: bounded by `deadline`. An operator can re-submit through another relayer
   (signatures are relayer-agnostic). Liveness requires at least one honest relayer [MC P9 fairness].
+  The signer can also withdraw a withheld operation before its deadline with `Invalidate`, signed
+  with a fresh leaf, which marks the withheld operation's leaf as used [TEST `InvalidateTest`].
+  It races the withheld operation: whichever is included first wins, and `LeafInvalidated` shows
+  which. A delegate can withdraw only its own operations; the master withdraws a delegate's by
+  revoking the grant.
 - *Front-running*: anyone may submit a signed operation. The result is identical whoever submits
   it, so front-running gains nothing.
 

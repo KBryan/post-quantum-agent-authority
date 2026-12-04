@@ -42,6 +42,8 @@ contract PQAuthorityAccount is EIP712, IERC1271, ReentrancyGuardTransient {
         keccak256("Revoke(uint256 grantId,uint256 nonce,uint256 targetGrantId,uint64 deadline)");
     bytes32 public constant ROTATE_TYPEHASH =
         keccak256("Rotate(uint256 grantId,uint256 nonce,bytes32 newKeyId,uint64 deadline)");
+    bytes32 public constant INVALIDATE_TYPEHASH =
+        keccak256("Invalidate(uint256 grantId,uint256 nonce,uint256[] targetNonces,uint64 deadline)");
 
     // ───────────────────────────── types ─────────────────────────────
 
@@ -124,6 +126,7 @@ contract PQAuthorityAccount is EIP712, IERC1271, ReentrancyGuardTransient {
     event GrantCreated(uint256 indexed grantId, uint256 indexed parent, bytes32 indexed keyId, bytes32 scopeRoot);
     event GrantRevoked(uint256 indexed grantId, uint256 indexed byGrantId);
     event MasterRotated(bytes32 indexed newKeyId, uint64 epoch);
+    event LeafInvalidated(bytes32 indexed keyId, uint256 indexed nonce);
 
     error Expired();
     error UnknownGrant();
@@ -290,6 +293,31 @@ contract PQAuthorityAccount is EIP712, IERC1271, ReentrancyGuardTransient {
         emit MasterRotated(newKeyId, epoch);
     }
 
+    /// @notice Mark leaves of the signing key as used, so that operations already signed with them
+    ///         (but not yet included) can never be accepted. Signed with a fresh leaf, never with a
+    ///         leaf it invalidates. A key can invalidate only its own leaves. Authorised by the master
+    ///         or by a grant's key, even if that grant is no longer live; consumes no uses. Leaves
+    ///         that are already used are skipped, so a cancel that loses the race still lands.
+    function invalidate(
+        uint256 grantId,
+        uint256 nonce,
+        uint256[] calldata targetNonces,
+        uint64 deadline,
+        Auth calldata auth
+    ) external nonReentrant {
+        if (targetNonces.length == 0) revert InvalidParameters();
+        bytes32 structHash = keccak256(
+            abi.encode(INVALIDATE_TYPEHASH, grantId, nonce, keccak256(abi.encodePacked(targetNonces)), deadline)
+        );
+        bytes32 keyId = _authenticate(grantId, nonce, deadline, structHash, auth, "Invalidate");
+        for (uint256 i; i < targetNonces.length; ++i) {
+            uint256 n = targetNonces[i];
+            if (isNonceUsed(keyId, n)) continue;
+            _used[keyId][n >> 8] |= uint256(1) << (n & 0xff);
+            emit LeafInvalidated(keyId, n);
+        }
+    }
+
     // ───────────────────────────── ERC-1271 (section 6.4) ─────────────────────────────
 
     /// @dev No cryptography here: the PQ signature was verified, and its leaf consumed, in approveTyped.
@@ -333,7 +361,7 @@ contract PQAuthorityAccount is EIP712, IERC1271, ReentrancyGuardTransient {
 
     // ───────────────────────────── internals ─────────────────────────────
 
-    /// @dev Section 6.1 steps 1–5. Consumes (keyId, nonce) on success.
+    /// @dev Section 6.1 steps 1–5. Consumes (keyId, nonce) on success and returns keyId.
     function _authenticate(
         uint256 grantId,
         uint256 nonce,
@@ -341,9 +369,9 @@ contract PQAuthorityAccount is EIP712, IERC1271, ReentrancyGuardTransient {
         bytes32 structHash,
         Auth calldata auth,
         bytes32 opType
-    ) internal {
+    ) internal returns (bytes32 keyId) {
         if (block.timestamp > deadline) revert Expired();
-        bytes32 keyId = keccak256(abi.encodePacked(ALG_LMS_SHA256, auth.publicKey));
+        keyId = keccak256(abi.encodePacked(ALG_LMS_SHA256, auth.publicKey));
         bytes32 expected;
         if (grantId == 0) {
             expected = masterKeyId;

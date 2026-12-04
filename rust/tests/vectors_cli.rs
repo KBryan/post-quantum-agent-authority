@@ -126,6 +126,11 @@ fn cli_digests_match_kats() {
         let mut a = base("rotate", o);
         a.extend(["--new-key-id".into(), s(&o["newKeyId"])]);
         cases.push(("rotate", a));
+        let o = &ops["invalidate"];
+        let mut a = base("invalidate", o);
+        let targets: Vec<String> = o["targetNonces"].as_array().unwrap().iter().map(s).collect();
+        a.extend(["--target-nonces".into(), targets.join(",")]);
+        cases.push(("invalidate", a));
 
         for (name, args) in cases {
             let args: Vec<&str> = args.iter().map(String::as_str).collect();

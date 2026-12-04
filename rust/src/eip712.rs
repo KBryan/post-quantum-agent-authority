@@ -142,6 +142,8 @@ pub const REVOKE_TYPE: &str =
     "Revoke(uint256 grantId,uint256 nonce,uint256 targetGrantId,uint64 deadline)";
 pub const ROTATE_TYPE: &str =
     "Rotate(uint256 grantId,uint256 nonce,bytes32 newKeyId,uint64 deadline)";
+pub const INVALIDATE_TYPE: &str =
+    "Invalidate(uint256 grantId,uint256 nonce,uint256[] targetNonces,uint64 deadline)";
 
 /// A PQAA operation (spec §6). Every field is encoded as one 32-byte ABI word; `bytes`
 /// fields are replaced by their keccak hash as EIP-712 requires.
@@ -189,6 +191,12 @@ pub enum Op {
         new_key_id: [u8; 32],
         deadline: u64,
     },
+    Invalidate {
+        grant_id: U256,
+        nonce: U256,
+        target_nonces: Vec<U256>,
+        deadline: u64,
+    },
 }
 
 impl Op {
@@ -199,6 +207,7 @@ impl Op {
             Op::Grant { .. } => GRANT_TYPE,
             Op::Revoke { .. } => REVOKE_TYPE,
             Op::Rotate { .. } => ROTATE_TYPE,
+            Op::Invalidate { .. } => INVALIDATE_TYPE,
         }
     }
 
@@ -247,6 +256,11 @@ impl Op {
             }
             Op::Rotate { grant_id, nonce, new_key_id, deadline } => {
                 w.extend([*grant_id, *nonce, *new_key_id, u256(*deadline)]);
+            }
+            Op::Invalidate { grant_id, nonce, target_nonces, deadline } => {
+                // EIP-712 encodes an array as the keccak of its concatenated element encodings.
+                let targets = keccak256(&target_nonces.concat());
+                w.extend([*grant_id, *nonce, targets, u256(*deadline)]);
             }
         }
         keccak256(&w.concat())
