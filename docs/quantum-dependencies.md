@@ -24,7 +24,7 @@ ERC-8107 resolves authority as `controllerOf(node)` (registry owner, unwrapping 
 | ENS DAO governance (timelock owner) | Token-weighted votes cast by ECDSA EOAs | **Medium (systemic)** | Outside PQAA's control. A 2-day timelock gives a response window. Watch ENSv2 migration paths (ERC-8107 §ENSv2) |
 | NameWrapper `owner()` | Returned `0x0` at the time of reading | Low | Recorded for completeness. Re-check before relying on it. |
 | Resolver used for forward resolution (ERC-8107 "Agent Address Resolution") | Set by the name owner | **High** if the owner is ECDSA | Same as the owner row |
-| Expiry | Anyone may renew. Expiry hands the name to the next registrant. | Liveness | Renew. ERC-8107 treats expired names as controller `0x0` |
+| Expiry | Anyone may renew. After the 90-day grace period, anyone may register the name again, and the new registrant inherits every attestation that names it as trustee. | Liveness; **High** at re-registration | Renew well ahead of expiry, and through the NameWrapper if the name is wrapped (a renewal sent directly to the BaseRegistrar does not extend the NameWrapper expiry). `controllerOf` does not go to `0x0` uniformly. A wrapped `.eth` second-level name keeps its holder through the grace period and reads `0x0` after its NameWrapper expiry. An emancipated subname also reads `0x0` after its NameWrapper expiry. An unemancipated wrapped subname keeps its holder after expiry. An unwrapped name keeps its registry owner until someone registers it again. Coordinators apply the continuity and liveness checks in ERC-8107 §Wrapped Name Lifecycle |
 
 ## 2. Coordination participants (ERC-8001)
 
