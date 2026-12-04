@@ -11,41 +11,48 @@ All results are [MC]: bounded model checking, not proofs.
 | KS_PARTIAL | TypeOK P1 | VIOLATED: P1 | 1091128 | 10s | 23 |
 | KS_RACE | TypeOK P1 | VIOLATED: P1 | 328465 | 4s | 25 |
 | KS_RACE_MONO | TypeOK  MonoNext | VIOLATED: MonoNext | 207 | 0s | 7 |
-| MC_Bug_ConsumeOnSuccess_P2 | P2 | VIOLATED: P2 | 151 | 1s | 3 |
-| MC_Bug_ConsumeOnSuccess_P3 | P3 | VIOLATED: P3 | 184 | 0s | 3 |
+| MC_Bug_ConsumeOnSuccess_P2 | P2 | VIOLATED: P2 | 186 | 1s | 3 |
+| MC_Bug_ConsumeOnSuccess_P3 | P3 | VIOLATED: P3 | 190 | 0s | 3 |
 | MC_Bug_ConsumeOnSuccess_P8 | P8 | VIOLATED: P8 | 19 | 1s | 2 |
+| MC_Bug_InvalidateAnyKey_P8 | P8 | VIOLATED: P8 | 21 | 0s | 2 |
 | MC_Bug_NoAlgCommit_P7 | P7 | VIOLATED: P7 | 15 | 0s | 2 |
-| MC_Bug_NoAncestorCheck_Deleg_P4 | P4 | VIOLATED: P4 | 3926 | 1s | 5 |
-| MC_Bug_NoAncestorCheck_Deleg_P6 | P6 | VIOLATED: P6 | 388 | 0s | 5 |
-| MC_Bug_NoAncestorCheck_P4 | P4 | VIOLATED: P4 | 171 | 1s | 3 |
-| MC_Bug_NoAncestorCheck_P5 | P5 | VIOLATED: P5 | 2504 | 0s | 5 |
+| MC_Bug_NoAncestorCheck_Deleg_P4 | P4 | VIOLATED: P4 | 4050 | 1s | 5 |
+| MC_Bug_NoAncestorCheck_Deleg_P6 | P6 | VIOLATED: P6 | 396 | 1s | 4 |
+| MC_Bug_NoAncestorCheck_P4 | P4 | VIOLATED: P4 | 170 | 0s | 3 |
+| MC_Bug_NoAncestorCheck_P5 | P5 | VIOLATED: P5 | 2493 | 0s | 5 |
 | MC_Bug_NoAncestorCheck_P6 | P6 | VIOLATED: P6 | 157 | 1s | 3 |
-| MC_Bug_NoDomain_P3 | P3 | VIOLATED: P3 | 123 | 0s | 3 |
-| MC_Bug_View1271_P2 | P2 | VIOLATED: P2 | 745 | 1s | 4 |
+| MC_Bug_NoDomain_P3 | P3 | VIOLATED: P3 | 123 | 1s | 3 |
+| MC_Bug_View1271_P2 | P2 | VIOLATED: P2 | 633 | 0s | 4 |
 | MC_Bug_View1271_P8 | P8 | VIOLATED: P8 | 14 | 0s | 2 |
-| MC_Can_Approved | Can_Approved | VIOLATED: Can_Approved | 33 | 0s | 3 |
+| MC_Can_Approved | Can_Approved | VIOLATED: Can_Approved | 46 | 1s | 3 |
 | MC_Can_ChildUsed | Can_ChildUsed | VIOLATED: Can_ChildUsed | 163 | 1s | 3 |
 | MC_Can_CompromisedUsed | Can_CompromisedUsed | VIOLATED: Can_CompromisedUsed | 15 | 0s | 2 |
-| MC_Can_Depth3Used | Can_Depth3Used | VIOLATED: Can_Depth3Used | 417 | 1s | 4 |
-| MC_Can_ForgedAccepted | Can_ForgedAccepted | VIOLATED: Can_ForgedAccepted | 511 | 0s | 4 |
-| MC_Can_InnerFailed | Can_InnerFailed | VIOLATED: Can_InnerFailed | 19 | 1s | 2 |
-| MC_Can_OtherDomSigned | Can_OtherDomSigned | VIOLATED: Can_OtherDomSigned | 10 | 0s | 2 |
-| MC_Can_Reorged | Can_Reorged | VIOLATED: Can_Reorged | 159 | 0s | 3 |
-| MC_Can_Replaced | Can_Replaced | VIOLATED: Can_Replaced | 1076 | 1s | 5 |
-| MC_Can_Revoked | Can_Revoked | VIOLATED: Can_Revoked | 64 | 1s | 3 |
-| MC_Can_Rotated | Can_Rotated | VIOLATED: Can_Rotated | 81 | 0s | 3 |
+| MC_Can_Depth3Used | Can_Depth3Used | VIOLATED: Can_Depth3Used | 417 | 0s | 4 |
+| MC_Can_ForgedAccepted | Can_ForgedAccepted | VIOLATED: Can_ForgedAccepted | 647 | 0s | 5 |
+| MC_Can_InnerFailed | Can_InnerFailed | VIOLATED: Can_InnerFailed | 19 | 0s | 2 |
+| MC_Can_InvalidateLostRace | Can_InvalidateLostRace | VIOLATED: Can_InvalidateLostRace | 267 | 0s | 3 |
+| MC_Can_Invalidated | Can_Invalidated | VIOLATED: Can_Invalidated | 21 | 0s | 2 |
+| MC_Can_OtherDomSigned | Can_OtherDomSigned | VIOLATED: Can_OtherDomSigned | 10 | 1s | 2 |
+| MC_Can_Reorged | Can_Reorged | VIOLATED: Can_Reorged | 159 | 0s | 4 |
+| MC_Can_Replaced | Can_Replaced | VIOLATED: Can_Replaced | 1148 | 1s | 5 |
+| MC_Can_Revoked | Can_Revoked | VIOLATED: Can_Revoked | 38 | 0s | 3 |
+| MC_Can_Rotated | Can_Rotated | VIOLATED: Can_Rotated | 71 | 1s | 3 |
 | MC_Can_WideChild | Can_WideChild | VIOLATED: Can_WideChild | 15 | 0s | 2 |
-| MC_Deleg | P2 P4 P5 P6 P8 | holds | 633424 | 152s |  |
-| MC_Down_P7 | P7 Authentic | holds | 112794 | 15s |  |
-| MC_Live2_NoGasCheck_Effect | P9Effect | VIOLATED: P9Effect | 27652 | 3s | 6 |
-| MC_Live2_P9R | P9R P9Effect | holds | 5356623 | 2151s |  |
-| MC_Live2_SPEC_P9R | P9R | VIOLATED: P9R | 20529 | 4s | 7 |
+| MC_Can_WithdrawnBlocked | Can_WithdrawnBlocked | VIOLATED: Can_WithdrawnBlocked | 213 | 0s | 4 |
+| MC_Deleg | P2 P4 P5 P6 P8 | holds | 633424 | 179s |  |
+| MC_Down_P7 | P7 Authentic | holds | 112794 | 16s |  |
+| MC_Inv | P2 P3 P4 P5 P6 P7 P8 Withdrawn Authentic Forged | holds | 42987902 | 6816s |  |
+| MC_Live2_NoGasCheck_Effect | P9Effect | VIOLATED: P9Effect | 29050 | 3s | 6 |
+| MC_Live2_P9R | P9R P9Effect | holds | 5356623 | 1840s |  |
+| MC_Live2_SPEC_P9R | P9R | VIOLATED: P9R | 21206 | 4s | 7 |
+| MC_Live_Bug_InvalidateAnyKey_P9R | P9R | VIOLATED: P9R | 18856 | 4s | 8 |
 | MC_Live_IMPL_P9R | P9R | VIOLATED: P9R | 3016 | 1s | 12 |
-| MC_Live_NoGasCheck | P9R | holds | 12852 | 3s |  |
-| MC_Live_NoGasCheck_Effect | P9Effect | VIOLATED: P9Effect | 12852 | 3s | 12 |
-| MC_Live_P9 | P9 | VIOLATED: P9 | 7740 | 2s | 11 |
+| MC_Live_Inv_P9R | P9R P9Effect | holds | 102828 | 18s |  |
+| MC_Live_NoGasCheck | P9R | holds | 12852 | 2s |  |
+| MC_Live_NoGasCheck_Effect | P9Effect | VIOLATED: P9Effect | 12852 | 3s | 13 |
+| MC_Live_P9 | P9 | VIOLATED: P9 | 7740 | 2s | 12 |
 | MC_Live_P9R | P9R P9Effect | holds | 7740 | 2s |  |
 | MC_Live_SPEC_P9R | P9R | VIOLATED: P9R | 2432 | 1s | 11 |
-| MC_P5Literal | P5Literal | VIOLATED: P5Literal | 2253 | 1s | 6 |
-| MC_Safety | P2 P3 P4 P5 P6 P7 P8 Authentic Forged | holds | 11235344 | 2676s |  |
-| MC_Safety3 | P2 P3 P4 P5 P6 P7 P8 Authentic Forged | holds | 2733920 | 550s |  |
+| MC_P5Literal | P5Literal | VIOLATED: P5Literal | 2199 | 1s | 5 |
+| MC_Safety | P2 P3 P4 P5 P6 P7 P8 Authentic Forged | holds | 11235344 | 2175s |  |
+| MC_Safety3 | P2 P3 P4 P5 P6 P7 P8 Authentic Forged | holds | 2733920 | 525s |  |
