@@ -53,15 +53,20 @@ identified in [standards-analysis.md §3](standards-analysis.md) is real, but it
      "ERC-1271 only" (for example via ERC-165) when it declares a PQ authority, and point to
      the ENS governance dependency ([quantum-dependencies.md](quantum-dependencies.md)).
 3. **EIP-8141 (Draft): Magicians feedback.**
-   - **Public-mempool budget.** `MAX_VERIFY_GAS` is `100,000`. In-EVM LMS verification averages
-     219k–381k gas at `W ∈ {2, 4}` (minimum observed 211k) and more at `W = 8` (`bench/verify-matrix.csv`), so no
-     measured parameter set fits, and PQ frame transactions of this kind cannot use the public
-     mempool. Ask whether in-EVM PQ verification is meant to use the public mempool. If it is,
-     the cap needs a PQ allowance or a precompile path (EIP-8051/8052).
+   - **Public-mempool budget.** `MAX_VERIFY_GAS` is `100,000`. In-EVM LMS verification (assembly
+     verifier, `bench/verify-matrix.csv`) averages 93–102k at `W = 2` and 164–175k at `W = 4`.
+     Only `W ≤ 2` fits, and then only if the signer grinds the randomiser, leaving about
+     10–15k for the account's own validation work (worst-case table in
+     [standards-analysis.md](standards-analysis.md)). Ask whether in-EVM PQ verification is meant
+     to use the public mempool. If it is, the cap needs a PQ allowance or a precompile path
+     (EIP-8051/8052).
    - **Document the pattern for stateful signers.** A one-time key cannot be marked used inside
      `VERIFY`. The sound pattern binds the leaf to `tx.nonce` (`K` leaves per nonce, for `K − 1`
-     fee bumps), or signs a fee-agnostic digest that commits to every `SENDER` frame and
-     caps `max_fee`. Ask for a note under Security Considerations.
+     fee bumps, rejecting any `q` outside `[K·nonce, K·nonce + K)`), or signs a fee-agnostic
+     digest that commits to every `SENDER` frame and caps `max_fee`. The note should also cover
+     liveness (all `K` leaves spent on transactions that never land leaves the account stuck at
+     that nonce) and capacity (`2^h / K` transactions per tree). Ask for a note under Security
+     Considerations.
    - **Not requested:** allowing `SSTORE` in `VERIFY`. The authors require that removing every
      `VERIFY` frame leaves execution unchanged, so builders can aggregate PQ signatures
      (Magicians, post #152). Nonce binding already gives single use.

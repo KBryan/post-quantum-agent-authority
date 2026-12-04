@@ -83,7 +83,14 @@ On-chain facts were read from Ethereum mainnet at block ≈ 26,535,569 (Fusaka/B
   replacements are possible without key reuse. Once the nonce is consumed, every leaked
   signature for it is dead. A replacement must raise both `max_fee` and
   `max_priority_fee_per_gas` (10% by convention), and both are in the canonical signature
-  hash, so every bump costs a leaf.
+  hash, so every bump costs a leaf. The verifier MUST reject any `q` outside
+  `[K·nonce, K·nonce + K)`.
+  - **Liveness:** if all `K` leaves for a nonce are spent on transactions that never land, the
+    nonce never advances and the key cannot sign again. The account needs a recovery path (a
+    second key tree, or a rotation authorised by a recovery key), or `K` must be sized so that
+    this cannot happen in practice.
+  - **Capacity:** a tree of height `h` supports `2^h / K` transactions over its life, for
+    example 256 at `h = 10`, `K = 4`.
 - The alternative is to sign a digest that excludes the fee fields and includes a signed
   cap, checked against `max_fee` (`TXPARAM(0x04)`). The payer is never charged more than
   `max_fee`, so fee bumps then need no re-signature. The EIP's Security Considerations
@@ -93,13 +100,27 @@ On-chain facts were read from Ethereum mainnet at block ≈ 26,535,569 (Fusaka/B
 - `SSTORE` in `VERIFY` will not be relaxed: the authors require that removing every `VERIFY`
   frame leaves execution unchanged, so builders can aggregate large PQ signatures
   (Magicians, derek, post #152). Nonce binding is the design, not a workaround.
-- **Public mempool: LMS does not fit.** `MAX_VERIFY_GAS` is `100,000`, covering the
-  validation-prefix `limits.execution` plus signature validation. In-EVM LMS verification
-  alone averages 219k–381k gas for `W ∈ {2, 4}` (minimum observed 211k) and 1.3–1.46 Mgas for `W = 8`
-  (measured, `bench/verify-matrix.csv`), before leaf, scope and Merkle checks. Even the cheapest
-  parameter set is more than twice the cap. A PQAA frame transaction therefore propagates
-  only through a private mempool or direct builder submission, until the cap changes or a
-  PQ verification precompile makes in-frame verification fit.
+- **Public mempool: LMS fits only at `W ≤ 2`, with little or no headroom.** `MAX_VERIFY_GAS`
+  is `100,000`, covering the validation-prefix `limits.execution` plus signature validation.
+  Measured in-EVM verification alone (`bench/verify-matrix.csv`, assembly verifier):
+
+  | Config | Mean | 99.9th pct, no grinding | 99.9th pct, best of 16 `C` | best of 256 `C` |
+  |---|---|---|---|---|
+  | H5/W2 (4,464 B) | 93k | ≈ 104k | ≈ 92k | ≈ 86k |
+  | H10/W2 (4,624 B) | 95k | ≈ 106k | ≈ 94k | ≈ 89k |
+  | H10/W1 (8,848 B) | 104k | ≈ 110k | ≈ 102k | ≈ 99k |
+  | H10/W4 (2,512 B) | 167k | ≈ 205k | ≈ 166k | ≈ 149k |
+
+  Percentiles come from the per-row fit `gas = base + 287 × hashes` and the distribution of the
+  chain-hash count for a uniform `Q` (simulated, 200,000 draws). "Best of N `C`" means the
+  signer tries N randomisers and signs with the one whose `Q` needs the fewest verifier hashes.
+  A try costs one hash and reveals nothing, provided only the chosen signature is ever released.
+  PQAA's randomiser is deterministic today (spec §3.3), so grinding is a spec change, and it
+  needs a security review before adoption. The account's own validation work (reading the
+  witness with `SIGDATACOPY`, a cold `SLOAD` of the key root, the leaf-index check, `APPROVE`)
+  comes on top. So H5–H10/W2 fits only with grinding, and W ≥ 4 does not fit. A PQAA frame
+  transaction at W4 propagates only through a private mempool or direct builder submission,
+  until the cap changes or a PQ verification precompile makes in-frame verification fit.
 - One pending frame transaction per sender in the public mempool. An agent's frame
   transactions are serialised (relevant to throughput, not to safety).
 - Our verifier calls the SHA-256 precompile as `staticcall(gas(), 0x02, …)`. The mempool
@@ -144,7 +165,7 @@ Legend: ✅ supported as-is, ⚠️ supported with a stated caveat, ❌ not supp
    PQ-controlled ERC-1271 account. This is demonstrated by `contracts/test/Erc8001Integration.t.sol`,
    which runs three PQ agents through the unmodified reference implementation.
 2. **Authentication: no standards gap, a cost gap.** RFC 8554 LMS verifies on today's EVM
-   at about 0.25–0.35 Mgas (W4) using only the SHA-256 precompile. Stateless schemes
+   at about 164–175k gas (W4) or 93–102k (W2) using only the SHA-256 precompile. Stateless schemes
    (ML-DSA, Falcon) wait on precompiles that already have EIP drafts.
 3. **Authorisation: this is the gap.** No standard defines how a **stateful** PQ key's
    single-use property survives the `view` boundary of ERC-1271. None defines how an agent

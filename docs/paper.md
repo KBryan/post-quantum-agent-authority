@@ -17,8 +17,8 @@ binding and re-check grant liveness, so revocation also withdraws signatures alr
 show that ERC-8001 and ERC-8107 accept PQAA agents **without modification**: three PQ agents complete
 a coordination through the unmodified ERC-8001 reference implementation, and a PQ account controls a
 mainnet ENS name and sets ERC-8107 trust edges through the unmodified reference registry. LMS-W4
-verification costs 0.23–0.35 Mgas, and a complete PQ-authorised transaction costs 0.32–0.34 Mgas on
-a mainnet fork. We provide paper proofs for on-chain single use, replay resistance, bounded execution,
+verification costs 164–175k gas, and a complete PQ-authorised transaction cost 0.32–0.34 Mgas on
+a mainnet fork (measured before the assembly verifier). We provide paper proofs for on-chain single use, replay resistance, bounded execution,
 revocation, delegation monotonicity, downgrade resistance and atomic consumption. TLA+ models checked
 with TLC (bounded) find no violation of any of these, nor of signer-side single use (28.9M–68.7M states
 under crashes, concurrency and partial rollback), nor of a refined liveness property under explicit
@@ -63,9 +63,9 @@ See `docs/standards-analysis.md`. In short:
   reuse it would accept forgeries.
 - **ERC-4337** can enforce single use natively through its 2-D nonce, keyed by `H(keyId, q)`.
 - **EIP-8141** cannot write state in `VERIFY` frames. Leaves must be bound to `tx.nonce`, and fee
-  replacement then needs `K` leaves per nonce. In-EVM LMS verification (about 211k gas or more)
-  also exceeds the public-mempool `MAX_VERIFY_GAS` of 100,000, so such transactions need private
-  submission.
+  replacement then needs `K` leaves per nonce. In-EVM LMS verification takes most or all of the
+  public-mempool `MAX_VERIFY_GAS` of 100,000: 93–102k on average at W2, 164–175k at W4. Only W ≤ 2
+  can fit, with almost nothing left for the account's own checks (see `standards-analysis.md`).
 - Delegated, bounded authority is the category of ERC-7710/7715 (Drafts), whose permission
   context is implementation-defined. Safe's `signMessage` is a precedent for bind-then-verify.
 
@@ -107,9 +107,10 @@ testing showing that the invariants catch injected bugs), and **[ASSUMPTION]**.
 
 ## 7. Cost
 
-`bench/` and `docs/pq-scheme-evaluation.md`. LMS-W4 verification costs 0.23–0.35 Mgas across H5–H25,
-and W8 costs about 1.3–1.5 Mgas. A full `execute` (H10/W4) costs **328,664 gas** on a mainnet fork
-(block 26,535,569), well above the EIP-7623 calldata floor (128,730). In the coordination flow,
+`bench/` and `docs/pq-scheme-evaluation.md`. LMS-W4 verification costs 164–175k gas across H5–H25,
+W2 93–102k, and W8 about 1.26–1.31 Mgas. A full `execute` (H10/W4) cost **328,664 gas** on a mainnet
+fork (block 26,535,569) before the assembly verifier, well above the EIP-7623 calldata floor
+(128,730). In the coordination flow,
 ERC-1271 checks cost only storage reads, because the PQ verification is paid once at approval time.
 
 ## 8. Recommendation
@@ -126,6 +127,7 @@ permission-context profile for ERC-7710/7715.
 - Stateless algorithms (ML-DSA, Falcon, SLH-DSA) are reserved slots awaiting precompiles.
 - ERC-4337, EIP-8141 and ERC-7579 adapters are designed but not implemented.
 - Recovery keys, guardian schemes, and seed encryption at rest are not covered.
-- The verifier is unoptimised. About 2× headroom is identified.
+- The verifier's hot paths are in assembly and measure ≈ 287 gas per hash against a ≈ 184 gas
+  precompile floor, so further verifier tuning will not change the cost picture.
 - The A0Rust integration (replacing the in-memory ECDSA `WalletManager` path with `pqaa-signer`) is
   proposed, not merged. Autonomous Acres was not available to this study.
