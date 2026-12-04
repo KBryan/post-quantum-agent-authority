@@ -74,15 +74,37 @@ On-chain facts were read from Ethereum mainnet at block ≈ 26,535,569 (Fusaka/B
   rolled back, even if later frames fail. Pending transactions are identified by
   `(sender, nonce)`.
 - Signature schemes: `SECP256K1`, `P256`, and `ARBITRARY` (bespoke witness, introspectable via
-  `SIGDATACOPY`). No PQ scheme is enshrined.
+  `SIGDATACOPY`). No PQ scheme is enshrined. An empty-`msg` `ARBITRARY` witness is elided from
+  the canonical signature hash, but its length is committed, so the verifier must reject
+  non-canonical encodings and unused bytes. LMS signatures have a fixed length per parameter
+  set, so the length commitment costs nothing.
 - **Consequence:** an LMS leaf cannot be marked used in validation. The safe binding is
   `q ∈ [K·nonce, K·nonce + K)`: each nonce gets `K` leaves, so up to `K − 1` fee-bump
   replacements are possible without key reuse. Once the nonce is consumed, every leaked
-  signature for it is dead. The alternative is to sign a message that excludes fee
-  fields and includes a signed `maxCost` cap, so fee bumps need no re-signature.
-  Neither is implemented in v0.1, because no client supports EIP-8141 on mainnet.
-- `MAX_VERIFY_GAS` bounds mempool validation work. An LMS-W4 verify is about 0.25–0.35 Mgas
-  (measured, see `bench/`), which must fit that budget.
+  signature for it is dead. A replacement must raise both `max_fee` and
+  `max_priority_fee_per_gas` (10% by convention), and both are in the canonical signature
+  hash, so every bump costs a leaf.
+- The alternative is to sign a digest that excludes the fee fields and includes a signed
+  cap, checked against `max_fee` (`TXPARAM(0x04)`). The payer is never charged more than
+  `max_fee`, so fee bumps then need no re-signature. The EIP's Security Considerations
+  require such a digest to commit to every subsequent `SENDER` frame, because execution
+  approval authorises them all. Computing that digest in the EVM adds validation gas.
+  Neither variant is implemented in v0.1, because no client supports EIP-8141 on mainnet.
+- `SSTORE` in `VERIFY` will not be relaxed: the authors require that removing every `VERIFY`
+  frame leaves execution unchanged, so builders can aggregate large PQ signatures
+  (Magicians, derek, post #152). Nonce binding is the design, not a workaround.
+- **Public mempool: LMS does not fit.** `MAX_VERIFY_GAS` is `100,000`, covering the
+  validation-prefix `limits.execution` plus signature validation. In-EVM LMS verification
+  alone averages 219k–381k gas for `W ∈ {2, 4}` (minimum observed 211k) and 1.3–1.46 Mgas for `W = 8`
+  (measured, `bench/verify-matrix.csv`), before leaf, scope and Merkle checks. Even the cheapest
+  parameter set is more than twice the cap. A PQAA frame transaction therefore propagates
+  only through a private mempool or direct builder submission, until the cap changes or a
+  PQ verification precompile makes in-frame verification fit.
+- One pending frame transaction per sender in the public mempool. An agent's frame
+  transactions are serialised (relevant to throughput, not to safety).
+- Our verifier calls the SHA-256 precompile as `staticcall(gas(), 0x02, …)`. The mempool
+  bans `GAS` in validation except immediately before a `*CALL`, so this form is allowed.
+- Reviewed against EIP-8141 at `dc5d5fa6` (2026-11-01).
 
 ### Other relevant drafts (as of 2026-12-01)
 | EIP | Scope | Status | Relevance |
@@ -132,6 +154,8 @@ Legend: ✅ supported as-is, ⚠️ supported with a stated caveat, ❌ not supp
    about any of it.
 4. **Execution: partial gap.** ERC-4337 can enforce single use natively (2-D nonce).
    EIP-8141 cannot enforce it during validation and needs the `tx.nonce`-binding convention
-   above. Both are conventions, not new interfaces.
+   above. Both are conventions, not new interfaces. Separately, in-EVM LMS verification
+   exceeds EIP-8141's public-mempool `MAX_VERIFY_GAS`, so PQAA frame transactions need
+   private submission today.
 
 Whether gap 3 warrants an ERC is argued in [erc-recommendation.md](erc-recommendation.md).

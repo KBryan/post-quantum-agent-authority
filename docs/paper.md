@@ -63,7 +63,9 @@ See `docs/standards-analysis.md`. In short:
   reuse it would accept forgeries.
 - **ERC-4337** can enforce single use natively through its 2-D nonce, keyed by `H(keyId, q)`.
 - **EIP-8141** cannot write state in `VERIFY` frames. Leaves must be bound to `tx.nonce`, and fee
-  replacement then needs `K` leaves per nonce.
+  replacement then needs `K` leaves per nonce. In-EVM LMS verification (about 211k gas or more)
+  also exceeds the public-mempool `MAX_VERIFY_GAS` of 100,000, so such transactions need private
+  submission.
 - Delegated, bounded authority is the category of ERC-7710/7715 (Drafts), whose permission
   context is implementation-defined. Safe's `signMessage` is a precedent for bind-then-verify.
 
