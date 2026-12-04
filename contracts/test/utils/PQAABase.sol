@@ -141,6 +141,10 @@ abstract contract PQAABase is Test {
         return _leaf(abi.encode(keccak256("pqaa.scope.call"), target, selector));
     }
 
+    function _transferItem(address target) internal pure returns (bytes32) {
+        return _leaf(abi.encode(keccak256("pqaa.scope.transfer"), target));
+    }
+
     function _approveItem(bytes32 domainSep, bytes32 typeHash) internal pure returns (bytes32) {
         return _leaf(abi.encode(keccak256("pqaa.scope.approve"), domainSep, typeHash));
     }
