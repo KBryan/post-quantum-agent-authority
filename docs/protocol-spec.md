@@ -127,15 +127,22 @@ A grant's `scopeRoot` is the root of an OpenZeppelin `StandardMerkleTree`-compat
 
 ```
 SCOPE_CALL     = keccak("pqaa.scope.call")
+SCOPE_TRANSFER = keccak("pqaa.scope.transfer")
 SCOPE_APPROVE  = keccak("pqaa.scope.approve")
 SCOPE_DELEGATE = keccak("pqaa.scope.delegate")
 
-item(call)     = abi.encode(SCOPE_CALL, target, bytes4 selector)    // selector 0x00000000 for empty calldata
+item(call)     = abi.encode(SCOPE_CALL, target, bytes4 selector)    // calldata of 4 bytes or more
+item(transfer) = abi.encode(SCOPE_TRANSFER, target)                  // empty calldata
 item(approve)  = abi.encode(SCOPE_APPROVE, domainSeparator, typeHash)
 item(delegate) = abi.encode(SCOPE_DELEGATE)
 ```
 
 There is no wildcard. Calldata of length 1–3 MUST be rejected.
+Empty calldata needs `item(transfer)`, and calldata of 4 bytes or more needs `item(call)` with its
+first four bytes as the selector. The two never stand in for each other: permission to send value to
+a target does not cover calldata whose selector is `0x00000000`, which would reach the target's
+fallback (or a function with that selector) with arbitrary arguments. Calling selector
+`0x00000000` needs `item(call)` with that selector, named explicitly.
 An approve item names the counterparty's full EIP-712 domain separator, which already
 commits to its `chainId` and `verifyingContract`. A delegate therefore can only approve
 typed messages of one type for one contract on one chain per approve item. It can approve,
@@ -202,7 +209,7 @@ The master (`grantId = 0`) is authorised for every item with no bounds.
 
 | Operation | Scope item required (if `grantId ≠ 0`) | Effect |
 |---|---|---|
-| `Execute` | `item(call: target, selector(data))` | A relayer must not be able to burn an authorisation by under-funding it, so the whole call reverts with `InsufficientGas` and nothing is consumed unless the full `callGas` is forwarded. (1) Pre-check, for cheap early rejection: `gasleft() ≥ callGas + callGas/63 + 10 000`. (2) Copy `data` to memory, then, immediately before the call, `gasleft() ≥ callGas + callGas/63 + 1 + CALL_OVERHEAD`, where `CALL_OVERHEAD = 14 500` bounds the call's own charge (cold target, an EIP-7702 delegate's code, value transfer, a few opcodes). The copy's memory cost grows with `data`, so no fixed margin taken before it can bound it; after it, the 63/64 rule forwards all of `callGas`. Then `target.call{gas: callGas, value}(data)`. (3) Post-check, defence in depth: if the call failed with at most `callGas/63` left, revert. Otherwise, if the inner call fails, the leaf and use are still consumed and the value is not deducted. Emits `Executed(…, success)`; does not revert on an inner failure. |
+| `Execute` | `item(transfer: target)` if `data` is empty, else `item(call: target, selector(data))` | A relayer must not be able to burn an authorisation by under-funding it, so the whole call reverts with `InsufficientGas` and nothing is consumed unless the full `callGas` is forwarded. (1) Pre-check, for cheap early rejection: `gasleft() ≥ callGas + callGas/63 + 10 000`. (2) Copy `data` to memory, then, immediately before the call, `gasleft() ≥ callGas + callGas/63 + 1 + CALL_OVERHEAD`, where `CALL_OVERHEAD = 14 500` bounds the call's own charge (cold target, an EIP-7702 delegate's code, value transfer, a few opcodes). The copy's memory cost grows with `data`, so no fixed margin taken before it can bound it; after it, the 63/64 rule forwards all of `callGas`. Then `target.call{gas: callGas, value}(data)`. (3) Post-check, defence in depth: if the call failed with at most `callGas/63` left, revert. Otherwise, if the inner call fails, the leaf and use are still consumed and the value is not deducted. Emits `Executed(…, success)`; does not revert on an inner failure. |
 | `ApproveTyped` | `item(approve: domainSeparator, typeHash)` | `D = keccak(0x1901 ‖ domainSeparator ‖ keccak(typeHash ‖ encodedData))`; if `approvals[D]` is currently valid (§6.4: present, unexpired, current epoch, made by the master or through a grant that is still live), requires that `grantId` is the master (`0`), `approvals[D].grantId`, or an ancestor of it, else `AlreadyApproved`; stores `approvals[D] = {grantId, epoch, approvalExpiry}`, where `approvalExpiry > now`, replacing any previous approval. A replacement may extend or shorten the expiry, and the approval then depends on the new `grantId`'s chain. |
 | `Grant` | `item(delegate)` | Creates grant `nextGrantId++` with `parent = grantId`, `depth = parent.depth + 1 ≤ 4`, `epoch = epoch`, and `validAfter < validUntil` |
 | `Revoke` | none: `grantId` must be `0` (master), `targetGrantId` itself, or one of its ancestors, and the signer is that grant's key. The authoriser need not be live. | `grants[target].revoked = true` (permanent) |

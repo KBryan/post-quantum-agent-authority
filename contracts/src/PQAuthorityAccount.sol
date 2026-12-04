@@ -25,6 +25,7 @@ contract PQAuthorityAccount is EIP712, IERC1271, ReentrancyGuardTransient {
     uint256 public constant CALL_OVERHEAD = 2_600 + 2_600 + 9_000 + 300;
 
     bytes32 public constant SCOPE_CALL = keccak256("pqaa.scope.call");
+    bytes32 public constant SCOPE_TRANSFER = keccak256("pqaa.scope.transfer");
     bytes32 public constant SCOPE_APPROVE = keccak256("pqaa.scope.approve");
     bytes32 public constant SCOPE_DELEGATE = keccak256("pqaa.scope.delegate");
 
@@ -415,10 +416,12 @@ contract PQAuthorityAccount is EIP712, IERC1271, ReentrancyGuardTransient {
         return a.expiry != 0 && block.timestamp <= a.expiry && a.epoch == epoch && (a.grantId == 0 || _live(a.grantId));
     }
 
+    /// @dev Empty calldata is a plain transfer and has its own item, so that permission to send
+    ///      value to a target never covers calldata whose selector happens to be 0x00000000.
     function _callLeaf(address target, bytes calldata data) internal pure returns (bytes32) {
-        if (data.length != 0 && data.length < 4) revert BadCalldata();
-        bytes4 selector = data.length == 0 ? bytes4(0) : bytes4(data[0:4]);
-        return _leaf(abi.encode(SCOPE_CALL, target, selector));
+        if (data.length == 0) return _leaf(abi.encode(SCOPE_TRANSFER, target));
+        if (data.length < 4) revert BadCalldata();
+        return _leaf(abi.encode(SCOPE_CALL, target, bytes4(data[0:4])));
     }
 
     /// @dev OpenZeppelin StandardMerkleTree leaf encoding: keccak(keccak(item)).
