@@ -157,6 +157,18 @@ contract RustXCheck is Test {
                 ),
                 vm.parseJsonBytes32(j, string.concat(e, ".digest"))
             );
+            e = string.concat(p, ".ops.invalidate");
+            bytes32 shI = keccak256(
+                abi.encode(
+                    a.INVALIDATE_TYPEHASH(),
+                    vm.parseJsonUint(j, string.concat(e, ".grantId")),
+                    vm.parseJsonUint(j, string.concat(e, ".nonce")),
+                    keccak256(abi.encodePacked(vm.parseJsonUintArray(j, string.concat(e, ".targetNonces")))),
+                    uint64(vm.parseJsonUint(j, string.concat(e, ".deadline")))
+                )
+            );
+            assertEq(shI, vm.parseJsonBytes32(j, string.concat(e, ".structHash")));
+            assertEq(a.hashTypedData(shI), vm.parseJsonBytes32(j, string.concat(e, ".digest")));
         }
     }
 

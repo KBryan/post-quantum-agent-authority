@@ -264,6 +264,15 @@ pub fn kat_ops() -> Vec<(&'static str, Op)> {
                 deadline: 1_700_000_000,
             },
         ),
+        (
+            "invalidate",
+            Op::Invalidate {
+                grant_id: u256(1),
+                nonce: u256(9),
+                target_nonces: vec![u256(3), u256(5), u256(300)],
+                deadline: 1_700_000_000,
+            },
+        ),
     ]
 }
 
@@ -312,6 +321,10 @@ pub fn op_fields(op: &Op) -> Value {
         Op::Rotate { grant_id, nonce, new_key_id, deadline } => json!({
             "grantId": dec(grant_id), "nonce": dec(nonce), "newKeyId": hx(new_key_id),
             "deadline": deadline,
+        }),
+        Op::Invalidate { grant_id, nonce, target_nonces, deadline } => json!({
+            "grantId": dec(grant_id), "nonce": dec(nonce),
+            "targetNonces": target_nonces.iter().map(dec).collect::<Vec<_>>(), "deadline": deadline,
         }),
     }
 }
@@ -365,6 +378,7 @@ fn eip712_vectors() -> Value {
         ("Grant", eip712::GRANT_TYPE),
         ("Revoke", eip712::REVOKE_TYPE),
         ("Rotate", eip712::ROTATE_TYPE),
+        ("Invalidate", eip712::INVALIDATE_TYPE),
     ]
     .into_iter()
     .map(|(n, t)| {

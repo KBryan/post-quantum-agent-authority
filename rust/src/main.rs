@@ -31,6 +31,8 @@ usage:
                       --valid-after N --valid-until N --deadline N
   pqaa digest revoke  --chain-id N --account 0xA --grant-id N --nonce N --target-grant-id N --deadline N
   pqaa digest rotate  --chain-id N --account 0xA --grant-id N --nonce N --new-key-id 0x.. --deadline N
+  pqaa digest invalidate --chain-id N --account 0xA --grant-id N --nonce N --target-nonces N,N,..
+                      --deadline N   (sign with a fresh leaf, never one of the target nonces)
 Integers are decimal or 0x-hex. Output hex is 0x-prefixed.";
 
 enum Fail {
@@ -275,6 +277,7 @@ fn digest(argv: &[String]) -> Result<Value, Fail> {
         ],
         "revoke" => &["target-grant-id"],
         "rotate" => &["new-key-id"],
+        "invalidate" => &["target-nonces"],
         other => return Err(usage(format!("unknown digest operation {other:?}"))),
     };
     let allowed: Vec<&str> = common.iter().chain(extra).copied().collect();
@@ -308,6 +311,14 @@ fn digest(argv: &[String]) -> Result<Value, Fail> {
             Op::Revoke { grant_id, nonce, target_grant_id: a.u256("target-grant-id")?, deadline }
         }
         "rotate" => Op::Rotate { grant_id, nonce, new_key_id: a.hex_n("new-key-id")?, deadline },
+        "invalidate" => {
+            let list = a.req("target-nonces")?;
+            let target_nonces = list
+                .split(',')
+                .map(|n| parse_u256(n.trim()).map_err(|e| usage(format!("--target-nonces: {e}"))))
+                .collect::<Result<Vec<_>, _>>()?;
+            Op::Invalidate { grant_id, nonce, target_nonces, deadline }
+        }
         _ => Op::ApproveTyped {
             grant_id,
             nonce,

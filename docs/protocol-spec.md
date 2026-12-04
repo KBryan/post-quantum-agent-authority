@@ -154,6 +154,7 @@ ApproveTyped(uint256 grantId,uint256 nonce,bytes32 domainSeparator,bytes32 typeH
 Grant(uint256 grantId,uint256 nonce,bytes32 delegateKeyId,bytes32 scopeRoot,uint256 maxValuePerCall,uint256 valueBudget,uint32 maxUses,uint64 validAfter,uint64 validUntil,uint64 deadline)
 Revoke(uint256 grantId,uint256 nonce,uint256 targetGrantId,uint64 deadline)
 Rotate(uint256 grantId,uint256 nonce,bytes32 newKeyId,uint64 deadline)
+Invalidate(uint256 grantId,uint256 nonce,uint256[] targetNonces,uint64 deadline)
 ```
 
 Each call carries an `Auth` envelope:
@@ -207,6 +208,14 @@ The master (`grantId = 0`) is authorised for every item with no bounds.
 | `Grant` | `item(delegate)` | Creates grant `nextGrantId++` with `parent = grantId`, `depth = parent.depth + 1 ≤ 4`, `epoch = epoch`, and `validAfter < validUntil` |
 | `Revoke` | none: `grantId` must be `0` (master), `targetGrantId` itself, or one of its ancestors, and the signer is that grant's key. The authoriser need not be live. | `grants[target].revoked = true` (permanent) |
 | `Rotate` | master only | `masterKeyId = newKeyId`, `epoch += 1` |
+| `Invalidate` | none: like `Revoke`, the authoriser (the master, or any grant whose key signs) need not be live, and no use is consumed | Requires `targetNonces` non-empty, else `InvalidParameters`. Let `keyId` be the authorising key (§6.1 step 2). For each `n` in `targetNonces` with `used[keyId][n] = false`: set `used[keyId][n] = true` and emit `LeafInvalidated(keyId, n)`. Leaves already used are skipped, so the call still lands when an operation it meant to cancel landed first; the events show which leaves it burnt. A key can invalidate only its own leaves. |
+
+`Invalidate` is how a signer withdraws an operation it has signed but that has not been included:
+a leaf can otherwise be consumed only by an operation signed with that leaf, and signing a second
+message with it is one-time-key reuse (§3.3). The `Invalidate` itself MUST be signed with a fresh
+leaf, never with one of its `targetNonces`. Until it is included, the withdrawn operation can still
+land; afterwards it never can. The master cannot invalidate a delegate's leaves: revoking the grant
+(`Revoke`) is how it withdraws a delegate's pending operations.
 
 `Execute` with `value > 0` requires `address(A).balance ≥ value`, else the inner call fails.
 
@@ -282,6 +291,9 @@ snapshot and reissue a leaf with no rollback at all (TLC counterexample `KS_RACE
   the set fixed at key generation.
 - **Chain sync (optional):** `next := max(next, maxUsedNonceOnChain + 1)`. Leaves skipped by the
   jump, and `Reserved` leaves `≤ maxUsedNonceOnChain`, become burnt and can never be bound.
+- **Invalidation:** `targetNonces` SHOULD be leaves the store has already issued (`< next`).
+  Chain sync counts an invalidated leaf as used, so invalidating a leaf far beyond `next` makes the
+  next sync burn every leaf below it. A master MUST NOT invalidate the leaves held back for `Rotate`.
 - **Exhaustion reserve:** the last `R` leaves are held back for `Rotate` (default `R = 1`). Delegate
   keys, which are replaced through `Grant` rather than `Rotate`, SHOULD use `R = 0`. A `Rotate` signed
   with the last reserved leaf SHOULD use `deadline = 2^64 − 1`, so a relayer that withholds it until
@@ -313,12 +325,12 @@ leaf across all accounts that register the key. One key per account avoids all o
 | P1 | Single-use key safety (signer) | Under A-MONO, no leaf is ever bound to two different digests. |
 | P2 | On-chain single use | For every account and every `(keyId, n)`, at most one operation is ever accepted by that account, on every chain history. (A key registered in two accounts is tracked separately in each.) |
 | P3 | Replay resistance | An accepted signature cannot be accepted again on the same account, on another account, or on another chain. |
-| P4 | Bounded execution | The total native ETH (`value`) moved through grant `g` and its descendants is at most `g.valueBudget`, and the number of `Execute`, `ApproveTyped` and `Grant` operations authorised through `g` (and its descendants) is at most `g.maxUses`. `Revoke` and `Rotate` consume no uses. `valueBudget` bounds native ETH only: ERC-20 and other token amounts are not bounded, because call scope is target + selector and calldata arguments (such as a `transfer` amount) are free, and `ApproveTyped` consumes no value budget (only a use). |
+| P4 | Bounded execution | The total native ETH (`value`) moved through grant `g` and its descendants is at most `g.valueBudget`, and the number of `Execute`, `ApproveTyped` and `Grant` operations authorised through `g` (and its descendants) is at most `g.maxUses`. `Revoke`, `Rotate` and `Invalidate` consume no uses. `valueBudget` bounds native ETH only: ERC-20 and other token amounts are not bounded, because call scope is target + selector and calldata arguments (such as a `transfer` amount) are free, and `ApproveTyped` consumes no value budget (only a use). |
 | P5 | Revocation correctness | After `Revoke(g)` is included, no `Execute`, `ApproveTyped` or `Grant` authorised through `g` or any descendant succeeds (a revoked grant's key may still `Revoke` its own descendants), and `isValidSignature` rejects every approval made through them. |
 | P6 | Delegation monotonicity | The effective authority of a grant (scope, time window, per-call value, budget, uses) is a subset of its parent's effective authority. |
 | P7 | Downgrade resistance | A signature is verified only under the algorithm and parameter set committed to by `keyId`. |
-| P8 | Atomic consumption | A leaf is consumed iff the operation's account-level effect is applied in the same transaction. For `Execute`, the effect is the consumed use plus the attempted call; a failed inner call is still an applied effect. |
-| P9 | Trust liveness | Let an honest delegate sign an operation through grant `g` with leaves and budget left. Assume every grant on `g`'s chain stays live, the epoch does not change, the deadline has not passed, the operation stays includable, and inclusion with full `callGas` is weakly fair. Then the operation is eventually accepted, unless the same digest already has a valid approval made through a grant that is neither `g` nor below `g` (`AlreadyApproved`). Relayers may still withhold, reorder or under-fund; reorgs are bounded. |
+| P8 | Atomic consumption | A leaf is consumed iff the operation's account-level effect is applied in the same transaction. For `Execute`, the effect is the consumed use plus the attempted call; a failed inner call is still an applied effect. The one exception: a leaf named in an included `Invalidate` signed by its own key is consumed with no effect of its own, and never authorises an operation. |
+| P9 | Trust liveness | Let an honest delegate sign an operation through grant `g` with leaves and budget left. Assume every grant on `g`'s chain stays live, the epoch does not change, the deadline has not passed, the operation stays includable, and inclusion with full `callGas` is weakly fair. Then the operation is eventually accepted, unless the same digest already has a valid approval made through a grant that is neither `g` nor below `g` (`AlreadyApproved`), or the delegate's own key has invalidated the operation's leaf (`Invalidate`). Relayers may still withhold, reorder or under-fund; reorgs are bounded. |
 
 ### 8.8 Why the account uses L = 1
 
