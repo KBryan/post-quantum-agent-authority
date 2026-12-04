@@ -268,12 +268,13 @@ snapshot and reissue a leaf with no rollback at all (TLC counterexample `KS_RACE
   crash between two replica writes look identical, so this is a warning, not proof of tampering.
   Replicas that differ are repaired before any further operation.
 - **Missing state file:** a reachable replica that has no state file while another replica has
-  one MUST be refused (`ReplicaStateMissing`); nothing is signed or written. A wiped replica is
-  that replica rolled back to nothing, and next to a rolled-back primary it would let the store
-  continue from a stale `next`. Keygen writes the state files before `key.json`, so a crash
+  one MUST be refused (`ReplicaStateMissing`); nothing is signed and no state is written. A
+  wiped replica is that replica rolled back to nothing, and next to a rolled-back primary it
+  would let the store continue from a stale `next`. Keygen writes the state files before `key.json`, so a crash
   cannot leave one missing. The operator MAY repair it explicitly (copy the state from the other
   replicas), after checking that no replica was rolled back or when adding a new witness. The
-  repair applies to that one open.
+  repair names each replica it may rewrite, applies to that one open, and SHOULD NOT be part
+  of a call that signs.
 - **Unreachable replica:** the operation fails. The store never writes to fewer replicas than
   the set fixed at key generation.
 - **Chain sync (optional):** `next := max(next, maxUsedNonceOnChain + 1)`. Leaves skipped by the

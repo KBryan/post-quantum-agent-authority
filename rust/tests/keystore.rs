@@ -37,16 +37,21 @@ fn reopen(env: &Env) -> KeyStore {
     KeyStore::open_dir(&env.primary, &[]).unwrap()
 }
 
-const REPAIR: OpenOptions = OpenOptions { repair_missing_replica: true };
+fn repair(dirs: &[&Path]) -> OpenOptions {
+    OpenOptions { repair_missing_replicas: dirs.iter().map(|p| p.to_path_buf()).collect() }
+}
 
 fn canon(p: &Path) -> PathBuf {
     std::fs::canonicalize(p).unwrap()
 }
 
-fn expect_missing<T: std::fmt::Debug>(r: Result<T, Error>, want: &[&Path]) {
+/// Expects `ReplicaStateMissing` naming `want`; returns the `next` of each replica that
+/// still has a state file.
+fn expect_missing<T: std::fmt::Debug>(r: Result<T, Error>, want: &[&Path]) -> Vec<u32> {
     match r {
-        Err(Error::ReplicaStateMissing { missing }) => {
-            assert_eq!(missing, want.iter().map(|p| canon(p)).collect::<Vec<_>>())
+        Err(Error::ReplicaStateMissing { missing, present }) => {
+            assert_eq!(missing, want.iter().map(|p| canon(p)).collect::<Vec<_>>());
+            present.into_iter().map(|(_, n)| n).collect()
         }
         other => panic!("expected ReplicaStateMissing, got {other:?}"),
     }
@@ -181,9 +186,15 @@ fn wiped_witness_is_refused_until_repaired() {
     assert_eq!(std::fs::read(&pp).unwrap(), primary_before, "nothing written to the primary");
     assert!(!wp.exists(), "nothing written to the witness");
     drop(ks);
-    expect_missing(KeyStore::open_dir(&env.primary, &[]), &[&env.witness]);
+    let present = expect_missing(KeyStore::open_dir(&env.primary, &[]), &[&env.witness]);
+    assert_eq!(present, [1], "the error reports the primary's next");
 
-    let ks = KeyStore::open_dir_with(&env.primary, &[], &REPAIR).unwrap();
+    // Naming only the primary (which is not missing) does not repair the witness.
+    expect_missing(
+        KeyStore::open_dir_with(&env.primary, &[], &repair(&[&env.primary])),
+        &[&env.witness],
+    );
+    let ks = KeyStore::open_dir_with(&env.primary, &[], &repair(&[&env.witness])).unwrap();
     let w = ks.take_warnings();
     assert!(
         matches!(&w[..], [Warning::RollbackDetected { next: 1, replicas }]
@@ -210,7 +221,7 @@ fn missing_primary_state_is_refused_until_repaired() {
     drop(ks);
     std::fs::remove_file(state_path(&env.primary, &reopen(&env))).unwrap();
     expect_missing(KeyStore::open_dir(&env.primary, &[]), &[&env.primary]);
-    let ks = KeyStore::open_dir_with(&env.primary, &[], &REPAIR).unwrap();
+    let ks = KeyStore::open_dir_with(&env.primary, &[], &repair(&[&env.primary])).unwrap();
     assert_eq!(ks.reserve().unwrap(), 2);
 }
 
@@ -230,10 +241,76 @@ fn rolled_back_primary_with_wiped_witness_is_refused() {
 
     std::fs::write(&pp, old_primary).unwrap();
     std::fs::remove_file(&wp).unwrap();
-    expect_missing(KeyStore::open_dir(&env.primary, &[]), &[&env.witness]);
+    let present = expect_missing(KeyStore::open_dir(&env.primary, &[]), &[&env.witness]);
+    assert_eq!(present, [0], "the stale next is visible before any repair");
 
-    let ks = KeyStore::open_dir_with(&env.primary, &[], &REPAIR).unwrap();
+    let ks = KeyStore::open_dir_with(&env.primary, &[], &repair(&[&env.witness])).unwrap();
     assert_eq!(ks.reserve().unwrap(), n, "repair after a real rollback reissues the leaf");
+}
+
+/// Adding a witness and naming it for repair does not also repair a configured witness
+/// whose state file is gone (here next to a rolled-back primary).
+#[test]
+fn adding_a_witness_does_not_repair_a_wiped_one() {
+    let (env, ks) = setup(LmsType::H5);
+    let (pp, wp) = (state_path(&env.primary, &ks), state_path(&env.witness, &ks));
+    let old_primary = std::fs::read(&pp).unwrap();
+    let n = ks.reserve().unwrap();
+    ks.bind_and_sign(n, &d(1)).unwrap();
+    drop(ks);
+    std::fs::write(&pp, old_primary).unwrap();
+    std::fs::remove_file(&wp).unwrap();
+
+    let w2 = env.primary.parent().unwrap().join("witness2");
+    std::fs::create_dir(&w2).unwrap();
+    let extra = [w2.clone()];
+    expect_missing(
+        KeyStore::open_dir_with(&env.primary, &extra, &repair(&[&w2])),
+        &[&env.witness, &w2],
+    );
+    assert!(!wp.exists(), "wiped witness not rewritten");
+    assert!(
+        std::fs::read_dir(&w2)
+            .unwrap()
+            .all(|e| { !e.unwrap().file_name().to_str().unwrap().starts_with("state-") }),
+        "new witness not written"
+    );
+}
+
+/// Naming a directory that is not a replica is an argument error, not a silent no-op.
+#[test]
+fn repair_of_a_non_replica_is_rejected() {
+    let (env, ks) = setup(LmsType::H5);
+    drop(ks);
+    let other = env.primary.parent().unwrap().join("other");
+    std::fs::create_dir(&other).unwrap();
+    let r = KeyStore::open_dir_with(&env.primary, &[], &repair(&[&other]));
+    assert!(matches!(r, Err(Error::InvalidArgument(_))), "{r:?}");
+}
+
+/// A witness restored from an old backup (state file present, stale `next`) is detected
+/// and repaired without any option, and no leaf is reused.
+#[test]
+fn rollback_of_witness_is_detected() {
+    let (env, ks) = setup(LmsType::H5);
+    let wp = state_path(&env.witness, &ks);
+    let old_witness = std::fs::read(&wp).unwrap(); // backup taken at next = 0
+    for i in 0..2u8 {
+        let n = ks.reserve().unwrap();
+        ks.bind_and_sign(n, &d(i)).unwrap();
+    }
+    drop(ks);
+    std::fs::write(&wp, old_witness).unwrap();
+    let ks = reopen(&env);
+    let w = ks.take_warnings();
+    assert!(
+        matches!(&w[..], [Warning::RollbackDetected { next: 2, replicas }]
+            if replicas.iter().map(|r| r.1).collect::<Vec<_>>() == [Some(2), Some(0)]),
+        "{w:?}"
+    );
+    assert_eq!(ks.reserve().unwrap(), 2);
+    drop(ks);
+    assert!(reopen(&env).take_warnings().is_empty(), "witness repaired");
 }
 
 /// Adding a witness with `extra_witnesses` needs the repair option once; afterwards it is
@@ -247,7 +324,7 @@ fn new_witness_needs_the_repair_option_once() {
     std::fs::create_dir(&w2).unwrap();
     let extra = [w2.clone()];
     expect_missing(KeyStore::open_dir(&env.primary, &extra), &[&w2]);
-    let ks = KeyStore::open_dir_with(&env.primary, &extra, &REPAIR).unwrap();
+    let ks = KeyStore::open_dir_with(&env.primary, &extra, &repair(&[&w2])).unwrap();
     assert!(state_path(&w2, &ks).exists());
     drop(ks);
     let ks = KeyStore::open_dir(&env.primary, &extra).unwrap();
@@ -255,7 +332,8 @@ fn new_witness_needs_the_repair_option_once() {
     assert_eq!(ks.reserve().unwrap(), 1);
 }
 
-/// The CLI refuses a wiped witness, names the flag, and repairs with it.
+/// The CLI refuses a wiped witness, names the flag, and repairs with it on `status` only;
+/// the commands that hand out leaves or signatures do not take the flag.
 #[test]
 fn cli_refuses_missing_replica_without_the_flag() {
     let tmp = tempfile::tempdir().unwrap();
@@ -276,12 +354,20 @@ fn cli_refuses_missing_replica_without_the_flag() {
         let err = String::from_utf8(out.stderr).unwrap();
         assert!(err.contains("--repair-missing-replica"), "{cmd}: {err}");
     }
-    let out = pqaa(&["reserve", "--dir", ds, "--repair-missing-replica"]);
+    for cmd in ["reserve", "pubkey"] {
+        let out = pqaa(&[cmd, "--dir", ds, "--repair-missing-replica", ws]);
+        assert_eq!(out.status.code(), Some(2), "{cmd} must not take the flag");
+    }
+    let out = pqaa(&["status", "--dir", ds, "--repair-missing-replica", ws]);
+    assert!(out.status.success());
+    let v: serde_json::Value = serde_json::from_slice(&out.stdout).unwrap();
+    assert_eq!(v["next"], 0);
+    assert!(v["warnings"][0].as_str().unwrap().starts_with("RollbackDetected"), "{v}");
+    let out = pqaa(&["reserve", "--dir", ds]);
     assert!(out.status.success());
     let v: serde_json::Value = serde_json::from_slice(&out.stdout).unwrap();
     assert_eq!(v["leaf"], 0);
-    assert!(v["warnings"][0].as_str().unwrap().starts_with("RollbackDetected"), "{v}");
-    assert!(pqaa(&["status", "--dir", ds]).status.success());
+    assert!(v.get("warnings").is_none(), "{v}");
 }
 
 /// Assumption A-MONO is necessary: if EVERY replica is restored from the same old

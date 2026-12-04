@@ -25,8 +25,8 @@
 //! A reachable replica with no state file, while another replica has one, is refused with
 //! [`Error::ReplicaStateMissing`]: a wiped witness next to a rolled-back primary would
 //! otherwise let the store continue from a stale `next`. Opening with
-//! [`OpenOptions::repair_missing_replica`] rewrites such replicas once, during the open,
-//! after the operator has checked that no replica was rolled back.
+//! [`OpenOptions::repair_missing_replicas`] naming such replicas rewrites them once, during
+//! the open, after the operator has checked that no replica was rolled back.
 
 use crate::eip712::key_id;
 use crate::lms::{self, LmsPublicKey, LmsType, OtsType, PrivateKey, Tree};
@@ -78,10 +78,13 @@ pub enum Error {
     /// No replica has a state file for this key.
     StateMissing,
     /// These reachable replicas have no state file while another replica has one (a wiped
-    /// or newly added replica). Nothing was changed. Open with
-    /// [`OpenOptions::repair_missing_replica`] to rewrite them from the other replicas.
+    /// or newly added replica), and the open did not name all of them in
+    /// [`OpenOptions::repair_missing_replicas`]. No state file was written. `present` gives
+    /// `next` for each replica that has a state file, so the operator can check it (for
+    /// example against the on-chain nonce) before repairing.
     ReplicaStateMissing {
         missing: Vec<PathBuf>,
+        present: Vec<(PathBuf, u32)>,
     },
     /// Two replicas bind `leaf` to different digests. The store refuses to sign.
     Equivocation {
@@ -133,15 +136,20 @@ impl fmt::Display for Error {
                 write!(f, "witness replica {} unavailable: {reason}", path.display())
             }
             Self::StateMissing => write!(f, "no replica has a state file for this key; refusing to start from leaf 0"),
-            Self::ReplicaStateMissing { missing } => {
+            Self::ReplicaStateMissing { missing, present } => {
                 write!(f, "replica(s) without a state file for this key while another replica has one: ")?;
                 for (i, p) in missing.iter().enumerate() {
                     write!(f, "{}{}", if i > 0 { ", " } else { "" }, p.display())?;
                 }
+                write!(f, " (replicas with a state file:")?;
+                for (p, next) in present {
+                    write!(f, " {}: next={next}", p.display())?;
+                }
                 write!(
                     f,
-                    "; refusing to continue. If no replica was rolled back (or a witness was just added), \
-                     reopen with the repair option (CLI: --repair-missing-replica) to rewrite them"
+                    "); refusing to continue. If no replica was rolled back (or a witness was just added), \
+                     reopen naming each of them for repair (CLI: status or sync with \
+                     --repair-missing-replica DIR) to rewrite them"
                 )
             }
             Self::Equivocation { leaf, a, b } => write!(
@@ -212,11 +220,13 @@ impl fmt::Display for Warning {
 /// Options for [`KeyStore::open_with`].
 #[derive(Clone, Debug, Default)]
 pub struct OpenOptions {
-    /// Rewrite reachable replicas that have no state file from the other replicas, during
-    /// this open only. Use it after checking that no replica was rolled back, or when a
-    /// witness has just been added. Without it the open fails with
-    /// [`Error::ReplicaStateMissing`].
-    pub repair_missing_replica: bool,
+    /// Replica directories (the primary or witnesses) that may be rewritten from the other
+    /// replicas if they have no state file, during this open only. Use it after checking
+    /// that no replica was rolled back, or when a witness has just been added. A missing
+    /// replica that is not named here makes the open fail with
+    /// [`Error::ReplicaStateMissing`], so adding a witness cannot also repair a wiped one.
+    /// Every path must be one of the store's replicas.
+    pub repair_missing_replicas: Vec<PathBuf>,
 }
 
 // ---------------------------------------------------------------------------------------
@@ -580,8 +590,8 @@ impl KeyStore {
         Self::open_with(fs, dir, extra_witnesses, &OpenOptions::default())
     }
 
-    /// [`KeyStore::open`] with options. With `repair_missing_replica`, replicas that have no
-    /// state file are rewritten from the others during this open (a `RollbackDetected`
+    /// [`KeyStore::open`] with options. Replicas named in `repair_missing_replicas` that have
+    /// no state file are rewritten from the others during this open (a `RollbackDetected`
     /// warning names them). The option does not outlive the open: if a state file goes
     /// missing again later, operations are refused.
     pub fn open_with(
@@ -655,7 +665,17 @@ impl KeyStore {
             reserved_tail: meta.reserved_tail,
             inner: Mutex::new(warnings),
         };
-        store.transact_inner(|_| Ok(()), opts.repair_missing_replica)?;
+        let mut repair = Vec::with_capacity(opts.repair_missing_replicas.len());
+        for d in &opts.repair_missing_replicas {
+            let c = store.fs.canonicalize(d).ok().filter(|c| store.replicas.contains(c));
+            repair.push(c.ok_or_else(|| {
+                Error::InvalidArgument(format!(
+                    "{} (to repair) is not a replica of this key",
+                    d.display()
+                ))
+            })?);
+        }
+        store.transact_inner(|_| Ok(()), &repair)?;
         Ok(store)
     }
 
@@ -853,14 +873,15 @@ impl KeyStore {
 
     /// Lock, load + merge + repair every replica, apply `f`, write the result everywhere.
     fn transact<R>(&self, f: impl FnOnce(&mut State) -> Result<R, Error>) -> Result<R, Error> {
-        self.transact_inner(f, false)
+        self.transact_inner(f, &[])
     }
 
-    /// `transact`, optionally rewriting replicas that have no state file instead of refusing.
+    /// `transact`, rewriting the replicas in `repair` if they have no state file. Any other
+    /// replica without one is refused.
     fn transact_inner<R>(
         &self,
         f: impl FnOnce(&mut State) -> Result<R, Error>,
-        repair_missing: bool,
+        repair: &[PathBuf],
     ) -> Result<R, Error> {
         let mut warnings = self.inner.lock().unwrap_or_else(|e| e.into_inner());
         let _locks = lock_all(self.fs.as_ref(), &self.replicas)?;
@@ -873,8 +894,14 @@ impl KeyStore {
             .filter(|(_, s)| s.is_none())
             .map(|(p, _)| p.clone())
             .collect();
-        if !missing.is_empty() && !repair_missing {
-            return Err(Error::ReplicaStateMissing { missing });
+        if missing.iter().any(|p| !repair.contains(p)) {
+            let present = self
+                .replicas
+                .iter()
+                .zip(&loaded)
+                .filter_map(|(p, s)| s.as_ref().map(|s| (p.clone(), s.next)))
+                .collect();
+            return Err(Error::ReplicaStateMissing { missing, present });
         }
         if loaded.iter().any(|s| s.as_ref() != Some(&st)) {
             if loaded.iter().any(|s| s.as_ref().map(|s| s.next) != Some(st.next)) {
