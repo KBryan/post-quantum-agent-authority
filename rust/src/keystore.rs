@@ -434,6 +434,9 @@ pub struct KeygenOptions {
     /// Number of final leaves that only [`KeyStore::reserve_for_rotation`] may hand out.
     pub reserved_tail: u32,
     /// Fixed `(SEED, I)` for deterministic tests; `None` draws from the OS CSPRNG.
+    /// Never set this for a real key, and never create two stores from one seed: each store
+    /// tracks its leaves alone, so together they can sign one leaf twice. That is one-time-key
+    /// reuse, which enables forgery (spec §7.4).
     pub seed: Option<([u8; 32], [u8; 16])>,
 }
 
