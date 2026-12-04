@@ -80,7 +80,14 @@ Evidence classes: **[PROOF]**, **[MC]** TLC model-checked (bounded), **[TEST]** 
 - *Withholding*: bounded by `deadline`. An operator can re-submit through another relayer
   (signatures are relayer-agnostic). Liveness requires at least one honest relayer [MC P9 fairness].
 - *Front-running*: anyone may submit a signed operation. The result is identical whoever submits
-  it, so front-running gains nothing.
+  it, so it does not matter *who* submits. *When* it lands does: a relayer holding a signed
+  operation chooses the moment before `deadline`, and so the state the operation runs against. It
+  can land an `Execute` when the inner call will fail, which still consumes the leaf and a use
+  (P8; the value is refunded), or when the call's outcome is worst for the account, such as a swap
+  whose calldata sets no minimum output. The account checks only target, selector and value, so
+  protection against a bad moment belongs in the call itself: a minimum output, a price limit or
+  the counterparty's own deadline in the calldata. Short deadlines narrow the window, and a
+  withheld operation can be withdrawn by revoking its grant (or, for the master, rotating).
 
 ### T5. Authority escalation by agents (ADV-A)
 - Scope escape, budget overrun, use overrun, window escape, sub-delegation widening, revoking
