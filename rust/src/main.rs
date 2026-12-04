@@ -13,12 +13,14 @@ const USAGE: &str = "\
 usage:
   pqaa keygen  --dir D [--lms H10] [--ots W4] [--witness W]... [--reserved-tail N]
   pqaa pubkey  --dir D [--witness W]...
-  pqaa status  --dir D [--witness W]... [--repair-missing-replica R]...
+  pqaa status  --dir D [--witness W]... [--repair-missing-replica R]... [--retire-replica R]...
   pqaa reserve --dir D [--witness W]... [--for-rotation]
   pqaa sign    --dir D --leaf N --digest 0x<32 bytes> [--witness W]...   (bind, then sign)
-  pqaa sync    --dir D --max-used-nonce N [--witness W]... [--repair-missing-replica R]...
+  pqaa sync    --dir D --max-used-nonce N [--witness W]... [--repair-missing-replica R]... [--retire-replica R]...
   (--repair-missing-replica R: rewrite replica R from the others if it has no state file,
    e.g. a new witness; only after checking that no replica was rolled back)
+  (--retire-replica R: drop R, a replica recorded in the state files but no longer configured,
+   e.g. a lost witness; only after checking that no remaining replica was rolled back)
   pqaa verify  --public-key 0x.. (--digest 0x<32 bytes> | --message 0x..) --signature 0x..
   pqaa keyid   --public-key 0x..
   pqaa vectors --out FILE
@@ -57,7 +59,7 @@ struct Args {
 }
 
 const FLAGS: &[&str] = &["for-rotation"];
-const REPEATABLE: &[&str] = &["witness", "repair-missing-replica"];
+const REPEATABLE: &[&str] = &["witness", "repair-missing-replica", "retire-replica"];
 
 impl Args {
     fn parse(raw: &[String], allowed: &[&str]) -> Result<Self, Fail> {
@@ -127,7 +129,10 @@ fn with_warnings(mut v: Value, ks: &KeyStore) -> Value {
 }
 
 fn open(a: &Args) -> Result<KeyStore, Fail> {
-    let opts = OpenOptions { repair_missing_replicas: a.all("repair-missing-replica") };
+    let opts = OpenOptions {
+        repair_missing_replicas: a.all("repair-missing-replica"),
+        retire_replicas: a.all("retire-replica"),
+    };
     Ok(KeyStore::open_dir_with(&PathBuf::from(a.req("dir")?), &a.all("witness"), &opts)?)
 }
 
@@ -173,7 +178,8 @@ fn run(argv: &[String]) -> Result<Value, Fail> {
             Ok(with_warnings(key_info(&ks), &ks))
         }
         "status" => {
-            let a = Args::parse(rest, &["dir", "witness", "repair-missing-replica"])?;
+            let a =
+                Args::parse(rest, &["dir", "witness", "repair-missing-replica", "retire-replica"])?;
             let ks = open(&a)?;
             let s = ks.status()?;
             let replicas: Vec<Value> = ks
@@ -210,8 +216,10 @@ fn run(argv: &[String]) -> Result<Value, Fail> {
             Ok(with_warnings(json!({"leaf": leaf, "signature": hx(&sig)}), &ks))
         }
         "sync" => {
-            let a =
-                Args::parse(rest, &["dir", "witness", "max-used-nonce", "repair-missing-replica"])?;
+            let a = Args::parse(
+                rest,
+                &["dir", "witness", "max-used-nonce", "repair-missing-replica", "retire-replica"],
+            )?;
             let n = a.uint("max-used-nonce", 32)? as u32;
             let ks = open(&a)?;
             let burnt = ks.sync_with_chain(n)?;

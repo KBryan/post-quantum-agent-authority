@@ -27,6 +27,13 @@
 //! otherwise let the store continue from a stale `next`. Opening with
 //! [`OpenOptions::repair_missing_replicas`] naming such replicas rewrites them once, during
 //! the open, after the operator has checked that no replica was rolled back.
+//!
+//! Each state file also records the replica set it was written to. A replica recorded by
+//! any reachable replica but missing from the configured set (deleted from `key.json`, or
+//! a later `--witness` left off) is refused with [`Error::ReplicaDropped`] until the
+//! operator retires it explicitly ([`OpenOptions::retire_replicas`]). Without this, the
+//! store would open on fewer replicas with no warning, and a rolled-back primary would go
+//! unnoticed.
 
 use crate::eip712::key_id;
 use crate::lms::{self, LmsPublicKey, LmsType, OtsType, PrivateKey, Tree};
@@ -43,7 +50,10 @@ pub const SEED_FILE: &str = "seed.bin";
 pub const TREE_FILE: &str = "tree.cache";
 pub const LOCK_FILE: &str = ".pqaa.lock";
 const SEED_MAGIC: &[u8; 8] = b"PQAASD01";
-const STATE_MAGIC: &[u8; 8] = b"PQAAST01";
+/// State file format v1: no recorded replica set. Still read; rewritten as v2.
+const STATE_MAGIC_V1: &[u8; 8] = b"PQAAST01";
+/// State file format v2: v1 plus the replica set the state was written to.
+const STATE_MAGIC: &[u8; 8] = b"PQAAST02";
 
 /// Default exhaustion reserve: the last leaf of a master key is kept for `Rotate`.
 pub const DEFAULT_RESERVED_TAIL: u32 = 1;
@@ -85,6 +95,15 @@ pub enum Error {
     ReplicaStateMissing {
         missing: Vec<PathBuf>,
         present: Vec<(PathBuf, u32)>,
+    },
+    /// A replica recorded in the state files is not among the configured replicas (it was
+    /// deleted from `key.json`, or a witness added with `--witness` was left off). Opening
+    /// on fewer replicas would lose the rollback evidence they hold. No state file was
+    /// written. Pass the replica again, or retire it explicitly
+    /// ([`OpenOptions::retire_replicas`]).
+    ReplicaDropped {
+        dropped: Vec<PathBuf>,
+        configured: Vec<PathBuf>,
     },
     /// Two replicas bind `leaf` to different digests. The store refuses to sign.
     Equivocation {
@@ -150,6 +169,22 @@ impl fmt::Display for Error {
                     "); refusing to continue. If no replica was rolled back (or a witness was just added), \
                      reopen naming each of them for repair (CLI: status or sync with \
                      --repair-missing-replica DIR) to rewrite them"
+                )
+            }
+            Self::ReplicaDropped { dropped, configured } => {
+                write!(f, "replica(s) recorded in the state files but not configured: ")?;
+                for (i, p) in dropped.iter().enumerate() {
+                    write!(f, "{}{}", if i > 0 { ", " } else { "" }, p.display())?;
+                }
+                write!(f, " (configured:")?;
+                for p in configured {
+                    write!(f, " {}", p.display())?;
+                }
+                write!(
+                    f,
+                    "); refusing to continue on fewer replicas. Pass each of them with --witness \
+                     (or list it in {META_FILE}), or, if it is really gone and no replica was rolled \
+                     back, reopen retiring it (CLI: status or sync with --retire-replica DIR)"
                 )
             }
             Self::Equivocation { leaf, a, b } => write!(
@@ -227,6 +262,12 @@ pub struct OpenOptions {
     /// [`Error::ReplicaStateMissing`], so adding a witness cannot also repair a wiped one.
     /// Every path must be one of the store's replicas.
     pub repair_missing_replicas: Vec<PathBuf>,
+    /// Replica directories recorded in the state files that may be dropped from the
+    /// replica set, during this open only. Each must be recorded and not configured. Use
+    /// it only for a replica that is really gone (or has moved), after checking that no
+    /// remaining replica was rolled back. Without it, a recorded replica that is not
+    /// configured makes the open fail with [`Error::ReplicaDropped`].
+    pub retire_replicas: Vec<PathBuf>,
 }
 
 // ---------------------------------------------------------------------------------------
@@ -259,6 +300,8 @@ struct State {
     next: u32,
     reserved: BTreeSet<u32>,
     bound: BTreeMap<u32, Digest32>,
+    /// Canonical paths of the replicas this state was written to (empty in a v1 file).
+    replicas: BTreeSet<String>,
 }
 
 impl State {
@@ -274,7 +317,13 @@ impl State {
         }
     }
 
-    /// `magic ‖ keyId ‖ u32 next ‖ u32 #reserved ‖ u32* ‖ u32 #bound ‖ (u32 ‖ digest)* ‖ sha256`
+    /// The leaf state, without the replica set.
+    fn leaves(&self) -> (u32, &BTreeSet<u32>, &BTreeMap<u32, Digest32>) {
+        (self.next, &self.reserved, &self.bound)
+    }
+
+    /// `magic ‖ keyId ‖ u32 next ‖ u32 #reserved ‖ u32* ‖ u32 #bound ‖ (u32 ‖ digest)*
+    /// ‖ u32 #replicas ‖ (u32 len ‖ utf8 path)* ‖ sha256`
     fn encode(&self, key_id: &Digest32) -> Vec<u8> {
         let mut b = Vec::with_capacity(84 + 4 * self.reserved.len() + 36 * self.bound.len());
         b.extend_from_slice(STATE_MAGIC);
@@ -289,6 +338,11 @@ impl State {
             b.extend_from_slice(&n.to_be_bytes());
             b.extend_from_slice(d);
         }
+        b.extend_from_slice(&(self.replicas.len() as u32).to_be_bytes());
+        for r in &self.replicas {
+            b.extend_from_slice(&(r.len() as u32).to_be_bytes());
+            b.extend_from_slice(r.as_bytes());
+        }
         let sum: [u8; 32] = Sha256::digest(&b).into();
         b.extend_from_slice(&sum);
         b
@@ -302,9 +356,11 @@ impl State {
         if Sha256::digest(body).as_slice() != sum {
             return Err("checksum mismatch".into());
         }
-        if &body[..8] != STATE_MAGIC {
-            return Err("bad magic".into());
-        }
+        let v2 = match &body[..8] {
+            m if m == STATE_MAGIC => true,
+            m if m == STATE_MAGIC_V1 => false,
+            _ => return Err("bad magic".into()),
+        };
         if &body[8..40] != key_id {
             return Err("state file belongs to a different key".into());
         }
@@ -344,10 +400,26 @@ impl State {
             let d = take(&mut off, 32)?;
             bound.insert(n, d.try_into().expect("32 bytes"));
         }
+        let mut replicas = BTreeSet::new();
+        if v2 {
+            let n_rep = u32_at(&mut off)? as usize;
+            let mut prev: Option<String> = None;
+            for _ in 0..n_rep {
+                let len = u32_at(&mut off)? as usize;
+                let r = std::str::from_utf8(take(&mut off, len)?)
+                    .map_err(|_| "replica path not UTF-8")?
+                    .to_string();
+                if r.is_empty() || prev.as_ref().is_some_and(|p| p >= &r) {
+                    return Err("replica set empty path or not sorted".into());
+                }
+                prev = Some(r.clone());
+                replicas.insert(r);
+            }
+        }
         if off != body.len() {
             return Err("trailing bytes".into());
         }
-        Ok(Self { next, reserved, bound })
+        Ok(Self { next, reserved, bound, replicas })
     }
 }
 
@@ -375,7 +447,8 @@ fn merge(replicas: &[Option<State>]) -> Result<State, Error> {
         .filter(|n| !bound.contains_key(n))
         .filter(|&n| present.iter().all(|s| s.leaf(n) != LeafState::Burnt))
         .collect();
-    Ok(State { next, reserved, bound })
+    let replicas = present.iter().flat_map(|s| s.replicas.iter().cloned()).collect();
+    Ok(State { next, reserved, bound, replicas })
 }
 
 // ---------------------------------------------------------------------------------------
@@ -463,12 +536,16 @@ pub struct ReplicaState {
     pub next: u32,
     pub reserved: Vec<u32>,
     pub bound: BTreeMap<u32, Digest32>,
+    /// The replica set recorded in this file (empty for a v1 file).
+    pub replicas: Vec<PathBuf>,
 }
 
 pub struct KeyStore {
     fs: Arc<dyn Vfs>,
     /// Canonical replica directories, primary first.
     replicas: Vec<PathBuf>,
+    /// `replicas` as recorded in the state files.
+    replica_names: BTreeSet<String>,
     sk: PrivateKey,
     tree: Tree,
     public_key: Vec<u8>,
@@ -519,6 +596,18 @@ fn canonical_dirs(
     Ok(out)
 }
 
+/// Replica directories as recorded in a state file (UTF-8 canonical paths).
+fn replica_names(replicas: &[PathBuf]) -> Result<BTreeSet<String>, Error> {
+    replicas
+        .iter()
+        .map(|p| {
+            p.to_str().map(str::to_string).ok_or_else(|| {
+                Error::InvalidArgument(format!("replica path {} is not UTF-8", p.display()))
+            })
+        })
+        .collect()
+}
+
 impl KeyStore {
     /// Generates a key in `dir` (which must not already hold one) and initialises the state
     /// in every replica. `key.json` is written last and marks a complete key.
@@ -547,6 +636,7 @@ impl KeyStore {
         let tree = sk.build_tree(threads());
         let public_key = sk.public_key(&tree).to_hss_bytes();
         let kid = key_id(&public_key);
+        let names = replica_names(&replicas)?;
         for r in &replicas {
             let p = state_file(r, &kid);
             if fs.read(&p).map_err(io(format!("reading {}", p.display())))?.is_some() {
@@ -563,6 +653,7 @@ impl KeyStore {
         let store = Self {
             fs: fs.clone(),
             replicas: replicas.clone(),
+            replica_names: names.clone(),
             sk,
             tree,
             public_key,
@@ -570,7 +661,7 @@ impl KeyStore {
             reserved_tail: opts.reserved_tail,
             inner: Mutex::new(Vec::new()),
         };
-        store.write_all(&State::default())?;
+        store.write_all(&State { replicas: names, ..State::default() })?;
         let meta = Meta {
             version: 1,
             lms_type: opts.lms.name().into(),
@@ -660,6 +751,7 @@ impl KeyStore {
         };
         let store = Self {
             fs,
+            replica_names: replica_names(&replicas)?,
             replicas,
             sk,
             tree,
@@ -678,7 +770,23 @@ impl KeyStore {
                 ))
             })?);
         }
-        store.transact_inner(|_| Ok(()), &repair)?;
+        let mut retire = BTreeSet::new();
+        for d in &opts.retire_replicas {
+            // A retired replica may be gone, so match its canonical path if it still
+            // resolves and the path as given otherwise.
+            let c = store.fs.canonicalize(d).unwrap_or_else(|_| d.clone());
+            let name = c.to_str().map(str::to_string).ok_or_else(|| {
+                Error::InvalidArgument(format!("{} (to retire) is not UTF-8", d.display()))
+            })?;
+            if store.replica_names.contains(&name) {
+                return Err(Error::InvalidArgument(format!(
+                    "{} (to retire) is still a configured replica",
+                    d.display()
+                )));
+            }
+            retire.insert(name);
+        }
+        store.transact_inner(|_| Ok(()), &repair, &retire)?;
         Ok(store)
     }
 
@@ -847,6 +955,7 @@ impl KeyStore {
                         next: s.next,
                         reserved: s.reserved.into_iter().collect(),
                         bound: s.bound,
+                        replicas: s.replicas.into_iter().map(PathBuf::from).collect(),
                     }),
                 ))
             })
@@ -876,15 +985,17 @@ impl KeyStore {
 
     /// Lock, load + merge + repair every replica, apply `f`, write the result everywhere.
     fn transact<R>(&self, f: impl FnOnce(&mut State) -> Result<R, Error>) -> Result<R, Error> {
-        self.transact_inner(f, &[])
+        self.transact_inner(f, &[], &BTreeSet::new())
     }
 
-    /// `transact`, rewriting the replicas in `repair` if they have no state file. Any other
-    /// replica without one is refused.
+    /// `transact`, rewriting the replicas in `repair` if they have no state file (any other
+    /// replica without one is refused) and dropping the replicas in `retire` from the
+    /// recorded set (any other recorded replica that is not configured is refused).
     fn transact_inner<R>(
         &self,
         f: impl FnOnce(&mut State) -> Result<R, Error>,
         repair: &[PathBuf],
+        retire: &BTreeSet<String>,
     ) -> Result<R, Error> {
         let mut warnings = self.inner.lock().unwrap_or_else(|e| e.into_inner());
         let _locks = lock_all(self.fs.as_ref(), &self.replicas)?;
@@ -906,7 +1017,23 @@ impl KeyStore {
                 .collect();
             return Err(Error::ReplicaStateMissing { missing, present });
         }
-        if loaded.iter().any(|s| s.as_ref() != Some(&st)) {
+        if let Some(r) = retire.iter().find(|r| !st.replicas.contains(*r)) {
+            return Err(Error::InvalidArgument(format!(
+                "{r} (to retire) is not recorded as a replica of this key"
+            )));
+        }
+        let dropped: Vec<PathBuf> = st
+            .replicas
+            .iter()
+            .filter(|r| !self.replica_names.contains(*r) && !retire.contains(*r))
+            .map(PathBuf::from)
+            .collect();
+        if !dropped.is_empty() {
+            return Err(Error::ReplicaDropped { dropped, configured: self.replicas.clone() });
+        }
+        st.replicas = self.replica_names.clone();
+        let diverged = |s: &Option<State>| s.as_ref().map(State::leaves) != Some(st.leaves());
+        if loaded.iter().any(diverged) {
             if loaded.iter().any(|s| s.as_ref().map(|s| s.next) != Some(st.next)) {
                 warnings.push(Warning::RollbackDetected {
                     replicas: self
@@ -923,11 +1050,15 @@ impl KeyStore {
                         .replicas
                         .iter()
                         .zip(&loaded)
-                        .filter(|(_, s)| s.as_ref() != Some(&st))
+                        .filter(|(_, s)| diverged(s))
                         .map(|(p, _)| p.clone())
                         .collect(),
                 });
             }
+        }
+        // Also rewrites replicas whose leaves agree but whose recorded set differs (a v1
+        // file, an added witness or a retired replica), without a warning.
+        if loaded.iter().any(|s| s.as_ref() != Some(&st)) {
             self.write_all(&st)?;
         }
         let before = st.clone();
@@ -971,7 +1102,51 @@ mod tests {
             next,
             reserved: res.iter().copied().collect(),
             bound: bound.iter().map(|&(n, d)| (n, [d; 32])).collect(),
+            replicas: BTreeSet::new(),
         }
+    }
+
+    fn with_replicas(mut s: State, r: &[&str]) -> State {
+        s.replicas = r.iter().map(|x| x.to_string()).collect();
+        s
+    }
+
+    #[test]
+    fn replica_set_roundtrip_and_v1_compat() {
+        let k = [3u8; 32];
+        let s = with_replicas(st(4, &[3], &[(1, 7)]), &["/a/p", "/b/w"]);
+        assert_eq!(State::decode(&s.encode(&k), &k, 32).unwrap(), s);
+        // A v1 file is the v2 encoding without the replica section, under the v1 magic.
+        let v2 = st(4, &[3], &[(1, 7)]).encode(&k);
+        let mut v1 = v2[..v2.len() - 32 - 4].to_vec();
+        v1[..8].copy_from_slice(STATE_MAGIC_V1);
+        let sum: [u8; 32] = Sha256::digest(&v1).into();
+        v1.extend_from_slice(&sum);
+        assert_eq!(State::decode(&v1, &k, 32).unwrap(), st(4, &[3], &[(1, 7)]));
+        // Unsorted, duplicate or empty replica paths are rejected.
+        let with_paths = |paths: &[&str]| {
+            let mut b = v2[..v2.len() - 32 - 4].to_vec();
+            b.extend_from_slice(&(paths.len() as u32).to_be_bytes());
+            for p in paths {
+                b.extend_from_slice(&(p.len() as u32).to_be_bytes());
+                b.extend_from_slice(p.as_bytes());
+            }
+            let sum: [u8; 32] = Sha256::digest(&b).into();
+            b.extend_from_slice(&sum);
+            b
+        };
+        assert!(State::decode(&with_paths(&["/a", "/b"]), &k, 32).is_ok());
+        for bad in [&["/b", "/a"][..], &["/a", "/a"], &[""]] {
+            assert!(State::decode(&with_paths(bad), &k, 32).is_err(), "{bad:?}");
+        }
+    }
+
+    #[test]
+    fn merge_unites_replica_sets() {
+        let a = with_replicas(st(2, &[], &[]), &["/p", "/w"]);
+        let b = with_replicas(st(2, &[], &[]), &["/p", "/w2"]);
+        let m = merge(&[Some(a), Some(b), None]).unwrap();
+        assert_eq!(m.replicas, ["/p", "/w", "/w2"].iter().map(|x| x.to_string()).collect());
     }
 
     #[test]
