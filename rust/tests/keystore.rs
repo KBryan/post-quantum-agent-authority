@@ -38,7 +38,10 @@ fn reopen(env: &Env) -> KeyStore {
 }
 
 fn repair(dirs: &[&Path]) -> OpenOptions {
-    OpenOptions { repair_missing_replicas: dirs.iter().map(|p| p.to_path_buf()).collect() }
+    OpenOptions {
+        repair_missing_replicas: dirs.iter().map(|p| p.to_path_buf()).collect(),
+        ..OpenOptions::default()
+    }
 }
 
 fn canon(p: &Path) -> PathBuf {
@@ -368,6 +371,182 @@ fn cli_refuses_missing_replica_without_the_flag() {
     let v: serde_json::Value = serde_json::from_slice(&out.stdout).unwrap();
     assert_eq!(v["leaf"], 0);
     assert!(v.get("warnings").is_none(), "{v}");
+}
+
+fn retire(dirs: &[&Path]) -> OpenOptions {
+    OpenOptions {
+        retire_replicas: dirs.iter().map(|p| p.to_path_buf()).collect(),
+        ..OpenOptions::default()
+    }
+}
+
+/// Expects `ReplicaDropped` naming exactly `want`.
+fn expect_dropped<T: std::fmt::Debug>(r: Result<T, Error>, want: &[&Path]) {
+    match r {
+        Err(Error::ReplicaDropped { dropped, .. }) => {
+            assert_eq!(dropped, want.iter().map(|p| canon(p)).collect::<Vec<_>>())
+        }
+        other => panic!("expected ReplicaDropped, got {other:?}"),
+    }
+}
+
+fn set_witnesses_in_key_json(primary: &Path, witnesses: &[&Path]) {
+    let p = primary.join("key.json");
+    let mut meta: serde_json::Value = serde_json::from_slice(&std::fs::read(&p).unwrap()).unwrap();
+    meta["witnesses"] = witnesses.iter().map(|w| w.to_str().unwrap()).collect();
+    std::fs::write(&p, serde_json::to_vec_pretty(&meta).unwrap()).unwrap();
+}
+
+/// The finding this guards against: a witness deleted from `key.json` next to a primary
+/// restored from an old backup. Without the recorded replica set, the store would open on
+/// the primary alone, see no disagreement, and hand leaf 0 out again.
+#[test]
+fn witness_dropped_from_key_json_is_refused() {
+    let (env, ks) = setup(LmsType::H5);
+    let pp = state_path(&env.primary, &ks);
+    let old_primary = std::fs::read(&pp).unwrap(); // backup at next = 0
+    let n = ks.reserve().unwrap();
+    ks.bind_and_sign(n, &d(1)).unwrap();
+    drop(ks);
+    std::fs::write(&pp, &old_primary).unwrap();
+    set_witnesses_in_key_json(&env.primary, &[]);
+
+    expect_dropped(KeyStore::open_dir(&env.primary, &[]), &[&env.witness]);
+    assert_eq!(std::fs::read(&pp).unwrap(), old_primary, "nothing written");
+
+    // Put the witness back: the rollback is detected and leaf 0 is not reused.
+    set_witnesses_in_key_json(&env.primary, &[&env.witness]);
+    let ks = reopen(&env);
+    assert!(matches!(&ks.take_warnings()[..], [Warning::RollbackDetected { next: 1, .. }]));
+    assert_eq!(ks.reserve().unwrap(), 1);
+}
+
+/// A witness added with `--witness` (here `extra_witnesses`) stays required: leaving it off
+/// a later open is refused until it is retired explicitly, once.
+#[test]
+fn added_witness_stays_required_until_retired() {
+    let (env, ks) = setup(LmsType::H5);
+    drop(ks);
+    let w2 = env.primary.parent().unwrap().join("witness2");
+    std::fs::create_dir(&w2).unwrap();
+    drop(
+        KeyStore::open_dir_with(&env.primary, std::slice::from_ref(&w2), &repair(&[&w2])).unwrap(),
+    );
+
+    expect_dropped(KeyStore::open_dir(&env.primary, &[]), &[&w2]);
+    let ks = KeyStore::open_dir(&env.primary, std::slice::from_ref(&w2)).unwrap();
+    assert_eq!(ks.reserve().unwrap(), 0);
+    drop(ks);
+
+    let ks = KeyStore::open_dir_with(&env.primary, &[], &retire(&[&w2])).unwrap();
+    assert!(ks.take_warnings().is_empty());
+    let recorded = ks.replica_states().unwrap();
+    for (_, s) in &recorded {
+        assert_eq!(s.as_ref().unwrap().replicas, vec![canon(&env.primary), canon(&env.witness)]);
+    }
+    drop(ks);
+    // Retired once; the next open needs no option.
+    let ks = reopen(&env);
+    assert_eq!(ks.reserve().unwrap(), 1);
+}
+
+/// A retired replica that no longer exists is matched by the path as given.
+#[test]
+fn a_deleted_witness_can_be_retired() {
+    let (env, ks) = setup(LmsType::H5);
+    drop(ks);
+    let canon_w = canon(&env.witness);
+    std::fs::remove_dir_all(&env.witness).unwrap();
+    set_witnesses_in_key_json(&env.primary, &[]);
+    let r = KeyStore::open_dir(&env.primary, &[]);
+    assert!(
+        matches!(&r, Err(Error::ReplicaDropped { dropped, .. }) if *dropped == [canon_w.clone()]),
+        "{r:?}"
+    );
+    KeyStore::open_dir_with(&env.primary, &[], &retire(&[&canon_w])).unwrap();
+    reopen(&env);
+}
+
+/// Retiring is only for a recorded replica that is no longer configured.
+#[test]
+fn retire_must_name_a_recorded_unconfigured_replica() {
+    let (env, ks) = setup(LmsType::H5);
+    drop(ks);
+    let other = env.primary.parent().unwrap().join("other");
+    std::fs::create_dir(&other).unwrap();
+    for (dir, why) in
+        [(&env.witness, "configured"), (&env.primary, "primary"), (&other, "unrecorded")]
+    {
+        let r = KeyStore::open_dir_with(&env.primary, &[], &retire(&[dir]));
+        assert!(matches!(r, Err(Error::InvalidArgument(_))), "{why}: {r:?}");
+    }
+}
+
+/// A copy of the key directory is a second store for the same seed, which can sign a leaf
+/// twice (spec 7.4). Its state files record the original primary, so it refuses to open.
+#[test]
+fn copied_key_directory_is_refused() {
+    let (env, ks) = setup(LmsType::H5);
+    ks.reserve().unwrap();
+    drop(ks);
+    let copy = env.primary.parent().unwrap().join("copy");
+    std::fs::create_dir(&copy).unwrap();
+    for e in std::fs::read_dir(&env.primary).unwrap() {
+        let p = e.unwrap().path();
+        std::fs::copy(&p, copy.join(p.file_name().unwrap())).unwrap();
+    }
+    expect_dropped(KeyStore::open_dir(&copy, &[]), &[&env.primary]);
+}
+
+/// State files written before the replica set was recorded (v1) still open, without a
+/// warning, and are rewritten as v2.
+#[test]
+fn v1_state_files_are_upgraded() {
+    use sha2::{Digest, Sha256};
+    let (env, ks) = setup(LmsType::H5);
+    let n = ks.reserve().unwrap();
+    ks.bind_and_sign(n, &d(1)).unwrap();
+    let paths = [state_path(&env.primary, &ks), state_path(&env.witness, &ks)];
+    drop(ks);
+    let section: usize = 4 + [&env.primary, &env.witness]
+        .iter()
+        .map(|p| 4 + canon(p).to_str().unwrap().len())
+        .sum::<usize>();
+    for p in &paths {
+        let b = std::fs::read(p).unwrap();
+        assert_eq!(&b[..8], b"PQAAST02");
+        let mut v1 = b[..b.len() - 32 - section].to_vec();
+        v1[..8].copy_from_slice(b"PQAAST01");
+        let sum: [u8; 32] = Sha256::digest(&v1).into();
+        v1.extend_from_slice(&sum);
+        std::fs::write(p, v1).unwrap();
+    }
+    let ks = reopen(&env);
+    assert!(ks.take_warnings().is_empty());
+    for p in &paths {
+        assert_eq!(&std::fs::read(p).unwrap()[..8], b"PQAAST02", "{}", p.display());
+    }
+    assert_eq!(ks.leaf_state(0).unwrap(), LeafState::Bound(d(1)));
+    assert_eq!(ks.reserve().unwrap(), 1);
+}
+
+/// The CLI names the retire flag, takes it on `status` only, and retires with it.
+#[test]
+fn cli_retires_a_dropped_replica() {
+    let tmp = tempfile::tempdir().unwrap();
+    let (dir, wit) = (tmp.path().join("p"), tmp.path().join("w"));
+    let pqaa =
+        |args: &[&str]| Command::new(env!("CARGO_BIN_EXE_pqaa")).args(args).output().unwrap();
+    let (ds, ws) = (dir.to_str().unwrap(), wit.to_str().unwrap());
+    assert!(pqaa(&["keygen", "--dir", ds, "--lms", "H5", "--witness", ws]).status.success());
+    set_witnesses_in_key_json(&dir, &[]);
+    let out = pqaa(&["reserve", "--dir", ds]);
+    assert_eq!(out.status.code(), Some(1));
+    let err = String::from_utf8(out.stderr).unwrap();
+    assert!(err.contains("--retire-replica"), "{err}");
+    assert_eq!(pqaa(&["reserve", "--dir", ds, "--retire-replica", ws]).status.code(), Some(2));
+    assert!(pqaa(&["status", "--dir", ds, "--retire-replica", ws]).status.success());
+    assert!(pqaa(&["reserve", "--dir", ds]).status.success());
 }
 
 /// Assumption A-MONO is necessary: if EVERY replica is restored from the same old

@@ -296,6 +296,16 @@ snapshot and reissue a leaf with no rollback at all (TLC counterexample `KS_RACE
   it may rewrite, applies to that one open, and SHOULD NOT be part of a call that signs.
 - **Unreachable replica:** the operation fails. The store never writes to fewer replicas than
   the set fixed at key generation.
+- **Recorded replica set:** every state write also records the set of replicas it went to. Each
+  operation MUST refuse (`ReplicaDropped`), writing nothing, if a replica recorded by any reachable
+  replica is not in the configured set. So once a replica has been written it stays required, and
+  a configuration change (a witness deleted from the key's configuration, or one added for a
+  single call and then left off) cannot quietly remove the replica that was not rolled back. The
+  operator MAY retire a replica that is really gone, explicitly and for one open, after checking
+  that no remaining replica was rolled back. This cannot help if every reachable replica was rolled
+  back to before the dropped replica was added (A-MONO). Since a recorded replica is identified by
+  its location, a copy of a key's directory also refuses to open: it would be a second store for
+  the same seed (§7.4).
 - **Chain sync (optional):** `next := max(next, maxUsedNonceOnChain + 1)`. Leaves skipped by the
   jump, and `Reserved` leaves `≤ maxUsedNonceOnChain`, become burnt and can never be bound.
 - **Invalidation:** `targetNonces` SHOULD be leaves the store has already issued (`< next`).

@@ -93,21 +93,28 @@ decimal string because for L > 1 it can reach 200 bits.
 | primary | `seed.bin` | `"PQAASD01" ‖ u32 lms ‖ u32 ots ‖ I ‖ SEED` | 0600 |
 | primary | `key.json` | params, publicKey, keyId, reservedTail, witness paths. Written **last** at keygen | 0644 |
 | primary | `tree.cache` | `"PQAATR01" ‖ u32 lms ‖ I ‖ nodes[1..2^(h+1))` | 0600 |
-| every replica | `state-<keyId>.bin` | `"PQAAST01" ‖ keyId ‖ u32 next ‖ reserved set ‖ bound map ‖ SHA-256 checksum` | 0600 |
+| every replica | `state-<keyId>.bin` | `"PQAAST02" ‖ keyId ‖ u32 next ‖ reserved set ‖ bound map ‖ replica set ‖ SHA-256 checksum` (v1, `"PQAAST01"` without the replica set, is still read and rewritten as v2) | 0600 |
 | every replica | `.pqaa.lock` | `flock` target | |
 
 Witness directories are recorded in `key.json` at keygen, and every later open uses
-them. `--witness` on later commands adds replicas only for that call. A configured
+them. `--witness` on later commands adds replicas to that call, and once written a replica
+stays required (below). A configured
 witness that cannot be reached is an error (`WitnessUnavailable`): the store fails closed
 instead of writing to fewer replicas. Witnesses hold only state, never the seed. One
 witness directory can serve many keys.
 
-The replica set is whatever `key.json` lists plus the `--witness` flags of the current
-call. Nothing else records it, and `key.json` is not integrity-protected. So if a witness is
-deleted from `key.json`, or a witness that was added later with `--witness` is left off a
-later command, the store opens with fewer replicas and gives no warning. A primary rolled
-back at the same time then goes unnoticed. Treat `key.json` as read-only after keygen, and
-pass every added witness on every command (a wrapper script helps).
+The configured replica set is what `key.json` lists plus the `--witness` flags of the
+current call, and `key.json` is not integrity-protected. So every state file also records
+the canonical paths of the replicas it was written to (spec §7.3, "Recorded replica set").
+If a replica recorded by any reachable replica is not configured, because it was deleted
+from `key.json` or a witness added with `--witness` was left off, every operation fails with
+`ReplicaDropped` and writes nothing. Pass the replica again, or add it to `key.json`'s
+`witnesses`. If it is really gone (or has moved), check that no remaining replica was
+rolled back and run `pqaa status --retire-replica DIR` (`OpenOptions::retire_replicas`)
+once; like the repair flag it applies to that open only and is not taken by the commands
+that hand out leaves or signatures. A copied key directory refuses to open for the same
+reason (it records the original primary), which keeps one seed in one store. Moving a key
+directory needs `--retire-replica OLD_DIR` once.
 
 ### State machine
 
@@ -311,10 +318,8 @@ much larger ones with network-attached witnesses.
 - §7.3 chain sync should say skipped leaves are **burnt** and reserved leaves ≤ m are
   burnt (item 2). As written, `next := max(…)` alone leaves this open.
 - §7.2 does not define behaviour when a witness is unreachable, or whether the witness
-  set may change after keygen. Here the set is configuration that is not protected (see
-  "Files"): §7.3's "never writes to fewer replicas than the set fixed at key generation"
-  holds only while that configuration is not shrunk. Recording the set in each state file
-  would let the store detect a dropped replica, at the cost of a state-format change.
+  set may change after keygen. Here it may grow (a replica becomes required once written)
+  and shrinks only by an explicit retire; §7.3 "Recorded replica set" now says so.
 - §7.3 `RollbackDetected` cannot distinguish a rollback from a crash between replica
   writes. Worth stating, so operators do not treat it as proof of tampering.
 - §6 `nonce` is `uint256` while the leaf `q` is `u32`, so `nonce ≥ 2^h` can never verify.
