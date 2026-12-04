@@ -6,7 +6,8 @@
 (* Modelled                                                                *)
 (*  - account state (§4): epoch, masterKeyId, used[keyId][n], grants,      *)
 (*    approvals; operations Execute / ApproveTyped / Grant / Revoke /      *)
-(*    Rotate (§6, §6.3) with the common checks of §6.1 and chain validity  *)
+(*    Rotate / Invalidate (§6, §6.3) with the common checks of §6.1 and    *)
+(*    chain validity                                                       *)
 (*    and consumption of §6.2; ERC-1271 bind-then-verify (§6.4).           *)
 (*  - the chain as a sequence of blocks (one transaction per block, so     *)
 (*    "same transaction" = "same block" = "same step"); every block stores *)
@@ -66,7 +67,8 @@ CONSTANTS
     BugNoAncestorCheck,   \* authorised()/live() look at the grant itself only
     BugNoAlgCommit,       \* keyId = H(publicKey); algorithm taken from the envelope
     BugNoDomain,          \* digest does not bind chainId/verifyingContract
-    BugNoGasCheck         \* no callGas check: under-funded inner call fails, tx succeeds
+    BugNoGasCheck,        \* no callGas check: under-funded inner call fails, tx succeeds
+    BugInvalidateAnyKey   \* Invalidate burns the leaves of the key the op names, not the signer's
 
 ASSUME ApproveRule \in {"SPEC", "IMPL", "REPLACE"}
 
@@ -81,12 +83,16 @@ NoGP == [scope |-> {}, maxPer |-> 0, budget |-> 0, uses |-> 0, va |-> 0, vu |-> 
 Op(type, dom, gid) ==
     [type |-> type, dom |-> dom, gid |-> gid, nonce |-> 0, target |-> "none",
      value |-> 0, msg |-> "none", aexp |-> 0, dkey |-> "none", gp |-> NoGP,
-     rtarget |-> 0, newKey |-> "none", deadline |-> MaxTime]
+     rtarget |-> 0, newKey |-> "none", inv |-> {}, ikey |-> "none", deadline |-> MaxTime]
 ExecT(dom, gid, tgt, v, dl) == [Op("Execute", dom, gid) EXCEPT !.target = tgt, !.value = v, !.deadline = dl]
 ApproveT(dom, gid, m, aexp, dl) == [Op("ApproveTyped", dom, gid) EXCEPT !.msg = m, !.aexp = aexp, !.deadline = dl]
 GrantT(dom, gid, dk, gp, dl) == [Op("Grant", dom, gid) EXCEPT !.dkey = dk, !.gp = gp, !.deadline = dl]
 RevokeT(dom, gid, rt, dl) == [Op("Revoke", dom, gid) EXCEPT !.rtarget = rt, !.deadline = dl]
 RotateT(dom, nk, dl) == [Op("Rotate", dom, 0) EXCEPT !.newKey = nk, !.deadline = dl]
+\* §6.3 Invalidate: burn leaves ns.  ik names a key; only BugInvalidateAnyKey uses it
+\* (the contract burns the signing key's leaves, whatever the op names).
+InvalidateT(dom, gid, ns, dl, ik) ==
+    [Op("Invalidate", dom, gid) EXCEPT !.inv = ns, !.deadline = dl, !.ikey = ik]
 \* Signature over a counterparty digest, used only by the broken view-1271 variant.
 Sig1271T(gid, m) == [Op("Sig1271", SelfDom, gid) EXCEPT !.msg = m]
 
@@ -191,11 +197,15 @@ Process(s, t, tx) ==
                     /\ op.rtarget \in 1 .. Len(s.grants)
                     /\ (g = 0 \/ g \in Range(ChainOf(s.grants, op.rtarget)))
               [] op.type = "Rotate" -> g = 0
+              [] op.type = "Invalidate" -> op.inv # {}       \* no scope item, no liveness
               [] OTHER -> FALSE
         ok == authOK /\ ~gasRevert /\ authzOK /\ typeOK
         \* §6.1.5 consumption (BugConsumeOnSuccess: only when the call succeeded)
         consume == ~(BugConsumeOnSuccess /\ ~success)
         used1 == IF consume THEN s.used \cup {<<kid, op.nonce>>} ELSE s.used
+        \* §6.3 Invalidate: the leaves it marks used (already-used ones are a no-op).
+        bkid  == IF BugInvalidateAnyKey THEN KeyId(op.ikey) ELSE kid
+        burnt == IF op.type = "Invalidate" THEN {<<bkid, n>> : n \in op.inv} ELSE {}
         \* §6.2 consumption: usesLeft-1 on every checked grant; value only on success.
         \* Ghost moved/count are charged to the whole chain regardless of bugs.
         gs1 == [i \in 1 .. Len(s.grants) |->
@@ -218,12 +228,15 @@ Process(s, t, tx) ==
                     [s EXCEPT !.used = used1, !.grants[op.rtarget].revoked = TRUE]
               [] op.type = "Rotate" ->
                     [s EXCEPT !.used = used1, !.master = KeyId(op.newKey), !.epoch = @ + 1]
+              [] op.type = "Invalidate" ->
+                    [s EXCEPT !.used = used1 \cup burnt]
     IN  [ok |-> ok,
          post |-> IF ok THEN post ELSE s,
          ev |-> [op |-> op, kid |-> kid, leaf |-> op.nonce, alg |-> tx.alg,
                  chain |-> ch,                                     \* authorised through
                  ach |-> IF gidOK THEN ChainOf(s.grants, g) ELSE <<>>, \* authoriser's chain
-                 success |-> success, consumed |-> consume, item |-> item, v |-> v]]
+                 success |-> success, consumed |-> consume, item |-> item, v |-> v,
+                 burnt |-> burnt]]
 
 (* ------------------------------ state ---------------------------------- *)
 VARIABLES
@@ -406,11 +419,18 @@ Forged == \A i \in Idx : chain[i].src = "forged" =>
 \* P8 atomic consumption: a block's leaf is consumed in exactly the block
 \* (= transaction) that applies the op's effect, and nothing else is
 \* consumed; and every currently honoured ERC-1271 approval's leaf is consumed.
+\* The one exception (§8 P8): an Invalidate also consumes the leaves it names, all of
+\* them its own key's, with no effect of their own.
 P8 == /\ \A i \in Idx :
           /\ <<Ev(i).kid, Ev(i).leaf>> \notin Pre(i).used
-          /\ chain[i].post.used = Pre(i).used \cup {<<Ev(i).kid, Ev(i).leaf>>}
+          /\ chain[i].post.used = Pre(i).used \cup {<<Ev(i).kid, Ev(i).leaf>>} \cup Ev(i).burnt
+          /\ \A b \in Ev(i).burnt : b[1] = Ev(i).kid
       /\ \A m \in Msgs : ApprValid(Tip, now, m) => <<Tip.appr[m].key, Tip.appr[m].leaf>> \in Tip.used
       /\ \A s \in ViewAccepts : <<KeyId(s.pk), s.leaf>> \in Tip.used
+
+\* Withdrawal (§6.3 Invalidate): once a block has burnt (keyId, n), no later block on
+\* the same chain accepts an operation on (keyId, n).
+Withdrawn == \A i, j \in Idx : i < j => <<Ev(j).kid, Ev(j).leaf>> \notin Ev(i).burnt
 
 (* ------------------------------ P9 liveness ---------------------------- *)
 HonestSigUniverse ==
@@ -422,15 +442,23 @@ OnChainOk(op) == \E i \in Idx : Ev(i).op = op /\ Ev(i).success
 \* The preconditions P9 names: honest, non-revoked delegate (whole chain
 \* live), leaves left (its nonce unused), budget/uses left, op in scope and
 \* within its deadline; plus the op being well-formed.
+\* The leaf counts as used up only if an operation on it landed or its own key
+\* invalidated it (§8 P9).  A leaf burnt by another key's Invalidate does not excuse
+\* the operation, so a broken Invalidate that burns foreign leaves violates P9.
+ForeignBurnt(s) ==
+    \E i \in Idx : <<KeyId(s.pk), s.msg.nonce>> \in Ev(i).burnt /\ Ev(i).kid # KeyId(s.pk)
 SpecViable(s) ==
     LET h == Tip  op == s.msg  g == op.gid
         v == IF op.type = "Execute" THEN op.value ELSE 0
     IN  /\ op.dom = SelfDom /\ now <= op.deadline
-        /\ <<KeyId(s.pk), op.nonce>> \notin h.used
-        /\ (g = 0 /\ KeyId(s.pk) = h.master)
-           \/ (g \in 1 .. Len(h.grants) /\ KeyId(s.pk) = h.grants[g].key
-               /\ AuthOver(h, now, Range(ChainOf(h.grants, g)), ItemOf(op), v))
+        /\ (<<KeyId(s.pk), op.nonce>> \notin h.used \/ ForeignBurnt(s))
+        /\ \/ g = 0 /\ KeyId(s.pk) = h.master
+           \/ g \in 1 .. Len(h.grants) /\ KeyId(s.pk) = h.grants[g].key
+        /\ \/ g = 0
+           \/ op.type = "Invalidate"
+           \/ AuthOver(h, now, Range(ChainOf(h.grants, g)), ItemOf(op), v)
         /\ op.type = "ApproveTyped" => op.aexp > now
+        /\ op.type = "Invalidate" => op.inv # {}
 
 \* Fairness (stated assumptions): every released honest operation that stays
 \* includable is eventually included by some honest path with full gas

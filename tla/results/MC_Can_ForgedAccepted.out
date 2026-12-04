@@ -1,11 +1,11 @@
-TLC2 Version 2026.12.01.201816 (rev: faafd17)
-Running breadth-first search Model-Checking with fp 46 and seed 3372007194902198439 with 2 workers on 15 cores with 2731MB heap and 64MB offheap memory [pid: 56433] (Mac OS X 26.6.2 aarch64, Homebrew 17.0.21.1 64bit, MSBDiskFPSet, DiskStateQueue).
+TLC2 Version 2026.12.03.193208 (rev: 5073dc5)
+Running breadth-first search Model-Checking with fp 86 and seed 1477627707935993376 with 2 workers on 15 cores with 2731MB heap and 64MB offheap memory [pid: 33195] (Mac OS X 26.6.2 aarch64, Eclipse Adoptium 17.0.21.1 64bit, MSBDiskFPSet, DiskStateQueue).
 Parsing file <repo>/tla/MCAccount.tla
 Parsing file <repo>/tla/Account.tla
-Parsing file <tmp>/tlc-1822750514029114151/Naturals.tla (jar:file:<repo>/tla/tla2tools.jar!/tla2sany/StandardModules/Naturals.tla)
-Parsing file <tmp>/tlc-1822750514029114151/Sequences.tla (jar:file:<repo>/tla/tla2tools.jar!/tla2sany/StandardModules/Sequences.tla)
-Parsing file <tmp>/tlc-1822750514029114151/FiniteSets.tla (jar:file:<repo>/tla/tla2tools.jar!/tla2sany/StandardModules/FiniteSets.tla)
-Parsing file <tmp>/tlc-1822750514029114151/TLC.tla (jar:file:<repo>/tla/tla2tools.jar!/tla2sany/StandardModules/TLC.tla)
+Parsing file <tmp>/tlc-18237164176524577387/Naturals.tla (jar:file:<tools>/tla2tools.jar!/tla2sany/StandardModules/Naturals.tla)
+Parsing file <tmp>/tlc-18237164176524577387/Sequences.tla (jar:file:<tools>/tla2tools.jar!/tla2sany/StandardModules/Sequences.tla)
+Parsing file <tmp>/tlc-18237164176524577387/FiniteSets.tla (jar:file:<tools>/tla2tools.jar!/tla2sany/StandardModules/FiniteSets.tla)
+Parsing file <tmp>/tlc-18237164176524577387/TLC.tla (jar:file:<tools>/tla2tools.jar!/tla2sany/StandardModules/TLC.tla)
 Semantic processing of module Naturals
 Semantic processing of module Sequences
 Semantic processing of module FiniteSets
@@ -14,9 +14,9 @@ Semantic processing of module Account
 Semantic processing of module MCAccount
 Linting of module Account
 Linting of module MCAccount
-Starting... (2026-12-03 13:02:13)
+Starting... (2026-12-04 07:22:00)
 Computing initial states...
-Finished computing initial states: 1 distinct state generated at 2026-12-03 13:02:13.
+Finished computing initial states: 1 distinct state generated at 2026-12-04 07:22:00.
 Error: Invariant Can_ForgedAccepted is violated.
 Error: The behavior up to this point is:
 State 1: <Initial predicate>
@@ -27,12 +27,90 @@ State 1: <Initial predicate>
 /\ reorgs = 0
 /\ hnext = [mk1 |-> 0, mk2 |-> 0, ak1 |-> 0, ak2 |-> 0]
 
-State 2: <HonestSign([key |-> "ak1", t |-> [type |-> "Execute", msg |-> "none", dom |-> "A", gid |-> 1, nonce |-> 0, target |-> "t1", value |-> 1, aexp |-> 0, dkey |-> "none", gp |-> [scope |-> {}, maxPer |-> 0, budget |-> 0, uses |-> 0, va |-> 0, vu |-> 0], rtarget |-> 0, newKey |-> "none", deadline |-> 2]]) line 256, col 5 to line 261, col 39 of module Account>
-/\ signed = { [ key |-> "ak1",
+State 2: <HonestSign([key |-> "mk1", t |-> [type |-> "ApproveTyped", msg |-> "m1", dom |-> "A", inv |-> {}, gid |-> 0, nonce |-> 0, target |-> "none", value |-> 0, aexp |-> 2, dkey |-> "none", gp |-> [scope |-> {}, maxPer |-> 0, budget |-> 0, uses |-> 0, va |-> 0, vu |-> 0], rtarget |-> 0, newKey |-> "none", ikey |-> "none", deadline |-> 2]]) line 269, col 5 to line 274, col 39 of module Account>
+/\ signed = { [ key |-> "mk1",
+    t |->
+        [ type |-> "ApproveTyped",
+          msg |-> "m1",
+          dom |-> "A",
+          inv |-> {},
+          gid |-> 0,
+          nonce |-> 0,
+          target |-> "none",
+          value |-> 0,
+          aexp |-> 2,
+          dkey |-> "none",
+          gp |->
+              [ scope |-> {},
+                maxPer |-> 0,
+                budget |-> 0,
+                uses |-> 0,
+                va |-> 0,
+                vu |-> 0 ],
+          rtarget |-> 0,
+          newKey |-> "none",
+          ikey |-> "none",
+          deadline |-> 2 ] ] }
+/\ now = 0
+/\ chain = <<>>
+/\ released = { [ msg |->
+        [ type |-> "ApproveTyped",
+          msg |-> "m1",
+          dom |-> "A",
+          inv |-> {},
+          gid |-> 0,
+          nonce |-> 0,
+          target |-> "none",
+          value |-> 0,
+          aexp |-> 2,
+          dkey |-> "none",
+          gp |->
+              [ scope |-> {},
+                maxPer |-> 0,
+                budget |-> 0,
+                uses |-> 0,
+                va |-> 0,
+                vu |-> 0 ],
+          rtarget |-> 0,
+          newKey |-> "none",
+          ikey |-> "none",
+          deadline |-> 2 ],
+    pk |-> "mk1",
+    leaf |-> 0,
+    alg |-> 1 ] }
+/\ reorgs = 0
+/\ hnext = [mk1 |-> 1, mk2 |-> 0, ak1 |-> 0, ak2 |-> 0]
+
+State 3: <HonestSign([key |-> "ak1", t |-> [type |-> "Execute", msg |-> "none", dom |-> "A", inv |-> {}, gid |-> 1, nonce |-> 0, target |-> "t1", value |-> 1, aexp |-> 0, dkey |-> "none", gp |-> [scope |-> {}, maxPer |-> 0, budget |-> 0, uses |-> 0, va |-> 0, vu |-> 0], rtarget |-> 0, newKey |-> "none", ikey |-> "none", deadline |-> 2]]) line 269, col 5 to line 274, col 39 of module Account>
+/\ signed = { [ key |-> "mk1",
+    t |->
+        [ type |-> "ApproveTyped",
+          msg |-> "m1",
+          dom |-> "A",
+          inv |-> {},
+          gid |-> 0,
+          nonce |-> 0,
+          target |-> "none",
+          value |-> 0,
+          aexp |-> 2,
+          dkey |-> "none",
+          gp |->
+              [ scope |-> {},
+                maxPer |-> 0,
+                budget |-> 0,
+                uses |-> 0,
+                va |-> 0,
+                vu |-> 0 ],
+          rtarget |-> 0,
+          newKey |-> "none",
+          ikey |-> "none",
+          deadline |-> 2 ] ],
+  [ key |-> "ak1",
     t |->
         [ type |-> "Execute",
           msg |-> "none",
           dom |-> "A",
+          inv |-> {},
           gid |-> 1,
           nonce |-> 0,
           target |-> "t1",
@@ -48,6 +126,7 @@ State 2: <HonestSign([key |-> "ak1", t |-> [type |-> "Execute", msg |-> "none", 
                 vu |-> 0 ],
           rtarget |-> 0,
           newKey |-> "none",
+          ikey |-> "none",
           deadline |-> 2 ] ] }
 /\ now = 0
 /\ chain = <<>>
@@ -55,6 +134,7 @@ State 2: <HonestSign([key |-> "ak1", t |-> [type |-> "Execute", msg |-> "none", 
         [ type |-> "Execute",
           msg |-> "none",
           dom |-> "A",
+          inv |-> {},
           gid |-> 1,
           nonce |-> 0,
           target |-> "t1",
@@ -70,19 +150,69 @@ State 2: <HonestSign([key |-> "ak1", t |-> [type |-> "Execute", msg |-> "none", 
                 vu |-> 0 ],
           rtarget |-> 0,
           newKey |-> "none",
+          ikey |-> "none",
           deadline |-> 2 ],
     pk |-> "ak1",
     leaf |-> 0,
+    alg |-> 1 ],
+  [ msg |->
+        [ type |-> "ApproveTyped",
+          msg |-> "m1",
+          dom |-> "A",
+          inv |-> {},
+          gid |-> 0,
+          nonce |-> 0,
+          target |-> "none",
+          value |-> 0,
+          aexp |-> 2,
+          dkey |-> "none",
+          gp |->
+              [ scope |-> {},
+                maxPer |-> 0,
+                budget |-> 0,
+                uses |-> 0,
+                va |-> 0,
+                vu |-> 0 ],
+          rtarget |-> 0,
+          newKey |-> "none",
+          ikey |-> "none",
+          deadline |-> 2 ],
+    pk |-> "mk1",
+    leaf |-> 0,
     alg |-> 1 ] }
 /\ reorgs = 0
-/\ hnext = [mk1 |-> 0, mk2 |-> 0, ak1 |-> 1, ak2 |-> 0]
+/\ hnext = [mk1 |-> 1, mk2 |-> 0, ak1 |-> 1, ak2 |-> 0]
 
-State 3: <DoubleSignStep([key |-> "ak1", t |-> [type |-> "Execute", msg |-> "none", dom |-> "B", gid |-> 1, nonce |-> 0, target |-> "t1", value |-> 1, aexp |-> 0, dkey |-> "none", gp |-> [scope |-> {}, maxPer |-> 0, budget |-> 0, uses |-> 0, va |-> 0, vu |-> 0], rtarget |-> 0, newKey |-> "none", deadline |-> 2]],0) line 265, col 5 to line 269, col 46 of module Account>
-/\ signed = { [ key |-> "ak1",
+State 4: <DoubleSignStep([key |-> "ak1", t |-> [type |-> "Execute", msg |-> "none", dom |-> "B", inv |-> {}, gid |-> 1, nonce |-> 0, target |-> "t1", value |-> 1, aexp |-> 0, dkey |-> "none", gp |-> [scope |-> {}, maxPer |-> 0, budget |-> 0, uses |-> 0, va |-> 0, vu |-> 0], rtarget |-> 0, newKey |-> "none", ikey |-> "none", deadline |-> 2]],0) line 278, col 5 to line 282, col 46 of module Account>
+/\ signed = { [ key |-> "mk1",
+    t |->
+        [ type |-> "ApproveTyped",
+          msg |-> "m1",
+          dom |-> "A",
+          inv |-> {},
+          gid |-> 0,
+          nonce |-> 0,
+          target |-> "none",
+          value |-> 0,
+          aexp |-> 2,
+          dkey |-> "none",
+          gp |->
+              [ scope |-> {},
+                maxPer |-> 0,
+                budget |-> 0,
+                uses |-> 0,
+                va |-> 0,
+                vu |-> 0 ],
+          rtarget |-> 0,
+          newKey |-> "none",
+          ikey |-> "none",
+          deadline |-> 2 ] ],
+  [ key |-> "ak1",
     t |->
         [ type |-> "Execute",
           msg |-> "none",
           dom |-> "A",
+          inv |-> {},
           gid |-> 1,
           nonce |-> 0,
           target |-> "t1",
@@ -98,12 +228,14 @@ State 3: <DoubleSignStep([key |-> "ak1", t |-> [type |-> "Execute", msg |-> "non
                 vu |-> 0 ],
           rtarget |-> 0,
           newKey |-> "none",
+          ikey |-> "none",
           deadline |-> 2 ] ],
   [ key |-> "ak1",
     t |->
         [ type |-> "Execute",
           msg |-> "none",
           dom |-> "B",
+          inv |-> {},
           gid |-> 1,
           nonce |-> 0,
           target |-> "t1",
@@ -119,6 +251,7 @@ State 3: <DoubleSignStep([key |-> "ak1", t |-> [type |-> "Execute", msg |-> "non
                 vu |-> 0 ],
           rtarget |-> 0,
           newKey |-> "none",
+          ikey |-> "none",
           deadline |-> 2 ] ] }
 /\ now = 0
 /\ chain = <<>>
@@ -126,6 +259,7 @@ State 3: <DoubleSignStep([key |-> "ak1", t |-> [type |-> "Execute", msg |-> "non
         [ type |-> "Execute",
           msg |-> "none",
           dom |-> "A",
+          inv |-> {},
           gid |-> 1,
           nonce |-> 0,
           target |-> "t1",
@@ -141,6 +275,7 @@ State 3: <DoubleSignStep([key |-> "ak1", t |-> [type |-> "Execute", msg |-> "non
                 vu |-> 0 ],
           rtarget |-> 0,
           newKey |-> "none",
+          ikey |-> "none",
           deadline |-> 2 ],
     pk |-> "ak1",
     leaf |-> 0,
@@ -149,6 +284,7 @@ State 3: <DoubleSignStep([key |-> "ak1", t |-> [type |-> "Execute", msg |-> "non
         [ type |-> "Execute",
           msg |-> "none",
           dom |-> "B",
+          inv |-> {},
           gid |-> 1,
           nonce |-> 0,
           target |-> "t1",
@@ -164,19 +300,69 @@ State 3: <DoubleSignStep([key |-> "ak1", t |-> [type |-> "Execute", msg |-> "non
                 vu |-> 0 ],
           rtarget |-> 0,
           newKey |-> "none",
+          ikey |-> "none",
           deadline |-> 2 ],
     pk |-> "ak1",
     leaf |-> 0,
+    alg |-> 1 ],
+  [ msg |->
+        [ type |-> "ApproveTyped",
+          msg |-> "m1",
+          dom |-> "A",
+          inv |-> {},
+          gid |-> 0,
+          nonce |-> 0,
+          target |-> "none",
+          value |-> 0,
+          aexp |-> 2,
+          dkey |-> "none",
+          gp |->
+              [ scope |-> {},
+                maxPer |-> 0,
+                budget |-> 0,
+                uses |-> 0,
+                va |-> 0,
+                vu |-> 0 ],
+          rtarget |-> 0,
+          newKey |-> "none",
+          ikey |-> "none",
+          deadline |-> 2 ],
+    pk |-> "mk1",
+    leaf |-> 0,
     alg |-> 1 ] }
 /\ reorgs = 0
-/\ hnext = [mk1 |-> 0, mk2 |-> 0, ak1 |-> 1, ak2 |-> 0]
+/\ hnext = [mk1 |-> 1, mk2 |-> 0, ak1 |-> 1, ak2 |-> 0]
 
-State 4: <AdvSubmit line 300, col 9 to line 302, col 73 of module Account>
-/\ signed = { [ key |-> "ak1",
+State 5: <AdvSubmit line 313, col 9 to line 315, col 73 of module Account>
+/\ signed = { [ key |-> "mk1",
+    t |->
+        [ type |-> "ApproveTyped",
+          msg |-> "m1",
+          dom |-> "A",
+          inv |-> {},
+          gid |-> 0,
+          nonce |-> 0,
+          target |-> "none",
+          value |-> 0,
+          aexp |-> 2,
+          dkey |-> "none",
+          gp |->
+              [ scope |-> {},
+                maxPer |-> 0,
+                budget |-> 0,
+                uses |-> 0,
+                va |-> 0,
+                vu |-> 0 ],
+          rtarget |-> 0,
+          newKey |-> "none",
+          ikey |-> "none",
+          deadline |-> 2 ] ],
+  [ key |-> "ak1",
     t |->
         [ type |-> "Execute",
           msg |-> "none",
           dom |-> "A",
+          inv |-> {},
           gid |-> 1,
           nonce |-> 0,
           target |-> "t1",
@@ -192,12 +378,14 @@ State 4: <AdvSubmit line 300, col 9 to line 302, col 73 of module Account>
                 vu |-> 0 ],
           rtarget |-> 0,
           newKey |-> "none",
+          ikey |-> "none",
           deadline |-> 2 ] ],
   [ key |-> "ak1",
     t |->
         [ type |-> "Execute",
           msg |-> "none",
           dom |-> "B",
+          inv |-> {},
           gid |-> 1,
           nonce |-> 0,
           target |-> "t1",
@@ -213,6 +401,7 @@ State 4: <AdvSubmit line 300, col 9 to line 302, col 73 of module Account>
                 vu |-> 0 ],
           rtarget |-> 0,
           newKey |-> "none",
+          ikey |-> "none",
           deadline |-> 2 ] ] }
 /\ now = 0
 /\ chain = << [ src |-> "forged",
@@ -270,21 +459,22 @@ State 4: <AdvSubmit line 300, col 9 to line 302, col 73 of module Account>
                     moved |-> 0,
                     count |-> 0 ] >>,
            epoch |-> 0,
-           master |-> <<1, "mk1">>,
            used |-> {<<<<1, "ak1">>, 0>>},
+           master |-> <<1, "mk1">>,
            appr |->
                [ m1 |->
                      [ key |-> <<0, "none">>,
                        epoch |-> 0,
+                       leaf |-> 0,
                        gid |-> 0,
-                       exp |-> 0,
-                       leaf |-> 0 ] ] ],
+                       exp |-> 0 ] ] ],
      ev |->
          [ chain |-> <<1>>,
            op |->
                [ type |-> "Grant",
                  msg |-> "none",
                  dom |-> "A",
+                 inv |-> {},
                  gid |-> 1,
                  nonce |-> 0,
                  target |-> "none",
@@ -304,12 +494,14 @@ State 4: <AdvSubmit line 300, col 9 to line 302, col 73 of module Account>
                        vu |-> 3 ],
                  rtarget |-> 0,
                  newKey |-> "none",
+                 ikey |-> "none",
                  deadline |-> 2 ],
            success |-> TRUE,
-           v |-> 0,
            leaf |-> 0,
-           item |-> <<"delegate">>,
+           burnt |-> {},
            kid |-> <<1, "ak1">>,
+           v |-> 0,
+           item |-> <<"delegate">>,
            alg |-> 1,
            ach |-> <<1>>,
            consumed |-> TRUE ] ] >>
@@ -317,6 +509,7 @@ State 4: <AdvSubmit line 300, col 9 to line 302, col 73 of module Account>
         [ type |-> "Execute",
           msg |-> "none",
           dom |-> "A",
+          inv |-> {},
           gid |-> 1,
           nonce |-> 0,
           target |-> "t1",
@@ -332,6 +525,7 @@ State 4: <AdvSubmit line 300, col 9 to line 302, col 73 of module Account>
                 vu |-> 0 ],
           rtarget |-> 0,
           newKey |-> "none",
+          ikey |-> "none",
           deadline |-> 2 ],
     pk |-> "ak1",
     leaf |-> 0,
@@ -340,6 +534,7 @@ State 4: <AdvSubmit line 300, col 9 to line 302, col 73 of module Account>
         [ type |-> "Execute",
           msg |-> "none",
           dom |-> "B",
+          inv |-> {},
           gid |-> 1,
           nonce |-> 0,
           target |-> "t1",
@@ -355,14 +550,40 @@ State 4: <AdvSubmit line 300, col 9 to line 302, col 73 of module Account>
                 vu |-> 0 ],
           rtarget |-> 0,
           newKey |-> "none",
+          ikey |-> "none",
           deadline |-> 2 ],
     pk |-> "ak1",
     leaf |-> 0,
+    alg |-> 1 ],
+  [ msg |->
+        [ type |-> "ApproveTyped",
+          msg |-> "m1",
+          dom |-> "A",
+          inv |-> {},
+          gid |-> 0,
+          nonce |-> 0,
+          target |-> "none",
+          value |-> 0,
+          aexp |-> 2,
+          dkey |-> "none",
+          gp |->
+              [ scope |-> {},
+                maxPer |-> 0,
+                budget |-> 0,
+                uses |-> 0,
+                va |-> 0,
+                vu |-> 0 ],
+          rtarget |-> 0,
+          newKey |-> "none",
+          ikey |-> "none",
+          deadline |-> 2 ],
+    pk |-> "mk1",
+    leaf |-> 0,
     alg |-> 1 ] }
 /\ reorgs = 0
-/\ hnext = [mk1 |-> 0, mk2 |-> 0, ak1 |-> 1, ak2 |-> 0]
+/\ hnext = [mk1 |-> 1, mk2 |-> 0, ak1 |-> 1, ak2 |-> 0]
 
-904 states generated, 511 distinct states found, 447 states left on queue.
+1171 states generated, 647 distinct states found, 564 states left on queue.
 The depth of the complete state graph search is 5.
-Finished in 00s at (2026-12-03 13:02:13)
+Finished in 00s at (2026-12-04 07:22:00)
 exit=12 wall=0s

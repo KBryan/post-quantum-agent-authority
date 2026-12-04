@@ -68,6 +68,21 @@ HI_Live2 ==
     [key |-> "ak1", t |-> ExecT("A", 1, "t1", 1, 1)] }
 AI_Live2 == { ApproveT("A", 2, "m1", 2, 2), ExecT("A", 2, "t1", 1, 2) }
 
+\* ---------------- Invalidate (§6.3) ----------------------------------------
+\* Safety: the master and ak1 invalidate their own leaf 0; the adversary invalidates
+\* with its own key, names ak1's key (which only BugInvalidateAnyKey honours), and
+\* forges an Invalidate on ak1's double-signed leaf.
+HI_Inv == HI_Safety \cup
+  { [key |-> "mk1", t |-> InvalidateT("A", 0, {0}, T, "mk1")],
+    [key |-> "ak1", t |-> InvalidateT("A", 1, {0}, T, "ak1")] }
+AI_Inv == AI_Safety \cup
+  { InvalidateT("A", 2, {0, 1}, T, "ak1"),
+    InvalidateT("A", 1, {1}, T, "ak1") }
+\* Liveness: ak1 may withdraw its own leaf 0 (excused); the adversary tries to burn
+\* ak1's leaves through its own grant (refused unless BugInvalidateAnyKey).
+HI_LiveInv == HI_Live \cup { [key |-> "ak1", t |-> InvalidateT("A", 1, {0}, 1, "ak1")] }
+AI_LiveInv == AI_Live \cup { InvalidateT("A", 2, {0, 1}, 1, "ak1") }
+
 \* ---------------- delegation depth 3 (P4/P5/P6) ----------------------------
 \* The adversarial agent builds g2 -> g3 -> g4 with ever wider declared
 \* parameters and spends through the deepest grant; the master may revoke g2.
@@ -99,4 +114,13 @@ Can_Replaced         == ~\E i \in Idx : Ev(i).op.type = "ApproveTyped" /\ ApprVa
 Can_InnerFailed      == ~\E i \in Idx : ~Ev(i).success
 Can_Reorged          == reorgs = 0
 Can_OtherDomSigned   == ~\E s \in released : s.msg.dom # SelfDom
+Can_Invalidated      == ~\E i \in Idx : Ev(i).op.type = "Invalidate"
+\* a released operation whose leaf its own key invalidated, and that never landed
+Can_WithdrawnBlocked == ~\E s \in released, i \in Idx :
+                           /\ s.msg.type # "Invalidate" /\ ~OnChain(s.msg)
+                           /\ <<KeyId(s.pk), s.leaf>> \in Ev(i).burnt
+\* an Invalidate naming a leaf that was already used (the cancel lost the race)
+Can_InvalidateLostRace == ~\E i \in Idx :
+                           /\ Ev(i).op.type = "Invalidate"
+                           /\ \E n \in Ev(i).op.inv : <<Ev(i).kid, n>> \in Pre(i).used
 =============================================================================

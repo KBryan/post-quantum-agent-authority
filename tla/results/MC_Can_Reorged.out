@@ -1,11 +1,11 @@
-TLC2 Version 2026.12.01.201816 (rev: faafd17)
-Running breadth-first search Model-Checking with fp 33 and seed -3518880612248548132 with 2 workers on 15 cores with 2731MB heap and 64MB offheap memory [pid: 56493] (Mac OS X 26.6.2 aarch64, Homebrew 17.0.21.1 64bit, MSBDiskFPSet, DiskStateQueue).
+TLC2 Version 2026.12.03.193208 (rev: 5073dc5)
+Running breadth-first search Model-Checking with fp 56 and seed 8215882154896267065 with 2 workers on 15 cores with 2731MB heap and 64MB offheap memory [pid: 33269] (Mac OS X 26.6.2 aarch64, Eclipse Adoptium 17.0.21.1 64bit, MSBDiskFPSet, DiskStateQueue).
 Parsing file <repo>/tla/MCAccount.tla
 Parsing file <repo>/tla/Account.tla
-Parsing file <tmp>/tlc-14099143650392822066/Naturals.tla (jar:file:<repo>/tla/tla2tools.jar!/tla2sany/StandardModules/Naturals.tla)
-Parsing file <tmp>/tlc-14099143650392822066/Sequences.tla (jar:file:<repo>/tla/tla2tools.jar!/tla2sany/StandardModules/Sequences.tla)
-Parsing file <tmp>/tlc-14099143650392822066/FiniteSets.tla (jar:file:<repo>/tla/tla2tools.jar!/tla2sany/StandardModules/FiniteSets.tla)
-Parsing file <tmp>/tlc-14099143650392822066/TLC.tla (jar:file:<repo>/tla/tla2tools.jar!/tla2sany/StandardModules/TLC.tla)
+Parsing file <tmp>/tlc-1491113549037162472/Naturals.tla (jar:file:<tools>/tla2tools.jar!/tla2sany/StandardModules/Naturals.tla)
+Parsing file <tmp>/tlc-1491113549037162472/Sequences.tla (jar:file:<tools>/tla2tools.jar!/tla2sany/StandardModules/Sequences.tla)
+Parsing file <tmp>/tlc-1491113549037162472/FiniteSets.tla (jar:file:<tools>/tla2tools.jar!/tla2sany/StandardModules/FiniteSets.tla)
+Parsing file <tmp>/tlc-1491113549037162472/TLC.tla (jar:file:<tools>/tla2tools.jar!/tla2sany/StandardModules/TLC.tla)
 Semantic processing of module Naturals
 Semantic processing of module Sequences
 Semantic processing of module FiniteSets
@@ -14,9 +14,9 @@ Semantic processing of module Account
 Semantic processing of module MCAccount
 Linting of module Account
 Linting of module MCAccount
-Starting... (2026-12-03 13:02:14)
+Starting... (2026-12-04 07:22:01)
 Computing initial states...
-Finished computing initial states: 1 distinct state generated at 2026-12-03 13:02:14.
+Finished computing initial states: 1 distinct state generated at 2026-12-04 07:22:01.
 Error: Invariant Can_Reorged is violated.
 Error: The behavior up to this point is:
 State 1: <Initial predicate>
@@ -27,10 +27,86 @@ State 1: <Initial predicate>
 /\ reorgs = 0
 /\ hnext = [mk1 |-> 0, mk2 |-> 0, ak1 |-> 0, ak2 |-> 0]
 
-State 2: <AdvSubmit line 300, col 9 to line 302, col 73 of module Account>
-/\ signed = {}
+State 2: <HonestSign([key |-> "mk1", t |-> [type |-> "ApproveTyped", msg |-> "m1", dom |-> "A", inv |-> {}, gid |-> 0, nonce |-> 0, target |-> "none", value |-> 0, aexp |-> 2, dkey |-> "none", gp |-> [scope |-> {}, maxPer |-> 0, budget |-> 0, uses |-> 0, va |-> 0, vu |-> 0], rtarget |-> 0, newKey |-> "none", ikey |-> "none", deadline |-> 2]]) line 269, col 5 to line 274, col 39 of module Account>
+/\ signed = { [ key |-> "mk1",
+    t |->
+        [ type |-> "ApproveTyped",
+          msg |-> "m1",
+          dom |-> "A",
+          inv |-> {},
+          gid |-> 0,
+          nonce |-> 0,
+          target |-> "none",
+          value |-> 0,
+          aexp |-> 2,
+          dkey |-> "none",
+          gp |->
+              [ scope |-> {},
+                maxPer |-> 0,
+                budget |-> 0,
+                uses |-> 0,
+                va |-> 0,
+                vu |-> 0 ],
+          rtarget |-> 0,
+          newKey |-> "none",
+          ikey |-> "none",
+          deadline |-> 2 ] ] }
 /\ now = 0
-/\ chain = << [ src |-> "compromised",
+/\ chain = <<>>
+/\ released = { [ msg |->
+        [ type |-> "ApproveTyped",
+          msg |-> "m1",
+          dom |-> "A",
+          inv |-> {},
+          gid |-> 0,
+          nonce |-> 0,
+          target |-> "none",
+          value |-> 0,
+          aexp |-> 2,
+          dkey |-> "none",
+          gp |->
+              [ scope |-> {},
+                maxPer |-> 0,
+                budget |-> 0,
+                uses |-> 0,
+                va |-> 0,
+                vu |-> 0 ],
+          rtarget |-> 0,
+          newKey |-> "none",
+          ikey |-> "none",
+          deadline |-> 2 ],
+    pk |-> "mk1",
+    leaf |-> 0,
+    alg |-> 1 ] }
+/\ reorgs = 0
+/\ hnext = [mk1 |-> 1, mk2 |-> 0, ak1 |-> 0, ak2 |-> 0]
+
+State 3: <RelayerSubmit line 305, col 5 to line 307, col 104 of module Account>
+/\ signed = { [ key |-> "mk1",
+    t |->
+        [ type |-> "ApproveTyped",
+          msg |-> "m1",
+          dom |-> "A",
+          inv |-> {},
+          gid |-> 0,
+          nonce |-> 0,
+          target |-> "none",
+          value |-> 0,
+          aexp |-> 2,
+          dkey |-> "none",
+          gp |->
+              [ scope |-> {},
+                maxPer |-> 0,
+                budget |-> 0,
+                uses |-> 0,
+                va |-> 0,
+                vu |-> 0 ],
+          rtarget |-> 0,
+          newKey |-> "none",
+          ikey |-> "none",
+          deadline |-> 2 ] ] }
+/\ now = 0
+/\ chain = << [ src |-> "released",
      ts |-> 0,
      post |->
          [ grants |->
@@ -53,7 +129,7 @@ State 2: <AdvSubmit line 300, col 9 to line 302, col 73 of module Account>
                   [ scope |-> {<<"delegate">>, <<"call", "t1">>},
                     maxPer |-> 1,
                     budget |-> 1,
-                    uses |-> 1,
+                    uses |-> 2,
                     va |-> 0,
                     vu |-> 2,
                     key |-> <<1, "ak2">>,
@@ -64,83 +140,133 @@ State 2: <AdvSubmit line 300, col 9 to line 302, col 73 of module Account>
                     budget0 |-> 1,
                     uses0 |-> 2,
                     moved |-> 0,
-                    count |-> 1 ],
-                  [ scope |->
-                        { <<"delegate">>,
-                          <<"call", "t1">>,
-                          <<"call", "t2">>,
-                          <<"approve", "m1">> },
-                    maxPer |-> 2,
-                    budget |-> 3,
-                    uses |-> 3,
-                    va |-> 0,
-                    vu |-> 3,
-                    key |-> <<1, "ak2">>,
-                    epoch |-> 0,
-                    parent |-> 2,
-                    depth |-> 2,
-                    revoked |-> FALSE,
-                    budget0 |-> 3,
-                    uses0 |-> 3,
-                    moved |-> 0,
                     count |-> 0 ] >>,
            epoch |-> 0,
+           used |-> {<<<<1, "mk1">>, 0>>},
            master |-> <<1, "mk1">>,
-           used |-> {<<<<1, "ak2">>, 0>>},
            appr |->
                [ m1 |->
-                     [ key |-> <<0, "none">>,
+                     [ key |-> <<1, "mk1">>,
                        epoch |-> 0,
+                       leaf |-> 0,
                        gid |-> 0,
-                       exp |-> 0,
-                       leaf |-> 0 ] ] ],
+                       exp |-> 2 ] ] ],
      ev |->
-         [ chain |-> <<2>>,
+         [ chain |-> <<>>,
            op |->
-               [ type |-> "Grant",
-                 msg |-> "none",
+               [ type |-> "ApproveTyped",
+                 msg |-> "m1",
                  dom |-> "A",
-                 gid |-> 2,
+                 inv |-> {},
+                 gid |-> 0,
                  nonce |-> 0,
                  target |-> "none",
                  value |-> 0,
-                 aexp |-> 0,
-                 dkey |-> "ak2",
+                 aexp |-> 2,
+                 dkey |-> "none",
                  gp |->
-                     [ scope |->
-                           { <<"delegate">>,
-                             <<"call", "t1">>,
-                             <<"call", "t2">>,
-                             <<"approve", "m1">> },
-                       maxPer |-> 2,
-                       budget |-> 3,
-                       uses |-> 3,
+                     [ scope |-> {},
+                       maxPer |-> 0,
+                       budget |-> 0,
+                       uses |-> 0,
                        va |-> 0,
-                       vu |-> 3 ],
+                       vu |-> 0 ],
                  rtarget |-> 0,
                  newKey |-> "none",
+                 ikey |-> "none",
                  deadline |-> 2 ],
            success |-> TRUE,
-           v |-> 0,
            leaf |-> 0,
-           item |-> <<"delegate">>,
-           kid |-> <<1, "ak2">>,
+           burnt |-> {},
+           kid |-> <<1, "mk1">>,
+           v |-> 0,
+           item |-> <<"approve", "m1">>,
            alg |-> 1,
-           ach |-> <<2>>,
+           ach |-> <<>>,
            consumed |-> TRUE ] ] >>
-/\ released = {}
+/\ released = { [ msg |->
+        [ type |-> "ApproveTyped",
+          msg |-> "m1",
+          dom |-> "A",
+          inv |-> {},
+          gid |-> 0,
+          nonce |-> 0,
+          target |-> "none",
+          value |-> 0,
+          aexp |-> 2,
+          dkey |-> "none",
+          gp |->
+              [ scope |-> {},
+                maxPer |-> 0,
+                budget |-> 0,
+                uses |-> 0,
+                va |-> 0,
+                vu |-> 0 ],
+          rtarget |-> 0,
+          newKey |-> "none",
+          ikey |-> "none",
+          deadline |-> 2 ],
+    pk |-> "mk1",
+    leaf |-> 0,
+    alg |-> 1 ] }
 /\ reorgs = 0
-/\ hnext = [mk1 |-> 0, mk2 |-> 0, ak1 |-> 0, ak2 |-> 0]
+/\ hnext = [mk1 |-> 1, mk2 |-> 0, ak1 |-> 0, ak2 |-> 0]
 
-State 3: <Reorg(1) line 317, col 5 to line 320, col 49 of module Account>
-/\ signed = {}
+State 4: <Reorg(1) line 330, col 5 to line 333, col 49 of module Account>
+/\ signed = { [ key |-> "mk1",
+    t |->
+        [ type |-> "ApproveTyped",
+          msg |-> "m1",
+          dom |-> "A",
+          inv |-> {},
+          gid |-> 0,
+          nonce |-> 0,
+          target |-> "none",
+          value |-> 0,
+          aexp |-> 2,
+          dkey |-> "none",
+          gp |->
+              [ scope |-> {},
+                maxPer |-> 0,
+                budget |-> 0,
+                uses |-> 0,
+                va |-> 0,
+                vu |-> 0 ],
+          rtarget |-> 0,
+          newKey |-> "none",
+          ikey |-> "none",
+          deadline |-> 2 ] ] }
 /\ now = 0
 /\ chain = <<>>
-/\ released = {}
+/\ released = { [ msg |->
+        [ type |-> "ApproveTyped",
+          msg |-> "m1",
+          dom |-> "A",
+          inv |-> {},
+          gid |-> 0,
+          nonce |-> 0,
+          target |-> "none",
+          value |-> 0,
+          aexp |-> 2,
+          dkey |-> "none",
+          gp |->
+              [ scope |-> {},
+                maxPer |-> 0,
+                budget |-> 0,
+                uses |-> 0,
+                va |-> 0,
+                vu |-> 0 ],
+          rtarget |-> 0,
+          newKey |-> "none",
+          ikey |-> "none",
+          deadline |-> 2 ],
+    pk |-> "mk1",
+    leaf |-> 0,
+    alg |-> 1 ] }
 /\ reorgs = 1
-/\ hnext = [mk1 |-> 0, mk2 |-> 0, ak1 |-> 0, ak2 |-> 0]
+/\ hnext = [mk1 |-> 1, mk2 |-> 0, ak1 |-> 0, ak2 |-> 0]
 
 230 states generated, 159 distinct states found, 143 states left on queue.
 The depth of the complete state graph search is 4.
-Finished in 00s at (2026-12-03 13:02:14)
+Finished in 00s at (2026-12-04 07:22:01)
 exit=12 wall=0s

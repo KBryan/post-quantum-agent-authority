@@ -17,7 +17,8 @@ it is a proof. The spec is [`docs/protocol-spec.md`](../docs/protocol-spec.md) o
 
 Running a check: `TLA2TOOLS=/path/tla2tools.jar ./run.sh KeyStore KS_AMONO` or
 `./run.sh MCAccount MC_Safety3`. Results were produced with the `tla2tools.jar` asset of the
-TLA+ v1.8.0 release (it reports `Version 2026.12.01.201816`), OpenJDK 17, `-workers 2
+TLA+ v1.8.0 release (the `KS_*` outputs report `Version 2026.12.01.201816`; the `MC_*` outputs,
+re-run when `Invalidate` was added, report `Version 2026.12.03.193208`), OpenJDK 17.0.21.1, `-workers 2
 -Xmx3g`, four configs at a time on a 15-core / 24 GB machine. TLC's deadlock check is off: a finished system may stop.
 
 ## 1. KeyStore.tla (spec §7)
@@ -63,6 +64,10 @@ and a reorg counter. The account state is `[epoch, master, used, grants, appr]` 
 chain checks and consumption, then the §6.3 effect. A failed check reverts and nothing
 changes. Where the spec is silent the model follows `contracts/src/PQAuthorityAccount.sol`:
 - `Revoke` requires `op.grantId` to be the target or one of its ancestors (a grant-chain check).
+- `Invalidate` needs a non-empty set of target leaves, no scope item and no live authoriser,
+  consumes no use, and adds `<<keyId, n>>` to `used` for each target `n`, where `keyId` is the
+  signing key's. Each block records the pairs it burnt (`ev.burnt`). `BugInvalidateAnyKey`
+  burns the leaves of a key the operation names instead, for the counterexamples in §3.2.
 - Value is pre-deducted from budgets and refunded if the call fails.
 - `ApproveRule` selects the `ApproveTyped` rule. `REPLACE` is the contract's: a currently valid
   approval may be replaced only through its own grant or a grant above it (the master is above
@@ -77,7 +82,7 @@ changes. Where the spec is silent the model follows `contracts/src/PQAuthorityAc
 | Honest master and honest agent `ak1` | `HonestSign`: sign an intent on the next fresh leaf |
 | Signer with a broken store (`DoubleSign`) | `DoubleSignStep`: re-signs an already used leaf for another intent (A-MONO violated) |
 | Compromised relayer | `RelayerSubmit`: replays, reorders or withholds any released signature, on any fork, at any time. Chooses the gas (`GasGrief`: under-funded `callGas`) and, where targets may fail, the inner-call outcome. |
-| Adversarial agent `ak2` (`Compromised`) | `AdvSubmit`: any template in `AdvIntents` on any nonce. Templates exceed scope or `maxValuePerCall`, sub-delegate wider authority, use revoked grants, revoke as a non-live authoriser, and attempt master takeover. |
+| Adversarial agent `ak2` (`Compromised`) | `AdvSubmit`: any template in `AdvIntents` on any nonce. Templates exceed scope or `maxValuePerCall`, sub-delegate wider authority, use revoked grants, revoke as a non-live authoriser, attempt master takeover, and (in the `Invalidate` configurations) invalidate leaves while naming the honest agent's key. |
 | Forger | `AdvSubmit` on a `(key, leaf)` with **two distinct released messages**: any message (idealised OTS security) |
 | Downgrade | `AdvDowngrade`: signatures under a weak algorithm id 2 that anyone can forge for any key |
 | Chain | `Reorg(k)`: drop the last `k ≤ MaxReorgDepth` blocks (at most `MaxReorgs` times). Dropped transactions stay known and can be re-included. |
@@ -97,7 +102,8 @@ a reachable state, so they hold "on every chain history"):
 | P5 | `P5` | No `Execute`/`ApproveTyped`/`Grant` through a chain containing a grant revoked in an earlier block of the same chain; `isValidSignature` rejects approvals made through a revoked chain |
 | P6 | `P6` | Whatever a child grant did, its parent chain alone was authorised to do in the same pre-state (same item, value, time) |
 | P7 | `P7`, `Authentic` | Every accepted signature was verified under LMS, the algorithm its keyId commits to; every accepted op was released by its key's holder, made with a compromised key, or forged on a double-signed leaf |
-| P8 | `P8` | The block's leaf is unused before and used after, nothing else is consumed, and every honoured ERC-1271 approval's leaf is consumed |
+| P8 | `P8` | The block's leaf is unused before and used after; nothing else is consumed except the leaves an `Invalidate` burns, which are all the signing key's own; and every honoured ERC-1271 approval's leaf is consumed |
+| — | `Withdrawn` | Once a block has burnt `(keyId, n)` with `Invalidate`, no later block on that chain accepts an operation on `(keyId, n)` |
 | P9 | `P9`, `P9R`, `P9Effect` | Temporal, see §4 |
 
 ## 3. Results
@@ -112,12 +118,14 @@ Distinct-state counts and TLC wall-clock times are copied from `results/*.out`
 | P1, P1Bound, CrashWaste, NoSyncJump, MonoNext | `KS_AMONO` | A-MONO (witness never restored), serialised writes, repair on open, ≤2 crashes, ≤2 restores, ≤1 extra backup, ≤1 replica outage | 28,861,197 | 521 s | holds [MC] |
 | same | `KS_AMONO_noWB` | as above, no repair on open | 30,488,854 | 575 s | holds [MC] |
 | same | `KS_AMONO_L` | ≤3 crashes, ≤3 restores, ≤2 extra backups, no outages | 68,725,662 | 1,622 s | holds [MC] |
-| P2, P3, P4, P5, P6, P7, P8, Authentic, Forged | `MC_Safety3` | keys mk1, mk2, ak1, ak2; ak2 compromised; ak1's store double-signs; 2 leaves/key; `MaxTime = 2`; ≤3 grants; chains of ≤3 blocks; 1 reorg of depth ≤2; gas griefing and failing targets on; contract approve rule (replacement through the same grant or one above); 6 honest intents (including a master approval of m1 that may replace ak1's), 11 adversarial templates | 2,733,920 | 550 s | holds [MC] |
-| same | `MC_Safety` | as above with chains of ≤4 blocks | 11,235,344 | 2,676 s | holds [MC] |
-| P2, P4, P5, P6, P8 at delegation depth 3 | `MC_Deleg` | keys mk1, ak2 (compromised); 4 leaves; ≤4 grants; chain g2 → g3 → g4 with wider declared params at every level; g2 may replace g4's approval of m1 from above; master may revoke g2; ≤5 blocks | 633,424 | 152 s | holds [MC] |
-| P7, Authentic under downgrade attempts | `MC_Down_P7` | `MC_Safety3` plus weak-algorithm (id 2) signatures for any key | 112,794 | 15 s | holds [MC] |
+| P2, P3, P4, P5, P6, P7, P8, Authentic, Forged | `MC_Safety3` | keys mk1, mk2, ak1, ak2; ak2 compromised; ak1's store double-signs; 2 leaves/key; `MaxTime = 2`; ≤3 grants; chains of ≤3 blocks; 1 reorg of depth ≤2; gas griefing and failing targets on; contract approve rule (replacement through the same grant or one above); 6 honest intents (including a master approval of m1 that may replace ak1's), 11 adversarial templates | 2,733,920 | 525 s | holds [MC] |
+| same | `MC_Safety` | as above with chains of ≤4 blocks | 11,235,344 | 2,175 s | holds [MC] |
+| P2–P8, Withdrawn, Authentic, Forged with `Invalidate` | `MC_Inv` | `MC_Safety3` plus: the master and ak1 may each sign an `Invalidate` of their own leaf 0; the compromised ak2 may submit an `Invalidate` naming ak1's leaves 0 and 1 through its own grant g2, and one naming ak1's leaf 1 through ak1's grant g1 | 42,987,902 | 6,816 s | holds [MC] |
+| P2, P4, P5, P6, P8 at delegation depth 3 | `MC_Deleg` | keys mk1, ak2 (compromised); 4 leaves; ≤4 grants; chain g2 → g3 → g4 with wider declared params at every level; g2 may replace g4's approval of m1 from above; master may revoke g2; ≤5 blocks | 633,424 | 179 s | holds [MC] |
+| P7, Authentic under downgrade attempts | `MC_Down_P7` | `MC_Safety3` plus weak-algorithm (id 2) signatures for any key | 112,794 | 16 s | holds [MC] |
 | P9R, P9Effect | `MC_Live_P9R` | keys mk1, ak1, ak2; `MaxTime = 1`; 1 reorg of depth 1; contract approve rule; `callGas` check on; relayer may under-fund gas; ak2 may approve m1; the master also approves m1 and may replace any approval of it | 7,740 | 2 s | holds [MC] |
-| P9R, P9Effect | `MC_Live2_P9R` | 4 keys, 3 leaves, `MaxTime = 2`, 2 reorgs of depth ≤2, master revoke + rotate, two honest Executes sharing a budget, adversarial co-delegate that approves and spends | 5,356,623 | 2,151 s | holds [MC] |
+| P9R, P9Effect | `MC_Live2_P9R` | 4 keys, 3 leaves, `MaxTime = 2`, 2 reorgs of depth ≤2, master revoke + rotate, two honest Executes sharing a budget, adversarial co-delegate that approves and spends | 5,356,623 | 1,840 s | holds [MC] |
+| P9R, P9Effect with `Invalidate` | `MC_Live_Inv_P9R` | `MC_Live_P9R` plus: ak1 may sign an `Invalidate` of its own leaf 0; the compromised ak2 may submit an `Invalidate` naming ak1's leaves 0 and 1 | 102,828 | 18 s | holds [MC] |
 
 ### 3.2 Counterexamples TLC must find (the models have teeth)
 
@@ -133,14 +141,16 @@ Distinct-state counts and TLC wall-clock times are copied from `results/*.out`
 | `MC_Bug_ConsumeOnSuccess_P3` | same | P3 | 3 | the same signed op is accepted twice |
 | `MC_Bug_ConsumeOnSuccess_P8` | same | P8 | 2 | a use is consumed without the leaf |
 | `MC_Bug_NoAncestorCheck_P4/P5/P6` | `authorised`/`live` check only the grant itself | P4, P5, P6 | 3, 5, 3 | ak2 creates a wide child g3: spends beyond g2's budget (P4); approves after g2 is revoked (P5); does what g2 could not (P6) |
-| `MC_Bug_NoAncestorCheck_Deleg_P4/P6` | same, depth-3 chain | P4, P6 | 5, 5 | the same through g2 → g3 → g4 |
+| `MC_Bug_NoAncestorCheck_Deleg_P4/P6` | same, depth-3 chain | P4, P6 | 5, 4 | the same through g2 → g3 → g4 |
 | `MC_Bug_NoAlgCommit_P7` | `keyId = H(pk)`; algorithm taken from the envelope | P7 | 2 | a weak-algorithm forgery under an honest key is accepted |
 | `MC_Bug_NoDomain_P3` | digest does not bind chainId / account | P3 | 3 | ak1's signature for domain B is replayed on A |
-| `MC_P5Literal` | none (protocol as specified); checks P5's literal wording | P5Literal | 6 | revoked g2's key still revokes its child g3 (issue S5) |
-| `MC_Live_P9` | none; unrefined P9 | P9 | 11 | the master's valid approval of m1, which ak1's grant cannot replace, blocks ak1's `ApproveTyped(m1)` forever (issue S4) |
+| `MC_P5Literal` | none (protocol as specified); checks P5's literal wording | P5Literal | 5 | revoked g2's key still revokes its child g3 (issue S5) |
+| `MC_Live_P9` | none; unrefined P9 | P9 | 12 | the master's valid approval of m1, which ak1's grant cannot replace, blocks ak1's `ApproveTyped(m1)` forever (issue S4) |
 | `MC_Live_SPEC_P9R`, `MC_Live2_SPEC_P9R` | spec's approve rule ("absent or expired") | P9R | 11, 7 | ak2 approves m1; the master revokes ak2's grant; ak1's `ApproveTyped(m1)` still reverts (issue S3) |
 | `MC_Live_IMPL_P9R` | the contract's earlier rule: a valid approval is never replaced | P9R | 12 | ak2 approves m1; the master revokes ak2's grant; ak1 approves m1; the master's own `ApproveTyped(m1)` then reverts `AlreadyApproved` for as long as ak1's approval is valid, although the master is above ak1's grant |
-| `MC_Live_NoGasCheck_Effect`, `MC_Live2_NoGasCheck_Effect` | no `callGas` check | P9Effect | 12, 6 | the relayer submits ak1's Execute with too little gas; the call fails, and the leaf and use are burnt |
+| `MC_Bug_InvalidateAnyKey_P8` | `Invalidate` burns the named leaves of any key, not only the signer's | P8 | 2 | the compromised ak2's `Invalidate` burns ak1's leaves 0 and 1 |
+| `MC_Live_Bug_InvalidateAnyKey_P9R` | same | P9R | 8 | ak1 signs an `Execute`; the compromised ak2's `Invalidate` burns ak1's leaf 0, so ak1's op stays viable and is never included |
+| `MC_Live_NoGasCheck_Effect`, `MC_Live2_NoGasCheck_Effect` | no `callGas` check | P9Effect | 13, 6 | the relayer submits ak1's Execute with too little gas; the call fails, and the leaf and use are burnt |
 
 Liveness traces end in a lasso: the last state stutters forever while the honest op stays
 viable and unincluded.
@@ -157,15 +167,21 @@ vacuous:
 - a valid approval replaced by another `ApproveTyped` (`MC_Can_Replaced`);
 - a failed inner call;
 - a reorg;
-- a signature released for the other domain.
+- a signature released for the other domain;
+- an `Invalidate` included (`MC_Can_Invalidated`), a released operation withdrawn by its own
+  key's `Invalidate` and never included (`MC_Can_WithdrawnBlocked`), and an `Invalidate` naming
+  a leaf that had already been used, a cancel that lost the race (`MC_Can_InvalidateLostRace`).
 
 ## 4. P9 (trust liveness): formalisation and fairness
 
 `SpecViable(s)` encodes P9's preconditions for a released honest operation:
 - it is signed for this domain and within its deadline;
-- its nonce is unused;
+- its nonce is unused, or was burnt by another key's `Invalidate` (`ForeignBurnt`). A leaf its
+  own key invalidated excuses the op (spec P9's exception); one burnt by anyone else does not,
+  so a broken `Invalidate` cannot make P9 hold vacuously;
 - its key is the master, or every grant on its chain is live (not revoked, current epoch,
-  inside its window) with uses, budget, per-call value and scope for the op;
+  inside its window) with uses, budget, per-call value and scope for the op. An `Invalidate`
+  needs only its key to match its grant's, as in the contract;
 - an `ApproveTyped` has `approvalExpiry > now`.
 
 `SpecViableR` adds "no approval of the same digest is currently valid that this op's grant
