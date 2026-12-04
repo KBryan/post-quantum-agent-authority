@@ -2,7 +2,7 @@
 //! print `{"error": "..."}` on stderr and exit with status 1 (2 for usage errors).
 
 use pqaa_signer::eip712::{self, parse_u256, parse_uint, Domain, Op};
-use pqaa_signer::keystore::{KeyStore, KeygenOptions, Warning, DEFAULT_RESERVED_TAIL};
+use pqaa_signer::keystore::{KeyStore, KeygenOptions, OpenOptions, Warning, DEFAULT_RESERVED_TAIL};
 use pqaa_signer::lms::{self, LmsType, OtsType};
 use pqaa_signer::vectors;
 use serde_json::{json, Value};
@@ -12,11 +12,13 @@ use std::process::ExitCode;
 const USAGE: &str = "\
 usage:
   pqaa keygen  --dir D [--lms H10] [--ots W4] [--witness W]... [--reserved-tail N]
-  pqaa pubkey  --dir D
-  pqaa status  --dir D [--witness W]...
+  pqaa pubkey  --dir D [--witness W]...
+  pqaa status  --dir D [--witness W]... [--repair-missing-replica R]...
   pqaa reserve --dir D [--witness W]... [--for-rotation]
   pqaa sign    --dir D --leaf N --digest 0x<32 bytes> [--witness W]...   (bind, then sign)
-  pqaa sync    --dir D --max-used-nonce N [--witness W]...
+  pqaa sync    --dir D --max-used-nonce N [--witness W]... [--repair-missing-replica R]...
+  (--repair-missing-replica R: rewrite replica R from the others if it has no state file,
+   e.g. a new witness; only after checking that no replica was rolled back)
   pqaa verify  --public-key 0x.. (--digest 0x<32 bytes> | --message 0x..) --signature 0x..
   pqaa keyid   --public-key 0x..
   pqaa vectors --out FILE
@@ -53,6 +55,7 @@ struct Args {
 }
 
 const FLAGS: &[&str] = &["for-rotation"];
+const REPEATABLE: &[&str] = &["witness", "repair-missing-replica"];
 
 impl Args {
     fn parse(raw: &[String], allowed: &[&str]) -> Result<Self, Fail> {
@@ -70,7 +73,7 @@ impl Args {
                 continue;
             }
             let v = it.next().ok_or_else(|| usage(format!("--{name} needs a value")))?;
-            if opts.iter().any(|(k, _)| k == name) && name != "witness" {
+            if opts.iter().any(|(k, _)| k == name) && !REPEATABLE.contains(&name) {
                 return Err(usage(format!("--{name} given twice")));
             }
             opts.push((name.to_string(), v.clone()));
@@ -122,7 +125,8 @@ fn with_warnings(mut v: Value, ks: &KeyStore) -> Value {
 }
 
 fn open(a: &Args) -> Result<KeyStore, Fail> {
-    Ok(KeyStore::open_dir(&PathBuf::from(a.req("dir")?), &a.all("witness"))?)
+    let opts = OpenOptions { repair_missing_replicas: a.all("repair-missing-replica") };
+    Ok(KeyStore::open_dir_with(&PathBuf::from(a.req("dir")?), &a.all("witness"), &opts)?)
 }
 
 fn key_info(ks: &KeyStore) -> Value {
@@ -167,7 +171,7 @@ fn run(argv: &[String]) -> Result<Value, Fail> {
             Ok(with_warnings(key_info(&ks), &ks))
         }
         "status" => {
-            let a = Args::parse(rest, &["dir", "witness"])?;
+            let a = Args::parse(rest, &["dir", "witness", "repair-missing-replica"])?;
             let ks = open(&a)?;
             let s = ks.status()?;
             let replicas: Vec<Value> = ks
@@ -204,7 +208,8 @@ fn run(argv: &[String]) -> Result<Value, Fail> {
             Ok(with_warnings(json!({"leaf": leaf, "signature": hx(&sig)}), &ks))
         }
         "sync" => {
-            let a = Args::parse(rest, &["dir", "witness", "max-used-nonce"])?;
+            let a =
+                Args::parse(rest, &["dir", "witness", "max-used-nonce", "repair-missing-replica"])?;
             let n = a.uint("max-used-nonce", 32)? as u32;
             let ks = open(&a)?;
             let burnt = ks.sync_with_chain(n)?;
