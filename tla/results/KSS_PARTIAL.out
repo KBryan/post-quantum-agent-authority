@@ -1,11 +1,11 @@
 TLC2 Version 2026.12.03.193208 (rev: 5073dc5)
-Running breadth-first search Model-Checking with fp 14 and seed 2824946762192260358 with 2 workers on 15 cores with 2731MB heap and 64MB offheap memory [pid: 2434] (Mac OS X 26.6.2 aarch64, Homebrew 17.0.21.1 64bit, MSBDiskFPSet, DiskStateQueue).
+Running breadth-first search Model-Checking with fp 91 and seed -6824371729259997224 with 2 workers on 15 cores with 2731MB heap and 64MB offheap memory [pid: 79973] (Mac OS X 26.6.2 aarch64, Homebrew 17.0.21.1 64bit, MSBDiskFPSet, DiskStateQueue).
 Parsing file <repo>/tla/KeyStoreSig.tla
 Parsing file <repo>/tla/KeyStore.tla
-Parsing file <tmp>/tlc-3577573503436159327/Naturals.tla (jar:file:<tools>/tla2tools.jar!/tla2sany/StandardModules/Naturals.tla)
-Parsing file <tmp>/tlc-3577573503436159327/FiniteSets.tla (jar:file:<tools>/tla2tools.jar!/tla2sany/StandardModules/FiniteSets.tla)
-Parsing file <tmp>/tlc-3577573503436159327/TLC.tla (jar:file:<tools>/tla2tools.jar!/tla2sany/StandardModules/TLC.tla)
-Parsing file <tmp>/tlc-3577573503436159327/Sequences.tla (jar:file:<tools>/tla2tools.jar!/tla2sany/StandardModules/Sequences.tla)
+Parsing file <tmp>/tlc-8352267657103116249/Naturals.tla (jar:file:<tools>/tla2tools.jar!/tla2sany/StandardModules/Naturals.tla)
+Parsing file <tmp>/tlc-8352267657103116249/FiniteSets.tla (jar:file:<tools>/tla2tools.jar!/tla2sany/StandardModules/FiniteSets.tla)
+Parsing file <tmp>/tlc-8352267657103116249/TLC.tla (jar:file:<tools>/tla2tools.jar!/tla2sany/StandardModules/TLC.tla)
+Parsing file <tmp>/tlc-8352267657103116249/Sequences.tla (jar:file:<tools>/tla2tools.jar!/tla2sany/StandardModules/Sequences.tla)
 Semantic processing of module Naturals
 Semantic processing of module Sequences
 Semantic processing of module FiniteSets
@@ -14,9 +14,9 @@ Semantic processing of module KeyStore
 Semantic processing of module KeyStoreSig
 Linting of module KeyStore
 Linting of module KeyStoreSig
-Starting... (2026-12-05 12:56:22)
+Starting... (2026-12-05 14:49:34)
 Computing initial states...
-Finished computing initial states: 1 distinct state generated at 2026-12-05 12:56:22.
+Finished computing initial states: 1 distinct state generated at 2026-12-05 14:49:34.
 Error: Invariant AP1 is violated.
 Error: The behavior up to this point is:
 State 1: <Initial predicate>
@@ -37,21 +37,21 @@ State 1: <Initial predicate>
 /\ req = ( o1 :>
       [ pc |-> "idle",
         leaf |-> 0,
-        writing |-> FALSE,
-        todo |-> {},
         snap |->
             [ bound |-> (0 :> NoOp @@ 1 :> NoOp @@ 2 :> NoOp),
               next |-> 0,
-              floor |-> 0 ] ] @@
+              floor |-> 0 ],
+        todo |-> {},
+        writing |-> FALSE ] @@
   o2 :>
       [ pc |-> "idle",
         leaf |-> 0,
-        writing |-> FALSE,
-        todo |-> {},
         snap |->
             [ bound |-> (0 :> NoOp @@ 1 :> NoOp @@ 2 :> NoOp),
               next |-> 0,
-              floor |-> 0 ] ] )
+              floor |-> 0 ],
+        todo |-> {},
+        writing |-> FALSE ] )
 /\ jumped = {}
 /\ released = {}
 /\ halted = FALSE
@@ -73,7 +73,7 @@ State 1: <Initial predicate>
 /\ mem = [bound |-> (0 :> NoOp @@ 1 :> NoOp @@ 2 :> NoOp), next |-> 0, floor |-> 0]
 /\ outages = 0
 
-State 2: <NextSig line 156, col 8 to line 156, col 68 of module KeyStoreSig>
+State 2: <NextSig line 188, col 8 to line 188, col 68 of module KeyStoreSig>
 /\ regen = FALSE
 /\ unreach = {}
 /\ withdrawn = {}
@@ -91,21 +91,21 @@ State 2: <NextSig line 156, col 8 to line 156, col 68 of module KeyStoreSig>
 /\ req = ( o1 :>
       [ pc |-> "wrsv",
         leaf |-> 0,
-        writing |-> FALSE,
-        todo |-> {},
         snap |->
             [ bound |-> (0 :> NoOp @@ 1 :> NoOp @@ 2 :> NoOp),
               next |-> 0,
-              floor |-> 0 ] ] @@
+              floor |-> 0 ],
+        todo |-> {},
+        writing |-> FALSE ] @@
   o2 :>
       [ pc |-> "idle",
         leaf |-> 0,
-        writing |-> FALSE,
-        todo |-> {},
         snap |->
             [ bound |-> (0 :> NoOp @@ 1 :> NoOp @@ 2 :> NoOp),
               next |-> 0,
-              floor |-> 0 ] ] )
+              floor |-> 0 ],
+        todo |-> {},
+        writing |-> FALSE ] )
 /\ jumped = {}
 /\ released = {}
 /\ halted = FALSE
@@ -127,7 +127,7 @@ State 2: <NextSig line 156, col 8 to line 156, col 68 of module KeyStoreSig>
 /\ mem = [bound |-> (0 :> NoOp @@ 1 :> NoOp @@ 2 :> NoOp), next |-> 1, floor |-> 0]
 /\ outages = 0
 
-State 3: <NextSig line 156, col 8 to line 156, col 68 of module KeyStoreSig>
+State 3: <NextSig line 188, col 8 to line 188, col 68 of module KeyStoreSig>
 /\ regen = FALSE
 /\ unreach = {}
 /\ withdrawn = {}
@@ -145,21 +145,21 @@ State 3: <NextSig line 156, col 8 to line 156, col 68 of module KeyStoreSig>
 /\ req = ( o1 :>
       [ pc |-> "wrsv",
         leaf |-> 0,
-        writing |-> TRUE,
-        todo |-> {"p", "w"},
         snap |->
             [ bound |-> (0 :> NoOp @@ 1 :> NoOp @@ 2 :> NoOp),
               next |-> 1,
-              floor |-> 0 ] ] @@
+              floor |-> 0 ],
+        todo |-> {"p", "w"},
+        writing |-> TRUE ] @@
   o2 :>
       [ pc |-> "idle",
         leaf |-> 0,
-        writing |-> FALSE,
-        todo |-> {},
         snap |->
             [ bound |-> (0 :> NoOp @@ 1 :> NoOp @@ 2 :> NoOp),
               next |-> 0,
-              floor |-> 0 ] ] )
+              floor |-> 0 ],
+        todo |-> {},
+        writing |-> FALSE ] )
 /\ jumped = {}
 /\ released = {}
 /\ halted = FALSE
@@ -181,7 +181,7 @@ State 3: <NextSig line 156, col 8 to line 156, col 68 of module KeyStoreSig>
 /\ mem = [bound |-> (0 :> NoOp @@ 1 :> NoOp @@ 2 :> NoOp), next |-> 1, floor |-> 0]
 /\ outages = 0
 
-State 4: <NextSig line 156, col 8 to line 156, col 68 of module KeyStoreSig>
+State 4: <NextSig line 188, col 8 to line 188, col 68 of module KeyStoreSig>
 /\ regen = FALSE
 /\ unreach = {}
 /\ withdrawn = {}
@@ -199,21 +199,21 @@ State 4: <NextSig line 156, col 8 to line 156, col 68 of module KeyStoreSig>
 /\ req = ( o1 :>
       [ pc |-> "wrsv",
         leaf |-> 0,
-        writing |-> TRUE,
-        todo |-> {"w"},
         snap |->
             [ bound |-> (0 :> NoOp @@ 1 :> NoOp @@ 2 :> NoOp),
               next |-> 1,
-              floor |-> 0 ] ] @@
+              floor |-> 0 ],
+        todo |-> {"w"},
+        writing |-> TRUE ] @@
   o2 :>
       [ pc |-> "idle",
         leaf |-> 0,
-        writing |-> FALSE,
-        todo |-> {},
         snap |->
             [ bound |-> (0 :> NoOp @@ 1 :> NoOp @@ 2 :> NoOp),
               next |-> 0,
-              floor |-> 0 ] ] )
+              floor |-> 0 ],
+        todo |-> {},
+        writing |-> FALSE ] )
 /\ jumped = {}
 /\ released = {}
 /\ halted = FALSE
@@ -235,7 +235,7 @@ State 4: <NextSig line 156, col 8 to line 156, col 68 of module KeyStoreSig>
 /\ mem = [bound |-> (0 :> NoOp @@ 1 :> NoOp @@ 2 :> NoOp), next |-> 1, floor |-> 0]
 /\ outages = 0
 
-State 5: <NextSig line 156, col 8 to line 156, col 68 of module KeyStoreSig>
+State 5: <NextSig line 188, col 8 to line 188, col 68 of module KeyStoreSig>
 /\ regen = FALSE
 /\ unreach = {}
 /\ withdrawn = {}
@@ -253,21 +253,21 @@ State 5: <NextSig line 156, col 8 to line 156, col 68 of module KeyStoreSig>
 /\ req = ( o1 :>
       [ pc |-> "bind",
         leaf |-> 0,
-        writing |-> FALSE,
-        todo |-> {},
         snap |->
             [ bound |-> (0 :> NoOp @@ 1 :> NoOp @@ 2 :> NoOp),
               next |-> 1,
-              floor |-> 0 ] ] @@
+              floor |-> 0 ],
+        todo |-> {},
+        writing |-> FALSE ] @@
   o2 :>
       [ pc |-> "idle",
         leaf |-> 0,
-        writing |-> FALSE,
-        todo |-> {},
         snap |->
             [ bound |-> (0 :> NoOp @@ 1 :> NoOp @@ 2 :> NoOp),
               next |-> 0,
-              floor |-> 0 ] ] )
+              floor |-> 0 ],
+        todo |-> {},
+        writing |-> FALSE ] )
 /\ jumped = {}
 /\ released = {}
 /\ halted = FALSE
@@ -289,7 +289,7 @@ State 5: <NextSig line 156, col 8 to line 156, col 68 of module KeyStoreSig>
 /\ mem = [bound |-> (0 :> NoOp @@ 1 :> NoOp @@ 2 :> NoOp), next |-> 1, floor |-> 0]
 /\ outages = 0
 
-State 6: <NextSig line 156, col 8 to line 156, col 68 of module KeyStoreSig>
+State 6: <NextSig line 188, col 8 to line 188, col 68 of module KeyStoreSig>
 /\ regen = FALSE
 /\ unreach = {}
 /\ withdrawn = {}
@@ -307,21 +307,21 @@ State 6: <NextSig line 156, col 8 to line 156, col 68 of module KeyStoreSig>
 /\ req = ( o1 :>
       [ pc |-> "bind",
         leaf |-> 0,
-        writing |-> FALSE,
-        todo |-> {},
         snap |->
             [ bound |-> (0 :> NoOp @@ 1 :> NoOp @@ 2 :> NoOp),
               next |-> 1,
-              floor |-> 0 ] ] @@
+              floor |-> 0 ],
+        todo |-> {},
+        writing |-> FALSE ] @@
   o2 :>
       [ pc |-> "idle",
         leaf |-> 0,
-        writing |-> FALSE,
-        todo |-> {},
         snap |->
             [ bound |-> (0 :> NoOp @@ 1 :> NoOp @@ 2 :> NoOp),
               next |-> 0,
-              floor |-> 0 ] ] )
+              floor |-> 0 ],
+        todo |-> {},
+        writing |-> FALSE ] )
 /\ jumped = {}
 /\ released = {}
 /\ halted = FALSE
@@ -343,7 +343,7 @@ State 6: <NextSig line 156, col 8 to line 156, col 68 of module KeyStoreSig>
 /\ mem = [bound |-> (0 :> NoOp @@ 1 :> NoOp @@ 2 :> NoOp), next |-> 1, floor |-> 0]
 /\ outages = 0
 
-State 7: <NextSig line 156, col 8 to line 156, col 68 of module KeyStoreSig>
+State 7: <NextSig line 188, col 8 to line 188, col 68 of module KeyStoreSig>
 /\ regen = FALSE
 /\ unreach = {}
 /\ withdrawn = {}
@@ -361,21 +361,21 @@ State 7: <NextSig line 156, col 8 to line 156, col 68 of module KeyStoreSig>
 /\ req = ( o1 :>
       [ pc |-> "bind",
         leaf |-> 0,
-        writing |-> FALSE,
-        todo |-> {},
         snap |->
             [ bound |-> (0 :> NoOp @@ 1 :> NoOp @@ 2 :> NoOp),
               next |-> 1,
-              floor |-> 0 ] ] @@
+              floor |-> 0 ],
+        todo |-> {},
+        writing |-> FALSE ] @@
   o2 :>
       [ pc |-> "idle",
         leaf |-> 0,
-        writing |-> FALSE,
-        todo |-> {},
         snap |->
             [ bound |-> (0 :> NoOp @@ 1 :> NoOp @@ 2 :> NoOp),
               next |-> 0,
-              floor |-> 0 ] ] )
+              floor |-> 0 ],
+        todo |-> {},
+        writing |-> FALSE ] )
 /\ jumped = {}
 /\ released = {}
 /\ halted = FALSE
@@ -397,7 +397,7 @@ State 7: <NextSig line 156, col 8 to line 156, col 68 of module KeyStoreSig>
 /\ mem = [bound |-> (0 :> NoOp @@ 1 :> NoOp @@ 2 :> NoOp), next |-> 1, floor |-> 0]
 /\ outages = 0
 
-1849 states generated, 780 distinct states found, 465 states left on queue.
+2234 states generated, 939 distinct states found, 553 states left on queue.
 The depth of the complete state graph search is 7.
-Finished in 00s at (2026-12-05 12:56:22)
+Finished in 00s at (2026-12-05 14:49:34)
 exit=12 wall=0s

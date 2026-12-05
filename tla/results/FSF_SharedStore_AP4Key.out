@@ -1,0 +1,77 @@
+TLC2 Version 2026.12.03.193208 (rev: 5073dc5)
+Running breadth-first search Model-Checking with fp 96 and seed -6334097802207023927 with 2 workers on 15 cores with 2731MB heap and 64MB offheap memory [pid: 42409] (Mac OS X 26.6.2 aarch64, Homebrew 17.0.21.1 64bit, MSBDiskFPSet, DiskStateQueue).
+Parsing file <repo>/tla/FrameSignerFin.tla
+Parsing file <repo>/tla/FrameSignerAP.tla
+Parsing file <repo>/tla/FrameSigner.tla
+Parsing file <tmp>/tlc-10659874483021731795/Integers.tla (jar:file:<tools>/tla2tools.jar!/tla2sany/StandardModules/Integers.tla)
+Parsing file <tmp>/tlc-10659874483021731795/FiniteSets.tla (jar:file:<tools>/tla2tools.jar!/tla2sany/StandardModules/FiniteSets.tla)
+Parsing file <tmp>/tlc-10659874483021731795/Sequences.tla (jar:file:<tools>/tla2tools.jar!/tla2sany/StandardModules/Sequences.tla)
+Parsing file <tmp>/tlc-10659874483021731795/TLC.tla (jar:file:<tools>/tla2tools.jar!/tla2sany/StandardModules/TLC.tla)
+Parsing file <tmp>/tlc-10659874483021731795/Naturals.tla (jar:file:<tools>/tla2tools.jar!/tla2sany/StandardModules/Naturals.tla)
+Semantic processing of module Naturals
+Semantic processing of module Integers
+Semantic processing of module Sequences
+Semantic processing of module FiniteSets
+Semantic processing of module TLC
+Semantic processing of module FrameSigner
+Semantic processing of module FrameSignerAP
+Semantic processing of module FrameSignerFin
+Linting of module FrameSigner
+Linting of module FrameSignerAP
+Linting of module FrameSignerFin
+Starting... (2026-12-05 16:22:36)
+Computing initial states...
+Finished computing initial states: 2 distinct states generated at 2026-12-05 16:22:36.
+Error: Invariant AP4Key is violated.
+Error: The behavior up to this point is:
+State 1: <Initial predicate>
+/\ U = {}
+/\ vol = {}
+/\ restores = 0
+/\ intents = {}
+/\ leaked = {}
+/\ chain = [A |-> <<>>, B |-> <<>>]
+/\ released = {}
+/\ everFinal = {}
+/\ crashes = 0
+/\ base = 2
+/\ reorgs = 0
+/\ rotAuth = {}
+/\ backups = {{}}
+
+State 2: <NextFin line 30, col 12 to line 30, col 63 of module FrameSignerFin>
+/\ U = {<<"*", 0, 0>>}
+/\ vol = {}
+/\ restores = 0
+/\ intents = {[d |-> "A", n |-> 0, fr |-> "f1", bound |-> 1]}
+/\ leaked = {}
+/\ chain = [A |-> <<>>, B |-> <<>>]
+/\ released = {[t |-> 0, m |-> <<"A", 0, "f1", 1>>, q |-> 0]}
+/\ everFinal = {}
+/\ crashes = 0
+/\ base = 2
+/\ reorgs = 0
+/\ rotAuth = {}
+/\ backups = {{}}
+
+State 3: <NextFin line 30, col 12 to line 30, col 63 of module FrameSignerFin>
+/\ U = {<<"*", 0, 0>>, <<"*", 0, 1>>}
+/\ vol = {}
+/\ restores = 0
+/\ intents = { [d |-> "A", n |-> 0, fr |-> "f1", bound |-> 1],
+  [d |-> "B", n |-> 0, fr |-> "f1", bound |-> 1] }
+/\ leaked = {}
+/\ chain = [A |-> <<>>, B |-> <<>>]
+/\ released = { [t |-> 0, m |-> <<"A", 0, "f1", 1>>, q |-> 0],
+  [t |-> 0, m |-> <<"B", 0, "f1", 1>>, q |-> 1] }
+/\ everFinal = {}
+/\ crashes = 0
+/\ base = 2
+/\ reorgs = 0
+/\ rotAuth = {}
+/\ backups = {{}}
+
+34 states generated, 32 distinct states found, 26 states left on queue.
+The depth of the complete state graph search is 3.
+Finished in 00s at (2026-12-05 16:22:36)
+exit=12 wall=0s

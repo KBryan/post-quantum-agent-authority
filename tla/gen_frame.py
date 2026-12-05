@@ -54,7 +54,16 @@ CONFIGS.update({
                                  ["AP3Verifier"], [], "Spec"),
     "FSA_Bug_TwoChains_SeparateStores": ({**TWO, "SharedStore": "FALSE"}, ["AP4Leaf"], [], "Spec"),
     "FSA_Bug_RotKeepsOld": ({"RotKeepsOld": "TRUE"}, ["AP5F1"], [], "Spec"),
-    "FSA_Live_RecExhausted": ({**LIVE, "MaxNonce": 4}, [], [], "LiveSpec"),
+    # MaxTrees bounds how many trees exist; the model has no budget of recovery-key leaves.
+    "FSA_Live_NoMoreTrees": ({**LIVE, "MaxNonce": 4}, [], [], "LiveSpec"),
+})
+
+# FSF_*: FrameSignerFin.tla, AP5 with a history of final rotations, and AP4Key.
+# Run as: ./run.sh FrameSignerFin FSF_...
+CONFIGS.update({
+    "FSF_Safe_A": ({}, ["AP5"], [], "SpecFin"),                              # hold
+    "FSF_Bug_ReorgPastFinal": ({"MaxReorgs": 2}, ["AP5"], [], "SpecFin"),    # violate: finality violated
+    "FSF_SharedStore_AP4Key": (TWO, ["AP4Key"], [], "SpecFin"),              # violate: one key, two domains
 })
 
 for name, (over, inv, props, spec) in CONFIGS.items():

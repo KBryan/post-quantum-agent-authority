@@ -1,0 +1,361 @@
+TLC2 Version 2026.12.03.193208 (rev: 5073dc5)
+Running breadth-first search Model-Checking with fp 39 and seed -3868525943616170848 with 2 workers on 15 cores with 2731MB heap and 64MB offheap memory [pid: 42408] (Mac OS X 26.6.2 aarch64, Homebrew 17.0.21.1 64bit, MSBDiskFPSet, DiskStateQueue).
+Parsing file <repo>/tla/FrameSignerFin.tla
+Parsing file <repo>/tla/FrameSignerAP.tla
+Parsing file <repo>/tla/FrameSigner.tla
+Parsing file <tmp>/tlc-9145039953385743104/Integers.tla (jar:file:<tools>/tla2tools.jar!/tla2sany/StandardModules/Integers.tla)
+Parsing file <tmp>/tlc-9145039953385743104/FiniteSets.tla (jar:file:<tools>/tla2tools.jar!/tla2sany/StandardModules/FiniteSets.tla)
+Parsing file <tmp>/tlc-9145039953385743104/Sequences.tla (jar:file:<tools>/tla2tools.jar!/tla2sany/StandardModules/Sequences.tla)
+Parsing file <tmp>/tlc-9145039953385743104/TLC.tla (jar:file:<tools>/tla2tools.jar!/tla2sany/StandardModules/TLC.tla)
+Parsing file <tmp>/tlc-9145039953385743104/Naturals.tla (jar:file:<tools>/tla2tools.jar!/tla2sany/StandardModules/Naturals.tla)
+Semantic processing of module Naturals
+Semantic processing of module Integers
+Semantic processing of module Sequences
+Semantic processing of module FiniteSets
+Semantic processing of module TLC
+Semantic processing of module FrameSigner
+Semantic processing of module FrameSignerAP
+Semantic processing of module FrameSignerFin
+Linting of module FrameSigner
+Linting of module FrameSignerAP
+Linting of module FrameSignerFin
+Starting... (2026-12-05 16:22:36)
+Computing initial states...
+Finished computing initial states: 2 distinct states generated at 2026-12-05 16:22:36.
+Progress(10) at 2026-12-05 16:22:39: 249,861 states generated (249,861 s/min), 127,787 distinct states found (127,787 ds/min), 78,524 states left on queue.
+Error: Invariant AP5 is violated.
+Error: The behavior up to this point is:
+State 1: <Initial predicate>
+/\ U = {}
+/\ vol = {}
+/\ restores = 0
+/\ intents = {}
+/\ leaked = {}
+/\ chain = [A |-> <<>>]
+/\ released = {}
+/\ everFinal = {}
+/\ crashes = 0
+/\ base = 1
+/\ reorgs = 0
+/\ rotAuth = {}
+/\ backups = {{}}
+
+State 2: <NextFin line 30, col 12 to line 30, col 63 of module FrameSignerFin>
+/\ U = {}
+/\ vol = {}
+/\ restores = 0
+/\ intents = {}
+/\ leaked = {}
+/\ chain = [A |-> <<>>]
+/\ released = {}
+/\ everFinal = {}
+/\ crashes = 0
+/\ base = 1
+/\ reorgs = 0
+/\ rotAuth = {[d |-> "A", n |-> 0]}
+/\ backups = {{}}
+
+State 3: <NextFin line 30, col 12 to line 30, col 63 of module FrameSignerFin>
+/\ U = {}
+/\ vol = {}
+/\ restores = 0
+/\ intents = {}
+/\ leaked = {}
+/\ chain = [ A |->
+      << [ d |-> "A",
+           rot |-> TRUE,
+           t |-> 0,
+           n |-> 0,
+           q |-> 0,
+           fr |-> "rot",
+           fee |-> 2,
+           cap |-> 0 ] >> ]
+/\ released = {}
+/\ everFinal = {}
+/\ crashes = 0
+/\ base = 1
+/\ reorgs = 0
+/\ rotAuth = {[d |-> "A", n |-> 0]}
+/\ backups = {{}}
+
+State 4: <NextFin line 30, col 12 to line 30, col 63 of module FrameSignerFin>
+/\ U = {<<"*", 1, 0>>}
+/\ vol = {}
+/\ restores = 0
+/\ intents = {[d |-> "A", n |-> 1, fr |-> "f1", bound |-> 1]}
+/\ leaked = {}
+/\ chain = [ A |->
+      << [ d |-> "A",
+           rot |-> TRUE,
+           t |-> 0,
+           n |-> 0,
+           q |-> 0,
+           fr |-> "rot",
+           fee |-> 2,
+           cap |-> 0 ] >> ]
+/\ released = {[t |-> 1, m |-> <<"A", 1, "f1", 1>>, q |-> 0]}
+/\ everFinal = {}
+/\ crashes = 0
+/\ base = 1
+/\ reorgs = 0
+/\ rotAuth = {[d |-> "A", n |-> 0]}
+/\ backups = {{}}
+
+State 5: <NextFin line 30, col 12 to line 30, col 63 of module FrameSignerFin>
+/\ U = {<<"*", 1, 0>>}
+/\ vol = {}
+/\ restores = 0
+/\ intents = {[d |-> "A", n |-> 1, fr |-> "f1", bound |-> 1]}
+/\ leaked = {}
+/\ chain = [ A |->
+      << [ d |-> "A",
+           rot |-> TRUE,
+           t |-> 0,
+           n |-> 0,
+           q |-> 0,
+           fr |-> "rot",
+           fee |-> 2,
+           cap |-> 0 ],
+         [ d |-> "A",
+           rot |-> FALSE,
+           t |-> 1,
+           n |-> 1,
+           q |-> 0,
+           fr |-> "f1",
+           fee |-> 1,
+           cap |-> 0 ] >> ]
+/\ released = {[t |-> 1, m |-> <<"A", 1, "f1", 1>>, q |-> 0]}
+/\ everFinal = {}
+/\ crashes = 0
+/\ base = 1
+/\ reorgs = 0
+/\ rotAuth = {[d |-> "A", n |-> 0]}
+/\ backups = {{}}
+
+State 6: <NextFin line 30, col 12 to line 30, col 63 of module FrameSignerFin>
+/\ U = {<<"*", 1, 0>>, <<"*", 1, 2>>}
+/\ vol = {}
+/\ restores = 0
+/\ intents = { [d |-> "A", n |-> 1, fr |-> "f1", bound |-> 1],
+  [d |-> "A", n |-> 2, fr |-> "f1", bound |-> 1] }
+/\ leaked = {}
+/\ chain = [ A |->
+      << [ d |-> "A",
+           rot |-> TRUE,
+           t |-> 0,
+           n |-> 0,
+           q |-> 0,
+           fr |-> "rot",
+           fee |-> 2,
+           cap |-> 0 ],
+         [ d |-> "A",
+           rot |-> FALSE,
+           t |-> 1,
+           n |-> 1,
+           q |-> 0,
+           fr |-> "f1",
+           fee |-> 1,
+           cap |-> 0 ] >> ]
+/\ released = { [t |-> 1, m |-> <<"A", 1, "f1", 1>>, q |-> 0],
+  [t |-> 1, m |-> <<"A", 2, "f1", 1>>, q |-> 2] }
+/\ everFinal = {}
+/\ crashes = 0
+/\ base = 1
+/\ reorgs = 0
+/\ rotAuth = {[d |-> "A", n |-> 0]}
+/\ backups = {{}}
+
+State 7: <NextFin line 30, col 12 to line 30, col 63 of module FrameSignerFin>
+/\ U = {<<"*", 1, 0>>, <<"*", 1, 2>>}
+/\ vol = {}
+/\ restores = 0
+/\ intents = { [d |-> "A", n |-> 1, fr |-> "f1", bound |-> 1],
+  [d |-> "A", n |-> 2, fr |-> "f1", bound |-> 1] }
+/\ leaked = {}
+/\ chain = [ A |->
+      << [ d |-> "A",
+           rot |-> TRUE,
+           t |-> 0,
+           n |-> 0,
+           q |-> 0,
+           fr |-> "rot",
+           fee |-> 2,
+           cap |-> 0 ],
+         [ d |-> "A",
+           rot |-> FALSE,
+           t |-> 1,
+           n |-> 1,
+           q |-> 0,
+           fr |-> "f1",
+           fee |-> 1,
+           cap |-> 0 ],
+         [ d |-> "A",
+           rot |-> FALSE,
+           t |-> 1,
+           n |-> 2,
+           q |-> 2,
+           fr |-> "f1",
+           fee |-> 1,
+           cap |-> 0 ] >> ]
+/\ released = { [t |-> 1, m |-> <<"A", 1, "f1", 1>>, q |-> 0],
+  [t |-> 1, m |-> <<"A", 2, "f1", 1>>, q |-> 2] }
+/\ everFinal = {<<"A", 1, 0>>}
+/\ crashes = 0
+/\ base = 1
+/\ reorgs = 0
+/\ rotAuth = {[d |-> "A", n |-> 0]}
+/\ backups = {{}}
+
+State 8: <NextFin line 30, col 12 to line 30, col 63 of module FrameSignerFin>
+/\ U = {<<"*", 1, 0>>, <<"*", 1, 2>>}
+/\ vol = {}
+/\ restores = 0
+/\ intents = { [d |-> "A", n |-> 1, fr |-> "f1", bound |-> 1],
+  [d |-> "A", n |-> 2, fr |-> "f1", bound |-> 1] }
+/\ leaked = {0}
+/\ chain = [ A |->
+      << [ d |-> "A",
+           rot |-> TRUE,
+           t |-> 0,
+           n |-> 0,
+           q |-> 0,
+           fr |-> "rot",
+           fee |-> 2,
+           cap |-> 0 ],
+         [ d |-> "A",
+           rot |-> FALSE,
+           t |-> 1,
+           n |-> 1,
+           q |-> 0,
+           fr |-> "f1",
+           fee |-> 1,
+           cap |-> 0 ],
+         [ d |-> "A",
+           rot |-> FALSE,
+           t |-> 1,
+           n |-> 2,
+           q |-> 2,
+           fr |-> "f1",
+           fee |-> 1,
+           cap |-> 0 ] >> ]
+/\ released = { [t |-> 1, m |-> <<"A", 1, "f1", 1>>, q |-> 0],
+  [t |-> 1, m |-> <<"A", 2, "f1", 1>>, q |-> 2] }
+/\ everFinal = {<<"A", 1, 0>>}
+/\ crashes = 0
+/\ base = 1
+/\ reorgs = 0
+/\ rotAuth = {[d |-> "A", n |-> 0]}
+/\ backups = {{}}
+
+State 9: <NextFin line 30, col 12 to line 30, col 63 of module FrameSignerFin>
+/\ U = {<<"*", 1, 0>>, <<"*", 1, 2>>}
+/\ vol = {}
+/\ restores = 0
+/\ intents = { [d |-> "A", n |-> 1, fr |-> "f1", bound |-> 1],
+  [d |-> "A", n |-> 2, fr |-> "f1", bound |-> 1] }
+/\ leaked = {0}
+/\ chain = [ A |->
+      << [ d |-> "A",
+           rot |-> TRUE,
+           t |-> 0,
+           n |-> 0,
+           q |-> 0,
+           fr |-> "rot",
+           fee |-> 2,
+           cap |-> 0 ],
+         [ d |-> "A",
+           rot |-> FALSE,
+           t |-> 1,
+           n |-> 1,
+           q |-> 0,
+           fr |-> "f1",
+           fee |-> 1,
+           cap |-> 0 ] >> ]
+/\ released = { [t |-> 1, m |-> <<"A", 1, "f1", 1>>, q |-> 0],
+  [t |-> 1, m |-> <<"A", 2, "f1", 1>>, q |-> 2] }
+/\ everFinal = {<<"A", 1, 0>>}
+/\ crashes = 0
+/\ base = 1
+/\ reorgs = 1
+/\ rotAuth = {[d |-> "A", n |-> 0]}
+/\ backups = {{}}
+
+State 10: <NextFin line 30, col 12 to line 30, col 63 of module FrameSignerFin>
+/\ U = {<<"*", 1, 0>>, <<"*", 1, 2>>}
+/\ vol = {}
+/\ restores = 0
+/\ intents = { [d |-> "A", n |-> 1, fr |-> "f1", bound |-> 1],
+  [d |-> "A", n |-> 2, fr |-> "f1", bound |-> 1] }
+/\ leaked = {0}
+/\ chain = [A |-> <<>>]
+/\ released = { [t |-> 1, m |-> <<"A", 1, "f1", 1>>, q |-> 0],
+  [t |-> 1, m |-> <<"A", 2, "f1", 1>>, q |-> 2] }
+/\ everFinal = {<<"A", 1, 0>>}
+/\ crashes = 0
+/\ base = 1
+/\ reorgs = 2
+/\ rotAuth = {[d |-> "A", n |-> 0]}
+/\ backups = {{}}
+
+State 11: <NextFin line 30, col 12 to line 30, col 63 of module FrameSignerFin>
+/\ U = {<<"*", 1, 0>>, <<"*", 1, 2>>}
+/\ vol = {}
+/\ restores = 0
+/\ intents = { [d |-> "A", n |-> 1, fr |-> "f1", bound |-> 1],
+  [d |-> "A", n |-> 2, fr |-> "f1", bound |-> 1] }
+/\ leaked = {0}
+/\ chain = [ A |->
+      << [ d |-> "A",
+           rot |-> FALSE,
+           t |-> 0,
+           n |-> 0,
+           q |-> 0,
+           fr |-> "f1",
+           fee |-> 1,
+           cap |-> 0 ] >> ]
+/\ released = { [t |-> 1, m |-> <<"A", 1, "f1", 1>>, q |-> 0],
+  [t |-> 1, m |-> <<"A", 2, "f1", 1>>, q |-> 2] }
+/\ everFinal = {<<"A", 1, 0>>}
+/\ crashes = 0
+/\ base = 1
+/\ reorgs = 2
+/\ rotAuth = {[d |-> "A", n |-> 0]}
+/\ backups = {{}}
+
+State 12: <NextFin line 30, col 12 to line 30, col 63 of module FrameSignerFin>
+/\ U = {<<"*", 1, 0>>, <<"*", 1, 2>>}
+/\ vol = {}
+/\ restores = 0
+/\ intents = { [d |-> "A", n |-> 1, fr |-> "f1", bound |-> 1],
+  [d |-> "A", n |-> 2, fr |-> "f1", bound |-> 1] }
+/\ leaked = {0}
+/\ chain = [ A |->
+      << [ d |-> "A",
+           rot |-> FALSE,
+           t |-> 0,
+           n |-> 0,
+           q |-> 0,
+           fr |-> "f1",
+           fee |-> 1,
+           cap |-> 0 ],
+         [ d |-> "A",
+           rot |-> FALSE,
+           t |-> 0,
+           n |-> 1,
+           q |-> 2,
+           fr |-> "f1",
+           fee |-> 1,
+           cap |-> 0 ] >> ]
+/\ released = { [t |-> 1, m |-> <<"A", 1, "f1", 1>>, q |-> 0],
+  [t |-> 1, m |-> <<"A", 2, "f1", 1>>, q |-> 2] }
+/\ everFinal = {<<"A", 1, 0>>}
+/\ crashes = 0
+/\ base = 1
+/\ reorgs = 2
+/\ rotAuth = {[d |-> "A", n |-> 0]}
+/\ backups = {{}}
+
+1621057 states generated, 736206 distinct states found, 391571 states left on queue.
+The depth of the complete state graph search is 12.
+Finished in 18s at (2026-12-05 16:22:54)
+exit=12 wall=18s
