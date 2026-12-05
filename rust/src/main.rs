@@ -12,7 +12,7 @@ use std::process::ExitCode;
 
 const USAGE: &str = "\
 usage:
-  pqaa keygen  --dir D [--lms H10] [--ots W4] [--witness W]... [--reserved-tail N]
+  pqaa keygen  --dir D --witness W [--witness W]... [--lms H10] [--ots W4] [--reserved-tail N]
                [--frame-k K [--frame-n0 N]]   (an EIP-8141 frame-transaction key: K leaves
                                                per nonce from nonce N; no rotation reserve)
                [--recovery]       (a recovery key of PqaaFrameAccountR: signs rotations only,
@@ -36,6 +36,9 @@ usage:
    e.g. a new witness; only after checking that no replica was rolled back)
   (--retire-replica R: drop R, a replica recorded in the state files but no longer configured,
    e.g. a lost witness; only after checking that no remaining replica was rolled back)
+  (--insecure-no-witness: keygen, and every command that opens a key, refuse a replica set
+   with no witness (spec §7.2: a lone replica can be rolled back and sign a used leaf again).
+   This flag accepts that risk for one call; it is never stored, and each use warns on stderr)
   pqaa verify  --public-key 0x.. (--digest 0x<32 bytes> | --message 0x..) --signature 0x..
   pqaa keyid   --public-key 0x..
   pqaa vectors --out FILE
@@ -73,7 +76,7 @@ struct Args {
     flags: Vec<String>,
 }
 
-const FLAGS: &[&str] = &["for-rotation", "recovery"];
+const FLAGS: &[&str] = &["for-rotation", "recovery", "insecure-no-witness"];
 const REPEATABLE: &[&str] = &["witness", "repair-missing-replica", "retire-replica"];
 
 impl Args {
@@ -147,8 +150,24 @@ fn open(a: &Args) -> Result<KeyStore, Fail> {
     let opts = OpenOptions {
         repair_missing_replicas: a.all("repair-missing-replica"),
         retire_replicas: a.all("retire-replica"),
+        insecure_no_witness: a.flag("insecure-no-witness"),
     };
-    Ok(KeyStore::open_dir_with(&PathBuf::from(a.req("dir")?), &a.all("witness"), &opts)?)
+    let ks = KeyStore::open_dir_with(&PathBuf::from(a.req("dir")?), &a.all("witness"), &opts)?;
+    warn_if_insecure(&ks);
+    Ok(ks)
+}
+
+/// The store runs on its primary alone (only possible with --insecure-no-witness): say so on
+/// stderr, every time.
+fn warn_if_insecure(ks: &KeyStore) {
+    if ks.insecure_no_witness() {
+        eprintln!(
+            "{}",
+            json!({"warning": "INSECURE: --insecure-no-witness: this key has no witness replica. \
+                A rollback of its only replica (snapshot, backup restore, VM clone) can make it \
+                sign a used leaf again, which enables forgery (spec §7.2)"})
+        );
+    }
 }
 
 fn key_info(ks: &KeyStore) -> Value {
@@ -200,6 +219,7 @@ fn run(argv: &[String]) -> Result<Value, Fail> {
                     "frame-k",
                     "frame-n0",
                     "recovery",
+                    "insecure-no-witness",
                 ],
             )?;
             let lms = LmsType::parse(a.get("lms").unwrap_or("H10"))
@@ -223,6 +243,7 @@ fn run(argv: &[String]) -> Result<Value, Fail> {
                 None => KeygenOptions::new(lms, ots),
             };
             o.witnesses = a.all("witness");
+            o.insecure_no_witness = a.flag("insecure-no-witness");
             if a.get("reserved-tail").is_some() {
                 o.reserved_tail = a.uint("reserved-tail", 32)? as u32;
             } else if o.frame.is_none() {
@@ -230,6 +251,7 @@ fn run(argv: &[String]) -> Result<Value, Fail> {
             }
             let start = std::time::Instant::now();
             let ks = KeyStore::create_dir(&PathBuf::from(a.req("dir")?), &o)?;
+            warn_if_insecure(&ks);
             let mut v = key_info(&ks);
             v["reservedTail"] = json!(o.reserved_tail);
             v["replicas"] = json!(ks.replicas());
@@ -237,13 +259,21 @@ fn run(argv: &[String]) -> Result<Value, Fail> {
             Ok(with_warnings(v, &ks))
         }
         "pubkey" => {
-            let a = Args::parse(rest, &["dir", "witness"])?;
+            let a = Args::parse(rest, &["dir", "witness", "insecure-no-witness"])?;
             let ks = open(&a)?;
             Ok(with_warnings(key_info(&ks), &ks))
         }
         "status" => {
-            let a =
-                Args::parse(rest, &["dir", "witness", "repair-missing-replica", "retire-replica"])?;
+            let a = Args::parse(
+                rest,
+                &[
+                    "dir",
+                    "witness",
+                    "repair-missing-replica",
+                    "retire-replica",
+                    "insecure-no-witness",
+                ],
+            )?;
             let ks = open(&a)?;
             let s = ks.status()?;
             let replicas: Vec<Value> = ks
@@ -261,18 +291,20 @@ fn run(argv: &[String]) -> Result<Value, Fail> {
                 "bound": s.bound,
                 "burnt": s.burnt,
                 "replicas": replicas,
+                "insecure_no_witness": ks.insecure_no_witness(),
             });
             Ok(with_warnings(v, &ks))
         }
         "reserve" => {
-            let a = Args::parse(rest, &["dir", "witness", "for-rotation"])?;
+            let a = Args::parse(rest, &["dir", "witness", "for-rotation", "insecure-no-witness"])?;
             let ks = open(&a)?;
             let leaf =
                 if a.flag("for-rotation") { ks.reserve_for_rotation()? } else { ks.reserve()? };
             Ok(with_warnings(json!({"leaf": leaf}), &ks))
         }
         "sign" => {
-            let a = Args::parse(rest, &["dir", "witness", "leaf", "digest"])?;
+            let a =
+                Args::parse(rest, &["dir", "witness", "leaf", "digest", "insecure-no-witness"])?;
             let leaf = a.uint("leaf", 32)? as u32;
             let digest = a.hex_n::<32>("digest")?;
             let ks = open(&a)?;
@@ -282,7 +314,14 @@ fn run(argv: &[String]) -> Result<Value, Fail> {
         "sync" => {
             let a = Args::parse(
                 rest,
-                &["dir", "witness", "max-used-nonce", "repair-missing-replica", "retire-replica"],
+                &[
+                    "dir",
+                    "witness",
+                    "max-used-nonce",
+                    "repair-missing-replica",
+                    "retire-replica",
+                    "insecure-no-witness",
+                ],
             )?;
             let n = a.uint("max-used-nonce", 32)? as u32;
             let ks = open(&a)?;
@@ -299,7 +338,16 @@ fn run(argv: &[String]) -> Result<Value, Fail> {
         "frame-sign" => {
             let a = Args::parse(
                 rest,
-                &["dir", "witness", "tx", "nonce", "sig-hash", "strategy", "recovery-floor"],
+                &[
+                    "dir",
+                    "witness",
+                    "tx",
+                    "nonce",
+                    "sig-hash",
+                    "strategy",
+                    "recovery-floor",
+                    "insecure-no-witness",
+                ],
             )?;
             if a.get("recovery-floor").is_some() {
                 return recovery_sign(&a);
@@ -369,7 +417,14 @@ fn run(argv: &[String]) -> Result<Value, Fail> {
         "frame-sync" => {
             let a = Args::parse(
                 rest,
-                &["dir", "witness", "account-nonce", "recovery-floor", "repair-missing-replica"],
+                &[
+                    "dir",
+                    "witness",
+                    "account-nonce",
+                    "recovery-floor",
+                    "repair-missing-replica",
+                    "insecure-no-witness",
+                ],
             )?;
             let by_nonce = match (a.get("account-nonce"), a.get("recovery-floor")) {
                 (Some(_), None) => Some(a.uint("account-nonce", 64)?),
@@ -385,7 +440,7 @@ fn run(argv: &[String]) -> Result<Value, Fail> {
             Ok(with_warnings(json!({"next": next, "burnt": burnt}), &ks))
         }
         "frame-rotate-data" => {
-            let a = Args::parse(rest, &["dir", "witness"])?;
+            let a = Args::parse(rest, &["dir", "witness", "insecure-no-witness"])?;
             let ks = open(&a)?;
             let pk = ks.lms_public_key();
             let fp = ks.frame_params();

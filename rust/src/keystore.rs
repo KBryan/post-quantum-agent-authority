@@ -111,6 +111,12 @@ pub enum Error {
         missing: Vec<PathBuf>,
         present: Vec<(PathBuf, u32)>,
     },
+    /// The replica set has no witness: only the primary. Spec §7.2 requires a primary and at
+    /// least one witness on an independent medium, because a single replica can be rolled
+    /// back (snapshot, backup restore, VM clone) and then sign a used leaf again. Nothing
+    /// was created, read into the store or written. Configure a witness, or pass
+    /// [`KeygenOptions::insecure_no_witness`] / [`OpenOptions::insecure_no_witness`].
+    NoWitness,
     /// A replica recorded in the state files is not among the configured replicas (it was
     /// deleted from `key.json`, or a witness added with `--witness` was left off). Opening
     /// on fewer replicas would lose the rollback evidence they hold. No state file was
@@ -206,6 +212,14 @@ impl fmt::Display for Error {
                      --repair-missing-replica DIR) to rewrite them"
                 )
             }
+            Self::NoWitness => write!(
+                f,
+                "no witness replica: spec §7.2 requires a primary and at least one witness on an \
+                 independent medium, since a single replica can be rolled back and then sign a \
+                 used leaf again. Pass --witness DIR (for an existing key, also \
+                 --repair-missing-replica DIR once to initialise it), or --insecure-no-witness \
+                 to accept that risk for this call only"
+            ),
             Self::ReplicaDropped { dropped, configured } => {
                 write!(f, "replica(s) recorded in the state files but not configured: ")?;
                 for (i, p) in dropped.iter().enumerate() {
@@ -317,6 +331,11 @@ pub struct OpenOptions {
     /// remaining replica was rolled back. Without it, a recorded replica that is not
     /// configured makes the open fail with [`Error::ReplicaDropped`].
     pub retire_replicas: Vec<PathBuf>,
+    /// Open even if the replica set (recorded witnesses plus `extra_witnesses`) holds no
+    /// witness. Insecure: see [`Error::NoWitness`]. It applies to this open only and is
+    /// never persisted, so every use must state it again. Without it such an open fails
+    /// with [`Error::NoWitness`].
+    pub insecure_no_witness: bool,
 }
 
 // ---------------------------------------------------------------------------------------
@@ -578,6 +597,11 @@ pub struct KeygenOptions {
     /// `Some`: a frame-transaction key (EIP-8141 nonce windows); `reserved_tail` must be 0,
     /// because rotating such a key is the recovery key's job, not a leaf of this one.
     pub frame: Option<FrameParams>,
+    /// Create the key even with no witness. Insecure: see [`Error::NoWitness`]. It is not
+    /// recorded in `key.json`; every later open of the key needs
+    /// [`OpenOptions::insecure_no_witness`] until a witness is added. Without it, keygen with
+    /// no witness fails with [`Error::NoWitness`].
+    pub insecure_no_witness: bool,
 }
 
 impl KeygenOptions {
@@ -589,6 +613,7 @@ impl KeygenOptions {
             reserved_tail: DEFAULT_RESERVED_TAIL,
             seed: None,
             frame: None,
+            insecure_no_witness: false,
         }
     }
 
@@ -711,6 +736,11 @@ impl KeyStore {
     /// Generates a key in `dir` (which must not already hold one) and initialises the state
     /// in every replica. `key.json` is written last and marks a complete key.
     pub fn create(fs: Arc<dyn Vfs>, dir: &Path, opts: &KeygenOptions) -> Result<Self, Error> {
+        // Before any file system effect. A witness that resolves to the primary is refused by
+        // `canonical_dirs`, so a non-empty list always yields at least one witness replica.
+        if opts.witnesses.is_empty() && !opts.insecure_no_witness {
+            return Err(Error::NoWitness);
+        }
         let capacity = opts.lms.leaves();
         if opts.reserved_tail >= capacity {
             return Err(Error::InvalidArgument(format!(
@@ -842,6 +872,10 @@ impl KeyStore {
         let mut witnesses = meta.witnesses.clone();
         witnesses.extend(extra_witnesses.iter().cloned());
         let replicas = canonical_dirs(fs.as_ref(), &primary, &witnesses, false)?;
+        // Before any write (the tree cache rebuild below writes to the primary).
+        if replicas.len() < 2 && !opts.insecure_no_witness {
+            return Err(Error::NoWitness);
+        }
 
         let mut warnings = Vec::new();
         let tree_path = primary.join(TREE_FILE);
@@ -940,6 +974,11 @@ impl KeyStore {
     }
     pub fn replicas(&self) -> &[PathBuf] {
         &self.replicas
+    }
+    /// `true` if this store runs on its primary alone, which is possible only with the
+    /// `insecure_no_witness` opt-in ([`Error::NoWitness`]).
+    pub fn insecure_no_witness(&self) -> bool {
+        self.replicas.len() < 2
     }
     /// `Some` for a frame-transaction key.
     pub fn frame_params(&self) -> Option<FrameParams> {

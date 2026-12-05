@@ -21,6 +21,17 @@ fn dg(i: u32) -> [u8; 32] {
     keccak256(&i.to_be_bytes())
 }
 
+/// `KeyStore::create_dir` with a witness at `<dir>/witness` when `o` names none: keygen
+/// refuses a key without a witness (spec §7.2). Single-replica behaviour is not the subject
+/// of these tests.
+fn create(dir: &Path, o: &KeygenOptions) -> Result<KeyStore, Error> {
+    let mut o = o.clone();
+    if o.witnesses.is_empty() {
+        o.witnesses = vec![dir.join("witness")];
+    }
+    KeyStore::create_dir(dir, &o)
+}
+
 fn frame_opts(k: u32, n0: u64) -> KeygenOptions {
     let mut o = KeygenOptions::frame(LmsType::H5, OtsType::W2, k, n0);
     o.seed = Some(([3; 32], [4; 16]));
@@ -35,7 +46,7 @@ fn verify_leaf(ks: &KeyStore, digest: &[u8; 32], sig: &[u8]) -> u32 {
 #[test]
 fn window_allocation_and_exhaustion() {
     let dir = tempfile::tempdir().unwrap();
-    let ks = KeyStore::create_dir(dir.path(), &frame_opts(4, 0)).unwrap();
+    let ks = create(dir.path(), &frame_opts(4, 0)).unwrap();
     // nonce 2: leaves 8..12, in order, one per distinct digest
     for (i, want) in (8..12).enumerate() {
         let (leaf, sig, reused) = ks.frame_sign(2, &dg(i as u32)).unwrap();
@@ -60,7 +71,7 @@ fn window_allocation_and_exhaustion() {
 #[test]
 fn skipping_ahead_never_reuses() {
     let dir = tempfile::tempdir().unwrap();
-    let ks = KeyStore::create_dir(dir.path(), &frame_opts(4, 0)).unwrap();
+    let ks = create(dir.path(), &frame_opts(4, 0)).unwrap();
     assert_eq!(ks.frame_sign(1, &dg(1)).unwrap().0, 4);
     assert_eq!(ks.frame_sign(5, &dg(2)).unwrap().0, 20);
     // nonce 1 again (e.g. a reorg brought it back): a new variant would need a fresh leaf
@@ -75,7 +86,7 @@ fn skipping_ahead_never_reuses() {
 #[test]
 fn sync_burns_dead_windows_only() {
     let dir = tempfile::tempdir().unwrap();
-    let ks = KeyStore::create_dir(dir.path(), &frame_opts(4, 0)).unwrap();
+    let ks = create(dir.path(), &frame_opts(4, 0)).unwrap();
     ks.frame_sign(0, &dg(0)).unwrap();
     assert_eq!(ks.frame_sync(3).unwrap(), 11); // leaves 1..12 burnt
     assert_eq!(ks.status().unwrap().next, 12);
@@ -93,7 +104,7 @@ fn sync_burns_dead_windows_only() {
 #[test]
 fn start_nonce_and_range() {
     let dir = tempfile::tempdir().unwrap();
-    let ks = KeyStore::create_dir(dir.path(), &frame_opts(4, 100)).unwrap();
+    let ks = create(dir.path(), &frame_opts(4, 100)).unwrap();
     assert!(matches!(ks.frame_sign(99, &dg(0)), Err(Error::NonceOutOfRange { nonce: 99 })));
     assert_eq!(ks.frame_sign(100, &dg(0)).unwrap().0, 0);
     assert_eq!(ks.frame_sign(107, &dg(1)).unwrap().0, 28);
@@ -104,7 +115,7 @@ fn start_nonce_and_range() {
 #[test]
 fn one_purpose_per_key() {
     let dir = tempfile::tempdir().unwrap();
-    let fk = KeyStore::create_dir(dir.path(), &frame_opts(4, 0)).unwrap();
+    let fk = create(dir.path(), &frame_opts(4, 0)).unwrap();
     assert!(matches!(fk.reserve(), Err(Error::WrongPurpose(_))));
     assert!(matches!(fk.reserve_for_rotation(), Err(Error::WrongPurpose(_))));
     assert!(matches!(fk.sync_with_chain(3), Err(Error::WrongPurpose(_))));
@@ -114,27 +125,24 @@ fn one_purpose_per_key() {
     let dir2 = tempfile::tempdir().unwrap();
     let mut o = KeygenOptions::new(LmsType::H5, OtsType::W2);
     o.seed = Some(([5; 32], [6; 16]));
-    let ek = KeyStore::create_dir(dir2.path(), &o).unwrap();
+    let ek = create(dir2.path(), &o).unwrap();
     assert!(matches!(ek.frame_sign(0, &dg(0)), Err(Error::WrongPurpose(_))));
     assert!(matches!(ek.frame_sync(1), Err(Error::WrongPurpose(_))));
     // keygen refuses a rotation reserve on a frame key, and K = 0 / K beyond the tree
     let mut bad = frame_opts(4, 0);
     bad.reserved_tail = 1;
     let d3 = tempfile::tempdir().unwrap();
-    assert!(matches!(KeyStore::create_dir(d3.path(), &bad), Err(Error::InvalidArgument(_))));
+    assert!(matches!(create(d3.path(), &bad), Err(Error::InvalidArgument(_))));
     for k in [0, 33] {
         let d4 = tempfile::tempdir().unwrap();
-        assert!(matches!(
-            KeyStore::create_dir(d4.path(), &frame_opts(k, 0)),
-            Err(Error::InvalidArgument(_))
-        ));
+        assert!(matches!(create(d4.path(), &frame_opts(k, 0)), Err(Error::InvalidArgument(_))));
     }
 }
 
 #[test]
 fn frame_params_survive_reopen() {
     let dir = tempfile::tempdir().unwrap();
-    KeyStore::create_dir(dir.path(), &frame_opts(4, 7)).unwrap();
+    create(dir.path(), &frame_opts(4, 7)).unwrap();
     let ks = KeyStore::open_dir(dir.path(), &[]).unwrap();
     assert_eq!(
         ks.frame_params(),
@@ -149,7 +157,7 @@ fn frame_params_survive_reopen() {
 #[test]
 fn tampered_params_never_reuse() {
     let dir = tempfile::tempdir().unwrap();
-    let ks = KeyStore::create_dir(dir.path(), &frame_opts(4, 0)).unwrap();
+    let ks = create(dir.path(), &frame_opts(4, 0)).unwrap();
     let mut used: BTreeMap<u32, [u8; 32]> = BTreeMap::new();
     let (l, ..) = ks.frame_sign(1, &dg(1)).unwrap();
     used.insert(l, dg(1));
@@ -180,7 +188,7 @@ fn tampered_params_never_reuse() {
 #[test]
 fn concurrent_signers_never_share_a_leaf() {
     let dir = tempfile::tempdir().unwrap();
-    KeyStore::create_dir(dir.path(), &frame_opts(4, 0)).unwrap();
+    create(dir.path(), &frame_opts(4, 0)).unwrap();
     let path = dir.path().to_path_buf();
     let handles: Vec<_> = (0..8u32)
         .map(|t| {
