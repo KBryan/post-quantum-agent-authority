@@ -452,10 +452,23 @@ edit is the path of the `KSF_Bug_LowerNext_Reuse` counterexample.
 
 | Config | Allocator | Expected | Result |
 |---|---|---|---|
-| `KSF_AMONO_Small` | as in Rust | hold | **holds** [MC]: 34,576,345 distinct states, depth 43, 508 s |
-| `KSF_AMONO` | as in Rust | hold | **did not finish.** Stopped after 92 minutes with no violation: 393,250,127 distinct states, depth 22, 162 million states still queued and the queue still growing |
+| `KSF_AMONO_Small` | as in Rust | hold | **holds** [MC]: 39,528,539 distinct states, depth 44, 656 s |
+| `KSF_AMONO` | as in Rust | hold | **INCOMPLETE** (30-min budget), no violation: 121,069,018 distinct states, BFS level 19. An earlier 92-minute run, before the retry repair below, reached 393,250,127 states at depth 22 without finishing |
 | `KSF_Bug_LowerNext` | first unbound leaf of the window; `next := leaf + 1`, even if that lowers it | violate | `MonoNext` violated, 51 distinct states |
-| `KSF_Bug_LowerNext_Reuse` | same, without `MonoNext` | violate | `HandedOnce` violated, 932,268 distinct states. Leaf 0's reservation reaches both replicas, then a crash, `K` is edited to 1, and leaf 0 is handed out again |
+| `KSF_Bug_LowerNext_Reuse` | same, without `MonoNext` | violate | `HandedOnce` violated, 1,041,170 distinct states. Leaf 0's reservation reaches both replicas, then a crash, `K` is edited to 1, and leaf 0 is handed out again |
+
+**Retry repair (Phase 3).** `FrameReserve`'s retry branch, for a digest already bound in the
+window, used to go straight to `"sign"`. A binding left only in memory by a failed write could
+then be signed without ever being durable. The Rust code never does this. `frame_sign` signs
+through `sign()`, which runs a transaction first. That transaction re-reads every replica and,
+if any differs from the merged state, writes the merged state to all of them before signing.
+The retry now goes through `"wbind"`, a durable write and then the signature, exactly like
+`KeyStore.tla`'s `Reserve`. The four results above are from the repaired model. The model
+change explains why the counts moved.
+
+**`Limit` is not needed here.** `FrameReserve` does not apply `KeyStore.tla`'s `Limit(o)`. A
+frame key has no exhaustion reserve: keygen refuses `reserved_tail ≠ 0` for frame keys, and every
+`KSF` configuration sets `R = 0`. So `Limit(o) = N`, and `hi <= N` already enforces it.
 
 A first version recorded `HandedOnce` at allocation in memory. TLC then found a false
 counterexample: a crash before the reservation was durable, after which the leaf was handed out
