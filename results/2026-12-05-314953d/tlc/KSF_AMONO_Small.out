@@ -1,0 +1,40 @@
+TLC2 Version 2026.12.03.193208 (rev: 5073dc5)
+Running breadth-first search Model-Checking with fp 91 and seed -8381515400229956225 with 2 workers on 15 cores with 2731MB heap and 64MB offheap memory [pid: 45317] (Mac OS X 26.6.2 aarch64, Homebrew 17.0.21.1 64bit, MSBDiskFPSet, DiskStateQueue).
+Parsing file <scratch>/p1/tla/KeyStoreFrame.tla
+Parsing file <scratch>/p1/tla/KeyStore.tla
+Parsing file /private/var/folders/j2/1d889q1n46x2bn9n3htbj15m0000gn/T/tlc-18126954896185284121/Naturals.tla (jar:file:<scratch>/tlc-1.8.0-20261203/tla2tools.jar!/tla2sany/StandardModules/Naturals.tla)
+Parsing file /private/var/folders/j2/1d889q1n46x2bn9n3htbj15m0000gn/T/tlc-18126954896185284121/FiniteSets.tla (jar:file:<scratch>/tlc-1.8.0-20261203/tla2tools.jar!/tla2sany/StandardModules/FiniteSets.tla)
+Parsing file /private/var/folders/j2/1d889q1n46x2bn9n3htbj15m0000gn/T/tlc-18126954896185284121/TLC.tla (jar:file:<scratch>/tlc-1.8.0-20261203/tla2tools.jar!/tla2sany/StandardModules/TLC.tla)
+Parsing file /private/var/folders/j2/1d889q1n46x2bn9n3htbj15m0000gn/T/tlc-18126954896185284121/Sequences.tla (jar:file:<scratch>/tlc-1.8.0-20261203/tla2tools.jar!/tla2sany/StandardModules/Sequences.tla)
+Semantic processing of module Naturals
+Semantic processing of module Sequences
+Semantic processing of module FiniteSets
+Semantic processing of module TLC
+Semantic processing of module KeyStore
+Semantic processing of module KeyStoreFrame
+Linting of module KeyStore
+Linting of module KeyStoreFrame
+Starting... (2026-12-05 09:13:25)
+Computing initial states...
+Finished computing initial states: 1 distinct state generated at 2026-12-05 09:13:25.
+Progress(15) at 2026-12-05 09:13:28: 652,117 states generated (652,117 s/min), 243,995 distinct states found (243,995 ds/min), 109,955 states left on queue.
+Progress(21) at 2026-12-05 09:14:28: 13,062,070 states generated (12,409,953 s/min), 4,431,728 distinct states found (4,187,733 ds/min), 1,325,161 states left on queue.
+Progress(24) at 2026-12-05 09:15:29: 25,981,030 states generated (12,918,960 s/min), 8,632,056 distinct states found (4,200,328 ds/min), 1,965,217 states left on queue.
+Progress(25) at 2026-12-05 09:16:29: 37,628,321 states generated (11,647,291 s/min), 12,475,154 distinct states found (3,843,098 ds/min), 2,671,245 states left on queue.
+Progress(27) at 2026-12-05 09:17:29: 49,716,836 states generated (12,088,515 s/min), 16,232,139 distinct states found (3,756,985 ds/min), 2,850,742 states left on queue.
+Progress(28) at 2026-12-05 09:18:29: 59,288,467 states generated (9,571,631 s/min), 19,204,751 distinct states found (2,972,612 ds/min), 2,845,876 states left on queue.
+Progress(29) at 2026-12-05 09:19:29: 71,168,870 states generated (11,880,403 s/min), 22,957,306 distinct states found (3,752,555 ds/min), 2,800,982 states left on queue.
+Progress(30) at 2026-12-05 09:20:29: 80,493,336 states generated (9,324,466 s/min), 25,884,021 distinct states found (2,926,715 ds/min), 2,665,458 states left on queue.
+Progress(32) at 2026-12-05 09:21:29: 91,843,334 states generated (11,349,998 s/min), 29,328,976 distinct states found (3,444,955 ds/min), 2,124,994 states left on queue.
+Progress(33) at 2026-12-05 09:22:29: 100,350,062 states generated (8,506,728 s/min), 31,913,159 distinct states found (2,584,183 ds/min), 1,536,401 states left on queue.
+Progress(36) at 2026-12-05 09:23:29: 107,910,163 states generated (7,560,101 s/min), 34,134,334 distinct states found (2,221,175 ds/min), 473,834 states left on queue.
+Model checking completed. No error has been found.
+  Estimates of the probability that TLC did not check all reachable states
+  because two distinct states had the same fingerprint:
+  calculated (optimistic):  val = 1.4E-4
+  based on the actual fingerprints:  val = 7.0E-5
+109475154 states generated, 34576345 distinct states found, 0 states left on queue.
+The depth of the complete state graph search is 43.
+The average outdegree of the complete state graph is 1 (minimum is 0, the maximum 11 and the 95th percentile is 4).
+Finished in 10min 16s at (2026-12-05 09:23:41)
+exit=0 wall=616s

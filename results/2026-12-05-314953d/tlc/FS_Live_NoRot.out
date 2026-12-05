@@ -1,0 +1,104 @@
+TLC2 Version 2026.12.03.193208 (rev: 5073dc5)
+Running breadth-first search Model-Checking with fp 19 and seed 3423710380919530515 with 2 workers on 15 cores with 2731MB heap and 64MB offheap memory [pid: 34521] (Mac OS X 26.6.2 aarch64, Homebrew 17.0.21.1 64bit, MSBDiskFPSet, DiskStateQueue).
+Parsing file <scratch>/p1/tla/FrameSigner.tla
+Parsing file /private/var/folders/j2/1d889q1n46x2bn9n3htbj15m0000gn/T/tlc-14318131542603465598/Integers.tla (jar:file:<scratch>/tlc-1.8.0-20261203/tla2tools.jar!/tla2sany/StandardModules/Integers.tla)
+Parsing file /private/var/folders/j2/1d889q1n46x2bn9n3htbj15m0000gn/T/tlc-14318131542603465598/FiniteSets.tla (jar:file:<scratch>/tlc-1.8.0-20261203/tla2tools.jar!/tla2sany/StandardModules/FiniteSets.tla)
+Parsing file /private/var/folders/j2/1d889q1n46x2bn9n3htbj15m0000gn/T/tlc-14318131542603465598/Sequences.tla (jar:file:<scratch>/tlc-1.8.0-20261203/tla2tools.jar!/tla2sany/StandardModules/Sequences.tla)
+Parsing file /private/var/folders/j2/1d889q1n46x2bn9n3htbj15m0000gn/T/tlc-14318131542603465598/TLC.tla (jar:file:<scratch>/tlc-1.8.0-20261203/tla2tools.jar!/tla2sany/StandardModules/TLC.tla)
+Parsing file /private/var/folders/j2/1d889q1n46x2bn9n3htbj15m0000gn/T/tlc-14318131542603465598/Naturals.tla (jar:file:<scratch>/tlc-1.8.0-20261203/tla2tools.jar!/tla2sany/StandardModules/Naturals.tla)
+Semantic processing of module Naturals
+Semantic processing of module Integers
+Semantic processing of module Sequences
+Semantic processing of module FiniteSets
+Semantic processing of module TLC
+Semantic processing of module FrameSigner
+Linting of module FrameSigner
+Starting... (2026-12-05 09:04:19)
+Implied-temporal checking--satisfiability problem has 1 branches.
+Computing initial states...
+Finished computing initial states: 2 distinct states generated at 2026-12-05 09:04:19.
+Progress(5) at 2026-12-05 09:04:19: 41 states generated, 22 distinct states found, 0 states left on queue.
+Checking temporal properties for the complete state space with 22 total distinct states at (2026-12-05 09:04:19)
+Error: Temporal property Progress was violated.
+
+Error: The following behavior constitutes a counter-example:
+
+State 1: <Initial predicate>
+/\ U = {}
+/\ vol = {}
+/\ restores = 0
+/\ intents = {}
+/\ leaked = {}
+/\ chain = [A |-> <<>>]
+/\ released = {}
+/\ crashes = 0
+/\ base = 2
+/\ reorgs = 0
+/\ rotAuth = {}
+/\ backups = {{}}
+
+State 2: <Sign("A") line 156, col 8 to line 168, col 88 of module FrameSigner>
+/\ U = {<<"*", 0, 0>>}
+/\ vol = {}
+/\ restores = 0
+/\ intents = {[d |-> "A", n |-> 0, fr |-> "f1", bound |-> 2]}
+/\ leaked = {}
+/\ chain = [A |-> <<>>]
+/\ released = {[q |-> 0, t |-> 0, m |-> <<"A", 0, "f1", 2>>]}
+/\ crashes = 0
+/\ base = 2
+/\ reorgs = 0
+/\ rotAuth = {}
+/\ backups = {{}}
+
+State 3: <Include("A") line 144, col 5 to line 148, col 46 of module FrameSigner>
+/\ U = {<<"*", 0, 0>>}
+/\ vol = {}
+/\ restores = 0
+/\ intents = {[d |-> "A", n |-> 0, fr |-> "f1", bound |-> 2]}
+/\ leaked = {}
+/\ chain = [ A |->
+      << [ d |-> "A",
+           rot |-> FALSE,
+           n |-> 0,
+           q |-> 0,
+           t |-> 0,
+           fr |-> "f1",
+           fee |-> 2,
+           cap |-> 0 ] >> ]
+/\ released = {[q |-> 0, t |-> 0, m |-> <<"A", 0, "f1", 2>>]}
+/\ crashes = 0
+/\ base = 2
+/\ reorgs = 0
+/\ rotAuth = {}
+/\ backups = {{}}
+
+State 4: <Tick line 246, col 5 to line 248, col 46 of module FrameSigner>
+/\ U = {<<"*", 0, 0>>}
+/\ vol = {}
+/\ restores = 0
+/\ intents = {[d |-> "A", n |-> 0, fr |-> "f1", bound |-> 2]}
+/\ leaked = {}
+/\ chain = [ A |->
+      << [ d |-> "A",
+           rot |-> FALSE,
+           n |-> 0,
+           q |-> 0,
+           t |-> 0,
+           fr |-> "f1",
+           fee |-> 2,
+           cap |-> 0 ] >> ]
+/\ released = {[q |-> 0, t |-> 0, m |-> <<"A", 0, "f1", 2>>]}
+/\ crashes = 0
+/\ base = 1
+/\ reorgs = 0
+/\ rotAuth = {}
+/\ backups = {{}}
+
+Back to state 3: <Tick line 246, col 5 to line 248, col 46 of module FrameSigner>
+
+Finished checking temporal properties in 00s at 2026-12-05 09:04:19
+41 states generated, 22 distinct states found, 0 states left on queue.
+The depth of the complete state graph search is 5.
+Finished in 00s at (2026-12-05 09:04:19)
+exit=13 wall=1s

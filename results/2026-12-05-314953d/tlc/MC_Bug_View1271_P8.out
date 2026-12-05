@@ -1,0 +1,87 @@
+TLC2 Version 2026.12.03.193208 (rev: 5073dc5)
+Running breadth-first search Model-Checking with fp 92 and seed -2577341145390848753 with 2 workers on 15 cores with 2731MB heap and 64MB offheap memory [pid: 34040] (Mac OS X 26.6.2 aarch64, Homebrew 17.0.21.1 64bit, MSBDiskFPSet, DiskStateQueue).
+Parsing file <scratch>/p1/tla/MCAccount.tla
+Parsing file <scratch>/p1/tla/Account.tla
+Parsing file /private/var/folders/j2/1d889q1n46x2bn9n3htbj15m0000gn/T/tlc-7239211442137670179/Naturals.tla (jar:file:<scratch>/tlc-1.8.0-20261203/tla2tools.jar!/tla2sany/StandardModules/Naturals.tla)
+Parsing file /private/var/folders/j2/1d889q1n46x2bn9n3htbj15m0000gn/T/tlc-7239211442137670179/Sequences.tla (jar:file:<scratch>/tlc-1.8.0-20261203/tla2tools.jar!/tla2sany/StandardModules/Sequences.tla)
+Parsing file /private/var/folders/j2/1d889q1n46x2bn9n3htbj15m0000gn/T/tlc-7239211442137670179/FiniteSets.tla (jar:file:<scratch>/tlc-1.8.0-20261203/tla2tools.jar!/tla2sany/StandardModules/FiniteSets.tla)
+Parsing file /private/var/folders/j2/1d889q1n46x2bn9n3htbj15m0000gn/T/tlc-7239211442137670179/TLC.tla (jar:file:<scratch>/tlc-1.8.0-20261203/tla2tools.jar!/tla2sany/StandardModules/TLC.tla)
+Semantic processing of module Naturals
+Semantic processing of module Sequences
+Semantic processing of module FiniteSets
+Semantic processing of module TLC
+Semantic processing of module Account
+Semantic processing of module MCAccount
+Linting of module Account
+Linting of module MCAccount
+Starting... (2026-12-05 09:03:54)
+Computing initial states...
+Finished computing initial states: 1 distinct state generated at 2026-12-05 09:03:54.
+Error: Invariant P8 is violated.
+Error: The behavior up to this point is:
+State 1: <Initial predicate>
+/\ signed = {}
+/\ now = 0
+/\ chain = <<>>
+/\ released = {}
+/\ reorgs = 0
+/\ hnext = [mk1 |-> 0, mk2 |-> 0, ak1 |-> 0, ak2 |-> 0]
+
+State 2: <HonestSign([key |-> "ak1", t |-> [type |-> "Sig1271", msg |-> "m1", dom |-> "A", inv |-> {}, gid |-> 1, nonce |-> 0, target |-> "none", value |-> 0, aexp |-> 0, dkey |-> "none", gp |-> [scope |-> {}, maxPer |-> 0, budget |-> 0, uses |-> 0, va |-> 0, vu |-> 0], rtarget |-> 0, newKey |-> "none", ikey |-> "none", deadline |-> 2]]) line 269, col 5 to line 274, col 39 of module Account>
+/\ signed = { [ key |-> "ak1",
+    t |->
+        [ type |-> "Sig1271",
+          msg |-> "m1",
+          dom |-> "A",
+          inv |-> {},
+          gid |-> 1,
+          nonce |-> 0,
+          target |-> "none",
+          value |-> 0,
+          aexp |-> 0,
+          dkey |-> "none",
+          gp |->
+              [ scope |-> {},
+                maxPer |-> 0,
+                budget |-> 0,
+                uses |-> 0,
+                va |-> 0,
+                vu |-> 0 ],
+          rtarget |-> 0,
+          newKey |-> "none",
+          ikey |-> "none",
+          deadline |-> 2 ] ] }
+/\ now = 0
+/\ chain = <<>>
+/\ released = { [ msg |->
+        [ type |-> "Sig1271",
+          msg |-> "m1",
+          dom |-> "A",
+          inv |-> {},
+          gid |-> 1,
+          nonce |-> 0,
+          target |-> "none",
+          value |-> 0,
+          aexp |-> 0,
+          dkey |-> "none",
+          gp |->
+              [ scope |-> {},
+                maxPer |-> 0,
+                budget |-> 0,
+                uses |-> 0,
+                va |-> 0,
+                vu |-> 0 ],
+          rtarget |-> 0,
+          newKey |-> "none",
+          ikey |-> "none",
+          deadline |-> 2 ],
+    pk |-> "ak1",
+    leaf |-> 0,
+    alg |-> 1 ] }
+/\ reorgs = 0
+/\ hnext = [mk1 |-> 0, mk2 |-> 0, ak1 |-> 1, ak2 |-> 0]
+
+14 states generated, 14 distinct states found, 10 states left on queue.
+The depth of the complete state graph search is 3.
+Finished in 00s at (2026-12-05 09:03:54)
+exit=12 wall=0s

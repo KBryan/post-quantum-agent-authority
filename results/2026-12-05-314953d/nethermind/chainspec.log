@@ -1,0 +1,2 @@
+wrote <scratch>/p1/frame/results/nethermind/chainspec.json
+docker run --rm -d --name pqaa-nethermind -p 127.0.0.1:8545:8545 -v <scratch>/p1/frame/results/nethermind:/pqaa nethermindeth/nethermind:master-71667a0 --config spaceneth --Init.ChainSpecPath /pqaa/chainspec.json --JsonRpc.Host 0.0.0.0 --JsonRpc.EnabledModules Eth,Net,Web3,TxPool,Debug,Trace
