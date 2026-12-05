@@ -17,8 +17,7 @@ it is a proof. The spec is [`docs/protocol-spec.md`](../docs/protocol-spec.md) o
 
 Running a check: `TLA2TOOLS=/path/tla2tools.jar ./run.sh KeyStore KS_AMONO` or
 `./run.sh MCAccount MC_Safety3`. Results were produced with the `tla2tools.jar` asset of the
-TLA+ v1.8.0 release (the `KS_*` outputs report `Version 2026.12.01.201816`; the `MC_*` outputs,
-re-run when `Invalidate` was added, report `Version 2026.12.03.193208`), OpenJDK 17.0.21.1, `-workers 2
+TLA+ v1.8.0 release (it reports `Version 2026.12.03.193208`), OpenJDK 17.0.21.1, `-workers 2
 -Xmx3g`, four configs at a time on a 15-core / 24 GB machine. TLC's deadlock check is off: a finished system may stop.
 
 ## 1. KeyStore.tla (spec §7)
@@ -34,23 +33,27 @@ to `nonce = n`.
 
 | Action | Spec |
 |---|---|
-| `Reserve`, `Bind`, `BindRefused`, `Sign` | §7.1 leaf state machine. `bind` only for Reserved (`floor ≤ n < next`, no digest) or the same `Bound(D)`. Sign only for `Bound(D)`, after the binding is durable. |
+| `Reserve`, `Bind`, `BindRefused`, `Sign` | §7.1 leaf state machine. `bind` only for Reserved (`floor ≤ n < next`, no digest) or the same `Bound(D)`. Sign only for `Bound(D)`, after the binding is durable. A request whose op is already bound resumes with a durable write before it signs, as the implementation's `sign()` rewrites the merged state to every replica first; so a binding left only in memory by a failed write is never signed. Under `InvPolicy = "ISSUED"` the `Invalidate` is bound only when every target is below `next` (§7.3). |
 | `StartWrite`, `WriteReplica` | §7.2 durable write: snapshot memory, then write every replica in any order. Each replica write is atomic (tmp + fsync + rename + dir fsync). `SerializeWrites` = mutex + `flock`. |
 | `WriteFails`, `Outage`, `Heal` | §7.3 unreachable replica ⇒ the operation fails; never write to fewer replicas |
 | `Crash` | §7.3 crash at any step. A request holding a durable reservation MAY keep it across the restart (separate reserve and sign processes); other in-flight leaves are lost. |
 | `Open`, `Repair` | §7.3 recovery: `next = max`, union of bindings, `Equivocation` halts signing, `RollbackDetected`. Differing replicas are repaired before any further operation (`WriteBackOnOpen`). |
 | `ChainSync` | §7.3 `next := max(next, maxUsed+1)`. Leaves skipped by the jump and Reserved leaves `≤ maxUsed` are burnt (`floor`). |
 | `Backup`, `Restore` | Restore-from-backup of a replica subset allowed by `RollbackMode` |
-| `Include` | Compromised relayer: may put any released signature on chain, or withhold it forever |
+| `Include` | Compromised relayer: may put any released signature on chain, or withhold it forever. Including the `Invalidate` (`Invalidator`) also marks its `InvTargets` used, issued or not; those not already used are recorded in `withdrawn`. |
 
 **Properties.** `P1`: no leaf released for two digests. `P1Bound`: no leaf is ever bound, even
 only in memory, to two digests. `CrashWaste`: every burnt leaf was held by a request that
 crashed or failed, or was burnt by chain sync. `NoSyncJump`: under A-MONO the chain-sync
 jump never moves `next`. `MonoNext` (action property): `next` never decreases on a replica
 that is never restored, and never decreases in memory while the process stays up.
+`Can_Withdrawn` (a canary, expected to be violated): a released signature for an ordinary
+op is withdrawn by an included `Invalidate`.
 
 **Constants.** `Replicas = {p, w}`, `Witness = w`, `N = 3`, `Ops = {o1, o2}` (two
-concurrent requests), `ChainSyncOn = TRUE`. The rest are per config, below.
+concurrent requests), `ChainSyncOn = TRUE`, `Invalidator = NoOp`. The `KS_INV*` and
+`KS_Can_Withdrawn` configs replace `o2` with `i1`, an `Invalidate` naming leaf 1
+(`InvTargets = {1}`). The rest are per config, below.
 
 ## 2. Account.tla (spec §4–§6)
 
@@ -115,9 +118,11 @@ Distinct-state counts and TLC wall-clock times are copied from `results/*.out`
 
 | Property | Config | Constants (beyond the defaults in §1/§2) | Distinct states | Time | Result |
 |---|---|---|---|---|---|
-| P1, P1Bound, CrashWaste, NoSyncJump, MonoNext | `KS_AMONO` | A-MONO (witness never restored), serialised writes, repair on open, ≤2 crashes, ≤2 restores, ≤1 extra backup, ≤1 replica outage | 28,861,197 | 521 s | holds [MC] |
-| same | `KS_AMONO_noWB` | as above, no repair on open | 30,488,854 | 575 s | holds [MC] |
-| same | `KS_AMONO_L` | ≤3 crashes, ≤3 restores, ≤2 extra backups, no outages | 68,725,662 | 1,622 s | holds [MC] |
+| P1, P1Bound, CrashWaste, NoSyncJump, MonoNext | `KS_AMONO` | A-MONO (witness never restored), serialised writes, repair on open, ≤2 crashes, ≤2 restores, ≤1 extra backup, ≤1 replica outage | 23,388,373 | 1,121 s | holds [MC] |
+| same | `KS_AMONO_noWB` | as above, no repair on open | 24,317,608 | 653 s | holds [MC] |
+| same | `KS_AMONO_L` | ≤3 crashes, ≤3 restores, ≤2 extra backups, no outages | 65,075,690 | 2,036 s | holds [MC] |
+| same, with `Invalidate` | `KS_INV` | `KS_AMONO` with `Ops = {o1, i1}`; i1 invalidates leaf 1; `InvPolicy = "ISSUED"` | 21,346,365 | 939 s | holds [MC] |
+| P1, P1Bound, CrashWaste, MonoNext | `KS_INV_ANY` | as `KS_INV` with `InvPolicy = "ANY"`: the client may name leaves the store has not issued | 24,076,536 | 1,147 s | holds [MC] |
 | P2, P3, P4, P5, P6, P7, P8, Authentic, Forged | `MC_Safety3` | keys mk1, mk2, ak1, ak2; ak2 compromised; ak1's store double-signs; 2 leaves/key; `MaxTime = 2`; ≤3 grants; chains of ≤3 blocks; 1 reorg of depth ≤2; gas griefing and failing targets on; contract approve rule (replacement through the same grant or one above); 6 honest intents (including a master approval of m1 that may replace ak1's), 11 adversarial templates | 2,733,920 | 525 s | holds [MC] |
 | same | `MC_Safety` | as above with chains of ≤4 blocks | 11,235,344 | 2,175 s | holds [MC] |
 | P2–P8, Withdrawn, Authentic, Forged with `Invalidate` | `MC_Inv` | `MC_Safety3` plus: the master and ak1 may each sign an `Invalidate` of their own leaf 0; the compromised ak2 may submit an `Invalidate` naming ak1's leaves 0 and 1 through its own grant g2, and one naming ak1's leaf 1 through ak1's grant g1 | 42,987,902 | 6,816 s | holds [MC] |
@@ -135,6 +140,7 @@ Distinct-state counts and TLC wall-clock times are copied from `results/*.out`
 | `KS_PARTIAL` | each restore partial, but two in a row | P1 | 23 | as `KS_ALL`, with p and then w restored separately while the process is down (issue S2) |
 | `KS_RACE` | durable writes not serialised, no rollback at all | P1 | 25 | an older snapshot is renamed over a newer one; after a crash leaf 1 is re-issued (issue S1) |
 | `KS_RACE_MONO` | same | MonoNext | 7 | `next` decreases on a replica that was never restored |
+| `KS_INV_ANY_JUMP` | `Invalidate` names a leaf not yet issued (`InvPolicy = "ANY"`) | NoSyncJump | 12 | i1 is signed on leaf 0 naming leaf 1; the relayer includes it; chain sync moves `next` past leaf 1, burning it unused |
 | `MC_Bug_View1271_P2` | ERC-1271 verifies the PQ signature in a view, without consuming | P2 | 4 | ak1's store double-signs leaf 0 (for domains A and B); the honest op on leaf 0 lands on chain, and a forged 1271 signature on the same leaf is also honoured |
 | `MC_Bug_View1271_P8` | same | P8 | 2 | a 1271 signature is honoured while its leaf is unconsumed |
 | `MC_Bug_ConsumeOnSuccess_P2` | `used` set only when the inner call succeeds | P2 | 3 | an Execute with a failing call lands, then the same leaf is used again |
@@ -221,6 +227,12 @@ because each block consumes a distinct `(keyId, leaf)`.
    differing set and `Repair` writes the merged state. Every request action waits for the
    repair (`Ready`). `KS_AMONO_noWB` shows P1 does not depend on repair as long as A-MONO
    holds; repair still matters for the next rollback (issue S2).
+5. *Invalidation targets SHOULD be leaves the store has already issued.* With the rule
+   (`KS_INV`) every property holds, `NoSyncJump` included. Without it (`KS_INV_ANY`) P1,
+   P1Bound, CrashWaste and MonoNext still hold, so the rule protects leaves, not single
+   use, and `KS_INV_ANY_JUMP` shows the jump it prevents. `KS_Can_Withdrawn` shows a
+   released signature being withdrawn. The rotation reserve the master must not invalidate
+   is not modelled.
 
 ## 6. Spec issues found
 

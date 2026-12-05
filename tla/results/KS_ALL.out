@@ -1,24 +1,25 @@
-TLC2 Version 2026.12.01.201816 (rev: faafd17)
-Running breadth-first search Model-Checking with fp 92 and seed 2970754953791827031 with 2 workers on 15 cores with 2731MB heap and 64MB offheap memory [pid: 55992] (Mac OS X 26.6.2 aarch64, Homebrew 17.0.21.1 64bit, MSBDiskFPSet, DiskStateQueue).
+TLC2 Version 2026.12.03.193208 (rev: 5073dc5)
+Running breadth-first search Model-Checking with fp 69 and seed -7466511091882052908 with 2 workers on 15 cores with 2731MB heap and 64MB offheap memory [pid: 47854] (Mac OS X 26.6.2 aarch64, Eclipse Adoptium 17.0.21.1 64bit, MSBDiskFPSet, DiskStateQueue).
 Parsing file <repo>/tla/KeyStore.tla
-Parsing file <tmp>/tlc-10777041272864864154/Naturals.tla (jar:file:<repo>/tla/tla2tools.jar!/tla2sany/StandardModules/Naturals.tla)
-Parsing file <tmp>/tlc-10777041272864864154/FiniteSets.tla (jar:file:<repo>/tla/tla2tools.jar!/tla2sany/StandardModules/FiniteSets.tla)
-Parsing file <tmp>/tlc-10777041272864864154/TLC.tla (jar:file:<repo>/tla/tla2tools.jar!/tla2sany/StandardModules/TLC.tla)
-Parsing file <tmp>/tlc-10777041272864864154/Sequences.tla (jar:file:<repo>/tla/tla2tools.jar!/tla2sany/StandardModules/Sequences.tla)
+Parsing file <tmp>/tlc-16802778959315362711/Naturals.tla (jar:file:<tools>/tla2tools.jar!/tla2sany/StandardModules/Naturals.tla)
+Parsing file <tmp>/tlc-16802778959315362711/FiniteSets.tla (jar:file:<tools>/tla2tools.jar!/tla2sany/StandardModules/FiniteSets.tla)
+Parsing file <tmp>/tlc-16802778959315362711/TLC.tla (jar:file:<tools>/tla2tools.jar!/tla2sany/StandardModules/TLC.tla)
+Parsing file <tmp>/tlc-16802778959315362711/Sequences.tla (jar:file:<tools>/tla2tools.jar!/tla2sany/StandardModules/Sequences.tla)
 Semantic processing of module Naturals
 Semantic processing of module Sequences
 Semantic processing of module FiniteSets
 Semantic processing of module TLC
 Semantic processing of module KeyStore
 Linting of module KeyStore
-Starting... (2026-12-03 13:01:45)
+Starting... (2026-12-04 19:39:07)
 Computing initial states...
-Finished computing initial states: 1 distinct state generated at 2026-12-03 13:01:45.
-Progress(19) at 2026-12-03 13:01:48: 804,643 states generated (804,643 s/min), 302,096 distinct states found (302,096 ds/min), 77,852 states left on queue.
+Finished computing initial states: 1 distinct state generated at 2026-12-04 19:39:07.
+Progress(16) at 2026-12-04 19:39:10: 341,781 states generated (341,781 s/min), 130,692 distinct states found (130,692 ds/min), 40,055 states left on queue.
 Error: Invariant P1 is violated.
 Error: The behavior up to this point is:
 State 1: <Initial predicate>
 /\ unreach = {}
+/\ withdrawn = {}
 /\ disk = [ p |->
       [ next |-> 0,
         floor |-> 0,
@@ -64,8 +65,9 @@ State 1: <Initial predicate>
 /\ mem = [next |-> 0, floor |-> 0, bound |-> (0 :> NoOp @@ 1 :> NoOp @@ 2 :> NoOp)]
 /\ outages = 0
 
-State 2: <Reserve(o1) line 131, col 5 to line 139, col 61 of module KeyStore>
+State 2: <Reserve(o1) line 149, col 5 to line 157, col 61 of module KeyStore>
 /\ unreach = {}
+/\ withdrawn = {}
 /\ disk = [ p |->
       [ next |-> 0,
         floor |-> 0,
@@ -111,8 +113,9 @@ State 2: <Reserve(o1) line 131, col 5 to line 139, col 61 of module KeyStore>
 /\ mem = [next |-> 1, floor |-> 0, bound |-> (0 :> NoOp @@ 1 :> NoOp @@ 2 :> NoOp)]
 /\ outages = 0
 
-State 3: <StartWrite(o1) line 165, col 5 to line 169, col 60 of module KeyStore>
+State 3: <StartWrite(o1) line 186, col 5 to line 190, col 60 of module KeyStore>
 /\ unreach = {}
+/\ withdrawn = {}
 /\ disk = [ p |->
       [ next |-> 0,
         floor |-> 0,
@@ -158,8 +161,9 @@ State 3: <StartWrite(o1) line 165, col 5 to line 169, col 60 of module KeyStore>
 /\ mem = [next |-> 1, floor |-> 0, bound |-> (0 :> NoOp @@ 1 :> NoOp @@ 2 :> NoOp)]
 /\ outages = 0
 
-State 4: <WriteReplica(o1,"p") line 172, col 5 to line 181, col 92 of module KeyStore>
+State 4: <WriteReplica(o1,"p") line 193, col 5 to line 202, col 92 of module KeyStore>
 /\ unreach = {}
+/\ withdrawn = {}
 /\ disk = [ p |->
       [ next |-> 1,
         floor |-> 0,
@@ -205,8 +209,9 @@ State 4: <WriteReplica(o1,"p") line 172, col 5 to line 181, col 92 of module Key
 /\ mem = [next |-> 1, floor |-> 0, bound |-> (0 :> NoOp @@ 1 :> NoOp @@ 2 :> NoOp)]
 /\ outages = 0
 
-State 5: <WriteReplica(o1,"w") line 172, col 5 to line 181, col 92 of module KeyStore>
+State 5: <WriteReplica(o1,"w") line 193, col 5 to line 202, col 92 of module KeyStore>
 /\ unreach = {}
+/\ withdrawn = {}
 /\ disk = [ p |->
       [ next |-> 1,
         floor |-> 0,
@@ -252,8 +257,9 @@ State 5: <WriteReplica(o1,"w") line 172, col 5 to line 181, col 92 of module Key
 /\ mem = [next |-> 1, floor |-> 0, bound |-> (0 :> NoOp @@ 1 :> NoOp @@ 2 :> NoOp)]
 /\ outages = 0
 
-State 6: <Bind(o1) line 147, col 5 to line 151, col 109 of module KeyStore>
+State 6: <Bind(o1) line 168, col 5 to line 172, col 120 of module KeyStore>
 /\ unreach = {}
+/\ withdrawn = {}
 /\ disk = [ p |->
       [ next |-> 1,
         floor |-> 0,
@@ -299,8 +305,9 @@ State 6: <Bind(o1) line 147, col 5 to line 151, col 109 of module KeyStore>
 /\ mem = [next |-> 1, floor |-> 0, bound |-> (0 :> o1 @@ 1 :> NoOp @@ 2 :> NoOp)]
 /\ outages = 0
 
-State 7: <StartWrite(o1) line 165, col 5 to line 169, col 60 of module KeyStore>
+State 7: <StartWrite(o1) line 186, col 5 to line 190, col 60 of module KeyStore>
 /\ unreach = {}
+/\ withdrawn = {}
 /\ disk = [ p |->
       [ next |-> 1,
         floor |-> 0,
@@ -346,8 +353,9 @@ State 7: <StartWrite(o1) line 165, col 5 to line 169, col 60 of module KeyStore>
 /\ mem = [next |-> 1, floor |-> 0, bound |-> (0 :> o1 @@ 1 :> NoOp @@ 2 :> NoOp)]
 /\ outages = 0
 
-State 8: <WriteReplica(o1,"p") line 172, col 5 to line 181, col 92 of module KeyStore>
+State 8: <WriteReplica(o1,"p") line 193, col 5 to line 202, col 92 of module KeyStore>
 /\ unreach = {}
+/\ withdrawn = {}
 /\ disk = [ p |->
       [next |-> 1, floor |-> 0, bound |-> (0 :> o1 @@ 1 :> NoOp @@ 2 :> NoOp)],
   w |->
@@ -391,8 +399,9 @@ State 8: <WriteReplica(o1,"p") line 172, col 5 to line 181, col 92 of module Key
 /\ mem = [next |-> 1, floor |-> 0, bound |-> (0 :> o1 @@ 1 :> NoOp @@ 2 :> NoOp)]
 /\ outages = 0
 
-State 9: <WriteReplica(o1,"w") line 172, col 5 to line 181, col 92 of module KeyStore>
+State 9: <WriteReplica(o1,"w") line 193, col 5 to line 202, col 92 of module KeyStore>
 /\ unreach = {}
+/\ withdrawn = {}
 /\ disk = [ p |->
       [next |-> 1, floor |-> 0, bound |-> (0 :> o1 @@ 1 :> NoOp @@ 2 :> NoOp)],
   w |->
@@ -434,8 +443,9 @@ State 9: <WriteReplica(o1,"w") line 172, col 5 to line 181, col 92 of module Key
 /\ mem = [next |-> 1, floor |-> 0, bound |-> (0 :> o1 @@ 1 :> NoOp @@ 2 :> NoOp)]
 /\ outages = 0
 
-State 10: <Sign(o1) line 194, col 5 to line 198, col 94 of module KeyStore>
+State 10: <Sign(o1) line 215, col 5 to line 219, col 94 of module KeyStore>
 /\ unreach = {}
+/\ withdrawn = {}
 /\ disk = [ p |->
       [next |-> 1, floor |-> 0, bound |-> (0 :> o1 @@ 1 :> NoOp @@ 2 :> NoOp)],
   w |->
@@ -477,8 +487,9 @@ State 10: <Sign(o1) line 194, col 5 to line 198, col 94 of module KeyStore>
 /\ mem = [next |-> 1, floor |-> 0, bound |-> (0 :> o1 @@ 1 :> NoOp @@ 2 :> NoOp)]
 /\ outages = 0
 
-State 11: <Crash line 206, col 5 to line 217, col 121 of module KeyStore>
+State 11: <Crash line 227, col 5 to line 238, col 132 of module KeyStore>
 /\ unreach = {}
+/\ withdrawn = {}
 /\ disk = [ p |->
       [next |-> 1, floor |-> 0, bound |-> (0 :> o1 @@ 1 :> NoOp @@ 2 :> NoOp)],
   w |->
@@ -520,8 +531,9 @@ State 11: <Crash line 206, col 5 to line 217, col 121 of module KeyStore>
 /\ mem = [next |-> 0, floor |-> 0, bound |-> (0 :> NoOp @@ 1 :> NoOp @@ 2 :> NoOp)]
 /\ outages = 0
 
-State 12: <Next line 310, col 8 to line 310, col 65 of module KeyStore>
+State 12: <Next line 336, col 8 to line 336, col 65 of module KeyStore>
 /\ unreach = {}
+/\ withdrawn = {}
 /\ disk = [ p |->
       [ next |-> 0,
         floor |-> 0,
@@ -567,8 +579,9 @@ State 12: <Next line 310, col 8 to line 310, col 65 of module KeyStore>
 /\ mem = [next |-> 0, floor |-> 0, bound |-> (0 :> NoOp @@ 1 :> NoOp @@ 2 :> NoOp)]
 /\ outages = 0
 
-State 13: <Open line 223, col 5 to line 236, col 91 of module KeyStore>
+State 13: <Open line 244, col 5 to line 257, col 102 of module KeyStore>
 /\ unreach = {}
+/\ withdrawn = {}
 /\ disk = [ p |->
       [ next |-> 0,
         floor |-> 0,
@@ -614,8 +627,9 @@ State 13: <Open line 223, col 5 to line 236, col 91 of module KeyStore>
 /\ mem = [next |-> 0, floor |-> 0, bound |-> (0 :> NoOp @@ 1 :> NoOp @@ 2 :> NoOp)]
 /\ outages = 0
 
-State 14: <Reserve(o2) line 131, col 5 to line 139, col 61 of module KeyStore>
+State 14: <Reserve(o2) line 149, col 5 to line 157, col 61 of module KeyStore>
 /\ unreach = {}
+/\ withdrawn = {}
 /\ disk = [ p |->
       [ next |-> 0,
         floor |-> 0,
@@ -661,8 +675,9 @@ State 14: <Reserve(o2) line 131, col 5 to line 139, col 61 of module KeyStore>
 /\ mem = [next |-> 1, floor |-> 0, bound |-> (0 :> NoOp @@ 1 :> NoOp @@ 2 :> NoOp)]
 /\ outages = 0
 
-State 15: <StartWrite(o2) line 165, col 5 to line 169, col 60 of module KeyStore>
+State 15: <StartWrite(o2) line 186, col 5 to line 190, col 60 of module KeyStore>
 /\ unreach = {}
+/\ withdrawn = {}
 /\ disk = [ p |->
       [ next |-> 0,
         floor |-> 0,
@@ -708,8 +723,9 @@ State 15: <StartWrite(o2) line 165, col 5 to line 169, col 60 of module KeyStore
 /\ mem = [next |-> 1, floor |-> 0, bound |-> (0 :> NoOp @@ 1 :> NoOp @@ 2 :> NoOp)]
 /\ outages = 0
 
-State 16: <WriteReplica(o2,"p") line 172, col 5 to line 181, col 92 of module KeyStore>
+State 16: <WriteReplica(o2,"p") line 193, col 5 to line 202, col 92 of module KeyStore>
 /\ unreach = {}
+/\ withdrawn = {}
 /\ disk = [ p |->
       [ next |-> 1,
         floor |-> 0,
@@ -755,8 +771,9 @@ State 16: <WriteReplica(o2,"p") line 172, col 5 to line 181, col 92 of module Ke
 /\ mem = [next |-> 1, floor |-> 0, bound |-> (0 :> NoOp @@ 1 :> NoOp @@ 2 :> NoOp)]
 /\ outages = 0
 
-State 17: <WriteReplica(o2,"w") line 172, col 5 to line 181, col 92 of module KeyStore>
+State 17: <WriteReplica(o2,"w") line 193, col 5 to line 202, col 92 of module KeyStore>
 /\ unreach = {}
+/\ withdrawn = {}
 /\ disk = [ p |->
       [ next |-> 1,
         floor |-> 0,
@@ -802,8 +819,9 @@ State 17: <WriteReplica(o2,"w") line 172, col 5 to line 181, col 92 of module Ke
 /\ mem = [next |-> 1, floor |-> 0, bound |-> (0 :> NoOp @@ 1 :> NoOp @@ 2 :> NoOp)]
 /\ outages = 0
 
-State 18: <Bind(o2) line 147, col 5 to line 151, col 109 of module KeyStore>
+State 18: <Bind(o2) line 168, col 5 to line 172, col 120 of module KeyStore>
 /\ unreach = {}
+/\ withdrawn = {}
 /\ disk = [ p |->
       [ next |-> 1,
         floor |-> 0,
@@ -849,8 +867,9 @@ State 18: <Bind(o2) line 147, col 5 to line 151, col 109 of module KeyStore>
 /\ mem = [next |-> 1, floor |-> 0, bound |-> (0 :> o2 @@ 1 :> NoOp @@ 2 :> NoOp)]
 /\ outages = 0
 
-State 19: <StartWrite(o2) line 165, col 5 to line 169, col 60 of module KeyStore>
+State 19: <StartWrite(o2) line 186, col 5 to line 190, col 60 of module KeyStore>
 /\ unreach = {}
+/\ withdrawn = {}
 /\ disk = [ p |->
       [ next |-> 1,
         floor |-> 0,
@@ -896,8 +915,9 @@ State 19: <StartWrite(o2) line 165, col 5 to line 169, col 60 of module KeyStore
 /\ mem = [next |-> 1, floor |-> 0, bound |-> (0 :> o2 @@ 1 :> NoOp @@ 2 :> NoOp)]
 /\ outages = 0
 
-State 20: <WriteReplica(o2,"p") line 172, col 5 to line 181, col 92 of module KeyStore>
+State 20: <WriteReplica(o2,"p") line 193, col 5 to line 202, col 92 of module KeyStore>
 /\ unreach = {}
+/\ withdrawn = {}
 /\ disk = [ p |->
       [next |-> 1, floor |-> 0, bound |-> (0 :> o2 @@ 1 :> NoOp @@ 2 :> NoOp)],
   w |->
@@ -941,8 +961,9 @@ State 20: <WriteReplica(o2,"p") line 172, col 5 to line 181, col 92 of module Ke
 /\ mem = [next |-> 1, floor |-> 0, bound |-> (0 :> o2 @@ 1 :> NoOp @@ 2 :> NoOp)]
 /\ outages = 0
 
-State 21: <WriteReplica(o2,"w") line 172, col 5 to line 181, col 92 of module KeyStore>
+State 21: <WriteReplica(o2,"w") line 193, col 5 to line 202, col 92 of module KeyStore>
 /\ unreach = {}
+/\ withdrawn = {}
 /\ disk = [ p |->
       [next |-> 1, floor |-> 0, bound |-> (0 :> o2 @@ 1 :> NoOp @@ 2 :> NoOp)],
   w |->
@@ -984,8 +1005,9 @@ State 21: <WriteReplica(o2,"w") line 172, col 5 to line 181, col 92 of module Ke
 /\ mem = [next |-> 1, floor |-> 0, bound |-> (0 :> o2 @@ 1 :> NoOp @@ 2 :> NoOp)]
 /\ outages = 0
 
-State 22: <Sign(o2) line 194, col 5 to line 198, col 94 of module KeyStore>
+State 22: <Sign(o2) line 215, col 5 to line 219, col 94 of module KeyStore>
 /\ unreach = {}
+/\ withdrawn = {}
 /\ disk = [ p |->
       [next |-> 1, floor |-> 0, bound |-> (0 :> o2 @@ 1 :> NoOp @@ 2 :> NoOp)],
   w |->
@@ -1027,7 +1049,7 @@ State 22: <Sign(o2) line 194, col 5 to line 198, col 94 of module KeyStore>
 /\ mem = [next |-> 1, floor |-> 0, bound |-> (0 :> o2 @@ 1 :> NoOp @@ 2 :> NoOp)]
 /\ outages = 0
 
-1691042 states generated, 622035 distinct states found, 116807 states left on queue.
+1601200 states generated, 576631 distinct states found, 100898 states left on queue.
 The depth of the complete state graph search is 22.
-Finished in 05s at (2026-12-03 13:01:51)
-exit=12 wall=6s
+Finished in 09s at (2026-12-04 19:39:16)
+exit=12 wall=10s
