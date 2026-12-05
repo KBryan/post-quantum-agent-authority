@@ -63,9 +63,10 @@ See `docs/standards-analysis.md`. In short:
   reuse it would accept forgeries.
 - **ERC-4337** can enforce single use natively through its 2-D nonce, keyed by `H(keyId, q)`.
 - **EIP-8141** cannot write state in `VERIFY` frames. Leaves must be bound to `tx.nonce`, and fee
-  replacement then needs `K` leaves per nonce. In-EVM LMS verification takes most or all of the
-  public-mempool `MAX_VERIFY_GAS` of 100,000: 93–102k on average at W2, 164–175k at W4. Only W ≤ 2
-  can fit, with almost nothing left for the account's own checks (see `standards-analysis.md`).
+  replacement then needs `K` leaves per nonce. A PQAA frame account was run on EELS and Nethermind
+  with identical results. Its `VERIFY` frame costs 87–96k at W2 and 150–174k at W4. That fits the
+  `MAX_VERIFY_GAS` of 300,000 proposed in EIPs PR #12644. Under the current 100,000, only W2 fits,
+  just (see `standards-analysis.md` and `frame/README.md`).
 - Delegated, bounded authority is the category of ERC-7710/7715 (Drafts), whose permission
   context is implementation-defined. Safe's `signMessage` is a precedent for bind-then-verify.
 
@@ -125,7 +126,9 @@ permission-context profile for ERC-7710/7715.
 
 - HSS (`L > 1`) needs on-chain bind-then-verify of child keys, and is not supported by the account.
 - Stateless algorithms (ML-DSA, Falcon, SLH-DSA) are reserved slots awaiting precompiles.
-- ERC-4337, EIP-8141 and ERC-7579 adapters are designed but not implemented.
+- ERC-4337, EIP-8141 and ERC-7579 adapters are designed but not implemented. For EIP-8141 there
+  is only a validation-only measurement account (`frame/`), with no execution path, grants or
+  key rotation.
 - Recovery keys, guardian schemes, and seed encryption at rest are not covered.
 - The verifier's hot paths are in assembly and measure ≈ 287 gas per hash against a ≈ 184 gas
   precompile floor, so further verifier tuning will not change the cost picture.

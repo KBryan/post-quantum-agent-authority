@@ -52,14 +52,13 @@ identified in [standards-analysis.md §3](standards-analysis.md) is real, but it
      path to every contract controller. Consider allowing a controller to opt into
      "ERC-1271 only" (for example via ERC-165) when it declares a PQ authority, and point to
      the ENS governance dependency ([quantum-dependencies.md](quantum-dependencies.md)).
-3. **EIP-8141 (Draft): Magicians feedback.**
-   - **Public-mempool budget.** `MAX_VERIFY_GAS` is `100,000`. In-EVM LMS verification (assembly
-     verifier, `bench/verify-matrix.csv`) averages 93–102k at `W = 2` and 164–175k at `W = 4`.
-     Only `W ≤ 2` fits, and then only if the signer grinds the randomiser, leaving about
-     10–15k for the account's own validation work (worst-case table in
-     [standards-analysis.md](standards-analysis.md)). Ask whether in-EVM PQ verification is meant
-     to use the public mempool. If it is, the cap needs a PQ allowance or a precompile path
-     (EIP-8051/8052).
+3. **EIP-8141 (Draft): feedback.**
+   - **Support raising `MAX_VERIFY_GAS` to `300,000` (EIPs PR #12644).** The PQAA frame account,
+     run on EELS and Nethermind with identical results ([frame/README.md](../frame/README.md)),
+     costs 87–96k in `VERIFY` at W2 and 150–174k at W4. Under 100k, W2 only just fits and W4
+     does not. Under 300k both fit. Also note for EIPs PR #12617: the EIP-7976 calldata
+     floor, not verification, sets the price at W ≤ 2, so W4 is the cheaper transaction once
+     it is admitted (table in [standards-analysis.md](standards-analysis.md)).
    - **Document the pattern for stateful signers.** A one-time key cannot be marked used inside
      `VERIFY`. The sound pattern binds the leaf to `tx.nonce` (`K` leaves per nonce, for `K − 1`
      fee bumps, rejecting any `q` outside `[K·nonce, K·nonce + K)`), or signs a fee-agnostic

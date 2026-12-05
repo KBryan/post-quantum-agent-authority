@@ -96,36 +96,41 @@ On-chain facts were read from Ethereum mainnet at block ≈ 26,535,569 (Fusaka/B
   `max_fee`, so fee bumps then need no re-signature. The EIP's Security Considerations
   require such a digest to commit to every subsequent `SENDER` frame, because execution
   approval authorises them all. Computing that digest in the EVM adds validation gas.
-  Neither variant is implemented in v0.1, because no client supports EIP-8141 on mainnet.
+  The nonce binding is implemented in the measurement account `frame/yul/PqaaFrameAccount.yul`
+  (`K = 4`), and both EELS and Nethermind reject out-of-range `q`. The fee-agnostic digest
+  is not implemented. Neither is in the v0.1 contracts, because EIP-8141 is not on mainnet.
 - `SSTORE` in `VERIFY` will not be relaxed: the authors require that removing every `VERIFY`
   frame leaves execution unchanged, so builders can aggregate large PQ signatures
   (Magicians, derek, post #152). Nonce binding is the design, not a workaround.
-- **Public mempool: LMS fits only at `W ≤ 2`, with little or no headroom.** `MAX_VERIFY_GAS`
-  is `100,000`, covering the validation-prefix `limits.execution` plus signature validation.
-  Measured in-EVM verification alone (`bench/verify-matrix.csv`, assembly verifier):
+- **Public mempool: `W ≤ 4` fits under a 300,000 cap.** `MAX_VERIFY_GAS` caps the
+  validation prefix's `limits.execution` plus signature validation. The EIP text at
+  `dc5d5fa6` sets it to `100,000`. EIPs PR #12644 raises it to `300,000`. That PR is open,
+  with approvals from client teams, and Nethermind master already uses 300k. A PQAA frame
+  account was run on EELS and Nethermind ([frame/README.md](../frame/README.md)), with
+  identical results on both. Its `VERIFY` frame, including the account's own work, cost:
 
-  | Config | Mean | 99.9th pct, no grinding | 99.9th pct, best of 16 `C` | best of 256 `C` |
-  |---|---|---|---|---|
-  | H5/W2 (4,464 B) | 93k | ≈ 104k | ≈ 92k | ≈ 86k |
-  | H10/W2 (4,624 B) | 95k | ≈ 106k | ≈ 94k | ≈ 89k |
-  | H10/W1 (8,848 B) | 104k | ≈ 110k | ≈ 102k | ≈ 99k |
-  | H10/W4 (2,512 B) | 167k | ≈ 205k | ≈ 166k | ≈ 149k |
+  | Config | Signature | `VERIFY` gas, spec §3.3 `C`: mean (range) | Under 100k | Under 300k | Transaction gas |
+  |---|---|---|---|---|---|
+  | H10/W1 | 8,848 B | 101.9k (97.3–105.8k) | sometimes | yes | 585k (calldata floor) |
+  | H10/W2 | 4,624 B | 92.9k (86.7–96.4k) | usually | yes | 315k (calldata floor) |
+  | H10/W4 | 2,512 B | 160.0k (150.0–174.1k) | no | yes | 184–236k |
+  | H5/W8 | 1,296 B | over 1M | no | no | n/a |
 
-  Percentiles come from the per-row fit `gas = base + 287 × hashes` and the distribution of the
-  chain-hash count for a uniform `Q` (simulated, 200,000 draws). "Best of N `C`" means the
-  signer tries N randomisers and signs with the one whose `Q` needs the fewest verifier hashes.
-  A try costs one hash and reveals nothing, provided only the chosen signature is ever released.
-  PQAA's randomiser is deterministic today (spec §3.3), so grinding is a spec change, and it
-  needs a security review before adoption. The account's own validation work (reading the
-  witness with `SIGDATACOPY`, a cold `SLOAD` of the key root, the leaf-index check, `APPROVE`)
-  comes on top. So H5–H10/W2 fits only with grinding, and W ≥ 4 does not fit. A PQAA frame
-  transaction at W4 propagates only through a private mempool or direct builder submission,
-  until the cap changes or a PQ verification precompile makes in-frame verification fit.
+  H5 rows are within 2.5k of H10. Cost is about 267 gas per chain hash. The library
+  benchmark (`bench/verify-matrix.csv`, 287 per hash, called from Solidity) is slightly
+  higher. Under 100k, W2 fits but the rare signature that needs many hashes does not, so it
+  depends on luck or grinding the randomiser. Grinding is not allowed by spec §3.3 and would
+  need a security review. W4 needs the 300k cap. W8 fits neither. Under the 100k text, a W4
+  PQAA frame transaction can be sent only privately, to a builder.
+- **Calldata decides the price, not verification.** The EIP-7976 floor charges 64 gas per
+  signature byte, because canonical-hash signature bytes are priced as non-zero. It binds
+  at W1 and W2. So with the 300k cap, H10/W4 is the cheaper transaction, even though its
+  verification costs more. EIPs PR #12617 would leave calldata out of `MAX_VERIFY_GAS`.
 - One pending frame transaction per sender in the public mempool. An agent's frame
   transactions are serialised (relevant to throughput, not to safety).
 - Our verifier calls the SHA-256 precompile as `staticcall(gas(), 0x02, …)`. The mempool
   bans `GAS` in validation except immediately before a `*CALL`, so this form is allowed.
-- Reviewed against EIP-8141 at `dc5d5fa6` (2026-11-01).
+- Reviewed against EIP-8141 at `dc5d5fa6` (2026-11-01) and EIPs PR #12644 (open, 2026-12-04).
 
 ### Other relevant drafts (as of 2026-12-01)
 | EIP | Scope | Status | Relevance |
@@ -176,7 +181,7 @@ Legend: ✅ supported as-is, ⚠️ supported with a stated caveat, ❌ not supp
 4. **Execution: partial gap.** ERC-4337 can enforce single use natively (2-D nonce).
    EIP-8141 cannot enforce it during validation and needs the `tx.nonce`-binding convention
    above. Both are conventions, not new interfaces. Separately, in-EVM LMS verification
-   exceeds EIP-8141's public-mempool `MAX_VERIFY_GAS`, so PQAA frame transactions need
-   private submission today.
+   at W4 exceeds the public-mempool `MAX_VERIFY_GAS` of 100,000 in the current EIP text. It
+   fits under 300,000, the value proposed in EIPs PR #12644.
 
 Whether gap 3 warrants an ERC is argued in [erc-recommendation.md](erc-recommendation.md).
