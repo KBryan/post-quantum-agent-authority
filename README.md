@@ -32,6 +32,6 @@ the shared vectors: `cd rust && ./target/release/pqaa vectors --out ../contracts
 (`committed_vectors_are_up_to_date` fails until you do).
 
 ## Conventions
-- Evidence classes used everywhere: **[PROOF]** mathematical argument, **[MC]** model-checked
-  (TLC, bounded), **[TEST]** executed tests/fuzzing, **[ASSUMPTION]** unverified.
+- Evidence classes used everywhere: **[PAPER]** mathematical argument, **[MC]** model-checked
+  (TLC, bounded), **[TEST]** executed tests/fuzzing, **[ASSUMED]** unverified.
 - Do not invent cryptography: LMS is RFC 8554 / NIST SP 800-208 and is checked against the RFC test vectors.
