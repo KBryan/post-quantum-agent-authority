@@ -74,15 +74,66 @@ On-chain facts were read from Ethereum mainnet at block ≈ 26,535,569 (Fusaka/B
   rolled back, even if later frames fail. Pending transactions are identified by
   `(sender, nonce)`.
 - Signature schemes: `SECP256K1`, `P256`, and `ARBITRARY` (bespoke witness, introspectable via
-  `SIGDATACOPY`). No PQ scheme is enshrined.
+  `SIGDATACOPY`). No PQ scheme is enshrined. An empty-`msg` `ARBITRARY` witness is elided from
+  the canonical signature hash, but its length is committed, so the verifier must reject
+  non-canonical encodings and unused bytes. LMS signatures have a fixed length per parameter
+  set, so the length commitment costs nothing.
 - **Consequence:** an LMS leaf cannot be marked used in validation. The safe binding is
   `q ∈ [K·nonce, K·nonce + K)`: each nonce gets `K` leaves, so up to `K − 1` fee-bump
   replacements are possible without key reuse. Once the nonce is consumed, every leaked
-  signature for it is dead. The alternative is to sign a message that excludes fee
-  fields and includes a signed `maxCost` cap, so fee bumps need no re-signature.
-  Neither is implemented in v0.1, because no client supports EIP-8141 on mainnet.
-- `MAX_VERIFY_GAS` bounds mempool validation work. An LMS-W4 verify is about 0.25–0.35 Mgas
-  (measured, see `bench/`), which must fit that budget.
+  signature for it is dead. A replacement must raise both `max_fee` and
+  `max_priority_fee_per_gas` (10% by convention), and both are in the canonical signature
+  hash, so every bump costs a leaf. The verifier MUST reject any `q` outside
+  `[K·nonce, K·nonce + K)`.
+  - **Liveness:** if all `K` leaves for a nonce are spent on transactions that never land, the
+    nonce never advances and the key cannot sign again. The account needs a recovery path (a
+    second key tree, or a rotation authorised by a recovery key, as in
+    [frame/ROTATION.md](../frame/ROTATION.md)), or `K` must be sized so that this cannot happen
+    in practice.
+  - **Capacity:** a tree of height `h` supports `2^h / K` transactions over its life, for
+    example 256 at `h = 10`, `K = 4`.
+- The alternative is to sign a digest that excludes the fee fields and includes a signed
+  cap, checked against `max_fee` (`TXPARAM(0x04)`). The payer is never charged more than
+  `max_fee`, so fee bumps then need no re-signature. The EIP's Security Considerations
+  require such a digest to commit to every subsequent `SENDER` frame, because execution
+  approval authorises them all. Computing that digest in the EVM adds validation gas.
+  The nonce binding is implemented in the measurement account `frame/yul/PqaaFrameAccount.yul`
+  (`K = 4`), and both EELS and Nethermind reject out-of-range `q`. A fee-agnostic digest
+  account is implemented and measured as well: `frame/yul/PqaaFrameAccountB.yul`, specified in
+  `frame/STRATEGY_B.md`. It costs about 1.3k more validation gas for two frames. Neither
+  account is in the v0.1 contracts, because EIP-8141 is not on mainnet.
+- `SSTORE` in `VERIFY` will not be relaxed: the authors require that removing every `VERIFY`
+  frame leaves execution unchanged, so builders can aggregate large PQ signatures
+  (Magicians, derek, post #152). Nonce binding is the design, not a workaround.
+- **Public mempool: `W ≤ 4` fits under a 300,000 cap.** `MAX_VERIFY_GAS` caps the
+  validation prefix's `limits.execution` plus signature validation. The EIP text at
+  `dc5d5fa6` sets it to `100,000`. EIPs PR #12644 raises it to `300,000`. That PR is open,
+  with approvals from client teams, and Nethermind master already uses 300k. A PQAA frame
+  account was run on EELS and Nethermind ([frame/README.md](../frame/README.md)), with
+  identical results on both. Its `VERIFY` frame, including the account's own work, cost:
+
+  | Config | Signature | `VERIFY` gas, spec §3.3 `C`: mean (range) | Under 100k | Under 300k | Transaction gas |
+  |---|---|---|---|---|---|
+  | H10/W1 | 8,848 B | 101.9k (97.3–105.8k) | sometimes | yes | 585k (calldata floor) |
+  | H10/W2 | 4,624 B | 92.9k (86.8–96.4k) | usually | yes | 315k (calldata floor) |
+  | H10/W4 | 2,512 B | 160.1k (150.0–174.1k) | no | yes | 184–236k |
+  | H5/W8 | 1,296 B | over 1M | no | no | n/a |
+
+  H5 rows are within 2.5k of H10. Cost is about 267 gas per chain hash. The library
+  benchmark (`bench/verify-matrix.csv`, 287 per hash, called from Solidity) is slightly
+  higher. Under 100k, W2 fits but the rare signature that needs many hashes does not, so it
+  depends on luck or grinding the randomiser. Grinding is not allowed by spec §3.3 and would
+  need a security review. W4 needs the 300k cap. W8 fits neither. Under the 100k text, a W4
+  PQAA frame transaction can be sent only privately, to a builder.
+- **Calldata decides the price, not verification.** The EIP-7976 floor charges 64 gas per
+  signature byte, because canonical-hash signature bytes are priced as non-zero. It binds
+  at W1 and W2. So with the 300k cap, H10/W4 is the cheaper transaction, even though its
+  verification costs more. EIPs PR #12617 would leave calldata out of `MAX_VERIFY_GAS`.
+- One pending frame transaction per sender in the public mempool. An agent's frame
+  transactions are serialised (relevant to throughput, not to safety).
+- Our verifier calls the SHA-256 precompile as `staticcall(gas(), 0x02, …)`. The mempool
+  bans `GAS` in validation except immediately before a `*CALL`, so this form is allowed.
+- Reviewed against EIP-8141 at `dc5d5fa6` (2026-11-01) and EIPs PR #12644 (open, 2026-12-04).
 
 ### Other relevant drafts (as of 2026-12-01)
 | EIP | Scope | Status | Relevance |
@@ -122,7 +173,7 @@ Legend: ✅ supported as-is, ⚠️ supported with a stated caveat, ❌ not supp
    PQ-controlled ERC-1271 account. This is demonstrated by `contracts/test/Erc8001Integration.t.sol`,
    which runs three PQ agents through the unmodified reference implementation.
 2. **Authentication: no standards gap, a cost gap.** RFC 8554 LMS verifies on today's EVM
-   at about 0.25–0.35 Mgas (W4) using only the SHA-256 precompile. Stateless schemes
+   at about 164–175k gas (W4) or 93–102k (W2) using only the SHA-256 precompile. Stateless schemes
    (ML-DSA, Falcon) wait on precompiles that already have EIP drafts.
 3. **Authorisation: this is the gap.** No standard defines how a **stateful** PQ key's
    single-use property survives the `view` boundary of ERC-1271. None defines how an agent
@@ -132,6 +183,8 @@ Legend: ✅ supported as-is, ⚠️ supported with a stated caveat, ❌ not supp
    about any of it.
 4. **Execution: partial gap.** ERC-4337 can enforce single use natively (2-D nonce).
    EIP-8141 cannot enforce it during validation and needs the `tx.nonce`-binding convention
-   above. Both are conventions, not new interfaces.
+   above. Both are conventions, not new interfaces. Separately, in-EVM LMS verification
+   at W4 exceeds the public-mempool `MAX_VERIFY_GAS` of 100,000 in the current EIP text. It
+   fits under 300,000, the value proposed in EIPs PR #12644.
 
 Whether gap 3 warrants an ERC is argued in [erc-recommendation.md](erc-recommendation.md).

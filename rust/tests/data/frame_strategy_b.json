@@ -1,0 +1,680 @@
+{
+ "source": "frame/strategy_b.py (fee-agnostic digest v1)",
+ "cases": [
+  {
+   "name": "pqaa_b_shape",
+   "tx": {
+    "chainId": 1,
+    "nonce": 2,
+    "sender": "0x9a9a000000000000000000000000000000000052",
+    "frames": [
+     {
+      "mode": 1,
+      "flags": 3,
+      "target": null,
+      "executionGas": 290000,
+      "stateGas": 0,
+      "value": "0x0",
+      "data": "0x000000000000000000000000000000000000000000000000016345785d8a0000"
+     },
+     {
+      "mode": 2,
+      "flags": 0,
+      "target": "0x9a9a0000000000000000000000000000000000bb",
+      "executionGas": 30000,
+      "stateGas": 0,
+      "value": "0x1",
+      "data": "0x"
+     }
+    ],
+    "signatures": [
+     {
+      "scheme": 0,
+      "signer": "0x",
+      "msg": "0x",
+      "signatureLength": 4464
+     }
+    ],
+    "maxFee": "0x16345785d8a0000",
+    "maxPriorityFeePerGas": "0x1",
+    "blobVersionedHashes": []
+   },
+   "digest": "0xa60f180288db922f716a7bb7a6624b183e30c8b1e69ba5cd8aa3e0a1a02a9fb9"
+  },
+  {
+   "name": "pqaa_b_shape_other_fees",
+   "tx": {
+    "chainId": 1,
+    "nonce": 2,
+    "sender": "0x9a9a000000000000000000000000000000000052",
+    "frames": [
+     {
+      "mode": 1,
+      "flags": 3,
+      "target": null,
+      "executionGas": 290000,
+      "stateGas": 0,
+      "value": "0x0",
+      "data": "0x000000000000000000000000000000000000000000000000016345785d8a0000"
+     },
+     {
+      "mode": 2,
+      "flags": 0,
+      "target": "0x9a9a0000000000000000000000000000000000bb",
+      "executionGas": 30000,
+      "stateGas": 0,
+      "value": "0x1",
+      "data": "0x"
+     }
+    ],
+    "signatures": [
+     {
+      "scheme": 0,
+      "signer": "0x",
+      "msg": "0x",
+      "signatureLength": 4464
+     }
+    ],
+    "maxFee": "0x1",
+    "maxPriorityFeePerGas": "0x63",
+    "blobVersionedHashes": []
+   },
+   "digest": "0xa60f180288db922f716a7bb7a6624b183e30c8b1e69ba5cd8aa3e0a1a02a9fb9"
+  },
+  {
+   "name": "explicit_target_equal_to_sender",
+   "tx": {
+    "chainId": 1,
+    "nonce": 2,
+    "sender": "0x9a9a000000000000000000000000000000000052",
+    "frames": [
+     {
+      "mode": 1,
+      "flags": 3,
+      "target": "0x9a9a000000000000000000000000000000000052",
+      "executionGas": 290000,
+      "stateGas": 0,
+      "value": "0x0",
+      "data": "0x000000000000000000000000000000000000000000000000016345785d8a0000"
+     },
+     {
+      "mode": 2,
+      "flags": 0,
+      "target": "0x9a9a0000000000000000000000000000000000bb",
+      "executionGas": 30000,
+      "stateGas": 0,
+      "value": "0x1",
+      "data": "0x"
+     }
+    ],
+    "signatures": [
+     {
+      "scheme": 0,
+      "signer": "0x",
+      "msg": "0x",
+      "signatureLength": 4464
+     }
+    ],
+    "maxFee": "0x16345785d8a0000",
+    "maxPriorityFeePerGas": "0x1",
+    "blobVersionedHashes": []
+   },
+   "digest": "0xa60f180288db922f716a7bb7a6624b183e30c8b1e69ba5cd8aa3e0a1a02a9fb9"
+  },
+  {
+   "name": "verify_execution_only_then_payer",
+   "tx": {
+    "chainId": 1,
+    "nonce": 2,
+    "sender": "0x9a9a000000000000000000000000000000000052",
+    "frames": [
+     {
+      "mode": 1,
+      "flags": 2,
+      "target": null,
+      "executionGas": 140000,
+      "stateGas": 0,
+      "value": "0x0",
+      "data": "0x0000000000000000000000000000000000000000000000000000000000000000"
+     },
+     {
+      "mode": 1,
+      "flags": 1,
+      "target": "0x9a9a0000000000000000000000000000000000bb",
+      "executionGas": 140000,
+      "stateGas": 0,
+      "value": "0x0",
+      "data": "0x01"
+     },
+     {
+      "mode": 2,
+      "flags": 0,
+      "target": "0x9a9a0000000000000000000000000000000000bb",
+      "executionGas": 30000,
+      "stateGas": 0,
+      "value": "0x1",
+      "data": "0x"
+     }
+    ],
+    "signatures": [
+     {
+      "scheme": 0,
+      "signer": "0x",
+      "msg": "0x",
+      "signatureLength": 4464
+     }
+    ],
+    "maxFee": "0x16345785d8a0000",
+    "maxPriorityFeePerGas": "0x1",
+    "blobVersionedHashes": []
+   },
+   "digest": "0x78ca9c9e261fb1023eaf03b08729cf0782562b3f4d561cd35bf29280fb9c9253"
+  },
+  {
+   "name": "atomic_batch_flags",
+   "tx": {
+    "chainId": 1,
+    "nonce": 2,
+    "sender": "0x9a9a000000000000000000000000000000000052",
+    "frames": [
+     {
+      "mode": 1,
+      "flags": 3,
+      "target": null,
+      "executionGas": 290000,
+      "stateGas": 0,
+      "value": "0x0",
+      "data": "0x000000000000000000000000000000000000000000000000016345785d8a0000"
+     },
+     {
+      "mode": 2,
+      "flags": 4,
+      "target": "0x9a9a0000000000000000000000000000000000bb",
+      "executionGas": 1,
+      "stateGas": 0,
+      "value": "0x0",
+      "data": "0x61"
+     },
+     {
+      "mode": 2,
+      "flags": 0,
+      "target": "0x9a9a0000000000000000000000000000000000bb",
+      "executionGas": 2,
+      "stateGas": 0,
+      "value": "0x0",
+      "data": "0x62"
+     }
+    ],
+    "signatures": [
+     {
+      "scheme": 0,
+      "signer": "0x",
+      "msg": "0x",
+      "signatureLength": 4464
+     }
+    ],
+    "maxFee": "0x16345785d8a0000",
+    "maxPriorityFeePerGas": "0x1",
+    "blobVersionedHashes": []
+   },
+   "digest": "0x115ef5aeb47317dc5fdf2b0204bbf7887a1ee4da10289e67aaf3996c27704fe8"
+  },
+  {
+   "name": "default_mode_frame",
+   "tx": {
+    "chainId": 1,
+    "nonce": 2,
+    "sender": "0x9a9a000000000000000000000000000000000052",
+    "frames": [
+     {
+      "mode": 1,
+      "flags": 3,
+      "target": null,
+      "executionGas": 290000,
+      "stateGas": 0,
+      "value": "0x0",
+      "data": "0x000000000000000000000000000000000000000000000000016345785d8a0000"
+     },
+     {
+      "mode": 0,
+      "flags": 0,
+      "target": "0x000000000000000000000000000000000000dead",
+      "executionGas": 7,
+      "stateGas": 9,
+      "value": "0x0",
+      "data": "0x00"
+     }
+    ],
+    "signatures": [
+     {
+      "scheme": 0,
+      "signer": "0x",
+      "msg": "0x",
+      "signatureLength": 4464
+     }
+    ],
+    "maxFee": "0x16345785d8a0000",
+    "maxPriorityFeePerGas": "0x1",
+    "blobVersionedHashes": []
+   },
+   "digest": "0x54a937dfde4d683693e86a2b4c1a1c9964e994a1bc40eaefb4873cbbb961c752"
+  },
+  {
+   "name": "explicit_msg_entry",
+   "tx": {
+    "chainId": 1,
+    "nonce": 2,
+    "sender": "0x9a9a000000000000000000000000000000000052",
+    "frames": [
+     {
+      "mode": 1,
+      "flags": 3,
+      "target": null,
+      "executionGas": 290000,
+      "stateGas": 0,
+      "value": "0x0",
+      "data": "0x000000000000000000000000000000000000000000000000016345785d8a0000"
+     },
+     {
+      "mode": 2,
+      "flags": 0,
+      "target": "0x9a9a0000000000000000000000000000000000bb",
+      "executionGas": 30000,
+      "stateGas": 0,
+      "value": "0x1",
+      "data": "0x"
+     }
+    ],
+    "signatures": [
+     {
+      "scheme": 0,
+      "signer": "0x",
+      "msg": "0x",
+      "signatureLength": 2352
+     },
+     {
+      "scheme": 0,
+      "signer": "0x",
+      "msg": "0x1111111111111111111111111111111111111111111111111111111111111111",
+      "signature": "0xababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababab"
+     }
+    ],
+    "maxFee": "0x16345785d8a0000",
+    "maxPriorityFeePerGas": "0x1",
+    "blobVersionedHashes": []
+   },
+   "digest": "0x923503c9ef09c3e525cacd6e1f1ec94ba7a9fea7c528ceb9e851a972466de8ab"
+  },
+  {
+   "name": "zero_msg_entry",
+   "tx": {
+    "chainId": 1,
+    "nonce": 2,
+    "sender": "0x9a9a000000000000000000000000000000000052",
+    "frames": [
+     {
+      "mode": 1,
+      "flags": 3,
+      "target": null,
+      "executionGas": 290000,
+      "stateGas": 0,
+      "value": "0x0",
+      "data": "0x000000000000000000000000000000000000000000000000016345785d8a0000"
+     },
+     {
+      "mode": 2,
+      "flags": 0,
+      "target": "0x9a9a0000000000000000000000000000000000bb",
+      "executionGas": 30000,
+      "stateGas": 0,
+      "value": "0x1",
+      "data": "0x"
+     }
+    ],
+    "signatures": [
+     {
+      "scheme": 0,
+      "signer": "0x",
+      "msg": "0x",
+      "signatureLength": 2352
+     },
+     {
+      "scheme": 0,
+      "signer": "0x",
+      "msg": "0x0000000000000000000000000000000000000000000000000000000000000000",
+      "signature": "0xcdcdcdcdcdcdcd"
+     }
+    ],
+    "maxFee": "0x16345785d8a0000",
+    "maxPriorityFeePerGas": "0x1",
+    "blobVersionedHashes": []
+   },
+   "digest": "0xeea2f4c904c8d3a737eecee05e683612f8402671ca6113bd7dbfe326f718627b"
+  },
+  {
+   "name": "empty_msg_second_entry",
+   "tx": {
+    "chainId": 1,
+    "nonce": 2,
+    "sender": "0x9a9a000000000000000000000000000000000052",
+    "frames": [
+     {
+      "mode": 1,
+      "flags": 3,
+      "target": null,
+      "executionGas": 290000,
+      "stateGas": 0,
+      "value": "0x0",
+      "data": "0x000000000000000000000000000000000000000000000000016345785d8a0000"
+     },
+     {
+      "mode": 2,
+      "flags": 0,
+      "target": "0x9a9a0000000000000000000000000000000000bb",
+      "executionGas": 30000,
+      "stateGas": 0,
+      "value": "0x1",
+      "data": "0x"
+     }
+    ],
+    "signatures": [
+     {
+      "scheme": 0,
+      "signer": "0x",
+      "msg": "0x",
+      "signatureLength": 2352
+     },
+     {
+      "scheme": 0,
+      "signer": "0x",
+      "msg": "0x",
+      "signatureLength": 7
+     }
+    ],
+    "maxFee": "0x16345785d8a0000",
+    "maxPriorityFeePerGas": "0x1",
+    "blobVersionedHashes": []
+   },
+   "digest": "0xeea2f4c904c8d3a737eecee05e683612f8402671ca6113bd7dbfe326f718627b"
+  },
+  {
+   "name": "blobs",
+   "tx": {
+    "chainId": 1,
+    "nonce": 2,
+    "sender": "0x9a9a000000000000000000000000000000000052",
+    "frames": [
+     {
+      "mode": 1,
+      "flags": 3,
+      "target": null,
+      "executionGas": 290000,
+      "stateGas": 0,
+      "value": "0x0",
+      "data": "0x000000000000000000000000000000000000000000000000016345785d8a0000"
+     },
+     {
+      "mode": 2,
+      "flags": 0,
+      "target": "0x9a9a0000000000000000000000000000000000bb",
+      "executionGas": 30000,
+      "stateGas": 0,
+      "value": "0x1",
+      "data": "0x"
+     }
+    ],
+    "signatures": [
+     {
+      "scheme": 0,
+      "signer": "0x",
+      "msg": "0x",
+      "signatureLength": 4464
+     }
+    ],
+    "maxFee": "0x16345785d8a0000",
+    "maxPriorityFeePerGas": "0x1",
+    "blobVersionedHashes": [
+     "0x0100000000000000000000000000000000000000000000000000000000000000",
+     "0x01ab000000000000000000000000000000000000000000000000000000000000"
+    ]
+   },
+   "digest": "0x15092ca3756dcc15f26b8f8e7ec1923337cd5afd69beb3d12cee7901e48c84cd"
+  },
+  {
+   "name": "max_values",
+   "tx": {
+    "chainId": 18446744073709551615,
+    "nonce": 18446744073709551614,
+    "sender": "0x9a9a000000000000000000000000000000000052",
+    "frames": [
+     {
+      "mode": 1,
+      "flags": 3,
+      "target": null,
+      "executionGas": 18446744073709551615,
+      "stateGas": 18446744073709551615,
+      "value": "0xffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffff",
+      "data": "0xffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffff"
+     }
+    ],
+    "signatures": [
+     {
+      "scheme": 0,
+      "signer": "0x",
+      "msg": "0x",
+      "signatureLength": 4464
+     }
+    ],
+    "maxFee": "0x16345785d8a0000",
+    "maxPriorityFeePerGas": "0x1",
+    "blobVersionedHashes": []
+   },
+   "digest": "0xa771864cd1395af68ef5f9208574ad4eeb8afc2703a7e63fbb3857f6ef80b6e9"
+  },
+  {
+   "name": "nonce_zero_one_frame",
+   "tx": {
+    "chainId": 1,
+    "nonce": 0,
+    "sender": "0x9a9a000000000000000000000000000000000052",
+    "frames": [
+     {
+      "mode": 1,
+      "flags": 3,
+      "target": null,
+      "executionGas": 290000,
+      "stateGas": 0,
+      "value": "0x0",
+      "data": "0x000000000000000000000000000000000000000000000000016345785d8a0000"
+     }
+    ],
+    "signatures": [
+     {
+      "scheme": 0,
+      "signer": "0x",
+      "msg": "0x",
+      "signatureLength": 4464
+     }
+    ],
+    "maxFee": "0x16345785d8a0000",
+    "maxPriorityFeePerGas": "0x1",
+    "blobVersionedHashes": []
+   },
+   "digest": "0xc8d6106b3eefcded94651a048b298f75def6625313ed39560f1b436289c16ae4"
+  },
+  {
+   "name": "eight_frames_long_data",
+   "tx": {
+    "chainId": 1,
+    "nonce": 2,
+    "sender": "0x9a9a000000000000000000000000000000000052",
+    "frames": [
+     {
+      "mode": 1,
+      "flags": 3,
+      "target": null,
+      "executionGas": 290000,
+      "stateGas": 0,
+      "value": "0x0",
+      "data": "0x000000000000000000000000000000000000000000000000016345785d8a0000"
+     },
+     {
+      "mode": 2,
+      "flags": 0,
+      "target": "0x9a9a0000000000000000000000000000000000bb",
+      "executionGas": 1000,
+      "stateGas": 0,
+      "value": "0x0",
+      "data": "0x"
+     },
+     {
+      "mode": 2,
+      "flags": 0,
+      "target": "0x9a9a0000000000000000000000000000000000bb",
+      "executionGas": 1001,
+      "stateGas": 1,
+      "value": "0x1",
+      "data": "0x01010101010101010101010101010101010101010101010101010101010101010101010101010101010101010101010101010101010101010101010101010101010101010101010101010101010101010101010101010101010101010101010101010101"
+     },
+     {
+      "mode": 2,
+      "flags": 0,
+      "target": "0x9a9a0000000000000000000000000000000000bb",
+      "executionGas": 1002,
+      "stateGas": 2,
+      "value": "0x2",
+      "data": "0x0202020202020202020202020202020202020202020202020202020202020202020202020202020202020202020202020202020202020202020202020202020202020202020202020202020202020202020202020202020202020202020202020202020202020202020202020202020202020202020202020202020202020202020202020202020202020202020202020202020202020202020202020202020202020202020202020202020202020202020202020202020202020202020202020202020202020202"
+     },
+     {
+      "mode": 2,
+      "flags": 0,
+      "target": "0x9a9a0000000000000000000000000000000000bb",
+      "executionGas": 1003,
+      "stateGas": 3,
+      "value": "0x3",
+      "data": "0x030303030303030303030303030303030303030303030303030303030303030303030303030303030303030303030303030303030303030303030303030303030303030303030303030303030303030303030303030303030303030303030303030303030303030303030303030303030303030303030303030303030303030303030303030303030303030303030303030303030303030303030303030303030303030303030303030303030303030303030303030303030303030303030303030303030303030303030303030303030303030303030303030303030303030303030303030303030303030303030303030303030303030303030303030303030303030303030303030303030303030303030303030303030303030303030303030303030303030303030303"
+     },
+     {
+      "mode": 2,
+      "flags": 0,
+      "target": "0x9a9a0000000000000000000000000000000000bb",
+      "executionGas": 1004,
+      "stateGas": 4,
+      "value": "0x4",
+      "data": "0x04040404040404040404040404040404040404040404040404040404040404040404040404040404040404040404040404040404040404040404040404040404040404040404040404040404040404040404040404040404040404040404040404040404040404040404040404040404040404040404040404040404040404040404040404040404040404040404040404040404040404040404040404040404040404040404040404040404040404040404040404040404040404040404040404040404040404040404040404040404040404040404040404040404040404040404040404040404040404040404040404040404040404040404040404040404040404040404040404040404040404040404040404040404040404040404040404040404040404040404040404040404040404040404040404040404040404040404040404040404040404040404040404040404040404040404040404040404040404040404040404040404040404040404040404040404040404040404040404040404040404040404040404040404"
+     },
+     {
+      "mode": 2,
+      "flags": 0,
+      "target": "0x9a9a0000000000000000000000000000000000bb",
+      "executionGas": 1005,
+      "stateGas": 5,
+      "value": "0x5",
+      "data": "0x0505050505050505050505050505050505050505050505050505050505050505050505050505050505050505050505050505050505050505050505050505050505050505050505050505050505050505050505050505050505050505050505050505050505050505050505050505050505050505050505050505050505050505050505050505050505050505050505050505050505050505050505050505050505050505050505050505050505050505050505050505050505050505050505050505050505050505050505050505050505050505050505050505050505050505050505050505050505050505050505050505050505050505050505050505050505050505050505050505050505050505050505050505050505050505050505050505050505050505050505050505050505050505050505050505050505050505050505050505050505050505050505050505050505050505050505050505050505050505050505050505050505050505050505050505050505050505050505050505050505050505050505050505050505050505050505050505050505050505050505050505050505050505050505050505050505050505050505050505050505050505050505050505050505050505050505050505050505050505050505050505050505050505050505050505050505050505"
+     },
+     {
+      "mode": 2,
+      "flags": 0,
+      "target": "0x9a9a0000000000000000000000000000000000bb",
+      "executionGas": 1006,
+      "stateGas": 6,
+      "value": "0x6",
+      "data": "0x060606060606060606060606060606060606060606060606060606060606060606060606060606060606060606060606060606060606060606060606060606060606060606060606060606060606060606060606060606060606060606060606060606060606060606060606060606060606060606060606060606060606060606060606060606060606060606060606060606060606060606060606060606060606060606060606060606060606060606060606060606060606060606060606060606060606060606060606060606060606060606060606060606060606060606060606060606060606060606060606060606060606060606060606060606060606060606060606060606060606060606060606060606060606060606060606060606060606060606060606060606060606060606060606060606060606060606060606060606060606060606060606060606060606060606060606060606060606060606060606060606060606060606060606060606060606060606060606060606060606060606060606060606060606060606060606060606060606060606060606060606060606060606060606060606060606060606060606060606060606060606060606060606060606060606060606060606060606060606060606060606060606060606060606060606060606060606060606060606060606060606060606060606060606060606060606060606060606060606060606060606060606060606060606060606060606060606060606060606060606060606060606060606060606060606060606060606060606060606060606"
+     }
+    ],
+    "signatures": [
+     {
+      "scheme": 0,
+      "signer": "0x",
+      "msg": "0x",
+      "signatureLength": 4464
+     }
+    ],
+    "maxFee": "0x16345785d8a0000",
+    "maxPriorityFeePerGas": "0x1",
+    "blobVersionedHashes": []
+   },
+   "digest": "0xdb95f17c200d84260c34364ff3897408bfd763aa136a92e8604f807b71a93aa3"
+  },
+  {
+   "name": "no_signatures",
+   "tx": {
+    "chainId": 1,
+    "nonce": 2,
+    "sender": "0x9a9a000000000000000000000000000000000052",
+    "frames": [
+     {
+      "mode": 1,
+      "flags": 3,
+      "target": null,
+      "executionGas": 290000,
+      "stateGas": 0,
+      "value": "0x0",
+      "data": "0x000000000000000000000000000000000000000000000000016345785d8a0000"
+     },
+     {
+      "mode": 2,
+      "flags": 0,
+      "target": "0x9a9a0000000000000000000000000000000000bb",
+      "executionGas": 30000,
+      "stateGas": 0,
+      "value": "0x1",
+      "data": "0x"
+     }
+    ],
+    "signatures": [],
+    "maxFee": "0x16345785d8a0000",
+    "maxPriorityFeePerGas": "0x1",
+    "blobVersionedHashes": []
+   },
+   "digest": "0xc89f3e92f0929a23e399515a058ff3b8f8ad48365c7f5fd804e4ce04d8b42f12"
+  }
+ ],
+ "refused": [
+  {
+   "name": "secp256k1_entry",
+   "tx": {
+    "chainId": 1,
+    "nonce": 2,
+    "sender": "0x9a9a000000000000000000000000000000000052",
+    "frames": [
+     {
+      "mode": 1,
+      "flags": 3,
+      "target": null,
+      "executionGas": 290000,
+      "stateGas": 0,
+      "value": "0x0",
+      "data": "0x000000000000000000000000000000000000000000000000016345785d8a0000"
+     },
+     {
+      "mode": 2,
+      "flags": 0,
+      "target": "0x9a9a0000000000000000000000000000000000bb",
+      "executionGas": 30000,
+      "stateGas": 0,
+      "value": "0x1",
+      "data": "0x"
+     }
+    ],
+    "signatures": [
+     {
+      "scheme": 0,
+      "signer": "0x",
+      "msg": "0x",
+      "signatureLength": 4464
+     },
+     {
+      "scheme": 1,
+      "signer": "0x0707070707070707070707070707070707070707",
+      "msg": "0x0000000000000000000000000000000000000000000000000000000000000000",
+      "signature": "0x0000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000"
+     }
+    ],
+    "maxFee": "0x16345785d8a0000",
+    "maxPriorityFeePerGas": "0x1",
+    "blobVersionedHashes": []
+   }
+  }
+ ]
+}
