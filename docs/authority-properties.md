@@ -69,7 +69,8 @@ Consumed(s) == {n \in Leaves : n < s.next}
 
 ```tla
 AP1     == [](ack \subseteq Consumed(Recover(disk)))
-AP1Bind == [](\A <<n, o>> \in ackBound : Recover(disk).bound[n] \in {o} \/ halted)
+AP1Bind == [](\A <<n, o>> \in ackBound : o \in {disk[r].bound[n] : r \in Replicas})
+\* A second digest for n on another replica makes Open halt (Equivocation): fail closed.
 \* With U == ack \cap Consumed(Recover(disk)), AP1 says U = ack. Since ack only grows,
 \* AP1 => [][U \subseteq U']_vars, the mandate's form.
 ```
@@ -110,7 +111,7 @@ Rolling the replicas back one at a time is the same case. `protocol-spec.md` §7
 | `KS_PARTIAL` (replicas restored one at a time) | AP1 violated | As above |
 | `KS_SINGLE` (one replica) | AP1 violated | As above (`bde372e`) |
 | `KS_RACE` (unserialised writes) | AP1 violated | As above |
-| **new** `KS_ACK_EARLY`: acknowledge after writing only the primary | AP1 violated under `RollbackMode = "AMONO"` | No |
+| `KSS_Bug_AckEarly`: acknowledge after writing only the primary | AP1 violated under `RollbackMode = "AMONO"` | Phase 3 |
 
 **Acceptance:**
 
@@ -134,12 +135,14 @@ AP2         == \A t \in Trees, q \in Leaves :
 
 \* The regeneration rule (conditions 1-3 and 5), as a constraint on every new generation event:
 AP2Gen == [][\A e \in gen' \ gen :
-               /\ \A r \in Replicas : disk[r].bound[e.q] = e.d   \* 1: durably Bound(D), on every replica
+               /\ <<e.q, e.d>> \in ackBound                    \* 1: Bound(D) was acknowledged durable
                /\ e.c   = Cdet(e.t, e.q)                         \* 3: C deterministic in (SEED, I, q)
                /\ e.ctx = ctxRec(e.t)                            \* 5: context recorded and unchanged
              ]_vars
 \* Condition 2 (same D) follows from AP2Bind with the first conjunct.
 ```
+
+**Correction made in Phase 3.** The Phase 2 text of `AP2Gen` read "`\A r \in Replicas : disk[r].bound[e.q] = e.d`". That required the binding to be on every replica *at generation time*. Under A-MONO the primary may be rolled back after a completed durable write, so a correct store would violate that formula. The condition the rule means is that the binding was **acknowledged durable** (`ackBound`): its write reached every replica before any bytes were generated. `tla/KeyStoreSig.tla` checks it in that form.
 
 `AP2Gen ∧ AP2Bind ∧ A-DET ⇒ AP2`. Here A-DET says the implementation computes the same bytes from the same `(SEED, I, q, d, c, ctx)`. Condition 4 is the evidence for A-DET (acceptance, below).
 
@@ -475,3 +478,75 @@ The assumptions are defined in [`threat-model.md`](threat-model.md) §3. All are
 | AP6 | A-FAIR, A-REC (C3 plus leaves remaining), a fee payer exists |
 | AP7 | A-KECCAK, C4 (the verifier checks `Msg(tx)`) |
 | AP8 | A-EVM (clients implement `STATICCALL` per spec) |
+
+## 12. Arguments (PAPER, Phase 3; not yet independently reviewed)
+
+These are written arguments, not machine-checked proofs. Each states exactly what it assumes. Bounded model checking of the same statements is reported in `tla/README.md` §10–§11.
+
+### 12.1 AP1: sufficiency
+
+**Setting.**
+
+- A store has a recorded replica set `R`. Each `r ∈ R` holds contents `σ_r = (next_r, bound_r)`.
+- `Recover(σ) = (max_r next_r, ∪_r bound_r)` (`protocol-spec.md` §7.3).
+- A leaf `n` enters `ack` only when a write whose snapshot has `next > n` has completed on **every** `r ∈ R` (§7.2).
+- Transitions are serialised. Each takes its snapshot from in-memory state that is at least the replicas' maximum read under the lock or at open, and only increases while the process is up.
+
+**Claim.** If some `w ∈ R` is never rolled back (A-MONO) and its completed writes survive (A-FSYNC), then `ack ⊆ Consumed(Recover(σ))` at every time.
+
+**Argument.**
+
+1. Take `n ∈ ack`. Some completed write `W` put a snapshot with `next > n` on `w` before `n` entered `ack`.
+2. Afterwards, `next_w` changes only through later writes to `w`, or through a restore of `w`. A-MONO excludes the restore.
+3. Every later write to `w` carries a snapshot taken from in-memory state. That state is at least the value written by `W`:
+   - while the process is up, in-memory `next` never decreases;
+   - after a crash, open sets it to `max_r next_r ≥ next_w`.
+
+   So `next_w` never decreases after `W`. (The precondition fails when writes are not serialised: `KSS_RACE`.)
+4. Hence `max_r next_r ≥ next_w > n`. The same reasoning applies to `bound`: `bound_w[n]` is never cleared, because no transition unbinds and a snapshot carries every binding of the state it was taken from. So the union contains every acknowledged binding. ∎
+
+**What the argument uses:** acknowledgement after **every** replica has the write (without it, `KSS_Bug_AckEarly`), serialisation (without it, `KSS_RACE`), and `Recover` taking the maximum and the union.
+
+It does not use the replicas' contents agreeing, or `RollbackDetected`.
+
+### 12.2 AP1: impossibility when every replica can be rolled back
+
+**Claim.** Suppose the adversary can set every `σ_r` back to the value it held at an earlier time τ₁. This may happen in one event or several, and A-MONO fails. Then any store that acknowledges at least one leaf, and recovers only from replica contents, violates AP1.
+
+**Argument.**
+
+1. Let τ₁ be any time before the first reservation of some leaf `n` that the store later acknowledges at τ₂ > τ₁. At τ₁, `n ∉ Consumed(Recover(σ(τ₁)))`, because a store whose initial state already counts every leaf as consumed can sign nothing.
+2. After τ₂ the adversary restores every replica to `σ(τ₁)`.
+3. Any recovery function of replica contents alone returns `Recover(σ(τ₁))`, which does not contain `n`, while `n ∈ ack`. ∎
+
+The restored vector is a state the store legitimately held at τ₁, so no check of the contents can tell the two apart. The only escapes add information from outside the replicas:
+
+- a component that cannot be rolled back (A-MONO; a hardware monotonic counter);
+- an external monotone record consulted at recovery that covers every acknowledged leaf. Chain sync covers only leaves consumed on chain.
+
+[MC] instances: `KSS_ALL` (one event), `KSS_PARTIAL` (successive partial restores), `KSS_SINGLE` (one replica).
+
+### 12.3 AP2: one value per leaf suffices, under A-PRF
+
+**Setting.**
+
+- An LM-OTS signature on leaf `q` of tree `I` is `σ = Sig(x_q, I, q, D, C)`, where `x_q` is the leaf's secret derived from SEED (RFC 8554 Appendix A) and `D` is the message digest.
+- The store guarantees `AP2`: every generated value for `(I, q)` is the same string σ_q, or none exists.
+- Under option (a), `C_q = H(I ‖ u32(q) ‖ u16(0xFFFD) ‖ u8(0xFF) ‖ SEED)`.
+
+**Claim.** Under A-PRF, an adversary's advantage in forging on leaf `q` is at most:
+
+- its advantage in the single-signature LM-OTS game with a uniformly random `C`,
+- plus its PRF-distinguishing advantage against `H(· ‖ SEED)`.
+
+**Argument.**
+
+- **(i)** By `AP2`, every copy of a signature for `q` the adversary holds is σ_q: released, retransmitted, regenerated after a crash, or exposed in a log or dump. Copies of one string give no more information than one copy. The adversary's view of leaf `q` is therefore that of an adversary that saw one signature on `D_q`.
+- **(ii)** `C_q` depends only on `(I, q, SEED)`, not on `D_q`. It is revealed only inside σ_q, which is generated after `D_q` is bound (`AP2Gen`). In the single-signature game, `D_q` is fixed before `C_q` is revealed, as when `C` is drawn at random.
+- **(iii)** Replace every `C_q` by an independent uniform value. A distinguisher between the two worlds yields a PRF distinguisher for `H(· ‖ SEED)` on the inputs `(I, q, 0xFFFD, 0xFF)`. The adversary may also hold signatures for other leaves; their randomisers are further PRF outputs on distinct inputs, and their chain values come from distinct inputs too (RFC 8554 §9.1 distinctness; `research-baseline.md` §6.2). In the uniform world the game is exactly the random-`C` LM-OTS single-signature game. ∎
+
+**Not covered:**
+
+- **Faults (A-NOFAULT).** A fault during regeneration produces a value other than σ_q. That breaks the hypothesis of (i). Nothing in the design detects it. Verifying before release is a candidate mitigation, not yet decided.
+- **SEED exposure** reveals every `C_q` and every `x_q`. That is no new loss.
+- **Standards conformance.** This argument justifies the derivation cryptographically under A-PRF. It does not make it conform to SP 800-208 §6.1 or §8.1 (see the owner decision at the top of this document).

@@ -462,3 +462,75 @@ counterexample: a crash before the reservation was durable, after which the leaf
 again. That is correct behaviour, because nothing was ever acknowledged or signed. The ghost now
 records a leaf when its reservation reaches every replica.
 
+
+## 10. KeyStoreSig.tla (AP1 and AP2; Phase 3)
+
+`KeyStoreSig.tla` extends `KeyStore.tla` without changing it. Every existing `KS_*` result
+therefore still stands. It adds what AP1 and AP2 of
+[`docs/authority-properties.md`](../docs/authority-properties.md) need and `KeyStore.tla`
+cannot express:
+
+- **Generate / Release.** `Sign` is split into `Generate` (the bytes exist in the process; the
+  event is recorded in the ghost `gen`) and `Release`. A crash between the two loses the
+  request. Its retry finds the leaf `Bound(D)` and generates again: `Can_Regenerated` shows this
+  path is reachable.
+- **Signature values.** A generated value is `[leaf, digest, C, context]`. `CMode = "DET"` is
+  the seed-derived randomiser of spec §3.3. `"FRESH"` draws `C` anew on every generation.
+- **Context.** `CtxRec` is the context recorded with the key. Between process lifetimes,
+  `Upgrade` may change the running context (`MaxUpgrades`). With `CtxCheck`, the store generates
+  only under the recorded context (AP2 condition 5, fail closed).
+- **Ghosts `ack` and `ackBound`.** These record the leaves, and the bindings, whose durable
+  write reached every replica and was acknowledged.
+
+Properties:
+
+- `AP1`: every acknowledged leaf is below the `next` recovery would compute.
+- `AP1Bind`: every acknowledged binding survives on some replica.
+- `AP2`: at most one value is ever **generated** per leaf.
+- `AP2Gen` (action): every generation has an acknowledged durable binding, `C = Cdet(q)` and
+  the recorded context.
+
+The `KSS_*` configurations use the constants of the `KS_*` configuration they are named after.
+The positive ones add one upgrade with `CtxCheck` on, and check the original invariants too.
+
+| Config | Change | Expected | Result |
+|---|---|---|---|
+| `KSS_ROT_INV` | — | hold | **holds** [MC]: 58,575,714 distinct states, depth 61, 1,744 s |
+| `KSS_AMONO` | — | hold | **INCOMPLETE** (30-min budget), no violation: 72,973,728 states, BFS level 34, 7.1M queued |
+| `KSS_AMONO_L` | — | hold | **INCOMPLETE**, no violation: 69,229,789 states, level 30, 14.0M queued |
+| `KSS_AMONO_noWB` | — | hold | **INCOMPLETE**, no violation: 62,102,549 states, level 32, 7.4M queued |
+| `KSS_INV` | — | hold | **INCOMPLETE**, no violation: 61,957,665 states, level 33, 6.7M queued |
+| `KSS_INV_ANY` | — | hold | **INCOMPLETE**, no violation: 74,057,514 states, level 34, 7.4M queued |
+| `KSS_ROT` | — | hold | **INCOMPLETE**, no violation: 55,932,451 states, level 38, 2.9M queued |
+| `KSS_GenEarly_AP2` | `BugGenEarly` | see below | **INCOMPLETE**, no violation of `AP1` or `AP2`: 81,785,725 states, level 28 |
+| `KSS_ALL` | all replicas restored | `AP1` violated | `AP1` violated, 370 states, trace 6 |
+| `KSS_PARTIAL` | replicas restored one at a time | `AP1` violated | `AP1` violated, 780 states, trace 7 |
+| `KSS_SINGLE` | one replica | `AP1` violated | `AP1` violated, 105 states, trace 5 |
+| `KSS_RACE` | unserialised writes | `AP1` violated | `AP1` violated, 1,301 states, trace 9 |
+| `KSS_Bug_AckEarly` | acknowledge once the primary has the write | `AP1` violated | `AP1` violated, 181 states, trace 5 |
+| `KSS_Bug_FreshC` | `CMode = "FRESH"` | `AP2` violated | `AP2` violated, 756,026 states, trace 17: generate, crash before release, reopen, generate again with another `C` |
+| `KSS_Bug_BindNoCheck` | `sign(n, D')` without the `Bound(D)` check | `AP2` violated | `AP2` violated, 3,919,276 states, trace 19 |
+| `KSS_Bug_UpgradeNoCheck` | `CtxCheck = FALSE` | `AP2` violated | `AP2` violated, 1,224,559 states, trace 18: generate, crash, upgrade, regenerate under the new context |
+| `KSS_Bug_GenEarly` | generate while the binding is only in memory | `AP2Gen` violated | `AP2Gen` violated, 866 states, trace 7 |
+| `KSS_Can_Regenerated` | canary | violated | violated, 736,220 states, trace 17: regeneration is reachable |
+
+**State space.** The ghosts and the single upgrade multiply the state space by about five
+(`KS_ROT_INV` 11.9M, `KSS_ROT_INV` 58.6M). Within the 30-minute budget for a new configuration
+(mandate §2.5), only `KSS_ROT_INV` completes. The others are bounded evidence up to the level
+reached, and are not a completed [MC] result. Raising the budget, or adding companion
+configurations with `MaxUpgrades = 0`, needs approval.
+
+**`BugGenEarly`.** Generating before the binding is durable violates the rule (`AP2Gen`), but
+it did not produce a second value within the explored states (`KSS_GenEarly_AP2`). After a
+crash, the model's client binds a kept reservation only to its own request's digest. The real
+API, `bind(n, D)` on a `Reserved` leaf, accepts any digest, so the real consequence can be worse
+than the model shows. The rule is the safeguard: generate only after the binding is durable.
+
+**What the model abstracts.**
+
+- `C` and the context are symbolic. Uniqueness of values is checked; their cryptographic
+  quality (A-PRF) is not modelled.
+- A fault in the computation (A-NOFAULT) is not modelled.
+- The Rust `sign()` verifies each signature before release
+  (`rust/src/keystore.rs`, `SelfCheckFailed`). That catches faults that make a signature
+  invalid. It does not catch a fault in deriving `C`, which yields a valid second value.

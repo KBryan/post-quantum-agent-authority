@@ -1,0 +1,403 @@
+TLC2 Version 2026.12.03.193208 (rev: 5073dc5)
+Running breadth-first search Model-Checking with fp 19 and seed 5412539690958795426 with 2 workers on 15 cores with 2731MB heap and 64MB offheap memory [pid: 2201] (Mac OS X 26.6.2 aarch64, Homebrew 17.0.21.1 64bit, MSBDiskFPSet, DiskStateQueue).
+Parsing file <repo>/tla/KeyStoreSig.tla
+Parsing file <repo>/tla/KeyStore.tla
+Parsing file <tmp>/tlc-7486483399048471764/Naturals.tla (jar:file:<tools>/tla2tools.jar!/tla2sany/StandardModules/Naturals.tla)
+Parsing file <tmp>/tlc-7486483399048471764/FiniteSets.tla (jar:file:<tools>/tla2tools.jar!/tla2sany/StandardModules/FiniteSets.tla)
+Parsing file <tmp>/tlc-7486483399048471764/TLC.tla (jar:file:<tools>/tla2tools.jar!/tla2sany/StandardModules/TLC.tla)
+Parsing file <tmp>/tlc-7486483399048471764/Sequences.tla (jar:file:<tools>/tla2tools.jar!/tla2sany/StandardModules/Sequences.tla)
+Semantic processing of module Naturals
+Semantic processing of module Sequences
+Semantic processing of module FiniteSets
+Semantic processing of module TLC
+Semantic processing of module KeyStore
+Semantic processing of module KeyStoreSig
+Linting of module KeyStore
+Linting of module KeyStoreSig
+Starting... (2026-12-05 12:56:07)
+Computing initial states...
+Finished computing initial states: 1 distinct state generated at 2026-12-05 12:56:07.
+Error: Action property AP2Gen is violated.
+Error: The behavior up to this point is:
+State 1: <Initial predicate>
+/\ regen = FALSE
+/\ unreach = {}
+/\ withdrawn = {}
+/\ upgrades = 0
+/\ disk = [ p |->
+      [ bound |-> (0 :> NoOp @@ 1 :> NoOp @@ 2 :> NoOp),
+        next |-> 0,
+        floor |-> 0 ],
+  w |->
+      [ bound |-> (0 :> NoOp @@ 1 :> NoOp @@ 2 :> NoOp),
+        next |-> 0,
+        floor |-> 0 ] ]
+/\ lock = NoOp
+/\ restores = 0
+/\ req = ( o1 :>
+      [ pc |-> "idle",
+        leaf |-> 0,
+        writing |-> FALSE,
+        todo |-> {},
+        snap |->
+            [ bound |-> (0 :> NoOp @@ 1 :> NoOp @@ 2 :> NoOp),
+              next |-> 0,
+              floor |-> 0 ] ] @@
+  o2 :>
+      [ pc |-> "idle",
+        leaf |-> 0,
+        writing |-> FALSE,
+        todo |-> {},
+        snap |->
+            [ bound |-> (0 :> NoOp @@ 1 :> NoOp @@ 2 :> NoOp),
+              next |-> 0,
+              floor |-> 0 ] ] )
+/\ jumped = {}
+/\ released = {}
+/\ halted = FALSE
+/\ ack = {}
+/\ ctxRun = "x1"
+/\ crashes = 0
+/\ onchain = {}
+/\ lost = {}
+/\ up = TRUE
+/\ skipped = {}
+/\ everRestored = {}
+/\ ackBound = {}
+/\ nbackups = 0
+/\ everBound = {}
+/\ backups = {[bound |-> (0 :> NoOp @@ 1 :> NoOp @@ 2 :> NoOp), next |-> 0, floor |-> 0]}
+/\ wb = {}
+/\ gen = {}
+/\ rollbackDetected = FALSE
+/\ mem = [bound |-> (0 :> NoOp @@ 1 :> NoOp @@ 2 :> NoOp), next |-> 0, floor |-> 0]
+/\ outages = 0
+
+State 2: <NextSig line 156, col 8 to line 156, col 68 of module KeyStoreSig>
+/\ regen = FALSE
+/\ unreach = {}
+/\ withdrawn = {}
+/\ upgrades = 0
+/\ disk = [ p |->
+      [ bound |-> (0 :> NoOp @@ 1 :> NoOp @@ 2 :> NoOp),
+        next |-> 0,
+        floor |-> 0 ],
+  w |->
+      [ bound |-> (0 :> NoOp @@ 1 :> NoOp @@ 2 :> NoOp),
+        next |-> 0,
+        floor |-> 0 ] ]
+/\ lock = NoOp
+/\ restores = 0
+/\ req = ( o1 :>
+      [ pc |-> "wrsv",
+        leaf |-> 0,
+        writing |-> FALSE,
+        todo |-> {},
+        snap |->
+            [ bound |-> (0 :> NoOp @@ 1 :> NoOp @@ 2 :> NoOp),
+              next |-> 0,
+              floor |-> 0 ] ] @@
+  o2 :>
+      [ pc |-> "idle",
+        leaf |-> 0,
+        writing |-> FALSE,
+        todo |-> {},
+        snap |->
+            [ bound |-> (0 :> NoOp @@ 1 :> NoOp @@ 2 :> NoOp),
+              next |-> 0,
+              floor |-> 0 ] ] )
+/\ jumped = {}
+/\ released = {}
+/\ halted = FALSE
+/\ ack = {}
+/\ ctxRun = "x1"
+/\ crashes = 0
+/\ onchain = {}
+/\ lost = {}
+/\ up = TRUE
+/\ skipped = {}
+/\ everRestored = {}
+/\ ackBound = {}
+/\ nbackups = 0
+/\ everBound = {}
+/\ backups = {[bound |-> (0 :> NoOp @@ 1 :> NoOp @@ 2 :> NoOp), next |-> 0, floor |-> 0]}
+/\ wb = {}
+/\ gen = {}
+/\ rollbackDetected = FALSE
+/\ mem = [bound |-> (0 :> NoOp @@ 1 :> NoOp @@ 2 :> NoOp), next |-> 1, floor |-> 0]
+/\ outages = 0
+
+State 3: <NextSig line 156, col 8 to line 156, col 68 of module KeyStoreSig>
+/\ regen = FALSE
+/\ unreach = {}
+/\ withdrawn = {}
+/\ upgrades = 0
+/\ disk = [ p |->
+      [ bound |-> (0 :> NoOp @@ 1 :> NoOp @@ 2 :> NoOp),
+        next |-> 0,
+        floor |-> 0 ],
+  w |->
+      [ bound |-> (0 :> NoOp @@ 1 :> NoOp @@ 2 :> NoOp),
+        next |-> 0,
+        floor |-> 0 ] ]
+/\ lock = o1
+/\ restores = 0
+/\ req = ( o1 :>
+      [ pc |-> "wrsv",
+        leaf |-> 0,
+        writing |-> TRUE,
+        todo |-> {"p", "w"},
+        snap |->
+            [ bound |-> (0 :> NoOp @@ 1 :> NoOp @@ 2 :> NoOp),
+              next |-> 1,
+              floor |-> 0 ] ] @@
+  o2 :>
+      [ pc |-> "idle",
+        leaf |-> 0,
+        writing |-> FALSE,
+        todo |-> {},
+        snap |->
+            [ bound |-> (0 :> NoOp @@ 1 :> NoOp @@ 2 :> NoOp),
+              next |-> 0,
+              floor |-> 0 ] ] )
+/\ jumped = {}
+/\ released = {}
+/\ halted = FALSE
+/\ ack = {}
+/\ ctxRun = "x1"
+/\ crashes = 0
+/\ onchain = {}
+/\ lost = {}
+/\ up = TRUE
+/\ skipped = {}
+/\ everRestored = {}
+/\ ackBound = {}
+/\ nbackups = 0
+/\ everBound = {}
+/\ backups = {[bound |-> (0 :> NoOp @@ 1 :> NoOp @@ 2 :> NoOp), next |-> 0, floor |-> 0]}
+/\ wb = {}
+/\ gen = {}
+/\ rollbackDetected = FALSE
+/\ mem = [bound |-> (0 :> NoOp @@ 1 :> NoOp @@ 2 :> NoOp), next |-> 1, floor |-> 0]
+/\ outages = 0
+
+State 4: <NextSig line 156, col 8 to line 156, col 68 of module KeyStoreSig>
+/\ regen = FALSE
+/\ unreach = {}
+/\ withdrawn = {}
+/\ upgrades = 0
+/\ disk = [ p |->
+      [ bound |-> (0 :> NoOp @@ 1 :> NoOp @@ 2 :> NoOp),
+        next |-> 1,
+        floor |-> 0 ],
+  w |->
+      [ bound |-> (0 :> NoOp @@ 1 :> NoOp @@ 2 :> NoOp),
+        next |-> 0,
+        floor |-> 0 ] ]
+/\ lock = o1
+/\ restores = 0
+/\ req = ( o1 :>
+      [ pc |-> "wrsv",
+        leaf |-> 0,
+        writing |-> TRUE,
+        todo |-> {"w"},
+        snap |->
+            [ bound |-> (0 :> NoOp @@ 1 :> NoOp @@ 2 :> NoOp),
+              next |-> 1,
+              floor |-> 0 ] ] @@
+  o2 :>
+      [ pc |-> "idle",
+        leaf |-> 0,
+        writing |-> FALSE,
+        todo |-> {},
+        snap |->
+            [ bound |-> (0 :> NoOp @@ 1 :> NoOp @@ 2 :> NoOp),
+              next |-> 0,
+              floor |-> 0 ] ] )
+/\ jumped = {}
+/\ released = {}
+/\ halted = FALSE
+/\ ack = {}
+/\ ctxRun = "x1"
+/\ crashes = 0
+/\ onchain = {}
+/\ lost = {}
+/\ up = TRUE
+/\ skipped = {}
+/\ everRestored = {}
+/\ ackBound = {}
+/\ nbackups = 0
+/\ everBound = {}
+/\ backups = {[bound |-> (0 :> NoOp @@ 1 :> NoOp @@ 2 :> NoOp), next |-> 0, floor |-> 0]}
+/\ wb = {}
+/\ gen = {}
+/\ rollbackDetected = FALSE
+/\ mem = [bound |-> (0 :> NoOp @@ 1 :> NoOp @@ 2 :> NoOp), next |-> 1, floor |-> 0]
+/\ outages = 0
+
+State 5: <NextSig line 156, col 8 to line 156, col 68 of module KeyStoreSig>
+/\ regen = FALSE
+/\ unreach = {}
+/\ withdrawn = {}
+/\ upgrades = 0
+/\ disk = [ p |->
+      [ bound |-> (0 :> NoOp @@ 1 :> NoOp @@ 2 :> NoOp),
+        next |-> 1,
+        floor |-> 0 ],
+  w |->
+      [ bound |-> (0 :> NoOp @@ 1 :> NoOp @@ 2 :> NoOp),
+        next |-> 1,
+        floor |-> 0 ] ]
+/\ lock = NoOp
+/\ restores = 0
+/\ req = ( o1 :>
+      [ pc |-> "bind",
+        leaf |-> 0,
+        writing |-> FALSE,
+        todo |-> {},
+        snap |->
+            [ bound |-> (0 :> NoOp @@ 1 :> NoOp @@ 2 :> NoOp),
+              next |-> 1,
+              floor |-> 0 ] ] @@
+  o2 :>
+      [ pc |-> "idle",
+        leaf |-> 0,
+        writing |-> FALSE,
+        todo |-> {},
+        snap |->
+            [ bound |-> (0 :> NoOp @@ 1 :> NoOp @@ 2 :> NoOp),
+              next |-> 0,
+              floor |-> 0 ] ] )
+/\ jumped = {}
+/\ released = {}
+/\ halted = FALSE
+/\ ack = {0}
+/\ ctxRun = "x1"
+/\ crashes = 0
+/\ onchain = {}
+/\ lost = {}
+/\ up = TRUE
+/\ skipped = {}
+/\ everRestored = {}
+/\ ackBound = {}
+/\ nbackups = 0
+/\ everBound = {}
+/\ backups = {[bound |-> (0 :> NoOp @@ 1 :> NoOp @@ 2 :> NoOp), next |-> 0, floor |-> 0]}
+/\ wb = {}
+/\ gen = {}
+/\ rollbackDetected = FALSE
+/\ mem = [bound |-> (0 :> NoOp @@ 1 :> NoOp @@ 2 :> NoOp), next |-> 1, floor |-> 0]
+/\ outages = 0
+
+State 6: <NextSig line 156, col 8 to line 156, col 68 of module KeyStoreSig>
+/\ regen = FALSE
+/\ unreach = {}
+/\ withdrawn = {}
+/\ upgrades = 0
+/\ disk = [ p |->
+      [ bound |-> (0 :> NoOp @@ 1 :> NoOp @@ 2 :> NoOp),
+        next |-> 1,
+        floor |-> 0 ],
+  w |->
+      [ bound |-> (0 :> NoOp @@ 1 :> NoOp @@ 2 :> NoOp),
+        next |-> 1,
+        floor |-> 0 ] ]
+/\ lock = NoOp
+/\ restores = 0
+/\ req = ( o1 :>
+      [ pc |-> "wbind",
+        leaf |-> 0,
+        writing |-> FALSE,
+        todo |-> {},
+        snap |->
+            [ bound |-> (0 :> NoOp @@ 1 :> NoOp @@ 2 :> NoOp),
+              next |-> 1,
+              floor |-> 0 ] ] @@
+  o2 :>
+      [ pc |-> "idle",
+        leaf |-> 0,
+        writing |-> FALSE,
+        todo |-> {},
+        snap |->
+            [ bound |-> (0 :> NoOp @@ 1 :> NoOp @@ 2 :> NoOp),
+              next |-> 0,
+              floor |-> 0 ] ] )
+/\ jumped = {}
+/\ released = {}
+/\ halted = FALSE
+/\ ack = {0}
+/\ ctxRun = "x1"
+/\ crashes = 0
+/\ onchain = {}
+/\ lost = {}
+/\ up = TRUE
+/\ skipped = {}
+/\ everRestored = {}
+/\ ackBound = {}
+/\ nbackups = 0
+/\ everBound = {<<0, o1>>}
+/\ backups = {[bound |-> (0 :> NoOp @@ 1 :> NoOp @@ 2 :> NoOp), next |-> 0, floor |-> 0]}
+/\ wb = {}
+/\ gen = {}
+/\ rollbackDetected = FALSE
+/\ mem = [bound |-> (0 :> o1 @@ 1 :> NoOp @@ 2 :> NoOp), next |-> 1, floor |-> 0]
+/\ outages = 0
+
+State 7: <GenEarly(o1) line 118, col 5 to line 123, col 65 of module KeyStoreSig>
+/\ regen = FALSE
+/\ unreach = {}
+/\ withdrawn = {}
+/\ upgrades = 0
+/\ disk = [ p |->
+      [ bound |-> (0 :> NoOp @@ 1 :> NoOp @@ 2 :> NoOp),
+        next |-> 1,
+        floor |-> 0 ],
+  w |->
+      [ bound |-> (0 :> NoOp @@ 1 :> NoOp @@ 2 :> NoOp),
+        next |-> 1,
+        floor |-> 0 ] ]
+/\ lock = NoOp
+/\ restores = 0
+/\ req = ( o1 :>
+      [ pc |-> "wbind",
+        leaf |-> 0,
+        writing |-> FALSE,
+        todo |-> {},
+        snap |->
+            [ bound |-> (0 :> NoOp @@ 1 :> NoOp @@ 2 :> NoOp),
+              next |-> 1,
+              floor |-> 0 ] ] @@
+  o2 :>
+      [ pc |-> "idle",
+        leaf |-> 0,
+        writing |-> FALSE,
+        todo |-> {},
+        snap |->
+            [ bound |-> (0 :> NoOp @@ 1 :> NoOp @@ 2 :> NoOp),
+              next |-> 0,
+              floor |-> 0 ] ] )
+/\ jumped = {}
+/\ released = {}
+/\ halted = FALSE
+/\ ack = {0}
+/\ ctxRun = "x1"
+/\ crashes = 0
+/\ onchain = {}
+/\ lost = {}
+/\ up = TRUE
+/\ skipped = {}
+/\ everRestored = {}
+/\ ackBound = {}
+/\ nbackups = 0
+/\ everBound = {<<0, o1>>}
+/\ backups = {[bound |-> (0 :> NoOp @@ 1 :> NoOp @@ 2 :> NoOp), next |-> 0, floor |-> 0]}
+/\ wb = {}
+/\ gen = {[q |-> 0, x |-> "x1", c |-> <<"C", 0>>, d |-> o1]}
+/\ rollbackDetected = FALSE
+/\ mem = [bound |-> (0 :> o1 @@ 1 :> NoOp @@ 2 :> NoOp), next |-> 1, floor |-> 0]
+/\ outages = 0
+
+2220 states generated, 866 distinct states found, 529 states left on queue.
+The depth of the complete state graph search is 7.
+Finished in 00s at (2026-12-05 12:56:07)
+exit=13 wall=0s
