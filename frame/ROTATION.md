@@ -1,0 +1,209 @@
+# Rotation: a PQAA frame account that replaces its tree
+
+`PqaaFrameAccount` has one LMS tree, fixed at deployment. It is exhausted after `2^h / K`
+nonces (8 at H5), and a compromised tree cannot be replaced (M2 in
+`docs/stateful-signer-security.md`). `yul/PqaaFrameAccountR.yul` adds a **recovery tree** that
+can install a new operational tree.
+
+The design follows the rotation model of `tla/FrameSigner.tla`:
+- a separate recovery key authorises rotations (C3);
+- the verifier accepts the active tree only (`FS_Bug_RotKeepsOld` shows what happens if it
+  does not);
+- the new tree starts at the nonce after the rotation;
+- a rotation counts only once it is final (`FS_Bug_LeakBeforeFinal`).
+
+This is a research artifact: not audited, and not part of any standard.
+
+## Storage
+
+| Slot | Content |
+|---|---|
+| 0 | operational key: `u32 lmsType ‖ u32 otsType ‖ I ‖ 0⁸` (as `PqaaFrameAccount`) |
+| 1 | operational root `T1` |
+| 2 | `n₀`: the first nonce of the operational tree |
+| 3, 4 | recovery key and root, same layout |
+| 5 | the **recovery floor**: the lowest recovery leaf the account still admits |
+| `keccak256(I ‖ 6)` | 1 once the operational tree with identifier `I` has been retired |
+
+The recovery key and its root never change. Slots 0–5 are set at deployment (genesis storage in
+the tests). Nothing on chain checks the initial state, so the deployer must ensure that the
+recovery `I` differs from the operational `I`, and that `n₀` and the floor start at 0.
+
+## Rules
+
+A **VERIFY frame** on the account (caller = entry point, mode VERIFY, the account is the
+sender) verifies signature entry 0, an `ARBITRARY` entry over the canonical signature hash. It
+takes one of two paths, chosen by the frame's data:
+
+| VERIFY data | Path | Key | Admissible leaves | Also required |
+|---|---|---|---|---|
+| empty | operational | slots 0, 1 | `[K(n − n₀), K(n − n₀) + K)`, `n` the transaction nonce | `n ≥ n₀` |
+| `RECOVERY_TAG` (32 bytes) | recovery | slots 3, 4 | `q ≥ floor` | this is frame 0; the last frame is a SENDER frame calling the account with 68 bytes and the `rotate` selector; between them at most one VERIFY frame on **another** account (a sponsor) |
+| anything else | — | — | — | reverts |
+
+`RECOVERY_TAG = keccak256("PQAA frame account: recovery approval, v1")`. The canonical signature
+hash covers every frame's data, so the tag and the rotation's arguments are signed. `K = 4`.
+
+A **SENDER frame calling the account** (caller = the account itself) accepts only
+`rotate(bytes32 key, bytes32 root)`, exactly 68 bytes, only as the last frame, and only if
+frame 0 is a VERIFY frame on the account whose data is `RECOVERY_TAG`. A VERIFY frame that
+fails invalidates the whole transaction (EELS `process_frames`), so frame 0 ran the recovery
+path: the recovery tree signed this transaction, including `key` and `root`. `rotate` then:
+1. checks the new key: `lmsType` 5–9, `otsType` 1–4, the low 8 bytes zero, `root ≠ 0`;
+2. checks that the new `I` differs from the current operational `I` and the recovery `I`, and
+   that it was never retired;
+3. records the current `I` as retired;
+4. writes the new key and root, `n₀ := n + 1` (`n` is the rotation's own nonce), and
+   `floor := q + 1`, where `q` is the recovery leaf of signature entry 0 (read with
+   `SIGDATACOPY`; frame 0 verified it);
+5. emits `Rotated(uint256 indexed n0, uint256 indexed recoveryFloor, bytes32 key, bytes32 root)`.
+
+Everything else reverts: other callers, other functions, DEFAULT-mode frames, and a second
+`rotate` in the same transaction.
+
+A rotation transaction is therefore exactly one of:
+
+```
+frame 0  VERIFY  target = sender, flags = 3, data = RECOVERY_TAG    (a recovery leaf >= floor)
+frame 1  SENDER  target = sender, data = rotate(newKey, newRoot)    (state gas: see Cost)
+
+frame 0  VERIFY  target = sender, flags = 2, data = RECOVERY_TAG    (approves execution only)
+frame 1  VERIFY  target = a sponsor, flags = 1                      (the sponsor pays)
+frame 2  SENDER  target = sender, data = rotate(newKey, newRoot)
+```
+
+A sponsor's VERIFY frame runs with the entry point as caller and can approve only payment:
+execution approval requires the frame's target to be the sender (EELS `attempt_approval`). It
+carries no authority over the account. The canonical hash covers it, so the recovery key signs
+which sponsor pays.
+
+**Node limits.** Nethermind's mempool refuses a frame transaction whose VERIFY frames together
+budget more than `FrameTxMaxVerifyGas`, 300,000 gas by default (a propagation rule, not
+validity). A sponsored rotation must split that budget; the tests use 280,000 for the recovery
+VERIFY and 10,000 for the sponsor. The recovery VERIFY uses about 91,000 gas at H5/W2 and
+180,000 at H10/W4. An earlier run that budgeted 290,000 + 50,000 was refused by the pool while
+EELS included it.
+
+### Why each rule
+
+| Rule | Without it |
+|---|---|
+| A separate recovery tree | A compromised operational tree could rotate to the attacker's tree; an exhausted one could not rotate at all |
+| `rotate` reads frame 0 | The SENDER frame cannot tell which key approved execution, because VERIFY frames cannot write. Any operational transaction could call `rotate` (`rotate_authorised_by_operational_key`) |
+| The recovery path fixes the shape: frame 0, an optional sponsor VERIFY, then `rotate` as the last frame | The recovery approval holds for every later frame. Without the restriction, a recovery signature over `[VERIFY+tag, rotate, transfer]` or `[VERIFY+tag, failing call, transfer]` would let the recovery tree spend like the operational tree, with no rotation (found in review; `recovery_then_rotate_then_payment`, `recovery_then_payment`, `recovery_middle_frame_is_a_payment`). Frame 0, because frames before the recovery VERIFY would run at the account's cost (`recovery_not_frame_0`) |
+| A sponsor may pay | A compromised operational key can empty the account in one transaction, and the account cannot receive plain transfers (every call that is not from the entry point or itself reverts). The account could then never pay for its own rotation, so recovery would be blocked (found in the second review; `drained_rotation_unsponsored` rejected, `drained_rotation_sponsored` included) |
+| Recovery leaves above a **floor**, not in a fixed window | A compromised operational key can take the nonce of every pending rotation by getting its own transaction included first. Each lost race publishes, and so spends, a recovery leaf. With a fixed number of recovery leaves per rotation, the attacker could exhaust them and lock recovery out for good (found in review). With a floor, each lost race costs one leaf of the recovery tree, and the next rotation simply uses the next leaf (`rotation_after_four_lost_races`) |
+| The floor rises past the leaf a rotation used | Every recovery leaf signed before a successful rotation (lost races, fee variants) becomes inadmissible, so a leaked or double-signed one cannot rotate again later (`recovery_leaf_reused_after_rotation`) |
+| Only the active tree verifies | `FS_Bug_RotKeepsOld`: a leaked retired tree forges transactions |
+| `n₀ = n + 1`, and `n ≥ n₀` checked | The new tree's windows must start at its first nonce. The EVM's `sub` wraps, so `n < n₀` must be refused explicitly |
+| Retired trees cannot return | A retired tree installed again would reopen, at new windows, leaves it already signed with: a second message on a one-time key |
+| The recovery tree cannot be the operational tree | Its leaves would serve both the operational windows and the floor |
+
+### The race, and what it costs
+
+An attacker who holds the operational key and can get transactions included before the
+recovery holder's rotation can delay recovery: each time, the rotation's nonce is taken and its
+recovery leaf is spent. It cannot stop recovery while recovery leaves remain, and each attempt
+costs it a transaction. The recovery holder can make the race harder by sending the rotation
+privately to a builder. Between the floor and the end of the recovery tree, `2^h_R − floor`
+leaves remain: 1,024 at H10.
+
+A rotation whose `rotate` frame fails (an invalid or retired key, out of gas) is still included:
+the payment approval in a VERIFY frame takes the nonce and the fee. The floor does not move, so
+its recovery leaf stays above the floor until the next successful rotation retires it. That leaf
+cannot be used again: its signature commits to the nonce the failed rotation consumed, and the
+key store never signs a leaf twice.
+
+Leaves below the floor are dead on chain, so the recovery key store raises its `next` to the
+floor before signing (`frame-sign --recovery-floor F`), and burns them with `frame-sync
+--recovery-floor F`.
+
+## What only the signer and the wallet can do
+
+- **Finality.** A rotation that a reorg removes leaves the old tree active on that fork. Do not
+  discard, publish or stop protecting the old tree's secret until the rotation is final
+  (`FS_Bug_LeakBeforeFinal`). After the rotation is final, the old tree authorises nothing.
+- **Fresh trees.** The account refuses the current, the recovery and every retired operational
+  tree. Fresh trees from `pqaa keygen` have random `I`.
+- **Durable recovery state.** The recovery key is a stateful signer like any other. `pqaa` keeps
+  it in the key store with `keygen --recovery` (below). A recovery leaf signed for a rotation
+  that never lands is spent, just like an operational leaf.
+- **Capacity.** The recovery tree serves at most `2^h_R` rotations, fewer if races or fee
+  variants spend leaves. The recovery tree itself cannot be replaced in this version.
+
+## Evidence
+
+| Claim | Evidence |
+|---|---|
+| Operate, rotate, operate with the new tree, refuse the old one, rotate again with the next recovery leaf | [TEST] EELS `lifecycle`: 10 transactions in one block, including the retired tree at its own window and in the new tree's window, and the rotation replayed |
+| Only the recovery tree rotates | [TEST] EELS: the operational key calling `rotate` (frame fails, state unchanged), the tag signed by the operational or an unrelated tree (rejected), the recovery tree on the operational path (rejected), a DEFAULT-mode frame calling `rotate` (fails) |
+| The recovery path authorises a rotation and nothing else | [TEST] EELS: a payment frame after `rotate`, a second `rotate`, a payment instead of `rotate`, the recovery VERIFY as the last frame or after a DEFAULT frame, a payment or a VERIFY on the account itself between the recovery VERIFY and `rotate`, two sponsor frames, `rotate` data of 67 or 69 bytes, a wrong selector, wrong or 1-byte VERIFY data: all rejected (VERIFY reverts, so the transaction is invalid) |
+| A drained account can still recover | [TEST] EELS, balance 0: the unsponsored rotation rejected; the sponsored rotation included and installs T1; T1's unsponsored transaction rejected and its sponsored one included. End to end: `pqaa` signs a sponsored rotation T1 → T2 for the drained account, and EELS includes it |
+| Recovery leaves: any leaf at or above the floor; a rotation raises the floor past its leaf | [TEST] EELS: leaf 20 at floor 0 (floor becomes 21), leaf 5 at floor 5 included; leaf 4 at floor 5 rejected; leaf 0 reused after the rotation that used it rejected |
+| A compromised operational key cannot lock recovery out | [TEST] EELS `rotation_after_four_lost_races`: four times, an operational transaction takes the nonce of a pending rotation signed with recovery leaves 0–3; the fifth rotation, with leaf 4, is included |
+| `rotate` accepts only valid, fresh keys | [TEST] EELS: the recovery tree, the current tree, a retired tree (T0 → T1 → T0), `lmsType` 4 and 10, `otsType` 5, low bytes set, zero root: the frame fails and nothing changes |
+| The new tree's windows start at `n₀`; `n ≥ n₀` | [TEST] EELS: the new tree before its rotation and above its first window rejected; `n < n₀` (tampered storage) rejected |
+| Cross-client | [TEST] Nethermind `master-71667a0`: all 39 cases (61 transactions, 29 included), each from its own account. Every transaction's outcome, every frame's status, execution gas and state gas, the `Rotated` events, and the account's storage and nonce afterwards equal EELS (`nethermind_run.py rotation`) |
+| Rust signer | [TEST] `rust/tests/frame_rotation.rs` (6 tests: leaves from the floor, one purpose per key, persistence, a tampered purpose never reuses a leaf, `rotate` data layout, rotation shape). End to end on EELS (`rust_signer_e2e.py` §8): the three keys, the rotation and the first transaction of the new tree, all from `pqaa`; the signer refusing a rotation with a frame after it; a sponsored rotation of the drained account |
+| Independent review | Two adversarial reviews. The first found lockout by racing and recovery approving more than a rotation; the second, of the fixed version, confirmed both fixes against EELS and found that draining the account blocked recovery (fixed by the sponsor slot), and that frames before the recovery VERIFY ran at the account's cost (fixed by requiring frame 0). Neither found a way to rotate without the recovery key, revive a retired tree, reuse a recovery leaf below the floor, or approve as another sender. The sponsor slot and the frame-0 rule have not been reviewed again |
+| Safety of rotation in the abstract | [MC] `tla/FrameSigner.tla`: `FS_Bug_RotKeepsOld`, `FS_Bug_LeakBeforeFinal`, `FS_Live_Rot` (`tla/README.md` §8). The model assumes the recovery key is never forged (C3) and does not model recovery leaves, the floor, or the retired-tree record |
+
+The cases are in `eels_rotation.py` (`results/eels-rotation.csv`).
+
+## Cost
+
+EELS, `results/eels-rotation-gas.csv`:
+
+| | H5/W2 | H10/W4 |
+|---|---|---|
+| Operational VERIFY, `PqaaFrameAccount` (same signature) | 87,642 | 150,014 |
+| Operational VERIFY, `PqaaFrameAccountR` | 89,856 | 152,228 |
+| Overhead | **+2,214** (the cold `SLOAD` of `n₀` and the check) | **+2,214** |
+| Rotate frame, execution gas | 63,776 | 63,776 |
+| Rotate frame, state gas: first rotation | 293,760 | 293,760 |
+| Rotate frame, state gas: later rotations | 97,920 | 97,920 |
+
+The recovery VERIFY row of `eels-rotation-gas.csv` (90,838 and 180,444) is one sample. Like every
+LMS VERIFY, its cost depends on the signed message through the Winternitz chain lengths, and a
+rotation signs a different message from an operational transaction. Both paths read three
+storage slots; the recovery path also reads the shape of the transaction (the frame count, and
+the mode, target, length and selector of the last frame) and compares the tag.
+
+Under EIP-8037 a new storage slot costs 97,920 state gas. A first rotation creates three: `n₀`,
+the floor and one retired-tree record. Later rotations create only the record. The record is
+the price of refusing retired trees on chain. Without it the account would rely on the wallet
+alone for that.
+
+## Using it
+
+```sh
+pqaa keygen --dir OP0 --lms H5 --ots W2 --frame-k 4                 # operational, n0 = 0
+pqaa keygen --dir REC --lms H10 --ots W4 --recovery                 # recovery
+# … operate with OP0 (frame-sign --tx) …
+pqaa keygen --dir OP1 --lms H5 --ots W2 --frame-k 4 --frame-n0 N+1  # the rotation will be nonce N
+pqaa frame-rotate-data --dir OP1                                    # the rotate() call data
+pqaa frame-sign --dir REC --recovery-floor F --tx rotation.json     # F = the account's slot 5
+pqaa frame-sync --dir REC --recovery-floor F'                       # F' = slot 5 once final
+```
+
+`frame-sign --recovery-floor` refuses a transaction that is not one of the two rotation shapes
+above. A recovery key refuses `frame-sign`
+without `--recovery-floor`, and an operational key refuses `--recovery-floor`.
+
+If the rotation is included at another nonce than `N` (for example after it is re-signed later),
+the new tree's `n₀` in `key.json` is wrong. Its signatures then fall outside the account's window
+and are rejected, which wastes leaves but never reuses one. Generate the new key once the nonce is
+known.
+
+## Open
+
+- Not audited. The sponsor slot and the frame-0 rule have not been reviewed independently.
+- The recovery tree cannot itself be rotated. Its capacity bounds the number of rotations.
+- An attacker with the operational key can delay recovery by racing it (above), at the cost of
+  one recovery leaf per attempt. A rotation sent privately to a builder avoids the race.
+- A drained account needs a sponsor that will pay for its rotation. The test sponsor approves
+  payment for anyone; a real one would decide whom to pay for.
+- The account accepts only strategy A (the canonical hash). A strategy-B version has not been
+  built. `D` already covers the VERIFY frame's data, which is where the tag sits.
+- Recovery leaves and the floor are not in the TLA+ model. The model assumes the recovery key is
+  safe (C3).

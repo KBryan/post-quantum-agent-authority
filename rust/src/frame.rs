@@ -451,15 +451,111 @@ impl FrameTx {
 }
 
 // ---------------------------------------------------------------------------------------
+// Rotation (PqaaFrameAccountR, frame/ROTATION.md)
+// ---------------------------------------------------------------------------------------
+
+/// `keccak256("PQAA frame account: recovery approval, v1")`: the data of a VERIFY frame that
+/// asks `PqaaFrameAccountR` for its recovery path.
+pub const RECOVERY_TAG: [u8; 32] = [
+    0xfd, 0x63, 0x97, 0xc7, 0x3c, 0xdc, 0x4a, 0xb6, 0x02, 0x92, 0x2d, 0xa2, 0x3a, 0x7c, 0xca, 0x58,
+    0xc8, 0xa7, 0x54, 0xa8, 0x94, 0x3f, 0x31, 0x27, 0x1c, 0x8d, 0xa7, 0x56, 0xa3, 0x54, 0xab, 0x98,
+];
+
+/// `bytes4(keccak256("rotate(bytes32,bytes32)"))`.
+pub const ROTATE_SELECTOR: [u8; 4] = [0xed, 0x29, 0x6e, 0x9c];
+
+/// The data of the SENDER frame that installs `pk` as the operational tree:
+/// `rotate(u32 lmsType || u32 otsType || I || 0^8, T1)`.
+pub fn rotate_data(pk: &crate::lms::LmsPublicKey) -> Vec<u8> {
+    let mut d = ROTATE_SELECTOR.to_vec();
+    d.extend_from_slice(&pk.lms.code().to_be_bytes());
+    d.extend_from_slice(&pk.ots.code().to_be_bytes());
+    d.extend_from_slice(&pk.id);
+    d.extend_from_slice(&[0; 8]);
+    d.extend_from_slice(&pk.root);
+    d
+}
+
+impl FrameTx {
+    /// `Ok` if this transaction has the shape `PqaaFrameAccountR` accepts from its recovery
+    /// key: frame 0 a VERIFY frame on the sender whose data is [`RECOVERY_TAG`]; optionally
+    /// frame 1 a VERIFY frame on another account (a sponsor paying for the rotation); and as
+    /// the last frame a SENDER frame on the sender calling `rotate` (68 bytes). The account
+    /// checks the same and more; a recovery signer refuses anything else rather than spend a
+    /// leaf on it.
+    pub fn check_rotation(&self) -> Result<(), String> {
+        let on_sender = |f: &Frame| f.target.is_none_or(|t| t == self.sender);
+        let first = self.frames.first().ok_or("no frames")?;
+        if !(first.mode == 1 && on_sender(first) && first.data == RECOVERY_TAG) {
+            return Err(
+                "frame 0 is not a VERIFY frame on the sender carrying the recovery tag".into()
+            );
+        }
+        match self.frames.len() {
+            2 => {}
+            3 => {
+                let s = &self.frames[1];
+                if s.mode != 1 || on_sender(s) {
+                    return Err(
+                        "the frame between the recovery VERIFY and rotate must be a sponsor's \
+                         VERIFY frame on another account"
+                            .into(),
+                    );
+                }
+            }
+            1 => return Err("the recovery VERIFY frame is the last frame".into()),
+            _ => {
+                return Err(
+                    "a rotation has the recovery VERIFY, at most one sponsor VERIFY, and rotate \
+                     as the last frame"
+                        .into(),
+                )
+            }
+        }
+        let last = self.frames.last().expect("at least 2 frames");
+        if last.mode != 2 || !on_sender(last) {
+            return Err("the last frame is not a SENDER frame on the sender".into());
+        }
+        if last.data.len() != 68 || last.data[..4] != ROTATE_SELECTOR {
+            return Err("the last frame is not rotate(bytes32,bytes32)".into());
+        }
+        Ok(())
+    }
+}
+
+// ---------------------------------------------------------------------------------------
 // Leaf window
 // ---------------------------------------------------------------------------------------
 
-/// Nonce binding of a frame-transaction key: `K` leaves per nonce from nonce `n0`.
+/// What a frame key's window index is.
+#[derive(Clone, Copy, Debug, Default, PartialEq, Eq, serde::Serialize, serde::Deserialize)]
+#[serde(rename_all = "camelCase")]
+pub enum WindowBy {
+    /// The account nonce: an operational key (`PqaaFrameAccount*`).
+    #[default]
+    Nonce,
+    /// The account's recovery floor: a recovery key (`PqaaFrameAccountR`, frame/ROTATION.md),
+    /// whose window is `[floor, capacity)`.
+    RecoveryFloor,
+}
+
+impl WindowBy {
+    fn is_nonce(&self) -> bool {
+        *self == WindowBy::Nonce
+    }
+}
+
+/// Binding of a frame-transaction key: `K` leaves per nonce from nonce `n0` for an operational
+/// key. For a recovery key (`windowBy: recoveryFloor`) the window is the account's
+/// `[floor, capacity)`, and `K`, `n0` are unused (1 and 0). `key.json` written before recovery
+/// keys existed has no `windowBy`: it is a nonce key.
 #[derive(Clone, Copy, Debug, PartialEq, Eq, serde::Serialize, serde::Deserialize)]
 #[serde(rename_all = "camelCase", deny_unknown_fields)]
 pub struct FrameParams {
     pub keys_per_nonce: u32,
     pub start_nonce: u64,
+    #[serde(default, skip_serializing_if = "WindowBy::is_nonce")]
+    pub window_by: WindowBy,
 }
 
 impl FrameParams {
@@ -487,6 +583,18 @@ impl FrameParams {
 
 #[cfg(test)]
 mod tests {
+    #[test]
+    fn rotation_constants() {
+        assert_eq!(
+            super::RECOVERY_TAG,
+            crate::eip712::keccak256(b"PQAA frame account: recovery approval, v1")
+        );
+        assert_eq!(
+            super::ROTATE_SELECTOR,
+            crate::eip712::keccak256(b"rotate(bytes32,bytes32)")[..4]
+        );
+    }
+
     #[test]
     fn fee_agnostic_tag() {
         assert_eq!(
@@ -522,17 +630,36 @@ mod tests {
 
     #[test]
     fn window_bounds() {
-        let p = FrameParams { keys_per_nonce: 4, start_nonce: 0 };
+        let p = FrameParams { keys_per_nonce: 4, start_nonce: 0, window_by: WindowBy::Nonce };
         assert_eq!(p.window(0, 32), Some((0, 4)));
         assert_eq!(p.window(2, 32), Some((8, 12)));
         assert_eq!(p.window(7, 32), Some((28, 32)));
         assert_eq!(p.window(8, 32), None); // tree exhausted
         assert_eq!(p.window(u64::MAX, 1 << 25), None); // no overflow into range
-        let p = FrameParams { keys_per_nonce: 4, start_nonce: 10 };
+        let p = FrameParams { keys_per_nonce: 4, start_nonce: 10, window_by: WindowBy::Nonce };
         assert_eq!(p.window(9, 32), None); // before the tree was installed
         assert_eq!(p.window(10, 32), Some((0, 4)));
         assert_eq!(p.nonce_of(5), 11);
-        assert_eq!(FrameParams { keys_per_nonce: 0, start_nonce: 0 }.window(0, 32), None);
+        let p = FrameParams { keys_per_nonce: 0, start_nonce: 0, window_by: WindowBy::Nonce };
+        assert_eq!(p.window(0, 32), None);
+    }
+
+    #[test]
+    fn window_by_defaults_to_nonce() {
+        // key.json from before recovery keys: no windowBy, read as a nonce key, written back
+        // without the field.
+        let old: FrameParams =
+            serde_json::from_str(r#"{"keysPerNonce":4,"startNonce":3}"#).unwrap();
+        assert_eq!(old.window_by, WindowBy::Nonce);
+        assert_eq!(serde_json::to_string(&old).unwrap(), r#"{"keysPerNonce":4,"startNonce":3}"#);
+        let rec: FrameParams =
+            serde_json::from_str(r#"{"keysPerNonce":1,"startNonce":0,"windowBy":"recoveryFloor"}"#)
+                .unwrap();
+        assert_eq!(rec.window_by, WindowBy::RecoveryFloor);
+        assert!(serde_json::from_str::<FrameParams>(
+            r#"{"keysPerNonce":4,"startNonce":0,"windowBy":"x"}"#
+        )
+        .is_err());
     }
 
     #[test]

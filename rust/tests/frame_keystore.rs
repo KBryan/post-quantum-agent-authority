@@ -9,7 +9,7 @@
 //! * a frame key refuses the ERC-1271 allocator and the reverse (one purpose per tree).
 
 use pqaa_signer::eip712::keccak256;
-use pqaa_signer::frame::FrameParams;
+use pqaa_signer::frame::{FrameParams, WindowBy};
 use pqaa_signer::keystore::{Error, KeyStore, KeygenOptions, Warning};
 use pqaa_signer::lms::{self, LmsType, OtsType};
 use pqaa_signer::vfs::{CrashPolicy, RealFs, SimFs, Vfs};
@@ -136,7 +136,10 @@ fn frame_params_survive_reopen() {
     let dir = tempfile::tempdir().unwrap();
     KeyStore::create_dir(dir.path(), &frame_opts(4, 7)).unwrap();
     let ks = KeyStore::open_dir(dir.path(), &[]).unwrap();
-    assert_eq!(ks.frame_params(), Some(FrameParams { keys_per_nonce: 4, start_nonce: 7 }));
+    assert_eq!(
+        ks.frame_params(),
+        Some(FrameParams { keys_per_nonce: 4, start_nonce: 7, window_by: WindowBy::Nonce })
+    );
     let meta = std::fs::read_to_string(dir.path().join("key.json")).unwrap();
     assert!(meta.contains("\"frame\""));
 }

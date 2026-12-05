@@ -13,8 +13,9 @@ Nothing here was sent to a public network.
 ## What runs
 
 `yul/PqaaFrameAccount.yul` is the account's validation path. It is **not** the PQAA account in
-`contracts/src`: it has no execution path, grants or key rotation, and it is not audited. In a
-`VERIFY` frame it does the following:
+`contracts/src`: it has no execution path, grants or key rotation, and it is not audited.
+`yul/PqaaFrameAccountB.yul` (strategy B) and `yul/PqaaFrameAccountR.yul` (rotation) are
+variants of it, described below. In a `VERIFY` frame it does the following:
 
 1. Requires `CALLER` to be the frame entry point and the frame mode to be `VERIFY`.
 2. Requires `TXPARAM(0x02)` (the transaction's sender) to be the account itself. It approves
@@ -135,6 +136,29 @@ fee variant. The specification, the field-by-field rationale and the evidence ar
 - `pqaa frame-sign --strategy b` (Rust) signs transactions that EELS includes. Four fee
   variants used one leaf (below).
 
+### Rotation (EELS and Nethermind)
+
+`yul/PqaaFrameAccountR.yul` adds a recovery LMS tree that can install a new operational tree.
+The specification, the reason for each rule and the evidence are in
+[`ROTATION.md`](ROTATION.md). In brief:
+- **Rules.** A VERIFY frame whose data is a signed recovery tag verifies against the recovery
+  tree, at any leaf at or above the account's recovery floor. It must be frame 0, and the last
+  frame a SENDER frame calling the account's `rotate(key, root)`, with at most a sponsor's VERIFY
+  frame in between (so a drained account can still recover). `rotate` checks frame 0,
+  refuses a retired, current or recovery tree, installs the new tree from the
+  next nonce, and raises the floor past the recovery leaf used.
+- **EELS.** `eels_rotation.py` runs 39 cases, several transactions each in one block
+  (`results/eels-rotation.csv`). They cover a full lifecycle (operate, rotate, refuse the old
+  tree, rotate again), who can rotate, that recovery authorises a rotation and nothing else,
+  the recovery floor, an operational key racing four rotations, a drained account recovering
+  through a sponsor, what `rotate` accepts, and the operational window after a rotation.
+- **Nethermind.** `nethermind_run.py rotation` sends the same 39 cases, 61 transactions. Every
+  outcome, frame status, execution and state gas, `Rotated` event, and the account's storage
+  and nonce afterwards equal EELS (`results/nethermind/rotation.json`).
+- **Cost.** The operational VERIFY costs **2,214 gas** more than `PqaaFrameAccount` (reading
+  `n₀`). A rotation's SENDER frame uses 63,776 execution gas, plus 293,760 state gas the first
+  time (three new slots) and 97,920 after (`results/eels-rotation-gas.csv`).
+
 ### Negative cases (EELS)
 
 `eels_run.py --negative-only` writes `results/eels-negative.csv`. It uses H5/W2 at account
@@ -183,6 +207,11 @@ asks the signer for, and has EELS execute the result. The rows in
 | strategy B key: nonce 1, four fee variants (cap … cap − 3·10¹⁵) | 4, `reused` ×3, identical bytes | each included |
 | strategy B: `maxFee` = cap + 1 | none | refused by the signer |
 | strategy B: nonce 2 | 8 | included |
+| rotation: T0 nonce 1, recovery key `--recovery-floor 0` rotation at nonce 2, T1 (`--frame-n0 3`) nonce 3, one block | 4, 0, 0 | each included; the account ends with T1, `n₀ = 3`, recovery floor 1 |
+| rotation: the recovery key without `--recovery-floor`, the operational key with it, the recovery key on a payment or on a rotation followed by another frame | none | refused by the signer |
+| rotation: a fee variant, then a retry of the first | 1, then 0 (`reused`) | |
+| `frame-sync --recovery-floor 5` on the recovery key | `next = 5`, 3 burnt | |
+| rotation: the account drained (balance 0), a sponsored rotation T1 → T2 at nonce 4 (`--recovery-floor 1`) | 5 | included, frames `[1, 1, 1]`; the account ends with T2, `n₀ = 5`, recovery floor 6 |
 
 The rust tests check the signature hash against EELS directly (`frame/sighash_vectors.py` writes
 `rust/tests/data/frame_sighash.json`; `rust/tests/frame_sighash.rs`).
@@ -201,6 +230,7 @@ eels/.venv/bin/python frame/sighash_vectors.py   # EELS signature-hash vectors f
 (cd rust && cargo build --release)
 eels/.venv/bin/python frame/eels_strategy_b.py   # writes frame/results/eels-strategy-b*.csv
 eels/.venv/bin/python frame/strategy_b_vectors.py   # strategy B digest vectors for rust/tests
+eels/.venv/bin/python frame/eels_rotation.py   # writes frame/results/eels-rotation*.csv
 eels/.venv/bin/python frame/rust_signer_e2e.py   # writes frame/results/rust-signer-e2e.json
 
 git clone https://github.com/NethermindEth/nethermind   # @ 71667a0, for Chains/spaceneth.json
@@ -209,6 +239,7 @@ eels/.venv/bin/python frame/nethermind_run.py chainspec --spaceneth nethermind/s
 eels/.venv/bin/python frame/nethermind_run.py send
 eels/.venv/bin/python frame/nethermind_run.py compare
 eels/.venv/bin/python frame/nethermind_run.py negatives   # every EELS negative case, one account each
+eels/.venv/bin/python frame/nethermind_run.py rotation    # every rotation case, one account each
 ```
 
 ## Caveats

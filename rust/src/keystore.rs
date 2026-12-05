@@ -43,7 +43,7 @@
 //! signature inadmissible on chain, or burn leaves.
 
 use crate::eip712::key_id;
-use crate::frame::FrameParams;
+use crate::frame::{FrameParams, WindowBy};
 use crate::lms::{self, LmsPublicKey, LmsType, OtsType, PrivateKey, Tree};
 use crate::vfs::{create_dir_durable, durable_write, LockGuard, RealFs, Vfs};
 use serde::{Deserialize, Serialize};
@@ -139,6 +139,12 @@ pub enum Error {
         hi: u32,
         next: u32,
     },
+    /// A recovery key has no free leaf at or above the account's recovery floor.
+    RecoveryExhausted {
+        floor: u32,
+        next: u32,
+        capacity: u32,
+    },
     /// The nonce has no window in this tree (`nonce < n₀`, or past the last full window).
     NonceOutOfRange {
         nonce: u64,
@@ -202,6 +208,11 @@ impl fmt::Display for Error {
                 f,
                 "nonce {nonce}: every leaf of its window [{lo}, {hi}) is used (next = {next}); \
                  retransmit a signed variant or rotate"
+            ),
+            Self::RecoveryExhausted { floor, next, capacity } => write!(
+                f,
+                "recovery key: no free leaf at or above the recovery floor {floor} \
+                 (next = {next}, capacity {capacity}); retransmit a signed rotation"
             ),
             Self::NonceOutOfRange { nonce } => {
                 write!(f, "nonce {nonce} has no leaf window in this tree")
@@ -509,7 +520,22 @@ impl KeygenOptions {
     pub fn frame(lms: LmsType, ots: OtsType, keys_per_nonce: u32, start_nonce: u64) -> Self {
         Self {
             reserved_tail: 0,
-            frame: Some(FrameParams { keys_per_nonce, start_nonce }),
+            frame: Some(FrameParams { keys_per_nonce, start_nonce, window_by: WindowBy::Nonce }),
+            ..Self::new(lms, ots)
+        }
+    }
+
+    /// Options for a recovery key of `PqaaFrameAccountR` (frame/ROTATION.md). It signs
+    /// rotations only, at any leaf at or above the account's recovery floor. `keys_per_nonce`
+    /// and `start_nonce` are not used by such a key (1 and 0).
+    pub fn recovery(lms: LmsType, ots: OtsType) -> Self {
+        Self {
+            reserved_tail: 0,
+            frame: Some(FrameParams {
+                keys_per_nonce: 1,
+                start_nonce: 0,
+                window_by: WindowBy::RecoveryFloor,
+            }),
             ..Self::new(lms, ots)
         }
     }
@@ -818,10 +844,20 @@ impl KeyStore {
         }
     }
 
-    fn require_frame(&self, op: &str) -> Result<FrameParams, Error> {
-        self.frame.ok_or_else(|| {
+    fn require_frame(&self, op: &str, by: WindowBy) -> Result<FrameParams, Error> {
+        let fp = self.frame.ok_or_else(|| {
             Error::WrongPurpose(format!("{op} needs a frame-transaction key (keygen --frame-k)"))
-        })
+        })?;
+        match (fp.window_by, by) {
+            (WindowBy::Nonce, WindowBy::Nonce)
+            | (WindowBy::RecoveryFloor, WindowBy::RecoveryFloor) => Ok(fp),
+            (WindowBy::RecoveryFloor, WindowBy::Nonce) => Err(Error::WrongPurpose(format!(
+                "{op} signs at account nonces; this is a recovery key (rotations only)"
+            ))),
+            (WindowBy::Nonce, WindowBy::RecoveryFloor) => Err(Error::WrongPurpose(format!(
+                "{op} signs rotations with a recovery key; this is an operational frame key"
+            ))),
+        }
     }
 
     /// Drains the accumulated warnings.
@@ -909,15 +945,44 @@ impl KeyStore {
     /// skipped become burnt) and `next` is bound to `digest` in one durable write, before the
     /// signature is produced. Returns `(leaf, signature, reused)`.
     pub fn frame_sign(&self, nonce: u64, digest: &Digest32) -> Result<(u32, Vec<u8>, bool), Error> {
-        let fp = self.require_frame("frame-sign")?;
+        let fp = self.require_frame("frame-sign", WindowBy::Nonce)?;
         let (lo, hi) = fp.window(nonce, self.capacity()).ok_or(Error::NonceOutOfRange { nonce })?;
+        self.window_sign(lo, hi, digest, |next| Error::NonceWindowExhausted { nonce, lo, hi, next })
+    }
+
+    /// [`KeyStore::frame_sign`] for a recovery key of `PqaaFrameAccountR`: the window is
+    /// `[floor, capacity)`, where `floor` is the account's recovery floor (storage slot 5), the
+    /// lowest recovery leaf it still admits. The same allocation rules apply: a digest already
+    /// bound at or above the floor is signed again, otherwise `next := max(next, floor)` is
+    /// bound durably, then signed.
+    pub fn recovery_sign(
+        &self,
+        floor: u32,
+        digest: &Digest32,
+    ) -> Result<(u32, Vec<u8>, bool), Error> {
+        self.require_frame("recovery-sign", WindowBy::RecoveryFloor)?;
+        let capacity = self.capacity();
+        self.window_sign(floor.min(capacity), capacity, digest, |next| Error::RecoveryExhausted {
+            floor,
+            next,
+            capacity,
+        })
+    }
+
+    fn window_sign(
+        &self,
+        lo: u32,
+        hi: u32,
+        digest: &Digest32,
+        exhausted: impl Fn(u32) -> Error,
+    ) -> Result<(u32, Vec<u8>, bool), Error> {
         let (leaf, reused) = self.transact(|st| {
             if let Some((&n, _)) = st.bound.range(lo..hi).find(|(_, d)| *d == digest) {
                 return Ok((n, true));
             }
             advance(st, lo);
             if st.next >= hi {
-                return Err(Error::NonceWindowExhausted { nonce, lo, hi, next: st.next });
+                return Err(exhausted(st.next));
             }
             let n = st.next;
             st.next = n + 1;
@@ -932,9 +997,17 @@ impl KeyStore {
     /// capacity); reserved leaves below become burnt. Safe with any value: it only burns.
     /// Use a final nonce to avoid burning a window a reorg could bring back.
     pub fn frame_sync(&self, account_nonce: u64) -> Result<u32, Error> {
-        let fp = self.require_frame("frame-sync")?;
+        let fp = self.require_frame("frame-sync", WindowBy::Nonce)?;
         let dead = account_nonce.saturating_sub(fp.start_nonce) as u128 * fp.keys_per_nonce as u128;
         let target = dead.min(self.capacity() as u128) as u32;
+        self.transact(|st| Ok(advance(st, target)))
+    }
+
+    /// [`KeyStore::frame_sync`] for a recovery key: every leaf below the account's recovery
+    /// floor is dead. `next := max(next, min(floor, capacity))`.
+    pub fn recovery_sync(&self, floor: u32) -> Result<u32, Error> {
+        self.require_frame("recovery-sync", WindowBy::RecoveryFloor)?;
+        let target = floor.min(self.capacity());
         self.transact(|st| Ok(advance(st, target)))
     }
 

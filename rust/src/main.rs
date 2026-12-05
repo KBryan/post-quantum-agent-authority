@@ -15,6 +15,8 @@ usage:
   pqaa keygen  --dir D [--lms H10] [--ots W4] [--witness W]... [--reserved-tail N]
                [--frame-k K [--frame-n0 N]]   (an EIP-8141 frame-transaction key: K leaves
                                                per nonce from nonce N; no rotation reserve)
+               [--recovery]       (a recovery key of PqaaFrameAccountR: signs rotations only,
+                                   at leaves >= the account's recovery floor; frame/ROTATION.md)
   pqaa pubkey  --dir D [--witness W]...
   pqaa status  --dir D [--witness W]... [--repair-missing-replica R]...
   pqaa reserve --dir D [--witness W]... [--for-rotation]
@@ -24,7 +26,12 @@ usage:
                                                 b: fee-agnostic digest, frame/STRATEGY_B.md)
   pqaa frame-sign --dir D (--tx FILE [--strategy a|b] | --nonce N --sig-hash 0x<32 bytes>)
                   [--witness W]...
-  pqaa frame-sync --dir D --account-nonce N [--witness W]... [--repair-missing-replica R]...
+  pqaa frame-sign --dir D --recovery-floor F (--tx FILE | --sig-hash 0x<32 bytes>)
+                  [--witness W]...   (a recovery key: F is the account's storage slot 5; the
+                                      transaction must be a rotation)
+  pqaa frame-sync --dir D (--account-nonce N | --recovery-floor F) [--witness W]...
+                  [--repair-missing-replica R]...
+  pqaa frame-rotate-data --dir D [--witness W]...   (the rotate() call installing key D)
   (--repair-missing-replica R: rewrite replica R from the others if it has no state file,
    e.g. a new witness; only after checking that no replica was rolled back)
   pqaa verify  --public-key 0x.. (--digest 0x<32 bytes> | --message 0x..) --signature 0x..
@@ -62,7 +69,7 @@ struct Args {
     flags: Vec<String>,
 }
 
-const FLAGS: &[&str] = &["for-rotation"];
+const FLAGS: &[&str] = &["for-rotation", "recovery"];
 const REPEATABLE: &[&str] = &["witness", "repair-missing-replica"];
 
 impl Args {
@@ -149,7 +156,8 @@ fn key_info(ks: &KeyStore) -> Value {
         "signatureLength": lms::hss1_sig_len(pk.lms, pk.ots),
     });
     if let Some(fp) = ks.frame_params() {
-        v["frame"] = json!({"keysPerNonce": fp.keys_per_nonce, "startNonce": fp.start_nonce});
+        v["frame"] = json!({"keysPerNonce": fp.keys_per_nonce, "startNonce": fp.start_nonce,
+                            "windowBy": fp.window_by});
     }
     v
 }
@@ -176,13 +184,28 @@ fn run(argv: &[String]) -> Result<Value, Fail> {
         "keygen" => {
             let a = Args::parse(
                 rest,
-                &["dir", "lms", "ots", "witness", "reserved-tail", "frame-k", "frame-n0"],
+                &[
+                    "dir",
+                    "lms",
+                    "ots",
+                    "witness",
+                    "reserved-tail",
+                    "frame-k",
+                    "frame-n0",
+                    "recovery",
+                ],
             )?;
             let lms = LmsType::parse(a.get("lms").unwrap_or("H10"))
                 .ok_or_else(|| usage("--lms must be one of H5, H10, H15, H20, H25"))?;
             let ots = OtsType::parse(a.get("ots").unwrap_or("W4"))
                 .ok_or_else(|| usage("--ots must be one of W1, W2, W4, W8"))?;
+            if a.flag("recovery") && (a.get("frame-k").is_some() || a.get("frame-n0").is_some()) {
+                return Err(usage(
+                    "--recovery makes a recovery key; it takes no --frame-k or --frame-n0",
+                ));
+            }
             let mut o = match a.get("frame-k") {
+                None if a.flag("recovery") => KeygenOptions::recovery(lms, ots),
                 Some(_) => {
                     let n0 = if a.get("frame-n0").is_some() { a.uint("frame-n0", 64)? } else { 0 };
                     KeygenOptions::frame(lms, ots, a.uint("frame-k", 32)? as u32, n0)
@@ -264,7 +287,13 @@ fn run(argv: &[String]) -> Result<Value, Fail> {
             Ok(json!({"sigHash": hx(&d), "strategy": strategy}))
         }
         "frame-sign" => {
-            let a = Args::parse(rest, &["dir", "witness", "tx", "nonce", "sig-hash", "strategy"])?;
+            let a = Args::parse(
+                rest,
+                &["dir", "witness", "tx", "nonce", "sig-hash", "strategy", "recovery-floor"],
+            )?;
+            if a.get("recovery-floor").is_some() {
+                return recovery_sign(&a);
+            }
             let (nonce, digest, committed) = match (a.get("tx"), a.get("sig-hash")) {
                 (Some(_), None) => {
                     if a.get("nonce").is_some() {
@@ -328,13 +357,38 @@ fn run(argv: &[String]) -> Result<Value, Fail> {
             ))
         }
         "frame-sync" => {
-            let a =
-                Args::parse(rest, &["dir", "witness", "account-nonce", "repair-missing-replica"])?;
-            let n = a.uint("account-nonce", 64)?;
+            let a = Args::parse(
+                rest,
+                &["dir", "witness", "account-nonce", "recovery-floor", "repair-missing-replica"],
+            )?;
+            let by_nonce = match (a.get("account-nonce"), a.get("recovery-floor")) {
+                (Some(_), None) => Some(a.uint("account-nonce", 64)?),
+                (None, Some(_)) => None,
+                _ => return Err(usage("give exactly one of --account-nonce or --recovery-floor")),
+            };
             let ks = open(&a)?;
-            let burnt = ks.frame_sync(n)?;
+            let burnt = match by_nonce {
+                Some(n) => ks.frame_sync(n)?,
+                None => ks.recovery_sync(a.uint("recovery-floor", 32)? as u32)?,
+            };
             let next = ks.status()?.next;
             Ok(with_warnings(json!({"next": next, "burnt": burnt}), &ks))
+        }
+        "frame-rotate-data" => {
+            let a = Args::parse(rest, &["dir", "witness"])?;
+            let ks = open(&a)?;
+            let pk = ks.lms_public_key();
+            let fp = ks.frame_params();
+            if fp.is_none_or(|f| f.window_by != pqaa_signer::frame::WindowBy::Nonce) {
+                return Err(Fail::Run(
+                    "the key to install must be an operational frame key (keygen --frame-k)".into(),
+                ));
+            }
+            Ok(with_warnings(
+                json!({"data": hx(&pqaa_signer::frame::rotate_data(&pk)),
+                       "startNonce": fp.map(|f| f.start_nonce)}),
+                &ks,
+            ))
         }
         "verify" => {
             let a = Args::parse(rest, &["public-key", "digest", "message", "signature"])?;
@@ -374,6 +428,50 @@ fn run(argv: &[String]) -> Result<Value, Fail> {
         "help" | "--help" | "-h" => Ok(json!({"usage": USAGE})),
         other => Err(usage(format!("unknown command {other:?}"))),
     }
+}
+
+/// `frame-sign --recovery-floor F`: a recovery key signs a rotation at a leaf >= F, the
+/// account's recovery floor (storage slot 5).
+fn recovery_sign(a: &Args) -> Result<Value, Fail> {
+    if a.get("strategy").is_some() || a.get("nonce").is_some() {
+        return Err(usage(
+            "--recovery-floor signs the canonical signature hash; no --strategy or --nonce",
+        ));
+    }
+    let floor = a.uint("recovery-floor", 32)? as u32;
+    let (digest, nonce, committed) = match (a.get("tx"), a.get("sig-hash")) {
+        (Some(_), None) => {
+            let tx = read_tx(a)?;
+            tx.check_rotation().map_err(|e| Fail::Run(format!("not a rotation: {e}")))?;
+            let lens: Vec<usize> = tx
+                .signatures
+                .iter()
+                .filter_map(|s| match s.signature {
+                    pqaa_signer::frame::SignatureBytes::Elided { length } => Some(length),
+                    _ => None,
+                })
+                .collect();
+            (tx.sig_hash().map_err(|e| usage(e.to_string()))?, Some(tx.nonce), Some(lens))
+        }
+        (None, Some(_)) => (a.hex_n::<32>("sig-hash")?, None, None),
+        _ => return Err(usage("give --tx FILE or --sig-hash with --recovery-floor")),
+    };
+    let ks = open(a)?;
+    if let Some(lens) = committed {
+        let pk = ks.lms_public_key();
+        let want = lms::hss1_sig_len(pk.lms, pk.ots);
+        if !lens.contains(&want) {
+            return Err(Fail::Run(format!(
+                "no empty-msg signature entry commits to this key's length {want} (entries: {lens:?})"
+            )));
+        }
+    }
+    let (leaf, sig, reused) = ks.recovery_sign(floor, &digest)?;
+    Ok(with_warnings(
+        json!({"recoveryFloor": floor, "nonce": nonce, "sigHash": hx(&digest), "leaf": leaf,
+               "reused": reused, "signature": hx(&sig)}),
+        &ks,
+    ))
 }
 
 fn digest(argv: &[String]) -> Result<Value, Fail> {

@@ -39,6 +39,7 @@ is 1 (2 for usage errors).
 ```
 pqaa keygen  --dir D [--lms H10] [--ots W4] [--witness W]... [--reserved-tail N]  -> {publicKey,keyId,h,w,...}
              [--frame-k K [--frame-n0 N]]                                         (EIP-8141 frame key, below)
+             [--recovery]                                                         (recovery key, below)
 pqaa pubkey  --dir D                                                              -> {publicKey,keyId,h,w,...}
 pqaa reserve --dir D [--witness W]... [--for-rotation]                            -> {leaf}
 pqaa sign    --dir D --leaf N --digest 0x.. [--witness W]...                      -> {leaf,signature}  (bind, then sign)
@@ -49,7 +50,10 @@ pqaa digest execute|approve|grant|revoke|rotate --chain-id N --account 0x.. --gr
 pqaa frame-hash --tx FILE [--strategy a|b]                                        -> {sigHash,strategy}
 pqaa frame-sign --dir D (--tx FILE [--strategy a|b] | --nonce N --sig-hash 0x..) [--witness W]...
                                                                                   -> {nonce,sigHash,leaf,reused,signature}
-pqaa frame-sync --dir D --account-nonce N [--witness W]...                        -> {next,burnt}
+pqaa frame-sign --dir D --recovery-floor F (--tx FILE | --sig-hash 0x..) [--witness W]...  (recovery key)
+                                                                                  -> {recoveryFloor,nonce,sigHash,leaf,reused,signature}
+pqaa frame-sync --dir D (--account-nonce N | --recovery-floor F) [--witness W]...  -> {next,burnt}
+pqaa frame-rotate-data --dir D [--witness W]...                                   -> {data,startNonce}
 ```
 
 `status` and `sync` also take `--repair-missing-replica DIR` (repeatable), for a replica
@@ -159,6 +163,33 @@ leaves or produce a signature the account rejects.
 - Sync with a **final** account nonce: a reorg can bring back a nonce whose window a sync
   burnt, and the signer will then refuse new variants for it.
 
+### Recovery keys (rotation)
+
+`keygen --recovery` makes the recovery key of `frame/yul/PqaaFrameAccountR.yul`
+(`frame/ROTATION.md`). The account admits any recovery leaf at or above its **recovery floor**
+(storage slot 5), and a rotation raises the floor past the leaf it used. There is no fixed
+window per rotation, so an attacker racing rotations with the operational key cannot exhaust
+one. `key.json` records `"windowBy": "recoveryFloor"`. A key without the field is a nonce key,
+as written before recovery keys existed.
+
+- `frame-sign --recovery-floor F` signs with a recovery key (`recovery_sign`), with the same
+  allocation as `frame_sign` over the window `[F, capacity)`: a durable bind before the
+  signature, re-signing an identical digest bound at or above `F`, `next` raised to `F` first.
+  With `--tx` it computes the canonical hash and refuses, before using a leaf, a transaction
+  that is not a rotation: frame 0 a VERIFY frame on the sender carrying the recovery tag,
+  optionally a sponsor's VERIFY frame on another account, and as the last frame a SENDER frame
+  on the sender calling `rotate` with 68 bytes.
+- `frame-sync --recovery-floor F` burns the leaves below `F` (`recovery_sync`).
+- A recovery key refuses `frame-sign` without `--recovery-floor`, `frame-sync
+  --account-nonce`, `reserve`, `sign` and `sync`. An operational frame key refuses
+  `--recovery-floor` (`WrongPurpose`).
+- `frame-rotate-data --dir NEW` prints the `rotate(bytes32,bytes32)` call that installs the
+  operational key `NEW`, and its `n₀`. Generate `NEW` with `--frame-n0` = the rotation's nonce
+  + 1.
+
+Editing `windowBy` or `K` in `key.json` cannot reuse a leaf, for the same reason as an edited
+`K` or `n₀`: `next` only grows.
+
 ### Exact durability and locking protocol
 
 Every operation (`open`, `reserve`, `bind`, `sign`, `status`, …) runs this sequence. No
@@ -244,7 +275,7 @@ The crash test catches this (see "Sabotage checks" below).
 
 ## What is tested vs assumed
 
-`cargo test --release` runs 67 tests in about 21 s. The property test counts
+`cargo test --release` runs 75 tests in about 24 s. The property test counts
 once.
 
 | Claim | Evidence | Where |
@@ -274,7 +305,8 @@ once.
 | Frame keys: `key.json` edited to 5 other `(K, n₀)` values, then signing nonces 0..5 under each: no leaf twice | [TEST] | `tampered_params_never_reuse` |
 | Frame keys: 8 threads, each with its own store handle, sign 6 variants over 3 nonces: no leaf twice, every leaf in its window | [TEST] | `concurrent_signers_never_share_a_leaf` |
 | Frame keys under crashes: a script of retries, skips, refusals and syncs crashed at each of 56 fault points × 5 crash models: no leaf released for two digests, released signatures re-sign identically, `next` never below an acknowledged value | 280 runs | `frame_keystore::crash_at_every_fault_point` |
-| Frame keys end to end: `pqaa frame-sign` signs transactions EELS includes; fee variants, refusals, retransmission after a reorg, `frame-sync`; strategy B: four fee variants on one leaf, an over-cap `maxFee` refused | [TEST] run by hand | `frame/rust_signer_e2e.py` → `frame/results/rust-signer-e2e.json` |
+| Recovery keys: leaves only at or above the floor, retry re-signs, a digest bound below the floor gets a new leaf, a raised floor burns, sync burns below the floor, the tree's last leaf then `RecoveryExhausted`; one purpose per key in both directions; `windowBy` survives reopen and defaults to nonce for old `key.json`; `key.json` edited between nonce windows and the floor and `K` values: no leaf twice; `rotate` data layout; the rotation shape, with and without a sponsor, is accepted and 15 other shapes refused (a frame after `rotate` or before the recovery VERIFY, a middle frame on the account or in SENDER mode, two sponsors, …) | [TEST] | `tests/frame_rotation.rs`, `frame::tests::window_by_defaults_to_nonce`, `rotation_constants` |
+| Frame keys end to end: `pqaa frame-sign` signs transactions EELS includes; fee variants, refusals, retransmission after a reorg, `frame-sync`; strategy B: four fee variants on one leaf, an over-cap `maxFee` refused; rotation: operational, recovery and new keys from `pqaa`, in one EELS block, the purpose refusals, and a sponsored rotation of a drained account | [TEST] run by hand | `frame/rust_signer_e2e.py` → `frame/results/rust-signer-e2e.json` |
 | `fsync` and rename atomicity of the real FS; A-MONO; independent media | [ASSUMPTION] | |
 | The `SimFs` crash model is faithful. It models per-directory durability of renames and new subdirectories, and per-inode durability of data. There are no torn writes within an fsynced file | [ASSUMPTION] | `src/vfs.rs` |
 

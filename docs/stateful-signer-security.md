@@ -134,7 +134,7 @@ Here `n` is `TXPARAM(0x01)` and `n₀` is the nonce at which the active tree was
 | I-05 | Removing `VERIFY` frames leaves execution unchanged | Protocol (`VERIFY` = `STATICCALL`, only `APPROVE` writes) | [SPEC]. The design adds no `VERIFY` writes. [INSP] the measured account writes nothing |
 | I-06 | Authentication commits to every later `SENDER` frame and every execution-relevant field | Signature hash (strategy A) or the account's digest (strategy B) | [SPEC] Execution Approval section; [MC] `FS_Bug_B_NoFrames`, `FS_Bug_B_NoCap`; [TEST] strategy B: 10 post-signing changes rejected, each with an included re-signed control (`frame/eels_strategy_b.py`), and 18 field changes in Rust (`rust/tests/frame_strategy_b.rs`) |
 | I-07 | No interchange across accounts, chains, trees, epochs or purposes | Signature hash (chain, sender) + per-namespace keys | [TEST] cross-chain, cross-account, other-tree and wrong-root cases rejected; [MC] `FS_Bug_TwoChains_SeparateStores` (one key, two nonce sequences, two stores) violates `NoDoubleSign` in 2 steps |
-| I-08 | Recovery restores capacity without reviving retired authority | Verifier (active tree only) + finality | [MC] `FS_Bug_RotKeepsOld`; `FS_Bug_LeakBeforeFinal` (a leaked retired tree is active again on a fork that drops the rotation) |
+| I-08 | Recovery restores capacity without reviving retired authority | Verifier (active tree only) + finality | [MC] `FS_Bug_RotKeepsOld`; `FS_Bug_LeakBeforeFinal` (a leaked retired tree is active again on a fork that drops the rotation). [TEST] `PqaaFrameAccountR` on EELS and Nethermind: after a rotation the retired tree is rejected at its own window and at the new tree's; a retired tree cannot be installed again; only the recovery tree rotates (`frame/ROTATION.md`) |
 | I-09 | Crash, restore or concurrency never permits reuse | **Signer only** | [MC] `FS_Bug_ReleaseFirst`, `FS_Bug_ChainDerived`, `FS_Bug_Restore`; existing `KeyStore.tla` (`KS_AMONO*` hold, `KS_ALL`/`KS_PARTIAL`/`KS_RACE` violate); [TEST] `rust/tests/keystore_crash.rs` |
 | I-10 | Exactly which approvals consume the nonce | Protocol | [SPEC] §3 |
 
@@ -298,12 +298,16 @@ account nonce 2, admissible leaves `[8, 12)`:
   strategy B, from the re-signed controls. Inclusion by a builder that skips the pool is not
   tested.
 
+**Rotation** (`PqaaFrameAccountR`, `frame/ROTATION.md`): 39 cases on EELS, several
+transactions each in one block, and the same 39 on Nethermind with identical outcomes, gas,
+events and final storage (§9, M2).
+
 **Not tested on any client:**
-- concurrent signing, crash during signing, exhausted allocation or tree, rotation, and reorgs.
+- concurrent signing, crash during signing, exhausted allocation or tree, and reorgs.
 
 Those are signer-side or need a multi-block harness. They are covered only by the model and,
 for the Rust key store, by its own tests (`rust/tests/keystore_crash.rs`,
-`rust/tests/frame_keystore.rs`). The measured account has no rotation (§9, M2).
+`rust/tests/frame_keystore.rs`, `rust/tests/frame_rotation.rs`).
 
 ## 9. Audit of the existing implementation
 
@@ -312,7 +316,7 @@ for the Rust key store, by its own tests (`rust/tests/keystore_crash.rs`,
 | H1 | The Rust signer has no frame-transaction path. `reserve()` allocates sequentially, with no per-nonce window. `sync_with_chain` assumes leaf = nonce (`rust/src/keystore.rs:788`), which is true for `PQAuthorityAccount.sol` (`q == nonce`, line 356) but not for frames (`q ∈ [4n, 4n+4)`). `frame/lms.py` called the Rust crate "production signing" for frames; corrected. | [INSP] confirmed. **Fixed:** frame keys in `rust/src/keystore.rs` (`frame_sign`, `frame_sync`, `--frame-k`) and the EIP-8141 signature hash in `rust/src/frame.rs`. [TEST] hash = EELS on 10 vectors; [TEST] `rust/tests/frame_keystore.rs`, including 280 crash runs; [TEST] EELS includes transactions `pqaa frame-sign` signed (`frame/rust_signer_e2e.py`); [MC] `tla/KeyStoreFrame.tla`: `KSF_AMONO_Small` holds (34.6M distinct states) and the negative controls fail. The larger `KSF_AMONO` was stopped unfinished after 393M distinct states with no violation (see `tla/README.md` §9) |
 | H2 | Rollback detection needs a witness replica on independent media. The spec says MUST (`protocol-spec.md` §7.2), but the key store defaults to none (`keystore.rs:442`) and checks independence by path only. With no witness, restoring a snapshot re-issues leaves: `KS_ALL`. | [INSP] confirmed |
 | M1 | `PqaaFrameAccount.yul` approves without checking `TXPARAM(0x02) == ADDRESS`. Used as a paymaster (`APPROVE_PAYMENT` does not require `resolved_target == tx.sender` [SPEC]), its range is keyed to other senders' nonces, so senders at the same nonce share its `K` leaves. Fix: require `TXPARAM(0x02) == ADDRESS()`, or a separate key namespace per sponsored sender. | [SPEC + INSP] **Fixed:** the account now requires `TXPARAM(0x02) == ADDRESS()` (+23 gas per `VERIFY`). [TEST] EELS: before the fix, a sponsored transaction naming the account as payer for another sender holding the same key was **included**; after it, rejected. Nethermind `master-71667a0`: rejected after the fix (`VERIFY` reverted). Before the fix, the pool refused it only by mempool policy (`SLOAD outside tx.sender storage`), which a builder need not apply |
-| M2 | The measured account has a fixed key (storage slots 0 and 1): no rotation, and exhaustion after `2^h / K` nonces (8 at H5). | [INSP] confirmed; documented |
+| M2 | The measured account has a fixed key (storage slots 0 and 1): no rotation, and exhaustion after `2^h / K` nonces (8 at H5). | [INSP] confirmed. **Addressed by a variant:** `frame/yul/PqaaFrameAccountR.yul` adds a recovery tree that installs a new operational tree (`frame/ROTATION.md`). A recovery signature authorises a rotation and nothing else (frame 0, then `rotate` as the last frame, with at most a sponsor's VERIFY between); recovery leaves are admitted from a floor that each rotation raises, so an attacker holding the operational key and racing rotations can delay recovery but not lock it out; a drained account recovers through a sponsor; retired trees cannot return; the new tree starts at the next nonce. Two adversarial reviews found the lockout, the over-broad approval and the drain; all are fixed, and the last fix (the sponsor slot) has not been reviewed again. [TEST] EELS 39 cases; Nethermind the same 39, identical; Rust recovery keys (`--recovery`, `frame-sign --recovery-floor`) and end to end. Costs +2,214 gas per operational `VERIFY`. `PqaaFrameAccount` itself is unchanged and still has a fixed key. The recovery tree cannot be rotated, so it bounds the number of rotations |
 | M3 | The ERC-1271 path (leaf = nonce) and the frame path (`[4n, 4n+4)`) map the same leaves to different operations. One tree serving both guarantees reuse unless one store allocates for both. Use one tree per `(chain, account, purpose)`. | [INSP]; [MC] by analogy with `FS_Bug_TwoChains_SeparateStores` |
 | M4 | NIST SP 800-208 §8 expects key generation and signing in a hardware module, with no export or cloning of private state. The software key store (plaintext seed file, restorable backups) does not meet it. The repo cites SP 800-208 for the scheme and the encoding; no document should be read as claiming conformance. | [INSP]; SP 800-208 not re-read here |
 
@@ -361,11 +365,13 @@ uses no MUST about wallets, which the protocol cannot enforce.
   frame gas results still use `frame/lms.py`, which signs the same bytes.
 - Strategy B is implemented and measured, but not audited. It supports only `ARBITRARY`
   signature entries, and same-nonce fee replacement was not exercised on Nethermind.
-- Nethermind has run every EELS negative case, but not reorgs or rotation.
+- Nethermind has run every EELS negative case and every rotation case, but not reorgs.
 - The model's bounds (§6). Liveness assumes strong fairness on inclusion and that fees fall
   back. Neither is guaranteed in a real fee market.
 - HSS (`L > 1`) to extend capacity is not supported by the account or the frame verifier.
-- The account's missing rotation (M2) is a design gap in the measurement account, not in the
-  protocol. M1 is fixed by the sender check. Sponsorship of a PQAA account by a *PQAA* payer
+- Rotation (M2) exists in a variant, `PqaaFrameAccountR`, which is not audited. Its recovery
+  tree cannot itself be rotated, and its recovery leaves are not in the TLA+ model (which
+  assumes the recovery key is safe, C3). There is no strategy-B variant with rotation. M1 is
+  fixed by the sender check. Sponsorship of a PQAA account by a *PQAA* payer
   would need a per-sender key namespace, which is not built.
 - SP 800-208 conformance (M4) is not claimed and not met.

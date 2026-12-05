@@ -87,8 +87,9 @@ On-chain facts were read from Ethereum mainnet at block ≈ 26,535,569 (Fusaka/B
   `[K·nonce, K·nonce + K)`.
   - **Liveness:** if all `K` leaves for a nonce are spent on transactions that never land, the
     nonce never advances and the key cannot sign again. The account needs a recovery path (a
-    second key tree, or a rotation authorised by a recovery key), or `K` must be sized so that
-    this cannot happen in practice.
+    second key tree, or a rotation authorised by a recovery key, as in
+    [frame/ROTATION.md](../frame/ROTATION.md)), or `K` must be sized so that this cannot happen
+    in practice.
   - **Capacity:** a tree of height `h` supports `2^h / K` transactions over its life, for
     example 256 at `h = 10`, `K = 4`.
 - The alternative is to sign a digest that excludes the fee fields and includes a signed

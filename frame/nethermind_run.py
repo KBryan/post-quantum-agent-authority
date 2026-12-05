@@ -19,6 +19,12 @@ as EELS sets it up (nonce 2, or 3 for the advanced-nonce replay; the wrong root 
 needs it). It runs each transaction through EELS from the same pre-state and writes
 results/nethermind/negatives.json: the outcome on each client, and for every transaction both
 include, the transaction hash and gas per frame.
+
+`rotation` sends every case of eels_rotation.cases (PqaaFrameAccountR.yul, frame/ROTATION.md),
+each from its own account, its transactions in order. It compares, with EELS running the same
+transactions from the same pre-state: each transaction's outcome, the status, execution gas and
+state gas of every frame, the account's Rotated events, and the account's storage and nonce
+afterwards. Writes results/nethermind/rotation.json.
 """
 
 import argparse
@@ -31,6 +37,7 @@ import urllib.request
 ROOT = pathlib.Path(__file__).resolve().parent
 sys.path.insert(0, str(ROOT))
 import eels_run as er  # noqa: E402
+import eels_rotation as erot  # noqa: E402
 import eels_strategy_b as eb  # noqa: E402
 import strategy_b as sb  # noqa: E402
 
@@ -42,6 +49,7 @@ def b_sender(key) -> "er.Address":
 
 # The negative cases: one account per case, at NEG_BASE + 0x100 + i (strategy A) and
 # NEG_BASE + 0x200 + i (strategy B); a cross-account case runs at its account + 0x10000.
+# The rotation cases: NEG_BASE + 0x300 + i.
 NEG_BASE = 0x9A9B000000000000000000000000000000000000
 
 OUT = ROOT / "results" / "nethermind"
@@ -85,6 +93,16 @@ def negative_plan() -> list:
                          account=c["sender"], code=c["code"], storage=er.account_storage(key),
                          account_nonce=c["account_nonce"], extra={}))
     assert len({str(p["account"]) for p in plan}) == len(plan), "one account per case"
+    return plan
+
+
+def rotation_plan() -> list:
+    """Every eels_rotation case, for Nethermind's chain id, each from its own account."""
+    plan = []
+    for i in range(len(erot.cases())):
+        account = _addr(NEG_BASE + 0x300 + i)
+        c = erot.cases(sender=account, chain_id=CHAIN_ID)[i]
+        plan.append(dict(c, account=account))
     return plan
 
 
@@ -134,6 +152,14 @@ def chainspec(spaceneth: pathlib.Path) -> None:
         for addr, acct in p["extra"].items():
             # Only PAYER (M1), already above with the same code and storage.
             assert str(addr) == str(er.PAYER) and bytes(acct.code) == er.ACCOUNT_CODE, addr
+    accounts[str(erot.SPONSOR)] = {"balance": hex(erot.SPONSOR_BALANCE), "code": "0x" + erot.SPONSOR_CODE.hex()}
+    for p in rotation_plan():
+        accounts[str(p["account"])] = {
+            "balance": hex(p["balance"]),
+            "nonce": hex(p["account_nonce"]),
+            "code": "0x" + erot.CODE_R.hex(),
+            "storage": {hex(k): "0x" + v.to_bytes(32, "big").hex() for k, v in p["storage"].items()},
+        }
     OUT.mkdir(parents=True, exist_ok=True)
     path = OUT / "chainspec.json"
     path.write_text(json.dumps(spec, indent=2) + "\n")
@@ -286,6 +312,58 @@ def negatives(url: str) -> None:
     print(f"{len(out)} cases, {inc} included, {len(out) - inc} rejected; disagreements: {bad or 'none'}")
 
 
+def rotation(url: str) -> None:
+    """Send every rotation case; compare each step and the account afterwards with EELS."""
+    out = []
+    for p in rotation_plan():
+        acct = p["account"]
+        steps_e, post_e, nonce_e = erot.run_block(p["txs"], p["storage"], p["account_nonce"], account=acct,
+                                                  chain_id=CHAIN_ID, balance=p["balance"])
+        steps = []
+        for t, e in zip(p["txs"], steps_e):
+            resp = rpc(url, "eth_sendRawTransaction", ["0x" + bytes(t.rlp()).hex()])
+            if "error" in resp:
+                n = dict(outcome="rejected", pool_error=resp["error"].get("message"))
+            else:
+                rcpt = wait_receipt(url, resp["result"], timeout=15)
+                if not rcpt:
+                    n = dict(outcome="pending", tx_hash=resp["result"])
+                else:
+                    fr = rcpt["frameReceipts"]
+                    n = dict(outcome="included", tx_hash=resp["result"], frames=[int(f["status"], 16) for f in fr],
+                             frame_gas=[int(f["executionGasUsed"], 16) for f in fr],
+                             frame_state_gas=[int(f["stateGasUsed"], 16) for f in fr],
+                             rotated=[[int(x, 16) for x in lg["topics"][1:]] for f in fr for lg in f["logs"]
+                                      if lg["address"].lower() == str(acct).lower()])
+            e_rot = [[int.from_bytes(bytes(x), "big") for x in lg.topics[1:]] for lg in e.get("logs", [])
+                     if str(lg.address).lower() == str(acct).lower()]
+            same = n["outcome"] == e["outcome"]
+            if same and n["outcome"] == "included":
+                same = (n["tx_hash"] == e["tx_hash"] and n["frames"] == e["frames"] and n["frame_gas"] == e["frame_gas"]
+                        and n["frame_state_gas"] == e["frame_state_gas"] and n["rotated"] == e_rot)
+            steps.append(dict(nethermind=n, eels={k: v for k, v in e.items() if k != "logs"}, same=same))
+        slots = {k: int(rpc(url, "eth_getStorageAt", [str(acct), hex(k), "latest"])["result"], 16) for k in range(6)}
+        nonce_n = int(rpc(url, "eth_getTransactionCount", [str(acct), "latest"])["result"], 16)
+        # Retired-tree records: the slots EELS reports set, read back from Nethermind.
+        retired_n = {k for k in post_e["retired"]
+                     if int(rpc(url, "eth_getStorageAt", [str(acct), hex(k), "latest"])["result"], 16)}
+        state_same = (slots == {k: post_e[k] for k in range(6)} and nonce_n == nonce_e
+                      and retired_n == post_e["retired"])
+        got = [s["nethermind"]["outcome"] if s["nethermind"]["outcome"] != "included" else s["nethermind"]["frames"]
+               for s in steps]
+        row = dict(case=p["name"], account=str(acct), expect=p["expect"], nethermind=got,
+                   steps_same=all(s["same"] for s in steps), state_same=state_same,
+                   matches_expect=got == p["expect"], steps=steps)
+        row["agree"] = row["steps_same"] and row["state_same"] and row["matches_expect"]
+        out.append(row)
+        print(json.dumps({k: row[k] for k in ("case", "nethermind", "steps_same", "state_same", "agree")}))
+    (OUT / "rotation.json").write_text(json.dumps(out, indent=2, default=str) + "\n")
+    bad = [r["case"] for r in out if not r["agree"]]
+    n_tx = sum(len(r["steps"]) for r in out)
+    inc = sum(s["nethermind"]["outcome"] == "included" for r in out for s in r["steps"])
+    print(f"{len(out)} cases, {n_tx} transactions ({inc} included); disagreements: {bad or 'none'}")
+
+
 def compare() -> None:
     """Replay every transaction Nethermind included through EELS, byte-identical (deterministic
     signing, same chain id and nonce), and compare transaction hash and gas per frame."""
@@ -327,6 +405,8 @@ def main() -> None:
     sub.add_parser("compare")
     n = sub.add_parser("negatives")
     n.add_argument("--rpc", default="http://127.0.0.1:8545")
+    r = sub.add_parser("rotation")
+    r.add_argument("--rpc", default="http://127.0.0.1:8545")
     args = ap.parse_args()
     if args.cmd == "chainspec":
         chainspec(pathlib.Path(args.spaceneth))
@@ -334,6 +414,8 @@ def main() -> None:
         send(args.rpc)
     elif args.cmd == "negatives":
         negatives(args.rpc)
+    elif args.cmd == "rotation":
+        rotation(args.rpc)
     else:
         compare()
 
