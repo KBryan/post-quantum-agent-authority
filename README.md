@@ -19,8 +19,9 @@ git submodule update --init                  # forge-std, openzeppelin-contracts
 
 cd contracts && forge fmt --check && forge test
 cd rust && cargo fmt --check && cargo clippy --all-targets -- -D warnings && cargo test --release
-# Real-process kill test at every persistence boundary (test-only feature; never for signing):
-cd rust && cargo test --release --features crash-points --test kill_boundaries
+# Real-process kill test at every persistence boundary. The test-only feature builds a pqaa
+# that pauses on request, so it goes to its own target directory, never target/release:
+cd rust && cargo test --release --features crash-points --target-dir target/crash-points --test kill_boundaries
 
 # End to end (Rust CLI signs, the account accepts); needs the release build of the CLI first:
 cd rust && cargo build --release

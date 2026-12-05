@@ -71,10 +71,12 @@ def main():
                     s = steps[0]
                     accepted = s["outcome"] == "included" and all(f == 1 for f in s["frames"])
                     expected = q in w(n0, h, n)
-                    ok = accepted == expected
+                    # Outside W the account's VERIFY must be what rejects it, not anything else.
+                    why = s.get("error", "")
+                    ok = accepted == expected and (accepted or "VERIFY frame failed" in why)
                     rows.append(dict(account=name, h=h, K=K, n0=n0, nonce=n, leaf=q, in_W=expected,
                                      accepted=accepted, ok=ok, outcome=s["outcome"],
-                                     error=s.get("error", "")[:90]))
+                                     error=why))
                     print(("ok  " if ok else "BAD ") + f"{name} h={h} n0={n0} n={n} q={q} W={expected} got={accepted}")
                     if not ok:
                         bad.append(rows[-1])

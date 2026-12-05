@@ -67,9 +67,9 @@ fn window_matches_w_on_the_boundary_set() {
     for h in HEIGHTS {
         let cap = 1u64 << h;
         for k in [1, 2, 3, 7, (cap / 2) as u32, (cap - 1) as u32, cap as u32] {
-            for n0 in [0, 1, 1_000, N_END - 3, N_END - 2] {
+            for n0 in [0, 1, 1_000, N_END - 3, N_END - 2, N_END - 1] {
                 let last = n0.checked_add(cap / k as u64 - 1);
-                let mut ns = vec![n0, N_END - 2, 0];
+                let mut ns = vec![n0, N_END - 1, 0]; // N_END - 1 = 2^64 - 2
                 ns.extend(last);
                 ns.extend(last.and_then(|l| l.checked_add(1)));
                 ns.extend(n0.checked_sub(1));

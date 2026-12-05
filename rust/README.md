@@ -239,7 +239,11 @@ state is cached between calls.
      rolled back past a binding the others never saw, so binding the leaf to another
      digest could meet that binding again (TLC `KSS_AMONO_Adopt`; test
      `ambiguous_reservation_is_burnt_after_a_rollback`). Since Phase 4; before, such a leaf
-     stayed Reserved.
+     stayed Reserved. The cost: a reservation that was returned to a caller is burnt if a
+     replica is later rolled back below it, and the caller learns it only when `bind`
+     fails with `NotReserved { Burnt }`, and reserves again. The rule cannot see a restore
+     to a backup that agrees with the other replicas on the leaf (both `Reserved`); see
+     "Equivocation".
 5. If any replica differs from the merged state, report the difference and rewrite every
    replica from the merged state (**repair before acting**):
    - `RollbackDetected` if `next` differs, or a state file was missing and is being
@@ -254,33 +258,64 @@ state is cached between calls.
 
 ### Signing context
 
-A signature is a function of the seed, `I`, the leaf, the digest and three derivations: the
-LM-OTS private keys, the randomiser `C` and the encoding. Regenerating a bound leaf's
-signature after an upgrade that changed one of them would release a second value for that
-leaf (AP2 condition 5). So `key.json` (version 2) records them:
+A signature is a function of the seed, `I`, the leaf, the digest and how each step is
+computed: the LM-OTS private keys, the randomiser `C`, the encoding, and what is signed for
+the bound digest. Regenerating a bound leaf's signature after an upgrade that changed one of
+them would release a second value for that leaf (AP2 condition 5), or sign a second message
+with it. So `key.json` (version 2) records them, with a known answer:
 
 ```json
 "context": {
   "keyDerivation": "rfc8554-appendix-a",
   "randomiser": "pqaa-seed-fffd-v1",
-  "encoding": "rfc8554-hss-l1"
+  "encoding": "rfc8554-hss-l1",
+  "message": "digest32-raw",
+  "knownAnswer": "0x…"
 }
 ```
 
-Every open compares `version` and `context` with what the running implementation computes and
-refuses anything else with `UnsupportedContext`, before reading state or writing anything. A
-version 1 `key.json` records no context and is refused: its key must be replaced (there is
-no migration). A version 2 file with the context missing or malformed is `Corrupt`. The
-types, `I` and the key id were already recorded and checked. The public key identifies the
-seed: the root is a function of it, open checks it whenever the tree is rebuilt, and every
-signature is verified against it before release. Test: `signing_context_is_recorded_and_checked`.
+The four identifiers are labels the implementation declares. The known answer is computed:
+SHA-256 of an LM-OTS signature and public key at leaf 1 under a fixed **public** test seed,
+with the key's types (`lms::PrivateKey::context_known_answer`). Every open recomputes it with
+the running code and compares the whole context, before the tree cache, any lock, any state
+read or any write, and refuses a difference with `UnsupportedContext`. So a changed key
+derivation, chain function, randomiser, message hash or LM-OTS encoding is refused even if
+its label was not changed. The LMS and HSS framing and the message mapping are covered by
+their labels only, and by the committed test vectors (`tests/vectors_cli.rs`), which fail on
+any change of the bytes. A version 1 `key.json` records no context and is refused: its key
+must be replaced (there is no migration). A version 2 file with the context missing or
+malformed is `Corrupt`.
+
+The types, `I` and the key id were already recorded and checked at open. The seed is tied to
+the public key leaf by leaf: before generating anything with leaf `q`, `sign` recomputes `q`'s
+leaf node from the seed and compares it with the tree, which the root authenticates
+(`KeyMismatch` otherwise). Without it, a seed file swapped for another with the same types
+and `I` would produce a signature under other secrets that only the self-check rejects, after
+it was generated. Tests: `signing_context_is_recorded_and_checked`,
+`foreign_seed_is_refused_before_signing`.
+
+Two deviations from the Phase 2 acceptance: `key.json` is not authenticated with the key (a
+tampered context can only make open refuse, never select another derivation), and a key with
+an unsupported context is refused as a whole instead of having its bound leaves burnt.
 
 ### Equivocation
 
-`Equivocation` means two replicas bind one leaf to different digests. With the rules above it
-cannot happen while one replica is never rolled back and replicas are not edited, so it is
-evidence that A-MONO failed or a state file was altered. The store then refuses every
-operation, and **no tool resolves it**. Do not edit a state file to keep one of the digests:
+`Equivocation` means two replicas bind one leaf to different digests. It does not by itself
+show that A-MONO failed. The merge rule burns a leaf the replicas disagree on, but it cannot
+see this sequence, in which the witness is never rolled back:
+
+1. A leaf is reserved, and its binding to `D1` reaches the primary only (a crash).
+2. The primary is restored to a backup taken after the reservation: it agrees with the
+   witness that the leaf is `Reserved`.
+3. The leaf is bound to `D2` and signed.
+4. A later backup of the primary, with `D1`, comes back.
+
+Nothing was generated for `D1`, so AP2 holds, but open now reports Equivocation (test
+`rollback_to_an_agreeing_backup_still_equivocates`). Writing the witnesses before the primary
+would close this case when a witness is the replica that is never rolled back; it is not
+implemented (it would need modelling first). Equivocation can also come from a rollback of
+every replica or an edited state file. The store refuses every operation, and **no tool
+resolves it**. Do not edit a state file to keep one of the digests:
 if the other digest's signature was released, the kept one would make a second value for
 the leaf.
 
@@ -348,9 +383,10 @@ The crash test catches this (see "Sabotage checks" below).
 
 ## What is tested vs assumed
 
-`cargo test --release` runs 99 tests in about 30 s. Each property test counts once. The
-real-process kill test needs a test-only feature and adds 2:
-`cargo test --release --features crash-points --test kill_boundaries`.
+`cargo test --release` runs 101 tests in about 30 s. Each property test counts
+once. The real-process kill test needs a test-only feature and adds 3:
+`cargo test --release --features crash-points --target-dir target/crash-points --test kill_boundaries` (its own target directory, so that the
+pausing build never replaces `target/release/pqaa`).
 
 | Claim | Evidence | Where |
 |---|---|---|
@@ -367,8 +403,10 @@ real-process kill test needs a test-only feature and adds 2:
 | Keygen into new directories, crashed at each of its 34 fault points or after it returns, × 6 crash models: either `key.json` is lost, or every replica directory and state file survives. The crash model loses a new directory whose parent was not fsynced | 210 runs | `crash_during_keygen`, `sim_new_directory_needs_a_parent_sync` |
 | Equivocating replicas → `Equivocation`; open and sign refused | [TEST] | `equivocation_refuses_to_sign` |
 | The Phase 3 `KSS_AMONO_Adopt` sequence (a bind on the primary only, a crash, the primary restored to genesis, then its later backup): the ambiguous leaf is burnt, the other digest is never bound, no `Equivocation`; a half-written reservation is burnt. Both fail with the earlier merge rule | [TEST] | `ambiguous_reservation_is_burnt_after_a_rollback`, `half_written_reservation_is_burnt`, `merge_rules` |
-| Signing context (AP2 condition 5): keygen records version 2 and the context; open refuses version 1 (with or without a context), version 3, no version and another randomiser (`UnsupportedContext`), and a missing context, a missing field or an unknown field (`Corrupt`), writing nothing; the CLI refuses too | [TEST] | `signing_context_is_recorded_and_checked`, `cli_refuses_an_unsupported_context` |
-| AP2 condition 4: a real `pqaa sign` and `pqaa frame-sign` process is SIGKILLed at each of its 9 file-operation boundaries (before the bind's first write, then after each write, fsync, rename and directory fsync on both replicas), after the signature is computed and after it is printed; a new process re-requesting the digest returns bytes identical to an uninterrupted twin store. Fails if `C` is made non-deterministic | [TEST] real processes | `tests/kill_boundaries.rs` (feature `crash-points`) |
+| Signing context (AP2 condition 5): keygen records version 2, the four identifiers and the known answer; open refuses version 1 (with or without a context), version 3, no version, another randomiser, another message mapping and another known answer (`UnsupportedContext`), and a missing context, a missing field or an unknown field (`Corrupt`), writing nothing in either replica (contents and modification times); the CLI refuses too | [TEST] | `signing_context_is_recorded_and_checked`, `cli_refuses_an_unsupported_context` |
+| A seed file with one SEED bit flipped next to a valid tree cache: open succeeds, `sign` refuses with `KeyMismatch` before generating | [TEST] | `foreign_seed_is_refused_before_signing` |
+| The residual of the merge rule: a restore to an agreeing backup still ends in `Equivocation` (documented behaviour, see "Equivocation") | [TEST] | `rollback_to_an_agreeing_backup_still_equivocates` |
+| AP2 condition 4: a real `pqaa sign`, `pqaa frame-sign --nonce` and `pqaa frame-sign --recovery-floor` process is SIGKILLed at each of its 9 file-operation boundaries (before the bind's first write, then after each write, fsync, rename and directory fsync on both replicas), just before the signature value is computed, after it is computed and after it is printed. A new process re-requesting the digest returns bytes identical to an uninterrupted twin store. At the pre-generation point the binding is on every replica. On a second store killed at the same point, another digest is refused (or gets another leaf) exactly when some replica already has the binding. SIGKILL keeps writes the kernel accepted, so this covers process death, not power loss (that is `keystore_crash.rs`) | [TEST] real processes | `tests/kill_boundaries.rs` (feature `crash-points`) |
 | AP3: `FrameParams::window` equals the window `W` wherever it returns one, and refuses only windows `W` leaves partial or empty, over the Phase 2 boundary set (`n = n0`, last whole window, the one after, `2^64 − 2`, `n < n0`; `K` = 1, 2, 3, 7, `2^h/2`, `2^h − 1`, `2^h`; h = 5..25) and 20,000 random inputs; windows of consecutive nonces are adjacent | [TEST] property | `tests/frame_window.rs` |
 | Old primary restored while the witness is newer → `RollbackDetected`, continue from max, no reuse, primary repaired | [TEST] | `rollback_of_primary_is_detected_and_no_leaf_is_reused` |
 | All replicas restored → reuse is possible (A-MONO is necessary); chain sync protects only consumed leaves | [TEST] | `amono_all_replicas_rolled_back` |
@@ -401,6 +439,18 @@ would have missed it.
 Two sabotaged frame allocators also fail the frame tests:
 1. a window-relative allocator that ignores `next` (4 tests fail);
 2. one that signs before the binding is durable (the concurrency test fails).
+
+Phase 4 mutations, each made by hand in `rust/`, run, then reverted:
+
+| Mutation | Command | Result |
+|---|---|---|
+| `merge` keeps a leaf reserved unless some replica has it burnt (the rule before Phase 4) | `cargo test --release --test keystore -- ambiguous half_written` | both fail (`merge_rules` fails too) |
+| `window_sign` generates (`sign_hss` on `max(next, lo)`) before its binding transaction | the kill test command | `frame_sign_…` and `recovery_sign_…` fail: "killed generating: binding not durable"; `sign_…` passes (not on that path) |
+| `C` mixed with the process id (`randomiser`: `c[0] ^= std::process::id() as u8`) | the kill test command | all kill tests fail: "re-request differs" |
+| `D_RAND = 0xFFFC` with the labels unchanged, binary built after a key was made and signed with the unmodified one | `pqaa sign` on that key with the new binary | refused: `unsupported signing context` (the known answer differs) |
+| `sign` without the `leaf_matches` check | `cargo test --release --test keystore foreign_seed` | fails |
+| `FrameParams::window`: capacity bound `+ 1`; `lo` offset by `nonce >> 63`; `hi = lo + min(K, 3)` | `cargo test --release --test frame_window` | each fails |
+| `FrameParams::window` admits `n = n0 − 1` | as above | passes: equivalent in a release build (the subtraction wraps out of the tree) |
 
 **Solidity cross-check.** `xcheck/RustXCheck.t.sol` is a Foundry test that was run against
 `contracts/` at `10e702d`, with forge 1.10.1, solc 0.8.30, and `FOUNDRY_PROFILE=ffi`. It

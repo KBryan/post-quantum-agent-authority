@@ -12,92 +12,11 @@ use std::path::PathBuf;
 use std::process::ExitCode;
 use std::sync::Arc;
 
-/// Test-only pause points (cargo feature `crash-points`; `tests/kill_boundaries.rs`).
-///
-/// * `PQAA_PAUSE_AFTER_OP=k`: stop after the k-th mutating file operation of the store
-///   (write, fsync, rename, directory fsync, mkdir); `k = 0` stops before the first one.
-/// * `PQAA_PAUSE_AT=generated`: stop after the signature is computed, before it is printed.
-/// * `PQAA_PAUSE_AT=released`: stop after it is printed.
-///
-/// Stopping prints `PQAA_PAUSED <where>` on stderr and waits forever, so the test can
-/// SIGKILL the process exactly there.
-#[cfg(feature = "crash-points")]
-mod crash_points {
-    use pqaa_signer::vfs::{LockGuard, RealFs, Vfs};
-    use std::io::{self, Write};
-    use std::path::{Path, PathBuf};
-    use std::sync::atomic::{AtomicU64, Ordering};
-
-    fn pause(at: &str) -> ! {
-        eprintln!("PQAA_PAUSED {at}");
-        let _ = io::stderr().flush();
-        loop {
-            std::thread::sleep(std::time::Duration::from_secs(3600));
-        }
-    }
-
-    pub fn point(name: &str) {
-        if std::env::var("PQAA_PAUSE_AT").as_deref() == Ok(name) {
-            pause(name);
-        }
-    }
-
-    pub struct PauseFs {
-        after: Option<u64>,
-        done: AtomicU64,
-    }
-
-    impl PauseFs {
-        pub fn from_env() -> Self {
-            let after = std::env::var("PQAA_PAUSE_AFTER_OP").ok().map(|v| v.parse().unwrap());
-            Self { after, done: AtomicU64::new(0) }
-        }
-        fn op<T>(&self, f: impl FnOnce() -> io::Result<T>) -> io::Result<T> {
-            if self.after == Some(0) && self.done.load(Ordering::SeqCst) == 0 {
-                pause("before op 1");
-            }
-            let r = f()?;
-            let k = self.done.fetch_add(1, Ordering::SeqCst) + 1;
-            if self.after == Some(k) {
-                pause(&format!("after op {k}"));
-            }
-            Ok(r)
-        }
-    }
-
-    impl Vfs for PauseFs {
-        fn read(&self, path: &Path) -> io::Result<Option<Vec<u8>>> {
-            RealFs.read(path)
-        }
-        fn write_file(&self, path: &Path, data: &[u8], mode: u32) -> io::Result<()> {
-            self.op(|| RealFs.write_file(path, data, mode))
-        }
-        fn sync_file(&self, path: &Path) -> io::Result<()> {
-            self.op(|| RealFs.sync_file(path))
-        }
-        fn rename(&self, from: &Path, to: &Path) -> io::Result<()> {
-            self.op(|| RealFs.rename(from, to))
-        }
-        fn sync_dir(&self, dir: &Path) -> io::Result<()> {
-            self.op(|| RealFs.sync_dir(dir))
-        }
-        fn create_dir_all(&self, dir: &Path) -> io::Result<()> {
-            self.op(|| RealFs.create_dir_all(dir))
-        }
-        fn canonicalize(&self, path: &Path) -> io::Result<PathBuf> {
-            RealFs.canonicalize(path)
-        }
-        fn lock(&self, path: &Path) -> io::Result<LockGuard> {
-            RealFs.lock(path)
-        }
-    }
-}
-
 /// The file system the store runs on: the real one, behind the test-only pause points when
 /// the `crash-points` feature is built in.
 fn store_fs() -> Arc<dyn Vfs> {
     #[cfg(feature = "crash-points")]
-    return Arc::new(crash_points::PauseFs::from_env());
+    return Arc::new(pqaa_signer::crash_points::PauseFs::from_env());
     #[cfg(not(feature = "crash-points"))]
     Arc::new(pqaa_signer::vfs::RealFs)
 }
@@ -105,7 +24,7 @@ fn store_fs() -> Arc<dyn Vfs> {
 /// A test-only pause point (no-op unless the `crash-points` feature is built in).
 fn pause_point(_name: &str) {
     #[cfg(feature = "crash-points")]
-    crash_points::point(_name);
+    pqaa_signer::crash_points::point(_name);
 }
 
 const USAGE: &str = "\
@@ -633,6 +552,7 @@ fn recovery_sign(a: &Args) -> Result<Value, Fail> {
         }
     }
     let (leaf, sig, reused) = ks.recovery_sign(floor, &digest)?;
+    pause_point("generated");
     Ok(with_warnings(
         json!({"recoveryFloor": floor, "nonce": nonce, "sigHash": hx(&digest), "leaf": leaf,
                "reused": reused, "signature": hx(&sig)}),

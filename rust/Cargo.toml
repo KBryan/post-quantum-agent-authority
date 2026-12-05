@@ -15,6 +15,10 @@ path = "src/lib.rs"
 name = "pqaa"
 path = "src/main.rs"
 
+[[test]]
+name = "kill_boundaries"
+required-features = ["crash-points"]
+
 [features]
 # Test-only pause points in the `pqaa` binary (src/main.rs, `crash_points`), for the
 # real-process kill test `tests/kill_boundaries.rs`. Never enable it in a build that signs

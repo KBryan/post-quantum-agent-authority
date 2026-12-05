@@ -563,11 +563,16 @@ pub const META_VERSION: u32 = 2;
 /// refused, so an upgrade that changes any of these cannot regenerate a different value
 /// for an already bound leaf.
 ///
+/// The identifiers are labels; `known_answer` makes the check behavioural: open recomputes
+/// it with the running code, so a changed derivation is refused even if its label was not
+/// changed. It covers the LM-OTS layer only; the LMS and HSS framing and the message mapping
+/// rest on their labels (and on the committed test vectors, `tests/vectors_cli.rs`).
+///
 /// The key's other context is already recorded and checked: the LMS and LM-OTS types and
 /// the tree identifier `I` (in `publicKey`, checked against the seed file), and the key id.
-/// SEED is identified by the public key: the root is a function of SEED, open checks it
-/// whenever the tree is rebuilt, and every signature is verified against it before
-/// release.
+/// SEED is tied to the public key leaf by leaf: before signing with leaf `q`, `sign`
+/// recomputes `q`'s leaf node from SEED and compares it with the tree, which the root
+/// authenticates.
 #[derive(Clone, Debug, PartialEq, Eq, Serialize, Deserialize)]
 #[serde(rename_all = "camelCase", deny_unknown_fields)]
 pub struct SigningContext {
@@ -577,17 +582,26 @@ pub struct SigningContext {
     pub randomiser: String,
     /// Public key and signature encoding.
     pub encoding: String,
+    /// What is signed for a bound digest `D`: `D` itself, as the LMS message.
+    pub message: String,
+    /// `0x`-hex [`lms::PrivateKey::context_known_answer`] for the key's types.
+    pub known_answer: String,
 }
 
 /// The only context this implementation supports (`rust/src/lms.rs`):
 /// * `x_q[i] = H(I ‖ u32(q) ‖ u16(i) ‖ u8(0xFF) ‖ SEED)` (RFC 8554 Appendix A);
 /// * `C = H(I ‖ u32(q) ‖ u16(0xFFFD) ‖ u8(0xFF) ‖ SEED)` (spec §3.3);
-/// * one-level HSS encodings of RFC 8554 §6 (spec §3.2).
-pub fn signing_context() -> SigningContext {
+/// * one-level HSS encodings of RFC 8554 §6 (spec §3.2);
+/// * the bound 32-byte digest is the LMS message, unchanged;
+///
+/// with the known answer for `lms` and `ots`, computed now by this code.
+pub fn signing_context(lms: LmsType, ots: OtsType) -> SigningContext {
     SigningContext {
         key_derivation: "rfc8554-appendix-a".into(),
         randomiser: "pqaa-seed-fffd-v1".into(),
         encoding: "rfc8554-hss-l1".into(),
+        message: "digest32-raw".into(),
+        known_answer: format!("0x{}", hex::encode(PrivateKey::context_known_answer(lms, ots))),
     }
 }
 
@@ -864,7 +878,7 @@ impl KeyStore {
         store.write_all(&State { replicas: names, ..State::default() })?;
         let meta = Meta {
             version: META_VERSION,
-            context: signing_context(),
+            context: signing_context(opts.lms, opts.ots),
             lms_type: opts.lms.name().into(),
             ots_type: opts.ots.name().into(),
             public_key: format!("0x{}", hex::encode(&store.public_key)),
@@ -917,13 +931,6 @@ impl KeyStore {
         }
         let meta: Meta = serde_json::from_slice(&meta_bytes)
             .map_err(|e| Error::Corrupt { path: meta_path.clone(), reason: e.to_string() })?;
-        if meta.context != signing_context() {
-            return Err(Error::UnsupportedContext(format!(
-                "recorded {:?}, this implementation computes {:?}",
-                meta.context,
-                signing_context()
-            )));
-        }
         let seed_path = primary.join(SEED_FILE);
         let sk = fs
             .read(&seed_path)
@@ -941,6 +948,14 @@ impl KeyStore {
             .map_err(|e| Error::Corrupt { path: meta_path.clone(), reason: e.to_string() })?;
         if pk.levels != 1 || pk.top.lms != sk.lms || pk.top.ots != sk.ots || pk.top.id != sk.id {
             return Err(Error::KeyMismatch("seed file does not match key.json".into()));
+        }
+        // Before the tree cache is read or rebuilt, and before any lock, state read or write.
+        let context = signing_context(sk.lms, sk.ots);
+        if meta.context != context {
+            return Err(Error::UnsupportedContext(format!(
+                "recorded {:?}, this implementation has {context:?}",
+                meta.context
+            )));
         }
         let kid = key_id(&public_key);
         if meta.key_id != format!("0x{}", hex::encode(kid)) {
@@ -1140,6 +1155,14 @@ impl KeyStore {
             LeafState::Bound(d) if &d == digest => Ok(()),
             state => Err(Error::NotBound { leaf, state, digest: *digest }),
         })?;
+        // Tie SEED to the public key for this leaf before generating anything with it: a seed
+        // file that does not belong to the key (same types and `I`) would otherwise produce a
+        // value under other secrets, which the check below rejects only after generation.
+        if !self.sk.leaf_matches(&self.tree, leaf) {
+            return Err(Error::KeyMismatch(format!(
+                "the seed does not generate leaf {leaf} of the public key's tree; nothing was signed"
+            )));
+        }
         let sig = self
             .sk
             .sign_hss(&self.tree, leaf, digest)

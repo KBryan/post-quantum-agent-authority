@@ -276,12 +276,15 @@ replicas under the lock. Without this, two writers can overwrite a newer state w
 snapshot and reissue a leaf with no rollback at all (TLC counterexample `KS_RACE`).
 
 **Signing context.** The signature bytes for a bound leaf depend on the key material, the
-LMS and LM-OTS types, and three derivations: the LM-OTS private keys (RFC 8554 Appendix A),
-the randomiser `C` (§3.3) and the encoding (§3.2). An implementation that computed any of
-them differently would produce a second signature value for an already bound leaf. Key
-generation MUST record identifiers for the three derivations with the key, and opening a
-key whose recorded identifiers (or `key.json` version) the implementation does not support
-MUST fail before anything is read into the store or written.
+LMS and LM-OTS types, and how each step is computed: the LM-OTS private keys (RFC 8554
+Appendix A), the randomiser `C` (§3.3), the encoding (§3.2), and the message signed for a
+bound digest (the digest itself). An implementation that computed any of them differently
+would produce a second signature value for an already bound leaf, or sign a second message
+with it. Key generation MUST record identifiers for them with the key, and opening a key
+whose recorded identifiers (or `key.json` version) the implementation does not support MUST
+fail before anything is read into the store or written. The implementation also records a
+known answer computed from a fixed public test seed and recomputes it on open, so that a
+changed computation is refused even if its identifier was not changed.
 
 ### 7.3 Crash and rollback rules
 
