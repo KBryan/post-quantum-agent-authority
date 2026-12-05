@@ -33,7 +33,7 @@ to `nonce = n`.
 
 | Action | Spec |
 |---|---|
-| `Reserve`, `Bind`, `BindRefused`, `Sign` | §7.1 leaf state machine. `bind` only for Reserved (`floor ≤ n < next`, no digest) or the same `Bound(D)`. Sign only for `Bound(D)`, after the binding is durable. A request whose op is already bound resumes with a durable write before it signs, as the implementation's `sign()` rewrites the merged state to every replica first; so a binding left only in memory by a failed write is never signed. Under `InvPolicy = "ISSUED"` the `Invalidate` is bound only when every target is below `next` (§7.3). |
+| `Reserve`, `Bind`, `BindRefused`, `Sign` | §7.1 leaf state machine. `reserve` stops `R` leaves short of `N` (the exhaustion reserve); only the Rotate (`Rotator`, `reserve_for_rotation`) may take the last `R`, and like the implementation it takes `next`, so it uses an ordinary leaf while one is left. `bind` only for Reserved (`floor ≤ n < next`, no digest) or the same `Bound(D)`. Sign only for `Bound(D)`, after the binding is durable. A request whose op is already bound resumes with a durable write before it signs, as the implementation's `sign()` rewrites the merged state to every replica first; so a binding left only in memory by a failed write is never signed. Under `InvPolicy = "ISSUED"` the `Invalidate` is bound only when every target is below `next` (§7.3). |
 | `StartWrite`, `WriteReplica` | §7.2 durable write: snapshot memory, then write every replica in any order. Each replica write is atomic (tmp + fsync + rename + dir fsync). `SerializeWrites` = mutex + `flock`. |
 | `WriteFails`, `Outage`, `Heal` | §7.3 unreachable replica ⇒ the operation fails; never write to fewer replicas |
 | `Crash` | §7.3 crash at any step. A request holding a durable reservation MAY keep it across the restart (separate reserve and sign processes); other in-flight leaves are lost. |
@@ -48,12 +48,18 @@ crashed or failed, or was burnt by chain sync. `NoSyncJump`: under A-MONO the ch
 jump never moves `next`. `MonoNext` (action property): `next` never decreases on a replica
 that is never restored, and never decreases in memory while the process stays up.
 `Can_Withdrawn` (a canary, expected to be violated): a released signature for an ordinary
-op is withdrawn by an included `Invalidate`.
+op is withdrawn by an included `Invalidate`. `TailForRotate`: no leaf of the reserve is ever
+bound, even only in memory, to anything but the Rotate. `TailOnChain`: on chain, a leaf of
+the reserve is used only by the Rotate's own signature, never by another op and never
+withdrawn by an `Invalidate`. `Can_RotateInTail` (canary): the Rotate is signed on a leaf of
+the reserve.
 
 **Constants.** `Replicas = {p, w}`, `Witness = w`, `N = 3`, `Ops = {o1, o2}` (two
 concurrent requests), `ChainSyncOn = TRUE`, `Invalidator = NoOp`. The `KS_INV*` and
 `KS_Can_Withdrawn` configs replace `o2` with `i1`, an `Invalidate` naming leaf 1
-(`InvTargets = {1}`). The rest are per config, below.
+(`InvTargets = {1}`). `R = 0` and `Rotator = NoOp` except in the `KS_ROT*` and
+`KS_Can_RotateInTail` configs: `R = 1` (the default), with `o2` replaced by `r1`, the Rotate
+(and, in `KS_ROT_INV*`, `o1` by `i1`). The rest are per config, below.
 
 ## 2. Account.tla (spec §4–§6)
 
@@ -118,11 +124,13 @@ Distinct-state counts and TLC wall-clock times are copied from `results/*.out`
 
 | Property | Config | Constants (beyond the defaults in §1/§2) | Distinct states | Time | Result |
 |---|---|---|---|---|---|
-| P1, P1Bound, CrashWaste, NoSyncJump, MonoNext | `KS_AMONO` | A-MONO (witness never restored), serialised writes, repair on open, ≤2 crashes, ≤2 restores, ≤1 extra backup, ≤1 replica outage | 23,388,373 | 1,121 s | holds [MC] |
-| same | `KS_AMONO_noWB` | as above, no repair on open | 24,317,608 | 653 s | holds [MC] |
-| same | `KS_AMONO_L` | ≤3 crashes, ≤3 restores, ≤2 extra backups, no outages | 65,075,690 | 2,036 s | holds [MC] |
-| same, with `Invalidate` | `KS_INV` | `KS_AMONO` with `Ops = {o1, i1}`; i1 invalidates leaf 1; `InvPolicy = "ISSUED"` | 21,346,365 | 939 s | holds [MC] |
-| P1, P1Bound, CrashWaste, MonoNext | `KS_INV_ANY` | as `KS_INV` with `InvPolicy = "ANY"`: the client may name leaves the store has not issued | 24,076,536 | 1,147 s | holds [MC] |
+| P1, P1Bound, CrashWaste, NoSyncJump, MonoNext | `KS_AMONO` | A-MONO (witness never restored), serialised writes, repair on open, ≤2 crashes, ≤2 restores, ≤1 extra backup, ≤1 replica outage | 23,388,373 | 301 s | holds [MC] |
+| same | `KS_AMONO_noWB` | as above, no repair on open | 24,317,608 | 286 s | holds [MC] |
+| same | `KS_AMONO_L` | ≤3 crashes, ≤3 restores, ≤2 extra backups, no outages | 65,075,690 | 881 s | holds [MC] |
+| same, with `Invalidate` | `KS_INV` | `KS_AMONO` with `Ops = {o1, i1}`; i1 invalidates leaf 1; `InvPolicy = "ISSUED"` | 21,346,365 | 275 s | holds [MC] |
+| P1, P1Bound, CrashWaste, MonoNext | `KS_INV_ANY` | as `KS_INV` with `InvPolicy = "ANY"`: the client may name leaves the store has not issued | 24,076,536 | 326 s | holds [MC] |
+| P1, P1Bound, CrashWaste, NoSyncJump, TailForRotate, TailOnChain, MonoNext | `KS_ROT` | `KS_AMONO` with `Ops = {o1, r1}`; r1 is the Rotate; `R = 1` | 13,674,339 | 186 s | holds [MC] |
+| same | `KS_ROT_INV` | `Ops = {i1, r1}`; i1 invalidates leaf 1, outside the reserve; `R = 1` | 11,891,087 | 160 s | holds [MC] |
 | P2, P3, P4, P5, P6, P7, P8, Authentic, Forged | `MC_Safety3` | keys mk1, mk2, ak1, ak2; ak2 compromised; ak1's store double-signs; 2 leaves/key; `MaxTime = 2`; ≤3 grants; chains of ≤3 blocks; 1 reorg of depth ≤2; gas griefing and failing targets on; contract approve rule (replacement through the same grant or one above); 6 honest intents (including a master approval of m1 that may replace ak1's), 11 adversarial templates | 2,733,920 | 525 s | holds [MC] |
 | same | `MC_Safety` | as above with chains of ≤4 blocks | 11,235,344 | 2,175 s | holds [MC] |
 | P2–P8, Withdrawn, Authentic, Forged with `Invalidate` | `MC_Inv` | `MC_Safety3` plus: the master and ak1 may each sign an `Invalidate` of their own leaf 0; the compromised ak2 may submit an `Invalidate` naming ak1's leaves 0 and 1 through its own grant g2, and one naming ak1's leaf 1 through ak1's grant g1 | 42,987,902 | 6,816 s | holds [MC] |
@@ -140,6 +148,8 @@ Distinct-state counts and TLC wall-clock times are copied from `results/*.out`
 | `KS_PARTIAL` | each restore partial, but two in a row | P1 | 23 | as `KS_ALL`, with p and then w restored separately while the process is down (issue S2) |
 | `KS_RACE` | durable writes not serialised, no rollback at all | P1 | 25 | an older snapshot is renamed over a newer one; after a crash leaf 1 is re-issued (issue S1) |
 | `KS_RACE_MONO` | same | MonoNext | 7 | `next` decreases on a replica that was never restored |
+| `KS_ROT_NOTAIL` | `reserve` ignores the reserve (`BugNoTail`) | TailForRotate | 12 | r1 takes leaf 1; a failed write loses o1's leaf 0; o1 retries and binds leaf 2, the reserve |
+| `KS_ROT_INV_TAIL` | the master invalidates the reserve (i1 names leaf 2) | TailOnChain | 15 | r1's reservation of leaf 1 is lost in a crash; r1 retries and gets leaf 2; i1, now naming an issued leaf, is signed and included, so the Rotate can never land |
 | `KS_INV_ANY_JUMP` | `Invalidate` names a leaf not yet issued (`InvPolicy = "ANY"`) | NoSyncJump | 12 | i1 is signed on leaf 0 naming leaf 1; the relayer includes it; chain sync moves `next` past leaf 1, burning it unused |
 | `MC_Bug_View1271_P2` | ERC-1271 verifies the PQ signature in a view, without consuming | P2 | 4 | ak1's store double-signs leaf 0 (for domains A and B); the honest op on leaf 0 lands on chain, and a forged 1271 signature on the same leaf is also honoured |
 | `MC_Bug_View1271_P8` | same | P8 | 2 | a 1271 signature is honoured while its leaf is unconsumed |
@@ -231,8 +241,14 @@ because each block consumes a distinct `(keyId, leaf)`.
    (`KS_INV`) every property holds, `NoSyncJump` included. Without it (`KS_INV_ANY`) P1,
    P1Bound, CrashWaste and MonoNext still hold, so the rule protects leaves, not single
    use, and `KS_INV_ANY_JUMP` shows the jump it prevents. `KS_Can_Withdrawn` shows a
-   released signature being withdrawn. The rotation reserve the master must not invalidate
-   is not modelled.
+   released signature being withdrawn.
+6. *The last `R` leaves are held back for `Rotate`, and a master MUST NOT invalidate them.*
+   With `R = 1`, `KS_ROT` and `KS_ROT_INV` show that only the Rotate is ever bound in the
+   reserve (`TailForRotate`) and that on chain only the Rotate uses it (`TailOnChain`), under
+   crashes, rollback and outages; `KS_Can_RotateInTail` shows the Rotate does reach the
+   reserve. `KS_ROT_NOTAIL` shows the reserve is what keeps ordinary ops out. The MUST NOT
+   is not implied by the "targets already issued" rule: `KS_ROT_INV_TAIL` names the reserved
+   leaf after the Rotate has reserved it, so it counts as issued, and the Rotate can never land.
 
 ## 6. Spec issues found
 
@@ -318,7 +334,7 @@ double-signs a leaf, the forger can use that leaf once in *each* account. P2 sho
 P3's cross-domain part holds [MC] because the digest binds the domain
 (`MC_Bug_NoDomain_P3` shows what fails without it).
 
-**S9. Exhaustion reserve vs censorship of `Rotate`. [ANALYSIS, not modelled]**
+**S9. Exhaustion reserve vs censorship of `Rotate`. [ANALYSIS; the reserve itself is MC, §5 item 6]**
 With `R = 1`, the master's last leaf is held back for `Rotate`. If that signed `Rotate`
 has a finite `deadline` and is withheld past it, the leaf is spent off-chain (re-signing
 it would break P1) and the master can never act again: the account is locked. Recommend
@@ -357,7 +373,8 @@ effect-level property is needed.
 - **Off-chain counterparties.** ERC-8001/8107 counterparties are reduced to "query
   `isValidSignature` now". What they do with an approval later is out of scope.
 - **Key store.** One key, writes to one replica are atomic (no torn files, `fsync` is
-  honest), and the exhaustion reserve `R` is not modelled. P1 is only as good as A-MONO
+  honest), and no deadlines, so the advice on the last reserved leaf's deadline (S9) is not
+  modelled. P1 is only as good as A-MONO
   plus serialised writes (issues S1, S2).
 - **Liveness** relies on the fairness assumptions in §4 and is checked only on the small
   `MC_Live*` models.

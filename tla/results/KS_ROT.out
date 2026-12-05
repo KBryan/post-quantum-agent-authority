@@ -1,0 +1,30 @@
+TLC2 Version 2026.12.03.193208 (rev: 5073dc5)
+Running breadth-first search Model-Checking with fp 82 and seed 4431900705224650585 with 2 workers on 15 cores with 2731MB heap and 64MB offheap memory [pid: 95826] (Mac OS X 26.6.2 aarch64, Eclipse Adoptium 17.0.21.1 64bit, MSBDiskFPSet, DiskStateQueue).
+Parsing file <repo>/tla/KeyStore.tla
+Parsing file <tmp>/tlc-385749212443523859/Naturals.tla (jar:file:<tools>/tla2tools.jar!/tla2sany/StandardModules/Naturals.tla)
+Parsing file <tmp>/tlc-385749212443523859/FiniteSets.tla (jar:file:<tools>/tla2tools.jar!/tla2sany/StandardModules/FiniteSets.tla)
+Parsing file <tmp>/tlc-385749212443523859/TLC.tla (jar:file:<tools>/tla2tools.jar!/tla2sany/StandardModules/TLC.tla)
+Parsing file <tmp>/tlc-385749212443523859/Sequences.tla (jar:file:<tools>/tla2tools.jar!/tla2sany/StandardModules/Sequences.tla)
+Semantic processing of module Naturals
+Semantic processing of module Sequences
+Semantic processing of module FiniteSets
+Semantic processing of module TLC
+Semantic processing of module KeyStore
+Linting of module KeyStore
+Starting... (2026-12-05 00:08:18)
+Computing initial states...
+Finished computing initial states: 1 distinct state generated at 2026-12-05 00:08:18.
+Progress(16) at 2026-12-05 00:08:21: 734,456 states generated (734,456 s/min), 210,018 distinct states found (210,018 ds/min), 84,272 states left on queue.
+Progress(26) at 2026-12-05 00:09:21: 21,381,391 states generated (20,646,935 s/min), 5,205,465 distinct states found (4,995,447 ds/min), 908,992 states left on queue.
+Progress(30) at 2026-12-05 00:10:21: 37,485,928 states generated (16,104,537 s/min), 9,074,055 distinct states found (3,868,590 ds/min), 971,142 states left on queue.
+Progress(39) at 2026-12-05 00:11:21: 55,812,764 states generated (18,326,836 s/min), 13,530,710 distinct states found (4,456,655 ds/min), 102,665 states left on queue.
+Model checking completed. No error has been found.
+  Estimates of the probability that TLC did not check all reachable states
+  because two distinct states had the same fingerprint:
+  calculated (optimistic):  val = 3.2E-5
+  based on the actual fingerprints:  val = 6.5E-6
+56324878 states generated, 13674339 distinct states found, 0 states left on queue.
+The depth of the complete state graph search is 49.
+The average outdegree of the complete state graph is 1 (minimum is 0, the maximum 10 and the 95th percentile is 3).
+Finished in 03min 05s at (2026-12-05 00:11:24)
+exit=0 wall=186s

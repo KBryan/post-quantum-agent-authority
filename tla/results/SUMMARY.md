@@ -4,17 +4,22 @@ All results are [MC]: bounded model checking, not proofs.
 
 | config | checked | result | distinct states | TLC wall time | trace length |
 |---|---|---|---|---|---|
-| KS_ALL | TypeOK P1 | VIOLATED: P1 | 576631 | 10s | 22 |
-| KS_AMONO | TypeOK P1 P1Bound CrashWaste NoSyncJump MonoNext | holds | 23388373 | 1121s |  |
-| KS_AMONO_L | TypeOK P1 P1Bound CrashWaste NoSyncJump MonoNext | holds | 65075690 | 2036s |  |
-| KS_AMONO_noWB | TypeOK P1 P1Bound CrashWaste NoSyncJump MonoNext | holds | 24317608 | 653s |  |
-| KS_Can_Withdrawn | TypeOK Can_Withdrawn | VIOLATED: Can_Withdrawn | 1838954 | 71s | 20 |
-| KS_INV | TypeOK P1 P1Bound CrashWaste NoSyncJump MonoNext | holds | 21346365 | 939s |  |
-| KS_INV_ANY | TypeOK P1 P1Bound CrashWaste MonoNext | holds | 24076536 | 1147s |  |
-| KS_INV_ANY_JUMP | TypeOK NoSyncJump | VIOLATED: NoSyncJump | 46503 | 2s | 12 |
-| KS_PARTIAL | TypeOK P1 | VIOLATED: P1 | 1011274 | 21s | 23 |
-| KS_RACE | TypeOK P1 | VIOLATED: P1 | 313872 | 6s | 25 |
-| KS_RACE_MONO | TypeOK  MonoNext | VIOLATED: MonoNext | 213 | 0s | 7 |
+| KS_ALL | TypeOK P1 | VIOLATED: P1 | 576539 | 8s | 22 |
+| KS_AMONO | TypeOK P1 P1Bound CrashWaste NoSyncJump MonoNext | holds | 23388373 | 301s |  |
+| KS_AMONO_L | TypeOK P1 P1Bound CrashWaste NoSyncJump MonoNext | holds | 65075690 | 881s |  |
+| KS_AMONO_noWB | TypeOK P1 P1Bound CrashWaste NoSyncJump MonoNext | holds | 24317608 | 286s |  |
+| KS_Can_RotateInTail | TypeOK Can_RotateInTail | VIOLATED: Can_RotateInTail | 241431 | 3s | 16 |
+| KS_Can_Withdrawn | TypeOK Can_Withdrawn | VIOLATED: Can_Withdrawn | 1680548 | 24s | 20 |
+| KS_INV | TypeOK P1 P1Bound CrashWaste NoSyncJump MonoNext | holds | 21346365 | 275s |  |
+| KS_INV_ANY | TypeOK P1 P1Bound CrashWaste MonoNext | holds | 24076536 | 326s |  |
+| KS_INV_ANY_JUMP | TypeOK NoSyncJump | VIOLATED: NoSyncJump | 40697 | 2s | 12 |
+| KS_PARTIAL | TypeOK P1 | VIOLATED: P1 | 984078 | 12s | 23 |
+| KS_RACE | TypeOK P1 | VIOLATED: P1 | 321225 | 3s | 25 |
+| KS_RACE_MONO | TypeOK  MonoNext | VIOLATED: MonoNext | 213 | 1s | 7 |
+| KS_ROT | TypeOK P1 P1Bound CrashWaste NoSyncJump TailForRotate TailOnChain MonoNext | holds | 13674339 | 186s |  |
+| KS_ROT_INV | TypeOK P1 P1Bound CrashWaste NoSyncJump TailForRotate TailOnChain MonoNext | holds | 11891087 | 160s |  |
+| KS_ROT_INV_TAIL | TypeOK TailOnChain | VIOLATED: TailOnChain | 97247 | 1s | 15 |
+| KS_ROT_NOTAIL | TypeOK TailForRotate | VIOLATED: TailForRotate | 24280 | 1s | 12 |
 | MC_Bug_ConsumeOnSuccess_P2 | P2 | VIOLATED: P2 | 186 | 1s | 3 |
 | MC_Bug_ConsumeOnSuccess_P3 | P3 | VIOLATED: P3 | 190 | 0s | 3 |
 | MC_Bug_ConsumeOnSuccess_P8 | P8 | VIOLATED: P8 | 19 | 1s | 2 |
