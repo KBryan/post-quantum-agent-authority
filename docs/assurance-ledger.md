@@ -3,16 +3,16 @@
 Each security property is listed with **all** the evidence for it, kept in four separate classes.
 Never read a stronger class into a weaker one.
 
-- **[PROOF]**: a paper proof over the contract's transition system ([proofs.md](proofs.md)). Rigorous but not machine-checked.
+- **[PAPER]**: a paper proof over the contract's transition system ([proofs.md](proofs.md)). Rigorous but not machine-checked.
 - **[MC]**: TLC model checking with small, fixed constants and idealised cryptography (`tla/`). "Holds" means no counterexample exists within the bounds.
 - **[TEST]**: executed tests: Foundry unit, fuzz and stateful-invariant tests (`contracts/test`), and Rust unit, property and crash-injection tests (`rust/tests`).
-- **[ASSUMPTION]**: unverified ([threat-model.md §3](threat-model.md)).
+- **[ASSUMED]**: unverified ([threat-model.md §3](threat-model.md)).
 
 Every counterexample the models are expected to find ("teeth") is listed next to the property it supports.
 
 ## 1. Mandatory properties
 
-| Property (spec §8) | [PROOF] | [MC] | [TEST] | Rests on [ASSUMPTION] |
+| Property (spec §8) | [PAPER] | [MC] | [TEST] | Rests on [ASSUMED] |
 |---|---|---|---|---|
 | **P1 single-use key safety (signer)** | — | `KS_AMONO` holds: 23.4M states. `KS_AMONO_L` (more crashes, restores, backups) holds: 65.1M. `KS_AMONO_noWB` holds: 24.3M. With `Invalidate`, `KS_INV` holds (21.3M), and `KS_INV_ANY` (targets the store has not issued) still holds P1 (24.1M). With the exhaustion reserve (`R = 1`), `KS_ROT` (13.7M) and `KS_ROT_INV` (11.9M) hold, with `TailForRotate` and `TailOnChain`. **Teeth:** `KS_ALL` (all-replica rollback, 22-step trace), `KS_PARTIAL` (sequential restores of both replicas), `KS_RACE` (unserialised writes); for the reserve, `KS_ROT_NOTAIL` (ordinary ops ignore it) and `KS_ROT_INV_TAIL` (the master invalidates it) | Rust: crash injection at 168 fault points × 6 power-loss models (1,008 runs) plus 4,704 double-crash runs; 4/4 mutants caught. Keygen into new directories crashed at all 34 of its fault points and after it returns (210 runs); a mutant that skips the parent-directory fsync is caught. Equivocation, primary-rollback and all-replica-rollback tests. A replica without a state file is refused until an explicit repair (`wiped_witness_is_refused_until_repaired`, `missing_primary_state_is_refused_until_repaired`, `rolled_back_primary_with_wiped_witness_is_refused`, `new_witness_needs_the_repair_option_once`, `adding_a_witness_does_not_repair_a_wiped_one`, `cli_refuses_missing_replica_without_the_flag`); a rolled-back witness is detected (`rollback_of_witness_is_detected`). Concurrency with 8 threads, 6 handles and 12 processes | A-MONO, A-RNG |
 | **P2 on-chain single use / atomic consumption of leaves** | P2 + corollary | `MC_Safety` holds (11.2M), `MC_Safety3`, `MC_Deleg`. **Teeth:** `MC_Bug_View1271_P2`, `MC_Bug_ConsumeOnSuccess_P2` | `test_replay_rejected`, `test_leaked_leaf_accepts_at_most_one`, `test_nonce_must_equal_leaf`. Invariants `no_replay` and `no_leaf_reuse` over 8,192 calls; mutant "no bitmap write" caught | A-HASH (forgery needs two signatures on one leaf) |

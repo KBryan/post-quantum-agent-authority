@@ -1,7 +1,7 @@
 # Proof Sketches for On-Chain Properties
 
 These are paper proofs over the transition system defined by `contracts/src/PQAuthorityAccount.sol`
-(spec §4–§6). They are **[PROOF]**-class evidence: rigorous arguments, not machine-checked. Each
+(spec §4–§6). They are **[PAPER]**-class evidence: rigorous arguments, not machine-checked. Each
 one names the code facts it relies on, so a reviewer can check those facts directly, and each is
 cross-checked by tests and TLC models (see [assurance-ledger.md](assurance-ledger.md)).
 
