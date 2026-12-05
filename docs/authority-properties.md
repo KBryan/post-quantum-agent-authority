@@ -69,7 +69,8 @@ Consumed(s) == {n \in Leaves : n < s.next}
 
 ```tla
 AP1     == [](ack \subseteq Consumed(Recover(disk)))
-AP1Bind == [](\A <<n, o>> \in ackBound : Recover(disk).bound[n] \in {o} \/ halted)
+AP1Bind == [](\A <<n, o>> \in ackBound : o \in {disk[r].bound[n] : r \in Replicas})
+\* A second digest for n on another replica makes Open halt (Equivocation): fail closed.
 \* With U == ack \cap Consumed(Recover(disk)), AP1 says U = ack. Since ack only grows,
 \* AP1 => [][U \subseteq U']_vars, the mandate's form.
 ```
@@ -106,16 +107,24 @@ Rolling the replicas back one at a time is the same case. `protocol-spec.md` §7
 
 | Control | Expected | Exists |
 |---|---|---|
-| `KS_ALL` (all replicas restored together) | AP1 violated | The config exists and violates `P1`; Phase 3 adds an AP1 check to it |
-| `KS_PARTIAL` (replicas restored one at a time) | AP1 violated | As above |
-| `KS_SINGLE` (one replica) | AP1 violated | As above (`bde372e`) |
-| `KS_RACE` (unserialised writes) | AP1 violated | As above |
-| **new** `KS_ACK_EARLY`: acknowledge after writing only the primary | AP1 violated under `RollbackMode = "AMONO"` | No |
+| `KS_ALL` (all replicas restored together) | AP1 violated | Phase 3: `KSS_ALL` violates `AP1` (trace 6) |
+| `KS_PARTIAL` (replicas restored one at a time) | AP1 violated | Phase 3: `KSS_PARTIAL` violates `AP1` (trace 7) |
+| `KS_SINGLE` (one replica) | AP1 violated | Phase 3: `KSS_SINGLE` violates `AP1` (trace 5) |
+| `KS_RACE` (unserialised writes) | AP1 violated | Phase 3: `KSS_RACE` violates `AP1` (trace 9) |
+| `KSS_Bug_AckEarly`: acknowledge after writing only the primary | AP1 violated under `RollbackMode = "AMONO"` | Phase 3: violates `AP1` (trace 5) |
 
 **Acceptance:**
 
 - **Phase 3 [MC]:** `AP1` and `AP1Bind` hold in every `KS_AMONO*`, `KS_INV*`, `KS_ROT*` and `KSF_AMONO_Small` configuration, and each control above violates `AP1`.
 - **Phase 4 [TEST]:** the existing crash-injection suite asserts AP1 directly. That is, every leaf acknowledged before the crash is below the recovered `next`, at all 168 fault points and under every power-loss model.
+
+**Phase 3 status (not met in full):**
+
+- Every control violates `AP1`.
+- `KSS_ROT_INV` holds `AP1` and `AP1Bind` [MC].
+- `KSS_AMONO`, `KSS_AMONO_L`, `KSS_AMONO_noWB`, `KSS_INV`, `KSS_INV_ANY` and `KSS_ROT` reached the 30-minute budget with no violation. That is bounded evidence, not a completed check.
+- `KSF_AMONO_Small` was not extended with `AP1`.
+- With Rust bind semantics, `KSS_AMONO_Adopt` violates `AP1Bind`, through the model's post-Equivocation `Repair` (§12.1 step 4; `tla/README.md` §10).
 
 ## 3. AP2: one-time signing safety
 
@@ -134,12 +143,14 @@ AP2         == \A t \in Trees, q \in Leaves :
 
 \* The regeneration rule (conditions 1-3 and 5), as a constraint on every new generation event:
 AP2Gen == [][\A e \in gen' \ gen :
-               /\ \A r \in Replicas : disk[r].bound[e.q] = e.d   \* 1: durably Bound(D), on every replica
+               /\ <<e.q, e.d>> \in ackBound                    \* 1: Bound(D) was acknowledged durable
                /\ e.c   = Cdet(e.t, e.q)                         \* 3: C deterministic in (SEED, I, q)
                /\ e.ctx = ctxRec(e.t)                            \* 5: context recorded and unchanged
-             ]_vars
+             ]_allvars   \* every variable, including gen: a step that changes only gen is constrained too
 \* Condition 2 (same D) follows from AP2Bind with the first conjunct.
 ```
+
+**Correction made in Phase 3.** The Phase 2 text of `AP2Gen` read "`\A r \in Replicas : disk[r].bound[e.q] = e.d`". That required the binding to be on every replica *at generation time*. Under A-MONO the primary may be rolled back after a completed durable write, so a correct store would violate that formula. The condition the rule means is that the binding was **acknowledged durable** (`ackBound`): its write reached every replica before any bytes were generated. `tla/KeyStoreSig.tla` checks it in that form.
 
 `AP2Gen ∧ AP2Bind ∧ A-DET ⇒ AP2`. Here A-DET says the implementation computes the same bytes from the same `(SEED, I, q, d, c, ctx)`. Condition 4 is the evidence for A-DET (acceptance, below).
 
@@ -161,17 +172,23 @@ Under A-PRF, `C_q = Cdet(t, q)` is indistinguishable from uniform to anyone who 
 
 What this loses compared with a fresh random `C`:
 
-- **Fault resistance.** SP 800-208 footnote 9: a fault during regeneration yields a different value, which `AP2` forbids but nothing detects. This case is **A-NOFAULT**.
+- **Fault resistance.** SP 800-208 footnote 9 warns about fault injection during regeneration. The Rust `sign()` verifies every signature before release (`SelfCheckFailed`), which stops an **invalid** faulty value from being released. It is still generated, though, and AP2 is about generation. Several faults yield a **valid** second value that the self-check cannot see (`threat-model.md` A-NOFAULT):
+  - a fault in `C`;
+  - a corrupted digest after the binding check;
+  - a skipped binding comparison;
+  - a fault that points the allocator at an already bound leaf.
+
+  These remain **A-NOFAULT**.
 - **SEED exposure** reveals every `C`. This is no new loss: SEED exposure already reveals every key.
 
 **Negative controls:**
 
 | Control | Expected | Exists |
 |---|---|---|
-| `C` drawn fresh on regeneration (`c ∈ CPool`, not `Cdet`) | `AP2` violated: two values for one leaf | No (mandate §4) |
-| Regeneration for another `D` without the binding check | `AP2` and `AP2Bind` violated | No (mandate §4) |
-| **new** Generation before the binding is durable on every replica, then a crash that loses the binding, then a bind to `D'` | `AP2` violated | No |
-| **new** `Upgrade` changes `ctxRun` (derivation or encoding) and the store regenerates without checking `ctxRec` | `AP2` violated | No (condition 5) |
+| `C` drawn fresh on regeneration (`c ∈ CPool`, not `Cdet`) | `AP2` violated: two values for one leaf | Phase 3: `KSS_Bug_FreshC` violates `AP2` (trace 17) |
+| Regeneration for another `D` without the binding check | `AP2` and `AP2Bind` violated | Phase 3: `KSS_Bug_BindNoCheck` violates `AP2` (trace 19; `AP2Bind` not checked in it) |
+| **new** Generation before the binding is durable on every replica, then a crash that loses the binding, then a bind to `D'` | `AP2` violated | Phase 3: `KSS_Bug_GenEarly_Adopt` violates `AP2` (trace 12). It needs Rust bind semantics (`RustBind`): with the model's own client the bind to `D'` cannot happen. `KSS_Bug_GenEarly` violates `AP2Gen` (trace 7) |
+| **new** `Upgrade` changes `ctxRun` (derivation or encoding) and the store regenerates without checking `ctxRec` | `AP2` violated | Phase 3: `KSS_Bug_UpgradeNoCheck` violates `AP2` (trace 18). This is the implementation at B, which records no context |
 | `FS_Bug_ReleaseFirst`, `FS_Bug_ChainDerived`, `FS_Bug_Restore`, `FS_Bug_UnconsumeOnReorg` | `NoDoubleSign` violated (message level) | Yes |
 
 **Acceptance:**
@@ -189,6 +206,14 @@ What this loses compared with a fresh random `C`:
   - Cross-version byte identity: the committed vector file stays the regression oracle, and a vector for every supported context is added.
 - **Phase 3 [PAPER]:** the value-uniqueness argument above, written in full and independently reviewed (§10).
 
+**Phase 3 status (not met in full):**
+
+- Every new control violates `AP2`, or `AP2Gen` for the rule itself.
+- `KSS_ROT_INV` holds `AP2` and `AP2Gen` [MC], and the other positive `KSS_*` configurations reached the budget with no violation.
+- These positive results assume `CtxCheck`, which the implementation at B does not have.
+- `KSF_AMONO_Small` was not extended with `c` and `ctx`.
+- The argument is §12.3. A cryptography reviewer read it in Phase 3, and their findings are applied.
+
 ## 4. AP3: nonce confinement (EIP-8141 transaction authentication)
 
 **Claim.** Within one tree and epoch (`t`, `n0`), distinct nonces have disjoint admissible leaf windows. Every leaf the signer hands out, and every leaf the verifier accepts, for nonce `n` lies in that nonce's window.
@@ -202,7 +227,7 @@ AP3Verifier == \A d : \A i \in 1 .. Len(chain[d]) :
                  ~chain[d][i].rot => chain[d][i].q \in W(N0(d), K, h, chain[d][i].n)   \* FS InRange
 ```
 
-`AP3Disjoint` is arithmetic. The claim with content is that the **implemented** window functions equal `W` for every permitted input, with no wrap-around:
+`AP3Disjoint` is arithmetic. In the model, `AP3Verifier` restates the admission rule (`InRange` in `FrameSigner.tla`'s `Admissible`), so it holds by construction whenever `RangeCheck` is on. Its control (`FSA_Bug_ReuseOld_NoRange`) shows it detects a verifier without the rule. It is not evidence about the implemented window arithmetic. The claim with content is that the **implemented** window functions equal `W` for every permitted input, with no wrap-around:
 
 - Rust `FrameParams::window`;
 - the Yul range check in `frame/yul/PqaaFrameAccount*.yul`.
@@ -277,7 +302,9 @@ A PQAA account acting as payer for *other* senders would need a per-sender names
 |---|---|---|
 | `FS_Bug_TwoChains_SeparateStores` | `NoDoubleSign` violated | Yes |
 | **new** One key served by both the ERC-1271 allocator and the frame allocator (purpose check removed) | `AP4Key` and `AP2` violated | No |
-| **new** A frame key used for two `(chainId, account)` pairs | `AP4Key` violated | No |
+| **new** A frame key used for two `(chainId, account)` pairs | `AP4Key` violated | Phase 3: `FSF_SharedStore_AP4Key` (one tree, two domains, one shared store) violates `AP4Key`, while `AP4Leaf` holds in the same setting (`FSA_TwoChains_SharedStore`). A shared store keeps leaves apart; it does not keep keys apart |
+
+In single-domain configurations `AP4Leaf` is vacuous: every message carries the same domain. Only the two-domain configurations give evidence for it.
 
 **Acceptance:**
 
@@ -313,7 +340,12 @@ AP5NoReinstall == no rotation installs a tree that was ever retired   \* PqaaFra
 |---|---|---|
 | `FS_Bug_RotKeepsOld` (the verifier still accepts retired trees) | `Authentic` violated | Yes |
 | `FS_Bug_LeakBeforeFinal` (leak before finality) | `Authentic` violated | Yes |
-| **new** Re-installing a retired tree (no `retired_slot` check) | `AP5NoReinstall` violated | No (the TEST exists: `frame/ROTATION.md`) |
+| **new** Re-installing a retired tree (no `retired_slot` check) | `AP5NoReinstall` violated | No. The TEST exists (`frame/ROTATION.md`). The model cannot express it: trees only increase |
+| `FSF_Bug_ReorgPastFinal`: two reorgs, so a rotation that was final under F1 can be undone | `AP5` (with history) violated: a finality violation, about which AP5 makes no claim | Phase 3 |
+
+**Two forms in the model.**
+- `AP5F1` in `FrameSignerAP.tla` is a state predicate over the current chain. With `MaxReorgs ≤ 1` it holds by the admission rule alone (`tx.t = ActiveTree`), so it detects only a verifier that accepts retired trees (`FSA_Bug_RotKeepsOld`). It says nothing about finality.
+- `AP5` in `FrameSignerFin.tla` remembers every rotation that was ever final (`everFinal`). That makes a finality violation visible.
 
 **Acceptance:**
 
@@ -356,7 +388,7 @@ The recovery tree is finite and cannot itself be rotated. That is Workstream B, 
 |---|---|---|
 | `FS_Live_NoRot` | `Progress` violated | Yes |
 | `FS_Live_NoFeeFairness` | `Progress` violated | Yes |
-| **new** Recovery tree with no leaves left | `AP6Live` violated (and `AP6Exists` vacuous) | No |
+| `FSA_Live_NoMoreTrees`: no further tree can be installed (`MaxTrees` reached) | `Progress` violated. That is the boundary, not an AP6 violation: with no usable recovery, `AP6Live`'s antecedent is false. The model has no budget of recovery-key leaves, so exhaustion of the recovery tree itself is not modelled | Phase 3 |
 
 **Acceptance:**
 
@@ -475,3 +507,102 @@ The assumptions are defined in [`threat-model.md`](threat-model.md) §3. All are
 | AP6 | A-FAIR, A-REC (C3 plus leaves remaining), a fee payer exists |
 | AP7 | A-KECCAK, C4 (the verifier checks `Msg(tx)`) |
 | AP8 | A-EVM (clients implement `STATICCALL` per spec) |
+
+## 12. Arguments (PAPER, Phase 3; not yet independently reviewed)
+
+These are written arguments, not machine-checked proofs. Each states exactly what it assumes. Bounded model checking of the same statements is reported in `tla/README.md` §10–§11.
+
+### 12.1 AP1: sufficiency
+
+**Setting.**
+
+- A store has a recorded replica set `R`. Each `r ∈ R` holds contents `σ_r = (next_r, bound_r)`.
+- `Recover(σ) = (max_r next_r, ∪_r bound_r)` (`protocol-spec.md` §7.3).
+- A leaf `n` enters `ack` only when a write whose snapshot has `next > n` has completed on **every** `r ∈ R` (§7.2).
+- Transitions are serialised. Each takes its snapshot from in-memory state that is at least the replicas' maximum read under the lock or at open, and only increases while the process is up.
+
+**Claim.** If some `w ∈ R` is never rolled back (A-MONO) and its completed writes survive (A-FSYNC), then `ack ⊆ Consumed(Recover(σ))` at every time.
+
+**Argument.**
+
+1. Take `n ∈ ack`. Some completed write `W` put a snapshot with `next > n` on `w` before `n` entered `ack`.
+2. Afterwards, `next_w` changes only through later writes to `w`, or through a restore of `w`. A-MONO excludes the restore.
+3. Every later write to `w` carries a snapshot taken from in-memory state. That state is at least the value written by `W`:
+   - while the process is up, in-memory `next` never decreases;
+   - after a crash, open sets it to `max_r next_r ≥ next_w`.
+
+   So `next_w` never decreases after `W`. (The precondition fails when writes are not serialised: `KSS_RACE`.)
+4. Hence `max_r next_r ≥ next_w > n`. The same reasoning applies to `bound`. `bound_w[n]` is never cleared, because no transition unbinds and a snapshot carries every binding of the state it was taken from. That uses one further fact: no leaf is ever bound to two digests (`P1Bound` / `AP2Bind`).
+   - If two digests existed, open would report Equivocation.
+   - The Rust store then refuses every operation and writes nothing.
+   - `KeyStore.tla`'s `Repair` would instead write a merged state that picks one digest. That could overwrite the witness's binding, so the model relies on `P1Bound` (checked in the same configurations) to exclude the case. With Rust bind semantics `P1Bound` fails, and `KSS_AMONO_Adopt` reaches exactly this case: a crash, a primary restore and a leaf taken up by another request give Equivocation, and the model's `Repair` erases an acknowledged binding. The Rust store would halt with both bindings intact.
+
+   So the union contains every acknowledged binding. ∎
+
+**What the argument uses:** acknowledgement after **every** replica has the write (without it, `KSS_Bug_AckEarly`), serialisation (without it, `KSS_RACE`), and `Recover` taking the maximum and the union.
+
+It does not use the replicas' contents agreeing, or `RollbackDetected`.
+
+### 12.2 AP1: impossibility when every replica can be rolled back
+
+**Claim.** Suppose the adversary can set every `σ_r` back to the value it held at an earlier time τ₁. This may happen in one event or several, and A-MONO fails. Then any store that acknowledges at least one leaf, and recovers only from replica contents, violates AP1.
+
+**Argument.**
+
+1. Let τ₁ be any time before the first reservation of some leaf `n` that the store later acknowledges at τ₂ > τ₁. At τ₁, `n ∉ Consumed(Recover(σ(τ₁)))`, because a store whose initial state already counts every leaf as consumed can sign nothing.
+2. After τ₂ the adversary restores every replica to `σ(τ₁)`.
+3. Any recovery function of replica contents alone returns `Recover(σ(τ₁))`, which does not contain `n`, while `n ∈ ack`. ∎
+
+The restored vector is a state the store legitimately held at τ₁, so no check of the contents can tell the two apart. The only escapes add information from outside the replicas:
+
+- a component that cannot be rolled back (A-MONO; a hardware monotonic counter);
+- an external monotone record consulted at recovery that covers every acknowledged leaf. Chain sync covers only leaves consumed on chain.
+
+[MC] instances: `KSS_ALL` (one event), `KSS_PARTIAL` (successive partial restores), `KSS_SINGLE` (one replica).
+
+### 12.3 AP2: one value per leaf suffices, under A-PRF
+
+**Setting.**
+
+- An LM-OTS signature on leaf `q` of tree `I` is `σ = Sig(x_q, I, q, D, C)`, where `x_q` is the leaf's secret derived from SEED (RFC 8554 Appendix A) and `D` is the message digest.
+- The store guarantees `AP2`: every generated value for `(I, q)` is the same string σ_q, or none exists.
+- Under option (a), `C_q = H(I ‖ u32(q) ‖ u16(0xFFFD) ‖ u8(0xFF) ‖ SEED)`.
+
+**Claim.** Under A-PRF, an adversary's advantage in forging against the key is at most:
+
+- its advantage against LMS in which every leaf secret `x_q[i]` and every randomiser `C_q` is independent and uniform (the setting of RFC 8554's security argument), with at most one signature per leaf,
+- plus its advantage in distinguishing the whole SEED-keyed function `H(I ‖ u32(·) ‖ u16(·) ‖ u8(·) ‖ SEED)` from a random function on the inputs used.
+
+This bound inherits whatever RFC 8554's own argument loses: the multi-leaf and multi-tree loss, the Merkle tree, and A-HASH. The outer digest `D` (Keccak, EIP-712) must be collision resistant on its own (A-KECCAK). `C` does not protect that layer.
+
+**Argument.**
+
+- **(i)** By `AP2`, every copy of a signature for `q` the adversary holds is σ_q: released, retransmitted, regenerated after a crash, or exposed in a log or dump. Copies of one string give no more information than one copy. The adversary's view of leaf `q` is therefore that of an adversary that saw one signature on `D_q`.
+- **(ii)** `C_q` depends only on `(I, q, SEED)`, not on `D_q`. It is revealed only inside σ_q, which is generated after `D_q` is bound (`AP2Gen`). In the single-signature game, `D_q` is fixed before `C_q` is revealed, as when `C` is drawn at random.
+- **(iii)** One hybrid replaces **every** SEED-keyed output at once, every `x_q[i]` and every `C_q`, by independent uniform values. Replacing only the `C_q` would not work, because the reduction must still compute the chain values and the public key, and those need the same key.
+
+  The inputs are distinct:
+  - `x_q[i]` uses `I ‖ u32(q) ‖ u16(i) ‖ u8(0xFF)` with `i < p ≤ 265`.
+  - `C_q` uses `I ‖ u32(q) ‖ u16(0xFFFD) ‖ u8(0xFF)`. `0xFFFD` is not a valid `i` and differs from every `D_*` constant (RFC 8554 §9.1).
+
+  So a distinguisher between the two worlds is a distinguisher for the keyed function on distinct inputs, which is A-PRF. A-PRF is the same assumption on which RFC 8554 Appendix A's derivation of `x` already rests, extended to one more input format. That format is not one of the formats §9.1 lists, although it is distinct from all of them.
+
+  In the uniform world, with (i) and (ii), the game is LMS with random secrets, random `C` and one signature per leaf.
+
+  **Model of `H`.** RFC 8554 §9 proves LMS secure in the random-oracle model ([Katz16]; [Fluhrer17] treats the compression function as a random oracle). If `H` is modelled that way, A-PRF holds for the 55-byte, one-block input unless SEED is guessed. If `H` is assumed to be only a PRF, the random-oracle proof does not apply as it stands. The argument then gives the reduction above to LMS with random secrets, and nothing more. ∎
+
+**Why (ii) matters.** RFC 8554 §9 asks of the hash only second-preimage resistance. If `C` were known before the message was chosen, an attacker could choose both messages offline, and a collision (about 2^128 work) would suffice. Hiding `C` until after `D` is fixed forces a search after the message is fixed. `AP2Gen` gives that order: the binding is acknowledged before `C` is ever revealed.
+
+**Not covered:**
+
+- **Faults (A-NOFAULT).** A fault during generation can produce a value other than σ_q, which breaks the hypothesis of (i).
+  - The Rust `sign()` verifies before release. It stops invalid values from leaving the process, but they were still generated.
+  - It cannot see a faulty value that is still valid (§3, "Fault resistance").
+  - Candidate mitigations for Phase 4:
+    - record `H(σ_q)` or `H(C_q)` with the binding at first generation, and compare before any regenerated value is released;
+    - recompute `C_q` independently and compare it with the signature's `C`;
+    - sign and verify against the digest read from the store's state, not from the caller;
+    - make binding an already bound leaf an error.
+- **Values outside `Val = (d, c, ctx)`.** Faults and breaks of A-DET produce bytes that the model's notion of a value does not capture. Type fields belong in `ctx`. Leaf secrets `x_q[i]` do not depend on the LM-OTS type, and chain inputs do not depend on `w`. A second value on one leaf under another `w` would therefore expose chain positions from the same secrets. Today that is prevented only because verification uses the recorded public key.
+- **SEED exposure** reveals every `C_q` and every `x_q`. That is no new loss.
+- **Standards conformance.** This argument justifies the derivation cryptographically under A-PRF. It does not make it conform to SP 800-208 §6.1 or §8.1 (see the owner decision at the top of this document).

@@ -4,15 +4,27 @@ All results are [MC]: bounded model checking, not proofs.
 
 | config | checked | result | distinct states | TLC wall time | trace length |
 |---|---|---|---|---|---|
+| FSA_Bug_ReuseOld_NoRange | AP3Verifier | VIOLATED: AP3Verifier | 246 | 0s | 5 |
+| FSA_Bug_RotKeepsOld | AP5F1 | VIOLATED: AP5F1 | 147410 | 4s | 10 |
+| FSA_Bug_TwoChains_SeparateStores | AP4Leaf | VIOLATED: AP4Leaf | 32 | 0s | 3 |
+| FSA_LeakBeforeFinal_AP5 | AP5F1 | incomplete | 65,251,685 | 1803s |  |
+| FSA_Live_NoMoreTrees | Progress | VIOLATED: Progress | 166 | 0s | 10 |
+| FSA_Live_Rot3 | Progress | holds | 310 | 0s |  |
+| FSA_Safe_A | TypeOK NoDoubleSign AP3Verifier AP4Leaf AP5F1 AP7 ConsumedMonotone | holds | 8978458 | 604s |  |
+| FSA_Safe_B | TypeOK NoDoubleSign AP3Verifier AP4Leaf AP5F1 AP7 ConsumedMonotone | holds | 18430626 | 1389s |  |
+| FSA_TwoChains_SharedStore | TypeOK NoDoubleSign AP3Verifier AP4Leaf AP5F1 AP7 | holds | 2832898 | 222s |  |
+| FSF_Bug_ReorgPastFinal | AP5 | VIOLATED: AP5 | 736206 | 18s | 12 |
+| FSF_Safe_A | AP5 | holds | 9002394 | 258s |  |
+| FSF_SharedStore_AP4Key | AP4Key | VIOLATED: AP4Key | 32 | 0s | 3 |
 | FS_Bug_B_NoCap | Authentic | VIOLATED: Authentic | 16 | 0s | 3 |
 | FS_Bug_B_NoFrames | Authentic | VIOLATED: Authentic | 22 | 0s | 3 |
-| FS_Bug_ChainDerived | TypeOK | VIOLATED: NoDoubleSign | 95 | 0s | 4 |
+| FS_Bug_ChainDerived | TypeOK NoDoubleSign Authentic | VIOLATED: NoDoubleSign | 95 | 0s | 4 |
 | FS_Bug_LeakBeforeFinal | Authentic | VIOLATED: Authentic | 2532 | 1s | 6 |
-| FS_Bug_ReleaseFirst | TypeOK | VIOLATED: NoDoubleSign | 118 | 1s | 4 |
+| FS_Bug_ReleaseFirst | TypeOK NoDoubleSign Authentic | VIOLATED: NoDoubleSign | 118 | 1s | 4 |
 | FS_Bug_Restore | Authentic | VIOLATED: Authentic | 505 | 1s | 5 |
 | FS_Bug_ReuseOld_NoRange | Authentic | VIOLATED: Authentic | 326 | 1s | 5 |
 | FS_Bug_RotKeepsOld | Authentic | VIOLATED: Authentic | 86836 | 15s | 10 |
-| FS_Bug_TwoChains_SeparateStores | NoDoubleSign | VIOLATED: NoDoubleSign | 27 | 0s | 3 |
+| FS_Bug_TwoChains_SeparateStores | NoDoubleSign Authentic | VIOLATED: NoDoubleSign | 27 | 0s | 3 |
 | FS_Bug_UnconsumeOnReorg | NoDoubleSign | VIOLATED: NoDoubleSign | 276 | 1s | 5 |
 | FS_Bug_UnconsumeOnReorg_Mono | ConsumedMonotone | VIOLATED: ConsumedMonotone | 80 | 1s | 4 |
 | FS_Live_K1_FeeFairness | Progress | holds | 34 | 0s |  |
@@ -22,13 +34,34 @@ All results are [MC]: bounded model checking, not proofs.
 | FS_Live_Rot | Progress | holds | 166 | 1s |  |
 | FS_ReuseOld_Range_NoReorg | Authentic | holds | 1778798 | 331s |  |
 | FS_ReuseOld_Range_Reorg | Authentic | VIOLATED: Authentic | 1171 | 1s | 6 |
-| FS_Safe_A | TypeOK ConsumedMonotone | holds | 8978458 | 814s |  |
-| FS_Safe_B | TypeOK ConsumedMonotone | holds | 18430626 | 2705s |  |
-| FS_TwoChains_SharedStore | TypeOK | holds | 2832898 | 428s |  |
-| KSF_AMONO | TypeOK P1 P1Bound CrashWaste InWindow HandedOnce MonoNext | incomplete | 136,588,266 | 1802s |  |
-| KSF_AMONO_Small | TypeOK P1 P1Bound CrashWaste InWindow HandedOnce MonoNext | holds | 34576345 | 423s |  |
-| KSF_Bug_LowerNext | TypeOK P1 P1Bound InWindow HandedOnce MonoNext | VIOLATED: MonoNext | 51 | 1s | 3 |
-| KSF_Bug_LowerNext_Reuse | TypeOK P1 P1Bound InWindow HandedOnce | VIOLATED: HandedOnce | 1041132 | 11s | 12 |
+| FS_Safe_A | TypeOK NoDoubleSign Authentic ConsumedMonotone | holds | 8978458 | 814s |  |
+| FS_Safe_B | TypeOK NoDoubleSign Authentic ConsumedMonotone | holds | 18430626 | 2705s |  |
+| FS_TwoChains_SharedStore | TypeOK NoDoubleSign Authentic | holds | 2832898 | 428s |  |
+| KSF_AMONO | TypeOK P1 P1Bound CrashWaste InWindow HandedOnce MonoNext | incomplete | 121,069,018 | 1803s |  |
+| KSF_AMONO_Small | TypeOK P1 P1Bound CrashWaste InWindow HandedOnce MonoNext | holds | 39528539 | 656s |  |
+| KSF_Bug_LowerNext | TypeOK P1 P1Bound InWindow HandedOnce MonoNext | VIOLATED: MonoNext | 51 | 0s | 3 |
+| KSF_Bug_LowerNext_Reuse | TypeOK P1 P1Bound InWindow HandedOnce | VIOLATED: HandedOnce | 1041170 | 11s | 12 |
+| KSS_ALL | TypeOKSig AP1 | VIOLATED: AP1 | 408 | 0s | 6 |
+| KSS_AMONO | TypeOKSig P1 P1Bound CrashWaste NoSyncJump AP1 AP1Bind AP2 MonoNext AP2Gen | incomplete | 79,802,318 | 1804s |  |
+| KSS_AMONO_Adopt | TypeOKSig P1 CrashWaste NoSyncJump AP1 AP1Bind AP2 MonoNext AP2Gen | VIOLATED: AP1Bind | 13420405 | 243s | 22 |
+| KSS_AMONO_Adopt_AP2 | TypeOKSig P1 CrashWaste NoSyncJump AP1 AP2 MonoNext AP2Gen | incomplete | 113,758,490 | 1803s |  |
+| KSS_AMONO_L | TypeOKSig P1 P1Bound CrashWaste NoSyncJump AP1 AP1Bind AP2 MonoNext AP2Gen | incomplete | 79,586,494 | 1804s |  |
+| KSS_AMONO_noWB | TypeOKSig P1 P1Bound CrashWaste NoSyncJump AP1 AP1Bind AP2 MonoNext AP2Gen | incomplete | 64,804,382 | 1803s |  |
+| KSS_Adopt_Small | TypeOKSig P1 CrashWaste AP1 AP1Bind AP2 MonoNext AP2Gen | holds | 1021566 | 19s |  |
+| KSS_Bug_AckEarly | TypeOKSig AP1 | VIOLATED: AP1 | 156 | 0s | 5 |
+| KSS_Bug_BindNoCheck | TypeOKSig AP2 | VIOLATED: AP2 | 3919482 | 50s | 19 |
+| KSS_Bug_FreshC | TypeOKSig AP2 | VIOLATED: AP2 | 754761 | 10s | 17 |
+| KSS_Bug_GenEarly | TypeOKSig AP2Gen | VIOLATED: AP2Gen | 710 | 0s | 7 |
+| KSS_Bug_GenEarly_Adopt | TypeOKSig AP2 | VIOLATED: AP2 | 49765 | 1s | 12 |
+| KSS_Bug_UpgradeNoCheck | TypeOKSig AP2 | VIOLATED: AP2 | 1225376 | 16s | 18 |
+| KSS_Can_Regenerated | TypeOKSig Can_Regenerated | VIOLATED: Can_Regenerated | 692823 | 8s | 17 |
+| KSS_INV | TypeOKSig P1 P1Bound CrashWaste NoSyncJump AP1 AP1Bind AP2 MonoNext AP2Gen | incomplete | 66,530,882 | 1804s |  |
+| KSS_INV_ANY | TypeOKSig P1 P1Bound CrashWaste AP1 AP1Bind AP2 MonoNext AP2Gen | incomplete | 80,500,130 | 1804s |  |
+| KSS_PARTIAL | TypeOKSig AP1 | VIOLATED: AP1 | 939 | 0s | 7 |
+| KSS_RACE | TypeOKSig AP1 | VIOLATED: AP1 | 1411 | 0s | 9 |
+| KSS_ROT | TypeOKSig P1 P1Bound CrashWaste NoSyncJump TailForRotate TailOnChain AP1 AP1Bind AP2 MonoNext AP2Gen | incomplete | 63,801,524 | 1804s |  |
+| KSS_ROT_INV | TypeOKSig P1 P1Bound CrashWaste NoSyncJump TailForRotate TailOnChain AP1 AP1Bind AP2 MonoNext AP2Gen | holds | 58575714 | 1665s |  |
+| KSS_SINGLE | TypeOKSig AP1 | VIOLATED: AP1 | 99 | 0s | 5 |
 | KS_ALL | TypeOK P1 | VIOLATED: P1 | 576539 | 8s | 22 |
 | KS_AMONO | TypeOK P1 P1Bound CrashWaste NoSyncJump MonoNext | holds | 23388373 | 301s |  |
 | KS_AMONO_L | TypeOK P1 P1Bound CrashWaste NoSyncJump MonoNext | holds | 65075690 | 881s |  |
@@ -40,7 +73,7 @@ All results are [MC]: bounded model checking, not proofs.
 | KS_INV_ANY_JUMP | TypeOK NoSyncJump | VIOLATED: NoSyncJump | 40697 | 2s | 12 |
 | KS_PARTIAL | TypeOK P1 | VIOLATED: P1 | 984078 | 12s | 23 |
 | KS_RACE | TypeOK P1 | VIOLATED: P1 | 321225 | 3s | 25 |
-| KS_RACE_MONO | TypeOK  MonoNext | VIOLATED: MonoNext | 213 | 1s | 7 |
+| KS_RACE_MONO | TypeOK MonoNext | VIOLATED: MonoNext | 213 | 1s | 7 |
 | KS_ROT | TypeOK P1 P1Bound CrashWaste NoSyncJump TailForRotate TailOnChain MonoNext | holds | 13674339 | 186s |  |
 | KS_ROT_INV | TypeOK P1 P1Bound CrashWaste NoSyncJump TailForRotate TailOnChain MonoNext | holds | 11891087 | 160s |  |
 | KS_ROT_INV_TAIL | TypeOK TailOnChain | VIOLATED: TailOnChain | 97247 | 1s | 15 |

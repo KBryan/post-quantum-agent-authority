@@ -58,7 +58,13 @@ witness requirement of `bde372e`.
 | A-ONESTORE | Every signature for a key goes through one store (one recorded replica set). There are no copies of the seed: no VM clone, container replica or restored backup running as a second store (spec §7.4) | Two stores can issue one leaf twice. The store refuses a copied key directory, but cannot detect a clone of the whole machine |
 | A-PRF | `H(I ‖ u32(q) ‖ u16(0xFFFD) ‖ u8(0xFF) ‖ SEED)` with SHA-256 is a PRF in SEED. Its output is indistinguishable from uniform to anyone without SEED, including after seeing other leaves' signatures. Neither RFC 8554 nor SP 800-208 states this for `C` | The randomiser may be predictable, which weakens the one-time signature's randomised hashing |
 | A-DET | The implementation produces byte-identical signatures from identical `(SEED, I, q, D, C, context)`, across processes, restarts and every supported version. AP2 condition 4 is its evidence; condition 5 guards version changes | Regeneration yields a second value for one leaf, and AP2 is violated |
-| A-NOFAULT | No fault is injected into, or occurs in, the signing computation. SP 800-208 footnote 9 notes that regenerating a signature is "vulnerable to fault injection attacks" | A faulty regenerated value is a second value for the leaf and can leak hash-chain positions |
+| A-NOFAULT | No fault is injected into, or occurs in, the signing computation. SP 800-208 footnote 9 notes that regenerating a signature is "vulnerable to fault injection attacks" | A faulty regenerated value is a second value for the leaf and can leak hash-chain positions. The Rust `sign()` verifies each signature against the public key before release (`SelfCheckFailed`, [INSP]). That keeps an **invalid** faulty value from being released; the value is still generated. Faults that yield a **valid** second value pass the check:
+- a fault in `C` before the message hash;
+- a digest corrupted after the `Bound(D)` check (`sign` signs and verifies against the caller's digest);
+- a skipped binding comparison;
+- in `window_sign`, a fault that points `next` at an already bound leaf. `bound.insert` has no "not already bound" guard, so the overwritten binding would be written to every replica, where Equivocation cannot see it.
+
+A break of A-DET also gives a valid second value |
 | A-FFG | Casper FFG finality is not violated: no finalised checkpoint is reverted. Reverting one needs at least one third of stake to be slashable | AP5 under finality notion F2 fails |
 | A-FAIR | An admissible honest or recovery transaction at a fee at or above the base fee is eventually included (weak fairness), and fees eventually fall back. Nothing is censored forever | Liveness claims (AP6, P9) fail. Safety is unaffected |
 | A-REC | The recovery key is uncompromised (C3 in `tla/FrameSigner.tla`) and has leaves left | Recovery (AP6) is not guaranteed. The recovery tree is finite and cannot itself be rotated |
@@ -263,12 +269,13 @@ The fault classes of the mandate's §5, and how each is handled at B:
 | Filesystem failure of one replica | Unreachable or missing replica means the operation fails | [MC] outages; [TEST] `ReplicaStateMissing` | — |
 | Stale replica | Open takes the maximum and repairs the others before any further operation; `RollbackDetected` | [MC], [TEST] | A-MONO |
 | Snapshot restore of some replicas | As for a stale replica | [MC] `KS_AMONO*` | A-MONO, A-INDEP |
+| Snapshot restore of the primary after a crash, with a kept reservation taken up for another digest | **Fail closed, not recoverable at B.** The restored primary brings back an unacknowledged binding for a leaf that was later bound to another digest. Open reports Equivocation and refuses every operation; no procedure resolves it. Nothing was generated for the first digest | [MC] `KSS_AMONO_Adopt` (`tla/README.md` §10) | A-MONO; an availability cost |
 | Simultaneous restore of every replica | **Not handled. This is the AP1 boundary** | [MC] `KS_ALL`, `KS_PARTIAL` violate | — |
 | VM cloning, container replication | **Not handled if the clone contains every replica**: a second store | — | A-ONESTORE |
 | Concurrent signing | Serialised transitions (mutex plus inter-process lock), re-read under the lock | [MC] `KS_RACE` violates without serialisation; [TEST] 8 threads, 6 handles, 12 processes | — |
 | Network partition or witness unavailability | Fail closed: never write to fewer replicas | [MC] outages | — (an availability cost) |
 | A single replica | Refused unless `--insecure-no-witness` is given on every call | [TEST] `witness_required`; [MC] `KS_SINGLE` violates | — |
-| Fault in the signing computation | **Not handled** | — | A-NOFAULT |
+| Fault in the signing computation | **Partly handled**. Verify-before-release in `sign()` keeps invalid outputs from being released (they are still generated). Faults that give a valid second value are not detected: in `C`, in the digest after the check, a skipped binding comparison, or an allocation onto a bound leaf (A-NOFAULT row) | [INSP] `rust/src/keystore.rs` `sign`, `window_sign` | A-NOFAULT |
 | Software upgrade changing derivation or encoding | **Not handled at B** (condition 5) | — | A-DET |
 
 ## 6. Standards conformance
@@ -279,9 +286,11 @@ Recorded under the owner's decision of 2026-12-05 to keep the seed-derived `C`
 
 - **NIST SP 800-208: not conformant, and not claimed.**
   - §6.1: `C` is not drawn from an approved RBG.
+  - §6.1: `I` and SEED must also come from an approved RBG. The signer uses the OS CSPRNG (`getrandom`, `rust/src/lms.rs`), and nothing establishes that it is approved.
   - §8.1: an OTS key may generate the same signature again.
   - §8.1: the signer is not a FIPS 140 Level 3 hardware module.
-- **RFC 8554**: §7.1's "another unpredictable process" is met only under A-PRF. §5.2, read
+  - §8.1: the module "shall not allow for the export of private keying material". SEED is held in a file.
+- **RFC 8554**: §7.1's "another unpredictable process" is met only under A-PRF. The derivation's input format `I ‖ q ‖ 0xFFFD ‖ 0xFF ‖ SEED` is not one of the formats §9.1 lists; it is Appendix A's format with `i` outside `[0, p)`, and distinct from every listed format. §5.2, read
   literally, forbids using the seed for any purpose other than generating the private key, and
   the derivation of `C` is such a use. This conflict is recorded, not resolved.
 - **RFC 8708 / RFC 9708 (CMS)**: read literally, "only one time" excludes regeneration. This

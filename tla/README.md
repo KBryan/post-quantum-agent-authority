@@ -452,13 +452,205 @@ edit is the path of the `KSF_Bug_LowerNext_Reuse` counterexample.
 
 | Config | Allocator | Expected | Result |
 |---|---|---|---|
-| `KSF_AMONO_Small` | as in Rust | hold | **holds** [MC]: 34,576,345 distinct states, depth 43, 508 s |
-| `KSF_AMONO` | as in Rust | hold | **did not finish.** Stopped after 92 minutes with no violation: 393,250,127 distinct states, depth 22, 162 million states still queued and the queue still growing |
+| `KSF_AMONO_Small` | as in Rust | hold | **holds** [MC]: 39,528,539 distinct states, depth 44, 656 s |
+| `KSF_AMONO` | as in Rust | hold | **INCOMPLETE** (30-min budget), no violation: 121,069,018 distinct states, BFS level 19. An earlier 92-minute run, before the retry repair below, reached 393,250,127 states at depth 22 without finishing |
 | `KSF_Bug_LowerNext` | first unbound leaf of the window; `next := leaf + 1`, even if that lowers it | violate | `MonoNext` violated, 51 distinct states |
-| `KSF_Bug_LowerNext_Reuse` | same, without `MonoNext` | violate | `HandedOnce` violated, 932,268 distinct states. Leaf 0's reservation reaches both replicas, then a crash, `K` is edited to 1, and leaf 0 is handed out again |
+| `KSF_Bug_LowerNext_Reuse` | same, without `MonoNext` | violate | `HandedOnce` violated, 1,041,170 distinct states. Leaf 0's reservation reaches both replicas, then a crash, `K` is edited to 1, and leaf 0 is handed out again |
+
+**Retry repair (Phase 3).** `FrameReserve`'s retry branch, for a digest already bound in the
+window, used to go straight to `"sign"`. A binding left only in memory by a failed write could
+then be signed without ever being durable. The Rust code never does this. `frame_sign` signs
+through `sign()`, which runs a transaction first. That transaction re-reads every replica and,
+if any differs from the merged state, writes the merged state to all of them before signing.
+The retry now goes through `"wbind"`, a durable write and then the signature, exactly like
+`KeyStore.tla`'s `Reserve`. The four results above are from the repaired model. The model
+change explains why the counts moved.
+
+**`Limit` is not needed here.** `FrameReserve` does not apply `KeyStore.tla`'s `Limit(o)`. A
+frame key has no exhaustion reserve: keygen refuses `reserved_tail ≠ 0` for frame keys, and every
+`KSF` configuration sets `R = 0`. So `Limit(o) = N`, and `hi <= N` already enforces it.
 
 A first version recorded `HandedOnce` at allocation in memory. TLC then found a false
 counterexample: a crash before the reservation was durable, after which the leaf was handed out
 again. That is correct behaviour, because nothing was ever acknowledged or signed. The ghost now
 records a leaf when its reservation reaches every replica.
 
+
+## 10. KeyStoreSig.tla (AP1 and AP2; Phase 3)
+
+`KeyStoreSig.tla` extends `KeyStore.tla` without changing it. Every existing `KS_*` result
+therefore still stands. It adds what AP1 and AP2 of
+[`docs/authority-properties.md`](../docs/authority-properties.md) need and `KeyStore.tla`
+cannot express:
+
+- **Generate / Release.** `Sign` is split into `Generate` (the bytes exist in the process; the
+  event is recorded in the ghost `gen`) and `Release`. A crash between the two loses the
+  request. Its retry finds the leaf `Bound(D)` and generates again: `Can_Regenerated` shows this
+  path is reachable.
+- **Signature values.** A generated value is `[leaf, digest, C, context]`. `CMode = "DET"` is
+  the seed-derived randomiser of spec §3.3 (`Cdet(q) = q`). `"FRESH"` draws `C` anew from
+  `CPool` on every generation.
+- **Context.** `CtxRec` is the context recorded with the key. Between process lifetimes,
+  `Upgrade` may change the running context (`MaxUpgrades`). With `CtxCheck`, the store generates
+  only under the recorded context (AP2 condition 5, fail closed).
+- **Ghosts `ack` and `ackBound`.** These record the leaves, and the bindings, whose durable
+  write reached every replica and was acknowledged.
+- **Rust bind semantics (`RustBind`).** `KeyStore.tla`'s client binds a reservation kept across
+  a crash only to its own request's digest. The Rust `bind(n, D)` accepts any digest on a
+  `Reserved` leaf. `Adopt` lets an idle request take up a `Reserved`, unbound leaf that no live
+  request holds and bind it to its own digest. With `RustBind`, `P1Bound` is stricter than what
+  the implementation guarantees and is not checked.
+
+Properties:
+
+- `AP1`: every acknowledged leaf is below the `next` recovery would compute.
+- `AP1Bind`: every acknowledged binding survives on some replica.
+- `AP2`: at most one value is ever **generated** per leaf.
+- `AP2Gen` (action, over all variables): every generation has an acknowledged durable binding,
+  `C = Cdet(q)` and the recorded context.
+
+**The positive results assume a context check that the implementation at B does not have.**
+The positive configurations run with `CtxCheck = TRUE` (AP2 condition 5). The Rust store at
+B does not record the context: `key.json` has a `version` field that keygen sets to 1 and open
+never checks, and nothing is compared before generating. With one upgrade between
+process lifetimes it corresponds to `KSS_Bug_UpgradeNoCheck`, which violates `AP2`. The positive
+results are evidence for the design with condition 5 closed, not for the implementation at B.
+
+The `KSS_*` configurations use the constants of the `KS_*` configuration they are named after.
+The positive ones add one upgrade with `CtxCheck` on, keep `RustBind = FALSE`, and check the
+original invariants too. The `*_Adopt*` configurations turn `RustBind` on.
+
+| Config | Change | Expected | Result |
+|---|---|---|---|
+| `KSS_ROT_INV` | — | hold | **holds** [MC]: 58,575,714 distinct states, depth 61, 1,665 s |
+| `KSS_AMONO` | — | hold | **INCOMPLETE** (30-min budget), no violation: 79,802,318 states, BFS level 36, 6.9M queued |
+| `KSS_AMONO_L` | — | hold | **INCOMPLETE**, no violation: 79,586,494 states, level 31, 15.4M queued |
+| `KSS_AMONO_noWB` | — | hold | **INCOMPLETE**, no violation: 64,804,382 states, level 32, 7.4M queued |
+| `KSS_INV` | — | hold | **INCOMPLETE**, no violation: 66,530,882 states, level 34, 6.7M queued |
+| `KSS_INV_ANY` | — | hold | **INCOMPLETE**, no violation: 80,500,130 states, level 35, 7.3M queued |
+| `KSS_ROT` | — | hold | **INCOMPLETE**, no violation: 63,801,524 states, level 42, 1.0M queued |
+| `KSS_Adopt_Small` | `RustBind`; `N = 2`, one crash, no outage, no chain sync | hold | **holds** [MC]: 1,021,566 distinct states, depth 38, 19 s |
+| `KSS_AMONO_Adopt` | `RustBind`, `MaxUpgrades = 0` | hold | **`AP1Bind` violated**, 13,420,405 states, trace 22. See below |
+| `KSS_AMONO_Adopt_AP2` | as `KSS_AMONO_Adopt`, without `AP1Bind` | hold | **INCOMPLETE** (30-min budget), no violation of `P1`, `AP1` or `AP2`: 113,758,490 states, level 28, 30.0M queued |
+| `KSS_ALL` | all replicas restored | `AP1` violated | `AP1` violated, 408 states, trace 6 |
+| `KSS_PARTIAL` | replicas restored one at a time | `AP1` violated | `AP1` violated, 939 states, trace 7 |
+| `KSS_SINGLE` | one replica | `AP1` violated | `AP1` violated, 99 states, trace 5 |
+| `KSS_RACE` | unserialised writes | `AP1` violated | `AP1` violated, 1,411 states, trace 9 |
+| `KSS_Bug_AckEarly` | acknowledge once the primary has the write | `AP1` violated | `AP1` violated, 156 states, trace 5 |
+| `KSS_Bug_FreshC` | `CMode = "FRESH"` | `AP2` violated | `AP2` violated, 754,761 states, trace 17: generate, crash before release, reopen, generate again with another `C` |
+| `KSS_Bug_BindNoCheck` | `sign(n, D')` without the `Bound(D)` check | `AP2` violated | `AP2` violated, 3,919,482 states, trace 19 |
+| `KSS_Bug_UpgradeNoCheck` | `CtxCheck = FALSE` (the implementation at B) | `AP2` violated | `AP2` violated, 1,225,376 states, trace 18: generate, crash, upgrade, regenerate under the new context |
+| `KSS_Bug_GenEarly` | generate while the binding is only in memory | `AP2Gen` violated | `AP2Gen` violated, 710 states, trace 7 |
+| `KSS_Bug_GenEarly_Adopt` | `BugGenEarly` with `RustBind` | `AP2` violated | `AP2` violated, 49,765 states, trace 12: generate early, crash, another request adopts the leaf and generates for its own digest |
+| `KSS_Can_Regenerated` | canary | violated | violated, 692,823 states, trace 17: regeneration is reachable |
+
+Counts differ slightly from the first run of these configurations because `Adopt` and the
+numeric `Cdet` change the model. Every number above is from the committed `results/*.out`.
+
+**State space.** The ghosts and the single upgrade multiply the state space by about five
+(`KS_ROT_INV` 11.9M, `KSS_ROT_INV` 58.6M). Within the 30-minute budget for a new configuration
+(mandate §2.5), only `KSS_ROT_INV` completes. The others are bounded evidence up to the level
+reached, and are not a completed [MC] result. Raising the budget, or adding companion
+configurations with `MaxUpgrades = 0`, needs approval.
+
+**`BugGenEarly`.** Generating before the binding is durable violates the rule (`AP2Gen`). With
+the model's own client it gave no second value within the explored states. With Rust bind
+semantics it does (`KSS_Bug_GenEarly_Adopt`): the early value is generated, the process crashes
+before the binding reaches the replicas, and another request binds the same leaf to its own
+digest and generates. The rule is the safeguard: generate only after the binding is durable.
+
+**`KSS_AMONO_Adopt`: Equivocation is reachable under A-MONO with Rust bind semantics.** The
+trace (22 states):
+
+1. o1 reserves leaf 0 (acknowledged), binds it in memory, and writes the binding to `p` only.
+   The process crashes. The binding was never acknowledged and nothing was generated.
+2. A backup of `p` is taken. It holds o1's binding.
+3. `p` is restored to the genesis snapshot (a restore that excludes the witness, so A-MONO
+   holds). Open reports `RollbackDetected` and leaf 0 is `Reserved` and unbound.
+4. o2 adopts leaf 0 and binds it to its own digest. The binding reaches both replicas and is
+   acknowledged.
+5. The process crashes, and `p` is restored from the backup of step 2.
+6. Open sees two digests for leaf 0 and halts (Equivocation). `KeyStore.tla`'s `Open` then
+   picks one digest with `CHOOSE` and `Repair` writes it to every replica, erasing o2's
+   acknowledged binding. `AP1Bind` fails.
+
+Step 6 is where the model and the implementation differ. The Rust `merge`
+(`rust/src/keystore.rs`) returns `Err(Equivocation)` before any repair and writes nothing, so
+o2's binding stays on the witness. `docs/authority-properties.md` §12.1 step 4 already notes
+that the argument for `AP1Bind` needs `P1Bound` to exclude this case. With `RustBind`,
+`P1Bound` does not hold. `KeyStore.tla` is the baseline model and is not changed here.
+
+What the trace does show about the implementation is that a crash, one primary restore and
+a reservation taken up by another request drive the Rust store into Equivocation. That is
+fail-closed: nothing was generated for o1 and AP2 is not violated in the trace. But the store
+then refuses every operation until an operator resolves it, and no procedure for that exists.
+An operator who resolved it by copying the primary to the witness would erase o2's binding.
+If o2's signature had been released, the store could then sign leaf 0 for o1's digest.
+
+**What the model abstracts.**
+
+- `C` and the context are symbolic. Uniqueness of values is checked; their cryptographic
+  quality (A-PRF) is not modelled.
+- Faults in the computation (A-NOFAULT) are not modelled. The Rust `sign()` verifies each
+  signature before release (`rust/src/keystore.rs`, `SelfCheckFailed`). That stops invalid
+  values. It does not stop a valid second value, which a fault can produce in several ways
+  (a wrong `C`, a digest corrupted after the check, a skipped binding comparison, or
+  `window_sign` overwriting a binding). See `docs/threat-model.md`, A-NOFAULT.
+- Operator resolution of Equivocation is not modelled.
+
+## 11. FrameSignerAP.tla (AP3–AP7; Phase 3)
+
+`FrameSignerAP.tla` extends `FrameSigner.tla` with definitions only. It adds no variables and no
+actions, so every `FSA_*` configuration has the state space of the `FS_*` configuration with the
+same constants, and `FrameSigner.tla`'s results stand. The `FSA_*` configurations are generated
+by `gen_frame.py` and run with `./run.sh FrameSignerAP <Config>`.
+
+The properties, from [`docs/authority-properties.md`](../docs/authority-properties.md) §4–§8:
+
+- `AP3Verifier`: every included operation's leaf lies in its nonce's window, for the tree and
+  `n0` in force at its position. `FrameSigner.tla`'s inclusion rule admits only such
+  operations, so in the safe configurations this holds by construction: it checks the
+  admission rule, not the signer.
+- `AP4Leaf`: no leaf of a tree is released for two domains. With one domain it is vacuous.
+- `AP5F1`: once the rotation at position `i` is final (depth greater than `MaxDepth`), no later
+  operation uses the tree it retired. It is a predicate over the current chain, and with
+  `MaxReorgs ≤ 1` the admission rule alone makes it hold. F1 is sound here only because
+  every configuration has `MaxReorgs ≤ 1`. With several reorgs, depth is not a monotone
+  finality notion.
+- `AP7`: `Authentic`, by name.
+- AP6 is `Progress` under `LiveSpec`.
+
+`FrameSignerFin.tla` extends `FrameSignerAP.tla` with what a state predicate cannot express:
+
+- `AP5` (with history): the ghost `everFinal` records every rotation that was ever final under
+  F1, and `AP5` requires that its retired tree is never used after its position on any later
+  chain. A reorg that shortens the chain lowers the depth of positions that stay on it, so
+  `everFinal` adds states (`FSF_Safe_A` 9,002,394 against `FSA_Safe_A` 8,978,458).
+- `AP4Key`: no tree is released for two domains, on any leaf. A design rule: the Rust store
+  binds a frame key to one `(chainId, sender)`.
+
+The `FSF_*` configurations run with `./run.sh FrameSignerFin <Config>`.
+
+| Config | Change | Expected | Result |
+|---|---|---|---|
+| `FSA_Safe_A` | — | hold | **holds** [MC]: 8,978,458 distinct states (= `FS_Safe_A`), depth 20, 604 s |
+| `FSA_Safe_B` | strategy B | hold | **holds** [MC]: 18,430,626 distinct states (= `FS_Safe_B`), depth 20, 1,389 s |
+| `FSA_TwoChains_SharedStore` | two domains, one store | hold | **holds** [MC]: 2,832,898 distinct states (= `FS_TwoChains_SharedStore`), depth 15 |
+| `FSA_Live_Rot3` | `MaxNonce = 4`, `MaxTrees = 3` | `Progress` holds | **holds** [MC]: 310 distinct states, depth 12 |
+| `FSA_LeakBeforeFinal_AP5` | the retired tree leaks before finality | `AP5F1` holds (AP5 makes no claim before finality) | **INCOMPLETE** (30-min budget), no violation: 65,251,685 distinct states, BFS level 18. `FS_Bug_LeakBeforeFinal` shows that `Authentic` (AP7) fails in this configuration |
+| `FSA_Bug_ReuseOld_NoRange` | no range check | `AP3Verifier` violated | violated, 246 states, trace 5 |
+| `FSA_Bug_TwoChains_SeparateStores` | two stores, one key | `AP4Leaf` violated | violated, 32 states, trace 3 |
+| `FSA_Bug_RotKeepsOld` | the verifier accepts retired trees | `AP5F1` violated | violated, 147,410 states, trace 10 |
+| `FSA_Live_NoMoreTrees` | `MaxNonce = 4`, `MaxTrees = 2`: the model has no tree left to rotate to | `Progress` violated | violated, 166 states, trace 10 (a lasso back to state 9). This is the bound of the model, not an AP6 violation: AP6 assumes a tree is available |
+| `FSF_Safe_A` | — | `AP5` holds | **holds** [MC]: 9,002,394 distinct states, depth 20, 258 s |
+| `FSF_Bug_ReorgPastFinal` | `MaxReorgs = 2`: a reorg removes a final rotation | `AP5` violated | `AP5` violated, 736,206 states, trace 12 |
+| `FSF_SharedStore_AP4Key` | two domains, one shared store | `AP4Key` violated | `AP4Key` violated, 32 states, trace 3: both domains are signed with tree 0 |
+
+**Not modelled here:**
+
+- Re-installing a retired tree. Trees only ever increase in `FrameSigner.tla`; the contract's
+  `retired_slot` check is [TEST] only, in `frame/ROTATION.md`.
+- AP5 under Casper FFG finality (A-FFG).
+- AP8, which is [SPEC] and [INSP].
+- Window arithmetic at EVM integer bounds. The model's integers are small; that is a Phase 4
+  property test.
