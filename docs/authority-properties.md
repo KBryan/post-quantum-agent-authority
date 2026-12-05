@@ -435,6 +435,8 @@ The recovery tree is finite and cannot itself be rotated. That is Workstream B, 
 
 **Claim.** No party can change an execution-relevant field of an included transaction beyond what the signer committed to.
 
+**Limit (Phase 5 review, S1).** Under strategy A and on the rotation account, the bytes of an extra signature entry with an empty `msg` are not committed (the canonical hash replaces them by their length), yet execution can read them (`SIGDATACOPY`). A third party can rewrite them, which also changes the transaction hash. The accounts never read those entries, so their authority is unaffected. A frame that trusts such data is not covered by this claim (`frame/eels_phase5_review.py` A1).
+
 ```tla
 AP7_S == \A d : \A i \in 1 .. Len(chain[d]) : LET tx == chain[d][i] IN
            tx.rot \/ \E it \in intents : Commit_S(tx) = Commit_S(it)
@@ -511,7 +513,7 @@ This document makes no TLA+ claim for AP8. The property belongs to the protocol,
 
 **Acceptance:**
 
-- **Phase 5 [TEST]:** the control above, on both clients. **Done** (`frame/nethermind_engine.py verify-effects`): `SSTORE`, `TSTORE`, `LOG0` and a `CALL` with value in `VERIFY` each make the transaction invalid as a block on Nethermind and on EELS; the controls (`APPROVE` only, a `CALL` without value) are valid. Nethermind's pool also refuses the value-free `CALL`, which consensus allows.
+- **Phase 5 [TEST]:** the control above, on both clients. **Done** (`frame/nethermind_engine.py verify-effects`): `SSTORE`, `TSTORE`, `LOG0`, a `CALL` with value, `CREATE`, `CREATE2` and `SELFDESTRUCT` in `VERIFY` each make the transaction invalid as a block on Nethermind and on EELS; the controls (`APPROVE` only, a `CALL` without value, a `CALL` or `DELEGATECALL` into a storage writer) are valid and write nothing. Nethermind's pool also refuses the value-free `CALL`, which consensus allows.
 - **INSP** in every review (§10): no PQAA account's `VERIFY` path writes state.
 
 ## 10. Relation to `P1`–`P9` and the existing invariants

@@ -31,7 +31,18 @@ VERIFY_EFFECTS = [
     ("CALL with value", bytes.fromhex("5f5f5f5f6001") + b"\x73" + bytes(er.RECIPIENT) + bytes.fromhex("5af150")),
     # The same CALL with value 0: allowed in a static context, so the transaction is valid.
     ("CALL without value (control)", bytes.fromhex("5f5f5f5f5f") + b"\x73" + bytes(er.RECIPIENT) + bytes.fromhex("5af150")),
+    ("CREATE", bytes.fromhex("5f5f5ff050")),                     # PUSH0 x3 CREATE POP
+    ("CREATE2", bytes.fromhex("5f5f5f5ff550")),                  # PUSH0 x4 CREATE2 POP
+    ("SELFDESTRUCT", b"\x73" + bytes(er.RECIPIENT) + b"\xff"),    # PUSH20 recipient SELFDESTRUCT
+    # Into WRITER (SSTORE slot 0 := 1): the inner call fails under the static context, the outer
+    # VERIFY code goes on and approves. Valid, and WRITER's storage (and the account's) must not change.
+    ("CALL without value into a storage writer (control: inner call fails, nothing written)",
+     bytes.fromhex("5f5f5f5f5f") + b"\x73" + bytes.fromhex("9a9d00000000000000000000000000000000ffff") + bytes.fromhex("5af150")),
+    ("DELEGATECALL into a storage writer (control: inner call fails, nothing written)",
+     bytes.fromhex("5f5f5f5f") + b"\x73" + bytes.fromhex("9a9d00000000000000000000000000000000ffff") + bytes.fromhex("5af450")),
 ]
+WRITER = er.Address(0x9A9D00000000000000000000000000000000FFFF)
+WRITER_CODE = bytes.fromhex("60015f5500")  # PUSH1 1 PUSH0 SSTORE STOP
 VERIFY_BASE = 0x9A9D000000000000000000000000000000000000
 
 
@@ -44,6 +55,7 @@ def genesis_accounts() -> dict:
     accounts = {}
     for _, addr, code in verify_effect_accounts():
         accounts[str(addr)] = {"balance": hex(10**21), "nonce": "0x1", "code": "0x" + code.hex()}
+    accounts[str(WRITER)] = {"balance": "0x0", "code": "0x" + WRITER_CODE.hex()}
     accounts[str(REORG_ACCOUNT)] = {
         "balance": hex(10**21), "nonce": "0x1", "code": "0x" + erot.CODE_R.hex(),
         "storage": {hex(k): "0x" + v.to_bytes(32, "big").hex() for k, v in erot.storage(erot.T0, erot.R).items()}}
@@ -52,6 +64,7 @@ def genesis_accounts() -> dict:
 
 
 REORG_ACCOUNT = er.Address(0x9A9E000000000000000000000000000000000001)
+SAME_ACCOUNT = er.Address(0x9A9E000000000000000000000000000000000006)    # R account (T0, R) for same-block cases
 REPLACE_ACCOUNT = er.Address(0x9A9E000000000000000000000000000000000003)  # PqaaFrameAccount, H5/W2 key
 EXH_OP_ACCOUNT = er.Address(0x9A9E000000000000000000000000000000000004)   # R account at nonce 7: T0's last window
 EXH_REC_ACCOUNT = er.Address(0x9A9E000000000000000000000000000000000005)  # R account, recovery floor 31 (last leaf)
@@ -68,6 +81,8 @@ def scenario_accounts() -> dict:
                                "storage": _storage(er.account_storage(er.make_key(5, 2)))},
         str(EXH_OP_ACCOUNT): {"balance": hex(10**21), "nonce": "0x7", "code": "0x" + erot.CODE_R.hex(),
                               "storage": _storage(erot.storage(erot.T0, erot.R))},
+        str(SAME_ACCOUNT): {"balance": hex(10**21), "nonce": "0x1", "code": "0x" + erot.CODE_R.hex(),
+                            "storage": _storage(erot.storage(erot.T0, erot.R))},
         str(EXH_REC_ACCOUNT): {"balance": hex(10**21), "nonce": "0x1", "code": "0x" + erot.CODE_R.hex(),
                                "storage": _storage(erot.storage(erot.T0, erot.R, floor=31))},
     }
@@ -88,7 +103,7 @@ def negatives(node: ne.Node, spec: dict) -> bool:
     pool = _pool_outcomes()
     for p in nr.negative_plan():
         b = chain.build(chain.genesis["hash"], [p["tx"]], labels=[p["label"]])
-        row = dict(case=p["label"], expect=p["expect"], **ne.classify(chain.submit(b), b), **pool.get(p["label"], {}))
+        row = dict(case=p["label"], expect=p["expect"], **chain.check(b), **pool.get(p["label"], {}))
         row["matches_expect"] = (row["verdict"] == "valid") == (p["expect"] == "included")
         row["agree"] = row["agree"] and row["matches_expect"]
         if row["verdict"] == "valid":
@@ -117,7 +132,7 @@ def rotation(node: ne.Node, spec: dict) -> bool:
         steps = []
         for i, tx in enumerate(p["txs"]):
             b = chain.build(tip, [tx])
-            v = ne.classify(chain.submit(b), b)
+            v = chain.check(b)
             step = dict(tx=i, **v)
             if v["verdict"] == "valid":
                 rc = b.receipt(0)
@@ -152,6 +167,16 @@ def rotation(node: ne.Node, spec: dict) -> bool:
     return not bad
 
 
+def _phase1_pool() -> dict:
+    """Nethermind's mempool verdicts from Phase 1's controlled runs (a fresh pool per scenario, each
+    sponsor's slot free): results/nethermind/sponsor-state.json and sponsor-cap.json."""
+    st = json.loads((ROOT / "results" / "nethermind" / "sponsor-state.json").read_text())
+    cap = json.loads((ROOT / "results" / "nethermind" / "sponsor-cap.json").read_text())
+    out = {r["label"]: dict(pool=r["nethermind"]["outcome"], pool_error=r["nethermind"].get("pool_error")) for r in st}
+    out.update({"cap:" + r["label"]: dict(pool=r["pool"], pool_error=r.get("pool_error")) for r in cap["steps"]})
+    return out
+
+
 def _pool(node: ne.Node, tx) -> dict:
     """Offer the transaction to Nethermind's mempool (the node produces no blocks by itself)."""
     r = node.rpc("eth_sendRawTransaction", ["0x" + bytes(tx.rlp()).hex()])
@@ -160,8 +185,10 @@ def _pool(node: ne.Node, tx) -> dict:
 
 def mempool_refused(node: ne.Node, spec: dict) -> bool:
     """Transactions Nethermind's mempool refuses (Phase 1: sponsor-state, sponsor-cap), offered as blocks.
-    Each is valid on EELS; a VALID block shows the refusal is mempool policy, not consensus."""
+    Each is valid on EELS; a VALID block shows the refusal is mempool policy, not consensus. The
+    mempool verdicts are those of Phase 1's controlled runs, not of this node's pool."""
     chain = ne.Chain(node, spec)
+    phase1 = _phase1_pool()
     rows = [dict(case="genesis: empty block 1", **ne.check_genesis(chain))]
     for p in nr.sponsor_state_plan():
         sp = erot.sponsor_frame(target=p["sponsor"])
@@ -174,7 +201,7 @@ def mempool_refused(node: ne.Node, spec: dict) -> bool:
             frames = [erot.verify_frame(flags=2, gas=erot.SPONSORED_VERIFY_GAS), sp]
         t = erot.tx(er.LmsSigner(key, q), 1, frames, chain_id=nr.CHAIN_ID, sender=p["account"])
         b = chain.build(chain.genesis["hash"], [t])
-        row = dict(case="sponsor-state: " + p["label"], **ne.classify(chain.submit(b), b), **_pool(node, t))
+        row = dict(case="sponsor-state: " + p["label"], **chain.check(b), **phase1.get(p["label"], {}))
         rows.append(row)
         print(json.dumps({k: row.get(k) for k in ("case", "verdict", "eels", "pool", "agree")}))
     # Several sponsored transactions through one paymaster in one block: the mempool admits one pending
@@ -184,8 +211,8 @@ def mempool_refused(node: ne.Node, spec: dict) -> bool:
            nr.sponsored_tx(c2, "sig", True), nr.sponsored_tx(c3, "sig", False)]
     b = chain.build(chain.genesis["hash"], txs)
     row = dict(case="sponsor-cap: 2 transactions through the contract sponsor and 2 through SigSponsor, one block",
-               **ne.classify(chain.submit(b), b),
-               pool=[_pool(node, t)["pool"] for t in txs])
+               **chain.check(b),
+               pool_phase1={k[4:]: v for k, v in phase1.items() if k.startswith("cap:")})
     rows.append(row)
     print(json.dumps({k: row.get(k) for k in ("case", "verdict", "eels", "pool", "agree")}))
     ne.write("mempool-refused", rows)
@@ -203,10 +230,19 @@ def verify_effects(node: ne.Node, spec: dict) -> bool:
         t = erot.tx(er.LmsSigner(erot.T0, 4), 1, [erot.verify_frame(), erot.pay_frame()], chain_id=nr.CHAIN_ID,
                     sender=addr)
         b = chain.build(chain.genesis["hash"], [t])
-        expect_valid = label.startswith("control") or label.endswith("(control)")
+        expect_valid = label.startswith("control") or "(control" in label
         row = dict(case=label, account=str(addr), code="0x" + code.hex(), expect="valid" if expect_valid else "invalid",
-                   **ne.classify(chain.submit(b), b), **_pool(node, t))
+                   **chain.check(b), **_pool(node, t))
         row["agree"] = row["agree"] and (row["verdict"] == "valid") == expect_valid
+        if row["verdict"] == "valid":
+            # Nothing written anywhere: the writer's slot 0 and the account's storage, on both clients.
+            at = {"blockHash": b.hash}
+            post = chain.blocks[b.hash]["alloc"]
+            w = post[WRITER].storage.root if post[WRITER].storage else {}
+            a = post[addr].storage.root if post[addr].storage else {}
+            row["nothing_written"] = (node.storage(WRITER, 0, at) == 0 and not any(int(v) for v in w.values())
+                                      and node.storage(addr, 0, at) == 0 and not any(int(v) for v in a.values()))
+            row["agree"] = row["agree"] and row["nothing_written"]
         rows.append(row)
         print(json.dumps({k: row.get(k) for k in ("case", "expect", "verdict", "eels", "pool", "agree")}),
               row["nethermind_error"][:100])
@@ -248,7 +284,7 @@ def reorg(node: ne.Node, spec: dict) -> bool:
 
     def block(name, parent, txs, expect="valid"):
         b = chain.build(parent, txs)
-        v = ne.classify(chain.submit(b), b)
+        v = chain.check(b)
         ok = v["agree"] and (v["verdict"] == "valid") == (expect == "valid")
         steps.append(dict(step=f"block {name}", number=b.number, hash=b.hash, expect=expect, ok=ok, **v))
         print(json.dumps({k: steps[-1][k] for k in ("step", "expect", "verdict", "ok")}), v["nethermind_error"][:80])
@@ -261,8 +297,8 @@ def reorg(node: ne.Node, spec: dict) -> bool:
                    forkchoice_error=r.get("error"), ok=got == ("ERROR" if expect == "error" else expect))
         if got == "VALID":
             row["authority"] = _authority(node, chain, h, acct)
-            row["ok"] = row["ok"] and row["authority"]["same"]
-            row["eth_blockNumber"] = int(node.rpc("eth_blockNumber", [])["result"], 16)
+            row["latest_is_head"] = node.block("latest")["hash"] == h
+            row["ok"] = row["ok"] and row["authority"]["same"] and row["latest_is_head"]
         steps.append(row)
         print(json.dumps({k: row.get(k) for k in ("step", "forkchoice", "ok")}), row.get("authority", {}).get("nethermind"))
         return row
@@ -290,10 +326,18 @@ def reorg(node: ne.Node, spec: dict) -> bool:
     # transactions back in its mempool, where any block builder would find them?
     head("A3 again", a3.hash)
     head("C2 (A2 and A3 orphaned, both still valid here)", c2.hash)
-    content = node.rpc("txpool_content", []).get("result") or {}
-    held = sorted(int(n) for txs in (content.get("pending") or {}).values() for n in txs)
-    steps.append(dict(step="txpool after A3 -> C2", pending_nonces=held,
-                      readded=sorted(set(held) & {2, 3}), ok=True))
+    # Poll until the pool has been the same for 2 s (at most 15 s): the node re-adds asynchronously.
+    import time
+    seen, stable, t0 = None, 0, time.time()
+    while time.time() - t0 < 15 and stable < 2:
+        time.sleep(1)
+        content = node.rpc("txpool_content", []).get("result") or {}
+        now = sorted(t["hash"] for txs in (content.get("pending") or {}).values() for t in txs.values())
+        stable, seen = (stable + 1, now) if now == seen else (0, now)
+    a2h, a3h = str(a2_tx.hash), str(a3_tx.hash)
+    steps.append(dict(step="txpool after A3 -> C2: the node re-adds orphaned transactions still valid on C2",
+                      pending=seen, a2_rotation_readded=a2h in seen, a3_t1_readded=a3h in seen,
+                      ok=a2h in seen and a3h not in seen))
     print(json.dumps(steps[-1]))
     c3 = block("C3: A2's rotation bytes, re-included", c2.hash, [a2_tx])
     c4 = block("C4: A3's T1 bytes (nonce 3, T1 installed by C3)", c3.hash, [a3_tx])
@@ -315,7 +359,7 @@ def reorg(node: ne.Node, spec: dict) -> bool:
 def _steps_runner(node, chain, steps):
     def block(name, parent, txs, expect="valid", note=""):
         b = chain.build(parent, txs)
-        v = ne.classify(chain.submit(b), b)
+        v = chain.check(b)
         ok = v["agree"] and (v["verdict"] == "valid") == (expect == "valid")
         steps.append(dict(step=name, number=b.number, hash=b.hash, expect=expect, ok=ok, note=note, **v))
         print(json.dumps({k: steps[-1][k] for k in ("step", "expect", "verdict", "ok")}), v["nethermind_error"][:80])
@@ -575,5 +619,88 @@ def rust_signer(node: ne.Node, spec: dict) -> bool:
     return not bad
 
 
-SCENARIOS = {"rust-signer": rust_signer, "exhaustion": exhaustion, "replacement": replacement, "reorg": reorg, "negatives": negatives, "rotation": rotation, "mempool-refused": mempool_refused,
+def same_block(node: ne.Node, spec: dict) -> bool:
+    """AP5 within one block: a rotation and operations in the same block, each block on genesis. After a
+    rotation the retired tree is refused by the next transaction of the same block; two rotations may
+    share a block only with increasing recovery leaves."""
+    chain = ne.Chain(node, spec)
+    g = chain.genesis["hash"]
+    steps = [dict(step="genesis: empty block 1", **ne.check_genesis(chain), ok=True)]
+    block = _steps_runner(node, chain, steps)
+    a = SAME_ACCOUNT
+
+    def op(key, q, nonce):
+        return erot.op_tx(key, q, nonce, chain_id=nr.CHAIN_ID, sender=a)
+
+    def rot(q, nonce, new):
+        return erot.rot_tx(erot.R, q, nonce, erot.rotate_data(new), chain_id=nr.CHAIN_ID, sender=a)
+
+    # After a rotation at nonce n, n0 = n + 1: the new tree's window at nonce n + 1 is [0, 4).
+    block("rotation (nonce 1), then T0 at nonce 2: the retired tree, same block", g,
+          [rot(0, 1, erot.T1), op(erot.T0, 8, 2)], expect="invalid")
+    block("rotation (nonce 1), then T1 at nonce 2 (control)", g, [rot(0, 1, erot.T1), op(erot.T1, 0, 2)])
+    block("T0 nonce 1, rotation (nonce 2), T0 nonce 3", g,
+          [op(erot.T0, 4, 1), rot(0, 2, erot.T1), op(erot.T0, 12, 3)], expect="invalid")
+    block("T0 nonce 1, rotation (nonce 2), T1 nonce 3 (control)", g,
+          [op(erot.T0, 4, 1), rot(0, 2, erot.T1), op(erot.T1, 0, 3)])
+    block("two rotations with recovery leaf 0 (the second is below the new floor)", g,
+          [rot(0, 1, erot.T1), rot(0, 2, erot.T2)], expect="invalid")
+    block("two rotations, recovery leaves 0 then 1, then T2 (control)", g,
+          [rot(0, 1, erot.T1), rot(1, 2, erot.T2), op(erot.T2, 0, 3)])
+    # A rotation back to a retired tree is a valid transaction whose rotate (SENDER) frame fails:
+    # the account keeps T1, on both clients.
+    b = block("rotation to T1, then rotation back to T0 (a retired tree): included, its rotate frame fails",
+              g, [rot(0, 1, erot.T1), rot(1, 2, erot.T0)])
+    frames = [int(f.status) for f in b.receipt(1).frame_receipts]
+    au = _authority(node, chain, b.hash, a)
+    steps.append(dict(step="... the second rotate frame failed (EELS) and the account keeps T1 (both clients)",
+                      eels_frames=frames, authority=au,
+                      ok=frames == [1, 0] and au["same"] and au["nethermind"]["op_key"] == "T1"))
+    ne.write("same-block", steps)
+    bad = [x["step"] for x in steps if not x["ok"]]
+    print(f"{len(steps)} steps; failures: {bad or 'none'}")
+    return not bad
+
+
+def selftest(node: ne.Node, spec: dict) -> bool:
+    """The harness's classifier must not count a block that is invalid for another reason as agreement
+    (review F1). Blocks with a transaction EELS rejects and one header field changed (hash recomputed),
+    and synthetic answers naming the wrong transaction, must all be disagreements."""
+    chain = ne.Chain(node, spec)
+    g = chain.genesis["hash"]
+    rows = []
+    (_, ok_addr, _), (_, bad_addr, _) = verify_effect_accounts()[0], verify_effect_accounts()[1]
+    good = erot.tx(er.LmsSigner(erot.T0, 4), 1, [erot.verify_frame(), erot.pay_frame()], chain_id=nr.CHAIN_ID, sender=ok_addr)
+    bad = erot.tx(er.LmsSigner(erot.T0, 4), 1, [erot.verify_frame(), erot.pay_frame()], chain_id=nr.CHAIN_ID, sender=bad_addr)
+    base = chain.build(g, [bad])
+    rows.append(dict(case="unchanged: the SSTORE-in-VERIFY transaction", must_agree=True, **chain.check(base)))
+    # Each change makes the header invalid on its own (gas limit outside parent ± 1/1024, extra data
+    # over 32 bytes); a legal change (gas limit - 1, one byte of extra data) would leave it valid.
+    for field, f in (("baseFeePerGas + 1", lambda p: hex(int(p["baseFeePerGas"], 16) + 1)),
+                     ("timestamp + 1", lambda p: hex(int(p["timestamp"], 16) + 1)),
+                     ("gasLimit x 2", lambda p: hex(int(p["gasLimit"], 16) * 2)),
+                     ("extraData 33 bytes", lambda p: "0x" + "01" * 33)):
+        p = dict(base.payload)
+        key = field.split()[0]
+        p[key] = f(base.payload)
+        p["blockHash"] = ne.block_hash(p, base.requests)
+        m = ne.Block(p, base.requests, base.alloc, base.eels, base.txs, [])
+        rows.append(dict(case=f"{field}, hash recomputed", must_agree=False, **ne.classify(chain.submit(m), m, chain)))
+    two = chain.build(g, [good, bad])
+    rows.append(dict(case="two transactions, EELS rejects index 1", must_agree=True, **chain.check(two)))
+    h0, h1 = str(two.txs[0].hash), str(two.txs[1].hash)
+    for label, err in (("synthetic: names index 0", f"Transaction {h0} at index 0 failed with error x"),
+                       ("synthetic: index 1 with the other hash", f"Transaction {h0} at index 1 failed with error x"),
+                       ("synthetic: a header error", "InvalidGasUsed: x")):
+        rows.append(dict(case=label, must_agree=False, **ne._verdict({"status": "INVALID", "validationError": err}, two)))
+    for r in rows:
+        r["ok"] = r["agree"] == r["must_agree"]
+        print(json.dumps({k: r.get(k) for k in ("case", "verdict", "control", "agree", "ok")}), r["nethermind_error"][:70])
+    ne.write("selftest", rows)
+    bad_rows = [r["case"] for r in rows if not r["ok"]]
+    print(f"{len(rows)} checks; failures: {bad_rows or 'none'}")
+    return not bad_rows
+
+
+SCENARIOS = {"selftest": selftest, "same-block": same_block, "rust-signer": rust_signer, "exhaustion": exhaustion, "replacement": replacement, "reorg": reorg, "negatives": negatives, "rotation": rotation, "mempool-refused": mempool_refused,
              "verify-effects": verify_effects}

@@ -15,12 +15,14 @@ reason. The mempool is never involved, so every result is about block validity (
 mempool policy.
 
   * VALID: Nethermind computed the same state root, receipts, access list and requests as EELS.
-  * INVALID with "Transaction ... failed with error ...": Nethermind rejected that transaction.
-    A transaction EELS rejects is still put in the block (with EELS's commitments for the block
-    without it), so the block is valid only if Nethermind would skip the transaction, which no
-    client may do: the expected answer is INVALID naming the transaction.
-  * Any other INVALID reason (a root or access-list mismatch) means the clients executed the block
-    differently, and is reported as a disagreement.
+  * INVALID with "Transaction 0x<hash> at index <i> failed with error ...": Nethermind rejected that
+    transaction. A transaction EELS rejects is still put in the block, with EELS's commitments for
+    the block without it. Agreement requires Nethermind to name that transaction (hash and index),
+    and the same block without the transaction, on the same parent, to be VALID (the control):
+    then the header is sound and the transaction alone made the block invalid.
+  * Any other INVALID reason (a header field, a root or access-list mismatch) is a disagreement.
+
+Nethermind does not check the header's slot number (EIP-7843): agreement on it rests on EELS.
 
 Genesis is the chainspec of frame/results/nethermind/chainspec.json (nethermind_run.py chainspec),
 changed to a post-merge chain from genesis (terminal total difficulty 0, Ethash engine so that the
@@ -33,6 +35,7 @@ Results go to frame/results/nethermind-engine/<scenario>.json.
 
 import argparse
 import hashlib
+import re
 import hmac
 import base64
 import json
@@ -275,44 +278,70 @@ class Chain:
     def submit(self, b: Block) -> dict:
         return self.node.new_payload(b.payload, b.requests)
 
-
-# Words in Nethermind's validation errors for a header commitment that does not match its own
-# execution. A block built from EELS's commitments fails one of these only if the clients disagree.
-BLOCK_LEVEL = ("stateroot", "state root", "receiptsroot", "receipts root", "accesslist", "access list",
-               "gasused", "gas used", "bloom", "requests", "blockhash", "block hash", "txroot", "tx root",
-               "transactionsroot", "withdrawals")
+    def check(self, b: Block) -> dict:
+        """Submit `b` and classify Nethermind's answer against EELS's (with the control, see classify)."""
+        return classify(self.submit(b), b, self)
 
 
-def classify(status: dict, block: Block) -> dict:
-    """Nethermind's verdict on a block, against EELS's."""
+# Nethermind names a rejected transaction as "Transaction 0x<hash> at index <i> failed with error ...".
+TX_ERROR = re.compile(r"^Transaction (0x[0-9a-f]{64}) at index (\d+)")
+# Per-transaction rejections Nethermind reports without the transaction (a one-transaction block only).
+TX_CODES = ("InvalidTxChainId",)
+
+
+def _verdict(status: dict, block: Block) -> dict:
+    """Nethermind's answer to one block, against EELS's. A rejection counts as agreement only when it
+    names the transaction EELS rejected (hash and index), or, for a one-transaction block, is a known
+    per-transaction code."""
     st, err = status.get("status"), status.get("validationError") or ""
-    eels_valid = not block.eels_rejected
+    rejected = sorted(block.eels_rejected)
+    hashes = [str(t.hash) for t in block.txs]
+    named = None
     if "known to be a part of an invalid chain" in err:
         verdict = "cached"  # a verdict from an earlier run on this node, not an execution: start a fresh node
     elif st == "VALID":
         verdict = "valid"
-    elif st == "INVALID" and not any(k in err.lower() for k in BLOCK_LEVEL):
-        # The block's only possible defect is a transaction: its commitments are EELS's.
-        verdict = "tx-invalid"
+    elif st == "INVALID" and (m := TX_ERROR.match(err)):
+        named = int(m.group(2))
+        verdict = "tx-invalid" if m.group(1) == hashes[named] else "tx-invalid-wrong-hash"
+    elif st == "INVALID" and len(block.txs) == 1 and err.split(":")[0] in TX_CODES:
+        named, verdict = 0, "tx-invalid"
     elif st == "INVALID":
-        verdict = "block-mismatch"  # the clients computed a commitment differently
+        verdict = "other-invalid"  # a header or block-level fault: the clients disagree, or the harness is wrong
     else:
-        verdict = "other:" + st
-    if eels_valid:
+        verdict = "other:" + str(st)
+    if not rejected:
         agree = verdict == "valid"
     else:
-        # The block carries exactly one transaction EELS rejects; Nethermind must name it.
-        bad = [block.payload["transactions"][i] for i in block.eels_rejected]
-        agree = verdict == "tx-invalid" and len(bad) == 1
-    return dict(nethermind=st, nethermind_error=err[:300], verdict=verdict,
-                eels="valid" if eels_valid else "tx-rejected",
+        # The block carries exactly one transaction EELS rejects, and Nethermind must name that one.
+        agree = verdict == "tx-invalid" and len(rejected) == 1 and named == rejected[0]
+    return dict(nethermind=st, nethermind_error=err[:300], verdict=verdict, nethermind_named_index=named,
+                eels="valid" if not rejected else "tx-rejected", eels_rejected_index=rejected[0] if rejected else None,
                 eels_error="; ".join(e[:160] for e in block.eels_rejected.values()), agree=agree)
+
+
+def classify(status: dict, block: Block, chain: "Chain" = None) -> dict:
+    """`_verdict`, and for a block with a transaction EELS rejects, a control: the submitted payload with
+    that transaction removed (every other header field as submitted, block hash recomputed) must be
+    VALID, so the header is sound apart from the transaction."""
+    v = _verdict(status, block)
+    if block.eels_rejected and chain is not None:
+        p = dict(block.payload)
+        p["transactions"] = [t for i, t in enumerate(block.payload["transactions"]) if i not in block.eels_rejected]
+        p["blockHash"] = block_hash(p, block.requests)
+        keep = [t for i, t in enumerate(block.txs) if i not in block.eels_rejected]
+        c = Block(p, block.requests, block.alloc, block.eels, keep, [])
+        c.eels_rejected = {}
+        cv = _verdict(chain.submit(c), c)
+        v.update(control=cv["verdict"], control_block=c.hash)
+        v["agree"] = v["agree"] and cv["verdict"] == "valid"
+    return v
 
 
 def check_genesis(chain: Chain) -> dict:
     """An empty block 1: both clients must agree on everything (state root, access list, hash)."""
     b = chain.build(chain.genesis["hash"], [])
-    row = dict(block=b.hash, **classify(chain.submit(b), b))
+    row = dict(block=b.hash, **chain.check(b))
     assert row["agree"], f"the two clients disagree on an empty block on genesis: {row}"
     return row
 

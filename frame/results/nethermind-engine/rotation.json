@@ -1,11 +1,13 @@
 [
   {
     "case": "genesis: empty block 1",
-    "block": "0xff486634d426e3bb1f146cbcdf5a5711a2f1d74692b34797e3b2d84c823f0937",
+    "block": "0x8556bdfbba675c83d53a23ce3a651efbba6f625b504d86760ddd771464c5da1c",
     "nethermind": "VALID",
     "nethermind_error": "",
     "verdict": "valid",
+    "nethermind_named_index": null,
     "eels": "valid",
+    "eels_rejected_index": null,
     "eels_error": "",
     "agree": true
   },
@@ -78,7 +80,9 @@
         "nethermind": "VALID",
         "nethermind_error": "",
         "verdict": "valid",
+        "nethermind_named_index": null,
         "eels": "valid",
+        "eels_rejected_index": null,
         "eels_error": "",
         "agree": true,
         "eels_frames": [
@@ -92,7 +96,9 @@
         "nethermind": "VALID",
         "nethermind_error": "",
         "verdict": "valid",
+        "nethermind_named_index": null,
         "eels": "valid",
+        "eels_rejected_index": null,
         "eels_error": "",
         "agree": true,
         "eels_frames": [
@@ -106,7 +112,9 @@
         "nethermind": "VALID",
         "nethermind_error": "",
         "verdict": "valid",
+        "nethermind_named_index": null,
         "eels": "valid",
+        "eels_rejected_index": null,
         "eels_error": "",
         "agree": true,
         "eels_frames": [
@@ -120,34 +128,48 @@
         "nethermind": "INVALID",
         "nethermind_error": "Transaction 0x6654dbc808d149d3f6bd792d51f5d09ac745f2648df60eb92d1c3a9c823e6cdb at index 0 failed with error VERIFY frame reverted",
         "verdict": "tx-invalid",
+        "nethermind_named_index": 0,
         "eels": "tx-rejected",
+        "eels_rejected_index": 0,
         "eels_error": "[TransactionException.TYPE_6_INVALID_FRAME_EXECUTION] Failed transaction: FrameTransactionExecutionError('VERIFY frame failed')",
-        "agree": true
+        "agree": true,
+        "control": "valid",
+        "control_block": "0xf24aaf49e723a220fb549cd09e414a85e2574c27d32676c92bf8da1342643848"
       },
       {
         "tx": 4,
         "nethermind": "INVALID",
         "nethermind_error": "Transaction 0x1f81367ee4d585eeae0e3b24e15f53e6993035a56ced9380ff3d46ad005fb50f at index 0 failed with error VERIFY frame reverted",
         "verdict": "tx-invalid",
+        "nethermind_named_index": 0,
         "eels": "tx-rejected",
+        "eels_rejected_index": 0,
         "eels_error": "[TransactionException.TYPE_6_INVALID_FRAME_EXECUTION] Failed transaction: FrameTransactionExecutionError('VERIFY frame failed')",
-        "agree": true
+        "agree": true,
+        "control": "valid",
+        "control_block": "0xf24aaf49e723a220fb549cd09e414a85e2574c27d32676c92bf8da1342643848"
       },
       {
         "tx": 5,
         "nethermind": "INVALID",
         "nethermind_error": "Transaction 0x58f891acc6944a364d3ecb46aaa505c1ee2806352a569ce21511f662dee07a08 at index 0 failed with error frame transaction nonce too low",
         "verdict": "tx-invalid",
+        "nethermind_named_index": 0,
         "eels": "tx-rejected",
+        "eels_rejected_index": 0,
         "eels_error": "[TransactionException.NONCE_MISMATCH_TOO_LOW] Failed transaction: NonceMismatchError('nonce too low')",
-        "agree": true
+        "agree": true,
+        "control": "valid",
+        "control_block": "0xf24aaf49e723a220fb549cd09e414a85e2574c27d32676c92bf8da1342643848"
       },
       {
         "tx": 6,
         "nethermind": "VALID",
         "nethermind_error": "",
         "verdict": "valid",
+        "nethermind_named_index": null,
         "eels": "valid",
+        "eels_rejected_index": null,
         "eels_error": "",
         "agree": true,
         "eels_frames": [
@@ -161,7 +183,9 @@
         "nethermind": "VALID",
         "nethermind_error": "",
         "verdict": "valid",
+        "nethermind_named_index": null,
         "eels": "valid",
+        "eels_rejected_index": null,
         "eels_error": "",
         "agree": true,
         "eels_frames": [
@@ -175,16 +199,22 @@
         "nethermind": "INVALID",
         "nethermind_error": "Transaction 0xb9e67633c0e603f2cdd48d8ba1b0d0d186954f0252a95efe4a360ee3c2779492 at index 0 failed with error VERIFY frame reverted",
         "verdict": "tx-invalid",
+        "nethermind_named_index": 0,
         "eels": "tx-rejected",
+        "eels_rejected_index": 0,
         "eels_error": "[TransactionException.TYPE_6_INVALID_FRAME_EXECUTION] Failed transaction: FrameTransactionExecutionError('VERIFY frame failed')",
-        "agree": true
+        "agree": true,
+        "control": "valid",
+        "control_block": "0x746d15456ba80b89e4038d58668710cba33f0204431941cf5d6305499d146723"
       },
       {
         "tx": 9,
         "nethermind": "VALID",
         "nethermind_error": "",
         "verdict": "valid",
+        "nethermind_named_index": null,
         "eels": "valid",
+        "eels_rejected_index": null,
         "eels_error": "",
         "agree": true,
         "eels_frames": [
@@ -237,7 +267,9 @@
         "nethermind": "VALID",
         "nethermind_error": "",
         "verdict": "valid",
+        "nethermind_named_index": null,
         "eels": "valid",
+        "eels_rejected_index": null,
         "eels_error": "",
         "agree": true,
         "eels_frames": [
@@ -284,9 +316,13 @@
         "nethermind": "INVALID",
         "nethermind_error": "Transaction 0x30af374fdade4e2c8bec0fa71505d82c62e1dfd8814250509a8d96376245c286 at index 0 failed with error VERIFY frame reverted",
         "verdict": "tx-invalid",
+        "nethermind_named_index": 0,
         "eels": "tx-rejected",
+        "eels_rejected_index": 0,
         "eels_error": "[TransactionException.TYPE_6_INVALID_FRAME_EXECUTION] Failed transaction: FrameTransactionExecutionError('VERIFY frame failed')",
-        "agree": true
+        "agree": true,
+        "control": "valid",
+        "control_block": "0x8556bdfbba675c83d53a23ce3a651efbba6f625b504d86760ddd771464c5da1c"
       }
     ],
     "nethermind_slots": {
@@ -326,9 +362,13 @@
         "nethermind": "INVALID",
         "nethermind_error": "Transaction 0xf0cf633f558b73558a1e9e3d7337aa39702c0f0dcd7faf071f684183b32934ad at index 0 failed with error VERIFY frame reverted",
         "verdict": "tx-invalid",
+        "nethermind_named_index": 0,
         "eels": "tx-rejected",
+        "eels_rejected_index": 0,
         "eels_error": "[TransactionException.TYPE_6_INVALID_FRAME_EXECUTION] Failed transaction: FrameTransactionExecutionError('VERIFY frame failed')",
-        "agree": true
+        "agree": true,
+        "control": "valid",
+        "control_block": "0x8556bdfbba675c83d53a23ce3a651efbba6f625b504d86760ddd771464c5da1c"
       }
     ],
     "nethermind_slots": {
@@ -368,9 +408,13 @@
         "nethermind": "INVALID",
         "nethermind_error": "Transaction 0x292a6de85b3f6d2650dfd199b7ffc6d7865a2737d661850b91b68712fa192923 at index 0 failed with error VERIFY frame reverted",
         "verdict": "tx-invalid",
+        "nethermind_named_index": 0,
         "eels": "tx-rejected",
+        "eels_rejected_index": 0,
         "eels_error": "[TransactionException.TYPE_6_INVALID_FRAME_EXECUTION] Failed transaction: FrameTransactionExecutionError('VERIFY frame failed')",
-        "agree": true
+        "agree": true,
+        "control": "valid",
+        "control_block": "0x8556bdfbba675c83d53a23ce3a651efbba6f625b504d86760ddd771464c5da1c"
       }
     ],
     "nethermind_slots": {
@@ -416,7 +460,9 @@
         "nethermind": "VALID",
         "nethermind_error": "",
         "verdict": "valid",
+        "nethermind_named_index": null,
         "eels": "valid",
+        "eels_rejected_index": null,
         "eels_error": "",
         "agree": true,
         "eels_frames": [
@@ -477,7 +523,9 @@
         "nethermind": "VALID",
         "nethermind_error": "",
         "verdict": "valid",
+        "nethermind_named_index": null,
         "eels": "valid",
+        "eels_rejected_index": null,
         "eels_error": "",
         "agree": true,
         "eels_frames": [
@@ -491,7 +539,9 @@
         "nethermind": "VALID",
         "nethermind_error": "",
         "verdict": "valid",
+        "nethermind_named_index": null,
         "eels": "valid",
+        "eels_rejected_index": null,
         "eels_error": "",
         "agree": true,
         "eels_frames": [
@@ -552,7 +602,9 @@
         "nethermind": "VALID",
         "nethermind_error": "",
         "verdict": "valid",
+        "nethermind_named_index": null,
         "eels": "valid",
+        "eels_rejected_index": null,
         "eels_error": "",
         "agree": true,
         "eels_frames": [
@@ -566,7 +618,9 @@
         "nethermind": "VALID",
         "nethermind_error": "",
         "verdict": "valid",
+        "nethermind_named_index": null,
         "eels": "valid",
+        "eels_rejected_index": null,
         "eels_error": "",
         "agree": true,
         "eels_frames": [
@@ -613,9 +667,13 @@
         "nethermind": "INVALID",
         "nethermind_error": "Transaction 0x0d30afb2fb5b557dd12e0f4dd943f0118fdd7d715b839d9dcfc7806eede55314 at index 0 failed with error VERIFY frame reverted",
         "verdict": "tx-invalid",
+        "nethermind_named_index": 0,
         "eels": "tx-rejected",
+        "eels_rejected_index": 0,
         "eels_error": "[TransactionException.TYPE_6_INVALID_FRAME_EXECUTION] Failed transaction: FrameTransactionExecutionError('VERIFY frame failed')",
-        "agree": true
+        "agree": true,
+        "control": "valid",
+        "control_block": "0x8556bdfbba675c83d53a23ce3a651efbba6f625b504d86760ddd771464c5da1c"
       }
     ],
     "nethermind_slots": {
@@ -655,9 +713,13 @@
         "nethermind": "INVALID",
         "nethermind_error": "Transaction 0x897188f8b37b463ffffc5388dd68bab2a76e6cd9f879fa11f053763bdd5a3c48 at index 0 failed with error VERIFY frame reverted",
         "verdict": "tx-invalid",
+        "nethermind_named_index": 0,
         "eels": "tx-rejected",
+        "eels_rejected_index": 0,
         "eels_error": "[TransactionException.TYPE_6_INVALID_FRAME_EXECUTION] Failed transaction: FrameTransactionExecutionError('VERIFY frame failed')",
-        "agree": true
+        "agree": true,
+        "control": "valid",
+        "control_block": "0x8556bdfbba675c83d53a23ce3a651efbba6f625b504d86760ddd771464c5da1c"
       }
     ],
     "nethermind_slots": {
@@ -697,9 +759,13 @@
         "nethermind": "INVALID",
         "nethermind_error": "Transaction 0x0a2ed86fe367bb6fca2e25e7e46e00187e11a70c4f33123e89bf05ff8b50628f at index 0 failed with error VERIFY frame reverted",
         "verdict": "tx-invalid",
+        "nethermind_named_index": 0,
         "eels": "tx-rejected",
+        "eels_rejected_index": 0,
         "eels_error": "[TransactionException.TYPE_6_INVALID_FRAME_EXECUTION] Failed transaction: FrameTransactionExecutionError('VERIFY frame failed')",
-        "agree": true
+        "agree": true,
+        "control": "valid",
+        "control_block": "0x8556bdfbba675c83d53a23ce3a651efbba6f625b504d86760ddd771464c5da1c"
       }
     ],
     "nethermind_slots": {
@@ -739,9 +805,13 @@
         "nethermind": "INVALID",
         "nethermind_error": "Transaction 0x807183940e5049a04ddde7ff6f31e4e13f1d0ecf39f8f609c84687ef063e1dd5 at index 0 failed with error SENDER frame before execution approval",
         "verdict": "tx-invalid",
+        "nethermind_named_index": 0,
         "eels": "tx-rejected",
+        "eels_rejected_index": 0,
         "eels_error": "[TransactionException.TYPE_6_INVALID_FRAME_EXECUTION] Failed transaction: FrameTransactionExecutionError('SENDER frame before execution approval')",
-        "agree": true
+        "agree": true,
+        "control": "valid",
+        "control_block": "0x8556bdfbba675c83d53a23ce3a651efbba6f625b504d86760ddd771464c5da1c"
       }
     ],
     "nethermind_slots": {
@@ -781,9 +851,13 @@
         "nethermind": "INVALID",
         "nethermind_error": "Transaction 0x92897710c6345cb0590c93976bd9ee0ab5d4e9835d8f3b2cbee0f24e8109631e at index 0 failed with error VERIFY frame reverted",
         "verdict": "tx-invalid",
+        "nethermind_named_index": 0,
         "eels": "tx-rejected",
+        "eels_rejected_index": 0,
         "eels_error": "[TransactionException.TYPE_6_INVALID_FRAME_EXECUTION] Failed transaction: FrameTransactionExecutionError('VERIFY frame failed')",
-        "agree": true
+        "agree": true,
+        "control": "valid",
+        "control_block": "0x8556bdfbba675c83d53a23ce3a651efbba6f625b504d86760ddd771464c5da1c"
       }
     ],
     "nethermind_slots": {
@@ -823,9 +897,13 @@
         "nethermind": "INVALID",
         "nethermind_error": "Transaction 0x1aea14b819e4b0db6d278c2ba2a9879a74435510aab1de571fb6f1f354699416 at index 0 failed with error VERIFY frame reverted",
         "verdict": "tx-invalid",
+        "nethermind_named_index": 0,
         "eels": "tx-rejected",
+        "eels_rejected_index": 0,
         "eels_error": "[TransactionException.TYPE_6_INVALID_FRAME_EXECUTION] Failed transaction: FrameTransactionExecutionError('VERIFY frame failed')",
-        "agree": true
+        "agree": true,
+        "control": "valid",
+        "control_block": "0x8556bdfbba675c83d53a23ce3a651efbba6f625b504d86760ddd771464c5da1c"
       }
     ],
     "nethermind_slots": {
@@ -865,9 +943,13 @@
         "nethermind": "INVALID",
         "nethermind_error": "Transaction 0x3d72f3f55c133f40715cdf0eb68e90607b02d783dfd4ef90bae69060e304487d at index 0 failed with error VERIFY frame reverted",
         "verdict": "tx-invalid",
+        "nethermind_named_index": 0,
         "eels": "tx-rejected",
+        "eels_rejected_index": 0,
         "eels_error": "[TransactionException.TYPE_6_INVALID_FRAME_EXECUTION] Failed transaction: FrameTransactionExecutionError('VERIFY frame failed')",
-        "agree": true
+        "agree": true,
+        "control": "valid",
+        "control_block": "0x8556bdfbba675c83d53a23ce3a651efbba6f625b504d86760ddd771464c5da1c"
       }
     ],
     "nethermind_slots": {
@@ -907,9 +989,13 @@
         "nethermind": "INVALID",
         "nethermind_error": "Transaction 0x3ea303df444ef05e76e2395402f9bc94d134eacdeb37d5047f14dce87cd1a6a0 at index 0 failed with error VERIFY frame reverted",
         "verdict": "tx-invalid",
+        "nethermind_named_index": 0,
         "eels": "tx-rejected",
+        "eels_rejected_index": 0,
         "eels_error": "[TransactionException.TYPE_6_INVALID_FRAME_EXECUTION] Failed transaction: FrameTransactionExecutionError('VERIFY frame failed')",
-        "agree": true
+        "agree": true,
+        "control": "valid",
+        "control_block": "0x8556bdfbba675c83d53a23ce3a651efbba6f625b504d86760ddd771464c5da1c"
       }
     ],
     "nethermind_slots": {
@@ -949,9 +1035,13 @@
         "nethermind": "INVALID",
         "nethermind_error": "Transaction 0x8f5ed270b7ecd8ecc0620bf7ba4f01aed992f477945ff52b5cf03de0e7dcc502 at index 0 failed with error VERIFY frame reverted",
         "verdict": "tx-invalid",
+        "nethermind_named_index": 0,
         "eels": "tx-rejected",
+        "eels_rejected_index": 0,
         "eels_error": "[TransactionException.TYPE_6_INVALID_FRAME_EXECUTION] Failed transaction: FrameTransactionExecutionError('VERIFY frame failed')",
-        "agree": true
+        "agree": true,
+        "control": "valid",
+        "control_block": "0x8556bdfbba675c83d53a23ce3a651efbba6f625b504d86760ddd771464c5da1c"
       }
     ],
     "nethermind_slots": {
@@ -991,9 +1081,13 @@
         "nethermind": "INVALID",
         "nethermind_error": "Transaction 0x444a6078c0bcd7c30d59ced7ef618ec3023d46406664d505074304c610837772 at index 0 failed with error VERIFY frame reverted",
         "verdict": "tx-invalid",
+        "nethermind_named_index": 0,
         "eels": "tx-rejected",
+        "eels_rejected_index": 0,
         "eels_error": "[TransactionException.TYPE_6_INVALID_FRAME_EXECUTION] Failed transaction: FrameTransactionExecutionError('VERIFY frame failed')",
-        "agree": true
+        "agree": true,
+        "control": "valid",
+        "control_block": "0x8556bdfbba675c83d53a23ce3a651efbba6f625b504d86760ddd771464c5da1c"
       }
     ],
     "nethermind_slots": {
@@ -1033,9 +1127,13 @@
         "nethermind": "INVALID",
         "nethermind_error": "Transaction 0xbd4b203f075c27e777b42202dac639477410c8e0d8658ecc7339e787a5fe894c at index 0 failed with error VERIFY frame reverted",
         "verdict": "tx-invalid",
+        "nethermind_named_index": 0,
         "eels": "tx-rejected",
+        "eels_rejected_index": 0,
         "eels_error": "[TransactionException.TYPE_6_INVALID_FRAME_EXECUTION] Failed transaction: FrameTransactionExecutionError('VERIFY frame failed')",
-        "agree": true
+        "agree": true,
+        "control": "valid",
+        "control_block": "0x8556bdfbba675c83d53a23ce3a651efbba6f625b504d86760ddd771464c5da1c"
       }
     ],
     "nethermind_slots": {
@@ -1075,9 +1173,13 @@
         "nethermind": "INVALID",
         "nethermind_error": "Transaction 0xef16ad9435b9dff6b8146b77267d50b6e22f833a4630617c0ac8d53dbe3c6860 at index 0 failed with error VERIFY frame reverted",
         "verdict": "tx-invalid",
+        "nethermind_named_index": 0,
         "eels": "tx-rejected",
+        "eels_rejected_index": 0,
         "eels_error": "[TransactionException.TYPE_6_INVALID_FRAME_EXECUTION] Failed transaction: FrameTransactionExecutionError('VERIFY frame failed')",
-        "agree": true
+        "agree": true,
+        "control": "valid",
+        "control_block": "0x8556bdfbba675c83d53a23ce3a651efbba6f625b504d86760ddd771464c5da1c"
       }
     ],
     "nethermind_slots": {
@@ -1117,9 +1219,13 @@
         "nethermind": "INVALID",
         "nethermind_error": "Transaction 0x295550018336ff33aaa036c85620499632fb1f76906add440f60404c8c7c8a29 at index 0 failed with error VERIFY frame reverted",
         "verdict": "tx-invalid",
+        "nethermind_named_index": 0,
         "eels": "tx-rejected",
+        "eels_rejected_index": 0,
         "eels_error": "[TransactionException.TYPE_6_INVALID_FRAME_EXECUTION] Failed transaction: FrameTransactionExecutionError('VERIFY frame failed')",
-        "agree": true
+        "agree": true,
+        "control": "valid",
+        "control_block": "0x8556bdfbba675c83d53a23ce3a651efbba6f625b504d86760ddd771464c5da1c"
       }
     ],
     "nethermind_slots": {
@@ -1159,9 +1265,13 @@
         "nethermind": "INVALID",
         "nethermind_error": "Transaction 0xe51fecd71c309d90da40e1cfd61e7a8aaa0b6e61c699d3d8ff1fdabac3e50c1b at index 0 failed with error VERIFY frame reverted",
         "verdict": "tx-invalid",
+        "nethermind_named_index": 0,
         "eels": "tx-rejected",
+        "eels_rejected_index": 0,
         "eels_error": "[TransactionException.TYPE_6_INVALID_FRAME_EXECUTION] Failed transaction: FrameTransactionExecutionError('VERIFY frame failed')",
-        "agree": true
+        "agree": true,
+        "control": "valid",
+        "control_block": "0x8556bdfbba675c83d53a23ce3a651efbba6f625b504d86760ddd771464c5da1c"
       }
     ],
     "nethermind_slots": {
@@ -1201,9 +1311,13 @@
         "nethermind": "INVALID",
         "nethermind_error": "Transaction 0x168bc08e60fda8fd28d371c6309f600acea623e31e341c6b06eaa1c05310d32a at index 0 failed with error VERIFY frame reverted",
         "verdict": "tx-invalid",
+        "nethermind_named_index": 0,
         "eels": "tx-rejected",
+        "eels_rejected_index": 0,
         "eels_error": "[TransactionException.TYPE_6_INVALID_FRAME_EXECUTION] Failed transaction: FrameTransactionExecutionError('VERIFY frame failed')",
-        "agree": true
+        "agree": true,
+        "control": "valid",
+        "control_block": "0x8556bdfbba675c83d53a23ce3a651efbba6f625b504d86760ddd771464c5da1c"
       }
     ],
     "nethermind_slots": {
@@ -1261,7 +1375,9 @@
         "nethermind": "VALID",
         "nethermind_error": "",
         "verdict": "valid",
+        "nethermind_named_index": null,
         "eels": "valid",
+        "eels_rejected_index": null,
         "eels_error": "",
         "agree": true,
         "eels_frames": [
@@ -1276,16 +1392,22 @@
         "nethermind": "INVALID",
         "nethermind_error": "Transaction 0x8516fe6411359bec6b6dea637af63295128776a041751a0493655215712046d6 at index 0 failed with error VERIFY frame reverted",
         "verdict": "tx-invalid",
+        "nethermind_named_index": 0,
         "eels": "tx-rejected",
+        "eels_rejected_index": 0,
         "eels_error": "[TransactionException.TYPE_6_INVALID_FRAME_EXECUTION] Failed transaction: FrameTransactionExecutionError('VERIFY frame failed')",
-        "agree": true
+        "agree": true,
+        "control": "valid",
+        "control_block": "0x44015ce63be738ec70dd3cfd47e6fa0a5abd89db3f91742778e9bda0acea1136"
       },
       {
         "tx": 2,
         "nethermind": "VALID",
         "nethermind_error": "",
         "verdict": "valid",
+        "nethermind_named_index": null,
         "eels": "valid",
+        "eels_rejected_index": null,
         "eels_error": "",
         "agree": true,
         "eels_frames": [
@@ -1348,7 +1470,9 @@
         "nethermind": "VALID",
         "nethermind_error": "",
         "verdict": "valid",
+        "nethermind_named_index": null,
         "eels": "valid",
+        "eels_rejected_index": null,
         "eels_error": "",
         "agree": true,
         "eels_frames": [
@@ -1363,7 +1487,9 @@
         "nethermind": "VALID",
         "nethermind_error": "",
         "verdict": "valid",
+        "nethermind_named_index": null,
         "eels": "valid",
+        "eels_rejected_index": null,
         "eels_error": "",
         "agree": true,
         "eels_frames": [
@@ -1410,9 +1536,13 @@
         "nethermind": "INVALID",
         "nethermind_error": "Transaction 0x2b2fecf0b7ca133b588a7a02f3e2eb1f376220b90b8f50f68dbfb84b4e68ac34 at index 0 failed with error VERIFY frame reverted",
         "verdict": "tx-invalid",
+        "nethermind_named_index": 0,
         "eels": "tx-rejected",
+        "eels_rejected_index": 0,
         "eels_error": "[TransactionException.TYPE_6_INVALID_FRAME_EXECUTION] Failed transaction: FrameTransactionExecutionError('VERIFY frame failed')",
-        "agree": true
+        "agree": true,
+        "control": "valid",
+        "control_block": "0x8556bdfbba675c83d53a23ce3a651efbba6f625b504d86760ddd771464c5da1c"
       }
     ],
     "nethermind_slots": {
@@ -1452,9 +1582,13 @@
         "nethermind": "INVALID",
         "nethermind_error": "Transaction 0xe733a5598285febc9175a3729c16229234ed1e45cb4477d4161ea7884ab79013 at index 0 failed with error VERIFY frame reverted",
         "verdict": "tx-invalid",
+        "nethermind_named_index": 0,
         "eels": "tx-rejected",
+        "eels_rejected_index": 0,
         "eels_error": "[TransactionException.TYPE_6_INVALID_FRAME_EXECUTION] Failed transaction: FrameTransactionExecutionError('VERIFY frame failed')",
-        "agree": true
+        "agree": true,
+        "control": "valid",
+        "control_block": "0x8556bdfbba675c83d53a23ce3a651efbba6f625b504d86760ddd771464c5da1c"
       }
     ],
     "nethermind_slots": {
@@ -1500,7 +1634,9 @@
         "nethermind": "VALID",
         "nethermind_error": "",
         "verdict": "valid",
+        "nethermind_named_index": null,
         "eels": "valid",
+        "eels_rejected_index": null,
         "eels_error": "",
         "agree": true,
         "eels_frames": [
@@ -1553,7 +1689,9 @@
         "nethermind": "VALID",
         "nethermind_error": "",
         "verdict": "valid",
+        "nethermind_named_index": null,
         "eels": "valid",
+        "eels_rejected_index": null,
         "eels_error": "",
         "agree": true,
         "eels_frames": [
@@ -1600,9 +1738,13 @@
         "nethermind": "INVALID",
         "nethermind_error": "Transaction 0x9d41493020ed2d6e08dce506d57e1cbd2419a14785a77ef02930ec3a08388294 at index 0 failed with error VERIFY frame reverted",
         "verdict": "tx-invalid",
+        "nethermind_named_index": 0,
         "eels": "tx-rejected",
+        "eels_rejected_index": 0,
         "eels_error": "[TransactionException.TYPE_6_INVALID_FRAME_EXECUTION] Failed transaction: FrameTransactionExecutionError('VERIFY frame failed')",
-        "agree": true
+        "agree": true,
+        "control": "valid",
+        "control_block": "0x8556bdfbba675c83d53a23ce3a651efbba6f625b504d86760ddd771464c5da1c"
       }
     ],
     "nethermind_slots": {
@@ -1650,7 +1792,9 @@
         "nethermind": "VALID",
         "nethermind_error": "",
         "verdict": "valid",
+        "nethermind_named_index": null,
         "eels": "valid",
+        "eels_rejected_index": null,
         "eels_error": "",
         "agree": true,
         "eels_frames": [
@@ -1664,9 +1808,13 @@
         "nethermind": "INVALID",
         "nethermind_error": "Transaction 0x073485fc04cff2624b8c445e96c6f769e8285edf5fbcad96d2ff0b945fbc80be at index 0 failed with error VERIFY frame reverted",
         "verdict": "tx-invalid",
+        "nethermind_named_index": 0,
         "eels": "tx-rejected",
+        "eels_rejected_index": 0,
         "eels_error": "[TransactionException.TYPE_6_INVALID_FRAME_EXECUTION] Failed transaction: FrameTransactionExecutionError('VERIFY frame failed')",
-        "agree": true
+        "agree": true,
+        "control": "valid",
+        "control_block": "0x1ff9325ccceb63c45b937926d297f1628acf88ce28e93a7b417bfeb9ce9b86e2"
       }
     ],
     "nethermind_slots": {
@@ -1752,7 +1900,9 @@
         "nethermind": "VALID",
         "nethermind_error": "",
         "verdict": "valid",
+        "nethermind_named_index": null,
         "eels": "valid",
+        "eels_rejected_index": null,
         "eels_error": "",
         "agree": true,
         "eels_frames": [
@@ -1766,16 +1916,22 @@
         "nethermind": "INVALID",
         "nethermind_error": "Transaction 0x7bcc43ef0004ecc7e1be01ef4ca9ad20c6f81130438affdff5bbadd65f327888 at index 0 failed with error frame transaction nonce too low",
         "verdict": "tx-invalid",
+        "nethermind_named_index": 0,
         "eels": "tx-rejected",
+        "eels_rejected_index": 0,
         "eels_error": "[TransactionException.NONCE_MISMATCH_TOO_LOW] Failed transaction: NonceMismatchError('nonce too low')",
-        "agree": true
+        "agree": true,
+        "control": "valid",
+        "control_block": "0x22b9a473ead5696939f83b709654d405a47f5987426dd270b4353739d350485d"
       },
       {
         "tx": 2,
         "nethermind": "VALID",
         "nethermind_error": "",
         "verdict": "valid",
+        "nethermind_named_index": null,
         "eels": "valid",
+        "eels_rejected_index": null,
         "eels_error": "",
         "agree": true,
         "eels_frames": [
@@ -1789,16 +1945,22 @@
         "nethermind": "INVALID",
         "nethermind_error": "Transaction 0x685c089d2dae8c1af13fbdd43688550bdb2ac5f965509517472ce03c997d31a2 at index 0 failed with error frame transaction nonce too low",
         "verdict": "tx-invalid",
+        "nethermind_named_index": 0,
         "eels": "tx-rejected",
+        "eels_rejected_index": 0,
         "eels_error": "[TransactionException.NONCE_MISMATCH_TOO_LOW] Failed transaction: NonceMismatchError('nonce too low')",
-        "agree": true
+        "agree": true,
+        "control": "valid",
+        "control_block": "0xd2f7e333e06a512c10856e52e05dd692b081a72b754bd5b881675e498fcb9b88"
       },
       {
         "tx": 4,
         "nethermind": "VALID",
         "nethermind_error": "",
         "verdict": "valid",
+        "nethermind_named_index": null,
         "eels": "valid",
+        "eels_rejected_index": null,
         "eels_error": "",
         "agree": true,
         "eels_frames": [
@@ -1812,16 +1974,22 @@
         "nethermind": "INVALID",
         "nethermind_error": "Transaction 0xf8171691949c40564e494034ab1a5b0c1063ec3c63372745b14b6ec32497e2e9 at index 0 failed with error frame transaction nonce too low",
         "verdict": "tx-invalid",
+        "nethermind_named_index": 0,
         "eels": "tx-rejected",
+        "eels_rejected_index": 0,
         "eels_error": "[TransactionException.NONCE_MISMATCH_TOO_LOW] Failed transaction: NonceMismatchError('nonce too low')",
-        "agree": true
+        "agree": true,
+        "control": "valid",
+        "control_block": "0x299dd87675c41e4e4af2b98fc76e93a6d346076875bd7cd0baf7723250c210e3"
       },
       {
         "tx": 6,
         "nethermind": "VALID",
         "nethermind_error": "",
         "verdict": "valid",
+        "nethermind_named_index": null,
         "eels": "valid",
+        "eels_rejected_index": null,
         "eels_error": "",
         "agree": true,
         "eels_frames": [
@@ -1835,16 +2003,22 @@
         "nethermind": "INVALID",
         "nethermind_error": "Transaction 0xa34a444facee54f4c9a85f77a1250112b31124d66cb8ff4ab4bc42cb1af16bf9 at index 0 failed with error frame transaction nonce too low",
         "verdict": "tx-invalid",
+        "nethermind_named_index": 0,
         "eels": "tx-rejected",
+        "eels_rejected_index": 0,
         "eels_error": "[TransactionException.NONCE_MISMATCH_TOO_LOW] Failed transaction: NonceMismatchError('nonce too low')",
-        "agree": true
+        "agree": true,
+        "control": "valid",
+        "control_block": "0xddf17f263bff1e4e5b93111cc5693c19725b6f9b866dc487f25612fa05038b0b"
       },
       {
         "tx": 8,
         "nethermind": "VALID",
         "nethermind_error": "",
         "verdict": "valid",
+        "nethermind_named_index": null,
         "eels": "valid",
+        "eels_rejected_index": null,
         "eels_error": "",
         "agree": true,
         "eels_frames": [
@@ -1897,7 +2071,9 @@
         "nethermind": "VALID",
         "nethermind_error": "",
         "verdict": "valid",
+        "nethermind_named_index": null,
         "eels": "valid",
+        "eels_rejected_index": null,
         "eels_error": "",
         "agree": true,
         "eels_frames": [
@@ -1950,7 +2126,9 @@
         "nethermind": "VALID",
         "nethermind_error": "",
         "verdict": "valid",
+        "nethermind_named_index": null,
         "eels": "valid",
+        "eels_rejected_index": null,
         "eels_error": "",
         "agree": true,
         "eels_frames": [
@@ -2003,7 +2181,9 @@
         "nethermind": "VALID",
         "nethermind_error": "",
         "verdict": "valid",
+        "nethermind_named_index": null,
         "eels": "valid",
+        "eels_rejected_index": null,
         "eels_error": "",
         "agree": true,
         "eels_frames": [
@@ -2056,7 +2236,9 @@
         "nethermind": "VALID",
         "nethermind_error": "",
         "verdict": "valid",
+        "nethermind_named_index": null,
         "eels": "valid",
+        "eels_rejected_index": null,
         "eels_error": "",
         "agree": true,
         "eels_frames": [
@@ -2109,7 +2291,9 @@
         "nethermind": "VALID",
         "nethermind_error": "",
         "verdict": "valid",
+        "nethermind_named_index": null,
         "eels": "valid",
+        "eels_rejected_index": null,
         "eels_error": "",
         "agree": true,
         "eels_frames": [
@@ -2162,7 +2346,9 @@
         "nethermind": "VALID",
         "nethermind_error": "",
         "verdict": "valid",
+        "nethermind_named_index": null,
         "eels": "valid",
+        "eels_rejected_index": null,
         "eels_error": "",
         "agree": true,
         "eels_frames": [
@@ -2215,7 +2401,9 @@
         "nethermind": "VALID",
         "nethermind_error": "",
         "verdict": "valid",
+        "nethermind_named_index": null,
         "eels": "valid",
+        "eels_rejected_index": null,
         "eels_error": "",
         "agree": true,
         "eels_frames": [
@@ -2262,9 +2450,13 @@
         "nethermind": "INVALID",
         "nethermind_error": "Transaction 0x93a150d6ee6a9157e4f9086b85e69effe47e11664b9849650075a29c77408da4 at index 0 failed with error VERIFY frame reverted",
         "verdict": "tx-invalid",
+        "nethermind_named_index": 0,
         "eels": "tx-rejected",
+        "eels_rejected_index": 0,
         "eels_error": "[TransactionException.TYPE_6_INVALID_FRAME_EXECUTION] Failed transaction: FrameTransactionExecutionError('VERIFY frame failed')",
-        "agree": true
+        "agree": true,
+        "control": "valid",
+        "control_block": "0x8556bdfbba675c83d53a23ce3a651efbba6f625b504d86760ddd771464c5da1c"
       }
     ],
     "nethermind_slots": {
@@ -2304,9 +2496,13 @@
         "nethermind": "INVALID",
         "nethermind_error": "Transaction 0x81b7284488095f6999c64a4ba4d0f29569333bbfaaa6a4aafc80adde8b8fa4a2 at index 0 failed with error VERIFY frame reverted",
         "verdict": "tx-invalid",
+        "nethermind_named_index": 0,
         "eels": "tx-rejected",
+        "eels_rejected_index": 0,
         "eels_error": "[TransactionException.TYPE_6_INVALID_FRAME_EXECUTION] Failed transaction: FrameTransactionExecutionError('VERIFY frame failed')",
-        "agree": true
+        "agree": true,
+        "control": "valid",
+        "control_block": "0x8556bdfbba675c83d53a23ce3a651efbba6f625b504d86760ddd771464c5da1c"
       }
     ],
     "nethermind_slots": {
@@ -2346,9 +2542,13 @@
         "nethermind": "INVALID",
         "nethermind_error": "Transaction 0xc15b0b150e468d7a70ad4ab0e72facdce4ae3045b3a6251a1913cc01db1d4246 at index 0 failed with error VERIFY frame reverted",
         "verdict": "tx-invalid",
+        "nethermind_named_index": 0,
         "eels": "tx-rejected",
+        "eels_rejected_index": 0,
         "eels_error": "[TransactionException.TYPE_6_INVALID_FRAME_EXECUTION] Failed transaction: FrameTransactionExecutionError('VERIFY frame failed')",
-        "agree": true
+        "agree": true,
+        "control": "valid",
+        "control_block": "0x8556bdfbba675c83d53a23ce3a651efbba6f625b504d86760ddd771464c5da1c"
       }
     ],
     "nethermind_slots": {
@@ -2388,9 +2588,13 @@
         "nethermind": "INVALID",
         "nethermind_error": "InvalidTxChainId: Expected 99, got 100.",
         "verdict": "tx-invalid",
+        "nethermind_named_index": 0,
         "eels": "tx-rejected",
+        "eels_rejected_index": 0,
         "eels_error": "[TransactionException.INVALID_CHAINID] Failed transaction: WrongChainIdError('expected chain_id `99` but got `100`')",
-        "agree": true
+        "agree": true,
+        "control": "valid",
+        "control_block": "0x8556bdfbba675c83d53a23ce3a651efbba6f625b504d86760ddd771464c5da1c"
       }
     ],
     "nethermind_slots": {

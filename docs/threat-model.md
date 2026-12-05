@@ -248,7 +248,7 @@ No claim is [PROOF]. Details are in [assurance-ledger.md](assurance-ledger.md).
   N confirmations are not protocol finality.
 - *Phase 5* [TEST], direct block validation on Nethermind and EELS (`frame/nethermind_engine.py reorg`, `rust-signer`):
   - A 2-block reorg that orphans a rotation makes the retired tree T0 the operational key again, on both clients.
-  - The orphaned rotation's bytes, and the new tree's orphaned signatures, are valid again on any branch where their nonce is open, so anyone who kept them can re-include them.
+  - The orphaned rotation's bytes, and the new tree's orphaned signatures, are valid again on any branch where their nonce is open. Nethermind itself puts an orphaned rotation that is still valid back in its pool within about a second; no one has to keep the bytes.
   - The execution client refuses a head that conflicts with the finalized block it was given (`-38002`), but follows a consensus client that moves finality backwards. Finality, and so AP5, rests on the consensus layer (A-FFG), not on the execution client.
   - A reorg that moves a rotation to another nonce leaves the new key's recorded `n0` wrong, and its signatures are rejected (liveness). The operator rotates again, to a key made with the right `n0`.
 
@@ -262,6 +262,10 @@ No claim is [PROOF]. Details are in [assurance-ledger.md](assurance-ledger.md).
 - *Phase 5* [TEST] (`frame/nethermind_engine.py exhaustion`, both clients): past the operational
   tree's last window no operational signature is admissible and a recovery rotation moves the
   account on; after the recovery tree's last leaf no further rotation is admissible.
+- *Phase 5 review* (`docs/phase5-review-findings.md`), open:
+  - G5: an attacker with more operational nonces than the recovery tree has leaves can exhaust recovery by racing.
+  - G1: Equivocation in a recovery store loses recovery for good.
+  - G2: a rolled-back recovery store passes the "Missing state files" check and can sign a recovery leaf twice.
 
 ### T15. Mempool versus consensus (ADV-B) [AP7, AP8]
 - *Threat*: relying on a client's mempool policy for safety. Examples: refusing contract
