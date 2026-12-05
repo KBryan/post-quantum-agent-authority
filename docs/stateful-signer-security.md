@@ -226,7 +226,7 @@ have no reorgs or crashes, one execution choice and one nonce per tree.
   - **[TEST]** One leaf for four fee variants; `max_fee > cap` refused on EELS and by
     Nethermind's pool.
   - **[TEST]** Four strategy-B transactions included on Nethermind with gas identical to
-    EELS.
+    EELS. All 33 strategy-B EELS cases give the same outcome on Nethermind.
 
 **What `D` must cover [SPEC + INSP]:**
 - `chain_id` (via `CHAINID`), `sender`, `nonce`.
@@ -290,8 +290,13 @@ account nonce 2, admissible leaves `[8, 12)`:
 
 **Nethermind** (`master-71667a0`; `frame/results/nethermind/`):
 - Pool admission and block inclusion for 10 valid transactions, all identical to EELS.
-- Pool refusal for an out-of-range leaf, for an over-budget `VERIFY`, and for the M1 payer case.
-- **The other new EELS cases above have not been run on Nethermind.**
+- Pool refusal for an over-budget `VERIFY`.
+- **Every EELS case above, and the 33 strategy-B cases, give the same outcome on Nethermind**
+  (`nethermind_run.py negatives`; 49 cases, each from its own account with the EELS pre-state).
+  The 18 included have identical gas. The 31 rejected are refused by the pool. Nethermind does
+  not report which check reverted, so the cause of each refusal comes from EELS and, for
+  strategy B, from the re-signed controls. Inclusion by a builder that skips the pool is not
+  tested.
 
 **Not tested on any client:**
 - concurrent signing, crash during signing, exhausted allocation or tree, rotation, and reorgs.
@@ -356,7 +361,7 @@ uses no MUST about wallets, which the protocol cannot enforce.
   frame gas results still use `frame/lms.py`, which signs the same bytes.
 - Strategy B is implemented and measured, but not audited. It supports only `ARBITRARY`
   signature entries, and same-nonce fee replacement was not exercised on Nethermind.
-- Nethermind has not run most of the new negative cases, or reorgs, or rotation.
+- Nethermind has run every EELS negative case, but not reorgs or rotation.
 - The model's bounds (§6). Liveness assumes strong fairness on inclusion and that fees fall
   back. Neither is guaranteed in a real fee market.
 - HSS (`L > 1`) to extend capacity is not supported by the account or the frame verifier.

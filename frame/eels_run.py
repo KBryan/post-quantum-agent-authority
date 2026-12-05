@@ -138,14 +138,15 @@ def build_tx(signer: LmsSigner, nonce: int, verify_gas: int = VERIFY_GAS_LIMIT, 
     return tx
 
 
-def build_sponsored_tx(signer: LmsSigner, nonce: int, payer=PAYER, chain_id: int = CHAIN_ID, verify_gas=140_000):
+def build_sponsored_tx(signer: LmsSigner, nonce: int, payer=PAYER, chain_id: int = CHAIN_ID, verify_gas=140_000,
+                       sender=None):
     """M1: the sender approves execution only (frame 0); `payer`, a PQAA account holding the same
     key, is asked to approve payment (frame 1, target != sender). Both read signature entry 0.
     Each VERIFY frame gets 140k (H5/W2 needs at most ~97k), so together they stay under the
     300k MAX_VERIFY_GAS budget and a node pool reaches the account's own check."""
     tx = Transaction(
         chain_id=chain_id,
-        sender=EOA(sender_of(signer.key), key=None),
+        sender=EOA(sender or sender_of(signer.key), key=None),
         nonce=nonce,
         frames=[
             Frame(mode=1, flags=2, target=None, gas_limit=verify_gas, state_gas_limit=0),
@@ -234,73 +235,89 @@ def flip(i: int):
     return f
 
 
-def negative() -> list:
+OTHER_SENDER = Address(0x9A9A0000000000000000000000000000000000CC)
+
+
+def negative_cases(sender=None, chain_id: int = CHAIN_ID, other=OTHER_SENDER) -> list:
     """Admissibility cases. H5/W2, account nonce 2, so the admissible leaves are [8, 12).
-    Each case: (name, expect_rejected, build) where build() returns (tx, run kwargs)."""
+    Returns (name, expect_rejected, tx, run kwargs) for transactions from `sender` (default
+    sender_of(key)) on `chain_id`. The kwargs hold the pre-state each case needs: `sender` (the
+    account the transaction runs at), `account_nonce`, `storage`, `extra` accounts.
+    frame/nethermind_run.py submits the same cases to Nethermind, each from its own account."""
     key = make_key(5, 2)
-    other = LmsKey(hashlib.sha256(b"pqaa-frame-other").digest(), hashlib.sha256(b"pqaa-frame-other-id").digest()[:16], 5, 2)
+    other_key = LmsKey(hashlib.sha256(b"pqaa-frame-other").digest(),
+                       hashlib.sha256(b"pqaa-frame-other-id").digest()[:16], 5, 2)
     nonce = 2
-    other_sender = Address(0x9A9A0000000000000000000000000000000000CC)
+    s = sender or sender_of(key)
 
     def plain(signer, **kw):
-        return lambda: (build_tx(signer, nonce, **kw), {})
+        return build_tx(signer, nonce, chain_id=chain_id, sender=s, **kw), {}
 
     def replay_advanced_nonce():
         # Signed and valid for nonce 2; the account has moved on to nonce 3.
-        return build_tx(LmsSigner(key, 8), nonce), dict(account_nonce=3)
+        return build_tx(LmsSigner(key, 8), nonce, chain_id=chain_id, sender=s), dict(account_nonce=3)
 
     def wrong_root():
         st = account_storage(key)
         st[1] ^= 1
-        return build_tx(LmsSigner(key, 8), nonce), dict(storage=st)
+        return build_tx(LmsSigner(key, 8), nonce, chain_id=chain_id, sender=s), dict(storage=st)
 
     def other_tree_same_params():
         # A valid signature from another key (different I and root), q in range.
-        return build_tx(LmsSigner(other, 8), nonce), {}
+        return build_tx(LmsSigner(other_key, 8), nonce, chain_id=chain_id, sender=s), {}
 
     def cross_chain():
-        # Signed for chain 2, submitted on chain 1.
-        return build_tx(LmsSigner(key, 8), nonce, chain_id=2), {}
+        # Signed for another chain.
+        return build_tx(LmsSigner(key, 8), nonce, chain_id=chain_id + 1, sender=s), {}
 
     def sponsored_by_other_pqaa_account():
         # M1. The sender approves execution (frame 0); a second PQAA account holding the same
         # key is named as payer (frame 1, APPROVE_PAYMENT, target != sender). Its leaf range is
         # then keyed to the SENDER's nonce, not its own. The account must refuse to approve
         # for any sender but itself.
-        tx = build_sponsored_tx(LmsSigner(key, 8), nonce)
+        tx = build_sponsored_tx(LmsSigner(key, 8), nonce, chain_id=chain_id, sender=s)
         extra = {PAYER: Account(code=ACCOUNT_CODE, storage=account_storage(key), balance=10**18, nonce=0)}
         return tx, dict(extra=extra)
 
     def cross_account_replay():
         # Account A's signature bytes, reused verbatim for account B holding the same key.
         a = LmsSigner(key, 8)
-        build_tx(a, nonce)
+        build_tx(a, nonce, chain_id=chain_id, sender=s)
         sig = key.sign(8, a.last_message, key.randomiser(8))
-        b_tx = build_tx(LmsSigner(key, 8, fixed=sig), nonce, sender=other_sender)
-        return b_tx, dict(sender=other_sender)
+        b_tx = build_tx(LmsSigner(key, 8, fixed=sig), nonce, chain_id=chain_id, sender=other)
+        return b_tx, dict(sender=other)
 
     cases = [
         ("control_lower_boundary_q8", False, plain(LmsSigner(key, 8))),
         ("upper_boundary_q11", False, plain(LmsSigner(key, 11))),
         ("q_below_nonce_range_q7", True, plain(LmsSigner(key, 7))),
         ("q_above_nonce_range_q12", True, plain(LmsSigner(key, 12))),
-        ("replay_against_advanced_nonce", True, replay_advanced_nonce),
+        ("replay_against_advanced_nonce", True, replay_advanced_nonce()),
         ("flipped_chain_value", True, plain(LmsSigner(key, 9, corrupt=flip(4 + 40 + 5)))),
         ("flipped_randomiser", True, plain(LmsSigner(key, 9, corrupt=flip(4 + 8)))),
         ("flipped_auth_path", True, plain(LmsSigner(key, 9, corrupt=flip(key.signature_length() - 1)))),
         ("trailing_byte_committed_length", True, plain(LmsSigner(key, 9, extra=1))),
         ("truncated_byte_committed_length", True, plain(LmsSigner(key, 9, extra=-1))),
-        ("wrong_tree_root", True, wrong_root),
-        ("other_tree_same_parameters", True, other_tree_same_params),
-        ("cross_chain_replay", True, cross_chain),
-        ("cross_account_replay_same_key", True, cross_account_replay),
+        ("wrong_tree_root", True, wrong_root()),
+        ("other_tree_same_parameters", True, other_tree_same_params()),
+        ("cross_chain_replay", True, cross_chain()),
+        ("cross_account_replay_same_key", True, cross_account_replay()),
         ("verify_gas_limit_too_low", True, plain(LmsSigner(key, 10), verify_gas=50_000)),
-        ("payer_for_another_sender", True, sponsored_by_other_pqaa_account),
+        ("payer_for_another_sender", True, sponsored_by_other_pqaa_account()),
     ]
-    rows = []
-    for name, expect, build in cases:
-        tx, kw = build()
+    out = []
+    for name, expect, (tx, kw) in cases:
+        kw.setdefault("sender", s)
         kw.setdefault("account_nonce", nonce)
+        out.append((name, expect, tx, kw))
+    return out
+
+
+def negative() -> list:
+    key = make_key(5, 2)
+    rows = []
+    for name, expect, tx, kw in negative_cases():
+        kw = dict(kw)
         acct_nonce = kw.pop("account_nonce")
         res = run(tx, key, acct_nonce, **kw)
         rejected = bool(res.rejected_transactions)

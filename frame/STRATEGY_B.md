@@ -76,7 +76,7 @@ expose.
 | One leaf serves every fee variant | [TEST] EELS: the same signature bytes are included at `max_fee` = cap, cap/2, and another priority fee. Rust end to end: four fee variants, one leaf (`reused`), all included |
 | `max_fee > cap` is refused | [TEST] EELS (account) and Nethermind (pool); the Rust signer refuses before using a leaf |
 | No cross-strategy validity | [TEST] EELS: an A signature on the B account and a B signature on the A account are rejected (the `TAG` separates the domains) |
-| Cross-client | [TEST] Nethermind `master-71667a0`: 4 strategy-B transactions included with gas identical to EELS, and the over-cap one refused |
+| Cross-client | [TEST] Nethermind `master-71667a0`: 4 strategy-B transactions included with gas identical to EELS, and the over-cap one refused. All 33 cases above give the same outcome on Nethermind as on EELS, and the 16 included ones have identical gas (`nethermind_run.py negatives`) |
 | Safety of the strategy | [MC] `FS_Safe_B` holds; `FS_Bug_B_NoFrames` and `FS_Bug_B_NoCap` fail (`tla/README.md` §8) |
 
 `mode` and `flags` changes are tested in Rust only. No other value of them keeps the EELS test

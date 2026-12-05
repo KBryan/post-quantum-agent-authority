@@ -103,6 +103,22 @@ byte-identical. All 14 have the same transaction hash, the same gas for each fra
 total gas (`results/nethermind/compare.json`). The B account exercises `FRAMEDATACOPY`,
 `CHAINID`, `BLOBHASH` and `SIGPARAM` in loops, so this covers opcodes the A account does not use.
 
+`nethermind_run.py negatives` submits every EELS negative case to Nethermind: the 16 strategy-A
+cases below and the 33 strategy-B cases. Each case has its own account in the chainspec, with
+the same pre-state as on EELS (nonce 2, or 3 for the advanced-nonce replay, and the wrong root
+where the case needs it). The script runs the same transaction on EELS from that pre-state.
+**All 49 agree with EELS and with the expected outcome** (`results/nethermind/negatives.json`):
+- **18 included** (both A boundaries; the B fee variants with the same signature bytes; every
+  re-signed B control; the A signature on the A account). Each has the same transaction hash,
+  gas per frame and total gas as on EELS.
+- **31 refused by the pool**: 29 with `validation prefix frame reverted`, the nonce replay with
+  `nonce too low` and the cross-chain replay with `InvalidTxChainId`.
+
+These refusals are mempool admission. Nethermind does not say why a `VERIFY` frame reverted, so
+on Nethermind alone the error does not show which check failed. For strategy B the re-signed
+controls show that the change to `D` alone is the cause. For strategy A, the cause comes from
+EELS. Inclusion of an invalid transaction by a builder that skips the pool is not tested.
+
 ### Strategy B: fee-agnostic digest (EELS)
 
 `yul/PqaaFrameAccountB.yul` verifies the signature over a digest `D` that leaves out the fees,
@@ -142,7 +158,8 @@ nonce 2, so the admissible leaves are `[8, 12)`.
 - the account named as payer (`APPROVE_PAYMENT`, frame target ≠ sender) for another sender
   holding the same key (M1). Before the sender check, EELS **included** this transaction.
 
-Of these cases, only the out-of-range `q` and the payer case have been run on Nethermind.
+All of these cases, and the strategy-B cases, also run on Nethermind with the same outcome
+(see Cross-client above).
 
 ### Rust signer end to end (EELS)
 
@@ -191,6 +208,7 @@ eels/.venv/bin/python frame/nethermind_run.py chainspec --spaceneth nethermind/s
 # run the printed docker command (on macOS, mount a copy of the chainspec from outside ~/Documents)
 eels/.venv/bin/python frame/nethermind_run.py send
 eels/.venv/bin/python frame/nethermind_run.py compare
+eels/.venv/bin/python frame/nethermind_run.py negatives   # every EELS negative case, one account each
 ```
 
 ## Caveats

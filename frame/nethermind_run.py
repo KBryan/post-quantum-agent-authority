@@ -12,6 +12,13 @@ src/Nethermind/Nethermind.Specs/Forks), and one PQAA frame account per LMS param
 
 `send` submits frame transactions with eth_sendRawTransaction and records what the mempool
 accepted and what the chain included, with the receipts as Nethermind returns them.
+
+`negatives` submits every EELS negative case (eels_run.negative_cases, strategy A, and
+eels_strategy_b.negative_cases, strategy B), each from its own account in the chainspec, set up
+as EELS sets it up (nonce 2, or 3 for the advanced-nonce replay; the wrong root where the case
+needs it). It runs each transaction through EELS from the same pre-state and writes
+results/nethermind/negatives.json: the outcome on each client, and for every transaction both
+include, the transaction hash and gas per frame.
 """
 
 import argparse
@@ -33,6 +40,10 @@ B_CONFIGS = [(5, 2), (6, 3)]  # strategy B accounts: H5/W2 and H10/W4
 def b_sender(key) -> "er.Address":
     return er.Address(int.from_bytes(bytes(er.sender_of(key)), "big") + 0x1000)
 
+# The negative cases: one account per case, at NEG_BASE + 0x100 + i (strategy A) and
+# NEG_BASE + 0x200 + i (strategy B); a cross-account case runs at its account + 0x10000.
+NEG_BASE = 0x9A9B000000000000000000000000000000000000
+
 OUT = ROOT / "results" / "nethermind"
 CHAIN_ID = 0x63  # spaceneth
 # Timestamp-activated EIPs of Osaka..Amsterdam and EIP-8141 not already in spaceneth.json.
@@ -41,6 +52,40 @@ EXTRA_TIMESTAMP_EIPS = [
     2780, 7708, 7778, 7843, 7928, 7954, 7976, 7981, 8024, 8037, 8038, 8246, 8282,  # Amsterdam
     8141,
 ]
+
+
+def _addr(n: int) -> "er.Address":
+    return er.Address(n)
+
+
+def _int(a) -> int:
+    return int.from_bytes(bytes(a), "big")
+
+
+def negative_plan() -> list:
+    """Every EELS negative case, rebuilt for Nethermind's chain id with its own sender. Each
+    entry: label, expect, tx, the account it runs at (address, code, storage, nonce), and any
+    extra accounts it needs."""
+    key = er.make_key(5, 2)
+    plan = []
+    n_a = len(er.negative_cases())
+    for i in range(n_a):
+        sender = _addr(NEG_BASE + 0x100 + i)
+        name, rejected, tx, kw = er.negative_cases(sender=sender, chain_id=CHAIN_ID,
+                                                   other=_addr(_int(sender) + 0x10000))[i]
+        plan.append(dict(label="a/" + name, strategy="a", expect="rejected" if rejected else "included", tx=tx,
+                         account=kw["sender"], code=er.ACCOUNT_CODE,
+                         storage=kw.get("storage") or er.account_storage(key), account_nonce=kw["account_nonce"],
+                         extra=kw.get("extra") or {}))
+    n_b = len(eb.negative_cases())
+    for i in range(n_b):
+        sender = _addr(NEG_BASE + 0x200 + i)
+        c = eb.negative_cases(sender=sender, chain_id=CHAIN_ID, other=_addr(_int(sender) + 0x10000))[i]
+        plan.append(dict(label="b/" + c["name"], strategy="b", expect=c["expect"], tx=eb.to_tx(c["j"], c["sig"], key),
+                         account=c["sender"], code=c["code"], storage=er.account_storage(key),
+                         account_nonce=c["account_nonce"], extra={}))
+    assert len({str(p["account"]) for p in plan}) == len(plan), "one account per case"
+    return plan
 
 
 def chainspec(spaceneth: pathlib.Path) -> None:
@@ -78,6 +123,17 @@ def chainspec(spaceneth: pathlib.Path) -> None:
         "code": "0x" + er.ACCOUNT_CODE.hex(),
         "storage": {hex(k): "0x" + v.to_bytes(32, "big").hex() for k, v in er.account_storage(k52).items()},
     }
+    # The negative cases (negatives): one account each.
+    for p in negative_plan():
+        accounts[str(p["account"])] = {
+            "balance": hex(10**21),
+            "nonce": hex(p["account_nonce"]),
+            "code": "0x" + p["code"].hex(),
+            "storage": {hex(k): "0x" + v.to_bytes(32, "big").hex() for k, v in p["storage"].items()},
+        }
+        for addr, acct in p["extra"].items():
+            # Only PAYER (M1), already above with the same code and storage.
+            assert str(addr) == str(er.PAYER) and bytes(acct.code) == er.ACCOUNT_CODE, addr
     OUT.mkdir(parents=True, exist_ok=True)
     path = OUT / "chainspec.json"
     path.write_text(json.dumps(spec, indent=2) + "\n")
@@ -192,6 +248,44 @@ def send(url: str) -> None:
     print("wrote", OUT / "send.json")
 
 
+def negatives(url: str) -> None:
+    """Submit every negative case; run the same transaction on EELS from the same pre-state."""
+    key = er.make_key(5, 2)
+    out = []
+    for p in negative_plan():
+        raw = "0x" + bytes(p["tx"].rlp()).hex()
+        resp = rpc(url, "eth_sendRawTransaction", [raw])
+        row = dict(label=p["label"], strategy=p["strategy"], expect=p["expect"], account=str(p["account"]))
+        if "error" in resp:
+            row.update(nethermind="rejected", pool_error=resp["error"].get("message"))
+        else:
+            rcpt = wait_receipt(url, resp["result"], timeout=15)
+            row.update(nethermind="included" if rcpt else "pending", tx_hash=resp["result"])
+            if rcpt:
+                row.update(nethermind_frames=[int(f["executionGasUsed"], 16) for f in rcpt["frameReceipts"]],
+                           nethermind_tx_gas=int(rcpt["gasUsed"], 16), block=int(rcpt["blockNumber"], 16))
+        res = er.run(p["tx"], key, p["account_nonce"], chain_id=CHAIN_ID, storage=p["storage"], sender=p["account"],
+                     code=p["code"], extra=p["extra"] or None)
+        if res.rejected_transactions:
+            row.update(eels="rejected", eels_error=str(res.rejected_transactions[0].error)[:200])
+        else:
+            e = res.receipts[0]
+            row.update(eels="included", eels_tx_hash=str(e.transaction_hash),
+                       eels_frames=[int(f.gas_used) for f in e.frame_receipts], eels_tx_gas=int(e.cumulative_gas_used))
+        row["agree"] = row["nethermind"] == row["eels"] == row["expect"]
+        if row["nethermind"] == row["eels"] == "included":
+            row["gas_equal"] = (row["tx_hash"] == row["eels_tx_hash"] and row["nethermind_frames"] == row["eels_frames"]
+                                and row["nethermind_tx_gas"] == row["eels_tx_gas"])
+            row["agree"] = row["agree"] and row["gas_equal"]
+        out.append(row)
+        print(json.dumps({k: row.get(k) for k in ("label", "expect", "nethermind", "eels", "agree")}),
+              (row.get("pool_error") or "")[:80])
+    (OUT / "negatives.json").write_text(json.dumps(out, indent=2) + "\n")
+    bad = [r["label"] for r in out if not r["agree"]]
+    inc = sum(r["nethermind"] == "included" for r in out)
+    print(f"{len(out)} cases, {inc} included, {len(out) - inc} rejected; disagreements: {bad or 'none'}")
+
+
 def compare() -> None:
     """Replay every transaction Nethermind included through EELS, byte-identical (deterministic
     signing, same chain id and nonce), and compare transaction hash and gas per frame."""
@@ -231,11 +325,15 @@ def main() -> None:
     s = sub.add_parser("send")
     s.add_argument("--rpc", default="http://127.0.0.1:8545")
     sub.add_parser("compare")
+    n = sub.add_parser("negatives")
+    n.add_argument("--rpc", default="http://127.0.0.1:8545")
     args = ap.parse_args()
     if args.cmd == "chainspec":
         chainspec(pathlib.Path(args.spaceneth))
     elif args.cmd == "send":
         send(args.rpc)
+    elif args.cmd == "negatives":
+        negatives(args.rpc)
     else:
         compare()
 

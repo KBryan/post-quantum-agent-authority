@@ -94,21 +94,21 @@ def outcome(res):
     return "included", ""
 
 
-def negative() -> list:
+def negative_cases(sender=None, chain_id=er.CHAIN_ID, other=er.OTHER_SENDER) -> list:
+    """The strategy-B cases, H5/W2 at account nonce 2 (admissible leaves [8, 12)), for
+    transactions from `sender` (default er.sender_of(key)) on `chain_id`. Each is a dict: name,
+    expect, j (the transaction JSON), sig, code, sender (the account it runs at), account_nonce.
+    frame/nethermind_run.py submits the same cases to Nethermind, each from its own account."""
     key = er.make_key(5, 2)
     nonce = 2  # admissible leaves [8, 12)
-    base = tx_json(key, nonce)
+    s = sender or er.sender_of(key)
+    base = tx_json(key, nonce, sender=s, chain_id=chain_id)
     sig8 = sign_d(key, 8, base)
-    other_sender = Address(0x9A9A0000000000000000000000000000000000CC)
-    rows = []
+    cases = []
 
     def case(name, expect, j, sig, code=CODE_B, sender=None, account_nonce=nonce):
-        res = er.run(to_tx(j, sig, key), key, account_nonce, code=code, sender=sender)
-        got, err = outcome(res)
-        verify_gas = int(res.receipts[0].frame_receipts[0].gas_used) if got == "included" else ""
-        rows.append(dict(case=name, outcome=got, expected=expect, ok=got == expect, verify_gas=verify_gas,
-                         error=err))
-        print({k: v for k, v in rows[-1].items() if k != "error"}, err[:60])
+        cases.append(dict(name=name, expect=expect, j=j, sig=sig, code=code, sender=sender or s,
+                          account_nonce=account_nonce))
 
     def mut(f):
         j = copy.deepcopy(base)
@@ -156,7 +156,20 @@ def negative() -> list:
     case("a_signature_on_b_account", "rejected", base, a_sig)
     case("b_signature_on_a_account", "rejected", base, sig8, code=er.ACCOUNT_CODE)
     case("a_signature_on_a_account_control", "included", base, a_sig, code=er.ACCOUNT_CODE)
-    dcase("b_cross_account_same_key", mut(lambda j: j.update(sender=str(other_sender))), sender=other_sender)
+    dcase("b_cross_account_same_key", mut(lambda j: j.update(sender=str(other))), sender=other)
+    return cases
+
+
+def negative() -> list:
+    key = er.make_key(5, 2)
+    rows = []
+    for c in negative_cases():
+        res = er.run(to_tx(c["j"], c["sig"], key), key, c["account_nonce"], code=c["code"], sender=c["sender"])
+        got, err = outcome(res)
+        verify_gas = int(res.receipts[0].frame_receipts[0].gas_used) if got == "included" else ""
+        rows.append(dict(case=c["name"], outcome=got, expected=c["expect"], ok=got == c["expect"],
+                         verify_gas=verify_gas, error=err))
+        print({k: v for k, v in rows[-1].items() if k != "error"}, err[:60])
     return rows
 
 
