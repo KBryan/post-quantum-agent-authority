@@ -65,13 +65,13 @@
       {
         "nethermind": {
           "outcome": "included",
-          "tx_hash": "0x662e974bdf5591dfe98e7f8e7e1b8dad692cca891602e58c6ee3176dba9826b4",
+          "tx_hash": "0x2a547b37988b18ec9dbc14f396d979fc1beb8bd15fd310374412486e86eaca4b",
           "frames": [
             1,
             1
           ],
           "frame_gas": [
-            95258,
+            90487,
             3000
           ],
           "frame_state_gas": [
@@ -82,13 +82,13 @@
         },
         "eels": {
           "outcome": "included",
-          "tx_hash": "0x662e974bdf5591dfe98e7f8e7e1b8dad692cca891602e58c6ee3176dba9826b4",
+          "tx_hash": "0x2a547b37988b18ec9dbc14f396d979fc1beb8bd15fd310374412486e86eaca4b",
           "frames": [
             1,
             1
           ],
           "frame_gas": [
-            95258,
+            90487,
             3000
           ],
           "frame_state_gas": [
@@ -142,13 +142,13 @@
       {
         "nethermind": {
           "outcome": "included",
-          "tx_hash": "0x8ebed22e418257f3faf89b32c451b8ecee8b36b742952614c4af2f7956b47f6f",
+          "tx_hash": "0xdaa51b216d04dc55aa71daba90563c3ff909e7e0b35f0f1b70af727978b8b6f3",
           "frames": [
             1,
             1
           ],
           "frame_gas": [
-            100049,
+            90472,
             3000
           ],
           "frame_state_gas": [
@@ -159,13 +159,13 @@
         },
         "eels": {
           "outcome": "included",
-          "tx_hash": "0x8ebed22e418257f3faf89b32c451b8ecee8b36b742952614c4af2f7956b47f6f",
+          "tx_hash": "0xdaa51b216d04dc55aa71daba90563c3ff909e7e0b35f0f1b70af727978b8b6f3",
           "frames": [
             1,
             1
           ],
           "frame_gas": [
-            100049,
+            90472,
             3000
           ],
           "frame_state_gas": [
@@ -200,13 +200,13 @@
       {
         "nethermind": {
           "outcome": "included",
-          "tx_hash": "0x2de5132c2df3aaa8dbd42bcb4b9064b5c41a606e6520801603aa25821baddca2",
+          "tx_hash": "0xab13b03d5dfe2d6604e6af2b0086e9d7ee817018a50d2f56cf09f95e97734d41",
           "frames": [
             1,
             1
           ],
           "frame_gas": [
-            95288,
+            96925,
             3000
           ],
           "frame_state_gas": [
@@ -217,13 +217,13 @@
         },
         "eels": {
           "outcome": "included",
-          "tx_hash": "0x2de5132c2df3aaa8dbd42bcb4b9064b5c41a606e6520801603aa25821baddca2",
+          "tx_hash": "0xab13b03d5dfe2d6604e6af2b0086e9d7ee817018a50d2f56cf09f95e97734d41",
           "frames": [
             1,
             1
           ],
           "frame_gas": [
-            95288,
+            96925,
             3000
           ],
           "frame_state_gas": [
@@ -277,13 +277,13 @@
       {
         "nethermind": {
           "outcome": "included",
-          "tx_hash": "0xa5edca8dbd6adcc0fe0ebc523944a05fb8a2937d8e41bbefd74bd358f70f8003",
+          "tx_hash": "0xa5b969f4c977d312b0efb410f07923b0468e57ee8c5f84cd286add73e830b9b8",
           "frames": [
             1,
             1
           ],
           "frame_gas": [
-            101651,
+            92875,
             3000
           ],
           "frame_state_gas": [
@@ -294,13 +294,13 @@
         },
         "eels": {
           "outcome": "included",
-          "tx_hash": "0xa5edca8dbd6adcc0fe0ebc523944a05fb8a2937d8e41bbefd74bd358f70f8003",
+          "tx_hash": "0xa5b969f4c977d312b0efb410f07923b0468e57ee8c5f84cd286add73e830b9b8",
           "frames": [
             1,
             1
           ],
           "frame_gas": [
-            101651,
+            92875,
             3000
           ],
           "frame_state_gas": [
@@ -335,13 +335,13 @@
       {
         "nethermind": {
           "outcome": "included",
-          "tx_hash": "0x5bf3f0aa3dc202d30e2e07970f052c55853f0fd0e8e2ce57fa273b9583929bb0",
+          "tx_hash": "0x23646d98786ff869008809f296da22ff566b08e7dabb6d299bda31160954e30e",
           "frames": [
             1,
             1
           ],
           "frame_gas": [
-            96059,
+            92890,
             3000
           ],
           "frame_state_gas": [
@@ -352,13 +352,13 @@
         },
         "eels": {
           "outcome": "included",
-          "tx_hash": "0x5bf3f0aa3dc202d30e2e07970f052c55853f0fd0e8e2ce57fa273b9583929bb0",
+          "tx_hash": "0x23646d98786ff869008809f296da22ff566b08e7dabb6d299bda31160954e30e",
           "frames": [
             1,
             1
           ],
           "frame_gas": [
-            96059,
+            92890,
             3000
           ],
           "frame_state_gas": [
@@ -393,13 +393,13 @@
       {
         "nethermind": {
           "outcome": "included",
-          "tx_hash": "0x5b4f516fb6dd7127835cca10dad5ef3fd8218d51c0f1c79a7b21c1114ed80fe3",
+          "tx_hash": "0x883273014e9c485527249bca4162e8b2ad35b307e1966907a90445a256b9927c",
           "frames": [
             1,
             1
           ],
           "frame_gas": [
-            95258,
+            100900,
             3000
           ],
           "frame_state_gas": [
@@ -410,13 +410,13 @@
         },
         "eels": {
           "outcome": "included",
-          "tx_hash": "0x5b4f516fb6dd7127835cca10dad5ef3fd8218d51c0f1c79a7b21c1114ed80fe3",
+          "tx_hash": "0x883273014e9c485527249bca4162e8b2ad35b307e1966907a90445a256b9927c",
           "frames": [
             1,
             1
           ],
           "frame_gas": [
-            95258,
+            100900,
             3000
           ],
           "frame_state_gas": [
@@ -451,13 +451,13 @@
       {
         "nethermind": {
           "outcome": "included",
-          "tx_hash": "0x98137b034d30fe28b71234e7b192a2b981e6416ee5b97f52ed7b26a06e2ea080",
+          "tx_hash": "0x8def18c31df4ef447268718628e624bbdd5b8d1f83900ab6e32df3ab8988ff61",
           "frames": [
             1,
             1
           ],
           "frame_gas": [
-            96860,
+            99298,
             3000
           ],
           "frame_state_gas": [
@@ -468,13 +468,13 @@
         },
         "eels": {
           "outcome": "included",
-          "tx_hash": "0x98137b034d30fe28b71234e7b192a2b981e6416ee5b97f52ed7b26a06e2ea080",
+          "tx_hash": "0x8def18c31df4ef447268718628e624bbdd5b8d1f83900ab6e32df3ab8988ff61",
           "frames": [
             1,
             1
           ],
           "frame_gas": [
-            96860,
+            99298,
             3000
           ],
           "frame_state_gas": [
@@ -585,13 +585,13 @@
       {
         "nethermind": {
           "outcome": "included",
-          "tx_hash": "0x5c1f064030de32ffc738994a7f553c050f1e3e386339c02f06c29f8d862ec803",
+          "tx_hash": "0xbcf04c6e77da72dd80104cbf5df77cdc6d5df57cc58216e23c326f67f7f53497",
           "frames": [
             1,
             1
           ],
           "frame_gas": [
-            96845,
+            96079,
             3000
           ],
           "frame_state_gas": [
@@ -602,13 +602,13 @@
         },
         "eels": {
           "outcome": "included",
-          "tx_hash": "0x5c1f064030de32ffc738994a7f553c050f1e3e386339c02f06c29f8d862ec803",
+          "tx_hash": "0xbcf04c6e77da72dd80104cbf5df77cdc6d5df57cc58216e23c326f67f7f53497",
           "frames": [
             1,
             1
           ],
           "frame_gas": [
-            96845,
+            96079,
             3000
           ],
           "frame_state_gas": [
@@ -751,13 +751,13 @@
       {
         "nethermind": {
           "outcome": "included",
-          "tx_hash": "0xa7588c1a50746fe0d3aa91381345ed2994a0bdaf608b4fda0e96fed889ace6b1",
+          "tx_hash": "0x6b3cfb2d954f54a08fdb06015045eee60115dc3d577faba03b5150be3f8e6025",
           "frames": [
             1,
             0
           ],
           "frame_gas": [
-            100091,
+            92116,
             314
           ],
           "frame_state_gas": [
@@ -768,13 +768,13 @@
         },
         "eels": {
           "outcome": "included",
-          "tx_hash": "0xa7588c1a50746fe0d3aa91381345ed2994a0bdaf608b4fda0e96fed889ace6b1",
+          "tx_hash": "0x6b3cfb2d954f54a08fdb06015045eee60115dc3d577faba03b5150be3f8e6025",
           "frames": [
             1,
             0
           ],
           "frame_gas": [
-            100091,
+            92116,
             314
           ],
           "frame_state_gas": [
@@ -1105,14 +1105,14 @@
       {
         "nethermind": {
           "outcome": "included",
-          "tx_hash": "0xac80174d12f44cc899d15d84f94f1145a21db58d0c59f2641486639c52e5e01e",
+          "tx_hash": "0xe92d086c41c3431921aca16519677072240228d9407ec479d7e5806144a3bcce",
           "frames": [
             1,
             1,
             1
           ],
           "frame_gas": [
-            92379,
+            96419,
             3009,
             3000
           ],
@@ -1125,14 +1125,14 @@
         },
         "eels": {
           "outcome": "included",
-          "tx_hash": "0xac80174d12f44cc899d15d84f94f1145a21db58d0c59f2641486639c52e5e01e",
+          "tx_hash": "0xe92d086c41c3431921aca16519677072240228d9407ec479d7e5806144a3bcce",
           "frames": [
             1,
             1,
             1
           ],
           "frame_gas": [
-            92379,
+            96419,
             3009,
             3000
           ],
@@ -1148,8 +1148,466 @@
     "agree": true
   },
   {
-    "case": "drained_eoa_sponsored_b_operational",
+    "case": "drained_sig_sponsored_rotation",
     "account": "0x9a9b000000000000000000000000000000000710",
+    "expect": [
+      [
+        1,
+        1,
+        1
+      ]
+    ],
+    "nethermind": [
+      [
+        1,
+        1,
+        1
+      ]
+    ],
+    "steps_same": true,
+    "state_same": true,
+    "matches_expect": true,
+    "steps": [
+      {
+        "nethermind": {
+          "outcome": "included",
+          "tx_hash": "0x0e52983a16f0e2d9401efdd2091bbcc6efde9bc7d4c34d7608af88a56fe0880b",
+          "frames": [
+            1,
+            1,
+            1
+          ],
+          "frame_gas": [
+            94135,
+            3132,
+            63776
+          ],
+          "frame_state_gas": [
+            0,
+            0,
+            293760
+          ],
+          "rotated": [
+            [
+              2,
+              1
+            ]
+          ]
+        },
+        "eels": {
+          "outcome": "included",
+          "tx_hash": "0x0e52983a16f0e2d9401efdd2091bbcc6efde9bc7d4c34d7608af88a56fe0880b",
+          "frames": [
+            1,
+            1,
+            1
+          ],
+          "frame_gas": [
+            94135,
+            3132,
+            63776
+          ],
+          "frame_state_gas": [
+            0,
+            0,
+            293760
+          ]
+        },
+        "same": true
+      }
+    ],
+    "agree": true
+  },
+  {
+    "case": "drained_eoa_sponsored_rotation_then_eoa_sponsored_b",
+    "account": "0x9a9b000000000000000000000000000000000711",
+    "expect": [
+      [
+        1,
+        1,
+        1
+      ],
+      [
+        1,
+        1,
+        1
+      ]
+    ],
+    "nethermind": [
+      [
+        1,
+        1,
+        1
+      ],
+      [
+        1,
+        1,
+        1
+      ]
+    ],
+    "steps_same": true,
+    "state_same": true,
+    "matches_expect": true,
+    "steps": [
+      {
+        "nethermind": {
+          "outcome": "included",
+          "tx_hash": "0xe0a41ccb2472f311141c1b26e36a83eeca2c83ab2c55b05720d1e0388ee95c8c",
+          "frames": [
+            1,
+            1,
+            1
+          ],
+          "frame_gas": [
+            95737,
+            3000,
+            63776
+          ],
+          "frame_state_gas": [
+            0,
+            0,
+            293760
+          ],
+          "rotated": [
+            [
+              2,
+              1
+            ]
+          ]
+        },
+        "eels": {
+          "outcome": "included",
+          "tx_hash": "0xe0a41ccb2472f311141c1b26e36a83eeca2c83ab2c55b05720d1e0388ee95c8c",
+          "frames": [
+            1,
+            1,
+            1
+          ],
+          "frame_gas": [
+            95737,
+            3000,
+            63776
+          ],
+          "frame_state_gas": [
+            0,
+            0,
+            293760
+          ]
+        },
+        "same": true
+      },
+      {
+        "nethermind": {
+          "outcome": "included",
+          "tx_hash": "0x0b5dd26414d9f1b160b908aed25cbcc3dc73dc12538c94f633a51d74459ee8c6",
+          "frames": [
+            1,
+            1,
+            1
+          ],
+          "frame_gas": [
+            88599,
+            3000,
+            3000
+          ],
+          "frame_state_gas": [
+            0,
+            0,
+            0
+          ],
+          "rotated": []
+        },
+        "eels": {
+          "outcome": "included",
+          "tx_hash": "0x0b5dd26414d9f1b160b908aed25cbcc3dc73dc12538c94f633a51d74459ee8c6",
+          "frames": [
+            1,
+            1,
+            1
+          ],
+          "frame_gas": [
+            88599,
+            3000,
+            3000
+          ],
+          "frame_state_gas": [
+            0,
+            0,
+            0
+          ]
+        },
+        "same": true
+      }
+    ],
+    "agree": true
+  },
+  {
+    "case": "rb_drained_eoa_sponsored_operational",
+    "account": "0x9a9b000000000000000000000000000000000712",
+    "expect": [
+      [
+        1,
+        1,
+        1
+      ]
+    ],
+    "nethermind": [
+      [
+        1,
+        1,
+        1
+      ]
+    ],
+    "steps_same": true,
+    "state_same": true,
+    "matches_expect": true,
+    "steps": [
+      {
+        "nethermind": {
+          "outcome": "included",
+          "tx_hash": "0xd091c3bbfc9e230791354e39fc9258206c7fef2332ee9f30188e94d898acb63d",
+          "frames": [
+            1,
+            1,
+            1
+          ],
+          "frame_gas": [
+            96624,
+            3000,
+            3000
+          ],
+          "frame_state_gas": [
+            0,
+            0,
+            0
+          ],
+          "rotated": []
+        },
+        "eels": {
+          "outcome": "included",
+          "tx_hash": "0xd091c3bbfc9e230791354e39fc9258206c7fef2332ee9f30188e94d898acb63d",
+          "frames": [
+            1,
+            1,
+            1
+          ],
+          "frame_gas": [
+            96624,
+            3000,
+            3000
+          ],
+          "frame_state_gas": [
+            0,
+            0,
+            0
+          ]
+        },
+        "same": true
+      }
+    ],
+    "agree": true
+  },
+  {
+    "case": "rb_drained_eoa_sponsored_operational_fee_variant",
+    "account": "0x9a9b000000000000000000000000000000000713",
+    "expect": [
+      [
+        1,
+        1,
+        1
+      ]
+    ],
+    "nethermind": [
+      [
+        1,
+        1,
+        1
+      ]
+    ],
+    "steps_same": true,
+    "state_same": true,
+    "matches_expect": true,
+    "steps": [
+      {
+        "nethermind": {
+          "outcome": "included",
+          "tx_hash": "0xa0b54dea89cdfa6ee3d405254fe8a91dd93087fa4288a81b22776e7d18ba3e45",
+          "frames": [
+            1,
+            1,
+            1
+          ],
+          "frame_gas": [
+            96624,
+            3000,
+            3000
+          ],
+          "frame_state_gas": [
+            0,
+            0,
+            0
+          ],
+          "rotated": []
+        },
+        "eels": {
+          "outcome": "included",
+          "tx_hash": "0xa0b54dea89cdfa6ee3d405254fe8a91dd93087fa4288a81b22776e7d18ba3e45",
+          "frames": [
+            1,
+            1,
+            1
+          ],
+          "frame_gas": [
+            96624,
+            3000,
+            3000
+          ],
+          "frame_state_gas": [
+            0,
+            0,
+            0
+          ]
+        },
+        "same": true
+      }
+    ],
+    "agree": true
+  },
+  {
+    "case": "rb_drained_sig_sponsored_operational",
+    "account": "0x9a9b000000000000000000000000000000000714",
+    "expect": [
+      [
+        1,
+        1,
+        1
+      ]
+    ],
+    "nethermind": [
+      [
+        1,
+        1,
+        1
+      ]
+    ],
+    "steps_same": true,
+    "state_same": true,
+    "matches_expect": true,
+    "steps": [
+      {
+        "nethermind": {
+          "outcome": "included",
+          "tx_hash": "0x29944b2bafedac8a5337e78f4a2b95561f24121a1ef3f3efc1b32621f476a2c9",
+          "frames": [
+            1,
+            1,
+            1
+          ],
+          "frame_gas": [
+            92619,
+            3132,
+            3000
+          ],
+          "frame_state_gas": [
+            0,
+            0,
+            0
+          ],
+          "rotated": []
+        },
+        "eels": {
+          "outcome": "included",
+          "tx_hash": "0x29944b2bafedac8a5337e78f4a2b95561f24121a1ef3f3efc1b32621f476a2c9",
+          "frames": [
+            1,
+            1,
+            1
+          ],
+          "frame_gas": [
+            92619,
+            3132,
+            3000
+          ],
+          "frame_state_gas": [
+            0,
+            0,
+            0
+          ]
+        },
+        "same": true
+      }
+    ],
+    "agree": true
+  },
+  {
+    "case": "rb_drained_sig_sponsored_operational_fee_variant",
+    "account": "0x9a9b000000000000000000000000000000000715",
+    "expect": [
+      [
+        1,
+        1,
+        1
+      ]
+    ],
+    "nethermind": [
+      [
+        1,
+        1,
+        1
+      ]
+    ],
+    "steps_same": true,
+    "state_same": true,
+    "matches_expect": true,
+    "steps": [
+      {
+        "nethermind": {
+          "outcome": "included",
+          "tx_hash": "0xc45a65b84c7d91e811abd03797df42b121f7e9b54684b1133de8cb05570026c8",
+          "frames": [
+            1,
+            1,
+            1
+          ],
+          "frame_gas": [
+            91818,
+            3132,
+            3000
+          ],
+          "frame_state_gas": [
+            0,
+            0,
+            0
+          ],
+          "rotated": []
+        },
+        "eels": {
+          "outcome": "included",
+          "tx_hash": "0xc45a65b84c7d91e811abd03797df42b121f7e9b54684b1133de8cb05570026c8",
+          "frames": [
+            1,
+            1,
+            1
+          ],
+          "frame_gas": [
+            91818,
+            3132,
+            3000
+          ],
+          "frame_state_gas": [
+            0,
+            0,
+            0
+          ]
+        },
+        "same": true
+      }
+    ],
+    "agree": true
+  },
+  {
+    "case": "rb_unused_secp_entry_signer_swapped",
+    "account": "0x9a9b000000000000000000000000000000000716",
     "expect": [
       "rejected"
     ],
@@ -1175,8 +1633,8 @@
     "agree": true
   },
   {
-    "case": "drained_sig_sponsored_rotation",
-    "account": "0x9a9b000000000000000000000000000000000711",
+    "case": "rb_unused_secp_entry_control",
+    "account": "0x9a9b000000000000000000000000000000000717",
     "expect": [
       [
         1,
@@ -1198,46 +1656,398 @@
       {
         "nethermind": {
           "outcome": "included",
-          "tx_hash": "0x6cfbb10a555ca25c33cb5ed4295dfbf2fb787af199307e66154b4e816be7f7da",
+          "tx_hash": "0xe9093b0bf4f87c092962592a208dbfc3565c4f510119e82540e65ca5528d96c2",
           "frames": [
             1,
             1,
             1
           ],
           "frame_gas": [
-            94135,
-            3132,
-            63776
+            96624,
+            3009,
+            3000
           ],
           "frame_state_gas": [
             0,
             0,
-            293760
+            0
           ],
-          "rotated": [
-            [
-              2,
-              1
-            ]
-          ]
+          "rotated": []
         },
         "eels": {
           "outcome": "included",
-          "tx_hash": "0x6cfbb10a555ca25c33cb5ed4295dfbf2fb787af199307e66154b4e816be7f7da",
+          "tx_hash": "0xe9093b0bf4f87c092962592a208dbfc3565c4f510119e82540e65ca5528d96c2",
           "frames": [
             1,
             1,
             1
           ],
           "frame_gas": [
-            94135,
-            3132,
-            63776
+            96624,
+            3009,
+            3000
           ],
           "frame_state_gas": [
             0,
             0,
-            293760
+            0
+          ]
+        },
+        "same": true
+      }
+    ],
+    "agree": true
+  },
+  {
+    "case": "b_drained_eoa_sponsored_operational",
+    "account": "0x9a9b000000000000000000000000000000000718",
+    "expect": [
+      [
+        1,
+        1,
+        1
+      ]
+    ],
+    "nethermind": [
+      [
+        1,
+        1,
+        1
+      ]
+    ],
+    "steps_same": true,
+    "state_same": true,
+    "matches_expect": true,
+    "steps": [
+      {
+        "nethermind": {
+          "outcome": "included",
+          "tx_hash": "0xea7ad84cd2db2a1bc0e4ac91c672e723f5f0c3b4387333c7ca4e3a43d5b50d1a",
+          "frames": [
+            1,
+            1,
+            1
+          ],
+          "frame_gas": [
+            87106,
+            3000,
+            3000
+          ],
+          "frame_state_gas": [
+            0,
+            0,
+            0
+          ],
+          "rotated": []
+        },
+        "eels": {
+          "outcome": "included",
+          "tx_hash": "0xea7ad84cd2db2a1bc0e4ac91c672e723f5f0c3b4387333c7ca4e3a43d5b50d1a",
+          "frames": [
+            1,
+            1,
+            1
+          ],
+          "frame_gas": [
+            87106,
+            3000,
+            3000
+          ],
+          "frame_state_gas": [
+            0,
+            0,
+            0
+          ]
+        },
+        "same": true
+      }
+    ],
+    "agree": true
+  },
+  {
+    "case": "b_drained_eoa_sponsored_operational_fee_variant",
+    "account": "0x9a9b000000000000000000000000000000000719",
+    "expect": [
+      [
+        1,
+        1,
+        1
+      ]
+    ],
+    "nethermind": [
+      [
+        1,
+        1,
+        1
+      ]
+    ],
+    "steps_same": true,
+    "state_same": true,
+    "matches_expect": true,
+    "steps": [
+      {
+        "nethermind": {
+          "outcome": "included",
+          "tx_hash": "0xaa81d6dcdf0d72f432b1fee5a42a45d1b9d439c2aa6629c072e99b1405c51f9f",
+          "frames": [
+            1,
+            1,
+            1
+          ],
+          "frame_gas": [
+            89509,
+            3000,
+            3000
+          ],
+          "frame_state_gas": [
+            0,
+            0,
+            0
+          ],
+          "rotated": []
+        },
+        "eels": {
+          "outcome": "included",
+          "tx_hash": "0xaa81d6dcdf0d72f432b1fee5a42a45d1b9d439c2aa6629c072e99b1405c51f9f",
+          "frames": [
+            1,
+            1,
+            1
+          ],
+          "frame_gas": [
+            89509,
+            3000,
+            3000
+          ],
+          "frame_state_gas": [
+            0,
+            0,
+            0
+          ]
+        },
+        "same": true
+      }
+    ],
+    "agree": true
+  },
+  {
+    "case": "b_drained_sig_sponsored_operational",
+    "account": "0x9a9b00000000000000000000000000000000071a",
+    "expect": [
+      [
+        1,
+        1,
+        1
+      ]
+    ],
+    "nethermind": [
+      [
+        1,
+        1,
+        1
+      ]
+    ],
+    "steps_same": true,
+    "state_same": true,
+    "matches_expect": true,
+    "steps": [
+      {
+        "nethermind": {
+          "outcome": "included",
+          "tx_hash": "0x9e58daed8ac49daf31458a2ee28c1e6e209ac4825b5569e18c7adc9628308530",
+          "frames": [
+            1,
+            1,
+            1
+          ],
+          "frame_gas": [
+            85504,
+            3132,
+            3000
+          ],
+          "frame_state_gas": [
+            0,
+            0,
+            0
+          ],
+          "rotated": []
+        },
+        "eels": {
+          "outcome": "included",
+          "tx_hash": "0x9e58daed8ac49daf31458a2ee28c1e6e209ac4825b5569e18c7adc9628308530",
+          "frames": [
+            1,
+            1,
+            1
+          ],
+          "frame_gas": [
+            85504,
+            3132,
+            3000
+          ],
+          "frame_state_gas": [
+            0,
+            0,
+            0
+          ]
+        },
+        "same": true
+      }
+    ],
+    "agree": true
+  },
+  {
+    "case": "b_drained_sig_sponsored_operational_fee_variant",
+    "account": "0x9a9b00000000000000000000000000000000071b",
+    "expect": [
+      [
+        1,
+        1,
+        1
+      ]
+    ],
+    "nethermind": [
+      [
+        1,
+        1,
+        1
+      ]
+    ],
+    "steps_same": true,
+    "state_same": true,
+    "matches_expect": true,
+    "steps": [
+      {
+        "nethermind": {
+          "outcome": "included",
+          "tx_hash": "0x18f9d8bb059c97c22ada54f9d2eb25b2d259232d86101d996d48a25414b2c9a4",
+          "frames": [
+            1,
+            1,
+            1
+          ],
+          "frame_gas": [
+            93514,
+            3132,
+            3000
+          ],
+          "frame_state_gas": [
+            0,
+            0,
+            0
+          ],
+          "rotated": []
+        },
+        "eels": {
+          "outcome": "included",
+          "tx_hash": "0x18f9d8bb059c97c22ada54f9d2eb25b2d259232d86101d996d48a25414b2c9a4",
+          "frames": [
+            1,
+            1,
+            1
+          ],
+          "frame_gas": [
+            93514,
+            3132,
+            3000
+          ],
+          "frame_state_gas": [
+            0,
+            0,
+            0
+          ]
+        },
+        "same": true
+      }
+    ],
+    "agree": true
+  },
+  {
+    "case": "b_unused_secp_entry_signer_swapped",
+    "account": "0x9a9b00000000000000000000000000000000071c",
+    "expect": [
+      "rejected"
+    ],
+    "nethermind": [
+      "rejected"
+    ],
+    "steps_same": true,
+    "state_same": true,
+    "matches_expect": true,
+    "steps": [
+      {
+        "nethermind": {
+          "outcome": "rejected",
+          "pool_error": "frame transaction validation-prefix simulation failed, validation prefix frame reverted"
+        },
+        "eels": {
+          "outcome": "rejected",
+          "error": "[TransactionException.TYPE_6_INVALID_FRAME_EXECUTION] Failed transaction: FrameTransactionExecutionError('VERIFY frame failed')"
+        },
+        "same": true
+      }
+    ],
+    "agree": true
+  },
+  {
+    "case": "b_unused_secp_entry_control",
+    "account": "0x9a9b00000000000000000000000000000000071d",
+    "expect": [
+      [
+        1,
+        1,
+        1
+      ]
+    ],
+    "nethermind": [
+      [
+        1,
+        1,
+        1
+      ]
+    ],
+    "steps_same": true,
+    "state_same": true,
+    "matches_expect": true,
+    "steps": [
+      {
+        "nethermind": {
+          "outcome": "included",
+          "tx_hash": "0x5af5abc8f71ce4be65750c956945f1f793fdb7397f2d66ee6c0077af473b169f",
+          "frames": [
+            1,
+            1,
+            1
+          ],
+          "frame_gas": [
+            91111,
+            3009,
+            3000
+          ],
+          "frame_state_gas": [
+            0,
+            0,
+            0
+          ],
+          "rotated": []
+        },
+        "eels": {
+          "outcome": "included",
+          "tx_hash": "0x5af5abc8f71ce4be65750c956945f1f793fdb7397f2d66ee6c0077af473b169f",
+          "frames": [
+            1,
+            1,
+            1
+          ],
+          "frame_gas": [
+            91111,
+            3009,
+            3000
+          ],
+          "frame_state_gas": [
+            0,
+            0,
+            0
           ]
         },
         "same": true
@@ -1247,7 +2057,7 @@
   },
   {
     "case": "cross_chain_b",
-    "account": "0x9a9b000000000000000000000000000000000712",
+    "account": "0x9a9b00000000000000000000000000000000071e",
     "expect": [
       "rejected"
     ],

@@ -2,8 +2,7 @@
 // (frame/ROTATION.md) whose operational signatures cover strategy B's fee-agnostic digest D and
 // a fee cap (frame/STRATEGY_B.md), so one leaf serves every fee variant of a nonce. The recovery
 // path is PqaaFrameAccountR's unchanged: the canonical signature hash, the recovery floor, and
-// the rotation shape. Rotations are rare, and the canonical hash admits every sponsor
-// (including protocol-validated signature entries, which D v1 refuses).
+// the rotation shape. Rotations are rare, so a fee bump costing a recovery leaf matters little.
 //
 // Research artifact, not audited. Opcode numbers follow EELS eips/bogota/eip-8141 @ 52ca492.
 //

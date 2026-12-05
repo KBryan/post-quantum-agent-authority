@@ -22,11 +22,25 @@ import eels_run as er  # noqa: E402
 import eels_strategy_b as eb  # noqa: E402
 import strategy_b as sb  # noqa: E402
 from eels_rotation import OK, FAIL, R, T0, T1, T2, word0, rotate_data, storage  # noqa: E402
+from execution_testing import EOA  # noqa: E402
 
 ROOT = pathlib.Path(__file__).resolve().parent
 CODE_RB = bytes.fromhex((ROOT / "out" / "PqaaFrameAccountRB.hex").read_text().strip())
 CAP = eb.CAP
 TAG_INT = int.from_bytes(erot.RECOVERY_TAG, "big")
+OTHER_EOA = EOA(key=0xB0B)  # a secp256k1 signer that no frame checks
+EOAS = [erot.EOA_SPONSOR, erot.AUTHORISER, OTHER_EOA]
+
+
+def sp_json(target):
+    """A payment-only VERIFY frame on `target`, as JSON."""
+    return {"mode": 1, "flags": 1, "target": str(target), "executionGas": 10_000, "stateGas": 0, "value": "0x0",
+            "data": "0x"}
+
+
+def secp_entry(signer):
+    """A secp256k1 entry over the canonical hash, by `signer`, as JSON."""
+    return {"scheme": 1, "signer": str(signer), "msg": "0x", "signatureLength": 65}
 
 
 def op_json(key, nonce, sender, chain_id, max_fee=CAP, prio=1, cap=CAP, sponsor=None):
@@ -59,9 +73,9 @@ def cases(sender=erot.ACCOUNT, chain_id=er.CHAIN_ID) -> list:
 
     out = []
 
-    def case(name, txs, expect, st=None, account_nonce=1, post=None, balance=erot.BALANCE):
+    def case(name, txs, expect, st=None, account_nonce=1, post=None, balance=erot.BALANCE, code=CODE_RB):
         out.append(dict(name=name, txs=txs, expect=expect, storage=st or storage(T0, R),
-                        account_nonce=account_nonce, post=post or {}, balance=balance, code=CODE_RB))
+                        account_nonce=account_nonce, post=post or {}, balance=balance, code=code))
 
     # 1. The whole life: operate under B, rotate (canonical hash), operate with the new tree
     #    under B, refuse the old tree, rotate again.
@@ -118,37 +132,52 @@ def cases(sender=erot.ACCOUNT, chain_id=er.CHAIN_ID) -> list:
     case("new_tree_nonce_below_n0", [opb(T1, 0, 3)], ["rejected"], st=storage(T1, R, n0=4, floor=1),
          account_nonce=3)
 
-    # 5. A drained account. The rotation (canonical hash) takes any sponsor; operational
-    #    transactions (D v1) only a sponsor without a signature entry.
+    # 5. A drained account. The rotation (canonical hash) and, with D v2, operational
+    #    transactions take every sponsor, including those that need a secp256k1 entry.
     rec_exec = erot.verify_frame(erot.RECOVERY_TAG, flags=2, gas=erot.SPONSORED_VERIFY_GAS)
     eoa_frame = erot.Frame(mode=1, flags=1, target=erot.EOA_SPONSOR, gas_limit=10_000, state_gas_limit=0)
     sig_frame = erot.Frame(mode=1, flags=1, target=erot.SIG_SPONSOR, gas_limit=10_000, state_gas_limit=0)
-    sp_json = lambda target: {"mode": 1, "flags": 1, "target": str(target), "executionGas": 10_000,  # noqa: E731
-                              "stateGas": 0, "value": "0x0", "data": "0x"}
-    eoa_entry = {"scheme": 1, "signer": str(erot.EOA_SPONSOR), "msg": "0x", "signatureLength": 65}
 
-    def opb_eoa(key, q, nonce):
-        j2 = op_json(key, nonce, sender, chain_id, sponsor=sp_json(erot.EOA_SPONSOR))
-        j2["signatures"].append(eoa_entry)
-        return j2
+    def opb_sp(key, q, nonce, sponsor, signer=None, d_signer=None, **fee):
+        """Operational, paid by `sponsor` (EOA_SPONSOR, SIG_SPONSOR or SPONSOR). A secp256k1
+        entry 1 (empty msg) is added for the first two, or for `signer` if given; D is signed
+        with entry 1's signer replaced by `d_signer` if given (a relayer swapping it)."""
+        j2 = op_json(key, nonce, sender, chain_id, sponsor=sp_json(sponsor), **fee)
+        signer = signer or {erot.EOA_SPONSOR: erot.EOA_SPONSOR, erot.SIG_SPONSOR: erot.AUTHORISER}.get(sponsor)
+        if signer is not None:
+            j2["signatures"].append(secp_entry(signer))
+        signed = j2 if d_signer is None else {**j2, "signatures": [j2["signatures"][0], secp_entry(d_signer)]}
+        return eb.to_tx(j2, eb.sign_d(key, q, signed), key, eoas=EOAS)
 
     case("drained_eoa_sponsored_rotation_then_contract_sponsored_b",
          [erot.tx(er.LmsSigner(R, 0), 1, [rec_exec, eoa_frame, erot.self_frame(rotate_data(T1))],
                   extra_sigs=[erot.EOA_SPONSOR], **kw),
           opb(T1, 0, 2, sponsor=sp_json(erot.SPONSOR))],
          [[OK, OK, OK], [OK, OK, OK]], balance=0, post={0: word0(T1), 2: 2, 5: 1})
-    # D v1 refuses protocol-validated entries (STRATEGY_B.md), so the account's VERIFY reverts.
-    # strategy_b.py refuses to compute D with such an entry, and so does the account (it reverts
-    # while building D, before any signature check). The signature here is over D with entry 1
-    # counted as ARBITRARY: a well-formed signature the account never gets to check.
-    je = opb_eoa(T0, 4, 1)
-    as_arbitrary = {**je, "signatures": [je["signatures"][0], {**eoa_entry, "scheme": 0, "signer": "0x"}]}
-    case("drained_eoa_sponsored_b_operational",
-         [eb.to_tx(je, eb.sign_d(T0, 4, as_arbitrary), T0, eoas=[erot.EOA_SPONSOR])], ["rejected"], balance=0)
     case("drained_sig_sponsored_rotation",
          [erot.tx(er.LmsSigner(R, 0), 1, [rec_exec, sig_frame, erot.self_frame(rotate_data(T1))],
                   extra_sigs=[erot.AUTHORISER], **kw)],
          [[OK, OK, OK]], balance=0, post={0: word0(T1), 2: 2, 5: 1})
+    case("drained_eoa_sponsored_rotation_then_eoa_sponsored_b",
+         [erot.tx(er.LmsSigner(R, 0), 1, [rec_exec, eoa_frame, erot.self_frame(rotate_data(T1))],
+                  extra_sigs=[erot.EOA_SPONSOR], **kw),
+          opb_sp(T1, 0, 2, erot.EOA_SPONSOR)],
+         [[OK, OK, OK], [OK, OK, OK]], balance=0, post={0: word0(T1), 2: 2, 5: 1})
+
+    # 6. D v2: protocol-validated entries, on this account and on PqaaFrameAccountB.
+    for code, label, st in [(CODE_RB, "rb", None), (eb.CODE_B, "b", er.account_storage(T0))]:
+        for sp, name in [(erot.EOA_SPONSOR, "eoa"), (erot.SIG_SPONSOR, "sig")]:
+            case(f"{label}_drained_{name}_sponsored_operational", [opb_sp(T0, 4, 1, sp)], [[OK, OK, OK]],
+                 balance=0, st=st, code=code)
+            # A fee variant: the same LMS signature (same D), the sponsor re-signs the canonical hash.
+            case(f"{label}_drained_{name}_sponsored_operational_fee_variant",
+                 [opb_sp(T0, 4, 1, sp, max_fee=CAP // 3, prio=5)], [[OK, OK, OK]], balance=0, st=st, code=code)
+        # The resolved signer is in D: an entry nobody's frame reads, swapped after signing.
+        case(f"{label}_unused_secp_entry_signer_swapped",
+             [opb_sp(T0, 4, 1, erot.SPONSOR, signer=OTHER_EOA, d_signer=erot.EOA_SPONSOR)], ["rejected"],
+             balance=0, st=st, code=code)
+        case(f"{label}_unused_secp_entry_control",
+             [opb_sp(T0, 4, 1, erot.SPONSOR, signer=OTHER_EOA)], [[OK, OK, OK]], balance=0, st=st, code=code)
     out.append(dict(name="cross_chain_b", txs=[signed_b(T0, 4, op_json(T0, 1, sender, chain_id + 1))],
                     expect=["rejected"], storage=storage(T0, R), account_nonce=1, post={}, balance=erot.BALANCE,
                     code=CODE_RB))
@@ -180,6 +209,13 @@ def main() -> None:
     sigs = {bytes(eb.sign_d(T0, 4, op_json(T0, 1, erot.ACCOUNT, er.CHAIN_ID, **fee)))
             for fee in (dict(), dict(max_fee=CAP // 2), dict(prio=7))}
     assert len(sigs) == 1, "fee variants must share one signature"
+    # With a sponsor's secp256k1 entry too (D v2): the entry's signer is in D, its bytes are not.
+    sponsored = set()
+    for fee in (dict(), dict(max_fee=CAP // 3, prio=5)):
+        j = op_json(T0, 1, erot.ACCOUNT, er.CHAIN_ID, sponsor=sp_json(erot.EOA_SPONSOR), **fee)
+        j["signatures"].append(secp_entry(erot.EOA_SPONSOR))
+        sponsored.add(bytes(eb.sign_d(T0, 4, j)))
+    assert len(sponsored) == 1, "sponsored fee variants must share one LMS signature"
     rows, bad = [], []
     for c in cases():
         steps, post, nonce = erot.run_block(c["txs"], c["storage"], c["account_nonce"], code=c["code"],

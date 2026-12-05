@@ -158,7 +158,8 @@ The specification, the reason for each rule and the evidence are in
   and nonce afterwards equal EELS (`results/nethermind/rotation.json`).
 - **Strategy B.** `yul/PqaaFrameAccountRB.yul` puts strategy B on the operational path
   (VERIFY data = the fee cap, signature over `D`) and keeps the recovery path on the canonical
-  hash. `eels_rotation_b.py`: 19 cases; Nethermind (`rotation --strategy b`): the same 19, 30
+  hash. With `D` v2 it takes EOA and `SigSponsor` sponsorship on both paths.
+  `eels_rotation_b.py`: 31 cases; Nethermind (`rotation --strategy b`): the same 31, 43
   transactions, identical. +2,309 gas over `PqaaFrameAccountB` per operational VERIFY.
 - **Cost.** The operational VERIFY costs **2,214 gas** more than `PqaaFrameAccount` (reading
   `n₀`). A rotation's SENDER frame uses 63,776 execution gas, plus 293,760 state gas the first

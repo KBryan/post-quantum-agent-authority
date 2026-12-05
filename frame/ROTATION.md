@@ -255,34 +255,37 @@ known.
 | anything else | — | — | reverts |
 
 **Why the recovery path stays on the canonical hash.** Rotations are rare, so fee bumps costing
-recovery leaves matter little. `D` v1 refuses protocol-validated signature entries, so a
-recovery over `D` could not be paid for by an EOA sponsor or by `SigSponsor`: the sponsors a
-drained account needs in the public mempool. With the canonical hash, every sponsor above works
-for recovery.
+recovery leaves matter little, and keeping the recovery path byte-for-byte R's keeps its
+review. (`D` v1 refused protocol-validated entries, which would also have shut out the EOA
+sponsor and `SigSponsor`; `D` v2 accepts them on the operational path.)
 
-**What that costs.** Operational transactions accept only sponsors without a signature entry,
-such as the open test sponsor (`drained_eoa_sponsored_b_operational` is rejected). A cap equal to
+**What that costs.** A cap equal to
 `RECOVERY_TAG` (about 1.1 × 10⁷⁷ wei) is routed to recovery and is therefore unusable; the Rust
 signer refuses it. A sponsored operational transaction from a zero-balance account must carry
 no value: Nethermind's pool refuses one whose value exceeds the sender's balance, though EELS
 includes it with that frame failing (found while testing).
 
 **Evidence.**
-- [TEST] EELS, `eels_rotation_b.py`, 19 cases (`results/eels-rotation-b.csv`):
+- [TEST] EELS, `eels_rotation_b.py`, 31 cases (`results/eels-rotation-b.csv`):
   - a lifecycle under B with two rotations;
   - fee variants that share a leaf and a signature (identical bytes), and a fee over the cap;
   - the two messages not mixing (a canonical-hash signature on the operational path, a `D`
     signature on the recovery path);
   - empty data, a cap equal to the tag, and the inherited recovery rules;
-  - a drained account recovered through an EOA sponsor and through `SigSponsor`.
-- [TEST] Nethermind: the same 19 cases (30 transactions, 18 included) agree with EELS on every
+  - a drained account recovered through an EOA sponsor and through `SigSponsor`, then operated
+    through an EOA sponsor;
+  - `D` v2 on RB and on `PqaaFrameAccountB`: operational transactions of a drained account paid
+    by an EOA sponsor and by `SigSponsor`, at two fees with the same LMS bytes; an unused
+    secp256k1 entry's signer swapped after signing (rejected) and its control.
+- [TEST] Nethermind: the same 31 cases (43 transactions, 30 included) agree with EELS on every
   outcome, frame status, gas, event and final state (`nethermind_run.py rotation --strategy b`).
 - [TEST] Rust end to end (`rust_signer_e2e.py` §10): in one block, `frame-sign --strategy b`
-  for T0, a `--recovery-floor` rotation and `--strategy b` for T1; a fee variant re-signs its
-  leaf; a cap equal to the tag is refused by the signer.
-- **Cost.** An operational VERIFY costs 2,309 gas more than on `PqaaFrameAccountB` (94,551 →
-  96,860 at H5/W2, 167,336 → 169,645 at H10/W4; `results/eels-rotation-b-gas.csv`): the `n₀`
-  read and the tag comparison.
+  for T0, a `--recovery-floor` rotation, `--strategy b` for T1, and an EOA-sponsored
+  `--strategy b` for T1; fee variants re-sign their leaf; a cap equal to the tag is refused by
+  the signer.
+- **Cost.** An operational VERIFY costs 2,309 gas more than on `PqaaFrameAccountB` (93,785 →
+  96,094 at H5/W2, 179,386 → 181,695 at H10/W4, same `D` and leaf;
+  `results/eels-rotation-b-gas.csv`): the `n₀` read and the tag comparison.
 - **Independent review** (of the combination; the parts were reviewed before). It found no
   Critical, High or Medium issue, and recompiled the account to the committed bytecode. It
   checked that:
@@ -321,7 +324,7 @@ includes it with that frame failing (found while testing).
   sponsor that checks its authoriser's signature works too, but holds one pending transaction
   at a time. `SigSponsor` is a test contract: it has no spending limit, no key rotation of its
   own and no replay protection beyond the sponsored transaction's nonce.
-- `PqaaFrameAccountRB` (above) has had one independent review. Its operational path cannot use
-  sponsors that need a signature entry until `D` admits protocol-validated entries.
+- `PqaaFrameAccountRB` (above) has had one independent review, of the account with `D` v1.
+  `D` v2 has had its own review (`STRATEGY_B.md`, "Open").
 - Recovery leaves and the floor are not in the TLA+ model. The model assumes the recovery key is
   safe (C3).

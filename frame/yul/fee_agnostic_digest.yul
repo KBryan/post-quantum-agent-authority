@@ -5,14 +5,14 @@
             let nf := txparam(0x09)
             let ns := txparam(0x0b)
             let nb := txparam(0x07)
-            // keccak256("PQAA frame transaction, fee-agnostic digest, v1")
-            mstore(p, 0x855c67c0f33cd462a37e8076832757fa7afee743a027bdb627ac36fe6c21c1f4)
+            // keccak256("PQAA frame transaction, fee-agnostic digest, v2")
+            mstore(p, 0x95caa9381f0bc128f571b14ea4950dd3437e9649e2b8990b0b50b7fd91294d12)
             mstore(add(p, 0x20), chainid())
             mstore(add(p, 0x40), txparam(0x02))
             mstore(add(p, 0x60), txparam(0x01))
             mstore(add(p, 0x80), nf)
             let w := add(p, 0xa0)
-            let tmp := add(w, shl(5, add(add(mul(7, nf), mul(3, ns)), add(2, nb))))
+            let tmp := add(w, shl(5, add(add(mul(7, nf), mul(4, ns)), add(2, nb))))
             for { let i := 0 } lt(i, nf) { i := add(i, 1) } {
                 mstore(w, frameparam(i, 0x02))                  // mode
                 mstore(add(w, 0x20), frameparam(i, 0x03))       // flags
@@ -27,13 +27,22 @@
             }
             mstore(w, ns)
             w := add(w, 0x20)
+            // Per entry, the words SIGPARAM can read for its scheme: an ARBITRARY entry has no
+            // resolved signer, a protocol-validated one (secp256k1, P256) no readable length.
             for { let j := 0 } lt(j, ns) { j := add(j, 1) } {
                 let scheme := sigparam(j, 0x01)
-                if scheme { revert(0, 0) } // v1: ARBITRARY entries only
                 mstore(w, scheme)
-                mstore(add(w, 0x20), sigparam(j, 0x02))         // msg (0 if empty)
-                mstore(add(w, 0x40), sigparam(j, 0x03))         // signature length
-                w := add(w, 0x60)
+                switch scheme
+                case 0 {
+                    mstore(add(w, 0x20), 0)                     // no resolved signer
+                    mstore(add(w, 0x60), sigparam(j, 0x03))     // signature length
+                }
+                default {
+                    mstore(add(w, 0x20), sigparam(j, 0x00))     // resolved signer
+                    mstore(add(w, 0x60), 0)                     // length fixed by the scheme
+                }
+                mstore(add(w, 0x40), sigparam(j, 0x02))         // msg (0 if empty)
+                w := add(w, 0x80)
             }
             mstore(w, nb)
             w := add(w, 0x20)

@@ -32,8 +32,10 @@ What it checks (writes frame/results/rust-signer-e2e.json):
      entries, the EOA signs entry 1.
  10. PqaaFrameAccountRB (strategy B on the operational path): in one EELS block, T0 signs nonce
      1 with `--strategy b`, the recovery key rotates to T1 at nonce 2 (canonical hash), and T1
-     signs nonce 3 with `--strategy b`. A fee variant of T0's transaction re-signs its leaf
-     (`reused`, identical bytes); a cap equal to the recovery tag is refused by the signer.
+     signs nonce 3 with `--strategy b`. T1 then signs nonce 4 with `--strategy b` paid by an EOA
+     sponsor, whose secp256k1 entry 1 is in D v2 by its resolved signer; a fee variant of it
+     re-signs the leaf. A fee variant of T0's transaction re-signs its leaf (`reused`, identical
+     bytes); a cap equal to the recovery tag is refused by the signer.
 """
 
 import json
@@ -451,15 +453,23 @@ def rotation_b(work, log):
          "data": "0x" + erot.RECOVERY_TAG.hex()},
         {"mode": 2, "flags": 0, "target": None, "executionGas": erot.ROTATE_GAS, "stateGas": erot.ROTATE_STATE_GAS,
          "value": "0x0", "data": rot_data["data"]}]}
+    def op_eoa(key, nonce, **fee):
+        j = op(key, nonce, sponsor=erotb.sp_json(erot.EOA_SPONSOR), **fee)
+        j["signatures"].append(erotb.secp_entry(erot.EOA_SPONSOR))
+        return j
+
     signed, rows = [], []
     for label, dirs, key, j, extra, want_leaf, digest in [
         ("rb-op-t0-nonce1-strategy-b", t0_dirs, t0, op(t0, 1), ("--strategy", "b"), 4, "d"),
         ("rb-rotation-nonce2", r_dirs, rk, rot, ("--recovery-floor", 0), 0, "canonical"),
         ("rb-op-t1-nonce3-strategy-b", t1_dirs, t1, op(t1, 3), ("--strategy", "b"), 0, "d"),
+        ("rb-op-t1-nonce4-eoa-sponsored-d-v2", t1_dirs, t1, op_eoa(t1, 4), ("--strategy", "b"), 4, "d"),
     ]:
         rc, out = sign(dirs, j, *extra)
         assert rc == 0, (label, out)
-        t = eb.to_tx(j, bytes.fromhex(out["signature"][2:]), key)
+        if label.startswith("rb-op-t1-nonce4"):
+            bytes_nonce4 = out["signature"]
+        t = eb.to_tx(j, bytes.fromhex(out["signature"][2:]), key, eoas=[erot.EOA_SPONSOR])
         asked = bytes(eb._last_signers[0].last_message)  # the canonical hash EELS computes
         want = sb.fee_agnostic_digest(j) if digest == "d" else asked
         signed.append(t)
@@ -473,7 +483,7 @@ def rotation_b(work, log):
         print(row)
     row = dict(label="rb-account-after", opKeyIsT1=post[0] == word0(t1), n0=post[2], recoveryFloor=post[5],
                accountNonce=nonce)
-    row["ok"] = row["opKeyIsT1"] and (post[2], post[5], nonce) == (3, 1, 4)
+    row["ok"] = row["opKeyIsT1"] and (post[2], post[5], nonce) == (3, 1, 5)
     log.append(row)
     print(row)
 
@@ -485,7 +495,13 @@ def rotation_b(work, log):
     row["ok"] = rc1 == rc2 == 0 and variant["leaf"] == 4 and variant["reused"] and row["sameBytes"]
     log.append(row)
     print(row)
-    rc, out = sign(t1_dirs, op(t1, 4, cap=erotb.TAG_INT, max_fee=eb.CAP), "--strategy", "b")
+    rc, variant = sign(t1_dirs, op_eoa(t1, 4, max_fee=eb.CAP // 3, prio=5), "--strategy", "b")
+    row = dict(label="rb-eoa-sponsored-fee-variant-reuses-leaf", leaf=variant.get("leaf"),
+               reused=variant.get("reused"), sameBytes=variant.get("signature") == bytes_nonce4)
+    row["ok"] = rc == 0 and variant["leaf"] == 4 and variant["reused"] and row["sameBytes"]
+    log.append(row)
+    print(row)
+    rc, out = sign(t1_dirs, op(t1, 5, cap=erotb.TAG_INT, max_fee=eb.CAP), "--strategy", "b")
     row = dict(label="rb-cap-equal-to-recovery-tag", outcome="signer-refused" if rc else "signed", error=out.get("error"))
     row["ok"] = rc != 0 and "recovery tag" in (out.get("error") or "")
     log.append(row)

@@ -14,13 +14,14 @@
 //   D = keccak256(TAG, chainid, sender, nonce,
 //                 F, F x [mode, flags, resolvedTarget, executionGasLimit, stateGasLimit, value,
 //                         keccak256(data)],
-//                 S, S x [scheme, msg, signatureLength],
+//                 S, S x [scheme, resolvedSigner, msg, signatureLength],
 //                 B, B x blobVersionedHash)
 //
 // each item one 32-byte word. D leaves out max_fee and max_priority_fee_per_gas, so the same
 // signature (and leaf) serves every fee variant with max_fee <= cap. The cap itself is
-// committed, as this frame's data. Version 1 accepts only ARBITRARY signature entries: the
-// resolved signer of a protocol-validated entry is not known until that entry is signed.
+// committed, as this frame's data. Version 2: an ARBITRARY entry has resolvedSigner 0 and its
+// length; a protocol-validated entry (secp256k1, P256) its resolved signer and length 0, so a
+// sponsor's entry can sit beside entry 0. Its signature bytes are not in D.
 object "PqaaFrameAccountB" {
     code {
         function txparam(param) -> v { v := verbatim_1i_1o(hex"b0", param) }

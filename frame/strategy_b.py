@@ -6,18 +6,26 @@ rust/tests/data/frame_sighash.json), so a wallet can sign it before the fees are
 
     D = keccak256(TAG, chainid, sender, nonce,
                   F, F x [mode, flags, resolvedTarget, executionGas, stateGas, value, keccak256(data)],
-                  S, S x [scheme, msg, signatureLength],
+                  S, S x [scheme, resolvedSigner, msg, signatureLength],
                   B, B x blobVersionedHash)
 
 Every item is one 32-byte big-endian word. resolvedTarget is the frame's target, or the sender if
 the target is empty. msg is the 32-byte msg, or 0 if empty. maxFee and maxPriorityFeePerGas are
-not in D. Only ARBITRARY (scheme 0) entries are accepted.
+not in D.
+
+The signature words are what SIGPARAM can read for the entry's scheme (EELS `sigparam`):
+  - ARBITRARY (0): resolvedSigner 0 (the protocol assigns none; `signer` must be empty) and the
+    signature length.
+  - SECP256K1 (1), P256 (2): the resolved signer (`signer`, or the sender if empty) and length 0
+    (fixed by the scheme: 65 or 128 bytes, and not introspectable). The signature bytes are not
+    in D: the protocol validates them against the resolved signer and msg before any frame runs.
+Version 1 refused every entry but ARBITRARY; version 2 has its own TAG.
 """
 
 from ethereum.crypto.hash import keccak256
 
-TAG = keccak256(b"PQAA frame transaction, fee-agnostic digest, v1")
-assert TAG.hex() == "855c67c0f33cd462a37e8076832757fa7afee743a027bdb627ac36fe6c21c1f4"
+TAG = keccak256(b"PQAA frame transaction, fee-agnostic digest, v2")
+PROTOCOL_SIGNATURE_LENGTH = {1: 65, 2: 128}  # SECP256K1, P256 (EELS validate_signature)
 
 
 def _hex(s: str) -> bytes:
@@ -56,16 +64,31 @@ def fee_agnostic_digest(tx: dict) -> bytes:
         ]
     out.append(_word(len(tx["signatures"])))
     for s in tx["signatures"]:
-        if _int(s["scheme"]) != 0:
-            raise ValueError("strategy B v1 accepts only ARBITRARY signature entries")
+        scheme = _int(s["scheme"])
         msg = _hex(s["msg"])
-        assert len(msg) in (0, 32), s["msg"]
-        if "signatureLength" in s:
-            assert len(msg) == 0, "signatureLength stands for the bytes of an empty-msg entry only"
-            length = _int(s["signatureLength"])
+        signer = _hex(s["signer"])
+        if len(msg) not in (0, 32):
+            raise ValueError(f"msg must be empty or 32 bytes: {s['msg']}")
+        if msg == bytes(32):
+            raise ValueError("an explicit msg cannot be all zeros (EELS validate_signature)")
+        # An empty-msg entry's bytes are elided (signatureLength), an explicit-msg entry's are
+        # given (signature), as the canonical hash and the Rust encoder take them.
+        if ("signatureLength" in s) != (not msg) or ("signature" in s) == (not msg):
+            raise ValueError("an empty msg takes signatureLength, an explicit msg takes signature")
+        length = _int(s["signatureLength"]) if not msg else len(_hex(s["signature"]))
+        if scheme == 0:
+            if signer:
+                raise ValueError("an ARBITRARY entry's signer must be empty")
+            resolved, committed_length = bytes(32), length
+        elif scheme in PROTOCOL_SIGNATURE_LENGTH:
+            if len(signer) not in (0, 20):
+                raise ValueError("a protocol-validated entry's signer is empty or 20 bytes")
+            if length != PROTOCOL_SIGNATURE_LENGTH[scheme]:
+                raise ValueError(f"scheme {scheme} signatures are {PROTOCOL_SIGNATURE_LENGTH[scheme]} bytes")
+            resolved, committed_length = _addr_word("0x" + signer.hex()) if signer else _addr_word(sender), 0
         else:
-            length = len(_hex(s["signature"]))
-        out += [_word(0), msg if msg else bytes(32), _word(length)]
+            raise ValueError(f"unknown signature scheme {scheme}")
+        out += [_word(scheme), resolved, msg if msg else bytes(32), _word(committed_length)]
     out.append(_word(len(tx.get("blobVersionedHashes", []))))
     for h in tx.get("blobVersionedHashes", []):
         b = _hex(h)

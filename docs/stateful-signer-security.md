@@ -370,8 +370,10 @@ uses no MUST about wallets, which the protocol cannot enforce.
   back. Neither is guaranteed in a real fee market.
 - HSS (`L > 1`) to extend capacity is not supported by the account or the frame verifier.
 - Rotation (M2) exists in a variant, `PqaaFrameAccountR`, which is not audited, and with
-  strategy B on its operational path in `PqaaFrameAccountRB` (19 cases on EELS and Nethermind,
-  identical; one independent review of the combination, no Critical, High or Medium issue). Its recovery
+  strategy B on its operational path in `PqaaFrameAccountRB` (31 cases on EELS and Nethermind,
+  identical; one independent review of the combination, no Critical, High or Medium issue).
+  Strategy B's digest is at v2, which admits protocol-validated sponsor entries (one
+  independent review, no Critical, High or Medium issue). Its recovery
   tree cannot itself be rotated, and its recovery leaves are not in the TLA+ model (which
   assumes the recovery key is safe, C3). M1 is fixed by the sender check. Sponsorship of a PQAA account by a *PQAA* payer
   would need a per-sender key namespace, which is not built.

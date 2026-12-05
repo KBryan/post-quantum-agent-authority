@@ -71,26 +71,41 @@ pub struct FrameTx {
 pub enum FrameError {
     /// `msg` is neither empty nor 32 bytes.
     BadMsgLength(usize),
+    /// Entry `i` has an explicit all-zero `msg`, which EELS refuses (`validate_signature`).
+    ZeroMsg(usize),
     /// An empty-`msg` entry was given raw bytes, or an explicit-`msg` entry only a length.
     ElisionMismatch(usize),
     /// `nonce` is at or above the consensus bound `2^64 - 1` (EELS `NonceOverflowError`).
     NonceTooHigh,
-    /// Strategy B version 1 accepts only `ARBITRARY` (scheme 0) signature entries.
-    NotArbitrary(usize),
+    /// Entry `i` has a scheme the protocol does not define (EELS: 0, 1 and 2).
+    UnknownScheme(usize),
+    /// Entry `i`'s signer is wrong for its scheme: empty for `ARBITRARY`, empty or 20 bytes for
+    /// a protocol-validated scheme (EELS `validate_signature`).
+    BadSigner(usize),
+    /// Entry `i` is protocol-validated but its length is not the scheme's (65 or 128 bytes).
+    BadSignatureLength(usize),
 }
 
 impl std::fmt::Display for FrameError {
     fn fmt(&self, f: &mut std::fmt::Formatter<'_>) -> std::fmt::Result {
         match self {
             Self::BadMsgLength(n) => write!(f, "signature msg must be empty or 32 bytes, got {n}"),
+            Self::ZeroMsg(i) => {
+                write!(f, "signature entry {i}: an explicit msg cannot be all zeros")
+            }
             Self::ElisionMismatch(i) => write!(
                 f,
                 "signature entry {i}: an empty msg takes a length, an explicit msg takes raw bytes"
             ),
             Self::NonceTooHigh => write!(f, "nonce must be below 2^64 - 1"),
-            Self::NotArbitrary(i) => write!(
+            Self::UnknownScheme(i) => write!(f, "signature entry {i}: unknown scheme"),
+            Self::BadSigner(i) => write!(
                 f,
-                "signature entry {i}: the fee-agnostic digest (v1) accepts only ARBITRARY entries"
+                "signature entry {i}: signer must be empty (ARBITRARY) or empty or 20 bytes"
+            ),
+            Self::BadSignatureLength(i) => write!(
+                f,
+                "signature entry {i}: secp256k1 signatures are 65 bytes, P256 signatures 128"
             ),
         }
     }
@@ -244,7 +259,12 @@ impl FrameTx {
     /// (frame/STRATEGY_B.md). One 32-byte word per item:
     ///
     /// `TAG, chainId, sender, nonce, F, F × [mode, flags, resolvedTarget, executionGas,
-    ///  stateGas, value, keccak256(data)], S, S × [scheme, msg, signatureLength], B, B × hash`
+    ///  stateGas, value, keccak256(data)], S, S × [scheme, resolvedSigner, msg, signatureLength],
+    ///  B, B × hash`
+    ///
+    /// Version 2. An `ARBITRARY` entry contributes resolved signer 0 and its length; a
+    /// protocol-validated one (secp256k1, P256) its resolved signer (`signer`, or the sender if
+    /// empty) and length 0. Those are the words `SIGPARAM` can read for each scheme.
     ///
     /// `maxFee` and `maxPriorityFeePerGas` are not in `D`; the account instead requires
     /// `maxFee ≤ cap`, where `cap` is its VERIFY frame's 32-byte data (committed in `D`).
@@ -279,20 +299,37 @@ impl FrameTx {
         }
         buf.extend_from_slice(&word_u64(self.signatures.len() as u64));
         for (i, s) in self.signatures.iter().enumerate() {
-            if s.scheme != 0 {
-                return Err(FrameError::NotArbitrary(i));
-            }
             let length = match (&s.signature, s.msg.len()) {
                 (SignatureBytes::Elided { length }, 0) => *length,
                 (SignatureBytes::Raw(b), 32) => b.len(),
                 (_, 0 | 32) => return Err(FrameError::ElisionMismatch(i)),
                 (_, n) => return Err(FrameError::BadMsgLength(n)),
             };
-            buf.extend_from_slice(&[0u8; 32]);
+            if s.msg.len() == 32 && s.msg.iter().all(|&b| b == 0) {
+                return Err(FrameError::ZeroMsg(i));
+            }
+            let (resolved, committed_length) = match s.scheme {
+                0 if s.signer.is_empty() => ([0u8; 32], length),
+                0 => return Err(FrameError::BadSigner(i)),
+                1 | 2 => {
+                    if length != if s.scheme == 1 { 65 } else { 128 } {
+                        return Err(FrameError::BadSignatureLength(i));
+                    }
+                    let signer: Address = match s.signer.len() {
+                        0 => self.sender,
+                        20 => s.signer[..].try_into().expect("20 bytes"),
+                        _ => return Err(FrameError::BadSigner(i)),
+                    };
+                    (word_addr(&signer), 0)
+                }
+                _ => return Err(FrameError::UnknownScheme(i)),
+            };
+            buf.extend_from_slice(&word_u64(s.scheme as u64));
+            buf.extend_from_slice(&resolved);
             let mut msg = [0u8; 32];
             msg[..s.msg.len()].copy_from_slice(&s.msg); // empty msg reads as 0 (SIGPARAM)
             buf.extend_from_slice(&msg);
-            buf.extend_from_slice(&word_u64(length as u64));
+            buf.extend_from_slice(&word_u64(committed_length as u64));
         }
         buf.extend_from_slice(&word_u64(self.blob_versioned_hashes.len() as u64));
         for h in &self.blob_versioned_hashes {
@@ -312,10 +349,10 @@ impl FrameTx {
     }
 }
 
-/// `keccak256("PQAA frame transaction, fee-agnostic digest, v1")`.
+/// `keccak256("PQAA frame transaction, fee-agnostic digest, v2")`.
 pub const FEE_AGNOSTIC_TAG: [u8; 32] = [
-    0x85, 0x5c, 0x67, 0xc0, 0xf3, 0x3c, 0xd4, 0x62, 0xa3, 0x7e, 0x80, 0x76, 0x83, 0x27, 0x57, 0xfa,
-    0x7a, 0xfe, 0xe7, 0x43, 0xa0, 0x27, 0xbd, 0xb6, 0x27, 0xac, 0x36, 0xfe, 0x6c, 0x21, 0xc1, 0xf4,
+    0x95, 0xca, 0xa9, 0x38, 0x1f, 0x0b, 0xc1, 0x28, 0xf5, 0x71, 0xb1, 0x4e, 0xa4, 0x95, 0x0d, 0xd3,
+    0x43, 0x7e, 0x96, 0x49, 0xe2, 0xb8, 0x99, 0x0b, 0x0b, 0x50, 0xb7, 0xfd, 0x91, 0x29, 0x4d, 0x12,
 ];
 
 // ---------------------------------------------------------------------------------------
@@ -602,7 +639,7 @@ mod tests {
     fn fee_agnostic_tag() {
         assert_eq!(
             super::FEE_AGNOSTIC_TAG,
-            crate::eip712::keccak256(b"PQAA frame transaction, fee-agnostic digest, v1")
+            crate::eip712::keccak256(b"PQAA frame transaction, fee-agnostic digest, v2")
         );
     }
 
