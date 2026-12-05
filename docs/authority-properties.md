@@ -1,0 +1,477 @@
+# Authority properties AP1–AP8 (Phase 2 statements)
+
+This document states the mandate's properties formally: [`PQAA-Research-Mandate-v2.5-Final.md`](PQAA-Research-Mandate-v2.5-Final.md) §4, Phase 2 of §11. For each property it gives:
+
+- the claim and the boundary beyond which it is not claimed;
+- the assumptions it rests on, defined in [`threat-model.md`](threat-model.md) §3;
+- the negative controls that must detect a violation;
+- the acceptance criteria for Phases 3–5.
+
+**Status.** These are specifications, not results. Nothing here is established by this document. The evidence available today is in [`research-baseline.md`](research-baseline.md) §8. Labels follow mandate §13.
+
+**Baseline.** B = `314953d`. The spec-level citations of the Phase 0b witness requirement refer to `bde372e`.
+
+**Owner decision (2026-12-05).** The LM-OTS randomiser `C` stays derived from the seed, as `docs/protocol-spec.md` §3.3 specifies: `C = H(I ‖ u32(q) ‖ u16(0xFFFD) ‖ u8(0xFF) ‖ SEED)`. The consequences are recorded here:
+
+- **ASSUMED A-PRF.** "Another unpredictable process" (RFC 8554 §7.1) is met only under this assumption.
+- **Non-conformance with NIST SP 800-208**, stated and not claimed otherwise:
+  - §6.1: `C` is not drawn from an approved RBG;
+  - §8.1: an OTS key may be used to generate the same signature again;
+  - §8.1: the signer is not a FIPS 140 Level 3 module.
+- **Literal conflict with RFC 8554 §5.2**: SEED is used for a second purpose.
+
+These names are distinct from the repository's `P1`–`P9` (`docs/protocol-spec.md` §8), which keep their meanings. §10 gives the relation between the two schemes.
+
+## 1. Vocabulary
+
+The formulas are TLA+. They name the variables of the existing models where those exist, and new ghost variables where Phase 3 must add them (marked **new**).
+
+**Key store** (`tla/KeyStore.tla`, `tla/KeyStoreFrame.tla`, which `EXTENDS KeyStore`):
+
+| Name | Meaning |
+|---|---|
+| `disk[r]` | Persistent state of replica `r`: `next`, `bound[n]` |
+| `Replicas` | The recorded replica set. Every durable write goes to all of them before it returns (`protocol-spec.md` §7.2) |
+| `everRestored` | Ghost: replicas restored from a backup at least once |
+| `released` | Signatures that left the process, as `<<leaf, op>>` |
+| `everBound` | Ghost: every `<<leaf, op>>` ever bound, even only in memory |
+| **new** `ack` | Ghost: leaves whose reservation or binding was durably written to every replica and then acknowledged to a caller. It only ever grows |
+| **new** `ackBound` | Ghost: the `<<leaf, op>>` pairs whose binding was acknowledged |
+| **new** `gen` | Ghost: every generation event, released or not, as a record `[t, q, d, c, ctx]`. Here `t` is the tree (`I`), `q` the leaf, `d` the digest, `c` the randomiser and `ctx` the cryptographic context the generation used |
+| **new** `Cdet(t, q)` | The randomiser the derivation gives. Under option (a) this is a constant function of `(t, q)` |
+| **new** `ctxRec(t)` | The context recorded durably with the key: the binding's immutable metadata (§3, condition 5) |
+| **new** `ctxRun` | The context of the running implementation. An `Upgrade` action may change it between process lifetimes |
+
+**Recovery:**
+
+```tla
+Recover(D) == [ next  |-> Max({D[r].next : r \in Replicas}),
+                bound |-> [n \in Leaves |-> the unique d with \E r : D[r].bound[n] = d,
+                                             or NoOp; two different digests => halted] ]
+Consumed(s) == {n \in Leaves : n < s.next}
+```
+
+**Frame transactions and chain** (`tla/FrameSigner.tla`):
+
+| Name | Meaning |
+|---|---|
+| `chain[d]` | The canonical chain of domain `d = (chainId, account)` |
+| `U` | The signer's durable consumed set |
+| `released` (FrameSigner) | Every released signature, as `[t, q, m]` |
+| `intents` | What the signer meant to authorise |
+| `rotAuth` | Rotations the recovery key authorised |
+| `leaked` | Trees whose secret the adversary has |
+| `Nonce(d)`, `ActiveTree(d)`, `N0(d)`, `InRange(d, n, q)`, `Msg(...)` | As defined in the module |
+
+## 2. AP1: monotonic key consumption (conditional)
+
+**Claim.** No leaf that was ever acknowledged as consumed, whether reserved or bound, is ever absent from the consumed set that recovery computes. Formally, with `U(τ)` the acknowledged consumption that the durability mechanism records, `U(τ) ⊆ U(τ+1)`. This holds across crashes, restarts, replica outages, chain sync and reorganisations.
+
+```tla
+AP1     == [](ack \subseteq Consumed(Recover(disk)))
+AP1Bind == [](\A <<n, o>> \in ackBound : Recover(disk).bound[n] \in {o} \/ halted)
+\* With U == ack \cap Consumed(Recover(disk)), AP1 says U = ack. Since ack only grows,
+\* AP1 => [][U \subseteq U']_vars, the mandate's form.
+```
+
+`MonoNext` (`KeyStore.tla:396`) is weaker: it constrains each replica that is never rolled back. `P1` and `P1Bound` are consequences of AP1 together with the bind-before-sign rule, not restatements of it.
+
+**Trust and quorum.** The read quorum and the write quorum are both the whole recorded replica set:
+
+- A write returns only after every replica has it.
+- An open reads every replica.
+- A replica that is unreachable, missing its state file, or recorded but not configured makes the operation fail (`protocol-spec.md` §7.3).
+
+The quorums therefore always intersect. AP1 needs only that the intersection, any one replica, holds every acknowledged write: **A-MONO**, together with **A-FSYNC**. Merely consulting a replica that was not rolled back is not enough. The write rule makes it enough: the replica had to receive the write *before* the acknowledgement.
+
+**Availability cost.** Losing any replica stops signing. This is fail-closed, by design.
+
+**Boundary (impossibility; PAPER, sketch).** Suppose every replica in the recorded set can be restored, at once or at different times, to contents it held at an earlier time τ₁. Then any recovery function that reads only replica contents violates AP1.
+
+1. Take an execution in which, after τ₁, a leaf `n` is acknowledged.
+2. Restore every replica to its τ₁ contents. This is an allowed behaviour when every replica can be rolled back.
+3. The replica vector now equals a vector that was legitimately reached at τ₁. `Recover` gives the τ₁ result, and that result does not contain `n`.
+4. No local check can tell the two states apart, because they are the same state.
+
+AP1 can hold only if one of these holds:
+
+- some component cannot be rolled back (A-MONO, a hardware monotonic counter, or a witness on an independent failure domain, **A-INDEP**);
+- recovery consults an external monotone source that covers every acknowledged leaf.
+
+Chain sync is such a source only for leaves already consumed on chain, and covers nothing else.
+
+Rolling the replicas back one at a time is the same case. `protocol-spec.md` §7.3: "restoring one replica and later the other counts as rolling back every replica." A whole-machine clone (VM, container) that includes every replica is also the same case. It additionally creates a second store, which is ruled out by **A-ONESTORE**.
+
+**Negative controls:**
+
+| Control | Expected | Exists |
+|---|---|---|
+| `KS_ALL` (all replicas restored together) | AP1 violated | The config exists and violates `P1`; Phase 3 adds an AP1 check to it |
+| `KS_PARTIAL` (replicas restored one at a time) | AP1 violated | As above |
+| `KS_SINGLE` (one replica) | AP1 violated | As above (`bde372e`) |
+| `KS_RACE` (unserialised writes) | AP1 violated | As above |
+| **new** `KS_ACK_EARLY`: acknowledge after writing only the primary | AP1 violated under `RollbackMode = "AMONO"` | No |
+
+**Acceptance:**
+
+- **Phase 3 [MC]:** `AP1` and `AP1Bind` hold in every `KS_AMONO*`, `KS_INV*`, `KS_ROT*` and `KSF_AMONO_Small` configuration, and each control above violates `AP1`.
+- **Phase 4 [TEST]:** the existing crash-injection suite asserts AP1 directly. That is, every leaf acknowledged before the crash is below the recovered `next`, at all 168 fault points and under every power-loss model.
+
+## 3. AP2: one-time signing safety
+
+**Claim.** For every tree `t` and leaf `q`:
+
+- the store binds `q` to at most one digest;
+- at most one distinct signature value for `(t, q)` is ever **generated**.
+
+Generation includes values that are never released. Stating the property over generation rather than observation makes it independent of the observation boundary: logs, crash dumps, temporary storage. What a compromised process sees cannot then be a second value.
+
+```tla
+Val(e)      == <<e.d, e.c, e.ctx>>          \* LM-OTS bytes are a function of (SEED_t, I_t, q, d, c, encoding)
+AP2Bind     == P1Bound                      \* existing: <= 1 digest per leaf, ever
+AP2         == \A t \in Trees, q \in Leaves :
+                 Cardinality({Val(e) : e \in {x \in gen : x.t = t /\ x.q = q}}) <= 1
+
+\* The regeneration rule (conditions 1-3 and 5), as a constraint on every new generation event:
+AP2Gen == [][\A e \in gen' \ gen :
+               /\ \A r \in Replicas : disk[r].bound[e.q] = e.d   \* 1: durably Bound(D), on every replica
+               /\ e.c   = Cdet(e.t, e.q)                         \* 3: C deterministic in (SEED, I, q)
+               /\ e.ctx = ctxRec(e.t)                            \* 5: context recorded and unchanged
+             ]_vars
+\* Condition 2 (same D) follows from AP2Bind with the first conjunct.
+```
+
+`AP2Gen ∧ AP2Bind ∧ A-DET ⇒ AP2`. Here A-DET says the implementation computes the same bytes from the same `(SEED, I, q, d, c, ctx)`. Condition 4 is the evidence for A-DET (acceptance, below).
+
+`AP2` implies the message-level `P1` and `NoDoubleSign`. The converse fails: §3 of the mandate. The current models have no `c` and no `ctx`, so they cannot express the difference between the two. Phase 1, `research-baseline.md` §4, records this.
+
+**Crash boundaries.** These are the five points of mandate §5. In every case the signer may **retransmit** bytes it holds, and **regenerate** only under `AP2Gen`.
+
+| Crash point | State after restart | Retry for the same `D` | Request for another `D'` | Why AP2 holds |
+|---|---|---|---|---|
+| Before the binding write | Leaf `Reserved` (if the reservation was durable) or lost | Binds and generates | May bind the leaf (no value was ever generated for it) or a fresh one | `gen` has nothing for `q` |
+| After the binding write, before it is durable on every replica | `Bound(D)` on some replicas or none | If recovered as `Bound(D)`: regenerate. If not: as the row above | Refused if any replica has `Bound(D)` (union on open). Otherwise as above | Generation requires durability on **all** replicas (`AP2Gen`), so no value exists yet |
+| Durable, before generation | `Bound(D)` | Regenerate | Refused (`AP2Bind`) | First value is generated now |
+| Between generation and release | `Bound(D)`; bytes lost or only in memory, logs or dumps | Regenerate: the same value | Refused | The regenerated value equals the lost one (`Cdet`, `ctx`, A-DET), so even an observed copy is not a second value |
+| After release | `Bound(D)` | Retransmit or regenerate: the same value | Refused | As above |
+
+**Why value uniqueness suffices (PAPER, sketch; to be written in full and reviewed in Phase 3).** Fix a key. If every generated LM-OTS signature for leaf `q` is the same string σ, the adversary's view of leaf `q` is a single signature, whatever number of copies it holds. The security of one LM-OTS signature (RFC 8554 §7, with the proof framework its Appendix A cites) assumes `C` is unpredictable when the message is chosen.
+
+Under A-PRF, `C_q = Cdet(t, q)` is indistinguishable from uniform to anyone who lacks SEED. That includes an adversary holding signatures for other leaves. `C_q` is revealed only in σ, after `D` was bound. A hybrid argument therefore replaces `C_q` with a uniform value and reduces to the single-signature case.
+
+What this loses compared with a fresh random `C`:
+
+- **Fault resistance.** SP 800-208 footnote 9: a fault during regeneration yields a different value, which `AP2` forbids but nothing detects. This case is **A-NOFAULT**.
+- **SEED exposure** reveals every `C`. This is no new loss: SEED exposure already reveals every key.
+
+**Negative controls:**
+
+| Control | Expected | Exists |
+|---|---|---|
+| `C` drawn fresh on regeneration (`c ∈ CPool`, not `Cdet`) | `AP2` violated: two values for one leaf | No (mandate §4) |
+| Regeneration for another `D` without the binding check | `AP2` and `AP2Bind` violated | No (mandate §4) |
+| **new** Generation before the binding is durable on every replica, then a crash that loses the binding, then a bind to `D'` | `AP2` violated | No |
+| **new** `Upgrade` changes `ctxRun` (derivation or encoding) and the store regenerates without checking `ctxRec` | `AP2` violated | No (condition 5) |
+| `FS_Bug_ReleaseFirst`, `FS_Bug_ChainDerived`, `FS_Bug_Restore`, `FS_Bug_UnconsumeOnReorg` | `NoDoubleSign` violated (message level) | Yes |
+
+**Acceptance:**
+
+- **Phase 3 [MC]:** `AP2`, `AP2Bind` and `AP2Gen` hold in the `KS_AMONO*` and `KSF_AMONO_Small` configurations extended with `c` and `ctx`, and every new control violates `AP2`.
+- **Phase 4 [TEST]:**
+  - **Condition 4:** a test kills a real process (`SIGKILL`) at each persistence boundary of the table, and between generation and release. It reopens the store in a new process, re-requests the same `D`, and asserts byte-identical output. Every boundary is covered, not only one per run.
+  - **Condition 5:** the durable binding (or immutable metadata authenticated with the key) records:
+    - algorithm, LMS type and LM-OTS type;
+    - tree identifier `I` and key id;
+    - a SEED identity that does not expose SEED;
+    - a randomiser-derivation identifier and a signature-encoding identifier.
+
+    Opening a store whose recorded context the running implementation does not support **fails closed**. So does a context that is missing or ambiguous. A test covers each refusal. The `key.json` `version` field is checked. A leaf whose context cannot be established is burnt, never regenerated.
+  - Cross-version byte identity: the committed vector file stays the regression oracle, and a vector for every supported context is added.
+- **Phase 3 [PAPER]:** the value-uniqueness argument above, written in full and independently reviewed (§10).
+
+## 4. AP3: nonce confinement (EIP-8141 transaction authentication)
+
+**Claim.** Within one tree and epoch (`t`, `n0`), distinct nonces have disjoint admissible leaf windows. Every leaf the signer hands out, and every leaf the verifier accepts, for nonce `n` lies in that nonce's window.
+
+```tla
+W(n0, K, h, n) == IF n >= n0 THEN {q \in 0 .. 2^h - 1 : K * (n - n0) <= q /\ q < K * (n - n0 + 1)}
+                  ELSE {}
+AP3Disjoint == \A n1, n2 \in Nat : n1 # n2 => W(n0, K, h, n1) \cap W(n0, K, h, n2) = {}
+AP3Signer   == \A x \in handed : x[1] \in W(n0, K, h, NonceOf(x))            \* KSF InWindow
+AP3Verifier == \A d : \A i \in 1 .. Len(chain[d]) :
+                 ~chain[d][i].rot => chain[d][i].q \in W(N0(d), K, h, chain[d][i].n)   \* FS InRange
+```
+
+`AP3Disjoint` is arithmetic. The claim with content is that the **implemented** window functions equal `W` for every permitted input, with no wrap-around:
+
+- Rust `FrameParams::window`;
+- the Yul range check in `frame/yul/PqaaFrameAccount*.yul`.
+
+The permitted inputs are:
+
+- `n ∈ [0, 2^64 − 1)`;
+- `n0 ≤ n` and `n < n0` (the second must give the empty set);
+- `K ≥ 1`;
+- `h ∈ {5, 10, 15, 20, 25}`.
+
+`docs/stateful-signer-security.md` §4 gives the integer-representation argument [INSP].
+
+**Fee replacement.** At most `K` distinct signatures exist per nonce. The `(K+1)`-th request for a nonce is refused (fail closed). It never spills into the next window.
+
+**Boundary.** AP3 concerns operational (nonce) keys only:
+
+- A recovery key's window is the account's `[floor, capacity)` (`windowBy: recoveryFloor`).
+- ERC-1271 signatures have no protocol nonce.
+
+Both are governed by AP4. Changing `K` in `key.json` (`KSF` `TamperK`) moves the signer's windows away from the verifier's. That costs liveness (signatures rejected) and is shown not to cost safety (`KSF_AMONO_Small` holds `P1` with `TamperOn`). `K` becomes part of `ctxRec` under AP2 condition 5.
+
+**Negative controls:**
+
+| Control | Expected | Exists |
+|---|---|---|
+| `FS_Bug_ReuseOld_NoRange` | `Authentic` violated | Yes |
+| `KSF_Bug_LowerNext`, `KSF_Bug_LowerNext_Reuse` | `MonoNext` and `HandedOnce` violated | Yes |
+| **new** Off-by-one window (`hi = K(n − n0 + 1) + 1`) | `AP3Disjoint` and `AP3Signer` violated | No |
+| **new** Wrapping subtraction with no `n ≥ n0` check, in the model's integer domain (bounded) | `AP3Verifier` violated or empty, as `stateful-signer-security.md` §4 predicts | No |
+
+**Acceptance:**
+
+- **Phase 3 [MC]:** `AP3Signer` holds in `KSF_AMONO_Small` (it already holds as `InWindow`). `AP3Verifier` holds in `FS_Safe_A` and `FS_Safe_B`. The two new controls violate.
+- **Phase 4 [TEST]:**
+  - a property test of `FrameParams::window` against `W` over the boundary set: `n = n0`, `n = n0 + ⌊2^h/K⌋ − 1`, `n = n0 + ⌊2^h/K⌋`, `n = 2^64 − 2`, `n < n0`, `K = 1`, and the largest `K` allowed;
+  - a differential test of the Yul range check against the same set, on EELS.
+
+## 5. AP4: namespace isolation
+
+**Claim.** Independent signing purposes never share a one-time key. Each leaf is allocated in at most one namespace, and each frame key serves exactly one namespace.
+
+```tla
+\* **new** ghost: allocated \subseteq KeyIds \X Leaves \X Namespaces
+Namespaces ==   [p : {"frame-op", "frame-recovery"}, chainId : ChainIds, account : Accounts]
+            \cup [p : {"erc1271"}]   \* one ERC-1271 namespace per key, spanning the accounts that
+                                     \* register it (protocol-spec.md §7.4)
+AP4Leaf == \A k, q : Cardinality({ns : <<k, q, ns>> \in allocated}) <= 1
+AP4Key  == \A k : Cardinality({ns : \E q : <<k, q, ns>> \in allocated}) <= 1
+```
+
+The namespaces the mandate lists map as follows:
+
+| Purpose | Namespace |
+|---|---|
+| Chains, accounts | Distinct `frame-op` namespaces |
+| Operational and recovery trees | `frame-op` and `frame-recovery` |
+| Epochs | Distinct trees (`t`), so distinct keys |
+| ERC-1271 signatures, and agent coordination (ERC-8001 and ERC-8107 consume ERC-1271 approvals) | `erc1271` |
+| EIP-8141 transaction authentication | `frame-*` |
+| Sponsored transactions | The sponsor signs with its own key in its own namespace |
+
+A PQAA account acting as payer for *other* senders would need a per-sender namespace. That is not built, and is out of scope; the account refuses it (sender check, `stateful-signer-security.md` §9 M1).
+
+**Why message-domain separation is not enough.** Two signatures on one leaf over different messages enable forgery, whatever their domains. The signature hash keeps messages apart, but it does not keep leaves apart. `FS_Bug_TwoChains_SeparateStores` shows this.
+
+**Assumption.** Allocation for a key happens in exactly one store (**A-ONESTORE**). The store refuses a copied key directory, but that refusal cannot detect a whole-machine clone (§2 boundary).
+
+**Negative controls:**
+
+| Control | Expected | Exists |
+|---|---|---|
+| `FS_Bug_TwoChains_SeparateStores` | `NoDoubleSign` violated | Yes |
+| **new** One key served by both the ERC-1271 allocator and the frame allocator (purpose check removed) | `AP4Key` and `AP2` violated | No |
+| **new** A frame key used for two `(chainId, account)` pairs | `AP4Key` violated | No |
+
+**Acceptance:**
+
+- **Phase 3 [MC]:** `AP4Leaf` and `AP4Key` hold in `FS_TwoChains_SharedStore` and in a new two-namespace `KeyStoreFrame` configuration, and the new controls violate.
+- **[TEST]** (existing; Phase 5 re-runs): `one_purpose_per_key`, `copied_key_directory_is_refused`.
+
+## 6. AP5: retired authority exclusion
+
+**Claim, under a stated finality notion F.** Once the rotation that retires tree `t` in domain `d` is final under F, no transaction authenticated by `t` is ever admissible in `d` on any later canonical chain. A retired tree is never installed again.
+
+```tla
+RetiredAt(d, t)   == the position i with chain[d][i].rot that moved ActiveTree(d) past t
+FinalF(d, i)      == F1: i <= Len(chain[d]) - MaxDepth   (N confirmations, under A-REORG(MaxDepth))
+                     F2: i is at or below a finalised checkpoint (Casper FFG, under A-FFG)
+AP5_F == \A d, t : [](FinalF(d, RetiredAt(d, t)) =>
+                      [](\A j \in RetiredAt(d, t) + 1 .. Len(chain[d]) : chain[d][j].rot \/ chain[d][j].t # t))
+AP5NoReinstall == no rotation installs a tree that was ever retired   \* PqaaFrameAccountR retired_slot
+```
+
+**What each finality notion buys:**
+
+| Rotation state | Claim |
+|---|---|
+| Proposed (in the mempool) | None. The old tree is active |
+| Included, not final | **None.** A reorg can drop the rotation. If the retired tree's secret has leaked, the adversary can use it on that fork (`FS_Bug_LeakBeforeFinal`) |
+| Final under F1 | Holds while reorgs stay within `MaxDepth` (A-REORG). N confirmations are not protocol finality |
+| Final under F2 | Holds unless finality itself is violated, which needs at least one third of stake to be slashable. **No claim is made under a finality violation** |
+| Compromised retired tree (leaked secret) | Holds after finality under the same F. Before finality it does not hold |
+
+**Negative controls:**
+
+| Control | Expected | Exists |
+|---|---|---|
+| `FS_Bug_RotKeepsOld` (the verifier still accepts retired trees) | `Authentic` violated | Yes |
+| `FS_Bug_LeakBeforeFinal` (leak before finality) | `Authentic` violated | Yes |
+| **new** Re-installing a retired tree (no `retired_slot` check) | `AP5NoReinstall` violated | No (the TEST exists: `frame/ROTATION.md`) |
+
+**Acceptance:**
+
+- **Phase 3 [MC]:** `AP5_F1` holds in `FS_Safe_A` and `FS_Safe_B` with `CompromiseRetired` and `LeakNeedsFinality`. The controls violate. F2 is not modelled; it is stated as **ASSUMED (A-FFG)**.
+- **Phase 5 [TEST]:** a Nethermind reorg that drops a rotation (not yet run on Nethermind; `stateful-signer-security.md` §12).
+
+## 7. AP6: recoverable authority
+
+**Claim.** Exhausting or compromising the operational tree does not permanently prevent recovery, provided an independent recovery authority remains available and uncompromised. The claim has two parts, kept separate:
+
+```tla
+\* Existence (safety form): a valid recovery transaction can be built.
+AP6Exists == [](\A d : (OpExhausted(d) \/ ActiveTree(d) \in leaked) /\ RecoveryUsable(d)
+                       => ENABLED IncludeRot(d))
+\* Execution (liveness form): it is eventually included, under the fairness below.
+AP6Live   == \A d : (OpExhausted(d) \/ ActiveTree(d) \in leaked) /\ RecoveryUsable(d)
+                    ~> ActiveTree(d) > old
+RecoveryUsable(d) == recovery key uncompromised (C3) /\ recovery leaves remain /\ a fee payer exists
+```
+
+`AP6Live` assumes:
+
+- **A-FAIR:** weak fairness of inclusion for an admissible rotation at a fee at or above the base fee;
+- fees eventually fall back (`FeeFairness` in `FrameSigner`);
+- no permanent censorship;
+- a sponsor or the account's own balance can pay.
+
+**Boundary.** None of the following is guaranteed:
+
+- recovery after the recovery tree is exhausted;
+- recovery after the recovery key is compromised, or after enough authority is compromised to defeat the recovery policy;
+- recovery under permanent censorship;
+- recovery when no party pays the fee.
+
+The recovery tree is finite and cannot itself be rotated. That is Workstream B, which is deferred.
+
+**Negative controls:**
+
+| Control | Expected | Exists |
+|---|---|---|
+| `FS_Live_NoRot` | `Progress` violated | Yes |
+| `FS_Live_NoFeeFairness` | `Progress` violated | Yes |
+| **new** Recovery tree with no leaves left | `AP6Live` violated (and `AP6Exists` vacuous) | No |
+
+**Acceptance:**
+
+- **Phase 3 [MC]:** `AP6Live` holds in `FS_Live_Rot`, and each control violates.
+- **[TEST]** (existing): sponsored rotation on EELS and Nethermind, re-run in Phase 5.
+
+## 8. AP7: bounded authorisation
+
+**Claim.** No party can change an execution-relevant field of an included transaction beyond what the signer committed to.
+
+```tla
+AP7_S == \A d : \A i \in 1 .. Len(chain[d]) : LET tx == chain[d][i] IN
+           tx.rot \/ \E it \in intents : Commit_S(tx) = Commit_S(it)
+                                        /\ (S = "B" => tx.max_fee <= it.cap)
+\* FrameSigner's Authentic is AP7 with fr standing for Commit_S minus the fees.
+```
+
+**`Commit_A`: strategy A, the canonical signature hash** (EIP-8141 @ `dc5d5fa6`, "Signature Hash"). This is `keccak(FRAME_TX_TYPE ‖ rlp(tx))` over every payload field:
+
+- `chain_id`, `nonce`, `sender`;
+- every frame: `mode`, `flags`, `target`, `limits.execution`, `limits.state`, `value`, `data`, including `VERIFY` frames;
+- every signature entry: `scheme`, `signer`, `msg`, and `signature`. For entries with an empty `msg`, the raw bytes are replaced by their length;
+- `fees`: `max_fee`, `max_priority_fee_per_gas`;
+- `blob_versioned_hashes`.
+
+**`Commit_B`: strategy B, the digest of `frame/STRATEGY_B.md` v1.** It covers:
+
+- `TAG`, chain id, sender, nonce;
+- the frame count, and for each frame: `mode`, `flags`, the resolved target, both gas limits, `value`, `keccak(data)`;
+- the signature-entry count, and for each entry: `scheme`, `msg` (0 if empty), signature length;
+- the blob hashes.
+
+The cap lives in the account's `VERIFY` frame data, so it is committed, and the account enforces `max_fee ≤ cap`.
+
+**Not committed under B:**
+
+- `max_fee` (bounded by the cap);
+- `max_priority_fee_per_gas` (bounded by `max_fee`);
+- raw signature bytes (their length is committed);
+- the `signer` field of entries (v1 refuses `scheme ≠ 0`);
+- the difference between an empty target and an explicit one, and between an empty `msg` and a zero `msg`. On chain these are indistinguishable.
+
+**Negative controls:**
+
+| Control | Expected | Exists |
+|---|---|---|
+| `FS_Bug_B_NoCap`, `FS_Bug_B_NoFrames` | `Authentic` violated | Yes |
+| One mutation per committed field, each with a re-signed control | Rejected; the control is included | Yes in part: 18 Rust field changes, 10 EELS changes (`frame/STRATEGY_B.md` "Evidence"). Strategy A: per-field mutation is not yet enumerated (Phase 5) |
+
+**Acceptance:**
+
+- **Phase 3 [MC]:** `AP7_A` and `AP7_B` hold in `FS_Safe_A` and `FS_Safe_B`, and the controls violate.
+- **Phase 5 [TEST]:** a mutation test for every field of `Commit_A` and `Commit_B` above, each with a valid re-signed control, on EELS and Nethermind. This is the deferred Workstream E evidence, recorded here only as the definition.
+
+## 9. AP8: verification purity
+
+**Claim.** A `VERIFY` frame changes no state except the protocol-defined effects of `APPROVE`:
+
+- `sender_approved`;
+- the sender's nonce increment;
+- `payer`;
+- the collection of `max_cost`;
+- the account-creation charge for the sender.
+
+No PQAA design relies on a write during `VERIFY`, and application signing state is never kept on chain.
+
+```tla
+AP8 == \A included tx, \A VERIFY frame f of tx :
+         StateAfter(f) = ApplyApprovalEffects(StateBefore(f), f)
+```
+
+**Basis:**
+
+- **SPEC (EIP-8141 @ `dc5d5fa6`):** a `VERIFY` frame executes as a `STATICCALL` "except for the protocol-defined effects of `APPROVE`", and `value` is restricted to `SENDER` frames.
+- **INSP (`frame/yul/`):** the only `sstore` is in `PqaaFrameAccountR.yul` `rotate()`. It is reachable only in a `SENDER` frame, when `caller() == address()`.
+
+This document makes no TLA+ claim for AP8. The property belongs to the protocol, and the models abstract `VERIFY` to an admissibility predicate.
+
+**Negative controls:**
+
+| Control | Expected | Exists |
+|---|---|---|
+| **new** EELS: an account whose `VERIFY` code executes `SSTORE`, `LOG` or a value `CALL` | The frame fails and the transaction is invalid, on EELS and on Nethermind | No (Phase 5, Workstream D) |
+
+**Acceptance:**
+
+- **Phase 5 [TEST]:** the control above, on both clients.
+- **INSP** in every review (§10): no PQAA account's `VERIFY` path writes state.
+
+## 10. Relation to `P1`–`P9` and the existing invariants
+
+| AP | Implies or strengthens | Is implied by | Unrelated despite the name |
+|---|---|---|---|
+| AP1 | `MonoNext` (per replica), `I-01` `ConsumedMonotone` (frame abstraction) | — | ledger P1 is a consequence, not the same |
+| AP2 | ledger P1, `P1`/`P1Bound`, `NoDoubleSign`, `I-02` | `AP2Gen ∧ AP2Bind ∧ A-DET` | ledger P2 (on-chain acceptance) |
+| AP3 | `I-03` (with the signature hash), `InWindow` | — | ledger P3 (replay) |
+| AP4 | `I-07` | — | ledger P3 is message-domain only |
+| AP5 | `I-08` | — | ledger P5 (revocation of grants) is about the ERC-1271 account |
+| AP6 | — | — | ledger P9 (trust liveness) |
+| AP7 | `I-06`, `Authentic` | — | ledger P4 (bounded execution, ERC-1271 path) |
+| AP8 | `I-05` | EIP-8141 (SPEC) | ledger P8 (atomic consumption) |
+
+Evidence never transfers across a row without the stated relation.
+
+## 11. Assumptions used, by property
+
+The assumptions are defined in [`threat-model.md`](threat-model.md) §3. All are ASSUMED unless marked.
+
+| AP | Assumptions |
+|---|---|
+| AP1 | A-MONO, A-INDEP, A-FSYNC, A-ONESTORE |
+| AP2 | AP1's, plus A-DET (condition 4 is its evidence), A-NOFAULT, A-PRF (for security, not for uniqueness), A-HASH |
+| AP3 | A-EVM; `n < 2^64 − 1` (SPEC) |
+| AP4 | A-ONESTORE, A-KECCAK |
+| AP5 | A-REORG(MaxDepth) for F1, or A-FFG for F2; C3 (recovery key safe) |
+| AP6 | A-FAIR, A-REC (C3 plus leaves remaining), a fee payer exists |
+| AP7 | A-KECCAK, C4 (the verifier checks `Msg(tx)`) |
+| AP8 | A-EVM (clients implement `STATICCALL` per spec) |
