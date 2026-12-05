@@ -23,7 +23,7 @@ This is a research artifact: not audited, and not part of any standard.
 | 2 | `n₀`: the first nonce of the operational tree |
 | 3, 4 | recovery key and root, same layout |
 | 5 | the **recovery floor**: the lowest recovery leaf the account still admits |
-| `keccak256(I ‖ 6)` | 1 once the operational tree with identifier `I` has been retired |
+| `keccak256(uint256(I) ‖ uint256(6))` (two 32-byte words: `I` right-aligned, then 6) | 1 once the operational tree with identifier `I` has been retired |
 
 The recovery key and its root never change. Slots 0–5 are set at deployment (genesis storage in
 the tests). Nothing on chain checks the initial state, so the deployer must ensure that the
@@ -95,9 +95,9 @@ EELS included it.
   already sponsors the maximum number of pending frame transactions"), though EELS includes
   each of them run alone. Through the EOA sponsor, both are admitted
   (`results/nethermind/sponsor-cap.json`).
-  Each rotation broadcast that fails this way still spends a recovery leaf (a published
-  signature), so this is a way for a party *without* the operational key to burn recovery
-  capacity.
+  Re-broadcasting the same rotation costs nothing (the signer returns the same leaf and bytes,
+  `reused`). A new recovery leaf is spent only when the rotation's digest changes, for example to
+  try another sponsor (Phase 5 review, G6).
 - A contract sponsor cannot read its own storage or balance during mempool validation (the
   pool bans `SLOAD` outside the sender's storage, `BALANCE`, `SELFBALANCE`, `TIMESTAMP` and
   `NUMBER` in the validation prefix). A contract that "decides whom to pay for" must decide
@@ -155,6 +155,11 @@ recovery leaf is spent. It cannot stop recovery while recovery leaves remain, an
 costs it a transaction. The recovery holder can make the race harder by sending the rotation
 privately to a builder. Between the floor and the end of the recovery tree, `2^h_R − floor`
 leaves remain: 1,024 at H10.
+
+An attacker with more operational nonces than the recovery tree has leaves can win every race and
+exhaust recovery (Phase 5 review, G5): keygen accepts an H10 operational tree with K = 1 (1,024
+nonces) next to an H5 recovery tree (32 leaves). Deploy only with `2^h_R − floor > 2^h_op / K`.
+Nothing enforces this yet.
 
 A rotation whose `rotate` frame fails (an invalid or retired key, out of gas) is still included:
 the payment approval in a VERIFY frame takes the nonce and the fee. The floor does not move, so
@@ -238,10 +243,12 @@ pqaa frame-sync --dir REC --recovery-floor F'                       # F' = slot 
 above. A recovery key refuses `frame-sign`
 without `--recovery-floor`, and an operational key refuses `--recovery-floor`.
 
-If the rotation is included at another nonce than `N` (for example after it is re-signed later),
-the new tree's `n₀` in `key.json` is wrong. Its signatures then fall outside the account's window
-and are rejected, which wastes leaves but never reuses one. Generate the new key once the nonce is
-known.
+If the rotation is included at another nonce than `N` (for example after it is re-signed later,
+or after a reorg), the new tree's `n₀` in `key.json` is wrong. Its signatures then fall outside the
+account's window and are rejected, which wastes leaves but never reuses one. After the first
+signature, correcting `n₀` in `key.json` does not help (the store refuses the nonce), and the new key
+cannot be generated after the nonce is known, because the rotation carries it. The way out is
+another rotation (Phase 5 review, G4; `frame/results/nethermind-engine/rust-signer.json`, C4).
 
 ## Open
 

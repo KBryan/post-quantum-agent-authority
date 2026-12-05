@@ -1,0 +1,144 @@
+//! Open Phase 5 findings (docs/phase5-review-findings.md, G1-G4), as found by the recovery and
+//! governance review. Each test reproduces a finding and asserts the CURRENT, UNSAFE or unwanted
+//! behaviour, so that it passes today. When a finding is fixed, its test fails: invert it into the
+//! regression test the findings document names.
+
+use pqaa_signer::eip712::keccak256;
+use pqaa_signer::keystore::{Error, KeyStore, KeygenOptions, OpenOptions};
+use pqaa_signer::lms::{self, LmsType, OtsType};
+use std::path::{Path, PathBuf};
+
+fn dg(i: u32) -> [u8; 32] {
+    keccak256(&i.to_be_bytes())
+}
+fn sp(dir: &Path, ks: &KeyStore) -> PathBuf {
+    dir.join(format!("state-{}.bin", hex::encode(ks.key_id())))
+}
+fn leaf(ks: &KeyStore, d: &[u8; 32], s: &[u8]) -> u32 {
+    lms::hss_verify(ks.public_key(), d, s).unwrap().levels[0].0
+}
+fn rec(w: &Path) -> KeygenOptions {
+    let mut o = KeygenOptions::recovery(LmsType::H5, OtsType::W2);
+    o.witnesses = vec![w.to_path_buf()];
+    o
+}
+fn copy_dir(a: &Path, b: &Path) {
+    std::fs::create_dir_all(b).unwrap();
+    for e in std::fs::read_dir(a).unwrap() {
+        let e = e.unwrap();
+        if e.file_type().unwrap().is_file() {
+            std::fs::copy(e.path(), b.join(e.file_name())).unwrap();
+        }
+    }
+}
+
+/// G1: equivocation in a RECOVERY store (witness never rolled back) refuses every operation,
+/// including signing at a floor above the equivocating leaf and syncing past it. The
+/// recovery tree cannot be replaced on chain, so the account loses recovery permanently.
+#[test]
+fn g1_recovery_equivocation_disables_recovery_for_good() {
+    let t = tempfile::tempdir().unwrap();
+    let (p, w) = (t.path().join("p"), t.path().join("w"));
+    let ks = KeyStore::create_dir(&p, &rec(&w)).unwrap();
+    let (pp, wp) = (sp(&p, &ks), sp(&w, &ks));
+    let backup0 = std::fs::read(&pp).unwrap();
+    let w0 = std::fs::read(&wp).unwrap();
+    ks.recovery_sign(0, &dg(1)).unwrap(); // rotation attempt 1 (leaf 0)
+    drop(ks);
+    std::fs::write(&wp, &w0).unwrap(); // the witness write was lost (crash)
+    let with_d1 = std::fs::read(&pp).unwrap(); // a later backup of the primary
+    std::fs::write(&pp, &backup0).unwrap(); // primary restored to an earlier backup
+    let ks = KeyStore::open_dir(&p, &[]).unwrap();
+    assert!(ks.take_warnings().is_empty(), "rollback invisible");
+    let (l, ..) = ks.recovery_sign(0, &dg(2)).unwrap();
+    assert_eq!(l, 0);
+    drop(ks);
+    std::fs::write(&pp, &with_d1).unwrap(); // later backup comes back
+    assert!(matches!(KeyStore::open_dir(&p, &[]), Err(Error::Equivocation { leaf: 0, .. })));
+    // no operator path out: retire/repair options do not help, nothing signs at floor 5
+    let r = KeyStore::open_dir_with(&p, &[], &OpenOptions::default());
+    assert!(matches!(r, Err(Error::Equivocation { .. })), "{r:?}");
+}
+
+/// G3: a copied key directory plus a copied witness, with the witness list edited (ADV-OP)
+/// and the originals retired while they still exist, yields two live stores of one seed.
+/// Both hand out the same leaf for different digests. `--retire-replica` does not check
+/// that the retired replica is gone.
+#[test]
+fn g3_copy_and_retire_forks_the_store() {
+    let t = tempfile::tempdir().unwrap();
+    let (p, w) = (t.path().join("p"), t.path().join("w"));
+    let ks = KeyStore::create_dir(&p, &rec(&w)).unwrap();
+    ks.recovery_sign(0, &dg(1)).unwrap(); // leaf 0
+    drop(ks);
+    let (p2, w2) = (t.path().join("p2"), t.path().join("w2"));
+    copy_dir(&p, &p2);
+    copy_dir(&w, &w2);
+    let kj = p2.join("key.json");
+    let s = std::fs::read_to_string(&kj).unwrap();
+    let wc = std::fs::canonicalize(&w).unwrap();
+    let w2c = std::fs::canonicalize(&w2).unwrap();
+    std::fs::write(&kj, s.replace(wc.to_str().unwrap(), w2c.to_str().unwrap())).unwrap();
+    assert!(matches!(KeyStore::open_dir(&p2, &[]), Err(Error::ReplicaDropped { .. })));
+    let opts = OpenOptions { retire_replicas: vec![p.clone(), w.clone()], ..Default::default() };
+    let b = KeyStore::open_dir_with(&p2, &[], &opts).expect("retire of live replicas accepted");
+    let a = KeyStore::open_dir(&p, &[]).expect("original still opens");
+    let (la, sa, _) = a.recovery_sign(0, &dg(10)).unwrap();
+    let (lb, sb, _) = b.recovery_sign(0, &dg(20)).unwrap();
+    assert_eq!((leaf(&a, &dg(10), &sa), leaf(&b, &dg(20), &sb)), (1, 1));
+    assert_eq!((la, lb), (1, 1), "leaf 1 signed for two digests");
+}
+
+/// G2: "Missing state files" procedure for a recovery key. Leaves 0..3 were published in
+/// four lost races (floor stays 0 on chain). The primary is restored from a backup taken
+/// before them and the witness is wiped. The error's `next` (0) equals what the chain shows
+/// (floor 0), so the documented comparison passes; after the repair, leaf 0 signs a second
+/// digest.
+#[test]
+fn g2_missing_state_check_cannot_see_lost_race_leaves() {
+    let t = tempfile::tempdir().unwrap();
+    let (p, w) = (t.path().join("p"), t.path().join("w"));
+    let ks = KeyStore::create_dir(&p, &rec(&w)).unwrap();
+    let pp = sp(&p, &ks);
+    let wp = sp(&w, &ks);
+    let backup0 = std::fs::read(&pp).unwrap();
+    for i in 0..4 {
+        assert_eq!(ks.recovery_sign(0, &dg(i)).unwrap().0, i); // published, nonce taken
+    }
+    drop(ks);
+    std::fs::write(&pp, &backup0).unwrap();
+    std::fs::remove_file(&wp).unwrap();
+    let e = KeyStore::open_dir(&p, &[]).err().unwrap();
+    assert!(matches!(e, Error::ReplicaStateMissing { .. }), "{e:?}");
+    let chain_floor = 0u32; // slot 5: no rotation succeeded
+    let opts = OpenOptions { repair_missing_replicas: vec![w.clone()], ..Default::default() };
+    let ks = KeyStore::open_dir_with(&p, &[], &opts).unwrap();
+    assert!(ks.status().unwrap().next >= chain_floor, "documented check passes");
+    ks.recovery_sync(chain_floor).unwrap();
+    let (l, s, reused) = ks.recovery_sign(chain_floor, &dg(99)).unwrap();
+    assert_eq!((l, reused, leaf(&ks, &dg(99), &s)), (0, false, 0), "leaf 0 reused");
+}
+
+/// G4: the rotation lands one nonce later than planned (lost race, re-signed with the same new
+/// key). The new key's window for the chain's current nonce is then permanently unavailable,
+/// even after correcting n0 in key.json once a leaf was used.
+#[test]
+fn g4_wrong_n0_cannot_be_corrected_after_first_signature() {
+    let t = tempfile::tempdir().unwrap();
+    let (p, w) = (t.path().join("p"), t.path().join("w"));
+    let mut o = KeygenOptions::frame(LmsType::H5, OtsType::W2, 4, 6); // planned rotation nonce 5
+    o.witnesses = vec![w.clone()];
+    let ks = KeyStore::create_dir(&p, &o).unwrap();
+    // rotation actually landed at nonce 6: chain n0 = 7, chain window for nonce 7 is [0,4)
+    let (l, ..) = ks.frame_sign(7, &dg(1)).unwrap();
+    assert_eq!(l, 4, "store window [4,8) is rejected on chain");
+    drop(ks);
+    let kj = p.join("key.json");
+    let s = std::fs::read_to_string(&kj).unwrap();
+    let mut v: serde_json::Value = serde_json::from_str(&s).unwrap();
+    v["frame"]["startNonce"] = serde_json::json!(7);
+    std::fs::write(&kj, v.to_string()).unwrap();
+    let ks = KeyStore::open_dir(&p, &[]).unwrap();
+    let r = ks.frame_sign(7, &dg(2));
+    assert!(matches!(r, Err(Error::NonceWindowExhausted { .. })), "{r:?}");
+}

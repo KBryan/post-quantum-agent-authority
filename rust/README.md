@@ -133,7 +133,10 @@ from `key.json` or a witness added with `--witness` was left off, every operatio
 rolled back and run `pqaa status --retire-replica DIR` (`OpenOptions::retire_replicas`)
 once; like the repair flag it applies to that open only and is not taken by the commands
 that hand out leaves or signatures. A copied key directory refuses to open for the same
-reason (it records the original primary), which keeps one seed in one store. Moving a key
+reason (it records the original primary). This does not keep one seed in one store if the
+operator also copies the witness, edits the copy's witness list and retires the originals while
+they still exist: both stores then sign the same leaf (Phase 5 review G3,
+`tests/phase5_open_findings.rs`). Retire only replicas that are really gone. Moving a key
 directory needs `--retire-replica OLD_DIR` once.
 
 ### State machine
@@ -325,7 +328,9 @@ What to do:
    digests.
 3. Treat the key as one whose consumption record can no longer be trusted, and move the
    account to a new key. A frame account with a recovery key rotates with it
-   (`frame/ROTATION.md`). An ERC-1271 master key's `Rotate` is signed by this same store, so
+   (`frame/ROTATION.md`). If the equivocating store **is** the recovery key, this is not
+   possible: the recovery tree cannot be replaced on chain, and the account keeps only its
+   operational tree (Phase 5 review G1). An ERC-1271 master key's `Rotate` is signed by this same store, so
    it is not available while the store refuses. Recovering such an account is not covered here.
 
 A repair that burns the equivocating leaves and keeps everything else is safe (it releases no
@@ -340,7 +345,10 @@ continue from the stale `next` and reuse leaves (test
 `rolled_back_primary_with_wiped_witness_is_refused`). So the store refuses
 (`ReplicaStateMissing`) on every operation, on an open handle as well as on open. The
 error lists the missing replicas and the `next` of each replica that still has a state
-file, so the operator can compare it with the on-chain nonce.
+file, so the operator can compare it with the on-chain nonce. **Not for a recovery key**: the
+chain shows only its floor, and recovery leaves spent in lost races never reach it, so a
+rolled-back recovery store passes this comparison and can sign a recovery leaf twice (Phase 5
+review G2, `tests/phase5_open_findings.rs`). Do not repair a recovery store from the floor.
 
 To repair, check that no replica was rolled back, then open once naming each missing
 replica: `OpenOptions { repair_missing_replicas: vec![dir] }` (`KeyStore::open_with`), or
@@ -383,7 +391,7 @@ The crash test catches this (see "Sabotage checks" below).
 
 ## What is tested vs assumed
 
-`cargo test --release` runs 101 tests in about 30 s. Each property test counts
+`cargo test --release` runs 106 tests in about 35 s (4 of them reproduce open Phase 5 findings, `tests/phase5_open_findings.rs`). Each property test counts
 once. The real-process kill test needs a test-only feature and adds 3:
 `cargo test --release --features crash-points --target-dir target/crash-points --test kill_boundaries` (its own target directory, so that the
 pausing build never replaces `target/release/pqaa`).
@@ -411,6 +419,7 @@ pausing build never replaces `target/release/pqaa`).
 | Old primary restored while the witness is newer → `RollbackDetected`, continue from max, no reuse, primary repaired | [TEST] | `rollback_of_primary_is_detected_and_no_leaf_is_reused` |
 | All replicas restored → reuse is possible (A-MONO is necessary); chain sync protects only consumed leaves | [TEST] | `amono_all_replicas_rolled_back` |
 | 8 threads × 25 reserves, 6 independent handles, and 12 processes × 3 CLI reserves → all leaves unique and contiguous | [TEST] | `threads_…`, `independent_handles_…`, `processes_…` |
+| Concurrency and process death together: 8 rounds of 12 concurrent `pqaa frame-sign` processes, a third SIGKILLed, every killed digest asked again. No leaf signs two digests, every signature verifies with an in-window leaf `Bound` to its digest, and a repeat returns the same leaf and bytes. More than half the requests are refused because a later nonce signed first burns earlier windows (liveness). A mutant without the inter-process lock fails, through racing state-file writes | [TEST] real processes | `processes_frame_sign_under_kills` |
 | Exhaustion reserve: normal reserves stop at `capacity − 1`; only rotation gets the last leaf | [TEST] | `exhaustion_reserve` |
 | EIP-712 encoder matches the EIP-712 specification's `Mail` example (domain separator, struct hash, digest) | [TEST] KAT | `eip712::tests` |
 | Committed `rust-lms.json` equals the generator's output; CLI `digest` matches the KATs | [TEST] | `tests/vectors_cli.rs` |

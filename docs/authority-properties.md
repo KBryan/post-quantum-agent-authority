@@ -339,7 +339,7 @@ In single-domain configurations `AP4Leaf` is vacuous: every message carries the 
 **Acceptance:**
 
 - **Phase 3 [MC]:** `AP4Leaf` and `AP4Key` hold in `FS_TwoChains_SharedStore` and in a new two-namespace `KeyStoreFrame` configuration, and the new controls violate.
-- **[TEST]** (existing; Phase 5 re-runs): `one_purpose_per_key`, `copied_key_directory_is_refused`.
+- **[TEST]** (existing; Phase 5 re-runs): `one_purpose_per_key`, `copied_key_directory_is_refused`, both passing in the Phase 5 `cargo test --release`.
 
 ## 6. AP5: retired authority exclusion
 
@@ -380,7 +380,9 @@ AP5NoReinstall == no rotation installs a tree that was ever retired   \* PqaaFra
 **Acceptance:**
 
 - **Phase 3 [MC]:** `AP5_F1` holds in `FS_Safe_A` and `FS_Safe_B` with `CompromiseRetired` and `LeakNeedsFinality`. The controls violate. F2 is not modelled; it is stated as **ASSUMED (A-FFG)**.
-- **Phase 5 [TEST]:** a Nethermind reorg that drops a rotation (not yet run on Nethermind; `stateful-signer-security.md` §12).
+- **Phase 5 [TEST]:** a Nethermind reorg that drops a rotation.
+  - **Done:** `frame/nethermind_engine.py reorg` and `rust-signer`, with blocks imported through the Engine API and EELS computing each one. At every head the authority state is the same on both clients.
+  - **Also found:** orphaned rotation bytes are valid again wherever their nonce is open; the execution client follows a consensus client that moves finality backwards (AP5 after finality rests on A-FFG); a rotation moved to another nonce leaves the new key's `n0` wrong (liveness). See `docs/threat-model.md` T13.
 
 ## 7. AP6: recoverable authority
 
@@ -424,10 +426,16 @@ The recovery tree is finite and cannot itself be rotated. That is Workstream B, 
 
 - **Phase 3 [MC]:** `AP6Live` holds in `FS_Live_Rot`, and each control violates.
 - **[TEST]** (existing): sponsored rotation on EELS and Nethermind, re-run in Phase 5.
+  - Phase 5: `eels_rotation.py` gives 43 of 43 cases as expected, and its CSV output reproduced byte for byte.
+  - `nethermind_run.py rotation` on a fresh node gives 43 cases and 66 transactions with no disagreement.
+  - By direct block validation, `nethermind_engine.py rotation` gives 43 cases agreeing, including the final authority state.
+  - `exhaustion` covers operational and recovery exhaustion on both clients.
 
 ## 8. AP7: bounded authorisation
 
 **Claim.** No party can change an execution-relevant field of an included transaction beyond what the signer committed to.
+
+**Limit (Phase 5 review, S1).** Under strategy A and on the rotation account, the bytes of an extra signature entry with an empty `msg` are not committed (the canonical hash replaces them by their length), yet execution can read them (`SIGDATACOPY`). A third party can rewrite them, which also changes the transaction hash. The accounts never read those entries, so their authority is unaffected. A frame that trusts such data is not covered by this claim (`frame/eels_phase5_review.py` A1).
 
 ```tla
 AP7_S == \A d : \A i \in 1 .. Len(chain[d]) : LET tx == chain[d][i] IN
@@ -505,7 +513,7 @@ This document makes no TLA+ claim for AP8. The property belongs to the protocol,
 
 **Acceptance:**
 
-- **Phase 5 [TEST]:** the control above, on both clients.
+- **Phase 5 [TEST]:** the control above, on both clients. **Done** (`frame/nethermind_engine.py verify-effects`): `SSTORE`, `TSTORE`, `LOG0`, a `CALL` with value, `CREATE`, `CREATE2` and `SELFDESTRUCT` in `VERIFY` each make the transaction invalid as a block on Nethermind and on EELS; the controls (`APPROVE` only, a `CALL` without value, a `CALL` or `DELEGATECALL` into a storage writer) are valid and write nothing. Nethermind's pool also refuses the value-free `CALL`, which consensus allows.
 - **INSP** in every review (§10): no PQAA account's `VERIFY` path writes state.
 
 ## 10. Relation to `P1`–`P9` and the existing invariants
