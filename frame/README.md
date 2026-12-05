@@ -212,6 +212,7 @@ asks the signer for, and has EELS execute the result. The rows in
 | rotation: a fee variant, then a retry of the first | 1, then 0 (`reused`) | |
 | `frame-sync --recovery-floor 5` on the recovery key | `next = 5`, 3 burnt | |
 | rotation: the account drained (balance 0), a sponsored rotation T1 → T2 at nonce 4 (`--recovery-floor 1`) | 5 | included, frames `[1, 1, 1]`; the account ends with T2, `n₀ = 5`, recovery floor 6 |
+| rotation: an EOA sponsor (no code, secp256k1 entry 1 signed in Python) pays for the rotation T2 → T3 at nonce 5 (`--recovery-floor 6`) and T3's first transaction at nonce 6, one block; `pqaa frame-hash` = EELS for both | 6, 0 | each included; the account ends with T3, `n₀ = 6`, recovery floor 7, three retired trees |
 
 The rust tests check the signature hash against EELS directly (`frame/sighash_vectors.py` writes
 `rust/tests/data/frame_sighash.json`; `rust/tests/frame_sighash.rs`).

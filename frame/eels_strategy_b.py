@@ -53,11 +53,17 @@ def tx_json(key, nonce, max_fee=CAP, prio=1, cap=CAP, sender=None, chain_id=er.C
 _last_signers = []  # the signer objects of the last to_tx (tx.sign() replaces them by bytes)
 
 
-def to_tx(j, sig: bytes, key) -> Transaction:
-    """The EELS transaction for JSON `j`; every empty-msg ARBITRARY entry carries `sig`."""
+def to_tx(j, sig: bytes, key, eoas=()) -> Transaction:
+    """The EELS transaction for JSON `j`; every empty-msg ARBITRARY entry carries `sig`. A
+    secp256k1 entry (scheme 1) is signed by the EOA in `eoas` whose address is its signer."""
     sigs = []
     _last_signers.clear()
     for s in j["signatures"]:
+        if s["scheme"] == 1:
+            (eoa,) = [e for e in eoas if str(e).lower() == s["signer"].lower()]
+            assert s["msg"] == "0x" and s["signatureLength"] == 65
+            sigs.append(eoa)
+            continue
         assert s["msg"] == "0x" and s["signer"] == "0x" and s["scheme"] == 0
         signer = er.LmsSigner(key, 0, fixed=sig, extra=s["signatureLength"] - key.signature_length())
         _last_signers.append(signer)

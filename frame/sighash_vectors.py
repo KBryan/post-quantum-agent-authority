@@ -122,6 +122,16 @@ cases = [
          [frame(1, 1, None, 1, 0, 0, b""), frame(0, 0, 0xDEAD, 0, 0, 0, b"\x00"),
           frame(2, 0, R, 55, 56, 2**8, b"x" * 55), frame(2, 0, R, 0, 0, 0, b"y" * 56)],
          [sig(0, b"", b"", bytes(4624)), sig(2, b"\x00" * 64, bytes([7]) * 32, bytes(64))], 99, 98),
+    # An EOA-sponsored rotation (frame/ROTATION.md): recovery VERIFY with the tag, a payment-only
+    # VERIFY on a code-less EOA, rotate(); entry 1 a secp256k1 entry over the canonical hash, so
+    # its 65 signature bytes are elided to their length.
+    case("rotation_eoa_sponsor_elided_secp", 1, 5, S,
+         [frame(1, 2, None, 280_000, 0, 0, bytes.fromhex(
+             "fd6397c73cdc4ab602922da23a7cca58c8a754a8943f31271c8da756a354ab98")),
+          frame(1, 1, 0xF52B978D064A638E263AD7B397172E414C20BA84, 10_000, 0, 0, b""),
+          frame(2, 0, None, 100_000, 400_000, 0, bytes.fromhex("ed296e9c") + bytes(64))],
+         [sig(0, b"", b"", bytes(4464)), sig(1, addr(0xF52B978D064A638E263AD7B397172E414C20BA84), b"", bytes(65))],
+         10**17, 1),
     case("blobs", 1, 4, S, [frame(*V), frame(*W)], [sig(0, b"", b"", bytes(2512))], 10**18, 10**9,
          blobs=[b"\x01" + bytes(31), bytes([0xAB]) * 32]),
 ]

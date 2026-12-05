@@ -25,6 +25,11 @@ What it checks (writes frame/results/rust-signer-e2e.json):
      a frame after it), and a fee variant of the rotation uses the next recovery leaf. Then the
      account is drained (balance 0): the recovery key signs a sponsored rotation to T2 (a
      sponsor's VERIFY frame pays), which EELS includes.
+  9. EOA sponsor: the drained account rotates T2 -> T3 and T3 sends its first transaction, in
+     one EELS block, both paid by a code-less EOA through the protocol's default VERIFY code
+     (a secp256k1 signature entry 1). `pqaa frame-hash` includes the EOA's entry (signer
+     address, elided 65-byte signature) and equals the hash EELS signs; `pqaa` signs both LMS
+     entries, the EOA signs entry 1.
 """
 
 import json
@@ -354,6 +359,50 @@ def rotation(work, log):
                opKeyIsT2=post2[0] == word0(t2), n0=post2[2], recoveryFloor=post2[5])
     row["ok"] = (row["hashMatchesEels"] and out["leaf"] == 5 and res2[0]["outcome"] == "included"
                  and res2[0]["frames"] == [1, 1, 1] and row["opKeyIsT2"] and (post2[2], post2[5], nonce2) == (5, 6, 5))
+    log.append(row)
+    print(row)
+
+    # 9. EOA sponsor: T2 -> T3 at nonce 5 (recovery floor 6), then T3 at nonce 6. Balance 0.
+    eoa = erot.EOA_SPONSOR
+    eoa_entry = {"scheme": 1, "signer": str(eoa), "msg": "0x", "signatureLength": 65}
+    eoa_frame = {"mode": 1, "flags": 1, "target": str(eoa), "executionGas": 10_000, "stateGas": 0,
+                 "value": "0x0", "data": "0x"}
+
+    def eoa_tx(key, nonce, frames):
+        j = tx(key, nonce, frames)
+        j["signatures"].append(eoa_entry)
+        return j
+
+    t3_dirs, t3, _ = keygen("rot-t3", "--frame-k", erot.K, "--frame-n0", 6)
+    rc, rot3 = pqaa("frame-rotate-data", "--dir", t3_dirs[0], "--witness", t3_dirs[1])
+    assert rc == 0, rot3
+    j_rot = eoa_tx(rk, 5, [sp_frames[0], eoa_frame, dict(rot_frames[1], data=rot3["data"])])
+    j_op = eoa_tx(t3, 6, [{"mode": 1, "flags": 2, "target": None, "executionGas": erot.SPONSORED_VERIFY_GAS,
+                           "stateGas": 0, "value": "0x0", "data": "0x"}, eoa_frame])
+    st3 = {k: v for k, v in post2.items() if k != "retired"}
+    for slot in post2["retired"]:
+        st3[slot] = 1
+    signed3, rows3 = [], []
+    for label, dirs, key, j, extra, want_leaf in [
+        ("rot-eoa-sponsored-rotation", r_dirs, rk, j_rot, ("--recovery-floor", post2[5]), 6),
+        ("rot-eoa-sponsored-t3-nonce6", t3_dirs, t3, j_op, (), 0),
+    ]:
+        rc, out, h = sign(dirs, j, *extra)
+        assert rc == 0, (label, out)
+        t = eb.to_tx(j, bytes.fromhex(out["signature"][2:]), key, eoas=[eoa])
+        asked = "0x" + bytes(eb._last_signers[0].last_message).hex()
+        signed3.append(t)
+        rows3.append(dict(label=label, leaf=out["leaf"], hashMatchesEels=h == asked == out["sigHash"],
+                          leafOk=out["leaf"] == want_leaf))
+    res3, post3, nonce3 = erot.run_block(signed3, st3, account_nonce=nonce2, account=account, balance=0)
+    for row, r, want in zip(rows3, res3, ([1, 1, 1], [1, 1])):
+        row.update(outcome=r["outcome"], frames=r.get("frames"))
+        row["ok"] = row["hashMatchesEels"] and row["leafOk"] and r["outcome"] == "included" and r["frames"] == want
+        log.append(row)
+        print(row)
+    row = dict(label="rot-eoa-account-after", opKeyIsT3=post3[0] == word0(t3), n0=post3[2],
+               recoveryFloor=post3[5], accountNonce=nonce3, retired=len(post3["retired"]))
+    row["ok"] = row["opKeyIsT3"] and (post3[2], post3[5], nonce3, len(post3["retired"])) == (6, 7, 7, 3)
     log.append(row)
     print(row)
 
