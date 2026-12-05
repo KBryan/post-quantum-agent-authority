@@ -105,7 +105,7 @@ differs, so no v1 signature is valid under v2.
 |---|---|
 | The Yul encoder computes the same `D` as `strategy_b.py` | [TEST] EELS: every included strategy-B transaction (45 measured, 14 in the case table) verifies a signature over the reference `D` |
 | The Rust encoder (`FrameTx::fee_agnostic_digest`) computes the same `D` as `strategy_b.py` | [TEST] 20 vectors from `strategy_b_vectors.py` (`rust/tests/frame_strategy_b.rs`), 6 with protocol-validated entries; 8 invalid entries refused by both with the same error |
-| Protocol-validated entries work, and their resolved signer is in `D` | [TEST] EELS (`eels_rotation_b.py`), on `PqaaFrameAccountB` and `PqaaFrameAccountRB`: a drained account paid for by an EOA sponsor and by `SigSponsor`, each at two fees with the same LMS bytes, is included. An unused secp256k1 entry whose signer is swapped after signing is rejected; its control is included. Rust: the signer and `msg` change `D`, the bytes do not. Nethermind: the same cases, identical. Rust end to end: `pqaa frame-sign --strategy b` signs an EOA-sponsored transaction, included; its fee variant reuses the leaf |
+| Protocol-validated entries work, and their resolved signer is in `D` | [TEST] EELS (`eels_rotation_b.py`), on `PqaaFrameAccountB` and `PqaaFrameAccountRB`: a drained account paid for by an EOA sponsor, by `SigSponsor` (secp256k1) and by `P256Sponsor` (P256), each at two fees with the same LMS bytes, is included. An unused secp256k1 or P256 entry whose signer is swapped after signing is rejected; its control is included. Rust: the signer and `msg` change `D`, the bytes do not. Nethermind: the same cases, identical. Rust end to end: `pqaa frame-sign --strategy b` signs an EOA-sponsored transaction, included; its fee variant reuses the leaf |
 | Rust equals Yul directly | [TEST] `rust_signer_e2e.py`: `pqaa frame-sign --strategy b` signatures are included on EELS |
 | Fees are out of `D`; every other field is in it | [TEST] Rust: 18 field changes each change `D`, fee changes do not. EELS: each of 10 changes made after signing is rejected, and its control (the same change, re-signed) is included, so the rejection comes from `D` alone |
 | One leaf serves every fee variant | [TEST] EELS: the same signature bytes are included at `max_fee` = cap, cap/2, and another priority fee. Rust end to end: four fee variants, one leaf (`reused`), all included |
@@ -157,8 +157,8 @@ limit), each of which is a new `D`.
 
 - Not audited. The encoding is hand-written: an omission is an authorisation bug, which is the
   class of risk the EIP warns about for unchecked fields.
-- P256 entries are covered by the encoders and the vectors, not by an on-chain run: the EELS
-  test harness here has no P256 signer.
+- A P256 entry and a secp256k1 entry cannot share a resolved signer (their keys hash to
+  different addresses), so the scheme word's role is tested off chain only.
 - Version 2 has had one independent review: no Critical, High or Medium issue. Its findings
   are fixed (an all-zero explicit `msg`, and one input form in Python and Rust) or documented
   above (resolved-signer forms, explicit-`msg` byte cost, gas per entry kind).

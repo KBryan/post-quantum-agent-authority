@@ -225,6 +225,8 @@ def chainspec(spaceneth: pathlib.Path) -> None:
                             "storage": {hex(k): "0x" + v.to_bytes(32, "big").hex() for k, v in storage.items()}}
     accounts[str(erot.SIG_SPONSOR)] = {"balance": hex(erot.SPONSOR_BALANCE),
                                        "code": "0x" + erot.SIG_SPONSOR_CODE.hex()}
+    accounts[str(erot.P256_SPONSOR)] = {"balance": hex(erot.SPONSOR_BALANCE),
+                                        "code": "0x" + erot.P256_SPONSOR_CODE.hex()}
     for a in sponsor_cap_accounts() + [p["account"] for p in sponsor_state_plan()] + sponsor_sig_accounts():
         accounts[str(a)] = {
             "balance": "0x0",

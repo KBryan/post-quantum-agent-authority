@@ -22,14 +22,15 @@ import eels_run as er  # noqa: E402
 import eels_strategy_b as eb  # noqa: E402
 import strategy_b as sb  # noqa: E402
 from eels_rotation import OK, FAIL, R, T0, T1, T2, word0, rotate_data, storage  # noqa: E402
-from execution_testing import EOA  # noqa: E402
+from execution_testing import EOA, P256Signer  # noqa: E402
 
 ROOT = pathlib.Path(__file__).resolve().parent
 CODE_RB = bytes.fromhex((ROOT / "out" / "PqaaFrameAccountRB.hex").read_text().strip())
 CAP = eb.CAP
 TAG_INT = int.from_bytes(erot.RECOVERY_TAG, "big")
 OTHER_EOA = EOA(key=0xB0B)  # a secp256k1 signer that no frame checks
-EOAS = [erot.EOA_SPONSOR, erot.AUTHORISER, OTHER_EOA]
+OTHER_P256 = P256Signer(0xB0B)  # a P256 signer that no frame checks
+EOAS = [erot.EOA_SPONSOR, erot.AUTHORISER, OTHER_EOA, erot.P256_AUTHORISER, OTHER_P256]
 
 
 def sp_json(target):
@@ -39,8 +40,10 @@ def sp_json(target):
 
 
 def secp_entry(signer):
-    """A secp256k1 entry over the canonical hash, by `signer`, as JSON."""
-    return {"scheme": 1, "signer": str(signer), "msg": "0x", "signatureLength": 65}
+    """A protocol-validated entry over the canonical hash, by `signer`, as JSON: secp256k1 for
+    an EOA, P256 for a P256Signer."""
+    return {"scheme": int(signer.signature_scheme), "signer": str(signer), "msg": "0x",
+            "signatureLength": signer.signature_length}
 
 
 def op_json(key, nonce, sender, chain_id, max_fee=CAP, prio=1, cap=CAP, sponsor=None):
@@ -143,7 +146,8 @@ def cases(sender=erot.ACCOUNT, chain_id=er.CHAIN_ID) -> list:
         entry 1 (empty msg) is added for the first two, or for `signer` if given; D is signed
         with entry 1's signer replaced by `d_signer` if given (a relayer swapping it)."""
         j2 = op_json(key, nonce, sender, chain_id, sponsor=sp_json(sponsor), **fee)
-        signer = signer or {erot.EOA_SPONSOR: erot.EOA_SPONSOR, erot.SIG_SPONSOR: erot.AUTHORISER}.get(sponsor)
+        signer = signer or {erot.EOA_SPONSOR: erot.EOA_SPONSOR, erot.SIG_SPONSOR: erot.AUTHORISER,
+                            erot.P256_SPONSOR: erot.P256_AUTHORISER}.get(sponsor)
         if signer is not None:
             j2["signatures"].append(secp_entry(signer))
         signed = j2 if d_signer is None else {**j2, "signatures": [j2["signatures"][0], secp_entry(d_signer)]}
@@ -166,7 +170,7 @@ def cases(sender=erot.ACCOUNT, chain_id=er.CHAIN_ID) -> list:
 
     # 6. D v2: protocol-validated entries, on this account and on PqaaFrameAccountB.
     for code, label, st in [(CODE_RB, "rb", None), (eb.CODE_B, "b", er.account_storage(T0))]:
-        for sp, name in [(erot.EOA_SPONSOR, "eoa"), (erot.SIG_SPONSOR, "sig")]:
+        for sp, name in [(erot.EOA_SPONSOR, "eoa"), (erot.SIG_SPONSOR, "sig"), (erot.P256_SPONSOR, "p256")]:
             case(f"{label}_drained_{name}_sponsored_operational", [opb_sp(T0, 4, 1, sp)], [[OK, OK, OK]],
                  balance=0, st=st, code=code)
             # A fee variant: the same LMS signature (same D), the sponsor re-signs the canonical hash.
@@ -178,6 +182,24 @@ def cases(sender=erot.ACCOUNT, chain_id=er.CHAIN_ID) -> list:
              balance=0, st=st, code=code)
         case(f"{label}_unused_secp_entry_control",
              [opb_sp(T0, 4, 1, erot.SPONSOR, signer=OTHER_EOA)], [[OK, OK, OK]], balance=0, st=st, code=code)
+        # The same for a P256 entry: its resolved signer is keccak256(qx || qy)[12:].
+        case(f"{label}_unused_p256_entry_signer_swapped",
+             [opb_sp(T0, 4, 1, erot.SPONSOR, signer=OTHER_P256, d_signer=erot.P256_AUTHORISER)], ["rejected"],
+             balance=0, st=st, code=code)
+        case(f"{label}_unused_p256_entry_control",
+             [opb_sp(T0, 4, 1, erot.SPONSOR, signer=OTHER_P256)], [[OK, OK, OK]], balance=0, st=st, code=code)
+        # A P256 entry swapped for a secp256k1 entry by the same address is impossible (the two
+        # keys hash to different addresses), so the scheme word is tested off chain only.
+    # P256Sponsor pays only for its own key's P256 entry; a recovery rotation can use it too.
+    p256_frame = erot.Frame(mode=1, flags=1, target=erot.P256_SPONSOR, gas_limit=10_000, state_gas_limit=0)
+    case("p256_sponsor_other_p256_key", [opb_sp(T0, 4, 1, erot.P256_SPONSOR, signer=OTHER_P256)], ["rejected"],
+         balance=0)
+    case("p256_sponsor_secp256k1_entry", [opb_sp(T0, 4, 1, erot.P256_SPONSOR, signer=erot.AUTHORISER)],
+         ["rejected"], balance=0)
+    case("drained_p256_sponsored_rotation",
+         [erot.tx(er.LmsSigner(R, 0), 1, [rec_exec, p256_frame, erot.self_frame(rotate_data(T1))],
+                  extra_sigs=[erot.P256_AUTHORISER], **kw)],
+         [[OK, OK, OK]], balance=0, post={0: word0(T1), 2: 2, 5: 1})
     out.append(dict(name="cross_chain_b", txs=[signed_b(T0, 4, op_json(T0, 1, sender, chain_id + 1))],
                     expect=["rejected"], storage=storage(T0, R), account_nonce=1, post={}, balance=erot.BALANCE,
                     code=CODE_RB))
@@ -210,12 +232,13 @@ def main() -> None:
             for fee in (dict(), dict(max_fee=CAP // 2), dict(prio=7))}
     assert len(sigs) == 1, "fee variants must share one signature"
     # With a sponsor's secp256k1 entry too (D v2): the entry's signer is in D, its bytes are not.
-    sponsored = set()
-    for fee in (dict(), dict(max_fee=CAP // 3, prio=5)):
-        j = op_json(T0, 1, erot.ACCOUNT, er.CHAIN_ID, sponsor=sp_json(erot.EOA_SPONSOR), **fee)
-        j["signatures"].append(secp_entry(erot.EOA_SPONSOR))
-        sponsored.add(bytes(eb.sign_d(T0, 4, j)))
-    assert len(sponsored) == 1, "sponsored fee variants must share one LMS signature"
+    for sp, signer in [(erot.EOA_SPONSOR, erot.EOA_SPONSOR), (erot.P256_SPONSOR, erot.P256_AUTHORISER)]:
+        sponsored = set()
+        for fee in (dict(), dict(max_fee=CAP // 3, prio=5)):
+            j = op_json(T0, 1, erot.ACCOUNT, er.CHAIN_ID, sponsor=sp_json(sp), **fee)
+            j["signatures"].append(secp_entry(signer))
+            sponsored.add(bytes(eb.sign_d(T0, 4, j)))
+        assert len(sponsored) == 1, f"{sp}: sponsored fee variants must share one LMS signature"
     rows, bad = [], []
     for c in cases():
         steps, post, nonce = erot.run_block(c["txs"], c["storage"], c["account_nonce"], code=c["code"],

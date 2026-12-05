@@ -370,7 +370,7 @@ uses no MUST about wallets, which the protocol cannot enforce.
   back. Neither is guaranteed in a real fee market.
 - HSS (`L > 1`) to extend capacity is not supported by the account or the frame verifier.
 - Rotation (M2) exists in a variant, `PqaaFrameAccountR`, which is not audited, and with
-  strategy B on its operational path in `PqaaFrameAccountRB` (31 cases on EELS and Nethermind,
+  strategy B on its operational path in `PqaaFrameAccountRB` (42 cases on EELS and Nethermind,
   identical; one independent review of the combination, no Critical, High or Medium issue).
   Strategy B's digest is at v2, which admits protocol-validated sponsor entries (one
   independent review, no Critical, High or Medium issue). Its recovery

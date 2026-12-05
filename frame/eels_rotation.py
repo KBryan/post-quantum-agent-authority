@@ -21,7 +21,8 @@ import sys
 ROOT = pathlib.Path(__file__).resolve().parent
 sys.path.insert(0, str(ROOT))
 import eels_run as er  # noqa: E402
-from execution_testing import EOA, Account, Address, Alloc, Environment, Frame, FrameSignature, Hash, Transaction  # noqa: E402
+from execution_testing import (  # noqa: E402
+    EOA, Account, Address, Alloc, Environment, Frame, FrameSignature, Hash, P256Signer, Transaction)
 from execution_testing.base_types.signer_types import FrameSignatureScheme  # noqa: E402
 from execution_testing.client_clis.clis.execution_specs import ExecutionSpecsTransitionTool  # noqa: E402
 from execution_testing.client_clis.transition_tool import TransitionTool  # noqa: E402
@@ -119,6 +120,10 @@ EOA_SPONSOR = EOA(key=0x5EED)
 # entry 1 is a secp256k1 entry over the canonical hash by AUTHORISER. Test keys only.
 SIG_SPONSOR = Address(0x9A9A0000000000000000000000000000000000E2)
 SIG_SPONSOR_CODE = bytes.fromhex((er.ROOT / "out" / "SigSponsor.hex").read_text().strip())
+# The same for a P256 authoriser (yul/P256Sponsor.yul): the default code accepts only secp256k1.
+P256_SPONSOR = Address(0x9A9A0000000000000000000000000000000000E3)
+P256_SPONSOR_CODE = bytes.fromhex((er.ROOT / "out" / "P256Sponsor.hex").read_text().strip())
+P256_AUTHORISER = P256Signer(0xA11CE)
 AUTHORISER = EOA(key=0xA11CE)
 
 
@@ -139,6 +144,7 @@ def run_block(txs, st, account_nonce=1, code=CODE_R, account=ACCOUNT, chain_id=e
                  SPONSOR: Account(code=SPONSOR_CODE, balance=SPONSOR_BALANCE),
                  EOA_SPONSOR: Account(balance=SPONSOR_BALANCE),
                  SIG_SPONSOR: Account(code=SIG_SPONSOR_CODE, balance=SPONSOR_BALANCE),
+                 P256_SPONSOR: Account(code=P256_SPONSOR_CODE, balance=SPONSOR_BALANCE),
                  **(extra or {})})
     # Block mode (state_test=False): state-test mode executes only the first transaction.
     env = Environment(number=1, block_hashes={0: Hash(b"\x11" * 32)}).set_fork_requirements(Bogota)

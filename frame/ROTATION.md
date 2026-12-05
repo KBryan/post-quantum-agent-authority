@@ -122,6 +122,12 @@ EELS included it.
   slot limit still applies to the authoriser's own transactions: a second authorised
   transaction from another account is refused while the rotation is pending. The griefing
   above therefore needs the authoriser's cooperation.
+- **The same for a P256 key.** The protocol's default code accepts only secp256k1, so a P256
+  key (a passkey, a secure enclave) pays through code. `yul/P256Sponsor.yul` (76 bytes) is
+  `SigSponsor` checking for a P256 entry 1 (scheme 2) by its authoriser, whose address is
+  `keccak256(qx ‖ qy)[12:]`. On EELS and Nethermind, identically (`eels_rotation_b.py`): it
+  pays for a drained account's rotation and for its strategy-B transactions at two fees, and
+  refuses another P256 key and a secp256k1 entry.
 - **Use a plain EOA as the sponsor** (no code): the protocol's default VERIFY code approves
   payment if signature entry 1 is the EOA's secp256k1 signature over the canonical hash. It is
   not capped, and nobody else can spend its balance. Its frame costs 3,000 gas.
@@ -266,19 +272,24 @@ no value: Nethermind's pool refuses one whose value exceeds the sender's balance
 includes it with that frame failing (found while testing).
 
 **Evidence.**
-- [TEST] EELS, `eels_rotation_b.py`, 31 cases (`results/eels-rotation-b.csv`):
+- [TEST] EELS, `eels_rotation_b.py`, 42 cases (`results/eels-rotation-b.csv`):
   - a lifecycle under B with two rotations;
   - fee variants that share a leaf and a signature (identical bytes), and a fee over the cap;
   - the two messages not mixing (a canonical-hash signature on the operational path, a `D`
     signature on the recovery path);
   - empty data, a cap equal to the tag, and the inherited recovery rules;
-  - a drained account recovered through an EOA sponsor and through `SigSponsor`, then operated
-    through an EOA sponsor;
+  - a drained account recovered through an EOA sponsor, `SigSponsor` and `P256Sponsor`, then
+    operated through an EOA sponsor;
   - `D` v2 on RB and on `PqaaFrameAccountB`: operational transactions of a drained account paid
-    by an EOA sponsor and by `SigSponsor`, at two fees with the same LMS bytes; an unused
-    secp256k1 entry's signer swapped after signing (rejected) and its control.
-- [TEST] Nethermind: the same 31 cases (43 transactions, 30 included) agree with EELS on every
+    by an EOA sponsor, `SigSponsor` and `P256Sponsor`, at two fees with the same LMS bytes; an
+    unused secp256k1 or P256 entry's signer swapped after signing (rejected) and its control;
+  - `P256Sponsor` refusing another P256 key and a secp256k1 entry.
+- [TEST] Nethermind: the same 42 cases (54 transactions, 37 included) agree with EELS on every
   outcome, frame status, gas, event and final state (`nethermind_run.py rotation --strategy b`).
+  On one earlier run the node's first transaction after start-up was refused with
+  "validation-prefix simulation timed out", and the rest of that case followed from it; a
+  rerun on a fresh node agreed throughout. The time limit is a pool setting, not a rule of the
+  transaction.
 - [TEST] Rust end to end (`rust_signer_e2e.py` §10): in one block, `frame-sign --strategy b`
   for T0, a `--recovery-floor` rotation, `--strategy b` for T1, and an EOA-sponsored
   `--strategy b` for T1; fee variants re-sign their leaf; a cap equal to the tag is refused by
@@ -322,8 +333,9 @@ includes it with that frame failing (found while testing).
   payment for anyone, which is fine in EELS but blockable in Nethermind's public mempool (see
   "Choosing a sponsor"). An EOA sponsor is not capped and works on both clients; a contract
   sponsor that checks its authoriser's signature works too, but holds one pending transaction
-  at a time. `SigSponsor` is a test contract: it has no spending limit, no key rotation of its
-  own and no replay protection beyond the sponsored transaction's nonce.
+  at a time. `SigSponsor` and `P256Sponsor` are test contracts: they have no spending limit,
+  no key rotation of their own and no replay protection beyond the sponsored transaction's
+  nonce.
 - `PqaaFrameAccountRB` (above) has had one independent review, of the account with `D` v1.
   `D` v2 has had its own review (`STRATEGY_B.md`, "Open").
 - Recovery leaves and the floor are not in the TLA+ model. The model assumes the recovery key is
