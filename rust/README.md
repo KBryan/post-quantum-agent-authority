@@ -37,7 +37,7 @@ given in decimal or `0x` hex. On failure, `{"error": …}` goes to stderr and th
 is 1 (2 for usage errors).
 
 ```
-pqaa keygen  --dir D [--lms H10] [--ots W4] [--witness W]... [--reserved-tail N]  -> {publicKey,keyId,h,w,...}
+pqaa keygen  --dir D --witness W [--witness W]... [--lms H10] [--ots W4] [--reserved-tail N]  -> {publicKey,keyId,h,w,...}
              [--frame-k K [--frame-n0 N]]                                         (EIP-8141 frame key, below)
              [--recovery]                                                         (recovery key, below)
 pqaa pubkey  --dir D                                                              -> {publicKey,keyId,h,w,...}
@@ -58,6 +58,17 @@ pqaa frame-rotate-data --dir D [--witness W]...                                 
 
 `status` and `sync` also take `--repair-missing-replica DIR` (repeatable), for a replica
 that has no state file (see "Missing state files" below).
+
+`keygen` refuses a key without `--witness` (`NoWitness`), and every command that opens a
+key refuses one whose replica set (`key.json`'s witnesses plus that call's `--witness`) has
+no witness: spec §7.2 requires one, since a lone replica can be rolled back and sign a used
+leaf again. `--insecure-no-witness` accepts that risk for one call. It is never stored, so
+each call must repeat it, and each such call prints an `INSECURE` warning on stderr; `status`
+reports `"insecure_no_witness": true`. To give an existing single-replica key a witness, run
+`pqaa status --dir D --witness W --repair-missing-replica W` once. The state files then
+require `W`, but `key.json` is not updated: pass `--witness W` on every later call, or add
+`W` to `key.json`'s `witnesses`. The check counts replicas only. It cannot tell whether a
+witness is on an independent medium; two directories on one disk pass it.
 
 `digest execute` takes `--target --value --data --call-gas`, using the `callGas` field
 added in spec commit 10e702d. `digest` prints `primaryTypeHash`, `domainSeparator`,

@@ -45,6 +45,7 @@ All results are [MC]: bounded model checking, not proofs.
 | KS_ROT_INV | TypeOK P1 P1Bound CrashWaste NoSyncJump TailForRotate TailOnChain MonoNext | holds | 11891087 | 160s |  |
 | KS_ROT_INV_TAIL | TypeOK TailOnChain | VIOLATED: TailOnChain | 97247 | 1s | 15 |
 | KS_ROT_NOTAIL | TypeOK TailForRotate | VIOLATED: TailForRotate | 24280 | 1s | 12 |
+| KS_SINGLE | TypeOK P1 | VIOLATED: P1 | 54717 | 2s | 18 |
 | MC_Bug_ConsumeOnSuccess_P2 | P2 | VIOLATED: P2 | 186 | 1s | 3 |
 | MC_Bug_ConsumeOnSuccess_P3 | P3 | VIOLATED: P3 | 190 | 0s | 3 |
 | MC_Bug_ConsumeOnSuccess_P8 | P8 | VIOLATED: P8 | 19 | 1s | 2 |

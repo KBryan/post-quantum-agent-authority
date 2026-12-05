@@ -20,9 +20,21 @@ use pqaa_signer::frame::{
 use pqaa_signer::keystore::{Error, KeyStore, KeygenOptions};
 use pqaa_signer::lms::{self, LmsType, OtsType};
 use std::collections::BTreeMap;
+use std::path::Path;
 
 fn dg(i: u32) -> [u8; 32] {
     keccak256(&i.to_be_bytes())
+}
+
+/// `KeyStore::create_dir` with a witness at `<dir>/witness` when `o` names none: keygen
+/// refuses a key without a witness (spec §7.2). Single-replica behaviour is not the subject
+/// of these tests.
+fn create(dir: &Path, o: &KeygenOptions) -> Result<KeyStore, Error> {
+    let mut o = o.clone();
+    if o.witnesses.is_empty() {
+        o.witnesses = vec![dir.join("witness")];
+    }
+    KeyStore::create_dir(dir, &o)
 }
 
 fn recovery_opts() -> KeygenOptions {
@@ -38,7 +50,7 @@ fn leaf_of(ks: &KeyStore, digest: &[u8; 32], sig: &[u8]) -> u32 {
 #[test]
 fn recovery_leaves_from_the_floor() {
     let dir = tempfile::tempdir().unwrap();
-    let ks = KeyStore::create_dir(dir.path(), &recovery_opts()).unwrap();
+    let ks = create(dir.path(), &recovery_opts()).unwrap();
     // floor 0: lost races or fee replacements each take the next leaf; there is no fixed
     // per-rotation window to exhaust
     for want in 0..6 {
@@ -77,7 +89,7 @@ fn recovery_leaves_from_the_floor() {
 #[test]
 fn one_purpose_per_key() {
     let dir = tempfile::tempdir().unwrap();
-    let rk = KeyStore::create_dir(dir.path(), &recovery_opts()).unwrap();
+    let rk = create(dir.path(), &recovery_opts()).unwrap();
     assert!(matches!(rk.frame_sign(0, &dg(0)), Err(Error::WrongPurpose(_))));
     assert!(matches!(rk.frame_sync(1), Err(Error::WrongPurpose(_))));
     assert!(matches!(rk.reserve(), Err(Error::WrongPurpose(_))));
@@ -85,20 +97,20 @@ fn one_purpose_per_key() {
     let dir2 = tempfile::tempdir().unwrap();
     let mut o = KeygenOptions::frame(LmsType::H5, OtsType::W2, 4, 0);
     o.seed = Some(([9; 32], [10; 16]));
-    let fk = KeyStore::create_dir(dir2.path(), &o).unwrap();
+    let fk = create(dir2.path(), &o).unwrap();
     assert!(matches!(fk.recovery_sign(0, &dg(0)), Err(Error::WrongPurpose(_))));
     assert!(matches!(fk.recovery_sync(1), Err(Error::WrongPurpose(_))));
     let dir3 = tempfile::tempdir().unwrap();
     let mut e = KeygenOptions::new(LmsType::H5, OtsType::W2);
     e.seed = Some(([11; 32], [12; 16]));
-    let ek = KeyStore::create_dir(dir3.path(), &e).unwrap();
+    let ek = create(dir3.path(), &e).unwrap();
     assert!(matches!(ek.recovery_sign(0, &dg(0)), Err(Error::WrongPurpose(_))));
 }
 
 #[test]
 fn recovery_purpose_survives_reopen() {
     let dir = tempfile::tempdir().unwrap();
-    KeyStore::create_dir(dir.path(), &recovery_opts()).unwrap();
+    create(dir.path(), &recovery_opts()).unwrap();
     let ks = KeyStore::open_dir(dir.path(), &[]).unwrap();
     assert_eq!(
         ks.frame_params(),
@@ -113,7 +125,7 @@ fn recovery_purpose_survives_reopen() {
 #[test]
 fn tampered_purpose_never_reuses() {
     let dir = tempfile::tempdir().unwrap();
-    let ks = KeyStore::create_dir(dir.path(), &recovery_opts()).unwrap();
+    let ks = create(dir.path(), &recovery_opts()).unwrap();
     let mut used: BTreeMap<u32, [u8; 32]> = BTreeMap::new();
     let (l, ..) = ks.recovery_sign(1, &dg(1)).unwrap();
     used.insert(l, dg(1));
@@ -148,7 +160,7 @@ fn rotate_data_layout() {
     let dir = tempfile::tempdir().unwrap();
     let mut o = KeygenOptions::frame(LmsType::H10, OtsType::W4, 4, 9);
     o.seed = Some(([13; 32], [14; 16]));
-    let ks = KeyStore::create_dir(dir.path(), &o).unwrap();
+    let ks = create(dir.path(), &o).unwrap();
     let pk = ks.lms_public_key();
     let d = rotate_data(&pk);
     assert_eq!(d.len(), 68);

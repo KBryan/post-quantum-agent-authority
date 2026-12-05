@@ -107,7 +107,8 @@ fn state_machine() {
     assert!(matches!(ks.sign(32, &d(1)), Err(Error::LeafOutOfRange { .. })));
 
     // Keygen refuses to overwrite.
-    let o = KeygenOptions::new(LmsType::H5, OtsType::W4);
+    let mut o = KeygenOptions::new(LmsType::H5, OtsType::W4);
+    o.witnesses = vec![env.witness.clone()];
     assert!(matches!(KeyStore::create_dir(&env.primary, &o), Err(Error::AlreadyExists(_))));
 }
 
@@ -380,6 +381,13 @@ fn retire(dirs: &[&Path]) -> OpenOptions {
     }
 }
 
+/// The `insecure_no_witness` opt-in, for tests whose subject is a store left with its primary
+/// alone.
+fn insecure(mut o: OpenOptions) -> OpenOptions {
+    o.insecure_no_witness = true;
+    o
+}
+
 /// Expects `ReplicaDropped` naming exactly `want`.
 fn expect_dropped<T: std::fmt::Debug>(r: Result<T, Error>, want: &[&Path]) {
     match r {
@@ -411,7 +419,11 @@ fn witness_dropped_from_key_json_is_refused() {
     std::fs::write(&pp, &old_primary).unwrap();
     set_witnesses_in_key_json(&env.primary, &[]);
 
-    expect_dropped(KeyStore::open_dir(&env.primary, &[]), &[&env.witness]);
+    // With no witness configured the open is refused outright; the opt-in does not get
+    // past the recorded replica set either.
+    assert!(matches!(KeyStore::open_dir(&env.primary, &[]), Err(Error::NoWitness)));
+    let opt_in = insecure(OpenOptions::default());
+    expect_dropped(KeyStore::open_dir_with(&env.primary, &[], &opt_in), &[&env.witness]);
     assert_eq!(std::fs::read(&pp).unwrap(), old_primary, "nothing written");
 
     // Put the witness back: the rollback is detected and leaf 0 is not reused.
@@ -458,13 +470,18 @@ fn a_deleted_witness_can_be_retired() {
     let canon_w = canon(&env.witness);
     std::fs::remove_dir_all(&env.witness).unwrap();
     set_witnesses_in_key_json(&env.primary, &[]);
-    let r = KeyStore::open_dir(&env.primary, &[]);
+    // Retiring the only witness leaves the primary alone, so every open here needs the
+    // opt-in; without it the open is refused before the replica set is even read.
+    assert!(matches!(KeyStore::open_dir(&env.primary, &[]), Err(Error::NoWitness)));
+    let r = KeyStore::open_dir_with(&env.primary, &[], &insecure(OpenOptions::default()));
     assert!(
         matches!(&r, Err(Error::ReplicaDropped { dropped, .. }) if *dropped == [canon_w.clone()]),
         "{r:?}"
     );
-    KeyStore::open_dir_with(&env.primary, &[], &retire(&[&canon_w])).unwrap();
-    reopen(&env);
+    KeyStore::open_dir_with(&env.primary, &[], &insecure(retire(&[&canon_w]))).unwrap();
+    assert!(matches!(KeyStore::open_dir(&env.primary, &[]), Err(Error::NoWitness)));
+    let ks = KeyStore::open_dir_with(&env.primary, &[], &insecure(OpenOptions::default())).unwrap();
+    assert!(ks.insecure_no_witness());
 }
 
 /// Retiring is only for a recorded replica that is no longer configured.
@@ -540,13 +557,18 @@ fn cli_retires_a_dropped_replica() {
     let (ds, ws) = (dir.to_str().unwrap(), wit.to_str().unwrap());
     assert!(pqaa(&["keygen", "--dir", ds, "--lms", "H5", "--witness", ws]).status.success());
     set_witnesses_in_key_json(&dir, &[]);
-    let out = pqaa(&["reserve", "--dir", ds]);
+    // The witness is gone from key.json, so the primary is alone: refused without the
+    // opt-in, and with it the recorded replica set still refuses.
+    assert_eq!(pqaa(&["reserve", "--dir", ds]).status.code(), Some(1));
+    let out = pqaa(&["reserve", "--dir", ds, "--insecure-no-witness"]);
     assert_eq!(out.status.code(), Some(1));
     let err = String::from_utf8(out.stderr).unwrap();
     assert!(err.contains("--retire-replica"), "{err}");
     assert_eq!(pqaa(&["reserve", "--dir", ds, "--retire-replica", ws]).status.code(), Some(2));
-    assert!(pqaa(&["status", "--dir", ds, "--retire-replica", ws]).status.success());
-    assert!(pqaa(&["reserve", "--dir", ds]).status.success());
+    let st = ["status", "--dir", ds, "--retire-replica", ws, "--insecure-no-witness"];
+    assert!(pqaa(&st).status.success());
+    assert!(pqaa(&["reserve", "--dir", ds, "--insecure-no-witness"]).status.success());
+    assert_eq!(pqaa(&["reserve", "--dir", ds]).status.code(), Some(1));
 }
 
 /// Assumption A-MONO is necessary: if EVERY replica is restored from the same old
