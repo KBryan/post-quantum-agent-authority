@@ -132,7 +132,7 @@ Here `n` is `TXPARAM(0x01)` and `n₀` is the nonce at which the active tree was
 | I-03 | A signature for nonce `n` authorises nothing at another nonce | Protocol (signature hash) + verifier (range) | [SPEC]; [TEST] `replay_against_advanced_nonce` rejected (`NONCE_MISMATCH_TOO_LOW`); [MC] `Authentic` |
 | I-04 | Reorgs never release keys | **Signer only** | [MC] `FS_Bug_UnconsumeOnReorg`: Sign, Include, Reorg, Sign gives a double-signed leaf in 4 steps |
 | I-05 | Removing `VERIFY` frames leaves execution unchanged | Protocol (`VERIFY` = `STATICCALL`, only `APPROVE` writes) | [SPEC]. The design adds no `VERIFY` writes. [INSP] the measured account writes nothing |
-| I-06 | Authentication commits to every later `SENDER` frame and every execution-relevant field | Signature hash (strategy A) or the account's digest (strategy B) | [SPEC] Execution Approval section; [MC] `FS_Bug_B_NoFrames`, `FS_Bug_B_NoCap` |
+| I-06 | Authentication commits to every later `SENDER` frame and every execution-relevant field | Signature hash (strategy A) or the account's digest (strategy B) | [SPEC] Execution Approval section; [MC] `FS_Bug_B_NoFrames`, `FS_Bug_B_NoCap`; [TEST] strategy B: 10 post-signing changes rejected, each with an included re-signed control (`frame/eels_strategy_b.py`), and 18 field changes in Rust (`rust/tests/frame_strategy_b.rs`) |
 | I-07 | No interchange across accounts, chains, trees, epochs or purposes | Signature hash (chain, sender) + per-namespace keys | [TEST] cross-chain, cross-account, other-tree and wrong-root cases rejected; [MC] `FS_Bug_TwoChains_SeparateStores` (one key, two nonce sequences, two stores) violates `NoDoubleSign` in 2 steps |
 | I-08 | Recovery restores capacity without reviving retired authority | Verifier (active tree only) + finality | [MC] `FS_Bug_RotKeepsOld`; `FS_Bug_LeakBeforeFinal` (a leaked retired tree is active again on a fork that drops the rotation) |
 | I-09 | Crash, restore or concurrency never permits reuse | **Signer only** | [MC] `FS_Bug_ReleaseFirst`, `FS_Bug_ChainDerived`, `FS_Bug_Restore`; existing `KeyStore.tla` (`KS_AMONO*` hold, `KS_ALL`/`KS_PARTIAL`/`KS_RACE` violate); [TEST] `rust/tests/keystore_crash.rs` |
@@ -219,6 +219,14 @@ have no reorgs or crashes, one execution choice and one nonce per tree.
   payer's whole exposure.
 - **[MC]** `FS_Safe_B` holds. `FS_Bug_B_NoFrames` and `FS_Bug_B_NoCap` show that omitting the
   frames or the cap check is enough to break it.
+- **Implemented:** `frame/yul/PqaaFrameAccountB.yul`, with `D` specified in
+  [`frame/STRATEGY_B.md`](../frame/STRATEGY_B.md). The cap is the VERIFY frame's 32-byte data.
+  There are three encoders (Yul, Python, Rust).
+  - **[TEST]** Yul = Python on EELS; Rust = Python on 14 vectors; Rust = Yul end to end.
+  - **[TEST]** One leaf for four fee variants; `max_fee > cap` refused on EELS and by
+    Nethermind's pool.
+  - **[TEST]** Four strategy-B transactions included on Nethermind with gas identical to
+    EELS.
 
 **What `D` must cover [SPEC + INSP]:**
 - `chain_id` (via `CHAINID`), `sender`, `nonce`.
@@ -233,16 +241,31 @@ have no reorgs or crashes, one execution choice and one nonce per tree.
   `max_fee`.
 
 **Costs of B:**
-- Computing `D` in `VERIFY` means introspecting every frame (`FRAMEPARAM`, `FRAMEDATACOPY`)
-  and hashing it, which is **not measured**.
-- `D` must be a canonical encoding. It is a new, hand-written serialisation, and any omission
-  is an authorisation bug: the "unchecked fields" class the EIP warns about.
+- **Gas.** Computing `D` in `VERIFY` means reading every frame (`FRAMEPARAM`, `FRAMEDATACOPY`)
+  and hashing it. **[TEST]** EELS: about +1,300 gas over A for two frames, +340 per extra frame,
+  about 0.36 per byte of frame data. The 32-byte cap adds 2,048 gas where the calldata floor
+  binds.
+- **Encoding risk.** `D` is a new, hand-written serialisation, and any omission is an
+  authorisation bug: the "unchecked fields" class the EIP warns about.
+- **v1 limits.** Only `ARBITRARY` signature entries are accepted. An empty target and an
+  explicit sender target hash the same, and so do an empty `msg` and an all-zero `msg`. No
+  on-chain reader can tell those pairs apart (`frame/STRATEGY_B.md`).
+- **Who can bump the fee.** Anyone holding the signature can submit at any fee up to the cap.
 
 **Recommendation.**
-- Strategy A by default, with `K` sized for the wallet's fee policy (§6, liveness).
-- Strategy B only with a published field list, a differential test of `D` against
-  `compute_sig_hash` with the fee fields masked, and the gas measured.
-- It is not recommended until those exist.
+- **Strategy A by default**, with `K` sized for the wallet's fee policy (§6, liveness). It adds
+  no encoding of its own.
+- **Strategy B where fee bumps must not cost leaves.** It now has the three things this section
+  required:
+  - a published field list (`frame/STRATEGY_B.md`);
+  - differential tests;
+  - measured gas.
+
+  One change to the requirement: `D` cannot equal `compute_sig_hash` with the fees masked,
+  because raw targets and signers are not readable on chain. The differential tests are
+  therefore Yul against Python against Rust, plus mutation tests on EELS.
+- Strategy B is still unaudited. Treat it as a candidate design, not a recommendation for
+  production.
 
 ## 8. Cross-client evidence
 
@@ -330,7 +353,8 @@ uses no MUST about wallets, which the protocol cannot enforce.
 - The durable frame signer (H1, fixed) has been run only on EELS, not on Nethermind. Its
   model check `KSF_AMONO` (`tla/KeyStoreFrame.tla`) had not finished at this commit. The
   frame gas results still use `frame/lms.py`, which signs the same bytes.
-- Strategy B: no implementation and no gas measurement.
+- Strategy B is implemented and measured, but not audited. It supports only `ARBITRARY`
+  signature entries, and same-nonce fee replacement was not exercised on Nethermind.
 - Nethermind has not run most of the new negative cases, or reorgs, or rotation.
 - The model's bounds (§6). Liveness assumes strong fairness on inclusion and that fees fall
   back. Neither is guaranteed in a real fee market.

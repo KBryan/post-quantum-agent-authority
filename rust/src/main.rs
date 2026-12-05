@@ -20,8 +20,10 @@ usage:
   pqaa reserve --dir D [--witness W]... [--for-rotation]
   pqaa sign    --dir D --leaf N --digest 0x<32 bytes> [--witness W]...   (bind, then sign)
   pqaa sync    --dir D --max-used-nonce N [--witness W]... [--repair-missing-replica R]...
-  pqaa frame-hash --tx FILE                     (EIP-8141 canonical signature hash)
-  pqaa frame-sign --dir D (--tx FILE | --nonce N --sig-hash 0x<32 bytes>) [--witness W]...
+  pqaa frame-hash --tx FILE [--strategy a|b]    (a: EIP-8141 canonical signature hash;
+                                                b: fee-agnostic digest, frame/STRATEGY_B.md)
+  pqaa frame-sign --dir D (--tx FILE [--strategy a|b] | --nonce N --sig-hash 0x<32 bytes>)
+                  [--witness W]...
   pqaa frame-sync --dir D --account-nonce N [--witness W]... [--repair-missing-replica R]...
   (--repair-missing-replica R: rewrite replica R from the others if it has no state file,
    e.g. a new witness; only after checking that no replica was rolled back)
@@ -152,6 +154,15 @@ fn key_info(ks: &KeyStore) -> Value {
     v
 }
 
+/// The digest a frame account verifies: `a` = canonical signature hash, `b` = fee-agnostic.
+fn frame_digest(a: &Args, tx: &FrameTx) -> Result<([u8; 32], &'static str), Fail> {
+    match a.get("strategy").unwrap_or("a") {
+        "a" => Ok((tx.sig_hash().map_err(|e| usage(e.to_string()))?, "a")),
+        "b" => Ok((tx.fee_agnostic_digest().map_err(|e| usage(e.to_string()))?, "b")),
+        _ => Err(usage("--strategy must be a or b")),
+    }
+}
+
 fn read_tx(a: &Args) -> Result<FrameTx, Fail> {
     let path = a.req("tx")?;
     let s = std::fs::read_to_string(path).map_err(|e| Fail::Run(format!("reading {path}: {e}")))?;
@@ -247,12 +258,13 @@ fn run(argv: &[String]) -> Result<Value, Fail> {
             Ok(with_warnings(json!({"next": next, "burnt": burnt}), &ks))
         }
         "frame-hash" => {
-            let a = Args::parse(rest, &["tx"])?;
+            let a = Args::parse(rest, &["tx", "strategy"])?;
             let tx = read_tx(&a)?;
-            Ok(json!({"sigHash": hx(&tx.sig_hash().map_err(|e| usage(e.to_string()))?)}))
+            let (d, strategy) = frame_digest(&a, &tx)?;
+            Ok(json!({"sigHash": hx(&d), "strategy": strategy}))
         }
         "frame-sign" => {
-            let a = Args::parse(rest, &["dir", "witness", "tx", "nonce", "sig-hash"])?;
+            let a = Args::parse(rest, &["dir", "witness", "tx", "nonce", "sig-hash", "strategy"])?;
             let (nonce, digest, committed) = match (a.get("tx"), a.get("sig-hash")) {
                 (Some(_), None) => {
                     if a.get("nonce").is_some() {
@@ -267,9 +279,32 @@ fn run(argv: &[String]) -> Result<Value, Fail> {
                             _ => None,
                         })
                         .collect();
-                    (tx.nonce, tx.sig_hash().map_err(|e| usage(e.to_string()))?, Some(lens))
+                    let (d, strategy) = frame_digest(&a, &tx)?;
+                    if strategy == "b" {
+                        // The account requires maxFee <= cap (its VERIFY data); a transaction
+                        // that fails it would only burn the leaf.
+                        let cap = tx.fee_cap().ok_or_else(|| {
+                            Fail::Run(
+                                "strategy b: the VERIFY frame's data must be the 32-byte fee cap"
+                                    .into(),
+                            )
+                        })?;
+                        if tx.max_fee > cap {
+                            return Err(Fail::Run(
+                                "strategy b: maxFee is above the fee cap".into(),
+                            ));
+                        }
+                    }
+                    (tx.nonce, d, Some(lens))
                 }
-                (None, Some(_)) => (a.uint("nonce", 64)?, a.hex_n::<32>("sig-hash")?, None),
+                (None, Some(_)) => {
+                    if a.get("strategy").is_some() {
+                        return Err(usage(
+                            "--strategy applies to --tx; --sig-hash is signed as given",
+                        ));
+                    }
+                    (a.uint("nonce", 64)?, a.hex_n::<32>("sig-hash")?, None)
+                }
                 _ => return Err(usage("give --tx FILE, or --nonce N and --sig-hash")),
             };
             let ks = open(&a)?;

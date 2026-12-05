@@ -97,8 +97,10 @@ On-chain facts were read from Ethereum mainnet at block ≈ 26,535,569 (Fusaka/B
   require such a digest to commit to every subsequent `SENDER` frame, because execution
   approval authorises them all. Computing that digest in the EVM adds validation gas.
   The nonce binding is implemented in the measurement account `frame/yul/PqaaFrameAccount.yul`
-  (`K = 4`), and both EELS and Nethermind reject out-of-range `q`. The fee-agnostic digest
-  is not implemented. Neither is in the v0.1 contracts, because EIP-8141 is not on mainnet.
+  (`K = 4`), and both EELS and Nethermind reject out-of-range `q`. A fee-agnostic digest
+  account is implemented and measured as well: `frame/yul/PqaaFrameAccountB.yul`, specified in
+  `frame/STRATEGY_B.md`. It costs about 1.3k more validation gas for two frames. Neither
+  account is in the v0.1 contracts, because EIP-8141 is not on mainnet.
 - `SSTORE` in `VERIFY` will not be relaxed: the authors require that removing every `VERIFY`
   frame leaves execution unchanged, so builders can aggregate large PQ signatures
   (Magicians, derek, post #152). Nonce binding is the design, not a workaround.

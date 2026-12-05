@@ -46,8 +46,9 @@ pqaa verify  --public-key 0x.. --digest 0x.. --signature 0x..                   
 pqaa status  --dir D            pqaa sync --dir D --max-used-nonce N              pqaa keyid --public-key 0x..
 pqaa vectors --out FILE
 pqaa digest execute|approve|grant|revoke|rotate --chain-id N --account 0x.. --grant-id N --nonce N --deadline N <op fields>
-pqaa frame-hash --tx FILE                                                         -> {sigHash}
-pqaa frame-sign --dir D (--tx FILE | --nonce N --sig-hash 0x..) [--witness W]...  -> {nonce,sigHash,leaf,reused,signature}
+pqaa frame-hash --tx FILE [--strategy a|b]                                        -> {sigHash,strategy}
+pqaa frame-sign --dir D (--tx FILE [--strategy a|b] | --nonce N --sig-hash 0x..) [--witness W]...
+                                                                                  -> {nonce,sigHash,leaf,reused,signature}
 pqaa frame-sync --dir D --account-nonce N [--witness W]...                        -> {next,burnt}
 ```
 
@@ -151,6 +152,10 @@ leaves or produce a signature the account rejects.
   refuses, before using a leaf, a transaction with no empty-`msg` entry of this key's
   signature length. `frame-hash` prints the hash only. The transaction JSON is the format of
   `tests/data/frame_sighash.json`.
+- `--strategy b` signs the fee-agnostic digest of `frame/STRATEGY_B.md` (for
+  `frame/yul/PqaaFrameAccountB.yul`) instead of the canonical hash. It refuses, before using a
+  leaf, a transaction whose VERIFY frame does not carry a 32-byte fee cap, or whose `maxFee` is
+  above the cap. Fee variants share one digest, so they re-sign one leaf (`"reused": true`).
 - Sync with a **final** account nonce: a reorg can bring back a nonce whose window a sync
   burnt, and the signer will then refuse new variants for it.
 
@@ -239,7 +244,7 @@ The crash test catches this (see "Sabotage checks" below).
 
 ## What is tested vs assumed
 
-`cargo test --release` runs 62 tests in about 21 s. The property test counts
+`cargo test --release` runs 67 tests in about 21 s. The property test counts
 once.
 
 | Claim | Evidence | Where |
@@ -264,11 +269,12 @@ once.
 | Committed `rust-lms.json` equals the generator's output; CLI `digest` matches the KATs | [TEST] | `tests/vectors_cli.rs` |
 | `rust-lms.json` against **Solidity**: 28 positive sigs pass `LmsVerifier.verifySingleLevel`, 27 negatives fail `verifyHss`, all EIP-712 KATs equal `PQAuthorityAccount.hashTypedData`/`domainSeparator` (2 domains), FFI end-to-end `keygen → digest execute → reserve/sign → execute` succeeds and replay reverts | [TEST] run once, by hand | `xcheck/RustXCheck.t.sol` (see below) |
 | EIP-8141 signature hash equals EELS `compute_frame_signature_hash` (`eips/bogota/eip-8141` @ 52ca492) on 10 transactions: PQAA shapes, elided lengths 0/127/128/255/256, explicit `msg`, max values, many frames, blobs; each of 14 field changes changes the hash | [TEST] differential | `tests/frame_sighash.rs` (vectors: `frame/sighash_vectors.py`) |
+| Strategy B digest (`FrameTx::fee_agnostic_digest`) equals the Python reference `frame/strategy_b.py` on 14 vectors (other modes and flags, explicit-`msg` entries, blobs, maximum values, 8 frames); 18 field changes each change it, fee changes do not; non-`ARBITRARY` entries refused | [TEST] differential | `tests/frame_strategy_b.rs` (vectors: `frame/strategy_b_vectors.py`) |
 | Frame keys: leaves only in the nonce's window; `K` variants then refusal; retry re-signs with identical bytes and no new leaf; skip ahead burns, never reuses; sync burns only dead windows; `n₀`, range, purpose refusals; params survive reopen; rollback of the primary detected | [TEST] | `tests/frame_keystore.rs` |
 | Frame keys: `key.json` edited to 5 other `(K, n₀)` values, then signing nonces 0..5 under each: no leaf twice | [TEST] | `tampered_params_never_reuse` |
 | Frame keys: 8 threads, each with its own store handle, sign 6 variants over 3 nonces: no leaf twice, every leaf in its window | [TEST] | `concurrent_signers_never_share_a_leaf` |
 | Frame keys under crashes: a script of retries, skips, refusals and syncs crashed at each of 56 fault points × 5 crash models: no leaf released for two digests, released signatures re-sign identically, `next` never below an acknowledged value | 280 runs | `frame_keystore::crash_at_every_fault_point` |
-| Frame keys end to end: `pqaa frame-sign` signs transactions EELS includes; fee variants, refusals, retransmission after a reorg, `frame-sync` | [TEST] run by hand | `frame/rust_signer_e2e.py` → `frame/results/rust-signer-e2e.json` |
+| Frame keys end to end: `pqaa frame-sign` signs transactions EELS includes; fee variants, refusals, retransmission after a reorg, `frame-sync`; strategy B: four fee variants on one leaf, an over-cap `maxFee` refused | [TEST] run by hand | `frame/rust_signer_e2e.py` → `frame/results/rust-signer-e2e.json` |
 | `fsync` and rename atomicity of the real FS; A-MONO; independent media | [ASSUMPTION] | |
 | The `SimFs` crash model is faithful. It models per-directory durability of renames and new subdirectories, and per-inode durability of data. There are no torn writes within an fsynced file | [ASSUMPTION] | `src/vfs.rs` |
 

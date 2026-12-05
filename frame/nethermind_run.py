@@ -24,6 +24,14 @@ import urllib.request
 ROOT = pathlib.Path(__file__).resolve().parent
 sys.path.insert(0, str(ROOT))
 import eels_run as er  # noqa: E402
+import eels_strategy_b as eb  # noqa: E402
+import strategy_b as sb  # noqa: E402
+
+B_CONFIGS = [(5, 2), (6, 3)]  # strategy B accounts: H5/W2 and H10/W4
+
+
+def b_sender(key) -> "er.Address":
+    return er.Address(int.from_bytes(bytes(er.sender_of(key)), "big") + 0x1000)
 
 OUT = ROOT / "results" / "nethermind"
 CHAIN_ID = 0x63  # spaceneth
@@ -54,6 +62,14 @@ def chainspec(spaceneth: pathlib.Path) -> None:
             "storage": {hex(k): "0x" + v.to_bytes(32, "big").hex() for k, v in er.account_storage(key).items()},
         }
     accounts[str(er.RECIPIENT)] = {"balance": "0x1"}
+    for lms_type, ots_type in B_CONFIGS:
+        key = er.make_key(lms_type, ots_type)
+        accounts[str(b_sender(key))] = {
+            "balance": hex(10**21),
+            "nonce": "0x1",
+            "code": "0x" + eb.CODE_B.hex(),
+            "storage": {hex(k): "0x" + v.to_bytes(32, "big").hex() for k, v in er.account_storage(key).items()},
+        }
     # M1: a second PQAA account holding the H5/W2 key, named as payer for that key's sender.
     k52 = er.make_key(5, 2)
     accounts[str(er.PAYER)] = {
@@ -148,6 +164,30 @@ def send(url: str) -> None:
         row["receipt"] = wait_receipt(url, row["tx_hash"], timeout=10)
     results.append(row)
     print(json.dumps({k: v for k, v in row.items() if k != "receipt"}))
+    # Strategy B (PqaaFrameAccountB): nonce 1 at max_fee = cap, nonce 2 at half the cap (both
+    # included), nonce 3 above the cap (refused). The dev chain seals each transaction at once,
+    # so same-nonce fee replacement is shown on EELS (eels_strategy_b.py), not here.
+    for lms_type, ots_type in B_CONFIGS:
+        key = er.make_key(lms_type, ots_type)
+        sender = b_sender(key)
+        for nonce, max_fee, label in ((1, eb.CAP, "b-n1"), (2, eb.CAP // 2, "b-n2-half-cap"),
+                                      (3, eb.CAP + 1, "b-n3-above-cap")):
+            j = eb.tx_json(key, nonce, max_fee=max_fee, sender=sender, chain_id=CHAIN_ID)
+            q = er.K * nonce
+            d = sb.fee_agnostic_digest(j)
+            sig = key.sign(q, d, key.randomiser(q))
+            tx = eb.to_tx(j, sig, key)
+            resp = rpc(url, "eth_sendRawTransaction", ["0x" + bytes(tx.rlp()).hex()])
+            row = dict(label=f"h{key.h}w{key.w}-{label}", strategy="b", h=key.h, w=key.w, nonce=nonce, q=q,
+                       expect="rejected" if max_fee > eb.CAP else "included",
+                       chain_hashes=key.chain_hashes(q, d, key.randomiser(q)), tx_json=j, signature="0x" + sig.hex())
+            if "error" in resp:
+                row.update(pool="rejected", pool_error=resp["error"].get("message"))
+            else:
+                row.update(pool="accepted", tx_hash=resp["result"])
+                row["receipt"] = wait_receipt(url, resp["result"])
+            results.append(row)
+            print(json.dumps({k: v for k, v in row.items() if k not in ("receipt", "tx_json", "signature")}))
     (OUT / "send.json").write_text(json.dumps(results, indent=2) + "\n")
     print("wrote", OUT / "send.json")
 
@@ -161,9 +201,13 @@ def compare() -> None:
         if not r.get("receipt"):
             continue
         key = er.make_key(4 + r["h"] // 5, {1: 1, 2: 2, 4: 3, 8: 4}[r["w"]])
-        signer = er.LmsSigner(key, r["q"], r["grind"])
-        tx = er.build_tx(signer, r["nonce"], verify_gas=r["verify_gas_limit"], chain_id=CHAIN_ID)
-        res = er.run(tx, key, r["nonce"], chain_id=CHAIN_ID)
+        if r.get("strategy") == "b":
+            tx = eb.to_tx(r["tx_json"], bytes.fromhex(r["signature"][2:]), key)
+            res = er.run(tx, key, r["nonce"], chain_id=CHAIN_ID, sender=b_sender(key), code=eb.CODE_B)
+        else:
+            signer = er.LmsSigner(key, r["q"], r["grind"])
+            tx = er.build_tx(signer, r["nonce"], verify_gas=r["verify_gas_limit"], chain_id=CHAIN_ID)
+            res = er.run(tx, key, r["nonce"], chain_id=CHAIN_ID)
         e = res.receipts[0]
         n = r["receipt"]
         nf = [int(f["executionGasUsed"], 16) for f in n["frameReceipts"]]

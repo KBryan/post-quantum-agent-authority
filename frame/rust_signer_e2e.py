@@ -13,6 +13,9 @@ What it checks (writes frame/results/rust-signer-e2e.json):
   5. After the chain moves on, the signer refuses new variants for old nonces, even if a
      reorg brings the nonce back; a variant signed earlier is still includable on that fork.
   6. `pqaa frame-sync` with the account nonce burns dead windows only.
+  7. Strategy B (PqaaFrameAccountB, `--strategy b`): `pqaa frame-hash --strategy b` equals
+     frame/strategy_b.py; fee variants of one nonce re-sign ONE leaf (`reused`) and are all
+     included; a maxFee above the cap is refused by the signer before any leaf is used.
 """
 
 import json
@@ -24,6 +27,7 @@ import tempfile
 ROOT = pathlib.Path(__file__).resolve().parent
 sys.path.insert(0, str(ROOT))
 import eels_run as er  # noqa: E402
+import strategy_b as sb  # noqa: E402
 from execution_testing import Bytes  # noqa: E402
 
 PQAA = ROOT.parent / "rust" / "target" / "release" / "pqaa"
@@ -58,8 +62,9 @@ class RustSigner:
 
     signature_scheme = None
 
-    def __init__(self, key, dirs, nonce, tx_json):
+    def __init__(self, key, dirs, nonce, tx_json, strategy="a"):
         self.key, self.dirs, self.nonce, self.tx_json = key, dirs, nonce, tx_json
+        self.strategy = strategy
         self.result = None
         self.hash_matches = None
 
@@ -74,10 +79,13 @@ class RustSigner:
         msg = bytes(message)
         with tempfile.NamedTemporaryFile("w", suffix=".json", delete=False) as f:
             json.dump(self.tx_json, f)
-        rc, h = pqaa("frame-hash", "--tx", f.name)
+        rc, h = pqaa("frame-hash", "--tx", f.name, "--strategy", self.strategy)
         assert rc == 0, h
-        self.hash_matches = h["sigHash"] == "0x" + msg.hex()
-        rc, out = pqaa("frame-sign", "--dir", self.dirs[0], "--witness", self.dirs[1], "--tx", f.name)
+        # a: the hash EELS asks the signer for; b: the reference fee-agnostic digest
+        want = msg if self.strategy == "a" else sb.fee_agnostic_digest(self.tx_json)
+        self.hash_matches = h["sigHash"] == "0x" + bytes(want).hex()
+        rc, out = pqaa("frame-sign", "--dir", self.dirs[0], "--witness", self.dirs[1], "--tx", f.name,
+                       "--strategy", self.strategy)
         self.result = (rc, out)
         if rc != 0:
             raise SignerRefused(out.get("error"))
@@ -162,6 +170,47 @@ def main():
     attempt("nonce5", 5, 10**17, 5, "included")
     rc, status = pqaa("status", "--dir", dirs[0], "--witness", dirs[1])
     log.append(dict(label="status", status=status, ok=rc == 0 and not status.get("warnings")))
+
+    # 7. Strategy B: a second key, on PqaaFrameAccountB.
+    import eels_strategy_b as eb
+    bdirs = (work / "b-primary", work / "b-witness")
+    rc, binfo = pqaa("keygen", "--dir", bdirs[0], "--witness", bdirs[1], "--lms", "H5", "--ots", "W2",
+                     "--frame-k", er.K)
+    assert rc == 0, binfo
+    bkey = RustKey(binfo)
+    bsender = er.Address(0x9A9A0000000000000000000000000000000000B2)
+
+    def attempt_b(label, nonce, max_fee, expect, prio=1):
+        j = eb.tx_json(bkey, nonce, max_fee=max_fee, prio=prio, sender=bsender)
+        signer = RustSigner(bkey, bdirs, nonce, j, strategy="b")
+        row = dict(label=label, strategy="b", nonce=nonce, maxFee=max_fee, cap=eb.CAP, expect=expect)
+        try:
+            sig = signer.sign_message(b"")
+        except SignerRefused as e:
+            row.update(outcome="signer-refused", error=str(e))
+        else:
+            out = signer.result[1]
+            row.update(leaf=out["leaf"], reused=out["reused"], hashMatchesReference=signer.hash_matches,
+                       inWindow=er.K * nonce <= out["leaf"] < er.K * nonce + er.K)
+            res = er.run(eb.to_tx(j, bytes(sig), bkey), bkey, nonce, sender=bsender, code=eb.CODE_B)
+            row["outcome"] = "rejected" if res.rejected_transactions else "included"
+            if res.rejected_transactions:
+                row["error"] = str(res.rejected_transactions[0].error)
+            row["signature"] = out["signature"]
+        row["ok"] = (row["outcome"] == expect and row.get("hashMatchesReference", True)
+                     and row.get("inWindow", True))
+        log.append(row)
+        print({k: v for k, v in row.items() if k != "signature"})
+        return row
+
+    b = [attempt_b(f"b-nonce1-fee{i}", 1, eb.CAP - i * 10**15, "included", prio=1 + i) for i in range(4)]
+    leaves = {r["leaf"] for r in b}
+    log.append(dict(label="b-fee-variants-one-leaf", leaves=sorted(leaves),
+                    reused=[r["reused"] for r in b], ok=len(leaves) == 1 and [r["reused"] for r in b] == [False, True, True, True]
+                    and len({r["signature"] for r in b}) == 1))
+    print(log[-1])
+    attempt_b("b-nonce1-fee-above-cap", 1, eb.CAP + 1, "signer-refused")
+    attempt_b("b-nonce2", 2, eb.CAP, "included")
     out = ROOT / "results" / "rust-signer-e2e.json"
     out.write_text(json.dumps(log, indent=1) + "\n")
     print("wrote", out)

@@ -168,5 +168,73 @@
     "block": 10,
     "chain_hashes": 435,
     "equal": true
+  },
+  {
+    "label": "h5w2-b-n1",
+    "tx_hash_equal": true,
+    "nethermind_frames": [
+      88944,
+      3000
+    ],
+    "eels_frames": [
+      88944,
+      3000
+    ],
+    "nethermind_tx_gas": 306794,
+    "eels_tx_gas": 306794,
+    "block": 11,
+    "chain_hashes": 189,
+    "equal": true
+  },
+  {
+    "label": "h5w2-b-n2-half-cap",
+    "tx_hash_equal": true,
+    "nethermind_frames": [
+      90546,
+      3000
+    ],
+    "eels_frames": [
+      90546,
+      3000
+    ],
+    "nethermind_tx_gas": 306794,
+    "eels_tx_gas": 306794,
+    "block": 12,
+    "chain_hashes": 195,
+    "equal": true
+  },
+  {
+    "label": "h10w4-b-n1",
+    "tx_hash_equal": true,
+    "nethermind_frames": [
+      163331,
+      3000
+    ],
+    "eels_frames": [
+      163331,
+      3000
+    ],
+    "nethermind_tx_gas": 225773,
+    "eels_tx_gas": 225773,
+    "block": 13,
+    "chain_hashes": 510,
+    "equal": true
+  },
+  {
+    "label": "h10w4-b-n2-half-cap",
+    "tx_hash_equal": true,
+    "nethermind_frames": [
+      175346,
+      3000
+    ],
+    "eels_frames": [
+      175346,
+      3000
+    ],
+    "nethermind_tx_gas": 237788,
+    "eels_tx_gas": 237788,
+    "block": 14,
+    "chain_hashes": 555,
+    "equal": true
   }
 ]

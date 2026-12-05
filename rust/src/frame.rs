@@ -75,6 +75,8 @@ pub enum FrameError {
     ElisionMismatch(usize),
     /// `nonce` is at or above the consensus bound `2^64 - 1` (EELS `NonceOverflowError`).
     NonceTooHigh,
+    /// Strategy B version 1 accepts only `ARBITRARY` (scheme 0) signature entries.
+    NotArbitrary(usize),
 }
 
 impl std::fmt::Display for FrameError {
@@ -86,6 +88,10 @@ impl std::fmt::Display for FrameError {
                 "signature entry {i}: an empty msg takes a length, an explicit msg takes raw bytes"
             ),
             Self::NonceTooHigh => write!(f, "nonce must be below 2^64 - 1"),
+            Self::NotArbitrary(i) => write!(
+                f,
+                "signature entry {i}: the fee-agnostic digest (v1) accepts only ARBITRARY entries"
+            ),
         }
     }
 }
@@ -233,7 +239,84 @@ impl FrameTx {
     pub fn sig_hash(&self) -> Result<[u8; 32], FrameError> {
         Ok(keccak256(&self.signing_payload()?))
     }
+
+    /// Strategy B: the fee-agnostic digest `D` that `frame/yul/PqaaFrameAccountB.yul` verifies
+    /// (frame/STRATEGY_B.md). One 32-byte word per item:
+    ///
+    /// `TAG, chainId, sender, nonce, F, F × [mode, flags, resolvedTarget, executionGas,
+    ///  stateGas, value, keccak256(data)], S, S × [scheme, msg, signatureLength], B, B × hash`
+    ///
+    /// `maxFee` and `maxPriorityFeePerGas` are not in `D`; the account instead requires
+    /// `maxFee ≤ cap`, where `cap` is its VERIFY frame's 32-byte data (committed in `D`).
+    pub fn fee_agnostic_digest(&self) -> Result<[u8; 32], FrameError> {
+        if self.nonce == u64::MAX {
+            return Err(FrameError::NonceTooHigh);
+        }
+        let word_u64 = |v: u64| {
+            let mut w = [0u8; 32];
+            w[24..].copy_from_slice(&v.to_be_bytes());
+            w
+        };
+        let word_addr = |a: &Address| {
+            let mut w = [0u8; 32];
+            w[12..].copy_from_slice(a);
+            w
+        };
+        let mut buf: Vec<u8> = Vec::new();
+        buf.extend_from_slice(&FEE_AGNOSTIC_TAG);
+        buf.extend_from_slice(&word_u64(self.chain_id));
+        buf.extend_from_slice(&word_addr(&self.sender));
+        buf.extend_from_slice(&word_u64(self.nonce));
+        buf.extend_from_slice(&word_u64(self.frames.len() as u64));
+        for fr in &self.frames {
+            buf.extend_from_slice(&word_u64(fr.mode as u64));
+            buf.extend_from_slice(&word_u64(fr.flags as u64));
+            buf.extend_from_slice(&word_addr(fr.target.as_ref().unwrap_or(&self.sender)));
+            buf.extend_from_slice(&word_u64(fr.execution_gas));
+            buf.extend_from_slice(&word_u64(fr.state_gas));
+            buf.extend_from_slice(&fr.value);
+            buf.extend_from_slice(&keccak256(&fr.data));
+        }
+        buf.extend_from_slice(&word_u64(self.signatures.len() as u64));
+        for (i, s) in self.signatures.iter().enumerate() {
+            if s.scheme != 0 {
+                return Err(FrameError::NotArbitrary(i));
+            }
+            let length = match (&s.signature, s.msg.len()) {
+                (SignatureBytes::Elided { length }, 0) => *length,
+                (SignatureBytes::Raw(b), 32) => b.len(),
+                (_, 0 | 32) => return Err(FrameError::ElisionMismatch(i)),
+                (_, n) => return Err(FrameError::BadMsgLength(n)),
+            };
+            buf.extend_from_slice(&[0u8; 32]);
+            let mut msg = [0u8; 32];
+            msg[..s.msg.len()].copy_from_slice(&s.msg); // empty msg reads as 0 (SIGPARAM)
+            buf.extend_from_slice(&msg);
+            buf.extend_from_slice(&word_u64(length as u64));
+        }
+        buf.extend_from_slice(&word_u64(self.blob_versioned_hashes.len() as u64));
+        for h in &self.blob_versioned_hashes {
+            buf.extend_from_slice(h);
+        }
+        Ok(keccak256(&buf))
+    }
+
+    /// The fee cap a strategy-B account reads: the data of the first VERIFY frame that targets
+    /// the sender, if it is exactly 32 bytes.
+    pub fn fee_cap(&self) -> Option<U256> {
+        let f = self
+            .frames
+            .iter()
+            .find(|f| f.mode == 1 && f.target.is_none_or(|t| t == self.sender))?;
+        f.data.as_slice().try_into().ok()
+    }
 }
+
+/// `keccak256("PQAA frame transaction, fee-agnostic digest, v1")`.
+pub const FEE_AGNOSTIC_TAG: [u8; 32] = [
+    0x85, 0x5c, 0x67, 0xc0, 0xf3, 0x3c, 0xd4, 0x62, 0xa3, 0x7e, 0x80, 0x76, 0x83, 0x27, 0x57, 0xfa,
+    0x7a, 0xfe, 0xe7, 0x43, 0xa0, 0x27, 0xbd, 0xb6, 0x27, 0xac, 0x36, 0xfe, 0x6c, 0x21, 0xc1, 0xf4,
+];
 
 // ---------------------------------------------------------------------------------------
 // JSON form (read by `pqaa frame-hash` and `pqaa frame-sign`)
@@ -404,6 +487,14 @@ impl FrameParams {
 
 #[cfg(test)]
 mod tests {
+    #[test]
+    fn fee_agnostic_tag() {
+        assert_eq!(
+            super::FEE_AGNOSTIC_TAG,
+            crate::eip712::keccak256(b"PQAA frame transaction, fee-agnostic digest, v1")
+        );
+    }
+
     use super::*;
 
     fn rlp(b: &[u8]) -> Vec<u8> {

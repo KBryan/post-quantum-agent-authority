@@ -161,10 +161,10 @@ def build_sponsored_tx(signer: LmsSigner, nonce: int, payer=PAYER, chain_id: int
 
 
 def run(tx: Transaction, key: LmsKey, account_nonce: int, chain_id: int = CHAIN_ID, storage=None, sender=None,
-        extra=None):
+        extra=None, code=None):
     pre = Alloc(
         {
-            (sender or sender_of(key)): Account(code=ACCOUNT_CODE, storage=storage or account_storage(key),
+            (sender or sender_of(key)): Account(code=code or ACCOUNT_CODE, storage=storage or account_storage(key),
                                                 balance=10**18, nonce=account_nonce),
             RECIPIENT: Account(balance=1),
             **(extra or {}),

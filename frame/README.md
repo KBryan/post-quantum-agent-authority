@@ -81,9 +81,12 @@ pricing, H10/W4 (184k–236k) costs less per transaction than H10/W2 (315k).**
 
 ### Cross-client (Nethermind vs EELS)
 
-`nethermind_run.py send` submitted 12 transactions:
+`nethermind_run.py send` submitted 19 transactions:
 
 - **10 accepted and included**: W1, W2 and W4, with §3.3 and ground `C`, in blocks 1–10.
+- **Strategy B: 4 accepted and included, 2 refused**. On the H5/W2 and H10/W4 B accounts,
+  `max_fee` = cap and `max_fee` = cap / 2 were included. `max_fee` = cap + 1 was refused by the
+  pool, because the account's cap check reverted its VERIFY frame (`STRATEGY_B.md`).
 - **H5/W8 refused by the pool**: with a VERIFY limit of 1.6M it would execute, but the pool
   refused it with `frame transaction validation prefix exceeds the node verification budget`.
   Nethermind's `MAX_VERIFY_GAS` is 300,000, following EIPs PR #12644, which is still open.
@@ -95,9 +98,26 @@ pricing, H10/W4 (184k–236k) costs less per transaction than H10/W2 (315k).**
   tx.sender storage`. EELS, which applies the consensus rules, included it. A builder that does
   not apply Nethermind's validation-prefix rules could therefore have included it.
 
-`nethermind_run.py compare` re-executes the 10 included transactions in EELS, byte-identical.
-All 10 have the same transaction hash, the same gas for each frame and the same total gas
-(`results/nethermind/compare.json`).
+`nethermind_run.py compare` re-executes the 14 included transactions (10 A, 4 B) in EELS,
+byte-identical. All 14 have the same transaction hash, the same gas for each frame and the same
+total gas (`results/nethermind/compare.json`). The B account exercises `FRAMEDATACOPY`,
+`CHAINID`, `BLOBHASH` and `SIGPARAM` in loops, so this covers opcodes the A account does not use.
+
+### Strategy B: fee-agnostic digest (EELS)
+
+`yul/PqaaFrameAccountB.yul` verifies the signature over a digest `D` that leaves out the fees,
+and requires `max_fee` ≤ a cap committed as its VERIFY frame's data. One leaf then serves every
+fee variant. The specification, the field-by-field rationale and the evidence are in
+[`STRATEGY_B.md`](STRATEGY_B.md). In brief:
+- `eels_strategy_b.py` runs 33 cases (`results/eels-strategy-b-negative.csv`). The same
+  signature is included at three fee settings. Ten changes made after signing are each
+  rejected, and each one's re-signed control is included. The cap, the leaf range, domain
+  separation in both directions and cross-account replay are also covered.
+- VERIFY costs about **1,300 gas more** than strategy A for two frames, plus **340 gas per
+  extra frame** and about **0.36 gas per data byte** (`results/eels-strategy-b.csv`,
+  `results/eels-strategy-b-scaling.csv`).
+- `pqaa frame-sign --strategy b` (Rust) signs transactions that EELS includes. Four fee
+  variants used one leaf (below).
 
 ### Negative cases (EELS)
 
@@ -143,6 +163,9 @@ asks the signer for, and has EELS execute the result. The rows in
 | `frame-sync --account-nonce 5` | `next = 20`, 11 burnt | |
 | nonce 3 after the sync | none | refused by the signer |
 | nonce 5 | 20 | included |
+| strategy B key: nonce 1, four fee variants (cap … cap − 3·10¹⁵) | 4, `reused` ×3, identical bytes | each included |
+| strategy B: `maxFee` = cap + 1 | none | refused by the signer |
+| strategy B: nonce 2 | 8 | included |
 
 The rust tests check the signature hash against EELS directly (`frame/sighash_vectors.py` writes
 `rust/tests/data/frame_sighash.json`; `rust/tests/frame_sighash.rs`).
@@ -159,6 +182,8 @@ eels/.venv/bin/python frame/eels_run.py      # writes frame/results/eels-*.csv
 eels/.venv/bin/python frame/eels_run.py --negative-only   # admissibility and replay cases only
 eels/.venv/bin/python frame/sighash_vectors.py   # EELS signature-hash vectors for rust/tests
 (cd rust && cargo build --release)
+eels/.venv/bin/python frame/eels_strategy_b.py   # writes frame/results/eels-strategy-b*.csv
+eels/.venv/bin/python frame/strategy_b_vectors.py   # strategy B digest vectors for rust/tests
 eels/.venv/bin/python frame/rust_signer_e2e.py   # writes frame/results/rust-signer-e2e.json
 
 git clone https://github.com/NethermindEth/nethermind   # @ 71667a0, for Chains/spaceneth.json
