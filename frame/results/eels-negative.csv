@@ -1,0 +1,8 @@
+case,q,rejected,expected_rejected,ok,error
+control_valid,8,False,False,True,
+q_below_nonce_range,7,True,True,True,[TransactionException.TYPE_6_INVALID_FRAME_EXECUTION] Failed transaction: FrameTransactionExecutionError('VERIFY frame failed')
+q_above_nonce_range,12,True,True,True,[TransactionException.TYPE_6_INVALID_FRAME_EXECUTION] Failed transaction: FrameTransactionExecutionError('VERIFY frame failed')
+flipped_chain_value,9,True,True,True,[TransactionException.TYPE_6_INVALID_FRAME_EXECUTION] Failed transaction: FrameTransactionExecutionError('VERIFY frame failed')
+flipped_randomiser,9,True,True,True,[TransactionException.TYPE_6_INVALID_FRAME_EXECUTION] Failed transaction: FrameTransactionExecutionError('VERIFY frame failed')
+flipped_auth_path,9,True,True,True,[TransactionException.TYPE_6_INVALID_FRAME_EXECUTION] Failed transaction: FrameTransactionExecutionError('VERIFY frame failed')
+verify_gas_limit_too_low,10,True,True,True,[TransactionException.TYPE_6_INVALID_FRAME_EXECUTION] Failed transaction: FrameTransactionExecutionError('VERIFY frame failed')

@@ -1,0 +1,180 @@
+"""Run PQAA frame transactions on a local Nethermind dev chain (NethDev seal engine).
+
+Run with the EELS virtualenv, which provides the transaction builder (see frame/README.md):
+    <eels>/.venv/bin/python frame/nethermind_run.py chainspec --spaceneth <nethermind>/src/Nethermind/Chains/spaceneth.json
+    docker run ... (printed by the command above)
+    <eels>/.venv/bin/python frame/nethermind_run.py send [--rpc http://127.0.0.1:8545]
+
+`chainspec` writes frame/results/nethermind/chainspec.json: Nethermind's spaceneth dev chain
+(Prague at genesis) plus every EIP that Nethermind's Eip8141Prototype fork enables on top of it,
+which is Osaka, BPO1, BPO2, Amsterdam and EIP-8141 (list derived from Nethermind 71667a0
+src/Nethermind/Nethermind.Specs/Forks), and one PQAA frame account per LMS parameter set.
+
+`send` submits frame transactions with eth_sendRawTransaction and records what the mempool
+accepted and what the chain included, with the receipts as Nethermind returns them.
+"""
+
+import argparse
+import json
+import pathlib
+import sys
+import time
+import urllib.request
+
+ROOT = pathlib.Path(__file__).resolve().parent
+sys.path.insert(0, str(ROOT))
+import eels_run as er  # noqa: E402
+
+OUT = ROOT / "results" / "nethermind"
+CHAIN_ID = 0x63  # spaceneth
+# Timestamp-activated EIPs of Osaka..Amsterdam and EIP-8141 not already in spaceneth.json.
+EXTRA_TIMESTAMP_EIPS = [
+    7594, 7823, 7825, 7883, 7918, 7934, 7939, 7951,  # Osaka
+    2780, 7708, 7778, 7843, 7928, 7954, 7976, 7981, 8024, 8037, 8038, 8246, 8282,  # Amsterdam
+    8141,
+]
+
+
+def chainspec(spaceneth: pathlib.Path) -> None:
+    spec = json.loads(spaceneth.read_text())
+    spec["name"] = "PqaaFrames"
+    for eip in EXTRA_TIMESTAMP_EIPS:
+        spec["params"][f"eip{eip}TransitionTimestamp"] = "0x0"
+    accounts = spec["accounts"]
+    # EIP-8282 builder deposit and exit request predeploys (Amsterdam; in EELS Bogota too). Code
+    # from Nethermind's bal_code_changes_blocktest.json fixture; its keccak matches
+    # Eip8282Constants.BuilderDepositCodeHash and BuilderExitCodeHash.
+    accounts.update(json.loads((ROOT / "nethermind" / "eip8282-predeploys.json").read_text()))
+    for lms_type, ots_type in er.CONFIGS:
+        key = er.make_key(lms_type, ots_type)
+        accounts[str(er.sender_of(key))] = {
+            "balance": hex(10**21),
+            "nonce": "0x1",
+            "code": "0x" + er.ACCOUNT_CODE.hex(),
+            "storage": {hex(k): "0x" + v.to_bytes(32, "big").hex() for k, v in er.account_storage(key).items()},
+        }
+    accounts[str(er.RECIPIENT)] = {"balance": "0x1"}
+    OUT.mkdir(parents=True, exist_ok=True)
+    path = OUT / "chainspec.json"
+    path.write_text(json.dumps(spec, indent=2) + "\n")
+    print("wrote", path)
+    print(
+        "docker run --rm -d --name pqaa-nethermind -p 127.0.0.1:8545:8545 "
+        f"-v {OUT}:/pqaa nethermindeth/nethermind:master-71667a0 --config spaceneth "
+        "--Init.ChainSpecPath /pqaa/chainspec.json --JsonRpc.Host 0.0.0.0 "
+        "--JsonRpc.EnabledModules Eth,Net,Web3,TxPool,Debug,Trace"
+    )
+
+
+def rpc(url: str, method: str, params: list):
+    req = urllib.request.Request(
+        url,
+        data=json.dumps({"jsonrpc": "2.0", "id": 1, "method": method, "params": params}).encode(),
+        headers={"Content-Type": "application/json"},
+    )
+    with urllib.request.urlopen(req, timeout=60) as r:
+        return json.loads(r.read())
+
+
+def wait_receipt(url: str, tx_hash: str, timeout: float = 30.0):
+    end = time.time() + timeout
+    while time.time() < end:
+        r = rpc(url, "eth_getTransactionReceipt", [tx_hash]).get("result")
+        if r:
+            return r
+        time.sleep(0.5)
+    return None
+
+
+def send(url: str) -> None:
+    OUT.mkdir(parents=True, exist_ok=True)
+    nonces = {}
+    results = []
+
+    def submit(label, key, q, grind=1, verify_gas=er.VERIFY_GAS_LIMIT, expect="included"):
+        nonce = nonces.get((key.lms_type, key.ots_type), 1)
+        signer = er.LmsSigner(key, q, grind)
+        tx = er.build_tx(signer, nonce, verify_gas=verify_gas, chain_id=CHAIN_ID)
+        raw = "0x" + bytes(tx.rlp()).hex()
+        resp = rpc(url, "eth_sendRawTransaction", [raw])
+        row = dict(label=label, h=key.h, w=key.w, grind=grind, nonce=nonce, q=q, verify_gas_limit=verify_gas,
+                   chain_hashes=signer.last_hashes, expect=expect, raw_bytes=len(raw) // 2 - 1)
+        if "error" in resp:
+            row.update(pool="rejected", pool_error=resp["error"].get("message"))
+        else:
+            row.update(pool="accepted", tx_hash=resp["result"])
+            rcpt = wait_receipt(url, resp["result"])
+            row["receipt"] = rcpt
+            if rcpt:
+                nonces[(key.lms_type, key.ots_type)] = nonce + 1
+        results.append(row)
+        print(json.dumps({k: v for k, v in row.items() if k != "receipt"}))
+        return row
+
+    k52 = er.make_key(5, 2)
+    k53 = er.make_key(5, 3)
+    k54 = er.make_key(5, 4)
+    k51 = er.make_key(5, 1)
+    k62 = er.make_key(6, 2)
+    k63 = er.make_key(6, 3)
+
+    # Accepted and included: W1, W2, W4 under a 290k VERIFY limit, spec §3.3 C and ground C.
+    for key in (k51, k52, k53, k62, k63):
+        for grind in (1, 256):
+            nonce = nonces.get((key.lms_type, key.ots_type), 1)
+            submit(f"h{key.h}w{key.w}-g{grind}", key, er.K * nonce, grind)
+    # W8 needs ~1M+ gas: a VERIFY limit that would execute is over MAX_VERIFY_GAS, so the pool refuses it.
+    submit("h5w8-limit-1.6M", k54, er.K * 1, 1, verify_gas=1_600_000, expect="pool-rejected")
+    # A wrong leaf index (outside [K*nonce, K*nonce+K)) fails VERIFY: refused at admission.
+    nonce = nonces.get((5, 2), 1)
+    submit("h5w2-q-out-of-range", k52, er.K * nonce + er.K, 1, expect="rejected")
+    (OUT / "send.json").write_text(json.dumps(results, indent=2) + "\n")
+    print("wrote", OUT / "send.json")
+
+
+def compare() -> None:
+    """Replay every transaction Nethermind included through EELS, byte-identical (deterministic
+    signing, same chain id and nonce), and compare transaction hash and gas per frame."""
+    rows = json.loads((OUT / "send.json").read_text())
+    out = []
+    for r in rows:
+        if not r.get("receipt"):
+            continue
+        key = er.make_key(4 + r["h"] // 5, {1: 1, 2: 2, 4: 3, 8: 4}[r["w"]])
+        signer = er.LmsSigner(key, r["q"], r["grind"])
+        tx = er.build_tx(signer, r["nonce"], verify_gas=r["verify_gas_limit"], chain_id=CHAIN_ID)
+        res = er.run(tx, key, r["nonce"], chain_id=CHAIN_ID)
+        e = res.receipts[0]
+        n = r["receipt"]
+        nf = [int(f["executionGasUsed"], 16) for f in n["frameReceipts"]]
+        ef = [f.gas_used for f in e.frame_receipts]
+        row = dict(label=r["label"], tx_hash_equal=str(e.transaction_hash) == r["tx_hash"],
+                   nethermind_frames=nf, eels_frames=ef, nethermind_tx_gas=int(n["gasUsed"], 16),
+                   eels_tx_gas=int(e.cumulative_gas_used), block=int(n["blockNumber"], 16),
+                   chain_hashes=r["chain_hashes"])
+        row["equal"] = row["tx_hash_equal"] and nf == ef and row["nethermind_tx_gas"] == row["eels_tx_gas"]
+        out.append(row)
+        print(json.dumps(row))
+    (OUT / "compare.json").write_text(json.dumps(out, indent=2) + "\n")
+    print("all equal:", all(r["equal"] for r in out), f"({len(out)} transactions)")
+
+
+def main() -> None:
+    ap = argparse.ArgumentParser()
+    sub = ap.add_subparsers(dest="cmd", required=True)
+    c = sub.add_parser("chainspec")
+    c.add_argument("--spaceneth", required=True)
+    s = sub.add_parser("send")
+    s.add_argument("--rpc", default="http://127.0.0.1:8545")
+    sub.add_parser("compare")
+    args = ap.parse_args()
+    if args.cmd == "chainspec":
+        chainspec(pathlib.Path(args.spaceneth))
+    elif args.cmd == "send":
+        send(args.rpc)
+    else:
+        compare()
+
+
+if __name__ == "__main__":
+    main()

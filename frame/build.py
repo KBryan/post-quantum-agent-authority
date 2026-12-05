@@ -1,0 +1,63 @@
+#!/usr/bin/env python3
+"""Build the Yul objects in frame/yul with solc 0.8.30 (strict assembly, optimiser on).
+
+Resolves `//@include <file>` lines, then writes the runtime bytecode of each object as hex to
+frame/out/<Name>.hex. The harness is also copied to contracts/test/vectors, where the Foundry
+differential test reads it.
+
+Usage: python3 frame/build.py [--solc PATH]
+"""
+
+import argparse
+import hashlib
+import pathlib
+import re
+import shutil
+import subprocess
+import sys
+
+ROOT = pathlib.Path(__file__).resolve().parent
+YUL = ROOT / "yul"
+OUT = ROOT / "out"
+VECTORS = ROOT.parent / "contracts" / "test" / "vectors"
+OBJECTS = ["PqaaFrameAccount", "LmsMemHarness"]
+DEFAULT_SOLC = pathlib.Path.home() / "Library/Application Support/svm/0.8.30/solc-0.8.30"
+
+
+def expand(path: pathlib.Path) -> str:
+    def include(m: re.Match) -> str:
+        return (YUL / m.group(1)).read_text()
+
+    return re.sub(r"^\s*//@include (\S+)\s*$", include, path.read_text(), flags=re.M)
+
+
+def compile_yul(solc: str, source: str) -> str:
+    out = subprocess.run(
+        [solc, "--strict-assembly", "--evm-version", "osaka", "--optimize", "--bin", "-"],
+        input=source,
+        capture_output=True,
+        text=True,
+    )
+    if out.returncode != 0:
+        sys.exit(out.stderr)
+    m = re.search(r"Binary representation:\s*\n([0-9a-f]+)", out.stdout)
+    if not m:
+        sys.exit("no bytecode in solc output:\n" + out.stdout)
+    return m.group(1)
+
+
+def main() -> None:
+    ap = argparse.ArgumentParser()
+    ap.add_argument("--solc", default=str(DEFAULT_SOLC))
+    args = ap.parse_args()
+    OUT.mkdir(exist_ok=True)
+    for name in OBJECTS:
+        code = compile_yul(args.solc, expand(YUL / f"{name}.yul"))
+        (OUT / f"{name}.hex").write_text(code + "\n")
+        digest = hashlib.sha256(bytes.fromhex(code)).hexdigest()[:16]
+        print(f"{name}: {len(code) // 2} bytes, sha256 {digest}")
+    shutil.copy(OUT / "LmsMemHarness.hex", VECTORS / "lms-mem-harness.hex")
+
+
+if __name__ == "__main__":
+    main()
