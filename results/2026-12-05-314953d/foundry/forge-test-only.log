@@ -1,0 +1,242 @@
+$ cd contracts && forge test   # diagnostic only, after forge fmt --check failed; at 314953d
+Compiling 72 files with Solc 0.8.30
+Solc 0.8.30 finished in 19.75s
+Compiler run successful with warnings:
+Warning (3628): This contract has a payable fallback function, but no receive ether function. Consider adding a receive ether function.
+ --> test/GasGrief.t.sol:9:1:
+  |
+9 | contract GasHungry {
+  | ^ (Relevant source part starts here and spans across multiple lines).
+Note: The payable fallback function is defined here.
+  --> test/GasGrief.t.sol:12:5:
+   |
+12 |     fallback() external payable {
+   |     ^ (Relevant source part starts here and spans across multiple lines).
+
+Warning (3628): This contract has a payable fallback function, but no receive ether function. Consider adding a receive ether function.
+  --> test/GasGrief.t.sol:19:1:
+   |
+19 | contract Meter {
+   | ^ (Relevant source part starts here and spans across multiple lines).
+Note: The payable fallback function is defined here.
+  --> test/GasGrief.t.sol:22:5:
+   |
+22 |     fallback() external payable {
+   |     ^ (Relevant source part starts here and spans across multiple lines).
+
+Warning (2018): Function state mutability can be restricted to pure
+  --> test/Erc8001Deviations.t.sol:35:5:
+   |
+35 |     function _payload() internal view returns (IAgentCoordination.CoordinationPayload memory) {
+   |     ^ (Relevant source part starts here and spans across multiple lines).
+
+Warning (2018): Function state mutability can be restricted to pure
+  --> test/Erc8001ErrataConformance.t.sol:38:5:
+   |
+38 |     function _payload() internal view returns (IAgentCoordination.CoordinationPayload memory) {
+   |     ^ (Relevant source part starts here and spans across multiple lines).
+
+
+Ran 1 test for test/Erc8107Fork.t.sol:Erc8107ForkTest
+[SKIP: skipped] setUp() (gas: 0)
+Suite result: ok. 0 passed; 0 failed; 1 skipped; finished in 10.56ms (0.00ns CPU time)
+
+Ran 4 tests for test/Erc8001ErrataOriginalSuite.t.sol:Erc8001OriginalSuiteOnFixed
+[PASS] testAcceptanceMustBeFreshAtExecute() (gas: 584226)
+[PASS] testProposeAcceptExecute() (gas: 577537)
+[PASS] testRejectUnsortedParticipants() (gas: 90086)
+[PASS] testReplayByNonceFails() (gas: 323294)
+Suite result: ok. 4 passed; 0 failed; 0 skipped; finished in 21.15ms (10.28ms CPU time)
+
+Ran 10 tests for test/Erc8001ErrataConformance.t.sol:Erc8001ErrataConformanceTest
+[PASS] test_E1_spec_domain_accepted() (gas: 249353)
+[PASS] test_E2_non_participant_caller_can_accept() (gas: 390016)
+[PASS] test_E3_status_expired_after_expiry() (gas: 259507)
+[PASS] test_E3b_ready_becomes_expired() (gas: 553603)
+[PASS] test_E4_accept_at_intent_expiry_reverts() (gas: 314610)
+[PASS] test_E4b_execute_at_intent_expiry_reverts() (gas: 557107)
+[PASS] test_E4c_execute_at_acceptance_expiry_reverts() (gas: 611894)
+[PASS] test_E5_cancel_after_expiry_sets_cancelled() (gas: 358499)
+[PASS] test_E6_ready_with_lapsed_acceptance() (gas: 590154)
+[PASS] test_E7_eip7702_eoa_ecdsa_accepted() (gas: 346201)
+Suite result: ok. 10 passed; 0 failed; 0 skipped; finished in 25.49ms (14.56ms CPU time)
+
+Ran 11 tests for test/Invalidate.t.sol:InvalidateTest
+[PASS] test_already_used_leaf_is_skipped() (gas: 1379171)
+[PASS] test_delegate_cancels_own_pending_execute_and_consumes_no_use() (gas: 1301396)
+[PASS] test_empty_list_is_refused_and_consumes_nothing() (gas: 728683)
+[PASS] test_expired_is_refused() (gas: 563884)
+[PASS] test_master_cancels_pending_execute() (gas: 1602481)
+[PASS] test_only_the_signing_keys_leaves_are_burnt() (gas: 1747371)
+[PASS] test_replay_is_refused() (gas: 804779)
+[PASS] test_revoked_grant_key_can_still_invalidate() (gas: 1961872)
+[PASS] test_several_leaves_in_one_call() (gas: 1362413)
+[PASS] test_signing_with_another_key_is_refused() (gas: 563500)
+[PASS] test_target_list_is_signed() (gas: 661374)
+Suite result: ok. 11 passed; 0 failed; 0 skipped; finished in 191.74ms (63.65ms CPU time)
+
+Ran 9 tests for test/ApproveReplace.t.sol:ApproveReplaceTest
+[PASS] test_child_cannot_replace_parent_approval() (gas: 1692659)
+[PASS] test_delegate_cannot_replace_master_approval() (gas: 2534735)
+[PASS] test_expired_approval_replaceable_by_sibling() (gas: 1528882)
+[PASS] test_master_replaces_delegate_approval() (gas: 2167136)
+[PASS] test_owner_extends_own_approval() (gas: 1671588)
+[PASS] test_owner_shortens_own_approval() (gas: 1487600)
+[PASS] test_parent_replaces_child_approval_and_takes_it_over() (gas: 2946119)
+[PASS] test_revoked_approval_replaceable_by_sibling() (gas: 2230609)
+[PASS] test_sibling_cannot_replace() (gas: 1686045)
+Suite result: ok. 9 passed; 0 failed; 0 skipped; finished in 333.61ms (88.99ms CPU time)
+
+Ran 4 tests for test/Erc8001Integration.t.sol:Erc8001IntegrationTest
+[PASS] test_agent_scope_is_bound_to_one_contract() (gas: 3005286)
+[PASS] test_gas_profile() (gas: 1993239)
+[PASS] test_revoked_agent_cannot_accept() (gas: 2661126)
+[PASS] test_three_pq_agents_coordinate_via_erc8001() (gas: 3990170)
+Suite result: ok. 4 passed; 0 failed; 0 skipped; finished in 477.28ms (15.60ms CPU time)
+
+Ran 10 tests for test/GasGrief.t.sol:GasGriefTest
+[PASS] testFuzz_tightest_gas_forwards_full_callGas(uint256,bool) (runs: 24, μ: 9129870, ~: 8291173)
+[PASS] test_honest_inner_failure_with_ample_gas_consumes_leaf_and_refunds_value() (gas: 12533280)
+[PASS] test_relayer_burns_leaf_with_large_calldata() (gas: 5419152)
+[PASS] test_return_bomb_reverts_whole_execute_and_consumes_nothing() (gas: 171480581)
+[PASS] test_target_exhausting_callGas_at_tightest_gas() (gas: 14685674)
+[PASS] test_target_exhausting_callGas_with_ample_gas_consumes_leaf() (gas: 1514736)
+[PASS] test_tightest_gas_forwards_full_callGas_delegated_eoa_with_value() (gas: 8801203)
+[PASS] test_tightest_gas_forwards_full_callGas_large_calldata() (gas: 6723526)
+[PASS] test_tightest_gas_forwards_full_callGas_value_cold_target() (gas: 9043680)
+[PASS] test_tightest_gas_forwards_full_callGas_value_large_calldata() (gas: 6700421)
+Suite result: ok. 10 passed; 0 failed; 0 skipped; finished in 1.49s (1.43s CPU time)
+
+Ran 10 tests for test/Erc8001Deviations.t.sol:Erc8001DeviationsTest
+[PASS] test_E1_domain_name_differs_from_spec() (gas: 112493)
+[PASS] test_E2_non_participant_caller_can_accept() (gas: 389564)
+[PASS] test_E3_status_not_expired_after_expiry() (gas: 258916)
+[PASS] test_E3b_ready_reported_after_intent_expiry() (gas: 522369)
+[PASS] test_E4_accept_at_intent_expiry_succeeds() (gas: 383997)
+[PASS] test_E4b_execute_at_intent_expiry_succeeds() (gas: 552146)
+[PASS] test_E4c_execute_at_acceptance_expiry_succeeds() (gas: 552077)
+[PASS] test_E5_cancel_after_expiry_sets_expired_not_cancelled() (gas: 306647)
+[PASS] test_E6_ready_with_lapsed_acceptance() (gas: 589019)
+[PASS] test_E7_eip7702_eoa_ecdsa_rejected() (gas: 207726)
+Suite result: ok. 10 passed; 0 failed; 0 skipped; finished in 1.52s (25.58ms CPU time)
+
+Ran 28 tests for test/PQAuthorityAccount.t.sol:PQAuthorityAccountTest
+[PASS] testFuzz_tampered_auth_rejected(uint256,uint8,bool) (runs: 512, μ: 778340, ~: 716481)
+[PASS] test_approval_wrong_type_rejected() (gas: 1648491)
+[PASS] test_child_cannot_revoke_parent() (gas: 2705183)
+[PASS] test_cross_account_replay_rejected() (gas: 700668)
+[PASS] test_cross_chain_replay_rejected() (gas: 685309)
+[PASS] test_deadline_enforced() (gas: 581864)
+[PASS] test_depth_limit() (gas: 4188678)
+[PASS] test_failed_call_refunds_budget() (gas: 1742970)
+[PASS] test_grant_in_scope_executes() (gas: 1771533)
+[PASS] test_grant_out_of_scope_rejected() (gas: 1707550)
+[PASS] test_inner_failure_consumes_leaf_not_value() (gas: 867251)
+[PASS] test_leaked_leaf_accepts_at_most_one() (gas: 1300748)
+[PASS] test_master_execute_transfers_value() (gas: 899945)
+[PASS] test_monotonic_budget() (gas: 3528962)
+[PASS] test_monotonic_scope() (gas: 2756257)
+[PASS] test_nonce_must_equal_leaf() (gas: 679597)
+[PASS] test_relayer_cannot_burn_leaf_with_low_gas() (gas: 1158713)
+[PASS] test_replay_rejected() (gas: 865449)
+[PASS] test_revoke_parent_kills_child() (gas: 3445863)
+[PASS] test_rotation_invalidates_old_master_and_grants() (gas: 14623357)
+[PASS] test_subdelegation_requires_delegate_item() (gas: 1847176)
+[PASS] test_transfer_item_does_not_cover_zero_selector_calldata() (gas: 3484778)
+[PASS] test_typed_approval_and_1271() (gas: 2419455)
+[PASS] test_use_bounds() (gas: 3170871)
+[PASS] test_validity_window() (gas: 1704064)
+[PASS] test_value_bounds() (gas: 3898009)
+[PASS] test_wrong_key_rejected() (gas: 561539)
+[PASS] test_zero_selector_call_item_does_not_cover_transfer() (gas: 2805627)
+Suite result: ok. 28 passed; 0 failed; 0 skipped; finished in 1.75s (1.56s CPU time)
+
+Ran 8 tests for test/LmsRfcVectors.t.sol:LmsRfcVectorsTest
+[PASS] testFuzz_rfc_bitflip_rejected(uint256,uint8,uint8) (runs: 512, μ: 935050, ~: 471531)
+[PASS] test_gas_rfc_tc2() (gas: 1730105)
+[PASS] test_rfc_cross_key_rejected() (gas: 216557)
+[PASS] test_rfc_tc1_valid() (gas: 2658321)
+[PASS] test_rfc_tc2_valid() (gas: 1727919)
+[PASS] test_rfc_trailing_byte_rejected() (gas: 1474125)
+[PASS] test_rfc_truncated_rejected() (gas: 1475216)
+[PASS] test_rfc_wrong_message_rejected() (gas: 4456530)
+Suite result: ok. 8 passed; 0 failed; 0 skipped; finished in 1.99s (2.06s CPU time)
+
+Ran 4 tests for test/RustXCheck.t.sol:RustXCheck
+[PASS] testEip712Kats() (gas: 989721059)
+[SKIP] testFfiEndToEnd() (gas: 0)
+[PASS] testLmsNegative() (gas: 939463829)
+[PASS] testLmsPositive() (gas: 955532379)
+Suite result: ok. 3 passed; 0 failed; 1 skipped; finished in 2.21s (2.49s CPU time)
+
+Ran 3 tests for test/LmsSignerKat.t.sol:LmsSignerKatTest
+[PASS] test_kat_rfc_tc2_bottom_level_exact() (gas: 77242194)
+[PASS] test_kat_rfc_tc2_top_level_public_key() (gas: 506044787)
+[PASS] test_sign_verify_roundtrip_all_w() (gas: 119815258)
+Suite result: ok. 3 passed; 0 failed; 0 skipped; finished in 5.93s (3.49s CPU time)
+
+Ran 7 tests for test/LmsMemDifferential.t.sol:LmsMemDifferentialTest
+[PASS] testFuzz_arbitrary_agree(bytes28,bytes32,bytes32,bytes) (runs: 512, μ: 14368, ~: 14378)
+[PASS] testFuzz_arbitrary_wellformed_pub_agree(uint8,uint8,bytes32,bytes32,bytes) (runs: 512, μ: 16423, ~: 16162)
+[PASS] testFuzz_length_agree(uint256,uint8,uint256,bytes) (runs: 512, μ: 1922883, ~: 1480484)
+[PASS] testFuzz_pub_bitflip_agree(uint256,uint8,uint256,uint8) (runs: 512, μ: 1860686, ~: 966236)
+[PASS] testFuzz_sig_bitflip_agree(uint256,uint8,uint8,uint256,uint8) (runs: 512, μ: 2035071, ~: 1102929)
+[PASS] testFuzz_valid_agree(uint256,uint8,uint8,uint32,bytes32) (runs: 512, μ: 1977826, ~: 1100545)
+[PASS] testFuzz_wrong_message_agree(uint256,uint8,bytes32) (runs: 512, μ: 2070444, ~: 1098561)
+Suite result: ok. 7 passed; 0 failed; 0 skipped; finished in 5.93s (16.94s CPU time)
+
+Ran 6 tests for test/LmsDifferential.t.sol:LmsDifferentialTest
+[PASS] testFuzz_arbitrary_agree(bytes,bytes,bytes) (runs: 512, μ: 13360, ~: 13350)
+[PASS] testFuzz_length_agree(uint256,uint8,uint256,bytes) (runs: 512, μ: 1907600, ~: 1487324)
+[PASS] testFuzz_pub_bitflip_agree(uint256,uint8,uint256,uint8) (runs: 512, μ: 1998100, ~: 1028658)
+[PASS] testFuzz_sig_bitflip_agree(uint256,uint8,uint8,uint256,uint8) (runs: 512, μ: 2093829, ~: 1306753)
+[PASS] testFuzz_valid_agree(uint256,uint8,uint8,uint32,bytes) (runs: 512, μ: 2124063, ~: 1307172)
+[PASS] testFuzz_wrong_message_agree(uint256,uint8,bytes) (runs: 512, μ: 2219171, ~: 1304509)
+Suite result: ok. 6 passed; 0 failed; 0 skipped; finished in 5.93s (27.10s CPU time)
+
+Ran 1 test for test/GasBench.t.sol:GasBench
+[FAIL: EvmError: OutOfGas] test_bench_verify_matrix() (gas: 1073720760)
+Suite result: FAILED. 0 passed; 1 failed; 0 skipped; finished in 6.00s (5.99s CPU time)
+
+Ran 1 test for test/PQAuthorityInvariant.t.sol:PQAuthorityInvariantTest
+[PASS]
+PQAuthorityInvariantTest invariants:
+[PASS] invariant_balance_conservation
+[PASS] invariant_bounded
+[PASS] invariant_budget_accounting
+[PASS] invariant_no_leaf_reuse
+[PASS] invariant_no_replay
+[PASS] invariant_revocation
+ PQAuthorityInvariantTest invariants (runs: 128, calls: 8192, reverts: 0)
+
+╭----------+-------------+-------+---------+----------╮
+| Contract | Selector    | Calls | Reverts | Discards |
++=====================================================+
+| Handler  | exec        | 1177  | 0       | 0        |
+|----------+-------------+-------+---------+----------|
+| Handler  | masterGrant | 1154  | 0       | 0        |
+|----------+-------------+-------+---------+----------|
+| Handler  | replay      | 1194  | 0       | 0        |
+|----------+-------------+-------+---------+----------|
+| Handler  | reuseLeaf   | 1129  | 0       | 0        |
+|----------+-------------+-------+---------+----------|
+| Handler  | revoke      | 1216  | 0       | 0        |
+|----------+-------------+-------+---------+----------|
+| Handler  | subGrant    | 1143  | 0       | 0        |
+|----------+-------------+-------+---------+----------|
+| Handler  | warp        | 1179  | 0       | 0        |
+╰----------+-------------+-------+---------+----------╯
+
+Suite result: ok. 1 passed; 0 failed; 0 skipped; finished in 12.01s (11.77s CPU time)
+
+Ran 16 test suites in 12.06s (45.82s CPU time): 114 tests passed, 1 failed, 2 skipped (117 total tests)
+
+Failing tests:
+Encountered 1 failing test in test/GasBench.t.sol:GasBench
+[FAIL: EvmError: OutOfGas] test_bench_verify_matrix() (gas: 1073720760)
+
+Encountered a total of 1 failing tests, 114 tests succeeded
+
+Tip: Run `forge test --rerun` to retry only the 1 failed test
+Tip: Run `forge test --debug --match-test <TEST_NAME>` to inspect one failing test in the debugger
+exit=1 wall=32s

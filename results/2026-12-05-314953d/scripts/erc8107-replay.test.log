@@ -1,0 +1,47 @@
+$ scripts/tests/erc8107-replay.test.sh   # at 314953d
+ok   - clean run exits 0
+ok   - no secret in report, logs or stdout (fix 1)
+ok   - redaction markers present in logs
+ok   - no secret on any forge command line (fix 4)
+ok   - continuity run uses the named endpoint (fix 4)
+ok   - harness config refers to the variable, not the URL (fix 4)
+ok   - constructor recorded (fix 3)
+ok   - repo unchanged without --vendor
+ok   - existing record folder: exits 2 (fix 5)
+ok   - existing record untouched (fix 5)
+ok   - failing --vendor exits 1
+ok   - failing --vendor leaves vendored contracts unchanged (fix 2)
+ok   - failing --vendor leaves SOURCE.md unchanged (fix 2)
+ok   - report says not vendored
+ok   - clean --vendor exits 0
+ok   - vendored folder equals the commit's contracts
+ok   - stale vendored file removed
+ok   - SOURCE.md keeps the erc-8001 commit
+ok   - SOURCE.md erc-8107 line is the replayed commit
+ok   - SOURCE.md references no untracked replay file
+ok   - report compares against the copy from before vendoring
+ok   - second --vendor from per-asset SOURCE.md exits 0
+ok   - two pinned blocks: clean run exits 0 (finding 6)
+ok   - A runs alone at 1000 (finding 6)
+ok   - B runs alone at 2000 (finding 6)
+ok   - no file runs at another file's block (finding 6)
+ok   - report lists each file with its block (finding 6)
+ok   - unpinned files: exits 1 (finding 6)
+ok   - file with no pin reported NOT RUN (finding 6)
+ok   - file with two pins reported NOT RUN (finding 6)
+ok   - C and D never run (finding 6)
+ok   - A and B still run (finding 6)
+ok   - unknown constructor exits 1 (fix 3)
+ok   - unknown constructor reported NOT VALID (fix 3)
+ok   - unrecognised SOURCE.md: --vendor exits 2 before fetching
+ok   - only shasum: sha256sum is off the test PATH
+ok   - only shasum: clean run exits 0
+ok   - only shasum: report has the right spec hash
+ok   - only sha256sum: shasum is off the test PATH
+ok   - only sha256sum: clean run exits 0
+ok   - only sha256sum: report has the right spec hash
+ok   - no hashing tool: both are off the test PATH
+ok   - no hashing tool: exits 2 before fetching
+
+all checks passed
+exit=0 wall=23s

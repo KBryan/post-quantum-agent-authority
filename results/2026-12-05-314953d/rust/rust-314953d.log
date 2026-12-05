@@ -1,0 +1,282 @@
+$ cd rust && cargo fmt --check && cargo clippy --all-targets -- -D warnings && cargo test --release   # at 314953d
+   Compiling libc v0.2.191
+   Compiling proc-macro2 v1.0.107
+   Compiling quote v1.0.47
+   Compiling unicode-ident v1.0.27
+    Checking cfg-if v1.0.5
+   Compiling version_check v0.9.5
+    Checking typenum v1.20.1
+    Checking rand_core v0.10.1
+   Compiling serde_core v1.0.229
+   Compiling getrandom v0.4.3
+   Compiling rustix v1.1.6
+   Compiling crunchy v0.2.4
+   Compiling zmij v1.0.23
+   Compiling serde v1.0.229
+   Compiling serde_json v1.0.154
+    Checking bitflags v2.13.2
+   Compiling autocfg v1.5.1
+   Compiling getrandom v0.3.4
+   Compiling tiny-keccak v2.0.2
+   Compiling generic-array v0.14.7
+   Compiling num-traits v0.2.19
+    Checking memchr v2.8.3
+    Checking itoa v1.0.19
+    Checking fastrand v2.5.0
+    Checking once_cell v1.21.4
+   Compiling hbs-lms v0.1.1
+    Checking bit-vec v0.10.2
+    Checking fnv v1.0.7
+    Checking quick-error v1.2.3
+    Checking hex v0.4.3
+    Checking bit-set v0.11.1
+    Checking rand_xorshift v0.5.0
+    Checking chacha20 v0.10.2
+    Checking signature v1.6.4
+    Checking tinyvec v1.13.3
+    Checking core_detect v1.0.0
+    Checking cpufeatures v0.2.17
+    Checking errno v0.3.15
+    Checking keccak v0.1.6
+    Checking wait-timeout v0.2.1
+    Checking subtle v2.6.1
+    Checking unarray v0.1.4
+    Checking regex-syntax v0.8.12
+    Checking block-buffer v0.10.4
+    Checking crypto-common v0.1.7
+    Checking digest v0.10.7
+    Checking sha2 v0.10.9
+    Checking sha3 v0.10.9
+    Checking rand v0.10.4
+    Checking tempfile v3.27.0
+   Compiling syn v3.0.10
+   Compiling syn v2.0.119
+    Checking rusty-fork v0.3.1
+   Compiling serde_derive v1.0.229
+    Checking proptest v1.12.0
+   Compiling zeroize_derive v1.5.0
+    Checking zeroize v1.9.2
+    Checking pqaa-signer v0.1.0 (<scratch>/p1/rust)
+    Finished `dev` profile [unoptimized + debuginfo] target(s) in 4.95s
+   Compiling libc v0.2.191
+   Compiling proc-macro2 v1.0.107
+   Compiling quote v1.0.47
+   Compiling version_check v0.9.5
+   Compiling unicode-ident v1.0.27
+   Compiling cfg-if v1.0.5
+   Compiling typenum v1.20.1
+   Compiling rand_core v0.10.1
+   Compiling serde_core v1.0.229
+   Compiling getrandom v0.4.3
+   Compiling crunchy v0.2.4
+   Compiling zmij v1.0.23
+   Compiling rustix v1.1.6
+   Compiling serde_json v1.0.154
+   Compiling serde v1.0.229
+   Compiling tiny-keccak v2.0.2
+   Compiling bitflags v2.13.2
+   Compiling autocfg v1.5.1
+   Compiling generic-array v0.14.7
+   Compiling getrandom v0.3.4
+   Compiling num-traits v0.2.19
+   Compiling memchr v2.8.3
+   Compiling fastrand v2.5.0
+   Compiling itoa v1.0.19
+   Compiling once_cell v1.21.4
+   Compiling bit-vec v0.10.2
+   Compiling hbs-lms v0.1.1
+   Compiling fnv v1.0.7
+   Compiling hex v0.4.3
+   Compiling quick-error v1.2.3
+   Compiling bit-set v0.11.1
+   Compiling rand_xorshift v0.5.0
+   Compiling chacha20 v0.10.2
+   Compiling unarray v0.1.4
+   Compiling tinyvec v1.13.3
+   Compiling signature v1.6.4
+   Compiling core_detect v1.0.0
+   Compiling regex-syntax v0.8.12
+   Compiling subtle v2.6.1
+   Compiling syn v3.0.10
+   Compiling syn v2.0.119
+   Compiling serde_derive v1.0.229
+   Compiling cpufeatures v0.2.17
+   Compiling errno v0.3.15
+   Compiling wait-timeout v0.2.1
+   Compiling keccak v0.1.6
+   Compiling rand v0.10.4
+   Compiling crypto-common v0.1.7
+   Compiling block-buffer v0.10.4
+   Compiling digest v0.10.7
+   Compiling sha2 v0.10.9
+   Compiling sha3 v0.10.9
+   Compiling tempfile v3.27.0
+   Compiling rusty-fork v0.3.1
+   Compiling proptest v1.12.0
+   Compiling zeroize_derive v1.5.0
+   Compiling zeroize v1.9.2
+   Compiling pqaa-signer v0.1.0 (<scratch>/p1/rust)
+    Finished `release` profile [optimized] target(s) in 8.62s
+     Running unittests src/lib.rs (target/release/deps/pqaa_signer-a1313486ddb3e5cf)
+
+running 19 tests
+test eip712::tests::parse_numbers ... ok
+test frame::tests::fee_agnostic_tag ... ok
+test eip712::tests::keccak_empty ... ok
+test eip712::tests::eip712_mail_example ... ok
+test frame::tests::elision_must_match_msg ... ok
+test frame::tests::rlp_basics ... ok
+test frame::tests::rotation_constants ... ok
+test frame::tests::window_bounds ... ok
+test frame::tests::window_by_defaults_to_nonce ... ok
+test keystore::tests::merge_unites_replica_sets ... ok
+test keystore::tests::merge_rules ... ok
+test keystore::tests::encode_decode_roundtrip_and_strictness ... ok
+test lms::tests::digits_checksum_w8_and_w1 ... ok
+test keystore::tests::replica_set_roundtrip_and_v1_compat ... ok
+test lms::tests::index_formatting ... ok
+test lms::tests::sha256_55_matches_reference ... ok
+test vfs::tests::sim_durable_write_survives_and_partial_write_does_not ... ok
+test vfs::tests::sim_new_directory_needs_a_parent_sync ... ok
+test lms::tests::sign_verify_roundtrip_small ... ok
+
+test result: ok. 19 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.04s
+
+     Running unittests src/main.rs (target/release/deps/pqaa-48d324d08dad77fe)
+
+running 0 tests
+
+test result: ok. 0 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+     Running tests/differential.rs (target/release/deps/differential-69d63e29f3949450)
+
+running 3 tests
+test ours_verify_under_hbs_lms ... ok
+test verifiers_agree_on_rfc_vectors_and_corruptions ... ok
+test hbs_lms_verify_under_ours ... ok
+
+test result: ok. 3 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 6.74s
+
+     Running tests/frame_keystore.rs (target/release/deps/frame_keystore-f9c538438d2a6b9e)
+
+running 11 tests
+test frame_params_survive_reopen ... ok
+test start_nonce_and_range ... ok
+test skipping_ahead_never_reuses ... ok
+test real_fs_smoke ... ok
+test window_allocation_and_exhaustion ... ok
+test sync_burns_dead_windows_only ... ok
+test one_purpose_per_key ... ok
+test crash_at_every_fault_point ... ok
+test rollback_of_primary_is_detected ... ok
+test tampered_params_never_reuse ... ok
+test concurrent_signers_never_share_a_leaf ... ok
+
+test result: ok. 11 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.43s
+
+     Running tests/frame_rotation.rs (target/release/deps/frame_rotation-9e35564531ac20f1)
+
+running 6 tests
+test rotation_shape ... ok
+test recovery_purpose_survives_reopen ... ok
+test rotate_data_layout ... ok
+test one_purpose_per_key ... ok
+test recovery_leaves_from_the_floor ... ok
+test tampered_purpose_never_reuses ... ok
+
+test result: ok. 6 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.40s
+
+     Running tests/frame_sighash.rs (target/release/deps/frame_sighash-2d98c002432191de)
+
+running 2 tests
+test every_field_is_committed ... ok
+test sig_hash_matches_eels ... ok
+
+test result: ok. 2 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+     Running tests/frame_strategy_b.rs (target/release/deps/frame_strategy_b-e82ddb72b24c6e48)
+
+running 4 tests
+test fee_cap_is_the_verify_frame_data ... ok
+test non_arbitrary_entries_are_refused ... ok
+test fees_out_everything_else_in ... ok
+test digest_matches_reference ... ok
+
+test result: ok. 4 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+     Running tests/keystore.rs (target/release/deps/keystore-361a25bfe7ce8e11)
+
+running 24 tests
+test repair_of_a_non_replica_is_rejected ... ok
+test configured_witness_must_be_reachable ... ok
+test retire_must_name_a_recorded_unconfigured_replica ... ok
+test a_deleted_witness_can_be_retired ... ok
+test copied_key_directory_is_refused ... ok
+test adding_a_witness_does_not_repair_a_wiped_one ... ok
+test cli_retires_a_dropped_replica ... ok
+test equivocation_refuses_to_sign ... ok
+test cli_refuses_missing_replica_without_the_flag ... ok
+test new_witness_needs_the_repair_option_once ... ok
+test added_witness_stays_required_until_retired ... ok
+test missing_primary_state_is_refused_until_repaired ... ok
+test rolled_back_primary_with_wiped_witness_is_refused ... ok
+test tree_cache_is_checked_and_rebuilt ... ok
+test wiped_witness_is_refused_until_repaired ... ok
+test rollback_of_witness_is_detected ... ok
+test v1_state_files_are_upgraded ... ok
+test witness_dropped_from_key_json_is_refused ... ok
+test state_machine ... ok
+test amono_all_replicas_rolled_back ... ok
+test rollback_of_primary_is_detected_and_no_leaf_is_reused ... ok
+test independent_handles_in_threads ... ok
+test processes_reserve_unique_leaves ... ok
+test threads_reserve_unique_leaves ... ok
+
+test result: ok. 24 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 5.21s
+
+     Running tests/keystore_crash.rs (target/release/deps/keystore_crash-398a688d5bd16f63)
+
+running 4 tests
+test exhaustion_reserve ... ok
+test crash_during_keygen ... ok
+test crash_at_every_fault_point ... ok
+test crash_during_recovery ... ok
+
+test result: ok. 4 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 8.83s
+
+     Running tests/proptest_lms.rs (target/release/deps/proptest_lms-e8c67d4d5ea06a15)
+
+running 1 test
+test sign_verify_and_bit_flips ... ok
+
+test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.10s
+
+     Running tests/rfc8554.rs (target/release/deps/rfc8554-80d338d42ab1665b)
+
+running 6 tests
+test test_case_2_verifies ... ok
+test test_case_1_verifies ... ok
+test structural_rejections ... ok
+test test_case_2_keygen_from_seed ... ok
+test mutations_fail_case_2 ... ok
+test mutations_fail_case_1 ... ok
+
+test result: ok. 6 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 2.39s
+
+     Running tests/vectors_cli.rs (target/release/deps/vectors_cli-eab1c7a4614fd1f3)
+
+running 4 tests
+test cli_end_to_end_and_errors ... ok
+test committed_vectors_are_up_to_date ... ok
+test vectors_verify_under_both_implementations ... ok
+test cli_digests_match_kats ... ok
+
+test result: ok. 4 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.42s
+
+   Doc-tests pqaa_signer
+
+running 0 tests
+
+test result: ok. 0 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+exit=0 wall=40s

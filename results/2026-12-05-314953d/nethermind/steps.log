@@ -1,0 +1,9 @@
+send: exit=0 wall=10s
+compare: exit=2 wall=1s
+negatives: exit=0 wall=13s
+compare (rerun, no --rpc): exit=0 wall=3s
+rotation: exit=0 wall=21s
+sponsor-state: exit=0 wall=3s
+sponsor-sig: exit=0 wall=3s
+sponsor-cap: exit=0 wall=2s
+done Sat Dec  5 09:43:54 EST 2026

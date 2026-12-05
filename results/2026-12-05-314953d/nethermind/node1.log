@@ -1,0 +1,5 @@
+$ docker run --rm -d --name pqaa-nethermind-p1 -p 127.0.0.1:8546:8545 -v <scratch>/p1/frame/results/nethermind:/pqaa nethermindeth/nethermind:master-71667a0 --config spaceneth --Init.ChainSpecPath /pqaa/chainspec.json --JsonRpc.Host 0.0.0.0 --JsonRpc.EnabledModules Eth,Net,Web3,TxPool,Debug,Trace
+(eval):4: no such file or directory: docker run --rm -d --name pqaa-nethermind-p1 -p 127.0.0.1:8546:8545 -v <scratch>/p1/frame/results/nethermind:/pqaa nethermindeth/nethermind:master-71667a0 --config spaceneth --Init.ChainSpecPath /pqaa/chainspec.json --JsonRpc.Host 0.0.0.0 --JsonRpc.EnabledModules Eth,Net,Web3,TxPool,Debug,Trace
+exit=127
+ee2ce6d19779d0476f252e8f27fa916980bcb7b25944ac9448612f07f46e164e
+exit=0

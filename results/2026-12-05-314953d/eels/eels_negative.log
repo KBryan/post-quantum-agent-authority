@@ -1,0 +1,33 @@
+$ eels/.venv/bin/python frame/eels_run.py --negative-only
+WARNING:T8N:Transaction 0 failed: FrameTransactionExecutionError('VERIFY frame failed')
+WARNING:T8N:Transaction 0 failed: FrameTransactionExecutionError('VERIFY frame failed')
+WARNING:T8N:Transaction 0 failed: NonceMismatchError('nonce too low')
+WARNING:T8N:Transaction 0 failed: FrameTransactionExecutionError('VERIFY frame failed')
+WARNING:T8N:Transaction 0 failed: FrameTransactionExecutionError('VERIFY frame failed')
+WARNING:T8N:Transaction 0 failed: FrameTransactionExecutionError('VERIFY frame failed')
+WARNING:T8N:Transaction 0 failed: FrameTransactionExecutionError('VERIFY frame failed')
+WARNING:T8N:Transaction 0 failed: FrameTransactionExecutionError('VERIFY frame failed')
+WARNING:T8N:Transaction 0 failed: FrameTransactionExecutionError('VERIFY frame failed')
+WARNING:T8N:Transaction 0 failed: FrameTransactionExecutionError('VERIFY frame failed')
+WARNING:T8N:Transaction 0 failed: WrongChainIdError('expected chain_id `1` but got `2`')
+WARNING:T8N:Transaction 0 failed: FrameTransactionExecutionError('VERIFY frame failed')
+WARNING:T8N:Transaction 0 failed: FrameTransactionExecutionError('VERIFY frame failed')
+WARNING:T8N:Transaction 0 failed: FrameTransactionExecutionError('VERIFY frame failed')
+{'case': 'control_lower_boundary_q8', 'rejected': False, 'expected_rejected': False, 'ok': True, 'error': ''}
+{'case': 'upper_boundary_q11', 'rejected': False, 'expected_rejected': False, 'ok': True, 'error': ''}
+{'case': 'q_below_nonce_range_q7', 'rejected': True, 'expected_rejected': True, 'ok': True, 'error': "[TransactionException.TYPE_6_INVALID_FRAME_EXECUTION] Failed transaction: FrameTransactionExecutionError('VERIFY frame failed')"}
+{'case': 'q_above_nonce_range_q12', 'rejected': True, 'expected_rejected': True, 'ok': True, 'error': "[TransactionException.TYPE_6_INVALID_FRAME_EXECUTION] Failed transaction: FrameTransactionExecutionError('VERIFY frame failed')"}
+{'case': 'replay_against_advanced_nonce', 'rejected': True, 'expected_rejected': True, 'ok': True, 'error': "[TransactionException.NONCE_MISMATCH_TOO_LOW] Failed transaction: NonceMismatchError('nonce too low')"}
+{'case': 'flipped_chain_value', 'rejected': True, 'expected_rejected': True, 'ok': True, 'error': "[TransactionException.TYPE_6_INVALID_FRAME_EXECUTION] Failed transaction: FrameTransactionExecutionError('VERIFY frame failed')"}
+{'case': 'flipped_randomiser', 'rejected': True, 'expected_rejected': True, 'ok': True, 'error': "[TransactionException.TYPE_6_INVALID_FRAME_EXECUTION] Failed transaction: FrameTransactionExecutionError('VERIFY frame failed')"}
+{'case': 'flipped_auth_path', 'rejected': True, 'expected_rejected': True, 'ok': True, 'error': "[TransactionException.TYPE_6_INVALID_FRAME_EXECUTION] Failed transaction: FrameTransactionExecutionError('VERIFY frame failed')"}
+{'case': 'trailing_byte_committed_length', 'rejected': True, 'expected_rejected': True, 'ok': True, 'error': "[TransactionException.TYPE_6_INVALID_FRAME_EXECUTION] Failed transaction: FrameTransactionExecutionError('VERIFY frame failed')"}
+{'case': 'truncated_byte_committed_length', 'rejected': True, 'expected_rejected': True, 'ok': True, 'error': "[TransactionException.TYPE_6_INVALID_FRAME_EXECUTION] Failed transaction: FrameTransactionExecutionError('VERIFY frame failed')"}
+{'case': 'wrong_tree_root', 'rejected': True, 'expected_rejected': True, 'ok': True, 'error': "[TransactionException.TYPE_6_INVALID_FRAME_EXECUTION] Failed transaction: FrameTransactionExecutionError('VERIFY frame failed')"}
+{'case': 'other_tree_same_parameters', 'rejected': True, 'expected_rejected': True, 'ok': True, 'error': "[TransactionException.TYPE_6_INVALID_FRAME_EXECUTION] Failed transaction: FrameTransactionExecutionError('VERIFY frame failed')"}
+{'case': 'cross_chain_replay', 'rejected': True, 'expected_rejected': True, 'ok': True, 'error': "[TransactionException.INVALID_CHAINID] Failed transaction: WrongChainIdError('expected chain_id `1` but got `2`')"}
+{'case': 'cross_account_replay_same_key', 'rejected': True, 'expected_rejected': True, 'ok': True, 'error': "[TransactionException.TYPE_6_INVALID_FRAME_EXECUTION] Failed transaction: FrameTransactionExecutionError('VERIFY frame failed')"}
+{'case': 'verify_gas_limit_too_low', 'rejected': True, 'expected_rejected': True, 'ok': True, 'error': "[TransactionException.TYPE_6_INVALID_FRAME_EXECUTION] Failed transaction: FrameTransactionExecutionError('VERIFY frame failed')"}
+{'case': 'payer_for_another_sender', 'rejected': True, 'expected_rejected': True, 'ok': True, 'error': "[TransactionException.TYPE_6_INVALID_FRAME_EXECUTION] Failed transaction: FrameTransactionExecutionError('VERIFY frame failed')"}
+wrote <scratch>/p1/frame/results/eels-negative.csv
+exit=0 wall=2s
