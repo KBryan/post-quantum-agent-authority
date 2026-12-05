@@ -19,7 +19,8 @@
 //!
 //! `next = max(next_r)`; bound maps are united, and two different digests for the same
 //! leaf is [`Error::Equivocation`] (the store refuses every operation). A leaf is
-//! `Reserved` only if no replica considers it burnt. Replicas that disagree on `next`
+//! `Reserved` only if every replica has it `Reserved`; a leaf the replicas disagree on is
+//! burnt, never reassigned. Replicas that disagree on `next`
 //! produce a [`Warning::RollbackDetected`] and are rewritten from the merged state.
 //!
 //! A reachable replica with no state file, while another replica has one, is refused with
@@ -181,6 +182,12 @@ pub enum Error {
         reason: lms::LmsError,
     },
     Random(String),
+    /// `key.json` does not record a signing context this implementation supports: a
+    /// `version` other than [`META_VERSION`], or a `context` other than [`SIGNING_CONTEXT`].
+    /// Signing under another key derivation, randomiser derivation or encoding could produce
+    /// a second signature value for a leaf that is already bound (AP2 condition 5), so the
+    /// store refuses to open. Nothing was read into the store or written.
+    UnsupportedContext(String),
 }
 
 impl fmt::Display for Error {
@@ -271,6 +278,7 @@ impl fmt::Display for Error {
                 "signature for leaf {leaf} failed self-verification ({reason}); not released. Delete {TREE_FILE} to rebuild the tree cache"
             ),
             Self::Random(s) => write!(f, "OS random number generator failed: {s}"),
+            Self::UnsupportedContext(r) => write!(f, "unsupported signing context in {META_FILE}: {r}; refusing to open"),
         }
     }
 }
@@ -522,11 +530,20 @@ fn merge(replicas: &[Option<State>]) -> Result<State, Error> {
             }
         }
     }
-    let reserved = present
+    // A leaf stays `Reserved` only if every replica records it as `Reserved`. A leaf that
+    // some replica has `Reserved` and another has `Free` or `Burnt` is ambiguous: the
+    // disagreeing replica may have been rolled back past a binding that no other replica
+    // saw. Binding it now could later meet that binding again, when the rolled-back state
+    // returns, and the store would halt on Equivocation (TLC: `KSS_AMONO_Adopt`). So it is
+    // burnt, never reassigned. `reserve` returns a leaf only after every replica has it, so
+    // a returned reservation is lost only when a replica is later rolled back (or a store
+    // is repaired from such a replica); the caller then reserves again.
+    let reserved = present[0]
+        .reserved
         .iter()
-        .flat_map(|s| s.reserved.iter().copied())
+        .copied()
         .filter(|n| !bound.contains_key(n))
-        .filter(|&n| present.iter().all(|s| s.leaf(n) != LeafState::Burnt))
+        .filter(|n| present.iter().all(|s| s.reserved.contains(n)))
         .collect();
     let replicas = present.iter().flat_map(|s| s.replicas.iter().cloned()).collect();
     Ok(State { next, reserved, bound, replicas })
@@ -536,10 +553,63 @@ fn merge(replicas: &[Option<State>]) -> Result<State, Error> {
 // Files
 // ---------------------------------------------------------------------------------------
 
+/// `key.json` format version. Version 2 adds the signing context; version 1 records none
+/// and is refused ([`Error::UnsupportedContext`]).
+pub const META_VERSION: u32 = 2;
+
+/// The cryptographic context a signature value depends on, besides the key material and
+/// the types (AP2 condition 5). Recorded in `key.json` at keygen and compared on every
+/// open: a store whose recorded context differs from what this implementation computes is
+/// refused, so an upgrade that changes any of these cannot regenerate a different value
+/// for an already bound leaf.
+///
+/// The identifiers are labels; `known_answer` makes the check behavioural: open recomputes
+/// it with the running code, so a changed derivation is refused even if its label was not
+/// changed. It covers the LM-OTS layer only; the LMS and HSS framing and the message mapping
+/// rest on their labels (and on the committed test vectors, `tests/vectors_cli.rs`).
+///
+/// The key's other context is already recorded and checked: the LMS and LM-OTS types and
+/// the tree identifier `I` (in `publicKey`, checked against the seed file), and the key id.
+/// SEED is tied to the public key leaf by leaf: before signing with leaf `q`, `sign`
+/// recomputes `q`'s leaf node from SEED and compares it with the tree, which the root
+/// authenticates.
+#[derive(Clone, Debug, PartialEq, Eq, Serialize, Deserialize)]
+#[serde(rename_all = "camelCase", deny_unknown_fields)]
+pub struct SigningContext {
+    /// LM-OTS private key derivation from SEED.
+    pub key_derivation: String,
+    /// Derivation of the LM-OTS randomiser `C`.
+    pub randomiser: String,
+    /// Public key and signature encoding.
+    pub encoding: String,
+    /// What is signed for a bound digest `D`: `D` itself, as the LMS message.
+    pub message: String,
+    /// `0x`-hex [`lms::PrivateKey::context_known_answer`] for the key's types.
+    pub known_answer: String,
+}
+
+/// The only context this implementation supports (`rust/src/lms.rs`):
+/// * `x_q[i] = H(I ‖ u32(q) ‖ u16(i) ‖ u8(0xFF) ‖ SEED)` (RFC 8554 Appendix A);
+/// * `C = H(I ‖ u32(q) ‖ u16(0xFFFD) ‖ u8(0xFF) ‖ SEED)` (spec §3.3);
+/// * one-level HSS encodings of RFC 8554 §6 (spec §3.2);
+/// * the bound 32-byte digest is the LMS message, unchanged;
+///
+/// with the known answer for `lms` and `ots`, computed now by this code.
+pub fn signing_context(lms: LmsType, ots: OtsType) -> SigningContext {
+    SigningContext {
+        key_derivation: "rfc8554-appendix-a".into(),
+        randomiser: "pqaa-seed-fffd-v1".into(),
+        encoding: "rfc8554-hss-l1".into(),
+        message: "digest32-raw".into(),
+        known_answer: format!("0x{}", hex::encode(PrivateKey::context_known_answer(lms, ots))),
+    }
+}
+
 #[derive(Serialize, Deserialize)]
 #[serde(rename_all = "camelCase", deny_unknown_fields)]
 struct Meta {
     version: u32,
+    context: SigningContext,
     lms_type: String,
     ots_type: String,
     public_key: String,
@@ -807,7 +877,8 @@ impl KeyStore {
         };
         store.write_all(&State { replicas: names, ..State::default() })?;
         let meta = Meta {
-            version: 1,
+            version: META_VERSION,
+            context: signing_context(opts.lms, opts.ots),
             lms_type: opts.lms.name().into(),
             ots_type: opts.ots.name().into(),
             public_key: format!("0x{}", hex::encode(&store.public_key)),
@@ -845,6 +916,19 @@ impl KeyStore {
             .read(&meta_path)
             .map_err(io(format!("reading {}", meta_path.display())))?
             .ok_or_else(|| Error::NotInitialized(primary.clone()))?;
+        // The version first, so that a version 1 file, which has no context, is refused as
+        // unsupported rather than as corrupt.
+        let version = serde_json::from_slice::<serde_json::Value>(&meta_bytes)
+            .map_err(|e| Error::Corrupt { path: meta_path.clone(), reason: e.to_string() })?
+            .get("version")
+            .cloned();
+        if version != Some(serde_json::json!(META_VERSION)) {
+            return Err(Error::UnsupportedContext(format!(
+                "version {} (this implementation reads only version {META_VERSION}; version 1 \
+                 records no signing context, and its key must be replaced)",
+                version.map(|v| v.to_string()).unwrap_or_else(|| "missing".into())
+            )));
+        }
         let meta: Meta = serde_json::from_slice(&meta_bytes)
             .map_err(|e| Error::Corrupt { path: meta_path.clone(), reason: e.to_string() })?;
         let seed_path = primary.join(SEED_FILE);
@@ -864,6 +948,14 @@ impl KeyStore {
             .map_err(|e| Error::Corrupt { path: meta_path.clone(), reason: e.to_string() })?;
         if pk.levels != 1 || pk.top.lms != sk.lms || pk.top.ots != sk.ots || pk.top.id != sk.id {
             return Err(Error::KeyMismatch("seed file does not match key.json".into()));
+        }
+        // Before the tree cache is read or rebuilt, and before any lock, state read or write.
+        let context = signing_context(sk.lms, sk.ots);
+        if meta.context != context {
+            return Err(Error::UnsupportedContext(format!(
+                "recorded {:?}, this implementation has {context:?}",
+                meta.context
+            )));
         }
         let kid = key_id(&public_key);
         if meta.key_id != format!("0x{}", hex::encode(kid)) {
@@ -1063,6 +1155,14 @@ impl KeyStore {
             LeafState::Bound(d) if &d == digest => Ok(()),
             state => Err(Error::NotBound { leaf, state, digest: *digest }),
         })?;
+        // Tie SEED to the public key for this leaf before generating anything with it: a seed
+        // file that does not belong to the key (same types and `I`) would otherwise produce a
+        // value under other secrets, which the check below rejects only after generation.
+        if !self.sk.leaf_matches(&self.tree, leaf) {
+            return Err(Error::KeyMismatch(format!(
+                "the seed does not generate leaf {leaf} of the public key's tree; nothing was signed"
+            )));
+        }
         let sig = self
             .sk
             .sign_hss(&self.tree, leaf, digest)
@@ -1135,6 +1235,12 @@ impl KeyStore {
                 return Err(exhausted(st.next));
             }
             let n = st.next;
+            // `n = next` is never bound or reserved in a decoded state; check it anyway, so a
+            // fault that points here at a used leaf fails instead of overwriting its binding
+            // (which would be written to every replica, where Equivocation cannot see it).
+            if st.leaf(n) != LeafState::Free {
+                return Err(Error::NotReserved { leaf: n, state: st.leaf(n) });
+            }
             st.next = n + 1;
             st.bound.insert(n, *digest);
             Ok((n, false))
@@ -1418,15 +1524,24 @@ mod tests {
 
     #[test]
     fn merge_rules() {
-        // next = max, union of bindings, burnt beats reserved, bound beats burnt.
+        // next = max, union of bindings, bound beats everything, and a leaf stays reserved
+        // only if every replica has it reserved.
         let a = st(6, &[5], &[(1, 1)]);
         let b = st(10, &[], &[(1, 1), (5, 9)]);
         let m = merge(&[Some(a.clone()), Some(b)]).unwrap();
         assert_eq!(m, st(10, &[], &[(1, 1), (5, 9)]));
         let c = st(10, &[8], &[]);
         let m = merge(&[Some(a.clone()), Some(c), None]).unwrap();
-        // leaf 5 is burnt in c (5 < 10, not reserved there).
-        assert_eq!(m, st(10, &[8], &[(1, 1)]));
+        // Leaf 5 is burnt in c (5 < 10, not reserved there). Leaf 8 is reserved in c but
+        // free in a (8 >= 6): ambiguous, so burnt too (until Phase 4 it stayed reserved).
+        assert_eq!(m, st(10, &[], &[(1, 1)]));
+        // Reserved on every replica: stays reserved, whatever else differs.
+        let m = merge(&[Some(st(9, &[4, 8], &[])), Some(st(9, &[4, 8], &[(2, 3)]))]).unwrap();
+        assert_eq!(m, st(9, &[4, 8], &[(2, 3)]));
+        // The Phase 3 trace: the primary was restored to genesis, the witness has leaf 0
+        // reserved. Leaf 0 must not be reservable, so no other digest can be bound to it.
+        let m = merge(&[Some(st(0, &[], &[])), Some(st(1, &[0], &[]))]).unwrap();
+        assert_eq!(m.leaf(0), LeafState::Burnt);
         // Missing replicas do not burn anything.
         assert_eq!(merge(&[Some(a.clone()), None]).unwrap(), a);
         assert!(matches!(merge(&[None, None]), Err(Error::StateMissing)));

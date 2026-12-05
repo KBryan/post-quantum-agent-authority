@@ -6,9 +6,26 @@ use pqaa_signer::frame::FrameTx;
 use pqaa_signer::keystore::{KeyStore, KeygenOptions, OpenOptions, Warning, DEFAULT_RESERVED_TAIL};
 use pqaa_signer::lms::{self, LmsType, OtsType};
 use pqaa_signer::vectors;
+use pqaa_signer::vfs::Vfs;
 use serde_json::{json, Value};
 use std::path::PathBuf;
 use std::process::ExitCode;
+use std::sync::Arc;
+
+/// The file system the store runs on: the real one, behind the test-only pause points when
+/// the `crash-points` feature is built in.
+fn store_fs() -> Arc<dyn Vfs> {
+    #[cfg(feature = "crash-points")]
+    return Arc::new(pqaa_signer::crash_points::PauseFs::from_env());
+    #[cfg(not(feature = "crash-points"))]
+    Arc::new(pqaa_signer::vfs::RealFs)
+}
+
+/// A test-only pause point (no-op unless the `crash-points` feature is built in).
+fn pause_point(_name: &str) {
+    #[cfg(feature = "crash-points")]
+    pqaa_signer::crash_points::point(_name);
+}
 
 const USAGE: &str = "\
 usage:
@@ -152,7 +169,8 @@ fn open(a: &Args) -> Result<KeyStore, Fail> {
         retire_replicas: a.all("retire-replica"),
         insecure_no_witness: a.flag("insecure-no-witness"),
     };
-    let ks = KeyStore::open_dir_with(&PathBuf::from(a.req("dir")?), &a.all("witness"), &opts)?;
+    let ks =
+        KeyStore::open_with(store_fs(), &PathBuf::from(a.req("dir")?), &a.all("witness"), &opts)?;
     warn_if_insecure(&ks);
     Ok(ks)
 }
@@ -309,6 +327,7 @@ fn run(argv: &[String]) -> Result<Value, Fail> {
             let digest = a.hex_n::<32>("digest")?;
             let ks = open(&a)?;
             let sig = ks.bind_and_sign(leaf, &digest)?;
+            pause_point("generated");
             Ok(with_warnings(json!({"leaf": leaf, "signature": hx(&sig)}), &ks))
         }
         "sync" => {
@@ -408,6 +427,7 @@ fn run(argv: &[String]) -> Result<Value, Fail> {
                 }
             }
             let (leaf, sig, reused) = ks.frame_sign(nonce, &digest)?;
+            pause_point("generated");
             Ok(with_warnings(
                 json!({"nonce": nonce, "sigHash": hx(&digest), "leaf": leaf,
                        "reused": reused, "signature": hx(&sig)}),
@@ -532,6 +552,7 @@ fn recovery_sign(a: &Args) -> Result<Value, Fail> {
         }
     }
     let (leaf, sig, reused) = ks.recovery_sign(floor, &digest)?;
+    pause_point("generated");
     Ok(with_warnings(
         json!({"recoveryFloor": floor, "nonce": nonce, "sigHash": hx(&digest), "leaf": leaf,
                "reused": reused, "signature": hx(&sig)}),
@@ -629,6 +650,7 @@ fn main() -> ExitCode {
     match run(&argv) {
         Ok(v) => {
             println!("{v}");
+            pause_point("released");
             ExitCode::SUCCESS
         }
         Err(Fail::Usage(m)) => {

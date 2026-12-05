@@ -374,6 +374,8 @@ impl PrivateKey {
     /// The caller is responsible for never signing two different messages with the same
     /// `q`; see `keystore`.
     pub fn sign_lms(&self, tree: &Tree, q: u32, msg: &[u8]) -> Result<Vec<u8>, LmsError> {
+        #[cfg(feature = "crash-points")]
+        crate::crash_points::point("generating");
         if tree.h != self.lms.height() {
             return Err(LmsError::TreeMismatch);
         }
@@ -388,6 +390,31 @@ impl PrivateKey {
             out.extend_from_slice(&node);
         }
         Ok(out)
+    }
+
+    /// Known answer for the signing context (`keystore::SigningContext::known_answer`):
+    /// SHA-256 of a domain tag, the LM-OTS signature of a fixed message at leaf 1 and that
+    /// leaf's LM-OTS public key, under a fixed **public** test SEED and `I` with the given
+    /// types. It changes if the LM-OTS private key derivation, the chain function, the
+    /// randomiser `C`, the message hash or the LM-OTS encoding changes. It uses no secret.
+    pub fn context_known_answer(lms: LmsType, ots: OtsType) -> [u8; 32] {
+        let k = Self::new(lms, ots, [0x4b; 32], [0x4b; 16]);
+        let mut h = Sha256::new();
+        h.update(b"PQAA signing-context known answer v1");
+        h.update(k.ots_sign(1, b"PQAA signing-context known answer message"));
+        h.update(k.ots_public(1));
+        h.finalize().into()
+    }
+
+    /// Whether this SEED and `I` generate leaf `q`'s node of `tree`: the LM-OTS public key of
+    /// `q`, hashed into its leaf node (RFC 8554 Algorithm 1), equals the node the tree holds.
+    /// The tree is authenticated by the root, so this ties SEED to the public key for leaf `q`
+    /// before anything is signed with it. Costs one LM-OTS key generation.
+    pub fn leaf_matches(&self, tree: &Tree, q: u32) -> bool {
+        tree.h == self.lms.height()
+            && q < self.lms.leaves()
+            && tree.nodes[(1usize << tree.h) + q as usize]
+                == leaf_node(&self.id, (1u32 << tree.h) + q, &self.ots_public(q))
     }
 
     /// Single-level HSS signature `u32(0) ‖ lms_sig` (spec §3.2).

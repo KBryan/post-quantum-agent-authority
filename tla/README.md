@@ -587,6 +587,14 @@ then refuses every operation until an operator resolves it, and no procedure for
 An operator who resolved it by copying the primary to the witness would erase o2's binding.
 If o2's signature had been released, the store could then sign leaf 0 for o1's digest.
 
+**Phase 4.** The Rust merge now burns a leaf that one replica has `Reserved` and another
+`Free` or `Burnt` (spec §7.3), which removes the sequence above
+(`rust/tests/keystore.rs` `ambiguous_reservation_is_burnt_after_a_rollback`). `Adopt`
+here still models the earlier rule, and the new rule has no model result. A restore to a
+backup that agrees with every other replica on the leaf is not visible to the rule; that
+residual is in `docs/threat-model.md` §5. The store also records and checks the signing
+context now, which is `CtxCheck = TRUE`.
+
 **What the model abstracts.**
 
 - `C` and the context are symbolic. Uniqueness of values is checked; their cryptographic

@@ -3,7 +3,8 @@
 //! of what survives power loss, optionally followed by a second crash during recovery.
 //! After every crash the store is reopened and we check:
 //!
-//! * `next` never falls below any value that was acknowledged to the caller;
+//! * `next` never falls below any value that was acknowledged to the caller, and every
+//!   acknowledged leaf is below the recovered `next` (AP1);
 //! * every acknowledged binding and every released signature survives unchanged
 //!   (re-signing returns identical bytes; binding the leaf to another digest fails);
 //! * `reserve` never hands out a leaf twice, across all crashes;
@@ -168,6 +169,12 @@ fn run_step(ks: &KeyStore, fs: &SimFs, m: &mut Model, step: Step) -> bool {
 fn check(ks: &KeyStore, m: &Model) {
     let st = ks.status().unwrap();
     assert!(st.next >= m.acked_next, "next decreased: {} < acked {}", st.next, m.acked_next);
+    // AP1 (docs/authority-properties.md §2), stated per leaf: every leaf acknowledged before
+    // the crash is consumed in the recovered state, below `next` and never free again.
+    for &n in &m.handed {
+        assert!(n < st.next, "AP1: acknowledged leaf {n} not below recovered next {}", st.next);
+        assert_ne!(ks.leaf_state(n).unwrap(), LeafState::Free, "AP1: leaf {n} free again");
+    }
     for (&n, dg) in &m.acked_bound {
         assert_eq!(ks.leaf_state(n).unwrap(), LeafState::Bound(*dg), "binding of leaf {n} lost");
     }

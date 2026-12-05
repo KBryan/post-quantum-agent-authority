@@ -232,6 +232,7 @@ eels/.venv/bin/python frame/sighash_vectors.py   # EELS signature-hash vectors f
 eels/.venv/bin/python frame/eels_strategy_b.py   # writes frame/results/eels-strategy-b*.csv
 eels/.venv/bin/python frame/strategy_b_vectors.py   # strategy B digest vectors for rust/tests
 eels/.venv/bin/python frame/eels_rotation.py   # writes frame/results/eels-rotation*.csv
+eels/.venv/bin/python frame/eels_window.py     # AP3: the Yul range check against W; writes frame/results/eels-window.csv (committed at EELS 52ca492: run it in a disposable worktree)
 eels/.venv/bin/python frame/rust_signer_e2e.py   # writes frame/results/rust-signer-e2e.json
 
 git clone https://github.com/NethermindEth/nethermind   # @ 71667a0, for Chains/spaceneth.json
