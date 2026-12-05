@@ -63,13 +63,14 @@ def rotate_data(new: LmsKey = None, key_word=None, root_word=None) -> bytes:
     return ROTATE_SELECTOR + kw.to_bytes(32, "big") + rw.to_bytes(32, "big")
 
 
-def tx(signer, nonce, frames, chain_id=er.CHAIN_ID, sender=ACCOUNT) -> Transaction:
+def tx(signer, nonce, frames, chain_id=er.CHAIN_ID, sender=ACCOUNT, extra_sigs=()) -> Transaction:
+    """`extra_sigs`: further signature entries, e.g. an EOA sponsor's secp256k1 entry at index 1."""
     t = Transaction(
         chain_id=chain_id,
         sender=EOA(sender, key=None),
         nonce=nonce,
         frames=frames,
-        signatures=[FrameSignature(scheme=FrameSignatureScheme.ARBITRARY, signer=signer)],
+        signatures=[FrameSignature(scheme=FrameSignatureScheme.ARBITRARY, signer=signer), *extra_sigs],
         max_fee=10**17,
         max_priority_fee_per_gas=1,
     )
@@ -108,6 +109,13 @@ BALANCE = 10**18  # the account's balance unless a case says otherwise
 SPONSORED_VERIFY_GAS = 280_000
 
 
+# A sponsor with no code: the protocol's default VERIFY code approves payment if signature entry
+# 1 is a secp256k1 signature over the canonical hash by this address (EELS
+# execute_default_verify_code). Nethermind caps pending transactions only for paymasters with
+# code, so this one is not capped, and nobody else can spend its balance. Test key only.
+EOA_SPONSOR = EOA(key=0x5EED)
+
+
 def sponsor_frame(target=SPONSOR, gas=10_000):
     return Frame(mode=1, flags=1, target=target, gas_limit=gas, state_gas_limit=0)
 
@@ -120,7 +128,8 @@ def rot_tx(rec, q, nonce, data, verify_data=RECOVERY_TAG, extra=(), **kw):
 def run_block(txs, st, account_nonce=1, code=CODE_R, account=ACCOUNT, chain_id=er.CHAIN_ID, balance=BALANCE):
     pre = Alloc({account: Account(code=code, storage=st, balance=balance, nonce=account_nonce),
                  er.RECIPIENT: Account(balance=1),
-                 SPONSOR: Account(code=SPONSOR_CODE, balance=SPONSOR_BALANCE)})
+                 SPONSOR: Account(code=SPONSOR_CODE, balance=SPONSOR_BALANCE),
+                 EOA_SPONSOR: Account(balance=SPONSOR_BALANCE)})
     # Block mode (state_test=False): state-test mode executes only the first transaction.
     env = Environment(number=1, block_hashes={0: Hash(b"\x11" * 32)}).set_fork_requirements(Bogota)
     out = ExecutionSpecsTransitionTool().evaluate(
@@ -170,8 +179,8 @@ def cases(sender=ACCOUNT, chain_id=er.CHAIN_ID) -> list:
     def rot(rec, q, nonce, data, **x):
         return rot_tx(rec, q, nonce, data, **{**kw, **x})
 
-    def raw(key, q, nonce, frames):
-        return tx(er.LmsSigner(key, q), nonce, frames, **kw)
+    def raw(key, q, nonce, frames, extra_sigs=()):
+        return tx(er.LmsSigner(key, q), nonce, frames, extra_sigs=extra_sigs, **kw)
 
     out = []
 
@@ -248,6 +257,18 @@ def cases(sender=ACCOUNT, chain_id=er.CHAIN_ID) -> list:
                                         raw(T1, 1, 2, [verify_frame(flags=2, gas=SPONSORED_VERIFY_GAS),
                                                        sponsor_frame()])],
          [[OK, OK, OK], "rejected", [OK, OK]], balance=0, post={0: word0(T1), 2: 2, 5: 1, "retired": 1})
+    # The same with an EOA sponsor (no code; secp256k1 signature entry 1). This is the sponsor
+    # ROTATION.md recommends for the public mempool.
+    eoa_frame = Frame(mode=1, flags=1, target=EOA_SPONSOR, gas_limit=10_000, state_gas_limit=0)
+    case("drained_rotation_eoa_sponsored",
+         [raw(R, 0, 1, [rec_exec, eoa_frame, self_frame(rotate_data(T1))], extra_sigs=[EOA_SPONSOR]),
+          raw(T1, 0, 2, [verify_frame(flags=2, gas=SPONSORED_VERIFY_GAS), eoa_frame], extra_sigs=[EOA_SPONSOR])],
+         [[OK, OK, OK], [OK, OK]], balance=0, post={0: word0(T1), 2: 2, 5: 1, "retired": 1})
+    case("eoa_sponsor_entry_signed_by_another_key",
+         [raw(R, 0, 1, [rec_exec, eoa_frame, self_frame(rotate_data(T1))], extra_sigs=[EOA(key=0xBAD)])],
+         ["rejected"], balance=0)
+    case("eoa_sponsor_without_its_entry",
+         [raw(R, 0, 1, [rec_exec, eoa_frame, self_frame(rotate_data(T1))])], ["rejected"], balance=0)
 
     # 4. Recovery leaves: any leaf at or above the floor; a rotation raises the floor past the
     #    leaf it used.

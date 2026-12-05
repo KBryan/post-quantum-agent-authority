@@ -84,23 +84,31 @@ VERIFY and 10,000 for the sponsor. The recovery VERIFY uses about 91,000 gas at 
 180,000 at H10/W4. An earlier run that budgeted 290,000 + 50,000 was refused by the pool while
 EELS included it.
 
-**Choosing a sponsor** (from the third review, against Nethermind `master-71667a0`; read from
-the code, not run):
+**Choosing a sponsor** (from the third review, against Nethermind `master-71667a0`):
 - Nethermind treats every paymaster that has code as non-canonical and holds at most **one**
   pending transaction per such paymaster (`MaxPendingTxsUsingNonCanonicalPaymaster = 1`). A
   contract sponsor that pays for anyone, like the test sponsor, can therefore be blocked by
   anyone: they keep one transaction of their own pending through it, or drain its balance.
+  [TEST] `nethermind_run.py sponsor-cap`, on a node that does not produce blocks: one pending
+  transaction from one account through the contract sponsor, and Nethermind refuses a second
+  account's sponsored transaction *and* its sponsored rotation ("non-canonical paymaster
+  already sponsors the maximum number of pending frame transactions"), though EELS includes
+  each of them run alone. Through the EOA sponsor, both are admitted
+  (`results/nethermind/sponsor-cap.json`).
   Each rotation broadcast that fails this way still spends a recovery leaf (a published
   signature), so this is a way for a party *without* the operational key to burn recovery
   capacity.
 - A contract sponsor cannot read its own storage or balance during mempool validation (the
   pool bans `SLOAD` outside the sender's storage, `BALANCE`, `SELFBALANCE`, `TIMESTAMP` and
   `NUMBER` in the validation prefix). A contract that "decides whom to pay for" must decide
-  without state, for example by checking a signature.
-- **Use a plain EOA as the sponsor** (no code; a secp256k1 entry as signature entry 1): it is
-  not capped, and nobody else can spend its balance. The prefix still fits the budget
-  (about 292,900 gas). Or send the rotation privately to a builder, which avoids the mempool
-  entirely.
+  without state, for example by checking a signature. (Read from the code, not run.)
+- **Use a plain EOA as the sponsor** (no code): the protocol's default VERIFY code approves
+  payment if signature entry 1 is the EOA's secp256k1 signature over the canonical hash. It is
+  not capped, and nobody else can spend its balance. Its frame costs 3,000 gas.
+  [TEST] EELS and Nethermind (`drained_rotation_eoa_sponsored`): a drained account's rotation
+  and the new tree's first transaction, both paid by an EOA sponsor, are included on both
+  clients with identical gas and state; entry 1 signed by another key, or missing, is
+  rejected. Or send the rotation privately to a builder, which avoids the mempool entirely.
 - Requiring the recovery VERIFY at frame 0 rules out an expiry frame, which Nethermind accepts
   only at index 0. A public-mempool rotation cannot carry an expiry.
 
@@ -163,7 +171,7 @@ floor before signing (`frame-sign --recovery-floor F`), and burns them with `fra
 | A compromised operational key cannot lock recovery out | [TEST] EELS `rotation_after_four_lost_races`: four times, an operational transaction takes the nonce of a pending rotation signed with recovery leaves 0–3; the fifth rotation, with leaf 4, is included |
 | `rotate` accepts only valid, fresh keys | [TEST] EELS: the recovery tree, the current tree, a retired tree (T0 → T1 → T0), `lmsType` 4 and 10, `otsType` 5, low bytes set, zero root: the frame fails and nothing changes |
 | The new tree's windows start at `n₀`; `n ≥ n₀` | [TEST] EELS: the new tree before its rotation and above its first window rejected; `n < n₀` (tampered storage) rejected |
-| Cross-client | [TEST] Nethermind `master-71667a0`: all 40 cases (62 transactions, 29 included), each from its own account. Every transaction's outcome, every frame's status, execution gas and state gas, the `Rotated` events, and the account's storage and nonce afterwards equal EELS (`nethermind_run.py rotation`) |
+| Cross-client | [TEST] Nethermind `master-71667a0`: all 43 cases (66 transactions, 31 included), each from its own account. Every transaction's outcome, every frame's status, execution gas and state gas, the `Rotated` events, and the account's storage and nonce afterwards equal EELS (`nethermind_run.py rotation`) |
 | Rust signer | [TEST] `rust/tests/frame_rotation.rs` (6 tests: leaves from the floor, one purpose per key, persistence, a tampered purpose never reuses a leaf, `rotate` data layout, rotation shape). End to end on EELS (`rust_signer_e2e.py` §8): the three keys, the rotation and the first transaction of the new tree, all from `pqaa`; the signer refusing a rotation with a frame after it; a sponsored rotation of the drained account |
 | Independent review | Two adversarial reviews. The first found lockout by racing and recovery approving more than a rotation; the second, of the fixed version, confirmed both fixes against EELS and found that draining the account blocked recovery (fixed by the sponsor slot), and that frames before the recovery VERIFY ran at the account's cost (fixed by requiring frame 0). A third review, of the sponsor slot and the frame-0 rule, found that the sponsor gains no authority (its frame is static; it cannot approve execution; it cannot alter what `rotate` writes), that the sponsor is bound by the signature hash, and that every flag combination is either refused or harmless. It found mempool liveness limits that depend on the sponsor (above) and that the `rotate` frame's value was unchecked (now required to be 0). No review found a way to rotate without the recovery key, revive a retired tree, reuse a recovery leaf below the floor, or approve as another sender |
 | Safety of rotation in the abstract | [MC] `tla/FrameSigner.tla`: `FS_Bug_RotKeepsOld`, `FS_Bug_LeakBeforeFinal`, `FS_Live_Rot` (`tla/README.md` §8). The model assumes the recovery key is never forged (C3) and does not model recovery leaves, the floor, or the retired-tree record |
@@ -224,7 +232,8 @@ known.
   one recovery leaf per attempt. A rotation sent privately to a builder avoids the race.
 - A drained account needs a sponsor that will pay for its rotation. The test sponsor approves
   payment for anyone, which is fine in EELS but blockable in Nethermind's public mempool (see
-  "Choosing a sponsor"). A sponsored rotation through an EOA sponsor has not been run.
+  "Choosing a sponsor"). An EOA sponsor is not capped and works on both clients. The
+  sponsor's own policy (whom it pays for, and how it is funded) is outside this account.
 - The account accepts only strategy A (the canonical hash). A strategy-B version has not been
   built. `D` already covers the VERIFY frame's data, which is where the tag sits.
 - Recovery leaves and the floor are not in the TLA+ model. The model assumes the recovery key is

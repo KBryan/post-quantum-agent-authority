@@ -25,6 +25,14 @@ each from its own account, its transactions in order. It compares, with EELS run
 transactions from the same pre-state: each transaction's outcome, the status, execution gas and
 state gas of every frame, the account's Rotated events, and the account's storage and nonce
 afterwards. Writes results/nethermind/rotation.json.
+
+`sponsor-cap` needs a node started with `--Mining.Enabled false` (from the same chainspec), so
+that admitted transactions stay pending. It checks the mempool's limit of one pending
+transaction per paymaster with code (Eip8141Constants.MaxPendingTxsUsingNonCanonicalPaymaster):
+one account's sponsored transaction through the contract sponsor, then a second account's
+sponsored transaction and sponsored rotation through it; the same with the EOA sponsor. Every
+transaction is also run through EELS alone, from genesis, to show it is valid. Writes
+results/nethermind/sponsor-cap.json.
 """
 
 import argparse
@@ -106,6 +114,11 @@ def rotation_plan() -> list:
     return plan
 
 
+def sponsor_cap_accounts() -> list:
+    """Four drained PqaaFrameAccountR accounts (T0, R, nonce 1, balance 0) for sponsor-cap."""
+    return [_addr(NEG_BASE + 0x400 + i) for i in range(4)]
+
+
 def chainspec(spaceneth: pathlib.Path) -> None:
     spec = json.loads(spaceneth.read_text())
     spec["name"] = "PqaaFrames"
@@ -153,6 +166,14 @@ def chainspec(spaceneth: pathlib.Path) -> None:
             # Only PAYER (M1), already above with the same code and storage.
             assert str(addr) == str(er.PAYER) and bytes(acct.code) == er.ACCOUNT_CODE, addr
     accounts[str(erot.SPONSOR)] = {"balance": hex(erot.SPONSOR_BALANCE), "code": "0x" + erot.SPONSOR_CODE.hex()}
+    accounts[str(erot.EOA_SPONSOR)] = {"balance": hex(erot.SPONSOR_BALANCE)}
+    for a in sponsor_cap_accounts():
+        accounts[str(a)] = {
+            "balance": "0x0",
+            "nonce": "0x1",
+            "code": "0x" + erot.CODE_R.hex(),
+            "storage": {hex(k): "0x" + v.to_bytes(32, "big").hex() for k, v in erot.storage(erot.T0, erot.R).items()},
+        }
     for p in rotation_plan():
         accounts[str(p["account"])] = {
             "balance": hex(p["balance"]),
@@ -395,6 +416,51 @@ def compare() -> None:
     print("all equal:", all(r["equal"] for r in out), f"({len(out)} transactions)")
 
 
+def sponsor_cap(url: str) -> None:
+    """Mempool admission of sponsored transactions on a node that does not produce blocks."""
+    if int(rpc(url, "eth_blockNumber", [])["result"], 16) != 0:
+        sys.exit("sponsor-cap needs a fresh node started with --Mining.Enabled false")
+    a1, a2, b1, b2 = sponsor_cap_accounts()
+    gas = erot.SPONSORED_VERIFY_GAS
+
+    def frames(contract: bool, rotation: bool) -> list:
+        sp = (erot.sponsor_frame() if contract else
+              erot.Frame(mode=1, flags=1, target=erot.EOA_SPONSOR, gas_limit=10_000, state_gas_limit=0))
+        first = erot.verify_frame(erot.RECOVERY_TAG if rotation else b"", flags=2, gas=gas)
+        return [first, sp] + ([erot.self_frame(erot.rotate_data(erot.T1))] if rotation else [])
+
+    def build(acct, contract: bool, rotation: bool):
+        key, q = (erot.R, 0) if rotation else (erot.T0, 4)
+        return erot.tx(er.LmsSigner(key, q), 1, frames(contract, rotation), chain_id=CHAIN_ID, sender=acct,
+                       extra_sigs=() if contract else [erot.EOA_SPONSOR])
+
+    steps = [
+        ("contract-sponsor: account 1, sponsored transaction", a1, True, False, "accepted"),
+        ("contract-sponsor: account 2, sponsored transaction", a2, True, False, "refused"),
+        ("contract-sponsor: account 2, sponsored rotation", a2, True, True, "refused"),
+        ("eoa-sponsor: account 3, sponsored transaction", b1, False, False, "accepted"),
+        ("eoa-sponsor: account 4, sponsored rotation", b2, False, True, "accepted"),
+    ]
+    out = []
+    for label, acct, contract, rotation, expect in steps:
+        t = build(acct, contract, rotation)
+        # EELS: the transaction alone, from genesis, is valid and included.
+        e, _, _ = erot.run_block([t], erot.storage(erot.T0, erot.R), account_nonce=1, account=acct,
+                                 chain_id=CHAIN_ID, balance=0)
+        resp = rpc(url, "eth_sendRawTransaction", ["0x" + bytes(t.rlp()).hex()])
+        got = "refused" if "error" in resp else "accepted"
+        row = dict(label=label, account=str(acct), eels_alone=e[0]["outcome"], pool=got,
+                   pool_error=resp.get("error", {}).get("message"), expect=expect,
+                   ok=got == expect and e[0]["outcome"] == "included")
+        out.append(row)
+        print(json.dumps(row))
+    status = rpc(url, "txpool_status", [])["result"]
+    print("txpool_status", status)
+    OUT.mkdir(parents=True, exist_ok=True)
+    (OUT / "sponsor-cap.json").write_text(json.dumps(dict(steps=out, txpool_status=status), indent=2) + "\n")
+    print("all as expected:", all(r["ok"] for r in out))
+
+
 def main() -> None:
     ap = argparse.ArgumentParser()
     sub = ap.add_subparsers(dest="cmd", required=True)
@@ -407,6 +473,8 @@ def main() -> None:
     n.add_argument("--rpc", default="http://127.0.0.1:8545")
     r = sub.add_parser("rotation")
     r.add_argument("--rpc", default="http://127.0.0.1:8545")
+    sc = sub.add_parser("sponsor-cap")
+    sc.add_argument("--rpc", default="http://127.0.0.1:8545")
     args = ap.parse_args()
     if args.cmd == "chainspec":
         chainspec(pathlib.Path(args.spaceneth))
@@ -416,6 +484,8 @@ def main() -> None:
         negatives(args.rpc)
     elif args.cmd == "rotation":
         rotation(args.rpc)
+    elif args.cmd == "sponsor-cap":
+        sponsor_cap(args.rpc)
     else:
         compare()
 

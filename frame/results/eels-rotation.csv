@@ -23,6 +23,9 @@ recovery_middle_frame_verify_on_this_account,True,['rejected'],['rejected'],1,0,
 recovery_two_sponsor_frames,True,['rejected'],['rejected'],1,0,0,0,T0,[TransactionException.TYPE_6_INVALID_FRAME_EXECUTION] Failed transaction: FrameTransaction
 drained_rotation_unsponsored,True,['rejected'],['rejected'],1,0,0,0,T0,[TransactionException.TYPE_6_INVALID_FRAME_EXECUTION] Failed transaction: FrameTransaction
 drained_rotation_sponsored,True,"[[1, 1, 1], 'rejected', [1, 1]]","[[1, 1, 1], 'rejected', [1, 1]]",3,2,1,1,T1,[TransactionException.TYPE_6_INVALID_FRAME_EXECUTION] Failed transaction: FrameTransaction
+drained_rotation_eoa_sponsored,True,"[[1, 1, 1], [1, 1]]","[[1, 1, 1], [1, 1]]",3,2,1,1,T1,
+eoa_sponsor_entry_signed_by_another_key,True,['rejected'],['rejected'],1,0,0,0,T0,[TransactionException.TYPE_6_INVALID_FRAME_EXECUTION] Failed transaction: FrameTransaction
+eoa_sponsor_without_its_entry,True,['rejected'],['rejected'],1,0,0,0,T0,[TransactionException.TYPE_6_INVALID_FRAME_EXECUTION] Failed transaction: FrameTransaction
 recovery_leaf_far_above_floor,True,"[[1, 1]]","[[1, 1]]",2,2,21,1,T1,
 recovery_leaf_at_floor,True,"[[1, 1]]","[[1, 1]]",4,4,6,1,T2,
 recovery_leaf_below_floor,True,['rejected'],['rejected'],3,3,5,0,T1,[TransactionException.TYPE_6_INVALID_FRAME_EXECUTION] Failed transaction: FrameTransaction

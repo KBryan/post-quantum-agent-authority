@@ -1,0 +1,53 @@
+{
+  "steps": [
+    {
+      "label": "contract-sponsor: account 1, sponsored transaction",
+      "account": "0x9a9b000000000000000000000000000000000400",
+      "eels_alone": "included",
+      "pool": "accepted",
+      "pool_error": null,
+      "expect": "accepted",
+      "ok": true
+    },
+    {
+      "label": "contract-sponsor: account 2, sponsored transaction",
+      "account": "0x9a9b000000000000000000000000000000000401",
+      "eels_alone": "included",
+      "pool": "refused",
+      "pool_error": "non-canonical paymaster already sponsors the maximum number of pending frame transactions",
+      "expect": "refused",
+      "ok": true
+    },
+    {
+      "label": "contract-sponsor: account 2, sponsored rotation",
+      "account": "0x9a9b000000000000000000000000000000000401",
+      "eels_alone": "included",
+      "pool": "refused",
+      "pool_error": "non-canonical paymaster already sponsors the maximum number of pending frame transactions",
+      "expect": "refused",
+      "ok": true
+    },
+    {
+      "label": "eoa-sponsor: account 3, sponsored transaction",
+      "account": "0x9a9b000000000000000000000000000000000402",
+      "eels_alone": "included",
+      "pool": "accepted",
+      "pool_error": null,
+      "expect": "accepted",
+      "ok": true
+    },
+    {
+      "label": "eoa-sponsor: account 4, sponsored rotation",
+      "account": "0x9a9b000000000000000000000000000000000403",
+      "eels_alone": "included",
+      "pool": "accepted",
+      "pool_error": null,
+      "expect": "accepted",
+      "ok": true
+    }
+  ],
+  "txpool_status": {
+    "pending": "0x3",
+    "queued": "0x0"
+  }
+}
