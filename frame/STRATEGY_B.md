@@ -118,6 +118,12 @@ limit), each of which is a new `D`.
 
 - Not audited. The encoding is hand-written: an omission is an authorisation bug, which is the
   class of risk the EIP warns about for unchecked fields.
-- Protocol-validated signature entries are not supported (see above).
+- Protocol-validated signature entries are not supported (see above). A sponsored transaction
+  can therefore use only a sponsor without a signature entry: not an EOA sponsor and not
+  `SigSponsor` (`ROTATION.md`, "Strategy B"). `D` would need to commit to each such entry's
+  resolved signer, which for secp256k1 and P256 is known before signing: the entry's `signer`
+  field, or the sender if it is empty.
+- The rotation-capable variant is `PqaaFrameAccountRB` (`ROTATION.md`, "Strategy B"). It shares
+  this digest through `yul/fee_agnostic_digest.yul`.
 - Mempool replacement of a strategy-B transaction is not tested on Nethermind: the dev chain
   seals each transaction immediately.

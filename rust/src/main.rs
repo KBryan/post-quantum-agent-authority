@@ -323,6 +323,14 @@ fn run(argv: &[String]) -> Result<Value, Fail> {
                                 "strategy b: maxFee is above the fee cap".into(),
                             ));
                         }
+                        // PqaaFrameAccountRB routes VERIFY data equal to the recovery tag to its
+                        // recovery path, so such a cap could never be used operationally.
+                        if cap == pqaa_signer::frame::RECOVERY_TAG {
+                            return Err(Fail::Run(
+                                "strategy b: a fee cap equal to the recovery tag is reserved"
+                                    .into(),
+                            ));
+                        }
                     }
                     (tx.nonce, d, Some(lens))
                 }

@@ -369,9 +369,10 @@ uses no MUST about wallets, which the protocol cannot enforce.
 - The model's bounds (§6). Liveness assumes strong fairness on inclusion and that fees fall
   back. Neither is guaranteed in a real fee market.
 - HSS (`L > 1`) to extend capacity is not supported by the account or the frame verifier.
-- Rotation (M2) exists in a variant, `PqaaFrameAccountR`, which is not audited. Its recovery
+- Rotation (M2) exists in a variant, `PqaaFrameAccountR`, which is not audited, and with
+  strategy B on its operational path in `PqaaFrameAccountRB` (19 cases on EELS and Nethermind,
+  identical; one independent review of the combination, no Critical, High or Medium issue). Its recovery
   tree cannot itself be rotated, and its recovery leaves are not in the TLA+ model (which
-  assumes the recovery key is safe, C3). There is no strategy-B variant with rotation. M1 is
-  fixed by the sender check. Sponsorship of a PQAA account by a *PQAA* payer
+  assumes the recovery key is safe, C3). M1 is fixed by the sender check. Sponsorship of a PQAA account by a *PQAA* payer
   would need a per-sender key namespace, which is not built.
 - SP 800-208 conformance (M4) is not claimed and not met.

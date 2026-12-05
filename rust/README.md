@@ -159,7 +159,8 @@ leaves or produce a signature the account rejects.
 - `--strategy b` signs the fee-agnostic digest of `frame/STRATEGY_B.md` (for
   `frame/yul/PqaaFrameAccountB.yul`) instead of the canonical hash. It refuses, before using a
   leaf, a transaction whose VERIFY frame does not carry a 32-byte fee cap, or whose `maxFee` is
-  above the cap. Fee variants share one digest, so they re-sign one leaf (`"reused": true`).
+  above the cap, or whose cap equals the recovery tag (`PqaaFrameAccountRB` routes that to its
+  recovery path). Fee variants share one digest, so they re-sign one leaf (`"reused": true`).
 - Sync with a **final** account nonce: a reorg can bring back a nonce whose window a sync
   burnt, and the signer will then refuse new variants for it.
 

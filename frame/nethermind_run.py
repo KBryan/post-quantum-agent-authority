@@ -24,7 +24,8 @@ include, the transaction hash and gas per frame.
 each from its own account, its transactions in order. It compares, with EELS running the same
 transactions from the same pre-state: each transaction's outcome, the status, execution gas and
 state gas of every frame, the account's Rotated events, and the account's storage and nonce
-afterwards. Writes results/nethermind/rotation.json.
+afterwards. Writes results/nethermind/rotation.json. With `--strategy b` it does the same for
+eels_rotation_b.cases (PqaaFrameAccountRB.yul) and writes results/nethermind/rotation-b.json.
 
 `sponsor-cap` needs a node started with `--Mining.Enabled false` (from the same chainspec), so
 that admitted transactions stay pending. It checks the mempool's limit of one pending
@@ -57,6 +58,7 @@ ROOT = pathlib.Path(__file__).resolve().parent
 sys.path.insert(0, str(ROOT))
 import eels_run as er  # noqa: E402
 import eels_rotation as erot  # noqa: E402
+import eels_rotation_b as erotb  # noqa: E402
 import eels_strategy_b as eb  # noqa: E402
 import strategy_b as sb  # noqa: E402
 
@@ -115,13 +117,15 @@ def negative_plan() -> list:
     return plan
 
 
-def rotation_plan() -> list:
-    """Every eels_rotation case, for Nethermind's chain id, each from its own account."""
+def rotation_plan(strategy: str = "a") -> list:
+    """Every eels_rotation case (strategy a: PqaaFrameAccountR) or eels_rotation_b case (b:
+    PqaaFrameAccountRB), for Nethermind's chain id, each from its own account."""
+    mod, base = (erot, 0x300) if strategy == "a" else (erotb, 0x700)
     plan = []
-    for i in range(len(erot.cases())):
-        account = _addr(NEG_BASE + 0x300 + i)
-        c = erot.cases(sender=account, chain_id=CHAIN_ID)[i]
-        plan.append(dict(c, account=account))
+    for i in range(len(mod.cases())):
+        account = _addr(NEG_BASE + base + i)
+        c = mod.cases(sender=account, chain_id=CHAIN_ID)[i]
+        plan.append(dict(c, account=account, code=c.get("code", erot.CODE_R)))
     return plan
 
 
@@ -228,11 +232,11 @@ def chainspec(spaceneth: pathlib.Path) -> None:
             "code": "0x" + erot.CODE_R.hex(),
             "storage": {hex(k): "0x" + v.to_bytes(32, "big").hex() for k, v in erot.storage(erot.T0, erot.R).items()},
         }
-    for p in rotation_plan():
+    for p in rotation_plan("a") + rotation_plan("b"):
         accounts[str(p["account"])] = {
             "balance": hex(p["balance"]),
             "nonce": hex(p["account_nonce"]),
-            "code": "0x" + erot.CODE_R.hex(),
+            "code": "0x" + p["code"].hex(),
             "storage": {hex(k): "0x" + v.to_bytes(32, "big").hex() for k, v in p["storage"].items()},
         }
     OUT.mkdir(parents=True, exist_ok=True)
@@ -387,13 +391,13 @@ def negatives(url: str) -> None:
     print(f"{len(out)} cases, {inc} included, {len(out) - inc} rejected; disagreements: {bad or 'none'}")
 
 
-def rotation(url: str) -> None:
+def rotation(url: str, strategy: str = "a") -> None:
     """Send every rotation case; compare each step and the account afterwards with EELS."""
     out = []
-    for p in rotation_plan():
+    for p in rotation_plan(strategy):
         acct = p["account"]
         steps_e, post_e, nonce_e = erot.run_block(p["txs"], p["storage"], p["account_nonce"], account=acct,
-                                                  chain_id=CHAIN_ID, balance=p["balance"])
+                                                  chain_id=CHAIN_ID, balance=p["balance"], code=p["code"])
         steps = []
         for t, e in zip(p["txs"], steps_e):
             resp = rpc(url, "eth_sendRawTransaction", ["0x" + bytes(t.rlp()).hex()])
@@ -432,7 +436,8 @@ def rotation(url: str) -> None:
         row["agree"] = row["steps_same"] and row["state_same"] and row["matches_expect"]
         out.append(row)
         print(json.dumps({k: row[k] for k in ("case", "nethermind", "steps_same", "state_same", "agree")}))
-    (OUT / "rotation.json").write_text(json.dumps(out, indent=2, default=str) + "\n")
+    name = "rotation.json" if strategy == "a" else "rotation-b.json"
+    (OUT / name).write_text(json.dumps(out, indent=2, default=str) + "\n")
     bad = [r["case"] for r in out if not r["agree"]]
     n_tx = sum(len(r["steps"]) for r in out)
     inc = sum(s["nethermind"]["outcome"] == "included" for r in out for s in r["steps"])
@@ -599,6 +604,7 @@ def main() -> None:
     n.add_argument("--rpc", default="http://127.0.0.1:8545")
     r = sub.add_parser("rotation")
     r.add_argument("--rpc", default="http://127.0.0.1:8545")
+    r.add_argument("--strategy", choices=["a", "b"], default="a")
     sg = sub.add_parser("sponsor-sig")
     sg.add_argument("--rpc", default="http://127.0.0.1:8545")
     ss = sub.add_parser("sponsor-state")
@@ -613,7 +619,7 @@ def main() -> None:
     elif args.cmd == "negatives":
         negatives(args.rpc)
     elif args.cmd == "rotation":
-        rotation(args.rpc)
+        rotation(args.rpc, args.strategy)
     elif args.cmd == "sponsor-sig":
         sponsor_sig(args.rpc)
     elif args.cmd == "sponsor-state":

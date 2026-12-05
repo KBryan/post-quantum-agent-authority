@@ -30,6 +30,10 @@ What it checks (writes frame/results/rust-signer-e2e.json):
      (a secp256k1 signature entry 1). `pqaa frame-hash` includes the EOA's entry (signer
      address, elided 65-byte signature) and equals the hash EELS signs; `pqaa` signs both LMS
      entries, the EOA signs entry 1.
+ 10. PqaaFrameAccountRB (strategy B on the operational path): in one EELS block, T0 signs nonce
+     1 with `--strategy b`, the recovery key rotates to T1 at nonce 2 (canonical hash), and T1
+     signs nonce 3 with `--strategy b`. A fee variant of T0's transaction re-signs its leaf
+     (`reused`, identical bytes); a cap equal to the recovery tag is refused by the signer.
 """
 
 import json
@@ -226,6 +230,7 @@ def main():
     attempt_b("b-nonce1-fee-above-cap", 1, eb.CAP + 1, "signer-refused")
     attempt_b("b-nonce2", 2, eb.CAP, "included")
     rotation(work, log)
+    rotation_b(work, log)
     out = ROOT / "results" / "rust-signer-e2e.json"
     out.write_text(json.dumps(log, indent=1) + "\n")
     print("wrote", out)
@@ -403,6 +408,86 @@ def rotation(work, log):
     row = dict(label="rot-eoa-account-after", opKeyIsT3=post3[0] == word0(t3), n0=post3[2],
                recoveryFloor=post3[5], accountNonce=nonce3, retired=len(post3["retired"]))
     row["ok"] = row["opKeyIsT3"] and (post3[2], post3[5], nonce3, len(post3["retired"])) == (6, 7, 7, 3)
+    log.append(row)
+    print(row)
+
+
+def rotation_b(work, log):
+    """Section 10: PqaaFrameAccountRB with keys held by pqaa."""
+    import eels_rotation as erot
+    import eels_rotation_b as erotb
+    import eels_strategy_b as eb
+    import strategy_b as sb
+
+    def keygen(name, *opts):
+        d = (work / f"{name}-primary", work / f"{name}-witness")
+        rc, info = pqaa("keygen", "--dir", d[0], "--witness", d[1], "--lms", "H5", "--ots", "W2", *opts)
+        assert rc == 0, info
+        return d, RustKey(info), info
+
+    t0_dirs, t0, _ = keygen("rb-t0", "--frame-k", erot.K)
+    r_dirs, rk, _ = keygen("rb-recovery", "--recovery")
+    t1_dirs, t1, _ = keygen("rb-t1", "--frame-k", erot.K, "--frame-n0", 3)
+    account = er.Address(0x9A9A0000000000000000000000000000000000A3)
+
+    def word0(k):
+        return int.from_bytes(k.lms_type.to_bytes(4, "big") + k.ots_type.to_bytes(4, "big") + k.I + bytes(8), "big")
+
+    st = {0: word0(t0), 1: int.from_bytes(t0.root, "big"), 2: 0, 3: word0(rk), 4: int.from_bytes(rk.root, "big"), 5: 0}
+
+    def sign(dirs, j, *extra):
+        with tempfile.NamedTemporaryFile("w", suffix=".json", delete=False) as f:
+            json.dump(j, f)
+        rc, out = pqaa("frame-sign", "--dir", dirs[0], "--witness", dirs[1], "--tx", f.name, *extra)
+        return rc, out
+
+    def op(key, nonce, **x):
+        return erotb.op_json(key, nonce, account, er.CHAIN_ID, **x)
+
+    rc, rot_data = pqaa("frame-rotate-data", "--dir", t1_dirs[0], "--witness", t1_dirs[1])
+    assert rc == 0, rot_data
+    rot = {**op(rk, 2), "frames": [
+        {"mode": 1, "flags": 3, "target": None, "executionGas": er.VERIFY_GAS_LIMIT, "stateGas": 0, "value": "0x0",
+         "data": "0x" + erot.RECOVERY_TAG.hex()},
+        {"mode": 2, "flags": 0, "target": None, "executionGas": erot.ROTATE_GAS, "stateGas": erot.ROTATE_STATE_GAS,
+         "value": "0x0", "data": rot_data["data"]}]}
+    signed, rows = [], []
+    for label, dirs, key, j, extra, want_leaf, digest in [
+        ("rb-op-t0-nonce1-strategy-b", t0_dirs, t0, op(t0, 1), ("--strategy", "b"), 4, "d"),
+        ("rb-rotation-nonce2", r_dirs, rk, rot, ("--recovery-floor", 0), 0, "canonical"),
+        ("rb-op-t1-nonce3-strategy-b", t1_dirs, t1, op(t1, 3), ("--strategy", "b"), 0, "d"),
+    ]:
+        rc, out = sign(dirs, j, *extra)
+        assert rc == 0, (label, out)
+        t = eb.to_tx(j, bytes.fromhex(out["signature"][2:]), key)
+        asked = bytes(eb._last_signers[0].last_message)  # the canonical hash EELS computes
+        want = sb.fee_agnostic_digest(j) if digest == "d" else asked
+        signed.append(t)
+        rows.append(dict(label=label, leaf=out["leaf"], digest=digest,
+                         digestMatches=out["sigHash"] == "0x" + bytes(want).hex(), leafOk=out["leaf"] == want_leaf))
+    res, post, nonce = erot.run_block(signed, st, account_nonce=1, account=account, code=erotb.CODE_RB)
+    for row, r in zip(rows, res):
+        row.update(outcome=r["outcome"], frames=r.get("frames"))
+        row["ok"] = row["digestMatches"] and row["leafOk"] and r["outcome"] == "included" and all(r["frames"])
+        log.append(row)
+        print(row)
+    row = dict(label="rb-account-after", opKeyIsT1=post[0] == word0(t1), n0=post[2], recoveryFloor=post[5],
+               accountNonce=nonce)
+    row["ok"] = row["opKeyIsT1"] and (post[2], post[5], nonce) == (3, 1, 4)
+    log.append(row)
+    print(row)
+
+    # A fee variant of T0's nonce-1 transaction: the same D, so the same leaf and bytes.
+    rc1, first = sign(t0_dirs, op(t0, 1), "--strategy", "b")
+    rc2, variant = sign(t0_dirs, op(t0, 1, max_fee=eb.CAP // 2, prio=9), "--strategy", "b")
+    row = dict(label="rb-fee-variant-reuses-leaf", leaf=variant.get("leaf"), reused=variant.get("reused"),
+               sameBytes=first.get("signature") == variant.get("signature"))
+    row["ok"] = rc1 == rc2 == 0 and variant["leaf"] == 4 and variant["reused"] and row["sameBytes"]
+    log.append(row)
+    print(row)
+    rc, out = sign(t1_dirs, op(t1, 4, cap=erotb.TAG_INT, max_fee=eb.CAP), "--strategy", "b")
+    row = dict(label="rb-cap-equal-to-recovery-tag", outcome="signer-refused" if rc else "signed", error=out.get("error"))
+    row["ok"] = rc != 0 and "recovery tag" in (out.get("error") or "")
     log.append(row)
     print(row)
 
