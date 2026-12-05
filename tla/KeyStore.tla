@@ -26,7 +26,13 @@
 (*  - offline backups and restore-from-backup of an allowed replica        *)
 (*    subset (RollbackMode); chain sync with its burnt floor (§7.3);       *)
 (*  - an adversarial relayer that learns every released signature and may *)
-(*    include any of them on chain, or withhold them forever.              *)
+(*    include any of them on chain, or withhold them forever;              *)
+(*  - Invalidate (§6.3, §7.3): one operation, Invalidator, whose digest    *)
+(*    names target leaves InvTargets.  To the store it is an operation     *)
+(*    like any other; when it is included, the chain marks its targets     *)
+(*    used too, whether or not the store ever issued them.  InvPolicy      *)
+(*    "ISSUED" is the client following §7.3 (bind it only when every       *)
+(*    target is below next); "ANY" is a client that does not.             *)
 (*                                                                         *)
 (* Abstractions: one key; the digest is <<leaf, op>>; file-system writes   *)
 (* to one replica are atomic (rename semantics) - torn files are not       *)
@@ -45,16 +51,23 @@ CONSTANTS
     RollbackMode,     \* "NONE" | "AMONO" | "PARTIAL" | "ANY"  (see Restore)
     SerializeWrites,  \* TRUE: at most one durable write in progress (lock)
     WriteBackOnOpen,  \* TRUE: differing replicas are repaired before any operation
-    ChainSyncOn       \* TRUE: the optional chain-sync step is enabled
+    ChainSyncOn,      \* TRUE: the optional chain-sync step is enabled
+    Invalidator,      \* the op in Ops that is an Invalidate, or NoOp for none
+    InvTargets,       \* the leaves Invalidator's digest names (targetNonces)
+    InvPolicy         \* "ISSUED" | "ANY"  (see InvOk)
 
 ASSUME RollbackMode \in {"NONE", "AMONO", "PARTIAL", "ANY"}
 ASSUME Witness \in Replicas /\ NoOp \notin Ops
+ASSUME Invalidator \in Ops \cup {NoOp} /\ InvPolicy \in {"ISSUED", "ANY"}
 
 Leaves  == 0 .. N-1
 \* floor: leaves < floor are burnt by chain sync and can never be bound (§7.3)
 State   == [next : 0 .. N, floor : 0 .. N, bound : [Leaves -> Ops \cup {NoOp}]]
 Genesis == [next |-> 0, floor |-> 0, bound |-> [n \in Leaves |-> NoOp]]
 Max(S)  == CHOOSE x \in S : \A y \in S : y <= x
+
+\* Leaves that including op o's signature marks used on chain besides its own.
+Targets(o) == IF o = Invalidator THEN InvTargets ELSE {}
 
 \* Request program counters.
 \*  idle  : not started (or failed / lost in a crash; the client retries)
@@ -84,12 +97,13 @@ VARIABLES
     jumped,           \* ghost: leaves the chain-sync jump moved next past
     everBound,        \* ghost: every <<leaf, op>> ever bound in memory
     rollbackDetected, \* §7.3 RollbackDetected was reported at some recovery
-    everRestored      \* ghost: replicas restored from a backup at least once
+    everRestored,     \* ghost: replicas restored from a backup at least once
+    withdrawn         \* ghost: leaves an included Invalidate burnt while still unused on chain
 
 proc   == <<up, halted, mem, wb, req, lock>>
 env    == <<disk, backups, unreach, released, onchain>>
 counts == <<crashes, restores, nbackups, outages>>
-ghost  == <<lost, skipped, jumped, everBound, rollbackDetected, everRestored>>
+ghost  == <<lost, skipped, jumped, everBound, rollbackDetected, everRestored, withdrawn>>
 vars   == <<proc, env, counts, ghost>>
 
 TypeOK ==
@@ -117,6 +131,7 @@ Init ==
     /\ lost = {} /\ skipped = {} /\ jumped = {} /\ everBound = {}
     /\ rollbackDetected = FALSE
     /\ everRestored = {}
+    /\ withdrawn = {}
 
 \* §7.3 "Replicas that differ are repaired before any further operation":
 \* request steps wait until the repair (wb) is complete.
@@ -124,14 +139,17 @@ Ready == up /\ wb = {}
 
 (* ---------------------------------------------------------------------- *)
 (* §7.1 reserve(): n = next; next := n+1 (in memory), then a durable write. *)
-(* A request whose op is already Bound(D) after recovery resumes at sign   *)
-(* (deterministic C makes the retry idempotent, §3.3).                     *)
+(* A request whose op is already Bound(D) resumes with a durable write and  *)
+(* then signs (deterministic C makes the retry idempotent, §3.3).  The      *)
+(* write matters when the binding is only in memory, after a failed write:  *)
+(* the implementation's sign() rewrites the merged state to every replica  *)
+(* before it signs, so it never signs a binding that is not durable.       *)
 (* ---------------------------------------------------------------------- *)
 Reserve(o) ==
     /\ Ready /\ req[o].pc = "idle"
     /\ IF \E n \in Leaves : n < mem.next /\ mem.bound[n] = o
        THEN LET n == CHOOSE n \in Leaves : n < mem.next /\ mem.bound[n] = o
-            IN  /\ req' = [req EXCEPT ![o] = [NoReq EXCEPT !.pc = "sign", !.leaf = n]]
+            IN  /\ req' = [req EXCEPT ![o] = [NoReq EXCEPT !.pc = "wbind", !.leaf = n]]
                 /\ UNCHANGED mem
        ELSE /\ mem.next < N
             /\ mem' = [mem EXCEPT !.next = mem.next + 1]
@@ -143,12 +161,15 @@ Reserve(o) ==
 CanBind(o) == LET n == req[o].leaf IN
                  \/ mem.bound[n] = o
                  \/ mem.bound[n] = NoOp /\ n < mem.next /\ n >= mem.floor
+\* §7.3 "targetNonces SHOULD be leaves the store has already issued (< next)":
+\* under "ISSUED" the client asks to bind its Invalidate only when they are.
+InvOk(o) == InvPolicy = "ANY" \/ \A t \in Targets(o) : t < mem.next
 Bind(o) ==
-    /\ Ready /\ req[o].pc = "bind" /\ CanBind(o)
+    /\ Ready /\ req[o].pc = "bind" /\ CanBind(o) /\ InvOk(o)
     /\ mem' = [mem EXCEPT !.bound[req[o].leaf] = o]
     /\ everBound' = everBound \cup {<<req[o].leaf, o>>}
     /\ req' = [req EXCEPT ![o].pc = "wbind"]
-    /\ UNCHANGED <<up, halted, wb, lock, env, counts, lost, skipped, jumped, rollbackDetected, everRestored>>
+    /\ UNCHANGED <<up, halted, wb, lock, env, counts, lost, skipped, jumped, rollbackDetected, everRestored, withdrawn>>
 
 \* bind() refused (e.g. a surviving reservation that chain sync burnt): the
 \* client gets an error and starts over; the leaf stays burnt.
@@ -156,7 +177,7 @@ BindRefused(o) ==
     /\ Ready /\ req[o].pc = "bind" /\ ~CanBind(o)
     /\ req' = [req EXCEPT ![o] = NoReq]
     /\ lost' = lost \cup {req[o].leaf}
-    /\ UNCHANGED <<up, halted, mem, wb, lock, env, counts, skipped, jumped, everBound, rollbackDetected, everRestored>>
+    /\ UNCHANGED <<up, halted, mem, wb, lock, env, counts, skipped, jumped, everBound, rollbackDetected, everRestored, withdrawn>>
 
 (* §7.2 durable write: snapshot the in-memory state, then write it to every *)
 (* replica (each replica write atomic), in any order.  With               *)
@@ -187,7 +208,7 @@ WriteFails(o) ==
     /\ req' = [req EXCEPT ![o] = NoReq]
     /\ lock' = IF lock = o THEN NoOp ELSE lock
     /\ lost' = lost \cup {req[o].leaf}
-    /\ UNCHANGED <<up, halted, mem, wb, env, counts, skipped, jumped, everBound, rollbackDetected, everRestored>>
+    /\ UNCHANGED <<up, halted, mem, wb, env, counts, skipped, jumped, everBound, rollbackDetected, everRestored, withdrawn>>
 
 \* §7.1 sign(n, D): only for a leaf in state Bound(D); the adversary learns it.
 Sign(o) ==
@@ -214,7 +235,7 @@ Crash ==
     /\ up' = FALSE /\ wb' = {}
     /\ lock' = NoOp
     /\ mem' = Genesis      \* irrelevant while down; reset to keep the state space small
-    /\ UNCHANGED <<halted, env, restores, nbackups, outages, skipped, jumped, everBound, rollbackDetected, everRestored>>
+    /\ UNCHANGED <<halted, env, restores, nbackups, outages, skipped, jumped, everBound, rollbackDetected, everRestored, withdrawn>>
 
 (* §7.3 open/recovery: next = max(next_r); bindings = union of replicas;  *)
 (* different digests for one leaf => Equivocation (refuse to sign);       *)
@@ -233,7 +254,7 @@ Open ==
           \* §7.3 repair: every replica that differs from the merged state
           /\ wb' = IF WriteBackOnOpen THEN {r \in Replicas : disk[r] # merged} ELSE {}
     /\ up' = TRUE
-    /\ UNCHANGED <<req, lock, env, counts, lost, skipped, jumped, everBound, everRestored>>
+    /\ UNCHANGED <<req, lock, env, counts, lost, skipped, jumped, everBound, everRestored, withdrawn>>
 
 Repair(r) ==
     /\ up /\ r \in wb /\ r \notin unreach
@@ -268,7 +289,7 @@ Restore(S, b) ==
     /\ restores' = restores + 1
     /\ everRestored' = everRestored \cup S
     /\ UNCHANGED <<proc, backups, unreach, released, onchain, crashes, nbackups, outages,
-                   lost, skipped, jumped, everBound, rollbackDetected>>
+                   lost, skipped, jumped, everBound, rollbackDetected, withdrawn>>
 
 Outage(r) ==
     /\ outages < MaxOutages /\ r \notin unreach
@@ -282,12 +303,17 @@ Heal(r) ==
     /\ UNCHANGED <<proc, disk, backups, released, onchain, counts, ghost>>
 
 (* Adversarial relayer: may include any released signature whose leaf is  *)
-(* still unused on chain (on-chain single use, P2), or withhold it.        *)
+(* still unused on chain (on-chain single use, P2), or withhold it.  An    *)
+(* included Invalidate also marks its targets used; targets already used   *)
+(* are skipped (§6.3), the rest are withdrawn.                             *)
 Include(n) ==
     /\ n \notin onchain
-    /\ \E o \in Ops : <<n, o>> \in released
-    /\ onchain' = onchain \cup {n}
-    /\ UNCHANGED <<proc, disk, backups, unreach, released, counts, ghost>>
+    /\ \E o \in Ops :
+         /\ <<n, o>> \in released
+         /\ onchain' = onchain \cup {n} \cup Targets(o)
+         /\ withdrawn' = withdrawn \cup (Targets(o) \ (onchain \cup {n}))
+    /\ UNCHANGED <<proc, disk, backups, unreach, released, counts,
+                   lost, skipped, jumped, everBound, rollbackDetected, everRestored>>
 
 \* §7.3 chain sync: next := max(next, maxUsedNonceOnChain + 1); leaves skipped
 \* by the jump and Reserved leaves <= maxUsedNonceOnChain become burnt
@@ -299,7 +325,7 @@ ChainSync ==
        /\ mem' = [mem EXCEPT !.next = IF m + 1 > @ THEN m + 1 ELSE @, !.floor = m + 1]
        /\ skipped' = skipped \cup {n \in Leaves : n <= m /\ mem.bound[n] = NoOp}
        /\ jumped' = jumped \cup {n \in Leaves : mem.next <= n /\ n <= m}
-    /\ UNCHANGED <<up, halted, wb, req, lock, env, counts, lost, everBound, rollbackDetected, everRestored>>
+    /\ UNCHANGED <<up, halted, wb, req, lock, env, counts, lost, everBound, rollbackDetected, everRestored, withdrawn>>
 
 Next ==
     \/ \E o \in Ops : Reserve(o) \/ Bind(o) \/ BindRefused(o) \/ StartWrite(o)
@@ -332,7 +358,12 @@ CrashWaste == Ready => Burnt \subseteq (lost \cup skipped)
 
 \* Under A-MONO the chain-sync jump never moves next (every leaf used on
 \* chain is already below next); it only burns surviving reservations.
+\* With Invalidate this needs InvPolicy = "ISSUED".
 NoSyncJump == jumped = {}
+
+\* Canary (expected to be violated): a signature for an ordinary op is
+\* released, and an included Invalidate then withdraws its leaf.
+Can_Withdrawn == ~\E x \in released : x[2] # Invalidator /\ x[1] \in withdrawn
 
 \* "next never decreases on any replica that is never rolled back", and the
 \* in-memory cursor never decreases while the process stays up.

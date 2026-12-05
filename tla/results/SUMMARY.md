@@ -4,13 +4,17 @@ All results are [MC]: bounded model checking, not proofs.
 
 | config | checked | result | distinct states | TLC wall time | trace length |
 |---|---|---|---|---|---|
-| KS_ALL | TypeOK P1 | VIOLATED: P1 | 622035 | 6s | 22 |
-| KS_AMONO | TypeOK P1 P1Bound CrashWaste NoSyncJump MonoNext | holds | 28861197 | 521s |  |
-| KS_AMONO_L | TypeOK P1 P1Bound CrashWaste NoSyncJump MonoNext | holds | 68725662 | 1622s |  |
-| KS_AMONO_noWB | TypeOK P1 P1Bound CrashWaste NoSyncJump MonoNext | holds | 30488854 | 575s |  |
-| KS_PARTIAL | TypeOK P1 | VIOLATED: P1 | 1091128 | 10s | 23 |
-| KS_RACE | TypeOK P1 | VIOLATED: P1 | 328465 | 4s | 25 |
-| KS_RACE_MONO | TypeOK  MonoNext | VIOLATED: MonoNext | 207 | 0s | 7 |
+| KS_ALL | TypeOK P1 | VIOLATED: P1 | 576631 | 10s | 22 |
+| KS_AMONO | TypeOK P1 P1Bound CrashWaste NoSyncJump MonoNext | holds | 23388373 | 1121s |  |
+| KS_AMONO_L | TypeOK P1 P1Bound CrashWaste NoSyncJump MonoNext | holds | 65075690 | 2036s |  |
+| KS_AMONO_noWB | TypeOK P1 P1Bound CrashWaste NoSyncJump MonoNext | holds | 24317608 | 653s |  |
+| KS_Can_Withdrawn | TypeOK Can_Withdrawn | VIOLATED: Can_Withdrawn | 1838954 | 71s | 20 |
+| KS_INV | TypeOK P1 P1Bound CrashWaste NoSyncJump MonoNext | holds | 21346365 | 939s |  |
+| KS_INV_ANY | TypeOK P1 P1Bound CrashWaste MonoNext | holds | 24076536 | 1147s |  |
+| KS_INV_ANY_JUMP | TypeOK NoSyncJump | VIOLATED: NoSyncJump | 46503 | 2s | 12 |
+| KS_PARTIAL | TypeOK P1 | VIOLATED: P1 | 1011274 | 21s | 23 |
+| KS_RACE | TypeOK P1 | VIOLATED: P1 | 313872 | 6s | 25 |
+| KS_RACE_MONO | TypeOK  MonoNext | VIOLATED: MonoNext | 213 | 0s | 7 |
 | MC_Bug_ConsumeOnSuccess_P2 | P2 | VIOLATED: P2 | 186 | 1s | 3 |
 | MC_Bug_ConsumeOnSuccess_P3 | P3 | VIOLATED: P3 | 190 | 0s | 3 |
 | MC_Bug_ConsumeOnSuccess_P8 | P8 | VIOLATED: P8 | 19 | 1s | 2 |
