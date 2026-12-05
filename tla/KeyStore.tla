@@ -32,12 +32,17 @@
 (*    like any other; when it is included, the chain marks its targets     *)
 (*    used too, whether or not the store ever issued them.  InvPolicy      *)
 (*    "ISSUED" is the client following §7.3 (bind it only when every       *)
-(*    target is below next); "ANY" is a client that does not.             *)
+(*    target is below next); "ANY" is a client that does not;              *)
+(*  - the exhaustion reserve (§7.3): ordinary reservations stop R leaves   *)
+(*    short of N; only the Rotate operation, Rotator, may take the last R  *)
+(*    leaves (reserve_for_rotation).  Like the implementation, a Rotate    *)
+(*    takes next, so it uses an ordinary leaf while one is left.           *)
 (*                                                                         *)
 (* Abstractions: one key; the digest is <<leaf, op>>; file-system writes   *)
 (* to one replica are atomic (rename semantics) - torn files are not       *)
 (* modelled; fsync is honest; bounded crashes/restores/backups/outages;    *)
-(* the exhaustion reserve R is not modelled (it only restricts use).      *)
+(* no deadlines, so §7.3's advice on the last reserved leaf's deadline is  *)
+(* not modelled.                                                           *)
 (***************************************************************************)
 EXTENDS Naturals, FiniteSets, TLC
 
@@ -54,11 +59,15 @@ CONSTANTS
     ChainSyncOn,      \* TRUE: the optional chain-sync step is enabled
     Invalidator,      \* the op in Ops that is an Invalidate, or NoOp for none
     InvTargets,       \* the leaves Invalidator's digest names (targetNonces)
-    InvPolicy         \* "ISSUED" | "ANY"  (see InvOk)
+    InvPolicy,        \* "ISSUED" | "ANY"  (see InvOk)
+    R,                \* exhaustion reserve: the last R leaves are for Rotate
+    Rotator,          \* the op in Ops that is a Rotate, or NoOp for none
+    BugNoTail         \* TRUE: ordinary reservations ignore the reserve (a bug)
 
 ASSUME RollbackMode \in {"NONE", "AMONO", "PARTIAL", "ANY"}
 ASSUME Witness \in Replicas /\ NoOp \notin Ops
 ASSUME Invalidator \in Ops \cup {NoOp} /\ InvPolicy \in {"ISSUED", "ANY"}
+ASSUME R \in 0 .. N /\ Rotator \in Ops \cup {NoOp} /\ (Rotator = NoOp \/ Rotator # Invalidator)
 
 Leaves  == 0 .. N-1
 \* floor: leaves < floor are burnt by chain sync and can never be bound (§7.3)
@@ -68,6 +77,11 @@ Max(S)  == CHOOSE x \in S : \A y \in S : y <= x
 
 \* Leaves that including op o's signature marks used on chain besides its own.
 Targets(o) == IF o = Invalidator THEN InvTargets ELSE {}
+
+\* §7.3 exhaustion reserve: the leaves held back for Rotate, and how far each
+\* op's reserve() may go (reserve_for_rotation for the Rotate, reserve otherwise).
+Tail     == (N - R) .. (N - 1)
+Limit(o) == IF o = Rotator \/ BugNoTail THEN N ELSE N - R
 
 \* Request program counters.
 \*  idle  : not started (or failed / lost in a crash; the client retries)
@@ -151,7 +165,7 @@ Reserve(o) ==
        THEN LET n == CHOOSE n \in Leaves : n < mem.next /\ mem.bound[n] = o
             IN  /\ req' = [req EXCEPT ![o] = [NoReq EXCEPT !.pc = "wbind", !.leaf = n]]
                 /\ UNCHANGED mem
-       ELSE /\ mem.next < N
+       ELSE /\ mem.next < Limit(o)
             /\ mem' = [mem EXCEPT !.next = mem.next + 1]
             /\ req' = [req EXCEPT ![o] = [NoReq EXCEPT !.pc = "wrsv", !.leaf = mem.next]]
     /\ UNCHANGED <<up, halted, wb, lock, env, counts, ghost>>
@@ -364,6 +378,18 @@ NoSyncJump == jumped = {}
 \* Canary (expected to be violated): a signature for an ordinary op is
 \* released, and an included Invalidate then withdraws its leaf.
 Can_Withdrawn == ~\E x \in released : x[2] # Invalidator /\ x[1] \in withdrawn
+
+\* §7.3 exhaustion reserve: no leaf of the reserve is ever bound, even only in
+\* memory, to anything but the Rotate.
+TailForRotate == \A x \in everBound : x[1] \in Tail => x[2] = Rotator
+
+\* ... and on chain a leaf of the reserve is only ever used by the Rotate's own
+\* signature: never by another op, and never withdrawn by an Invalidate
+\* (§7.3 "a master MUST NOT invalidate the leaves held back for Rotate").
+TailOnChain == \A n \in onchain \cap Tail : <<n, Rotator>> \in released /\ n \notin withdrawn
+
+\* Canary (expected to be violated): the Rotate is signed on a reserved leaf.
+Can_RotateInTail == ~\E x \in released : x[2] = Rotator /\ x[1] \in Tail
 
 \* "next never decreases on any replica that is never rolled back", and the
 \* in-memory cursor never decreases while the process stays up.
