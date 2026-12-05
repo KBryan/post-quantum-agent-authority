@@ -220,6 +220,10 @@ def cases(sender=ACCOUNT, chain_id=er.CHAIN_ID) -> list:
     case("recovery_verify_as_last_frame", [raw(R, 0, 1, [pay_frame(), verify_frame(RECOVERY_TAG)])], ["rejected"])
     case("recovery_rotate_data_one_byte_short", [rot(R, 0, 1, rotate_data(T1)[:-1])], ["rejected"])
     case("recovery_rotate_data_one_byte_long", [rot(R, 0, 1, rotate_data(T1) + b"\x00")], ["rejected"])
+    case("recovery_rotate_with_value",
+         [raw(R, 0, 1, [verify_frame(RECOVERY_TAG), Frame(mode=2, flags=0, target=None, gas_limit=ROTATE_GAS,
+                                                          state_gas_limit=ROTATE_STATE_GAS, data=rotate_data(T1),
+                                                          value=1)])], ["rejected"])
     case("recovery_wrong_selector", [rot(R, 0, 1, b"\x00\x00\x00\x00" + rotate_data(T1)[4:])], ["rejected"])
     case("verify_data_32_bytes_not_the_tag", [rot(R, 0, 1, rotate_data(T1), verify_data=bytes(32))], ["rejected"])
     case("verify_data_one_byte", [raw(T0, 4, 1, [verify_frame(b"\x00"), pay_frame()])], ["rejected"])

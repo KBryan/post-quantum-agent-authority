@@ -13,6 +13,7 @@ recovery_then_payment,True,['rejected'],['rejected'],1,0,0,0,T0,[TransactionExce
 recovery_verify_as_last_frame,True,['rejected'],['rejected'],1,0,0,0,T0,[TransactionException.TYPE_6_INVALID_FRAME_EXECUTION] Failed transaction: FrameTransaction
 recovery_rotate_data_one_byte_short,True,['rejected'],['rejected'],1,0,0,0,T0,[TransactionException.TYPE_6_INVALID_FRAME_EXECUTION] Failed transaction: FrameTransaction
 recovery_rotate_data_one_byte_long,True,['rejected'],['rejected'],1,0,0,0,T0,[TransactionException.TYPE_6_INVALID_FRAME_EXECUTION] Failed transaction: FrameTransaction
+recovery_rotate_with_value,True,['rejected'],['rejected'],1,0,0,0,T0,[TransactionException.TYPE_6_INVALID_FRAME_EXECUTION] Failed transaction: FrameTransaction
 recovery_wrong_selector,True,['rejected'],['rejected'],1,0,0,0,T0,[TransactionException.TYPE_6_INVALID_FRAME_EXECUTION] Failed transaction: FrameTransaction
 verify_data_32_bytes_not_the_tag,True,['rejected'],['rejected'],1,0,0,0,T0,[TransactionException.TYPE_6_INVALID_FRAME_EXECUTION] Failed transaction: FrameTransaction
 verify_data_one_byte,True,['rejected'],['rejected'],1,0,0,0,T0,[TransactionException.TYPE_6_INVALID_FRAME_EXECUTION] Failed transaction: FrameTransaction

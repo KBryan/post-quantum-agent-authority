@@ -22,7 +22,7 @@
 //     slots 3/4 with q >= the recovery floor. The transaction must be exactly
 //       frame 0: this VERIFY frame,
 //       [frame 1: a VERIFY frame on ANOTHER account, a sponsor paying for the rotation,]
-//       last frame: a SENDER frame calling this account's rotate (68 bytes).
+//       last frame: a SENDER frame calling this account's rotate (68 bytes, value 0).
 //     A recovery signature can therefore authorise a rotation and nothing else. The sponsor
 //     slot keeps recovery possible when the account has no balance: a compromised operational
 //     key can empty the account in one transaction, and the account cannot receive plain
@@ -104,6 +104,7 @@ object "PqaaFrameAccountR" {
                 if iszero(eq(frameparam(last, 0x02), 2)) { revert(0, 0) } // SENDER
                 if iszero(eq(frameparam(last, 0x00), address())) { revert(0, 0) } // calling this account
                 if iszero(eq(frameparam(last, 0x04), 68)) { revert(0, 0) }
+                if frameparam(last, 0x08) { revert(0, 0) } // value 0: a rotation moves no funds
                 if iszero(eq(shr(224, framedataload(0, last)), 0xed296e9c)) { revert(0, 0) } // rotate
                 keySlot := 3
                 lo := sload(5) // the recovery floor

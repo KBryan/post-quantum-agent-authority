@@ -519,6 +519,9 @@ impl FrameTx {
         if last.data.len() != 68 || last.data[..4] != ROTATE_SELECTOR {
             return Err("the last frame is not rotate(bytes32,bytes32)".into());
         }
+        if last.value != [0; 32] {
+            return Err("the rotate frame carries value".into());
+        }
         Ok(())
     }
 }

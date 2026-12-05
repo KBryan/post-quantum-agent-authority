@@ -232,6 +232,7 @@ fn rotation_shape() {
         t.frames[1].data.push(0); // 69 bytes
     });
     refused(&|t| t.frames.swap(0, 1));
+    refused(&|t| t.frames[1].value[31] = 1); // rotate with value
     refused(&|t| {
         let extra = t.frames[1].clone();
         t.frames.push(extra); // anything after the rotate frame

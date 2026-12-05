@@ -38,7 +38,7 @@ takes one of two paths, chosen by the frame's data:
 | VERIFY data | Path | Key | Admissible leaves | Also required |
 |---|---|---|---|---|
 | empty | operational | slots 0, 1 | `[K(n − n₀), K(n − n₀) + K)`, `n` the transaction nonce | `n ≥ n₀` |
-| `RECOVERY_TAG` (32 bytes) | recovery | slots 3, 4 | `q ≥ floor` | this is frame 0; the last frame is a SENDER frame calling the account with 68 bytes and the `rotate` selector; between them at most one VERIFY frame on **another** account (a sponsor) |
+| `RECOVERY_TAG` (32 bytes) | recovery | slots 3, 4 | `q ≥ floor` | this is frame 0; the last frame is a SENDER frame calling the account with 68 bytes, the `rotate` selector and value 0; between them at most one VERIFY frame on **another** account (a sponsor) |
 | anything else | — | — | — | reverts |
 
 `RECOVERY_TAG = keccak256("PQAA frame account: recovery approval, v1")`. The canonical signature
@@ -83,6 +83,26 @@ validity). A sponsored rotation must split that budget; the tests use 280,000 fo
 VERIFY and 10,000 for the sponsor. The recovery VERIFY uses about 91,000 gas at H5/W2 and
 180,000 at H10/W4. An earlier run that budgeted 290,000 + 50,000 was refused by the pool while
 EELS included it.
+
+**Choosing a sponsor** (from the third review, against Nethermind `master-71667a0`; read from
+the code, not run):
+- Nethermind treats every paymaster that has code as non-canonical and holds at most **one**
+  pending transaction per such paymaster (`MaxPendingTxsUsingNonCanonicalPaymaster = 1`). A
+  contract sponsor that pays for anyone, like the test sponsor, can therefore be blocked by
+  anyone: they keep one transaction of their own pending through it, or drain its balance.
+  Each rotation broadcast that fails this way still spends a recovery leaf (a published
+  signature), so this is a way for a party *without* the operational key to burn recovery
+  capacity.
+- A contract sponsor cannot read its own storage or balance during mempool validation (the
+  pool bans `SLOAD` outside the sender's storage, `BALANCE`, `SELFBALANCE`, `TIMESTAMP` and
+  `NUMBER` in the validation prefix). A contract that "decides whom to pay for" must decide
+  without state, for example by checking a signature.
+- **Use a plain EOA as the sponsor** (no code; a secp256k1 entry as signature entry 1): it is
+  not capped, and nobody else can spend its balance. The prefix still fits the budget
+  (about 292,900 gas). Or send the rotation privately to a builder, which avoids the mempool
+  entirely.
+- Requiring the recovery VERIFY at frame 0 rules out an expiry frame, which Nethermind accepts
+  only at index 0. A public-mempool rotation cannot carry an expiry.
 
 ### Why each rule
 
@@ -137,15 +157,15 @@ floor before signing (`frame-sign --recovery-floor F`), and burns them with `fra
 |---|---|
 | Operate, rotate, operate with the new tree, refuse the old one, rotate again with the next recovery leaf | [TEST] EELS `lifecycle`: 10 transactions in one block, including the retired tree at its own window and in the new tree's window, and the rotation replayed |
 | Only the recovery tree rotates | [TEST] EELS: the operational key calling `rotate` (frame fails, state unchanged), the tag signed by the operational or an unrelated tree (rejected), the recovery tree on the operational path (rejected), a DEFAULT-mode frame calling `rotate` (fails) |
-| The recovery path authorises a rotation and nothing else | [TEST] EELS: a payment frame after `rotate`, a second `rotate`, a payment instead of `rotate`, the recovery VERIFY as the last frame or after a DEFAULT frame, a payment or a VERIFY on the account itself between the recovery VERIFY and `rotate`, two sponsor frames, `rotate` data of 67 or 69 bytes, a wrong selector, wrong or 1-byte VERIFY data: all rejected (VERIFY reverts, so the transaction is invalid) |
+| The recovery path authorises a rotation and nothing else | [TEST] EELS: value on the `rotate` frame, a payment frame after `rotate`, a second `rotate`, a payment instead of `rotate`, the recovery VERIFY as the last frame or after a DEFAULT frame, a payment or a VERIFY on the account itself between the recovery VERIFY and `rotate`, two sponsor frames, `rotate` data of 67 or 69 bytes, a wrong selector, wrong or 1-byte VERIFY data: all rejected (VERIFY reverts, so the transaction is invalid) |
 | A drained account can still recover | [TEST] EELS, balance 0: the unsponsored rotation rejected; the sponsored rotation included and installs T1; T1's unsponsored transaction rejected and its sponsored one included. End to end: `pqaa` signs a sponsored rotation T1 → T2 for the drained account, and EELS includes it |
 | Recovery leaves: any leaf at or above the floor; a rotation raises the floor past its leaf | [TEST] EELS: leaf 20 at floor 0 (floor becomes 21), leaf 5 at floor 5 included; leaf 4 at floor 5 rejected; leaf 0 reused after the rotation that used it rejected |
 | A compromised operational key cannot lock recovery out | [TEST] EELS `rotation_after_four_lost_races`: four times, an operational transaction takes the nonce of a pending rotation signed with recovery leaves 0–3; the fifth rotation, with leaf 4, is included |
 | `rotate` accepts only valid, fresh keys | [TEST] EELS: the recovery tree, the current tree, a retired tree (T0 → T1 → T0), `lmsType` 4 and 10, `otsType` 5, low bytes set, zero root: the frame fails and nothing changes |
 | The new tree's windows start at `n₀`; `n ≥ n₀` | [TEST] EELS: the new tree before its rotation and above its first window rejected; `n < n₀` (tampered storage) rejected |
-| Cross-client | [TEST] Nethermind `master-71667a0`: all 39 cases (61 transactions, 29 included), each from its own account. Every transaction's outcome, every frame's status, execution gas and state gas, the `Rotated` events, and the account's storage and nonce afterwards equal EELS (`nethermind_run.py rotation`) |
+| Cross-client | [TEST] Nethermind `master-71667a0`: all 40 cases (62 transactions, 29 included), each from its own account. Every transaction's outcome, every frame's status, execution gas and state gas, the `Rotated` events, and the account's storage and nonce afterwards equal EELS (`nethermind_run.py rotation`) |
 | Rust signer | [TEST] `rust/tests/frame_rotation.rs` (6 tests: leaves from the floor, one purpose per key, persistence, a tampered purpose never reuses a leaf, `rotate` data layout, rotation shape). End to end on EELS (`rust_signer_e2e.py` §8): the three keys, the rotation and the first transaction of the new tree, all from `pqaa`; the signer refusing a rotation with a frame after it; a sponsored rotation of the drained account |
-| Independent review | Two adversarial reviews. The first found lockout by racing and recovery approving more than a rotation; the second, of the fixed version, confirmed both fixes against EELS and found that draining the account blocked recovery (fixed by the sponsor slot), and that frames before the recovery VERIFY ran at the account's cost (fixed by requiring frame 0). Neither found a way to rotate without the recovery key, revive a retired tree, reuse a recovery leaf below the floor, or approve as another sender. The sponsor slot and the frame-0 rule have not been reviewed again |
+| Independent review | Two adversarial reviews. The first found lockout by racing and recovery approving more than a rotation; the second, of the fixed version, confirmed both fixes against EELS and found that draining the account blocked recovery (fixed by the sponsor slot), and that frames before the recovery VERIFY ran at the account's cost (fixed by requiring frame 0). A third review, of the sponsor slot and the frame-0 rule, found that the sponsor gains no authority (its frame is static; it cannot approve execution; it cannot alter what `rotate` writes), that the sponsor is bound by the signature hash, and that every flag combination is either refused or harmless. It found mempool liveness limits that depend on the sponsor (above) and that the `rotate` frame's value was unchecked (now required to be 0). No review found a way to rotate without the recovery key, revive a retired tree, reuse a recovery leaf below the floor, or approve as another sender |
 | Safety of rotation in the abstract | [MC] `tla/FrameSigner.tla`: `FS_Bug_RotKeepsOld`, `FS_Bug_LeakBeforeFinal`, `FS_Live_Rot` (`tla/README.md` §8). The model assumes the recovery key is never forged (C3) and does not model recovery leaves, the floor, or the retired-tree record |
 
 The cases are in `eels_rotation.py` (`results/eels-rotation.csv`).
@@ -163,7 +183,7 @@ EELS, `results/eels-rotation-gas.csv`:
 | Rotate frame, state gas: first rotation | 293,760 | 293,760 |
 | Rotate frame, state gas: later rotations | 97,920 | 97,920 |
 
-The recovery VERIFY row of `eels-rotation-gas.csv` (90,838 and 180,444) is one sample. Like every
+The recovery VERIFY row of `eels-rotation-gas.csv` (90,859 and 180,465) is one sample. Like every
 LMS VERIFY, its cost depends on the signed message through the Winternitz chain lengths, and a
 rotation signs a different message from an operational transaction. Both paths read three
 storage slots; the recovery path also reads the shape of the transaction (the frame count, and
@@ -197,12 +217,14 @@ known.
 
 ## Open
 
-- Not audited. The sponsor slot and the frame-0 rule have not been reviewed independently.
+- Not audited. Three independent reviews; the value-0 check added after the third has not been
+  reviewed.
 - The recovery tree cannot itself be rotated. Its capacity bounds the number of rotations.
 - An attacker with the operational key can delay recovery by racing it (above), at the cost of
   one recovery leaf per attempt. A rotation sent privately to a builder avoids the race.
 - A drained account needs a sponsor that will pay for its rotation. The test sponsor approves
-  payment for anyone; a real one would decide whom to pay for.
+  payment for anyone, which is fine in EELS but blockable in Nethermind's public mempool (see
+  "Choosing a sponsor"). A sponsored rotation through an EOA sponsor has not been run.
 - The account accepts only strategy A (the canonical hash). A strategy-B version has not been
   built. `D` already covers the VERIFY frame's data, which is where the tag sits.
 - Recovery leaves and the floor are not in the TLA+ model. The model assumes the recovery key is

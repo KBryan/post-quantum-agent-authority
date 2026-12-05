@@ -147,12 +147,12 @@ The specification, the reason for each rule and the evidence are in
   frame in between (so a drained account can still recover). `rotate` checks frame 0,
   refuses a retired, current or recovery tree, installs the new tree from the
   next nonce, and raises the floor past the recovery leaf used.
-- **EELS.** `eels_rotation.py` runs 39 cases, several transactions each in one block
+- **EELS.** `eels_rotation.py` runs 40 cases, several transactions each in one block
   (`results/eels-rotation.csv`). They cover a full lifecycle (operate, rotate, refuse the old
   tree, rotate again), who can rotate, that recovery authorises a rotation and nothing else,
   the recovery floor, an operational key racing four rotations, a drained account recovering
   through a sponsor, what `rotate` accepts, and the operational window after a rotation.
-- **Nethermind.** `nethermind_run.py rotation` sends the same 39 cases, 61 transactions. Every
+- **Nethermind.** `nethermind_run.py rotation` sends the same 40 cases, 62 transactions. Every
   outcome, frame status, execution and state gas, `Rotated` event, and the account's storage
   and nonce afterwards equal EELS (`results/nethermind/rotation.json`).
 - **Cost.** The operational VERIFY costs **2,214 gas** more than `PqaaFrameAccount` (reading
