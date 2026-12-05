@@ -2,6 +2,7 @@
 //! print `{"error": "..."}` on stderr and exit with status 1 (2 for usage errors).
 
 use pqaa_signer::eip712::{self, parse_u256, parse_uint, Domain, Op};
+use pqaa_signer::frame::FrameTx;
 use pqaa_signer::keystore::{KeyStore, KeygenOptions, OpenOptions, Warning, DEFAULT_RESERVED_TAIL};
 use pqaa_signer::lms::{self, LmsType, OtsType};
 use pqaa_signer::vectors;
@@ -12,11 +13,16 @@ use std::process::ExitCode;
 const USAGE: &str = "\
 usage:
   pqaa keygen  --dir D [--lms H10] [--ots W4] [--witness W]... [--reserved-tail N]
+               [--frame-k K [--frame-n0 N]]   (an EIP-8141 frame-transaction key: K leaves
+                                               per nonce from nonce N; no rotation reserve)
   pqaa pubkey  --dir D [--witness W]...
   pqaa status  --dir D [--witness W]... [--repair-missing-replica R]...
   pqaa reserve --dir D [--witness W]... [--for-rotation]
   pqaa sign    --dir D --leaf N --digest 0x<32 bytes> [--witness W]...   (bind, then sign)
   pqaa sync    --dir D --max-used-nonce N [--witness W]... [--repair-missing-replica R]...
+  pqaa frame-hash --tx FILE                     (EIP-8141 canonical signature hash)
+  pqaa frame-sign --dir D (--tx FILE | --nonce N --sig-hash 0x<32 bytes>) [--witness W]...
+  pqaa frame-sync --dir D --account-nonce N [--witness W]... [--repair-missing-replica R]...
   (--repair-missing-replica R: rewrite replica R from the others if it has no state file,
    e.g. a new witness; only after checking that no replica was rolled back)
   pqaa verify  --public-key 0x.. (--digest 0x<32 bytes> | --message 0x..) --signature 0x..
@@ -131,14 +137,25 @@ fn open(a: &Args) -> Result<KeyStore, Fail> {
 
 fn key_info(ks: &KeyStore) -> Value {
     let pk = ks.lms_public_key();
-    json!({
+    let mut v = json!({
         "publicKey": hx(ks.public_key()),
         "keyId": hx(&ks.key_id()),
         "h": pk.lms.height(),
         "w": pk.ots.w(),
         "lmsType": pk.lms.name(),
         "otsType": pk.ots.name(),
-    })
+        "signatureLength": lms::hss1_sig_len(pk.lms, pk.ots),
+    });
+    if let Some(fp) = ks.frame_params() {
+        v["frame"] = json!({"keysPerNonce": fp.keys_per_nonce, "startNonce": fp.start_nonce});
+    }
+    v
+}
+
+fn read_tx(a: &Args) -> Result<FrameTx, Fail> {
+    let path = a.req("tx")?;
+    let s = std::fs::read_to_string(path).map_err(|e| Fail::Run(format!("reading {path}: {e}")))?;
+    FrameTx::from_json(&s).map_err(usage)
 }
 
 fn run(argv: &[String]) -> Result<Value, Fail> {
@@ -146,17 +163,30 @@ fn run(argv: &[String]) -> Result<Value, Fail> {
     let rest = &argv[1..];
     match cmd {
         "keygen" => {
-            let a = Args::parse(rest, &["dir", "lms", "ots", "witness", "reserved-tail"])?;
+            let a = Args::parse(
+                rest,
+                &["dir", "lms", "ots", "witness", "reserved-tail", "frame-k", "frame-n0"],
+            )?;
             let lms = LmsType::parse(a.get("lms").unwrap_or("H10"))
                 .ok_or_else(|| usage("--lms must be one of H5, H10, H15, H20, H25"))?;
             let ots = OtsType::parse(a.get("ots").unwrap_or("W4"))
                 .ok_or_else(|| usage("--ots must be one of W1, W2, W4, W8"))?;
-            let mut o = KeygenOptions::new(lms, ots);
-            o.witnesses = a.all("witness");
-            o.reserved_tail = match a.get("reserved-tail") {
-                Some(_) => a.uint("reserved-tail", 32)? as u32,
-                None => DEFAULT_RESERVED_TAIL,
+            let mut o = match a.get("frame-k") {
+                Some(_) => {
+                    let n0 = if a.get("frame-n0").is_some() { a.uint("frame-n0", 64)? } else { 0 };
+                    KeygenOptions::frame(lms, ots, a.uint("frame-k", 32)? as u32, n0)
+                }
+                None if a.get("frame-n0").is_some() => {
+                    return Err(usage("--frame-n0 needs --frame-k"));
+                }
+                None => KeygenOptions::new(lms, ots),
             };
+            o.witnesses = a.all("witness");
+            if a.get("reserved-tail").is_some() {
+                o.reserved_tail = a.uint("reserved-tail", 32)? as u32;
+            } else if o.frame.is_none() {
+                o.reserved_tail = DEFAULT_RESERVED_TAIL;
+            }
             let start = std::time::Instant::now();
             let ks = KeyStore::create_dir(&PathBuf::from(a.req("dir")?), &o)?;
             let mut v = key_info(&ks);
@@ -213,6 +243,61 @@ fn run(argv: &[String]) -> Result<Value, Fail> {
             let n = a.uint("max-used-nonce", 32)? as u32;
             let ks = open(&a)?;
             let burnt = ks.sync_with_chain(n)?;
+            let next = ks.status()?.next;
+            Ok(with_warnings(json!({"next": next, "burnt": burnt}), &ks))
+        }
+        "frame-hash" => {
+            let a = Args::parse(rest, &["tx"])?;
+            let tx = read_tx(&a)?;
+            Ok(json!({"sigHash": hx(&tx.sig_hash().map_err(|e| usage(e.to_string()))?)}))
+        }
+        "frame-sign" => {
+            let a = Args::parse(rest, &["dir", "witness", "tx", "nonce", "sig-hash"])?;
+            let (nonce, digest, committed) = match (a.get("tx"), a.get("sig-hash")) {
+                (Some(_), None) => {
+                    if a.get("nonce").is_some() {
+                        return Err(usage("--nonce comes from the transaction with --tx"));
+                    }
+                    let tx = read_tx(&a)?;
+                    let lens: Vec<usize> = tx
+                        .signatures
+                        .iter()
+                        .filter_map(|s| match s.signature {
+                            pqaa_signer::frame::SignatureBytes::Elided { length } => Some(length),
+                            _ => None,
+                        })
+                        .collect();
+                    (tx.nonce, tx.sig_hash().map_err(|e| usage(e.to_string()))?, Some(lens))
+                }
+                (None, Some(_)) => (a.uint("nonce", 64)?, a.hex_n::<32>("sig-hash")?, None),
+                _ => return Err(usage("give --tx FILE, or --nonce N and --sig-hash")),
+            };
+            let ks = open(&a)?;
+            if let Some(lens) = committed {
+                // The transaction must commit to this key's signature length, or the
+                // account's exact-length check rejects it: refuse before using a leaf.
+                let pk = ks.lms_public_key();
+                let want = lms::hss1_sig_len(pk.lms, pk.ots);
+                if !lens.contains(&want) {
+                    return Err(Fail::Run(format!(
+                        "no empty-msg signature entry commits to this key's length {want} \
+                         (entries: {lens:?})"
+                    )));
+                }
+            }
+            let (leaf, sig, reused) = ks.frame_sign(nonce, &digest)?;
+            Ok(with_warnings(
+                json!({"nonce": nonce, "sigHash": hx(&digest), "leaf": leaf,
+                       "reused": reused, "signature": hx(&sig)}),
+                &ks,
+            ))
+        }
+        "frame-sync" => {
+            let a =
+                Args::parse(rest, &["dir", "witness", "account-nonce", "repair-missing-replica"])?;
+            let n = a.uint("account-nonce", 64)?;
+            let ks = open(&a)?;
+            let burnt = ks.frame_sync(n)?;
             let next = ks.status()?.next;
             Ok(with_warnings(json!({"next": next, "burnt": burnt}), &ks))
         }

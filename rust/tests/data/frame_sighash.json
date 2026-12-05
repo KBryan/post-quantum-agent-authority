@@ -1,0 +1,396 @@
+{
+ "source": "EELS eips/bogota/eip-8141 @ 52ca492, compute_frame_signature_hash",
+ "cases": [
+  {
+   "name": "pqaa_w2_shape",
+   "tx": {
+    "chainId": 1,
+    "nonce": 2,
+    "sender": "0x9a9a000000000000000000000000000000000052",
+    "frames": [
+     {
+      "mode": 1,
+      "flags": 3,
+      "target": null,
+      "executionGas": 290000,
+      "stateGas": 0,
+      "value": "0x0",
+      "data": "0x"
+     },
+     {
+      "mode": 2,
+      "flags": 0,
+      "target": "0x9a9a0000000000000000000000000000000000bb",
+      "executionGas": 30000,
+      "stateGas": 0,
+      "value": "0x1",
+      "data": "0x"
+     }
+    ],
+    "signatures": [
+     {
+      "scheme": 0,
+      "signer": "0x",
+      "msg": "0x",
+      "signatureLength": 4464
+     }
+    ],
+    "maxFee": "0x16345785d8a0000",
+    "maxPriorityFeePerGas": "0x1",
+    "blobVersionedHashes": []
+   },
+   "sigHash": "0x8056c4defeea5e4af7e0f94fd5978b7ca3a6a302b74209533b035d498d1254f6"
+  },
+  {
+   "name": "pqaa_w4_shape",
+   "tx": {
+    "chainId": 99,
+    "nonce": 1,
+    "sender": "0x9a9a000000000000000000000000000000000052",
+    "frames": [
+     {
+      "mode": 1,
+      "flags": 3,
+      "target": null,
+      "executionGas": 290000,
+      "stateGas": 0,
+      "value": "0x0",
+      "data": "0x"
+     },
+     {
+      "mode": 2,
+      "flags": 0,
+      "target": "0x9a9a0000000000000000000000000000000000bb",
+      "executionGas": 30000,
+      "stateGas": 0,
+      "value": "0x1",
+      "data": "0x"
+     }
+    ],
+    "signatures": [
+     {
+      "scheme": 0,
+      "signer": "0x",
+      "msg": "0x",
+      "signatureLength": 2352
+     }
+    ],
+    "maxFee": "0x16345785d8a0000",
+    "maxPriorityFeePerGas": "0x1",
+    "blobVersionedHashes": []
+   },
+   "sigHash": "0x6fae0660b5999189f34bda4771a3c043a250b0b69d1f9f73e4e6d5bde03e2631"
+  },
+  {
+   "name": "nonce_zero_fees_zero",
+   "tx": {
+    "chainId": 1,
+    "nonce": 0,
+    "sender": "0x9a9a000000000000000000000000000000000052",
+    "frames": [
+     {
+      "mode": 1,
+      "flags": 3,
+      "target": null,
+      "executionGas": 290000,
+      "stateGas": 0,
+      "value": "0x0",
+      "data": "0x"
+     }
+    ],
+    "signatures": [
+     {
+      "scheme": 0,
+      "signer": "0x",
+      "msg": "0x",
+      "signatureLength": 1
+     }
+    ],
+    "maxFee": "0x0",
+    "maxPriorityFeePerGas": "0x0",
+    "blobVersionedHashes": []
+   },
+   "sigHash": "0xb6401686f27e365c08714a035edc4f1dac23f0616426903dbf030989f7391979"
+  },
+  {
+   "name": "elided_len_0",
+   "tx": {
+    "chainId": 1,
+    "nonce": 5,
+    "sender": "0x9a9a000000000000000000000000000000000052",
+    "frames": [
+     {
+      "mode": 1,
+      "flags": 3,
+      "target": null,
+      "executionGas": 290000,
+      "stateGas": 0,
+      "value": "0x0",
+      "data": "0x"
+     }
+    ],
+    "signatures": [
+     {
+      "scheme": 0,
+      "signer": "0x",
+      "msg": "0x",
+      "signatureLength": 0
+     }
+    ],
+    "maxFee": "0x1",
+    "maxPriorityFeePerGas": "0x1",
+    "blobVersionedHashes": []
+   },
+   "sigHash": "0x8f86a0d0861b8e69b34e758efe28beecb47c448d9456b7381997733ecc4cb4ee"
+  },
+  {
+   "name": "elided_len_127_128_255_256",
+   "tx": {
+    "chainId": 1,
+    "nonce": 7,
+    "sender": "0x9a9a000000000000000000000000000000000052",
+    "frames": [
+     {
+      "mode": 1,
+      "flags": 3,
+      "target": null,
+      "executionGas": 290000,
+      "stateGas": 0,
+      "value": "0x0",
+      "data": "0x"
+     }
+    ],
+    "signatures": [
+     {
+      "scheme": 0,
+      "signer": "0x",
+      "msg": "0x",
+      "signatureLength": 127
+     },
+     {
+      "scheme": 0,
+      "signer": "0x",
+      "msg": "0x",
+      "signatureLength": 128
+     },
+     {
+      "scheme": 0,
+      "signer": "0x",
+      "msg": "0x",
+      "signatureLength": 255
+     },
+     {
+      "scheme": 0,
+      "signer": "0x",
+      "msg": "0x",
+      "signatureLength": 256
+     }
+    ],
+    "maxFee": "0x10000000000000000",
+    "maxPriorityFeePerGas": "0x100000000",
+    "blobVersionedHashes": []
+   },
+   "sigHash": "0x0094d204175a28b79921f8312e0457ae92b0e7252bfb902389c0a55993646bd9"
+  },
+  {
+   "name": "explicit_msg",
+   "tx": {
+    "chainId": 1,
+    "nonce": 9,
+    "sender": "0x9a9a000000000000000000000000000000000052",
+    "frames": [
+     {
+      "mode": 1,
+      "flags": 3,
+      "target": null,
+      "executionGas": 290000,
+      "stateGas": 0,
+      "value": "0x0",
+      "data": "0x"
+     }
+    ],
+    "signatures": [
+     {
+      "scheme": 0,
+      "signer": "0x0102",
+      "msg": "0x000102030405060708090a0b0c0d0e0f101112131415161718191a1b1c1d1e1f",
+      "signature": "0x007f80ff007f80ff007f80ff007f80ff007f80ff007f80ff007f80ff007f80ff007f80ff007f80ff007f80ff007f80ff007f80ff007f80ff007f80ff007f80ff007f80ff007f80ff007f80ff007f80ff"
+     }
+    ],
+    "maxFee": "0x3039",
+    "maxPriorityFeePerGas": "0x6",
+    "blobVersionedHashes": []
+   },
+   "sigHash": "0x37dea3886e16f19f627e05c454feb6dd262db7f6343ad35b3860b8d964f8f794"
+  },
+  {
+   "name": "secp_signer_explicit",
+   "tx": {
+    "chainId": 1,
+    "nonce": 9,
+    "sender": "0x9a9a000000000000000000000000000000000052",
+    "frames": [
+     {
+      "mode": 1,
+      "flags": 3,
+      "target": null,
+      "executionGas": 290000,
+      "stateGas": 0,
+      "value": "0x0",
+      "data": "0x"
+     }
+    ],
+    "signatures": [
+     {
+      "scheme": 1,
+      "signer": "0x0000000000000000000000000000000000000007",
+      "msg": "0x0000000000000000000000000000000000000000000000000000000000000000",
+      "signature": "0x0000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000"
+     }
+    ],
+    "maxFee": "0x1",
+    "maxPriorityFeePerGas": "0x1",
+    "blobVersionedHashes": []
+   },
+   "sigHash": "0xd7405fda4d2d97564df4ca01cb1311f99ebfba5dec0355613b13157627fdba20"
+  },
+  {
+   "name": "long_data_value_max",
+   "tx": {
+    "chainId": 1000000000,
+    "nonce": 9223372036854775808,
+    "sender": "0x9a9a000000000000000000000000000000000052",
+    "frames": [
+     {
+      "mode": 2,
+      "flags": 0,
+      "target": "0x9a9a0000000000000000000000000000000000bb",
+      "executionGas": 18446744073709551615,
+      "stateGas": 1099511627776,
+      "value": "0xffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffff",
+      "data": "0x000102030405060708090a0b0c0d0e0f101112131415161718191a1b1c1d1e1f202122232425262728292a2b2c2d2e2f303132333435363738393a3b3c3d3e3f404142434445464748494a4b4c4d4e4f505152535455565758595a5b5c5d5e5f606162636465666768696a6b6c6d6e6f707172737475767778797a7b7c7d7e7f808182838485868788898a8b8c8d8e8f909192939495969798999a9b9c9d9e9fa0a1a2a3a4a5a6a7a8a9aaabacadaeafb0b1b2b3b4b5b6b7b8b9babbbcbdbebfc0c1c2c3c4c5c6c7c8c9cacbcccdcecfd0d1d2d3d4d5d6d7d8d9dadbdcdddedfe0e1e2e3e4e5e6e7e8e9eaebecedeeeff0f1f2f3f4f5f6f7f8f9fafbfcfdfeff000102030405060708090a0b0c0d0e0f101112131415161718191a1b1c1d1e1f202122232425262728292a2b2c2d2e2f303132333435363738393a3b3c3d3e3f404142434445464748494a4b4c4d4e4f505152535455565758595a5b5c5d5e5f606162636465666768696a6b6c6d6e6f707172737475767778797a7b7c7d7e7f808182838485868788898a8b8c8d8e8f909192939495969798999a9b9c9d9e9fa0a1a2a3a4a5a6a7a8a9aaabacadaeafb0b1b2b3b4b5b6b7b8b9babbbcbdbebfc0c1c2c3c4c5c6c7c8c9cacbcccdcecfd0d1d2d3d4d5d6d7d8d9dadbdcdddedfe0e1e2e3e4e5e6e7e8e9eaebecedeeeff0f1f2f3f4f5f6f7f8f9fafbfcfdfeff000102030405060708090a0b0c0d0e0f101112131415161718191a1b1c1d1e1f202122232425262728292a2b2c2d2e2f303132333435363738393a3b3c3d3e3f404142434445464748494a4b4c4d4e4f505152535455565758595a5b5c5d5e5f606162636465666768696a6b6c6d6e6f707172737475767778797a7b7c7d7e7f808182838485868788898a8b8c8d8e8f909192939495969798999a9b9c9d9e9fa0a1a2a3a4a5a6a7a8a9aaabacadaeafb0b1b2b3b4b5b6b7b8b9babbbcbdbebfc0c1c2c3c4c5c6c7c8c9cacbcccdcecfd0d1d2d3d4d5d6d7d8d9dadbdcdddedfe0e1e2e3e4e5e6e7e8e9eaebecedeeeff0f1f2f3f4f5f6f7f8f9fafbfcfdfeff"
+     }
+    ],
+    "signatures": [
+     {
+      "scheme": 0,
+      "signer": "0x",
+      "msg": "0x",
+      "signatureLength": 9328
+     }
+    ],
+    "maxFee": "0xffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffff",
+    "maxPriorityFeePerGas": "0x8000000000000000000000000000000000000000000000000000000000000000",
+    "blobVersionedHashes": []
+   },
+   "sigHash": "0x2dad891fe9085fb89f0ae0df68a9c1e192262f2cf20eb569f5bb85ff209aaea3"
+  },
+  {
+   "name": "many_frames",
+   "tx": {
+    "chainId": 1,
+    "nonce": 3,
+    "sender": "0x9a9a000000000000000000000000000000000052",
+    "frames": [
+     {
+      "mode": 1,
+      "flags": 1,
+      "target": null,
+      "executionGas": 1,
+      "stateGas": 0,
+      "value": "0x0",
+      "data": "0x"
+     },
+     {
+      "mode": 0,
+      "flags": 0,
+      "target": "0x000000000000000000000000000000000000dead",
+      "executionGas": 0,
+      "stateGas": 0,
+      "value": "0x0",
+      "data": "0x00"
+     },
+     {
+      "mode": 2,
+      "flags": 0,
+      "target": "0x9a9a0000000000000000000000000000000000bb",
+      "executionGas": 55,
+      "stateGas": 56,
+      "value": "0x100",
+      "data": "0x78787878787878787878787878787878787878787878787878787878787878787878787878787878787878787878787878787878787878"
+     },
+     {
+      "mode": 2,
+      "flags": 0,
+      "target": "0x9a9a0000000000000000000000000000000000bb",
+      "executionGas": 0,
+      "stateGas": 0,
+      "value": "0x0",
+      "data": "0x7979797979797979797979797979797979797979797979797979797979797979797979797979797979797979797979797979797979797979"
+     }
+    ],
+    "signatures": [
+     {
+      "scheme": 0,
+      "signer": "0x",
+      "msg": "0x",
+      "signatureLength": 4624
+     },
+     {
+      "scheme": 2,
+      "signer": "0x00000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000",
+      "msg": "0x0707070707070707070707070707070707070707070707070707070707070707",
+      "signature": "0x00000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000"
+     }
+    ],
+    "maxFee": "0x63",
+    "maxPriorityFeePerGas": "0x62",
+    "blobVersionedHashes": []
+   },
+   "sigHash": "0xf5a12edf1d04e05dca1607f29108143cd3e751c1d9620129855b18fe9d3898b1"
+  },
+  {
+   "name": "blobs",
+   "tx": {
+    "chainId": 1,
+    "nonce": 4,
+    "sender": "0x9a9a000000000000000000000000000000000052",
+    "frames": [
+     {
+      "mode": 1,
+      "flags": 3,
+      "target": null,
+      "executionGas": 290000,
+      "stateGas": 0,
+      "value": "0x0",
+      "data": "0x"
+     },
+     {
+      "mode": 2,
+      "flags": 0,
+      "target": "0x9a9a0000000000000000000000000000000000bb",
+      "executionGas": 30000,
+      "stateGas": 0,
+      "value": "0x1",
+      "data": "0x"
+     }
+    ],
+    "signatures": [
+     {
+      "scheme": 0,
+      "signer": "0x",
+      "msg": "0x",
+      "signatureLength": 2512
+     }
+    ],
+    "maxFee": "0xde0b6b3a7640000",
+    "maxPriorityFeePerGas": "0x3b9aca00",
+    "blobVersionedHashes": [
+     "0x0100000000000000000000000000000000000000000000000000000000000000",
+     "0xabababababababababababababababababababababababababababababababab"
+    ]
+   },
+   "sigHash": "0xb8b7e4b49d97611aae6e91cdffe878d07543316e72e424cc31f31938ef95b856"
+  }
+ ]
+}

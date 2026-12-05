@@ -272,13 +272,14 @@ account nonce 2, admissible leaves `[8, 12)`:
 - concurrent signing, crash during signing, exhausted allocation or tree, rotation, and reorgs.
 
 Those are signer-side or need a multi-block harness. They are covered only by the model and,
-for the Rust key store, by its own tests. The measured account has no rotation (§9, M2).
+for the Rust key store, by its own tests (`rust/tests/keystore_crash.rs`,
+`rust/tests/frame_keystore.rs`). The measured account has no rotation (§9, M2).
 
 ## 9. Audit of the existing implementation
 
 | ID | Finding | Status |
 |---|---|---|
-| H1 | The Rust signer has no frame-transaction path. `reserve()` allocates sequentially, with no per-nonce window. `sync_with_chain` assumes leaf = nonce (`rust/src/keystore.rs:788`), which is true for `PQAuthorityAccount.sol` (`q == nonce`, line 356) but not for frames (`q ∈ [4n, 4n+4)`). `frame/lms.py` called the Rust crate "production signing" for frames; corrected. | [INSP] confirmed |
+| H1 | The Rust signer has no frame-transaction path. `reserve()` allocates sequentially, with no per-nonce window. `sync_with_chain` assumes leaf = nonce (`rust/src/keystore.rs:788`), which is true for `PQAuthorityAccount.sol` (`q == nonce`, line 356) but not for frames (`q ∈ [4n, 4n+4)`). `frame/lms.py` called the Rust crate "production signing" for frames; corrected. | [INSP] confirmed. **Fixed:** frame keys in `rust/src/keystore.rs` (`frame_sign`, `frame_sync`, `--frame-k`) and the EIP-8141 signature hash in `rust/src/frame.rs`. [TEST] hash = EELS on 10 vectors; [TEST] `rust/tests/frame_keystore.rs`, including 280 crash runs; [TEST] EELS includes transactions `pqaa frame-sign` signed (`frame/rust_signer_e2e.py`); [MC] `tla/KeyStoreFrame.tla`, where the negative controls fail and the main check had not finished at this commit (see `tla/README.md` §9) |
 | H2 | Rollback detection needs a witness replica on independent media. The spec says MUST (`protocol-spec.md` §7.2), but the key store defaults to none (`keystore.rs:442`) and checks independence by path only. With no witness, restoring a snapshot re-issues leaves: `KS_ALL`. | [INSP] confirmed |
 | M1 | `PqaaFrameAccount.yul` approves without checking `TXPARAM(0x02) == ADDRESS`. Used as a paymaster (`APPROVE_PAYMENT` does not require `resolved_target == tx.sender` [SPEC]), its range is keyed to other senders' nonces, so senders at the same nonce share its `K` leaves. Fix: require `TXPARAM(0x02) == ADDRESS()`, or a separate key namespace per sponsored sender. | [SPEC + INSP] |
 | M2 | The measured account has a fixed key (storage slots 0 and 1): no rotation, and exhaustion after `2^h / K` nonces (8 at H5). | [INSP] confirmed; documented |
@@ -324,10 +325,9 @@ uses no MUST about wallets, which the protocol cannot enforce.
 
 ## 12. Limitations and open questions
 
-- **No frame-capable durable signer exists** (H1). The frame results use `frame/lms.py`, a
-  test signer with no persistence. The next deliverable is the Rust key store's per-nonce window
-  allocation, frame signature hashing and `sync` by `⌊q / K⌋`. KeyStore.tla's model would need
-  the window rule added and re-checked.
+- The durable frame signer (H1, fixed) has been run only on EELS, not on Nethermind. Its
+  model check `KSF_AMONO` (`tla/KeyStoreFrame.tla`) had not finished at this commit. The
+  frame gas results still use `frame/lms.py`, which signs the same bytes.
 - Strategy B: no implementation and no gas measurement.
 - Nethermind has not run the new negative cases, reorgs or rotation.
 - The model's bounds (§6). Liveness assumes strong fairness on inclusion and that fees fall

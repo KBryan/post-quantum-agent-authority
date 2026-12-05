@@ -40,6 +40,11 @@ leaf indices also fail the Merkle check, so the explicit bound is defence in dep
 `contracts/test/vectors/rust-lms.json`, which come from the Rust signer, exactly. With attempt 0
 its randomiser is PQAA spec §3.3. The `grind = 256` rows try 256 randomisers and keep the
 cheapest, which the spec does not allow today (see `docs/standards-analysis.md`).
+`lms.py` keeps no state. It is a test signer, not a key store.
+
+The durable signer is the Rust key store (`rust/`, `pqaa frame-sign`). It allocates leaves by
+the account's per-nonce window `[K·(n − n₀), K·(n − n₀) + K)`. `rust_signer_e2e.py` has EELS
+include transactions it signed (see "Rust signer end to end" below).
 
 ## Results
 
@@ -105,6 +110,29 @@ nonce 2, so the admissible leaves are `[8, 12)`.
 
 These cases have not been run on Nethermind.
 
+### Rust signer end to end (EELS)
+
+`rust_signer_e2e.py` creates an H5/W2 frame key with `pqaa keygen --frame-k 4`. It signs every
+transaction with `pqaa frame-sign --tx`, checks that `pqaa frame-hash` equals the hash EELS
+asks the signer for, and has EELS execute the result. The rows in
+`results/rust-signer-e2e.json` are:
+
+| Step | Leaf | Outcome |
+|---|---|---|
+| nonce 0 | 0 | included |
+| nonce 1, four fee variants | 4, 5, 6, 7 | each included (each run alone at account nonce 1) |
+| nonce 1, fifth variant | none | refused by the signer: window `[4, 8)` used up |
+| nonce 1, retry of variant 2 | 6 (`reused`, identical bytes) | included |
+| nonce 2 | 8 | included |
+| a reorg back to nonce 1: a new variant | none | refused by the signer (`next = 9`) |
+| a reorg back to nonce 1: retransmit variant 0 | 4 (`reused`) | included |
+| `frame-sync --account-nonce 5` | `next = 20`, 11 burnt | |
+| nonce 3 after the sync | none | refused by the signer |
+| nonce 5 | 20 | included |
+
+The rust tests check the signature hash against EELS directly (`frame/sighash_vectors.py` writes
+`rust/tests/data/frame_sighash.json`; `rust/tests/frame_sighash.rs`).
+
 ## Reproduce
 
 ```sh
@@ -115,6 +143,9 @@ git clone -b eips/bogota/eip-8141 https://github.com/ethereum/execution-specs ee
 (cd eels && uvx uv@latest sync)              # EELS needs uv >= 0.13.4
 eels/.venv/bin/python frame/eels_run.py      # writes frame/results/eels-*.csv
 eels/.venv/bin/python frame/eels_run.py --negative-only   # admissibility and replay cases only
+eels/.venv/bin/python frame/sighash_vectors.py   # EELS signature-hash vectors for rust/tests
+(cd rust && cargo build --release)
+eels/.venv/bin/python frame/rust_signer_e2e.py   # writes frame/results/rust-signer-e2e.json
 
 git clone https://github.com/NethermindEth/nethermind   # @ 71667a0, for Chains/spaceneth.json
 eels/.venv/bin/python frame/nethermind_run.py chainspec --spaceneth nethermind/src/Nethermind/Chains/spaceneth.json

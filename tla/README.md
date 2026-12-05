@@ -12,6 +12,7 @@ it is a proof. The spec is [`docs/protocol-spec.md`](../docs/protocol-spec.md) o
 | `MCAccount.tla` | Concrete constants for the `MC_*.cfg` configurations |
 | `FrameSigner.tla` | Nonce-bound one-time keys for EIP-8141 frame transactions: signer, chain with reorgs and rotation, adversarial builder (§8) |
 | `FS_*.cfg`, `gen_frame.py` | Its configurations and their generator |
+| `KeyStoreFrame.tla`, `KSF_*.cfg` | `KeyStore.tla` driven by the Rust frame allocator (per-nonce leaf windows) (§9) |
 | `KS_*.cfg`, `MC_*.cfg` | One TLC configuration per check |
 | `results/*.out` | TLC output, including every counterexample trace |
 | `results/SUMMARY.md` | Table generated from `results/*.out` by `summarize.py` |
@@ -375,4 +376,40 @@ result is [MC], from `./run.sh FrameSigner <config>`, with configurations writte
 
 Liveness needs strong fairness on inclusion. With weak fairness, TLC finds a cycle in which the
 base fee keeps flipping, so the transaction is never continuously includable.
+
+## 9. KeyStoreFrame.tla (the Rust frame allocator)
+
+`KeyStoreFrame.tla` extends `KeyStore.tla` and replaces `Reserve` and the leaf-based chain sync
+with the frame allocator of `rust/src/keystore.rs`:
+- `frame_sign(w)`: re-sign a leaf of `[K·w, K·w + K)` already bound to the op; otherwise
+  `next := max(next, K·w)`, then hand out `next` if it is inside the window;
+- `frame_sync(a)`: `next := max(next, K·a)`, and burn the leaves below.
+
+It is adversarial on purpose:
+- every request asks for any nonce, in any order;
+- `frame_sync` takes any account nonce;
+- the operator may change `K` while the store is down, because `key.json` is not authenticated;
+- everything from `KeyStore.tla` applies: crashes at every step, concurrency, outages,
+  restores under A-MONO, and a relayer that keeps every signature.
+
+The model keeps the two durable writes of `KeyStore.tla` (reserve, then bind), where the Rust
+code uses one. That gives the model more crash points, not fewer. It checks the following
+invariants, plus `MonoNext`:
+- `TypeOK`, `P1`, `P1Bound`, `CrashWaste`;
+- `InWindow`: every acknowledged leaf lies in its window;
+- `HandedOnce`: no leaf is acknowledged twice.
+
+Constants: N = 4, two ops, K₀ = 2, K ∈ {1, 2}, ≤ 2 crashes, ≤ 1 restore, ≤ 1 backup and
+≤ 1 outage.
+
+| Config | Allocator | Expected | Result |
+|---|---|---|---|
+| `KSF_AMONO` | as in Rust | hold | **still running at this commit.** No violation had been reported after 17.4 million distinct states |
+| `KSF_Bug_LowerNext` | first unbound leaf of the window; `next := leaf + 1`, even if that lowers it | violate | `MonoNext` violated, 51 distinct states |
+| `KSF_Bug_LowerNext_Reuse` | same, without `MonoNext` | violate | `HandedOnce` violated, 932,268 distinct states. Leaf 0's reservation reaches both replicas, then a crash, `K` is edited to 1, and leaf 0 is handed out again |
+
+A first version recorded `HandedOnce` at allocation in memory. TLC then found a false
+counterexample: a crash before the reservation was durable, after which the leaf was handed out
+again. That is correct behaviour, because nothing was ever acknowledged or signed. The ghost now
+records a leaf when its reservation reaches every replica.
 
