@@ -44,10 +44,37 @@
       "pool_error": null,
       "expect": "accepted",
       "ok": true
+    },
+    {
+      "label": "sig-sponsor: account 5, entry 1 by another key",
+      "account": "0x9a9b000000000000000000000000000000000404",
+      "eels_alone": "rejected",
+      "pool": "refused",
+      "pool_error": "frame transaction validation-prefix simulation failed, validation prefix frame reverted",
+      "expect": "refused",
+      "ok": true
+    },
+    {
+      "label": "sig-sponsor: account 6, authorised sponsored rotation",
+      "account": "0x9a9b000000000000000000000000000000000405",
+      "eels_alone": "included",
+      "pool": "accepted",
+      "pool_error": null,
+      "expect": "accepted",
+      "ok": true
+    },
+    {
+      "label": "sig-sponsor: account 7, authorised sponsored transaction",
+      "account": "0x9a9b000000000000000000000000000000000406",
+      "eels_alone": "included",
+      "pool": "refused",
+      "pool_error": "non-canonical paymaster already sponsors the maximum number of pending frame transactions",
+      "expect": "refused",
+      "ok": true
     }
   ],
   "txpool_status": {
-    "pending": "0x3",
+    "pending": "0x4",
     "queued": "0x0"
   }
 }

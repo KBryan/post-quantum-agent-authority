@@ -115,6 +115,12 @@ SPONSORED_VERIFY_GAS = 280_000
 # code, so this one is not capped, and nobody else can spend its balance. Test key only.
 EOA_SPONSOR = EOA(key=0x5EED)
 
+# A contract sponsor that decides without state (yul/SigSponsor.yul): it pays only if signature
+# entry 1 is a secp256k1 entry over the canonical hash by AUTHORISER. Test keys only.
+SIG_SPONSOR = Address(0x9A9A0000000000000000000000000000000000E2)
+SIG_SPONSOR_CODE = bytes.fromhex((er.ROOT / "out" / "SigSponsor.hex").read_text().strip())
+AUTHORISER = EOA(key=0xA11CE)
+
 
 def sponsor_frame(target=SPONSOR, gas=10_000):
     return Frame(mode=1, flags=1, target=target, gas_limit=gas, state_gas_limit=0)
@@ -132,6 +138,7 @@ def run_block(txs, st, account_nonce=1, code=CODE_R, account=ACCOUNT, chain_id=e
                  er.RECIPIENT: Account(balance=1),
                  SPONSOR: Account(code=SPONSOR_CODE, balance=SPONSOR_BALANCE),
                  EOA_SPONSOR: Account(balance=SPONSOR_BALANCE),
+                 SIG_SPONSOR: Account(code=SIG_SPONSOR_CODE, balance=SPONSOR_BALANCE),
                  **(extra or {})})
     # Block mode (state_test=False): state-test mode executes only the first transaction.
     env = Environment(number=1, block_hashes={0: Hash(b"\x11" * 32)}).set_fork_requirements(Bogota)

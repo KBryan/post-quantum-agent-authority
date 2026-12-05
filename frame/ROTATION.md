@@ -108,6 +108,20 @@ EELS included it.
   TIMESTAMP in validation prefix"), including a sponsored rotation through the storage-reading
   sponsor. EELS includes every one of them run alone. The stateless test sponsor, as a
   control, is admitted and included (`results/nethermind/sponsor-state.json`).
+- **A contract sponsor that decides by signature works.** `yul/SigSponsor.yul` (75 bytes) pays
+  only if signature entry 1 is its authoriser's secp256k1 signature over the canonical hash.
+  The protocol validates that entry before any frame runs, and the sponsor reads only
+  `SIGPARAM` (scheme, `msg`, resolved signer): no state. Because the canonical hash covers every
+  frame and the fees, the authoriser approves this exact transaction. [TEST] `nethermind_run.py
+  sponsor-sig`: an authorised sponsored transaction and an authorised sponsored rotation are
+  admitted and included on Nethermind, as in EELS. Entry 1 by another key, no entry 1, or the
+  authoriser's signature over an explicit digest instead of the canonical hash are rejected by
+  both clients (`results/nethermind/sponsor-sig.json`). On a node that does not produce blocks
+  (`sponsor-cap`), a third party without the authoriser's signature cannot occupy the sponsor's
+  one pending slot (its transaction is refused), so the authorised rotation is admitted. The
+  slot limit still applies to the authoriser's own transactions: a second authorised
+  transaction from another account is refused while the rotation is pending. The griefing
+  above therefore needs the authoriser's cooperation.
 - **Use a plain EOA as the sponsor** (no code): the protocol's default VERIFY code approves
   payment if signature entry 1 is the EOA's secp256k1 signature over the canonical hash. It is
   not capped, and nobody else can spend its balance. Its frame costs 3,000 gas.
@@ -238,8 +252,10 @@ known.
   one recovery leaf per attempt. A rotation sent privately to a builder avoids the race.
 - A drained account needs a sponsor that will pay for its rotation. The test sponsor approves
   payment for anyone, which is fine in EELS but blockable in Nethermind's public mempool (see
-  "Choosing a sponsor"). An EOA sponsor is not capped and works on both clients. The
-  sponsor's own policy (whom it pays for, and how it is funded) is outside this account.
+  "Choosing a sponsor"). An EOA sponsor is not capped and works on both clients; a contract
+  sponsor that checks its authoriser's signature works too, but holds one pending transaction
+  at a time. `SigSponsor` is a test contract: it has no spending limit, no key rotation of its
+  own and no replay protection beyond the sponsored transaction's nonce.
 - The account accepts only strategy A (the canonical hash). A strategy-B version has not been
   built. `D` already covers the VERIFY frame's data, which is where the tag sits.
 - Recovery leaves and the floor are not in the TLA+ model. The model assumes the recovery key is

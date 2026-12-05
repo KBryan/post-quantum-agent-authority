@@ -242,6 +242,7 @@ eels/.venv/bin/python frame/nethermind_run.py compare
 eels/.venv/bin/python frame/nethermind_run.py negatives   # every EELS negative case, one account each
 eels/.venv/bin/python frame/nethermind_run.py rotation    # every rotation case, one account each
 eels/.venv/bin/python frame/nethermind_run.py sponsor-state   # contract sponsors that read state: refused by the pool
+eels/.venv/bin/python frame/nethermind_run.py sponsor-sig     # a contract sponsor that checks a signature: works
 # on a fresh node started with --Mining.Enabled false (same chainspec):
 eels/.venv/bin/python frame/nethermind_run.py sponsor-cap # one pending tx per contract paymaster; EOA sponsor not capped
 ```

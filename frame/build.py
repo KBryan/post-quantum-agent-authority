@@ -20,7 +20,7 @@ ROOT = pathlib.Path(__file__).resolve().parent
 YUL = ROOT / "yul"
 OUT = ROOT / "out"
 VECTORS = ROOT.parent / "contracts" / "test" / "vectors"
-OBJECTS = ["PqaaFrameAccount", "PqaaFrameAccountB", "PqaaFrameAccountR", "LmsMemHarness"]
+OBJECTS = ["PqaaFrameAccount", "PqaaFrameAccountB", "PqaaFrameAccountR", "SigSponsor", "LmsMemHarness"]
 DEFAULT_SOLC = pathlib.Path.home() / "Library/Application Support/svm/0.8.30/solc-0.8.30"
 
 
