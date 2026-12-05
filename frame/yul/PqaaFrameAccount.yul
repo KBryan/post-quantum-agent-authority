@@ -12,7 +12,9 @@
 // A VERIFY frame targeting this account must carry signature entry 0 as ARBITRARY over the
 // canonical signature hash (empty msg). The account verifies it, binds the leaf to the nonce
 // (it rejects any q outside [K * nonce, K * nonce + K)) and APPROVEs the frame's allowed scope.
-// Everything else reverts.
+// It approves only as the transaction's sender: the nonce is the sender's, so as a payer for
+// another sender its leaf range would be keyed to someone else's nonce, and senders at the
+// same nonce would share its K leaves. Everything else reverts.
 object "PqaaFrameAccount" {
     code {
         // EIP-8141 instructions, which solc does not know.
@@ -31,6 +33,7 @@ object "PqaaFrameAccount" {
             if iszero(eq(caller(), 0xaa)) { revert(0, 0) } // only the frame entry point
             let frame := txparam(0x0a) // current frame index
             if iszero(eq(frameparam(frame, 0x02), 1)) { revert(0, 0) } // mode must be VERIFY
+            if iszero(eq(txparam(0x02), address())) { revert(0, 0) } // only for itself as sender
 
             // Signature entry 0: ARBITRARY (scheme 0), canonical hash (msg 0).
             if sigparam(0, 0x01) { revert(0, 0) }

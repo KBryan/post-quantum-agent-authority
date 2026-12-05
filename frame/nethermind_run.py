@@ -54,6 +54,14 @@ def chainspec(spaceneth: pathlib.Path) -> None:
             "storage": {hex(k): "0x" + v.to_bytes(32, "big").hex() for k, v in er.account_storage(key).items()},
         }
     accounts[str(er.RECIPIENT)] = {"balance": "0x1"}
+    # M1: a second PQAA account holding the H5/W2 key, named as payer for that key's sender.
+    k52 = er.make_key(5, 2)
+    accounts[str(er.PAYER)] = {
+        "balance": hex(10**21),
+        "nonce": "0x1",
+        "code": "0x" + er.ACCOUNT_CODE.hex(),
+        "storage": {hex(k): "0x" + v.to_bytes(32, "big").hex() for k, v in er.account_storage(k52).items()},
+    }
     OUT.mkdir(parents=True, exist_ok=True)
     path = OUT / "chainspec.json"
     path.write_text(json.dumps(spec, indent=2) + "\n")
@@ -128,6 +136,18 @@ def send(url: str) -> None:
     # A wrong leaf index (outside [K*nonce, K*nonce+K)) fails VERIFY: refused at admission.
     nonce = nonces.get((5, 2), 1)
     submit("h5w2-q-out-of-range", k52, er.K * nonce + er.K, 1, expect="rejected")
+    # M1: the account named as payer for another sender must refuse to approve.
+    nonce = nonces.get((5, 2), 1)
+    signer = er.LmsSigner(k52, er.K * nonce)
+    tx = er.build_sponsored_tx(signer, nonce, chain_id=CHAIN_ID)
+    resp = rpc(url, "eth_sendRawTransaction", ["0x" + bytes(tx.rlp()).hex()])
+    row = dict(label="h5w2-payer-for-another-sender", h=k52.h, w=k52.w, nonce=nonce, q=er.K * nonce,
+               expect="rejected", pool="rejected" if "error" in resp else "accepted",
+               pool_error=resp.get("error", {}).get("message"), tx_hash=resp.get("result"))
+    if row["tx_hash"]:
+        row["receipt"] = wait_receipt(url, row["tx_hash"], timeout=10)
+    results.append(row)
+    print(json.dumps({k: v for k, v in row.items() if k != "receipt"}))
     (OUT / "send.json").write_text(json.dumps(results, indent=2) + "\n")
     print("wrote", OUT / "send.json")
 

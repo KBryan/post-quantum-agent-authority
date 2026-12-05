@@ -118,7 +118,8 @@ Here `n` is `TXPARAM(0x01)` and `n₀` is the nonce at which the active tree was
 
 **What it does not buy:**
 - `TXPARAM(0x01)` is the **transaction's** nonce, the sender's. Used as a paymaster for other
-  senders, the measured account would key its leaves to someone else's nonce (§9, M1).
+  senders, an account would key its leaves to someone else's nonce. So the account approves only
+  when `TXPARAM(0x02)` is itself (§9, M1, fixed).
 - Cross-chain and cross-account replay are already prevented by the signature hash, not by the
   range.
 
@@ -262,11 +263,12 @@ account nonce 2, admissible leaves `[8, 12)`:
 | signed for chain 2, run on chain 1 | rejected | `INVALID_CHAINID` (protocol) |
 | account A's signature bytes reused by account B with the same key | rejected | `VERIFY` (the sender is in the hash) |
 | `VERIFY` limit 50,000 | rejected | out of gas in `VERIFY` |
+| the account named as payer for another sender with the same key (M1) | rejected (included before the fix) | `VERIFY` (sender check) |
 
 **Nethermind** (`master-71667a0`; `frame/results/nethermind/`):
 - Pool admission and block inclusion for 10 valid transactions, all identical to EELS.
-- Pool refusal for an out-of-range leaf and for an over-budget `VERIFY`.
-- **The new EELS cases above have not been run on Nethermind.**
+- Pool refusal for an out-of-range leaf, for an over-budget `VERIFY`, and for the M1 payer case.
+- **The other new EELS cases above have not been run on Nethermind.**
 
 **Not tested on any client:**
 - concurrent signing, crash during signing, exhausted allocation or tree, rotation, and reorgs.
@@ -281,7 +283,7 @@ for the Rust key store, by its own tests (`rust/tests/keystore_crash.rs`,
 |---|---|---|
 | H1 | The Rust signer has no frame-transaction path. `reserve()` allocates sequentially, with no per-nonce window. `sync_with_chain` assumes leaf = nonce (`rust/src/keystore.rs:788`), which is true for `PQAuthorityAccount.sol` (`q == nonce`, line 356) but not for frames (`q ∈ [4n, 4n+4)`). `frame/lms.py` called the Rust crate "production signing" for frames; corrected. | [INSP] confirmed. **Fixed:** frame keys in `rust/src/keystore.rs` (`frame_sign`, `frame_sync`, `--frame-k`) and the EIP-8141 signature hash in `rust/src/frame.rs`. [TEST] hash = EELS on 10 vectors; [TEST] `rust/tests/frame_keystore.rs`, including 280 crash runs; [TEST] EELS includes transactions `pqaa frame-sign` signed (`frame/rust_signer_e2e.py`); [MC] `tla/KeyStoreFrame.tla`, where the negative controls fail and the main check had not finished at this commit (see `tla/README.md` §9) |
 | H2 | Rollback detection needs a witness replica on independent media. The spec says MUST (`protocol-spec.md` §7.2), but the key store defaults to none (`keystore.rs:442`) and checks independence by path only. With no witness, restoring a snapshot re-issues leaves: `KS_ALL`. | [INSP] confirmed |
-| M1 | `PqaaFrameAccount.yul` approves without checking `TXPARAM(0x02) == ADDRESS`. Used as a paymaster (`APPROVE_PAYMENT` does not require `resolved_target == tx.sender` [SPEC]), its range is keyed to other senders' nonces, so senders at the same nonce share its `K` leaves. Fix: require `TXPARAM(0x02) == ADDRESS()`, or a separate key namespace per sponsored sender. | [SPEC + INSP] |
+| M1 | `PqaaFrameAccount.yul` approves without checking `TXPARAM(0x02) == ADDRESS`. Used as a paymaster (`APPROVE_PAYMENT` does not require `resolved_target == tx.sender` [SPEC]), its range is keyed to other senders' nonces, so senders at the same nonce share its `K` leaves. Fix: require `TXPARAM(0x02) == ADDRESS()`, or a separate key namespace per sponsored sender. | [SPEC + INSP] **Fixed:** the account now requires `TXPARAM(0x02) == ADDRESS()` (+23 gas per `VERIFY`). [TEST] EELS: before the fix, a sponsored transaction naming the account as payer for another sender holding the same key was **included**; after it, rejected. Nethermind `master-71667a0`: rejected after the fix (`VERIFY` reverted). Before the fix, the pool refused it only by mempool policy (`SLOAD outside tx.sender storage`), which a builder need not apply |
 | M2 | The measured account has a fixed key (storage slots 0 and 1): no rotation, and exhaustion after `2^h / K` nonces (8 at H5). | [INSP] confirmed; documented |
 | M3 | The ERC-1271 path (leaf = nonce) and the frame path (`[4n, 4n+4)`) map the same leaves to different operations. One tree serving both guarantees reuse unless one store allocates for both. Use one tree per `(chain, account, purpose)`. | [INSP]; [MC] by analogy with `FS_Bug_TwoChains_SeparateStores` |
 | M4 | NIST SP 800-208 §8 expects key generation and signing in a hardware module, with no export or cloning of private state. The software key store (plaintext seed file, restorable backups) does not meet it. The repo cites SP 800-208 for the scheme and the encoding; no document should be read as claiming conformance. | [INSP]; SP 800-208 not re-read here |
@@ -329,10 +331,11 @@ uses no MUST about wallets, which the protocol cannot enforce.
   model check `KSF_AMONO` (`tla/KeyStoreFrame.tla`) had not finished at this commit. The
   frame gas results still use `frame/lms.py`, which signs the same bytes.
 - Strategy B: no implementation and no gas measurement.
-- Nethermind has not run the new negative cases, reorgs or rotation.
+- Nethermind has not run most of the new negative cases, or reorgs, or rotation.
 - The model's bounds (§6). Liveness assumes strong fairness on inclusion and that fees fall
   back. Neither is guaranteed in a real fee market.
 - HSS (`L > 1`) to extend capacity is not supported by the account or the frame verifier.
-- Paymaster use (M1) and the account's missing rotation (M2) are design gaps in the
-  measurement account, not in the protocol.
+- The account's missing rotation (M2) is a design gap in the measurement account, not in the
+  protocol. M1 is fixed by the sender check. Sponsorship of a PQAA account by a *PQAA* payer
+  would need a per-sender key namespace, which is not built.
 - SP 800-208 conformance (M4) is not claimed and not met.

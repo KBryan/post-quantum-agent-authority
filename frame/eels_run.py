@@ -13,6 +13,8 @@ Frames:   0  VERIFY  target = sender, APPROVE_PAYMENT | APPROVE_EXECUTION, data 
 Signature entry 0: ARBITRARY, empty signer and msg (canonical signature hash), LMS signature.
 
 Negative cases must all be rejected: a reverting VERIFY frame makes the transaction invalid.
+`payer_for_another_sender` (M1) names the account as payer for another sender; the account
+must refuse (TXPARAM(0x02) != ADDRESS). Before that check, EELS included it.
 """
 
 import argparse
@@ -43,6 +45,7 @@ from lms import LmsKey  # noqa: E402
 
 ACCOUNT_CODE = bytes.fromhex((ROOT / "out" / "PqaaFrameAccount.hex").read_text().strip())
 RECIPIENT = Address(0x9A9A0000000000000000000000000000000000BB)
+PAYER = Address(0x9A9A0000000000000000000000000000000000DD)  # a second PQAA account, for the M1 case
 K = 4  # keys per nonce, as in PqaaFrameAccount.yul
 CHAIN_ID = 1
 VERIFY_GAS_LIMIT = 290_000  # below MAX_VERIFY_GAS = 300_000 (EIPs PR #12644, Nethermind master)
@@ -135,12 +138,36 @@ def build_tx(signer: LmsSigner, nonce: int, verify_gas: int = VERIFY_GAS_LIMIT, 
     return tx
 
 
-def run(tx: Transaction, key: LmsKey, account_nonce: int, chain_id: int = CHAIN_ID, storage=None, sender=None):
+def build_sponsored_tx(signer: LmsSigner, nonce: int, payer=PAYER, chain_id: int = CHAIN_ID, verify_gas=140_000):
+    """M1: the sender approves execution only (frame 0); `payer`, a PQAA account holding the same
+    key, is asked to approve payment (frame 1, target != sender). Both read signature entry 0.
+    Each VERIFY frame gets 140k (H5/W2 needs at most ~97k), so together they stay under the
+    300k MAX_VERIFY_GAS budget and a node pool reaches the account's own check."""
+    tx = Transaction(
+        chain_id=chain_id,
+        sender=EOA(sender_of(signer.key), key=None),
+        nonce=nonce,
+        frames=[
+            Frame(mode=1, flags=2, target=None, gas_limit=verify_gas, state_gas_limit=0),
+            Frame(mode=1, flags=1, target=payer, gas_limit=verify_gas, state_gas_limit=0),
+            Frame(mode=2, flags=0, target=RECIPIENT, gas_limit=SENDER_GAS_LIMIT, state_gas_limit=0, value=1),
+        ],
+        signatures=[FrameSignature(scheme=FrameSignatureScheme.ARBITRARY, signer=signer)],
+        max_fee=10**17,
+        max_priority_fee_per_gas=1,
+    )
+    tx.sign()
+    return tx
+
+
+def run(tx: Transaction, key: LmsKey, account_nonce: int, chain_id: int = CHAIN_ID, storage=None, sender=None,
+        extra=None):
     pre = Alloc(
         {
             (sender or sender_of(key)): Account(code=ACCOUNT_CODE, storage=storage or account_storage(key),
                                                 balance=10**18, nonce=account_nonce),
             RECIPIENT: Account(balance=1),
+            **(extra or {}),
         }
     )
     out = ExecutionSpecsTransitionTool().evaluate(
@@ -235,6 +262,15 @@ def negative() -> list:
         # Signed for chain 2, submitted on chain 1.
         return build_tx(LmsSigner(key, 8), nonce, chain_id=2), {}
 
+    def sponsored_by_other_pqaa_account():
+        # M1. The sender approves execution (frame 0); a second PQAA account holding the same
+        # key is named as payer (frame 1, APPROVE_PAYMENT, target != sender). Its leaf range is
+        # then keyed to the SENDER's nonce, not its own. The account must refuse to approve
+        # for any sender but itself.
+        tx = build_sponsored_tx(LmsSigner(key, 8), nonce)
+        extra = {PAYER: Account(code=ACCOUNT_CODE, storage=account_storage(key), balance=10**18, nonce=0)}
+        return tx, dict(extra=extra)
+
     def cross_account_replay():
         # Account A's signature bytes, reused verbatim for account B holding the same key.
         a = LmsSigner(key, 8)
@@ -259,6 +295,7 @@ def negative() -> list:
         ("cross_chain_replay", True, cross_chain),
         ("cross_account_replay_same_key", True, cross_account_replay),
         ("verify_gas_limit_too_low", True, plain(LmsSigner(key, 10), verify_gas=50_000)),
+        ("payer_for_another_sender", True, sponsored_by_other_pqaa_account),
     ]
     rows = []
     for name, expect, build in cases:

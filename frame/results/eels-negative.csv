@@ -14,3 +14,4 @@ other_tree_same_parameters,True,True,True,[TransactionException.TYPE_6_INVALID_F
 cross_chain_replay,True,True,True,[TransactionException.INVALID_CHAINID] Failed transaction: WrongChainIdError('expected chain_id `1` but got `2`')
 cross_account_replay_same_key,True,True,True,[TransactionException.TYPE_6_INVALID_FRAME_EXECUTION] Failed transaction: FrameTransactionExecutionError('VERIFY frame failed')
 verify_gas_limit_too_low,True,True,True,[TransactionException.TYPE_6_INVALID_FRAME_EXECUTION] Failed transaction: FrameTransactionExecutionError('VERIFY frame failed')
+payer_for_another_sender,True,True,True,[TransactionException.TYPE_6_INVALID_FRAME_EXECUTION] Failed transaction: FrameTransactionExecutionError('VERIFY frame failed')

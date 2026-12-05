@@ -17,12 +17,15 @@ Nothing here was sent to a public network.
 `VERIFY` frame it does the following:
 
 1. Requires `CALLER` to be the frame entry point and the frame mode to be `VERIFY`.
-2. Requires signature entry 0 to be `ARBITRARY` over the canonical signature hash.
-3. Copies the signature into memory with `SIGDATACOPY`.
-4. Loads the LMS public key from storage (two cold `SLOAD`s).
-5. Verifies the signature over `TXPARAM(0x08)`.
-6. Binds the leaf to the nonce, rejecting any `q` outside `[K·nonce, K·nonce + K)` with `K = 4`.
-7. Calls `APPROVE` with the frame's allowed scope.
+2. Requires `TXPARAM(0x02)` (the transaction's sender) to be the account itself. It approves
+   only its own transactions, never as a payer for another sender, whose nonce would select
+   its leaves (`docs/stateful-signer-security.md`, M1).
+3. Requires signature entry 0 to be `ARBITRARY` over the canonical signature hash.
+4. Copies the signature into memory with `SIGDATACOPY`.
+5. Loads the LMS public key from storage (two cold `SLOAD`s).
+6. Verifies the signature over `TXPARAM(0x08)`.
+7. Binds the leaf to the nonce, rejecting any `q` outside `[K·nonce, K·nonce + K)` with `K = 4`.
+8. Calls `APPROVE` with the frame's allowed scope.
 
 Every transaction has two frames:
 - `VERIFY` (target the sender, flags `APPROVE_PAYMENT | APPROVE_EXECUTION`, execution limit 290,000);
@@ -54,17 +57,21 @@ include transactions it signed (see "Rust signer end to end" below).
 
 | LMS | Sig bytes | VERIFY gas, §3.3 `C`: mean (min–max) | Best of 256 `C`: mean (min–max) | Transaction gas | What binds |
 |---|---|---|---|---|---|
-| H5/W1 | 8,688 | 99,350 (96,839–101,096) | 93,819 (92,819–94,703) | 575,082 | calldata floor |
-| H10/W1 | 8,848 | 101,857 (97,305–105,819) | 96,316 (94,620–97,038) | 585,322 | calldata floor |
-| H5/W2 | 4,464 | 91,304 (86,863–97,231) | 81,235 (79,624–82,858) | 304,746 | calldata floor |
-| H10/W2 | 4,624 | 92,862 (86,745–96,372) | 83,751 (81,939–85,173) | 314,986 | calldata floor |
-| H5/W4 | 2,352 | 159,144 (147,678–175,728) | 131,109 (127,683–131,703) | 187k–235k | execution |
-| H10/W4 | 2,512 | 160,028 (150,006–174,066) | 134,496 (122,001–138,006) | 184k–236k | execution |
+| H5/W1 | 8,688 | 99,373 (96,862–101,119) | 93,842 (92,842–94,726) | 575,082 | calldata floor |
+| H10/W1 | 8,848 | 101,880 (97,328–105,842) | 96,340 (94,643–97,061) | 585,322 | calldata floor |
+| H5/W2 | 4,464 | 91,327 (86,886–97,254) | 81,258 (79,647–82,881) | 304,746 | calldata floor |
+| H10/W2 | 4,624 | 92,885 (86,768–96,395) | 83,774 (81,962–85,196) | 314,986 | calldata floor |
+| H5/W4 | 2,352 | 159,167 (147,701–175,751) | 131,132 (127,706–131,726) | 187k–235k | execution |
+| H10/W4 | 2,512 | 160,051 (150,029–174,089) | 134,519 (122,024–138,029) | 184k–236k | execution |
+
+The sender check (step 2 above, added for M1) costs 23 gas in every `VERIFY` frame. That
+moved each row of the table above by +23. Where execution binds, the transaction total also
+moved by +23. Where the calldata floor binds, the total did not change.
 | H5/W8 | 1,296 | over the 290k limit (rejected) | over the 290k limit (rejected) | n/a | n/a |
 
 VERIFY gas is linear in the number of chain hashes. A fit per row gives **≈ 267 gas per hash**
 (266.7–267.2, maximum residual 27 gas), plus a fixed part. The fixed part covers the account's own
-work and the per-chain bookkeeping: 37.2k at H5/W2, 39.5k at H10/W2, 23.5k at H5/W4 and 25.9k at
+work and the per-chain bookkeeping: 37.2k at H5/W2, 39.5k at H10/W2, 23.6k at H5/W4 and 25.9k at
 H10/W4.
 
 What a transaction pays is `max(intrinsic + frame gas, calldata floor)` (EIP-7976). The floor
@@ -82,6 +89,11 @@ pricing, H10/W4 (184k–236k) costs less per transaction than H10/W2 (315k).**
   Nethermind's `MAX_VERIFY_GAS` is 300,000, following EIPs PR #12644, which is still open.
 - **Out-of-range `q` refused by the pool**: `frame transaction validation-prefix simulation failed,
   validation prefix frame reverted`.
+- **The account named as payer for another sender (M1) refused by the pool**: same error. The
+  account's sender check reverts its `VERIFY` frame. With the account **before** that check,
+  Nethermind's pool also refused the transaction, but by mempool policy: `SLOAD outside
+  tx.sender storage`. EELS, which applies the consensus rules, included it. A builder that does
+  not apply Nethermind's validation-prefix rules could therefore have included it.
 
 `nethermind_run.py compare` re-executes the 10 included transactions in EELS, byte-identical.
 All 10 have the same transaction hash, the same gas for each frame and the same total gas
@@ -106,9 +118,11 @@ nonce 2, so the admissible leaves are `[8, 12)`.
 - a valid signature from another tree with the same parameters;
 - account A's signature bytes replayed by account B, which holds the same key (the sender is
   in the signed hash);
-- a `VERIFY` limit of 50,000.
+- a `VERIFY` limit of 50,000;
+- the account named as payer (`APPROVE_PAYMENT`, frame target ≠ sender) for another sender
+  holding the same key (M1). Before the sender check, EELS **included** this transaction.
 
-These cases have not been run on Nethermind.
+Of these cases, only the out-of-range `q` and the payer case have been run on Nethermind.
 
 ### Rust signer end to end (EELS)
 

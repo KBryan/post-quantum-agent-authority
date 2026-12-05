@@ -112,8 +112,8 @@ On-chain facts were read from Ethereum mainnet at block ≈ 26,535,569 (Fusaka/B
   | Config | Signature | `VERIFY` gas, spec §3.3 `C`: mean (range) | Under 100k | Under 300k | Transaction gas |
   |---|---|---|---|---|---|
   | H10/W1 | 8,848 B | 101.9k (97.3–105.8k) | sometimes | yes | 585k (calldata floor) |
-  | H10/W2 | 4,624 B | 92.9k (86.7–96.4k) | usually | yes | 315k (calldata floor) |
-  | H10/W4 | 2,512 B | 160.0k (150.0–174.1k) | no | yes | 184–236k |
+  | H10/W2 | 4,624 B | 92.9k (86.8–96.4k) | usually | yes | 315k (calldata floor) |
+  | H10/W4 | 2,512 B | 160.1k (150.0–174.1k) | no | yes | 184–236k |
   | H5/W8 | 1,296 B | over 1M | no | no | n/a |
 
   H5 rows are within 2.5k of H10. Cost is about 267 gas per chain hash. The library
