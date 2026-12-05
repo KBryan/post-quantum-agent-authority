@@ -33,6 +33,12 @@ one account's sponsored transaction through the contract sponsor, then a second 
 sponsored transaction and sponsored rotation through it; the same with the EOA sponsor. Every
 transaction is also run through EELS alone, from genesis, to show it is valid. Writes
 results/nethermind/sponsor-cap.json.
+
+`sponsor-state` sends, from drained PqaaFrameAccountR accounts, sponsored transactions paid by
+contract sponsors that read state before approving payment (their own storage, SELFBALANCE,
+NUMBER, TIMESTAMP), and a stateless control. Each is run through EELS alone, from genesis, to
+show it is valid. Nethermind's mempool simulates the validation prefix with
+FrameTxValidationTracer, which bans these reads. Writes results/nethermind/sponsor-state.json.
 """
 
 import argparse
@@ -114,6 +120,30 @@ def rotation_plan() -> list:
     return plan
 
 
+# Contract sponsors for sponsor-state: each reads one kind of state, then approves payment
+# (PUSH1 1, PUSH0, PUSH0, APPROVE). Address, code, storage.
+APPROVE_PAYMENT = bytes.fromhex("60015f5faa")
+STATE_SPONSORS = [
+    # Pays only while its own storage slot 0 is non-zero: PUSH0 SLOAD ISZERO PUSH1 0x0b JUMPI,
+    # approve, JUMPDEST PUSH0 PUSH0 REVERT. The natural "sponsor can be switched off".
+    ("sload-own-flag", _addr(0x9A9C000000000000000000000000000000000001),
+     bytes.fromhex("5f5415600b57") + APPROVE_PAYMENT + bytes.fromhex("5b5f5ffd"), {0: 1}),
+    ("selfbalance", _addr(0x9A9C000000000000000000000000000000000002), bytes.fromhex("4750") + APPROVE_PAYMENT, {}),
+    ("number", _addr(0x9A9C000000000000000000000000000000000003), bytes.fromhex("4350") + APPROVE_PAYMENT, {}),
+    ("timestamp", _addr(0x9A9C000000000000000000000000000000000004), bytes.fromhex("4250") + APPROVE_PAYMENT, {}),
+]
+
+
+def sponsor_state_plan() -> list:
+    """(label, sponsor address, account, rotation?) for sponsor-state; one drained account each."""
+    rows = [(f"{name}: sponsored transaction", a, False) for name, a, _, _ in STATE_SPONSORS]
+    rows.insert(1, ("sload-own-flag: sponsored rotation", STATE_SPONSORS[0][1], True))
+    rows.append(("stateless control (test sponsor): sponsored transaction", erot.SPONSOR, False))
+    rows.append(("stateless control (test sponsor): sponsored rotation", erot.SPONSOR, True))
+    return [dict(label=l, sponsor=sp, rotation=rot, account=_addr(NEG_BASE + 0x500 + i))
+            for i, (l, sp, rot) in enumerate(rows)]
+
+
 def sponsor_cap_accounts() -> list:
     """Four drained PqaaFrameAccountR accounts (T0, R, nonce 1, balance 0) for sponsor-cap."""
     return [_addr(NEG_BASE + 0x400 + i) for i in range(4)]
@@ -167,7 +197,10 @@ def chainspec(spaceneth: pathlib.Path) -> None:
             assert str(addr) == str(er.PAYER) and bytes(acct.code) == er.ACCOUNT_CODE, addr
     accounts[str(erot.SPONSOR)] = {"balance": hex(erot.SPONSOR_BALANCE), "code": "0x" + erot.SPONSOR_CODE.hex()}
     accounts[str(erot.EOA_SPONSOR)] = {"balance": hex(erot.SPONSOR_BALANCE)}
-    for a in sponsor_cap_accounts():
+    for name, a, code, storage in STATE_SPONSORS:
+        accounts[str(a)] = {"balance": hex(erot.SPONSOR_BALANCE), "code": "0x" + code.hex(),
+                            "storage": {hex(k): "0x" + v.to_bytes(32, "big").hex() for k, v in storage.items()}}
+    for a in sponsor_cap_accounts() + [p["account"] for p in sponsor_state_plan()]:
         accounts[str(a)] = {
             "balance": "0x0",
             "nonce": "0x1",
@@ -461,6 +494,40 @@ def sponsor_cap(url: str) -> None:
     print("all as expected:", all(r["ok"] for r in out))
 
 
+def sponsor_state(url: str) -> None:
+    """Contract sponsors that read state in the validation prefix, against a stateless control."""
+    extra = {a: er.Account(code=code, storage=storage, balance=erot.SPONSOR_BALANCE)
+             for _, a, code, storage in STATE_SPONSORS}
+    out = []
+    for p in sponsor_state_plan():
+        sp = erot.sponsor_frame(target=p["sponsor"])
+        if p["rotation"]:
+            key, q = erot.R, 0
+            frames = [erot.verify_frame(erot.RECOVERY_TAG, flags=2, gas=erot.SPONSORED_VERIFY_GAS), sp,
+                      erot.self_frame(erot.rotate_data(erot.T1))]
+        else:
+            key, q = erot.T0, 4
+            frames = [erot.verify_frame(flags=2, gas=erot.SPONSORED_VERIFY_GAS), sp]
+        t = erot.tx(er.LmsSigner(key, q), 1, frames, chain_id=CHAIN_ID, sender=p["account"])
+        e, post_e, _ = erot.run_block([t], erot.storage(erot.T0, erot.R), account_nonce=1, account=p["account"],
+                                      chain_id=CHAIN_ID, balance=0, extra=extra)
+        resp = rpc(url, "eth_sendRawTransaction", ["0x" + bytes(t.rlp()).hex()])
+        if "error" in resp:
+            n = dict(outcome="refused", pool_error=resp["error"].get("message"))
+        else:
+            rcpt = wait_receipt(url, resp["result"], timeout=15)
+            n = dict(outcome="included" if rcpt else "pending", tx_hash=resp["result"])
+        control = p["sponsor"] == erot.SPONSOR
+        row = dict(label=p["label"], account=str(p["account"]), sponsor=str(p["sponsor"]),
+                   eels_alone=e[0]["outcome"], eels_frames=e[0].get("frames"), nethermind=n,
+                   ok=e[0]["outcome"] == "included" and n["outcome"] == ("included" if control else "refused"))
+        out.append(row)
+        print(json.dumps(row))
+    OUT.mkdir(parents=True, exist_ok=True)
+    (OUT / "sponsor-state.json").write_text(json.dumps(out, indent=2) + "\n")
+    print("all as expected:", all(r["ok"] for r in out))
+
+
 def main() -> None:
     ap = argparse.ArgumentParser()
     sub = ap.add_subparsers(dest="cmd", required=True)
@@ -473,6 +540,8 @@ def main() -> None:
     n.add_argument("--rpc", default="http://127.0.0.1:8545")
     r = sub.add_parser("rotation")
     r.add_argument("--rpc", default="http://127.0.0.1:8545")
+    ss = sub.add_parser("sponsor-state")
+    ss.add_argument("--rpc", default="http://127.0.0.1:8545")
     sc = sub.add_parser("sponsor-cap")
     sc.add_argument("--rpc", default="http://127.0.0.1:8545")
     args = ap.parse_args()
@@ -484,6 +553,8 @@ def main() -> None:
         negatives(args.rpc)
     elif args.cmd == "rotation":
         rotation(args.rpc)
+    elif args.cmd == "sponsor-state":
+        sponsor_state(args.rpc)
     elif args.cmd == "sponsor-cap":
         sponsor_cap(args.rpc)
     else:

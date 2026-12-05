@@ -101,7 +101,13 @@ EELS included it.
 - A contract sponsor cannot read its own storage or balance during mempool validation (the
   pool bans `SLOAD` outside the sender's storage, `BALANCE`, `SELFBALANCE`, `TIMESTAMP` and
   `NUMBER` in the validation prefix). A contract that "decides whom to pay for" must decide
-  without state, for example by checking a signature. (Read from the code, not run.)
+  without state, for example by checking a signature. [TEST] `nethermind_run.py
+  sponsor-state`: sponsors that read their own storage slot (an on/off flag), `SELFBALANCE`,
+  `NUMBER` or `TIMESTAMP` before approving payment are each refused by the pool with the
+  matching rule ("SLOAD outside tx.sender storage", "banned opcode SELFBALANCE / NUMBER /
+  TIMESTAMP in validation prefix"), including a sponsored rotation through the storage-reading
+  sponsor. EELS includes every one of them run alone. The stateless test sponsor, as a
+  control, is admitted and included (`results/nethermind/sponsor-state.json`).
 - **Use a plain EOA as the sponsor** (no code): the protocol's default VERIFY code approves
   payment if signature entry 1 is the EOA's secp256k1 signature over the canonical hash. It is
   not capped, and nobody else can spend its balance. Its frame costs 3,000 gas.

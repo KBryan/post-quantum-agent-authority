@@ -125,11 +125,14 @@ def rot_tx(rec, q, nonce, data, verify_data=RECOVERY_TAG, extra=(), **kw):
     return tx(er.LmsSigner(rec, q), nonce, [verify_frame(verify_data), self_frame(data), *extra], **kw)
 
 
-def run_block(txs, st, account_nonce=1, code=CODE_R, account=ACCOUNT, chain_id=er.CHAIN_ID, balance=BALANCE):
+def run_block(txs, st, account_nonce=1, code=CODE_R, account=ACCOUNT, chain_id=er.CHAIN_ID, balance=BALANCE,
+              extra=None):
+    """`extra`: further pre-state accounts, {address: Account}."""
     pre = Alloc({account: Account(code=code, storage=st, balance=balance, nonce=account_nonce),
                  er.RECIPIENT: Account(balance=1),
                  SPONSOR: Account(code=SPONSOR_CODE, balance=SPONSOR_BALANCE),
-                 EOA_SPONSOR: Account(balance=SPONSOR_BALANCE)})
+                 EOA_SPONSOR: Account(balance=SPONSOR_BALANCE),
+                 **(extra or {})})
     # Block mode (state_test=False): state-test mode executes only the first transaction.
     env = Environment(number=1, block_hashes={0: Hash(b"\x11" * 32)}).set_fork_requirements(Bogota)
     out = ExecutionSpecsTransitionTool().evaluate(
