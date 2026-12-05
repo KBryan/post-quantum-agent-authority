@@ -58,7 +58,7 @@ witness requirement of `bde372e`.
 | A-ONESTORE | Every signature for a key goes through one store (one recorded replica set). There are no copies of the seed: no VM clone, container replica or restored backup running as a second store (spec §7.4) | Two stores can issue one leaf twice. The store refuses a copied key directory, but cannot detect a clone of the whole machine |
 | A-PRF | `H(I ‖ u32(q) ‖ u16(0xFFFD) ‖ u8(0xFF) ‖ SEED)` with SHA-256 is a PRF in SEED. Its output is indistinguishable from uniform to anyone without SEED, including after seeing other leaves' signatures. Neither RFC 8554 nor SP 800-208 states this for `C` | The randomiser may be predictable, which weakens the one-time signature's randomised hashing |
 | A-DET | The implementation produces byte-identical signatures from identical `(SEED, I, q, D, C, context)`, across processes, restarts and every supported version. AP2 condition 4 is its evidence; condition 5 guards version changes | Regeneration yields a second value for one leaf, and AP2 is violated |
-| A-NOFAULT | No fault is injected into, or occurs in, the signing computation. SP 800-208 footnote 9 notes that regenerating a signature is "vulnerable to fault injection attacks" | A faulty regenerated value is a second value for the leaf and can leak hash-chain positions |
+| A-NOFAULT | No fault is injected into, or occurs in, the signing computation. SP 800-208 footnote 9 notes that regenerating a signature is "vulnerable to fault injection attacks" | A faulty regenerated value is a second value for the leaf and can leak hash-chain positions. The Rust `sign()` verifies each signature against the public key before release (`SelfCheckFailed`, [INSP]). That stops faults that make a signature invalid, but not a fault in deriving `C` or the digest, which yields a valid second value |
 | A-FFG | Casper FFG finality is not violated: no finalised checkpoint is reverted. Reverting one needs at least one third of stake to be slashable | AP5 under finality notion F2 fails |
 | A-FAIR | An admissible honest or recovery transaction at a fee at or above the base fee is eventually included (weak fairness), and fees eventually fall back. Nothing is censored forever | Liveness claims (AP6, P9) fail. Safety is unaffected |
 | A-REC | The recovery key is uncompromised (C3 in `tla/FrameSigner.tla`) and has leaves left | Recovery (AP6) is not guaranteed. The recovery tree is finite and cannot itself be rotated |
@@ -268,7 +268,7 @@ The fault classes of the mandate's §5, and how each is handled at B:
 | Concurrent signing | Serialised transitions (mutex plus inter-process lock), re-read under the lock | [MC] `KS_RACE` violates without serialisation; [TEST] 8 threads, 6 handles, 12 processes | — |
 | Network partition or witness unavailability | Fail closed: never write to fewer replicas | [MC] outages | — (an availability cost) |
 | A single replica | Refused unless `--insecure-no-witness` is given on every call | [TEST] `witness_required`; [MC] `KS_SINGLE` violates | — |
-| Fault in the signing computation | **Not handled** | — | A-NOFAULT |
+| Fault in the signing computation | **Partly handled**: verify-before-release in `sign()` rejects invalid outputs. A faulty `C` or digest gives a valid second value and is not detected | [INSP] `rust/src/keystore.rs` `sign` | A-NOFAULT |
 | Software upgrade changing derivation or encoding | **Not handled at B** (condition 5) | — | A-DET |
 
 ## 6. Standards conformance

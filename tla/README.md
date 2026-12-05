@@ -547,3 +547,42 @@ than the model shows. The rule is the safeguard: generate only after the binding
 - The Rust `sign()` verifies each signature before release
   (`rust/src/keystore.rs`, `SelfCheckFailed`). That catches faults that make a signature
   invalid. It does not catch a fault in deriving `C`, which yields a valid second value.
+
+## 11. FrameSignerAP.tla (AP3–AP7; Phase 3)
+
+`FrameSignerAP.tla` extends `FrameSigner.tla` with definitions only. It adds no variables and no
+actions, so every `FSA_*` configuration has the state space of the `FS_*` configuration with the
+same constants, and `FrameSigner.tla`'s results stand. The `FSA_*` configurations are generated
+by `gen_frame.py` and run with `./run.sh FrameSignerAP <Config>`.
+
+The properties, from [`docs/authority-properties.md`](../docs/authority-properties.md) §4–§8:
+
+- `AP3Verifier`: every included operation's leaf lies in its nonce's window, for the tree and
+  `n0` in force at its position.
+- `AP4Leaf`: no leaf of a tree is released for two domains.
+- `AP5F1`: once the rotation at position `i` is final (depth greater than `MaxDepth`), no later
+  operation uses the tree it retired. F1 is sound here only because every configuration has
+  `MaxReorgs ≤ 1`. With several reorgs, depth is not a monotone finality notion.
+- `AP7`: `Authentic`, by name.
+- AP6 is `Progress` under `LiveSpec`.
+
+| Config | Change | Expected | Result |
+|---|---|---|---|
+| `FSA_Safe_A` | — | hold | **holds** [MC]: 8,978,458 distinct states (= `FS_Safe_A`), depth 20, 604 s |
+| `FSA_Safe_B` | strategy B | hold | **holds** [MC]: 18,430,626 distinct states (= `FS_Safe_B`), depth 20, 1,389 s |
+| `FSA_TwoChains_SharedStore` | two domains, one store | hold | **holds** [MC]: 2,832,898 distinct states (= `FS_TwoChains_SharedStore`), depth 15 |
+| `FSA_Live_Rot3` | `MaxNonce = 4`, `MaxTrees = 3` | `Progress` holds | **holds** [MC]: 310 distinct states, depth 12 |
+| `FSA_LeakBeforeFinal_AP5` | the retired tree leaks before finality | `AP5F1` holds (AP5 makes no claim before finality) | **INCOMPLETE** (30-min budget), no violation: 65,251,685 distinct states, BFS level 18. `FS_Bug_LeakBeforeFinal` shows that `Authentic` (AP7) fails in this configuration |
+| `FSA_Bug_ReuseOld_NoRange` | no range check | `AP3Verifier` violated | violated, 246 states, trace 5 |
+| `FSA_Bug_TwoChains_SeparateStores` | two stores, one key | `AP4Leaf` violated | violated, 32 states, trace 3 |
+| `FSA_Bug_RotKeepsOld` | the verifier accepts retired trees | `AP5F1` violated | violated, 147,410 states, trace 10 |
+| `FSA_Live_RecExhausted` | `MaxNonce = 4`, `MaxTrees = 2`: recovery capacity runs out | `Progress` violated | violated, 166 states, trace 9 |
+
+**Not modelled here:**
+
+- Re-installing a retired tree. Trees only ever increase in `FrameSigner.tla`; the contract's
+  `retired_slot` check is [TEST] only, in `frame/ROTATION.md`.
+- AP5 under Casper FFG finality (A-FFG).
+- AP8, which is [SPEC] and [INSP].
+- Window arithmetic at EVM integer bounds. The model's integers are small; that is a Phase 4
+  property test.
