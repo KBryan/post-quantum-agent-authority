@@ -3,6 +3,7 @@
 #![forbid(unsafe_code)]
 
 pub mod eip712;
+pub mod frame;
 pub mod keystore;
 pub mod lms;
 pub mod vectors;

@@ -109,6 +109,27 @@ library LmsTestSigner {
         return abi.encodePacked(uint32(q), k.otsType, c, ys, k.lmsType, pathBytes);
     }
 
+    /// Number of chain hashes a verifier performs for the signature at leaf q over `message` with
+    /// randomiser C: the sum over all p digits a_i of (2^w - 1 - a_i). Uses this signer's own digit
+    /// code, not the verifier's.
+    function verifierChainHashes(Key memory k, uint256 q, bytes memory message, bytes32 c)
+        internal
+        pure
+        returns (uint256 n)
+    {
+        bytes32 digestQ = sha256(abi.encodePacked(k.id, uint32(q), D_MESG, c, message));
+        uint256 w = k.ots.w;
+        uint256 maxDigit = (uint256(1) << w) - 1;
+        uint256 sum;
+        for (uint256 i; i < 256 / w; ++i) {
+            sum += maxDigit - _coef(digestQ, 0, i, w);
+        }
+        uint256 cksm = (sum << k.ots.ls) & 0xffff;
+        for (uint256 i; i < k.ots.p; ++i) {
+            n += maxDigit - _coef(digestQ, cksm, i, w);
+        }
+    }
+
     function authPath(Key memory k, uint256 q) internal pure returns (bytes32[] memory path) {
         path = new bytes32[](k.h);
         uint256 r = (uint256(1) << k.h) + q;

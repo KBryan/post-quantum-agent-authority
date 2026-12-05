@@ -1,0 +1,66 @@
+[
+  {
+    "label": "authorised sponsored transaction",
+    "account": "0x9a9b000000000000000000000000000000000600",
+    "eels_alone": "included",
+    "nethermind": {
+      "outcome": "included",
+      "tx_hash": "0x92e01a1618178bd15e3bd393001a7ae01c149bc6efeb665da8cd96e404157001",
+      "frames": [
+        1,
+        1
+      ]
+    },
+    "expect": "included",
+    "ok": true
+  },
+  {
+    "label": "authorised sponsored rotation",
+    "account": "0x9a9b000000000000000000000000000000000601",
+    "eels_alone": "included",
+    "nethermind": {
+      "outcome": "included",
+      "tx_hash": "0xca51d5a4b1b90048193091c61b039bb1b1bba77f0548462cd5ed7d1305b99d90",
+      "frames": [
+        1,
+        1,
+        1
+      ]
+    },
+    "expect": "included",
+    "ok": true
+  },
+  {
+    "label": "entry 1 signed by another key",
+    "account": "0x9a9b000000000000000000000000000000000602",
+    "eels_alone": "rejected",
+    "nethermind": {
+      "outcome": "rejected",
+      "pool_error": "frame transaction validation-prefix simulation failed, validation prefix frame reverted"
+    },
+    "expect": "rejected",
+    "ok": true
+  },
+  {
+    "label": "no entry 1",
+    "account": "0x9a9b000000000000000000000000000000000603",
+    "eels_alone": "rejected",
+    "nethermind": {
+      "outcome": "rejected",
+      "pool_error": "frame transaction validation-prefix simulation failed, validation prefix frame reverted"
+    },
+    "expect": "rejected",
+    "ok": true
+  },
+  {
+    "label": "entry 1 by the authoriser over an explicit digest",
+    "account": "0x9a9b000000000000000000000000000000000604",
+    "eels_alone": "rejected",
+    "nethermind": {
+      "outcome": "rejected",
+      "pool_error": "frame transaction validation-prefix simulation failed, validation prefix frame reverted"
+    },
+    "expect": "rejected",
+    "ok": true
+  }
+]

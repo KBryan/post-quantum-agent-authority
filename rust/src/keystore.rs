@@ -34,8 +34,23 @@
 //! operator retires it explicitly ([`OpenOptions::retire_replicas`]). Without this, the
 //! store would open on fewer replicas with no warning, and a rolled-back primary would go
 //! unnoticed.
+//!
+//! # Frame-transaction keys (EIP-8141)
+//!
+//! A key created with [`KeygenOptions::frame`] serves one `(chainId, sender)` and gives each
+//! account nonce `n` the leaf window `[K·(n − n₀), K·(n − n₀) + K)` ([`FrameParams`]). It
+//! allocates only through [`KeyStore::frame_sign`] and syncs only through
+//! [`KeyStore::frame_sync`]. The ERC-1271 allocator (`reserve`, `sync_with_chain`) refuses it,
+//! and the frame calls refuse other keys.
+//!
+//! The window changes only *which* leaf `next` is moved to, never the state machine:
+//! `frame_sign` first raises `next` to the window start (burning anything skipped), then
+//! hands out `next`. `next` never decreases, so no leaf is handed out twice whatever nonce
+//! is asked for and whatever `K` and `n₀` say. A wrong `K`, `n₀` or nonce can only make the
+//! signature inadmissible on chain, or burn leaves.
 
 use crate::eip712::key_id;
+use crate::frame::{FrameParams, WindowBy};
 use crate::lms::{self, LmsPublicKey, LmsType, OtsType, PrivateKey, Tree};
 use crate::vfs::{create_dir_durable, durable_write, LockGuard, RealFs, Vfs};
 use serde::{Deserialize, Serialize};
@@ -133,6 +148,26 @@ pub enum Error {
         capacity: u32,
     },
     InvalidArgument(String),
+    /// A frame-transaction key used through the ERC-1271 allocator, or the reverse.
+    WrongPurpose(String),
+    /// Every leaf of this nonce's window is already used (`K` variants signed, or the window
+    /// was skipped). Retransmit a variant already signed, or recover (spec: rotation).
+    NonceWindowExhausted {
+        nonce: u64,
+        lo: u32,
+        hi: u32,
+        next: u32,
+    },
+    /// A recovery key has no free leaf at or above the account's recovery floor.
+    RecoveryExhausted {
+        floor: u32,
+        next: u32,
+        capacity: u32,
+    },
+    /// The nonce has no window in this tree (`nonce < n₀`, or past the last full window).
+    NonceOutOfRange {
+        nonce: u64,
+    },
     /// The freshly produced signature did not verify (corrupted tree cache leaf?).
     /// It has not been released.
     SelfCheckFailed {
@@ -203,6 +238,20 @@ impl fmt::Display for Error {
             }
             Self::LeafOutOfRange { leaf, capacity } => write!(f, "leaf {leaf} out of range (capacity {capacity})"),
             Self::InvalidArgument(s) => write!(f, "invalid argument: {s}"),
+            Self::WrongPurpose(s) => write!(f, "wrong key purpose: {s}"),
+            Self::NonceWindowExhausted { nonce, lo, hi, next } => write!(
+                f,
+                "nonce {nonce}: every leaf of its window [{lo}, {hi}) is used (next = {next}); \
+                 retransmit a signed variant or rotate"
+            ),
+            Self::RecoveryExhausted { floor, next, capacity } => write!(
+                f,
+                "recovery key: no free leaf at or above the recovery floor {floor} \
+                 (next = {next}, capacity {capacity}); retransmit a signed rotation"
+            ),
+            Self::NonceOutOfRange { nonce } => {
+                write!(f, "nonce {nonce} has no leaf window in this tree")
+            }
             Self::SelfCheckFailed { leaf, reason } => write!(
                 f,
                 "signature for leaf {leaf} failed self-verification ({reason}); not released. Delete {TREE_FILE} to rebuild the tree cache"
@@ -423,6 +472,19 @@ impl State {
     }
 }
 
+/// `next := max(next, target)`; reserved leaves below `target` become burnt. Returns the
+/// number of leaves newly burnt. Never lowers `next`.
+fn advance(st: &mut State, target: u32) -> u32 {
+    let mut burnt = 0;
+    if st.next < target {
+        burnt += target - st.next;
+        st.next = target;
+    }
+    let before = st.reserved.len();
+    st.reserved.retain(|&n| n >= target);
+    burnt + (before - st.reserved.len()) as u32
+}
+
 /// Merge rule of spec §7.3. `None` entries are replicas without a state file.
 fn merge(replicas: &[Option<State>]) -> Result<State, Error> {
     let present: Vec<&State> = replicas.iter().flatten().collect();
@@ -465,6 +527,8 @@ struct Meta {
     key_id: String,
     reserved_tail: u32,
     witnesses: Vec<PathBuf>,
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    frame: Option<FrameParams>,
 }
 
 fn encode_seed(sk: &PrivateKey) -> Vec<u8> {
@@ -511,11 +575,45 @@ pub struct KeygenOptions {
     /// tracks its leaves alone, so together they can sign one leaf twice. That is one-time-key
     /// reuse, which enables forgery (spec §7.4).
     pub seed: Option<([u8; 32], [u8; 16])>,
+    /// `Some`: a frame-transaction key (EIP-8141 nonce windows); `reserved_tail` must be 0,
+    /// because rotating such a key is the recovery key's job, not a leaf of this one.
+    pub frame: Option<FrameParams>,
 }
 
 impl KeygenOptions {
     pub fn new(lms: LmsType, ots: OtsType) -> Self {
-        Self { lms, ots, witnesses: Vec::new(), reserved_tail: DEFAULT_RESERVED_TAIL, seed: None }
+        Self {
+            lms,
+            ots,
+            witnesses: Vec::new(),
+            reserved_tail: DEFAULT_RESERVED_TAIL,
+            seed: None,
+            frame: None,
+        }
+    }
+
+    /// Options for a frame-transaction key: `K` leaves per nonce from nonce `n0`.
+    pub fn frame(lms: LmsType, ots: OtsType, keys_per_nonce: u32, start_nonce: u64) -> Self {
+        Self {
+            reserved_tail: 0,
+            frame: Some(FrameParams { keys_per_nonce, start_nonce, window_by: WindowBy::Nonce }),
+            ..Self::new(lms, ots)
+        }
+    }
+
+    /// Options for a recovery key of `PqaaFrameAccountR` (frame/ROTATION.md). It signs
+    /// rotations only, at any leaf at or above the account's recovery floor. `keys_per_nonce`
+    /// and `start_nonce` are not used by such a key (1 and 0).
+    pub fn recovery(lms: LmsType, ots: OtsType) -> Self {
+        Self {
+            reserved_tail: 0,
+            frame: Some(FrameParams {
+                keys_per_nonce: 1,
+                start_nonce: 0,
+                window_by: WindowBy::RecoveryFloor,
+            }),
+            ..Self::new(lms, ots)
+        }
     }
 }
 
@@ -551,6 +649,7 @@ pub struct KeyStore {
     public_key: Vec<u8>,
     key_id: Digest32,
     reserved_tail: u32,
+    frame: Option<FrameParams>,
     /// Serialises operations within the process and collects warnings.
     inner: Mutex<Vec<Warning>>,
 }
@@ -619,6 +718,20 @@ impl KeyStore {
                 opts.reserved_tail
             )));
         }
+        if let Some(fp) = opts.frame {
+            if opts.reserved_tail != 0 {
+                return Err(Error::InvalidArgument(
+                    "a frame-transaction key has no rotation reserve (reserved tail must be 0)"
+                        .into(),
+                ));
+            }
+            if fp.window(fp.start_nonce, capacity).is_none() {
+                return Err(Error::InvalidArgument(format!(
+                    "{} leaves per nonce do not fit in {capacity} leaves",
+                    fp.keys_per_nonce
+                )));
+            }
+        }
         let replicas = canonical_dirs(fs.as_ref(), dir, &opts.witnesses, true)?;
         let primary = replicas[0].clone();
         let _locks = lock_all(fs.as_ref(), &replicas)?;
@@ -659,6 +772,7 @@ impl KeyStore {
             public_key,
             key_id: kid,
             reserved_tail: opts.reserved_tail,
+            frame: opts.frame,
             inner: Mutex::new(Vec::new()),
         };
         store.write_all(&State { replicas: names, ..State::default() })?;
@@ -670,6 +784,7 @@ impl KeyStore {
             key_id: format!("0x{}", hex::encode(kid)),
             reserved_tail: opts.reserved_tail,
             witnesses: replicas[1..].to_vec(),
+            frame: opts.frame,
         };
         let json = serde_json::to_vec_pretty(&meta).expect("serialisable");
         w(META_FILE, &json, 0o644)?;
@@ -758,6 +873,7 @@ impl KeyStore {
             public_key,
             key_id: kid,
             reserved_tail: meta.reserved_tail,
+            frame: meta.frame,
             inner: Mutex::new(warnings),
         };
         let mut repair = Vec::with_capacity(opts.repair_missing_replicas.len());
@@ -825,6 +941,35 @@ impl KeyStore {
     pub fn replicas(&self) -> &[PathBuf] {
         &self.replicas
     }
+    /// `Some` for a frame-transaction key.
+    pub fn frame_params(&self) -> Option<FrameParams> {
+        self.frame
+    }
+
+    fn require_erc1271(&self, op: &str) -> Result<(), Error> {
+        match self.frame {
+            Some(_) => Err(Error::WrongPurpose(format!(
+                "{op} allocates leaf = nonce for the ERC-1271 path; this is a frame-transaction key"
+            ))),
+            None => Ok(()),
+        }
+    }
+
+    fn require_frame(&self, op: &str, by: WindowBy) -> Result<FrameParams, Error> {
+        let fp = self.frame.ok_or_else(|| {
+            Error::WrongPurpose(format!("{op} needs a frame-transaction key (keygen --frame-k)"))
+        })?;
+        match (fp.window_by, by) {
+            (WindowBy::Nonce, WindowBy::Nonce)
+            | (WindowBy::RecoveryFloor, WindowBy::RecoveryFloor) => Ok(fp),
+            (WindowBy::RecoveryFloor, WindowBy::Nonce) => Err(Error::WrongPurpose(format!(
+                "{op} signs at account nonces; this is a recovery key (rotations only)"
+            ))),
+            (WindowBy::Nonce, WindowBy::RecoveryFloor) => Err(Error::WrongPurpose(format!(
+                "{op} signs rotations with a recovery key; this is an operational frame key"
+            ))),
+        }
+    }
 
     /// Drains the accumulated warnings.
     pub fn take_warnings(&self) -> Vec<Warning> {
@@ -842,6 +987,7 @@ impl KeyStore {
     }
 
     fn reserve_inner(&self, for_rotation: bool) -> Result<u32, Error> {
+        self.require_erc1271("reserve")?;
         let capacity = self.capacity();
         let limit = if for_rotation { capacity } else { capacity - self.reserved_tail };
         self.transact(|st| {
@@ -857,6 +1003,7 @@ impl KeyStore {
 
     /// `Reserved → Bound(digest)`, durably on every replica. Idempotent for the same digest.
     pub fn bind(&self, leaf: u32, digest: &Digest32) -> Result<(), Error> {
+        self.require_erc1271("bind")?;
         self.check_leaf(leaf)?;
         self.transact(|st| match st.leaf(leaf) {
             LeafState::Bound(d) if &d == digest => Ok(()),
@@ -897,17 +1044,82 @@ impl KeyStore {
     /// Chain sync (spec §7.3): `next := max(next, max_used_nonce + 1)`; reserved leaves at or
     /// below `max_used_nonce` become burnt. Returns the number of leaves newly burnt.
     pub fn sync_with_chain(&self, max_used_nonce: u32) -> Result<u32, Error> {
+        self.require_erc1271("sync")?;
         self.check_leaf(max_used_nonce)?;
-        self.transact(|st| {
-            let mut burnt = 0;
-            if st.next <= max_used_nonce {
-                burnt += max_used_nonce + 1 - st.next;
-                st.next = max_used_nonce + 1;
-            }
-            let before = st.reserved.len();
-            st.reserved.retain(|&n| n > max_used_nonce);
-            Ok(burnt + (before - st.reserved.len()) as u32)
+        self.transact(|st| Ok(advance(st, max_used_nonce + 1)))
+    }
+
+    /// Signs the frame signature hash `digest` for account nonce `nonce` (EIP-8141, empty
+    /// `msg`). If a leaf of the nonce's window is already `Bound(digest)`, that leaf is signed
+    /// again: the signature is the same bytes (signing is deterministic), so a retry or a
+    /// retransmission costs no leaf. Otherwise `next` is raised to the window start (leaves
+    /// skipped become burnt) and `next` is bound to `digest` in one durable write, before the
+    /// signature is produced. Returns `(leaf, signature, reused)`.
+    pub fn frame_sign(&self, nonce: u64, digest: &Digest32) -> Result<(u32, Vec<u8>, bool), Error> {
+        let fp = self.require_frame("frame-sign", WindowBy::Nonce)?;
+        let (lo, hi) = fp.window(nonce, self.capacity()).ok_or(Error::NonceOutOfRange { nonce })?;
+        self.window_sign(lo, hi, digest, |next| Error::NonceWindowExhausted { nonce, lo, hi, next })
+    }
+
+    /// [`KeyStore::frame_sign`] for a recovery key of `PqaaFrameAccountR`: the window is
+    /// `[floor, capacity)`, where `floor` is the account's recovery floor (storage slot 5), the
+    /// lowest recovery leaf it still admits. The same allocation rules apply: a digest already
+    /// bound at or above the floor is signed again, otherwise `next := max(next, floor)` is
+    /// bound durably, then signed.
+    pub fn recovery_sign(
+        &self,
+        floor: u32,
+        digest: &Digest32,
+    ) -> Result<(u32, Vec<u8>, bool), Error> {
+        self.require_frame("recovery-sign", WindowBy::RecoveryFloor)?;
+        let capacity = self.capacity();
+        self.window_sign(floor.min(capacity), capacity, digest, |next| Error::RecoveryExhausted {
+            floor,
+            next,
+            capacity,
         })
+    }
+
+    fn window_sign(
+        &self,
+        lo: u32,
+        hi: u32,
+        digest: &Digest32,
+        exhausted: impl Fn(u32) -> Error,
+    ) -> Result<(u32, Vec<u8>, bool), Error> {
+        let (leaf, reused) = self.transact(|st| {
+            if let Some((&n, _)) = st.bound.range(lo..hi).find(|(_, d)| *d == digest) {
+                return Ok((n, true));
+            }
+            advance(st, lo);
+            if st.next >= hi {
+                return Err(exhausted(st.next));
+            }
+            let n = st.next;
+            st.next = n + 1;
+            st.bound.insert(n, *digest);
+            Ok((n, false))
+        })?;
+        Ok((leaf, self.sign(leaf, digest)?, reused))
+    }
+
+    /// Chain sync for a frame key: the account's current nonce is `account_nonce`, so every
+    /// window below it is dead. `next := max(next, K·(account_nonce − n₀))` (capped at the
+    /// capacity); reserved leaves below become burnt. Safe with any value: it only burns.
+    /// Use a final nonce to avoid burning a window a reorg could bring back.
+    pub fn frame_sync(&self, account_nonce: u64) -> Result<u32, Error> {
+        let fp = self.require_frame("frame-sync", WindowBy::Nonce)?;
+        let dead = account_nonce.saturating_sub(fp.start_nonce) as u128 * fp.keys_per_nonce as u128;
+        let target = dead.min(self.capacity() as u128) as u32;
+        self.transact(|st| Ok(advance(st, target)))
+    }
+
+    /// [`KeyStore::frame_sync`] for a recovery key: every leaf below the account's recovery
+    /// floor is dead. `next := max(next, min(floor, capacity))`.
+    pub fn recovery_sync(&self, floor: u32) -> Result<u32, Error> {
+        self.require_frame("recovery-sync", WindowBy::RecoveryFloor)?;
+        let target = floor.min(self.capacity());
+        self.transact(|st| Ok(advance(st, target)))
     }
 
     /// Burns every `Reserved` leaf (spec §7.3 "a Reserved leaf with no recorded digest is

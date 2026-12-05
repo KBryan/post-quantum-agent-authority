@@ -10,6 +10,9 @@ it is a proof. The spec is [`docs/protocol-spec.md`](../docs/protocol-spec.md) o
 | `KeyStore.tla` | Signer key store, spec §7 (property P1, crash/rollback rules, A-MONO) |
 | `Account.tla` | On-chain account, spec §4–§6, adversarial environment (P2–P9) |
 | `MCAccount.tla` | Concrete constants for the `MC_*.cfg` configurations |
+| `FrameSigner.tla` | Nonce-bound one-time keys for EIP-8141 frame transactions: signer, chain with reorgs and rotation, adversarial builder (§8) |
+| `FS_*.cfg`, `gen_frame.py` | Its configurations and their generator |
+| `KeyStoreFrame.tla`, `KSF_*.cfg` | `KeyStore.tla` driven by the Rust frame allocator (per-nonce leaf windows) (§9) |
 | `KS_*.cfg`, `MC_*.cfg` | One TLC configuration per check |
 | `results/*.out` | TLC output, including every counterexample trace |
 | `results/SUMMARY.md` | Table generated from `results/*.out` by `summarize.py` |
@@ -378,3 +381,84 @@ effect-level property is needed.
   plus serialised writes (issues S1, S2).
 - **Liveness** relies on the fairness assumptions in §4 and is checked only on the small
   `MC_Live*` models.
+
+## 8. FrameSigner.tla (EIP-8141 frame transactions)
+
+`FrameSigner.tla` is the EIP-8141 counterpart of `Account.tla`. It is the account in
+`frame/yul/PqaaFrameAccount.yul`, generalised to `n₀`, rotation and two fee strategies. It
+models:
+- **The signer:** a durable consumed set, volatile state, backups.
+- **The chain, one per domain:** nonce = block position, bounded reorgs, a moving base fee, and
+  rotations authorised by a separate recovery key.
+- **An adversarial builder:** it knows every signature ever released and includes any
+  admissible transaction it can build.
+
+There is no mempool constraint, because a builder is not bound by mempool policy.
+
+The cryptographic assumptions (C1–C4), every configuration, its result and its counterexample
+are in [`docs/stateful-signer-security.md`](../docs/stateful-signer-security.md) §6. Every
+result is [MC], from `./run.sh FrameSigner <config>`, with configurations written by
+`./gen_frame.py`.
+
+**Holds:**
+- `FS_Safe_A` and `FS_Safe_B`, for `NoDoubleSign`, `Authentic` and `ConsumedMonotone`.
+- `FS_TwoChains_SharedStore`.
+- `FS_ReuseOld_Range_NoReorg`.
+- `FS_Live_Rot`, `FS_Live_K1_FeeFairness` and `FS_Live_K2_NoFeeFairness`, for `Progress`.
+
+**Must fail, and does:**
+- **Signer faults:**
+  - `FS_Bug_ReleaseFirst`, `FS_Bug_ChainDerived` and `FS_Bug_UnconsumeOnReorg(_Mono)`;
+  - `FS_Bug_Restore`.
+- **Verifier faults:**
+  - `FS_Bug_ReuseOld_NoRange`, plus `FS_ReuseOld_Range_Reorg`, where the range check alone is
+    not enough under reorgs;
+  - `FS_Bug_B_NoFrames` and `FS_Bug_B_NoCap`.
+- **Key and rotation faults:**
+  - `FS_Bug_TwoChains_SeparateStores`;
+  - `FS_Bug_RotKeepsOld` and `FS_Bug_LeakBeforeFinal`.
+- **Liveness:** `FS_Live_NoRot` and `FS_Live_NoFeeFairness`.
+
+Liveness needs strong fairness on inclusion. With weak fairness, TLC finds a cycle in which the
+base fee keeps flipping, so the transaction is never continuously includable.
+
+## 9. KeyStoreFrame.tla (the Rust frame allocator)
+
+`KeyStoreFrame.tla` extends `KeyStore.tla` and replaces `Reserve` and the leaf-based chain sync
+with the frame allocator of `rust/src/keystore.rs`:
+- `frame_sign(w)`: re-sign a leaf of `[K·w, K·w + K)` already bound to the op; otherwise
+  `next := max(next, K·w)`, then hand out `next` if it is inside the window;
+- `frame_sync(a)`: `next := max(next, K·a)`, and burn the leaves below.
+
+It is adversarial on purpose:
+- every request asks for any nonce, in any order;
+- `frame_sync` takes any account nonce;
+- the operator may change `K` while the store is down, because `key.json` is not authenticated;
+- everything from `KeyStore.tla` applies: crashes at every step, concurrency, outages,
+  restores under A-MONO, and a relayer that keeps every signature.
+
+The model keeps the two durable writes of `KeyStore.tla` (reserve, then bind), where the Rust
+code uses one. That gives the model more crash points, not fewer. It checks the following
+invariants, plus `MonoNext`:
+- `TypeOK`, `P1`, `P1Bound`, `CrashWaste`;
+- `InWindow`: every acknowledged leaf lies in its window;
+- `HandedOnce`: no leaf is acknowledged twice.
+
+Constants: two ops, K₀ = 2, K ∈ {1, 2}, ≤ 1 restore and ≤ 1 backup in both configs that should
+hold. `KSF_AMONO` also has N = 4, ≤ 2 crashes and ≤ 1 outage. `KSF_AMONO_Small` has N = 3,
+≤ 1 crash and no outage. With N = 3, only nonce 0's window fits the tree at K = 2. Several
+windows appear only once the operator edits `K` to 1 (windows `[0,1)`, `[1,2)`, `[2,3)`). That
+edit is the path of the `KSF_Bug_LowerNext_Reuse` counterexample.
+
+| Config | Allocator | Expected | Result |
+|---|---|---|---|
+| `KSF_AMONO_Small` | as in Rust | hold | **holds** [MC]: 34,576,345 distinct states, depth 43, 508 s |
+| `KSF_AMONO` | as in Rust | hold | **did not finish.** Stopped after 92 minutes with no violation: 393,250,127 distinct states, depth 22, 162 million states still queued and the queue still growing |
+| `KSF_Bug_LowerNext` | first unbound leaf of the window; `next := leaf + 1`, even if that lowers it | violate | `MonoNext` violated, 51 distinct states |
+| `KSF_Bug_LowerNext_Reuse` | same, without `MonoNext` | violate | `HandedOnce` violated, 932,268 distinct states. Leaf 0's reservation reaches both replicas, then a crash, `K` is edited to 1, and leaf 0 is handed out again |
+
+A first version recorded `HandedOnce` at allocation in memory. TLC then found a false
+counterexample: a crash before the reservation was durable, after which the leaf was handed out
+again. That is correct behaviour, because nothing was ever acknowledged or signed. The ghost now
+records a leaf when its reservation reaches every replica.
+

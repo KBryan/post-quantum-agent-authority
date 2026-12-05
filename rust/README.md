@@ -38,6 +38,8 @@ is 1 (2 for usage errors).
 
 ```
 pqaa keygen  --dir D [--lms H10] [--ots W4] [--witness W]... [--reserved-tail N]  -> {publicKey,keyId,h,w,...}
+             [--frame-k K [--frame-n0 N]]                                         (EIP-8141 frame key, below)
+             [--recovery]                                                         (recovery key, below)
 pqaa pubkey  --dir D                                                              -> {publicKey,keyId,h,w,...}
 pqaa reserve --dir D [--witness W]... [--for-rotation]                            -> {leaf}
 pqaa sign    --dir D --leaf N --digest 0x.. [--witness W]...                      -> {leaf,signature}  (bind, then sign)
@@ -45,6 +47,13 @@ pqaa verify  --public-key 0x.. --digest 0x.. --signature 0x..                   
 pqaa status  --dir D            pqaa sync --dir D --max-used-nonce N              pqaa keyid --public-key 0x..
 pqaa vectors --out FILE
 pqaa digest execute|approve|grant|revoke|rotate --chain-id N --account 0x.. --grant-id N --nonce N --deadline N <op fields>
+pqaa frame-hash --tx FILE [--strategy a|b]                                        -> {sigHash,strategy}
+pqaa frame-sign --dir D (--tx FILE [--strategy a|b] | --nonce N --sig-hash 0x..) [--witness W]...
+                                                                                  -> {nonce,sigHash,leaf,reused,signature}
+pqaa frame-sign --dir D --recovery-floor F (--tx FILE | --sig-hash 0x..) [--witness W]...  (recovery key)
+                                                                                  -> {recoveryFloor,nonce,sigHash,leaf,reused,signature}
+pqaa frame-sync --dir D (--account-nonce N | --recovery-floor F) [--witness W]...  -> {next,burnt}
+pqaa frame-rotate-data --dir D [--witness W]...                                   -> {data,startNonce}
 ```
 
 `status` and `sync` also take `--repair-missing-replica DIR` (repeatable), for a replica
@@ -91,7 +100,7 @@ decimal string because for L > 1 it can reach 200 bits.
 | Where | File | Contents | Mode |
 |---|---|---|---|
 | primary | `seed.bin` | `"PQAASD01" ‖ u32 lms ‖ u32 ots ‖ I ‖ SEED` | 0600 |
-| primary | `key.json` | params, publicKey, keyId, reservedTail, witness paths. Written **last** at keygen | 0644 |
+| primary | `key.json` | params, publicKey, keyId, reservedTail, witness paths, and for a frame key `frame: {keysPerNonce, startNonce}`. Written **last** at keygen | 0644 |
 | primary | `tree.cache` | `"PQAATR01" ‖ u32 lms ‖ I ‖ nodes[1..2^(h+1))` | 0600 |
 | every replica | `state-<keyId>.bin` | `"PQAAST02" ‖ keyId ‖ u32 next ‖ reserved set ‖ bound map ‖ replica set ‖ SHA-256 checksum` (v1, `"PQAAST01"` without the replica set, is still read and rewritten as v2) | 0600 |
 | every replica | `.pqaa.lock` | `flock` target | |
@@ -130,6 +139,70 @@ neither reserved nor bound: lost to a crash, skipped by chain sync, or given up 
 | `sign(n, D)` | `n` is `Bound(D)` in the merged and repaired state | deterministic signature. No state change. Self-verified before release |
 | `sync_with_chain(m)` | `m < capacity` | `next := max(next, m+1)`; reserved leaves `≤ m` become Burnt |
 | `burn_reserved()` | none | every Reserved leaf becomes Burnt |
+| `frame_sign(n, D)` | frame key; `n`'s window `[lo, hi)` inside the tree | a leaf of `[lo, hi)` already `Bound(D)` is signed again (no state change). Otherwise `next := max(next, lo)`, then if `next < hi`: `Bound(D)` on `next`, `next += 1`, in one durable write, then sign. Else `NonceWindowExhausted` |
+| `frame_sync(a)` | frame key | `next := max(next, min(K·(a − n₀), capacity))`; reserved leaves below become Burnt |
+
+### Frame-transaction keys (EIP-8141)
+
+`keygen --frame-k K [--frame-n0 N₀]` makes a key for **one** `(chainId, sender)` whose
+account checks `K·(n − n₀) ≤ q < K·(n − n₀ + 1)` for the transaction nonce `n`
+(`frame/PqaaFrameAccount.yul`). Such a key has no rotation reserve and is used only through
+`frame-sign` and `frame-sync`. `reserve`, `sign` and `sync` refuse it, and the frame commands
+refuse other keys (`WrongPurpose`). One tree serves one purpose
+(docs/stateful-signer-security.md, M3).
+
+The window chooses only **which** leaf `next` jumps to. Nothing else changes: leaves are
+still handed out only at `next`, `next` only grows, and the binding is durable on every
+replica before the signature exists. So a wrong nonce, a reorged nonce, an unfinalised
+`frame-sync` or an edited `K` or `n₀` in `key.json` cannot reuse a leaf. They can only burn
+leaves or produce a signature the account rejects.
+
+- **Fee bumps.** Each new variant of nonce `n` (a different signature hash) takes the next
+  leaf of the window: at most `K` variants. The next one gets `NonceWindowExhausted`, before
+  any leaf is used.
+- **Retries and retransmission.** The same hash for the same nonce re-signs its leaf. The
+  signature is identical (deterministic `C`) and no leaf is used (`"reused": true`).
+- **Out of order.** After nonce `n + 2` is signed, a *new* variant for `n` is refused (its
+  window is below `next`). Variants already signed for `n` can still be retransmitted, for
+  example after a reorg.
+- `frame-sign --tx` computes the canonical EIP-8141 signature hash
+  (`keccak256(0x06 ‖ rlp(tx))`, with each empty-`msg` signature replaced by its length). It
+  refuses, before using a leaf, a transaction with no empty-`msg` entry of this key's
+  signature length. `frame-hash` prints the hash only. The transaction JSON is the format of
+  `tests/data/frame_sighash.json`.
+- `--strategy b` signs the fee-agnostic digest of `frame/STRATEGY_B.md` (for
+  `frame/yul/PqaaFrameAccountB.yul`) instead of the canonical hash. It refuses, before using a
+  leaf, a transaction whose VERIFY frame does not carry a 32-byte fee cap, or whose `maxFee` is
+  above the cap. Fee variants share one digest, so they re-sign one leaf (`"reused": true`).
+- Sync with a **final** account nonce: a reorg can bring back a nonce whose window a sync
+  burnt, and the signer will then refuse new variants for it.
+
+### Recovery keys (rotation)
+
+`keygen --recovery` makes the recovery key of `frame/yul/PqaaFrameAccountR.yul`
+(`frame/ROTATION.md`). The account admits any recovery leaf at or above its **recovery floor**
+(storage slot 5), and a rotation raises the floor past the leaf it used. There is no fixed
+window per rotation, so an attacker racing rotations with the operational key cannot exhaust
+one. `key.json` records `"windowBy": "recoveryFloor"`. A key without the field is a nonce key,
+as written before recovery keys existed.
+
+- `frame-sign --recovery-floor F` signs with a recovery key (`recovery_sign`), with the same
+  allocation as `frame_sign` over the window `[F, capacity)`: a durable bind before the
+  signature, re-signing an identical digest bound at or above `F`, `next` raised to `F` first.
+  With `--tx` it computes the canonical hash and refuses, before using a leaf, a transaction
+  that is not a rotation: frame 0 a VERIFY frame on the sender carrying the recovery tag,
+  optionally a sponsor's VERIFY frame on another account, and as the last frame a SENDER frame
+  on the sender calling `rotate` with 68 bytes and value 0.
+- `frame-sync --recovery-floor F` burns the leaves below `F` (`recovery_sync`).
+- A recovery key refuses `frame-sign` without `--recovery-floor`, `frame-sync
+  --account-nonce`, `reserve`, `sign` and `sync`. An operational frame key refuses
+  `--recovery-floor` (`WrongPurpose`).
+- `frame-rotate-data --dir NEW` prints the `rotate(bytes32,bytes32)` call that installs the
+  operational key `NEW`, and its `n₀`. Generate `NEW` with `--frame-n0` = the rotation's nonce
+  + 1.
+
+Editing `windowBy` or `K` in `key.json` cannot reuse a leaf, for the same reason as an edited
+`K` or `n₀`: `next` only grows.
 
 ### Exact durability and locking protocol
 
@@ -216,7 +289,7 @@ The crash test catches this (see "Sabotage checks" below).
 
 ## What is tested vs assumed
 
-`cargo test --release` runs 37 tests in about 14 s. The property test counts
+`cargo test --release` runs 75 tests in about 24 s. The property test counts
 once.
 
 | Claim | Evidence | Where |
@@ -240,6 +313,14 @@ once.
 | EIP-712 encoder matches the EIP-712 specification's `Mail` example (domain separator, struct hash, digest) | [TEST] KAT | `eip712::tests` |
 | Committed `rust-lms.json` equals the generator's output; CLI `digest` matches the KATs | [TEST] | `tests/vectors_cli.rs` |
 | `rust-lms.json` against **Solidity**: 28 positive sigs pass `LmsVerifier.verifySingleLevel`, 27 negatives fail `verifyHss`, all EIP-712 KATs equal `PQAuthorityAccount.hashTypedData`/`domainSeparator` (2 domains), FFI end-to-end `keygen → digest execute → reserve/sign → execute` succeeds and replay reverts | [TEST] run once, by hand | `xcheck/RustXCheck.t.sol` (see below) |
+| EIP-8141 signature hash equals EELS `compute_frame_signature_hash` (`eips/bogota/eip-8141` @ 52ca492) on 11 transactions: PQAA shapes, elided lengths 0/127/128/255/256, explicit `msg`, an EOA-sponsored rotation with an elided secp256k1 entry, max values, many frames, blobs; each of 14 field changes changes the hash | [TEST] differential | `tests/frame_sighash.rs` (vectors: `frame/sighash_vectors.py`) |
+| Strategy B digest (`FrameTx::fee_agnostic_digest`) equals the Python reference `frame/strategy_b.py` on 14 vectors (other modes and flags, explicit-`msg` entries, blobs, maximum values, 8 frames); 18 field changes each change it, fee changes do not; non-`ARBITRARY` entries refused | [TEST] differential | `tests/frame_strategy_b.rs` (vectors: `frame/strategy_b_vectors.py`) |
+| Frame keys: leaves only in the nonce's window; `K` variants then refusal; retry re-signs with identical bytes and no new leaf; skip ahead burns, never reuses; sync burns only dead windows; `n₀`, range, purpose refusals; params survive reopen; rollback of the primary detected | [TEST] | `tests/frame_keystore.rs` |
+| Frame keys: `key.json` edited to 5 other `(K, n₀)` values, then signing nonces 0..5 under each: no leaf twice | [TEST] | `tampered_params_never_reuse` |
+| Frame keys: 8 threads, each with its own store handle, sign 6 variants over 3 nonces: no leaf twice, every leaf in its window | [TEST] | `concurrent_signers_never_share_a_leaf` |
+| Frame keys under crashes: a script of retries, skips, refusals and syncs crashed at each of 56 fault points × 5 crash models: no leaf released for two digests, released signatures re-sign identically, `next` never below an acknowledged value | 280 runs | `frame_keystore::crash_at_every_fault_point` |
+| Recovery keys: leaves only at or above the floor, retry re-signs, a digest bound below the floor gets a new leaf, a raised floor burns, sync burns below the floor, the tree's last leaf then `RecoveryExhausted`; one purpose per key in both directions; `windowBy` survives reopen and defaults to nonce for old `key.json`; `key.json` edited between nonce windows and the floor and `K` values: no leaf twice; `rotate` data layout; the rotation shape, with and without a sponsor, is accepted and 16 other shapes refused (value on `rotate`, a frame after `rotate` or before the recovery VERIFY, a middle frame on the account or in SENDER mode, two sponsors, …) | [TEST] | `tests/frame_rotation.rs`, `frame::tests::window_by_defaults_to_nonce`, `rotation_constants` |
+| Frame keys end to end: `pqaa frame-sign` signs transactions EELS includes; fee variants, refusals, retransmission after a reorg, `frame-sync`; strategy B: four fee variants on one leaf, an over-cap `maxFee` refused; rotation: operational, recovery and new keys from `pqaa`, in one EELS block, the purpose refusals, a sponsored rotation of a drained account, and an EOA-sponsored rotation and transaction (`frame-hash` covering the EOA's secp256k1 entry) | [TEST] run by hand | `frame/rust_signer_e2e.py` → `frame/results/rust-signer-e2e.json` |
 | `fsync` and rename atomicity of the real FS; A-MONO; independent media | [ASSUMPTION] | |
 | The `SimFs` crash model is faithful. It models per-directory durability of renames and new subdirectories, and per-inode durability of data. There are no torn writes within an fsynced file | [ASSUMPTION] | `src/vfs.rs` |
 
@@ -252,6 +333,10 @@ sensitive, and it failed every time:
 
 The fourth was caught only after adding the per-replica assertion. Before that, the test
 would have missed it.
+
+Two sabotaged frame allocators also fail the frame tests:
+1. a window-relative allocator that ignores `next` (4 tests fail);
+2. one that signs before the binding is durable (the concurrency test fails).
 
 **Solidity cross-check.** `xcheck/RustXCheck.t.sol` is a Foundry test that was run against
 `contracts/` at `10e702d`, with forge 1.10.1, solc 0.8.30, and `FOUNDRY_PROFILE=ffi`. It
