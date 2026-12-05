@@ -399,12 +399,16 @@ invariants, plus `MonoNext`:
 - `InWindow`: every acknowledged leaf lies in its window;
 - `HandedOnce`: no leaf is acknowledged twice.
 
-Constants: N = 4, two ops, K₀ = 2, K ∈ {1, 2}, ≤ 2 crashes, ≤ 1 restore, ≤ 1 backup and
-≤ 1 outage.
+Constants: two ops, K₀ = 2, K ∈ {1, 2}, ≤ 1 restore and ≤ 1 backup in both configs that should
+hold. `KSF_AMONO` also has N = 4, ≤ 2 crashes and ≤ 1 outage. `KSF_AMONO_Small` has N = 3,
+≤ 1 crash and no outage. With N = 3, only nonce 0's window fits the tree at K = 2. Several
+windows appear only once the operator edits `K` to 1 (windows `[0,1)`, `[1,2)`, `[2,3)`). That
+edit is the path of the `KSF_Bug_LowerNext_Reuse` counterexample.
 
 | Config | Allocator | Expected | Result |
 |---|---|---|---|
-| `KSF_AMONO` | as in Rust | hold | **still running at this commit.** No violation had been reported after 17.4 million distinct states |
+| `KSF_AMONO_Small` | as in Rust | hold | **holds** [MC]: 34,576,345 distinct states, depth 43, 508 s |
+| `KSF_AMONO` | as in Rust | hold | **did not finish.** Stopped after 92 minutes with no violation: 393,250,127 distinct states, depth 22, 162 million states still queued and the queue still growing |
 | `KSF_Bug_LowerNext` | first unbound leaf of the window; `next := leaf + 1`, even if that lowers it | violate | `MonoNext` violated, 51 distinct states |
 | `KSF_Bug_LowerNext_Reuse` | same, without `MonoNext` | violate | `HandedOnce` violated, 932,268 distinct states. Leaf 0's reservation reaches both replicas, then a crash, `K` is edited to 1, and leaf 0 is handed out again |
 
