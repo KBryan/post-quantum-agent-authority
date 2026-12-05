@@ -226,8 +226,17 @@ No claim is [PROOF]. Details are in [assurance-ledger.md](assurance-ledger.md).
   - accounts approve only themselves as sender (M1).
 
   Evidence: [MC] `FS_Bug_ReuseOld_NoRange` and `FS_Bug_TwoChains_SeparateStores` violate; [TEST].
-- *Residual*: the window arithmetic is not property-tested at its integer boundaries.
-  An operator who changes `K` loses liveness, not safety (`KSF` `TamperK`).
+- *Residual*: an operator who changes `K` loses liveness, not safety (`KSF` `TamperK`). Since
+  Phase 4 the window arithmetic is property-tested at its integer boundaries
+  (`rust/tests/frame_window.rs`, `frame/eels_window.py`).
+- *Phase 5* [TEST]:
+  - Fee variants on Nethermind (`frame/results/nethermind-engine/replacement.json`): a block with
+    two variants of one nonce is invalid, and either alone is valid. The pool replaces a variant
+    only with a sufficient fee bump.
+  - Concurrent signing of different nonces by one store burns windows. A later nonce signed first
+    moves `next` past the earlier nonces' windows, and those requests are refused (liveness, not
+    safety): in `processes_frame_sign_under_kills`, more than half of 96 requests. A signer serving
+    several pending nonces of one account should sign them in nonce order.
 
 ### T13. Retired-tree revival (ADV-C, ADV-B) [AP5]
 - *Threat*: a reorg drops a rotation while a retired tree's secret is known.
@@ -237,6 +246,11 @@ No claim is [PROOF]. Details are in [assurance-ledger.md](assurance-ledger.md).
   configurations hold.
 - *Boundary*: nothing is claimed before finality, or under a finality violation (A-FFG).
   N confirmations are not protocol finality.
+- *Phase 5* [TEST], direct block validation on Nethermind and EELS (`frame/nethermind_engine.py reorg`, `rust-signer`):
+  - A 2-block reorg that orphans a rotation makes the retired tree T0 the operational key again, on both clients.
+  - The orphaned rotation's bytes, and the new tree's orphaned signatures, are valid again on any branch where their nonce is open, so anyone who kept them can re-include them.
+  - The execution client refuses a head that conflicts with the finalized block it was given (`-38002`), but follows a consensus client that moves finality backwards. Finality, and so AP5, rests on the consensus layer (A-FFG), not on the execution client.
+  - A reorg that moves a rotation to another nonce leaves the new key's recorded `n0` wrong, and its signatures are rejected (liveness). The operator rotates again, to a key made with the right `n0`.
 
 ### T14. Lost recovery (ADV-B, ADV-C) [AP6]
 - *Threat*: the operational tree is exhausted or compromised and no rotation is ever included.
@@ -245,6 +259,9 @@ No claim is [PROOF]. Details are in [assurance-ledger.md](assurance-ledger.md).
   and Nethermind.
 - *Boundary*: no guarantee if the recovery key is exhausted or compromised (A-REC), under
   permanent censorship, or when no one pays the fee (A-FAIR).
+- *Phase 5* [TEST] (`frame/nethermind_engine.py exhaustion`, both clients): past the operational
+  tree's last window no operational signature is admissible and a recovery rotation moves the
+  account on; after the recovery tree's last leaf no further rotation is admissible.
 
 ### T15. Mempool versus consensus (ADV-B) [AP7, AP8]
 - *Threat*: relying on a client's mempool policy for safety. Examples: refusing contract
@@ -252,10 +269,12 @@ No claim is [PROOF]. Details are in [assurance-ledger.md](assurance-ledger.md).
   simulation timeout. A builder can include any consensus-valid transaction.
 - *Mitigation*: every safety property is stated over consensus validity. `VERIFY` changes no
   state beyond `APPROVE`'s protocol effects [SPEC; INSP of `frame/yul/`].
-- *Residual*: negative cases have not yet been run through direct block validation (Workstream
-  D). Phase 1 saw one Nethermind pool decision change between runs (`sponsor-cap`, a
-  validation-prefix simulation timeout). That is a liveness or pool matter, not consensus, and
-  it is recorded in research-baseline §3.6.
+- *Phase 5* [TEST], direct block validation (`frame/nethermind_engine.py`):
+  - Every negative case gives the same verdict as a block as it did in the mempool: 18 valid, 31 invalid, on both clients.
+  - The transactions the pool refuses by policy are valid blocks on both clients: sponsors that read state, several sponsored transactions through one paymaster, and a value-free `CALL` from `VERIFY` to another account.
+  - `VERIFY` with `SSTORE`, `TSTORE`, `LOG0` or a `CALL` with value makes the transaction invalid on both clients (AP8).
+  - `sponsor-cap`, repeated on 10 fresh nodes, ran without a simulation timeout. The Phase 1 timeout did not recur.
+- *Residual*: one execution-client implementation besides EELS (no second frame-transaction client was available, `frame/README.md`). A block builder that skips the pool can include anything consensus-valid, as shown above.
 
 ## 5. Signer failure model
 

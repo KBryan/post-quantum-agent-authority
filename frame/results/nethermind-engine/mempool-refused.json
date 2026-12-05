@@ -1,0 +1,103 @@
+[
+  {
+    "case": "genesis: empty block 1",
+    "block": "0xff486634d426e3bb1f146cbcdf5a5711a2f1d74692b34797e3b2d84c823f0937",
+    "nethermind": "VALID",
+    "nethermind_error": "",
+    "verdict": "valid",
+    "eels": "valid",
+    "eels_error": "",
+    "agree": true
+  },
+  {
+    "case": "sponsor-state: sload-own-flag: sponsored transaction",
+    "nethermind": "VALID",
+    "nethermind_error": "",
+    "verdict": "valid",
+    "eels": "valid",
+    "eels_error": "",
+    "agree": true,
+    "pool": "refused",
+    "pool_error": "frame transaction validation-prefix simulation failed, SLOAD outside tx.sender storage"
+  },
+  {
+    "case": "sponsor-state: sload-own-flag: sponsored rotation",
+    "nethermind": "VALID",
+    "nethermind_error": "",
+    "verdict": "valid",
+    "eels": "valid",
+    "eels_error": "",
+    "agree": true,
+    "pool": "refused",
+    "pool_error": "frame transaction validation-prefix simulation failed, SLOAD outside tx.sender storage"
+  },
+  {
+    "case": "sponsor-state: selfbalance: sponsored transaction",
+    "nethermind": "VALID",
+    "nethermind_error": "",
+    "verdict": "valid",
+    "eels": "valid",
+    "eels_error": "",
+    "agree": true,
+    "pool": "refused",
+    "pool_error": "frame transaction validation-prefix simulation failed, banned opcode SELFBALANCE in validation prefix"
+  },
+  {
+    "case": "sponsor-state: number: sponsored transaction",
+    "nethermind": "VALID",
+    "nethermind_error": "",
+    "verdict": "valid",
+    "eels": "valid",
+    "eels_error": "",
+    "agree": true,
+    "pool": "refused",
+    "pool_error": "frame transaction validation-prefix simulation failed, banned opcode NUMBER in validation prefix"
+  },
+  {
+    "case": "sponsor-state: timestamp: sponsored transaction",
+    "nethermind": "VALID",
+    "nethermind_error": "",
+    "verdict": "valid",
+    "eels": "valid",
+    "eels_error": "",
+    "agree": true,
+    "pool": "refused",
+    "pool_error": "frame transaction validation-prefix simulation failed, banned opcode TIMESTAMP in validation prefix"
+  },
+  {
+    "case": "sponsor-state: stateless control (test sponsor): sponsored transaction",
+    "nethermind": "VALID",
+    "nethermind_error": "",
+    "verdict": "valid",
+    "eels": "valid",
+    "eels_error": "",
+    "agree": true,
+    "pool": "accepted"
+  },
+  {
+    "case": "sponsor-state: stateless control (test sponsor): sponsored rotation",
+    "nethermind": "VALID",
+    "nethermind_error": "",
+    "verdict": "valid",
+    "eels": "valid",
+    "eels_error": "",
+    "agree": true,
+    "pool": "refused",
+    "pool_error": "non-canonical paymaster already sponsors the maximum number of pending frame transactions"
+  },
+  {
+    "case": "sponsor-cap: 2 transactions through the contract sponsor and 2 through SigSponsor, one block",
+    "nethermind": "VALID",
+    "nethermind_error": "",
+    "verdict": "valid",
+    "eels": "valid",
+    "eels_error": "",
+    "agree": true,
+    "pool": [
+      "refused",
+      "refused",
+      "accepted",
+      "refused"
+    ]
+  }
+]

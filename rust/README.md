@@ -383,7 +383,7 @@ The crash test catches this (see "Sabotage checks" below).
 
 ## What is tested vs assumed
 
-`cargo test --release` runs 101 tests in about 30 s. Each property test counts
+`cargo test --release` runs 102 tests in about 35 s. Each property test counts
 once. The real-process kill test needs a test-only feature and adds 3:
 `cargo test --release --features crash-points --target-dir target/crash-points --test kill_boundaries` (its own target directory, so that the
 pausing build never replaces `target/release/pqaa`).
@@ -411,6 +411,7 @@ pausing build never replaces `target/release/pqaa`).
 | Old primary restored while the witness is newer → `RollbackDetected`, continue from max, no reuse, primary repaired | [TEST] | `rollback_of_primary_is_detected_and_no_leaf_is_reused` |
 | All replicas restored → reuse is possible (A-MONO is necessary); chain sync protects only consumed leaves | [TEST] | `amono_all_replicas_rolled_back` |
 | 8 threads × 25 reserves, 6 independent handles, and 12 processes × 3 CLI reserves → all leaves unique and contiguous | [TEST] | `threads_…`, `independent_handles_…`, `processes_…` |
+| Concurrency and process death together: 8 rounds of 12 concurrent `pqaa frame-sign` processes, a third SIGKILLed, every killed digest asked again. No leaf signs two digests, every signature verifies with an in-window leaf `Bound` to its digest, and a repeat returns the same leaf and bytes. More than half the requests are refused because a later nonce signed first burns earlier windows (liveness). A mutant without the inter-process lock fails, through racing state-file writes | [TEST] real processes | `processes_frame_sign_under_kills` |
 | Exhaustion reserve: normal reserves stop at `capacity − 1`; only rotation gets the last leaf | [TEST] | `exhaustion_reserve` |
 | EIP-712 encoder matches the EIP-712 specification's `Mail` example (domain separator, struct hash, digest) | [TEST] KAT | `eip712::tests` |
 | Committed `rust-lms.json` equals the generator's output; CLI `digest` matches the KATs | [TEST] | `tests/vectors_cli.rs` |

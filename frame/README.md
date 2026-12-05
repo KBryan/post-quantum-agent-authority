@@ -118,7 +118,51 @@ where the case needs it). The script runs the same transaction on EELS from that
 These refusals are mempool admission. Nethermind does not say why a `VERIFY` frame reverted, so
 on Nethermind alone the error does not show which check failed. For strategy B the re-signed
 controls show that the change to `D` alone is the cause. For strategy A, the cause comes from
-EELS. Inclusion of an invalid transaction by a builder that skips the pool is not tested.
+EELS. The same transactions offered directly as blocks, skipping the pool, are below.
+
+### Direct block validation (Nethermind Engine API vs EELS; Phase 5)
+
+`nethermind_engine.py` drives a post-merge Nethermind node (`master-71667a0`) through the Engine
+API. EELS (`eips/bogota/eip-8141` @ `52ca492`, fork Bogota) executes every block from the same
+genesis and supplies all of its header commitments: state root, receipts, bloom, gas used,
+block-level access list (EIP-7928) and requests. The script assembles the payload, computes the
+block hash and imports it with `engine_newPayloadV5`. The mempool is never involved, so each
+answer is a block-validity (consensus) verdict:
+
+- **VALID:** Nethermind computed the same state root, receipts, access list and requests as EELS.
+- **INVALID naming a transaction:** both clients reject that transaction. A transaction EELS
+  rejects is still put in the block, so a client that accepted it would answer VALID.
+- **INVALID naming a header commitment:** the clients disagree. This never happened.
+
+The two genesis states agree: an empty block 1 has the same state root and access list on both
+clients, and each scenario checks this first. Each scenario runs on a fresh node, because a
+node that has seen a block answers "known to be a part of an invalid chain" from its cache,
+which the script treats as a failure. Results are in `results/nethermind-engine/`.
+
+| Scenario | Blocks | Result |
+|---|---|---|
+| `negatives`: every EELS negative case (16 A, 33 B), each the only transaction of a block on genesis | 50 | All agree: 18 valid, 31 invalid. Each block verdict matches the Phase 1 mempool verdict for the same transaction |
+| `rotation`: every rotation case, one block per transaction; the account's storage (slots 0–5, retired-tree records) and nonce at the end | 43 cases | All agree, including the final authority state |
+| `mempool-refused`: sponsors that read state (`SLOAD` of their own storage, `SELFBALANCE`, `NUMBER`, `TIMESTAMP`) and 4 sponsored transactions through 2 paymasters in one block | 9 | All **valid** on both clients. Nethermind's pool refuses them (validation-prefix rules, one pending transaction per paymaster with code): **mempool policy, not consensus** |
+| `verify-effects`: `VERIFY` code with `SSTORE`, `TSTORE`, `LOG0` or a `CALL` with value before `APPROVE`; controls: `APPROVE` only, a `CALL` without value | 7 | The 4 side effects make the transaction invalid on both clients; both controls are valid. The pool also refuses the value-free `CALL` to another account, which is consensus-valid |
+| `reorg`: a rotation (T0 → T1) orphaned by a 2-block reorg; nonce restoration; orphaned signatures on other branches; finality | 23 steps | All agree. At every head the account's operational key, `n0`, recovery floor and nonce are the same on both clients. The orphaned rotation's bytes are invalid where nonce 2 is used and **valid again** on a branch where it is open, and the T1 signature with them. A head that conflicts with the finalized block is refused (`-38002`), but a consensus client that moves finality backwards is followed |
+| `exhaustion`: T0's last window (nonce 7), the window past the tree (nonce 8), a recovery rotation; the recovery tree's last leaf with the floor at 31 | 10 steps | All agree: no T0 signature is admissible at nonce 8, the rotation moves the account on; after the recovery tree's last leaf, no further rotation is possible |
+| `replacement`: fee variants of one nonce (each its own leaf) | 5 steps | Consensus: a block with two variants is invalid, either alone is valid. Mempool: v2 (priority and max fee doubled) replaces v1, a +1 wei bump is refused, and Nethermind's own builder includes v2 only |
+| `rust-signer`: `pqaa` stores (T0, T1, T1b, recovery R; new for each run directory) sign every transaction, through a rotation, a reorg that orphans it, retransmission, a reorg that moves the rotation to nonce 3, and fee variants | 21 steps | All agree. Asked again after the reorg, the recovery store returns the same leaf and bytes, and they are valid again. After the rotation moves to nonce 3, T1's `key.json` `n0` (3) no longer matches the account's (4), so its signature is rejected: **liveness**, fixed by rotating to a key made with `n0` = 4 (T1b). No store uses a leaf twice |
+
+What the scenarios show beyond the mempool runs:
+
+- **Orphaned signatures stay valid** wherever their nonce is open (`reorg`, `rust-signer`). After
+  a reorg, Nethermind did not put orphaned transactions that came by `newPayload` back in its
+  pool, but anyone holding their bytes can.
+- **Finality is the consensus client's** (`reorg`): the execution client refuses a head that
+  conflicts with the finalized block it is told, but accepts a finalized block that moves
+  backwards. AP5 after finality rests on A-FFG.
+
+Not covered: a second frame-transaction client. As of 2026-12-05, Besu PR #11305 (frame
+transactions behind a Bogota milestone, block validation only) and #11737 (frame receipts) were
+closed without merging, Erigon issue #24108 was closed, geth has a third-party proof of concept
+(`sm-stack/eip8141-poc`), and no reth branch was found.
 
 ### Strategy B: fee-agnostic digest (EELS)
 
@@ -232,6 +276,11 @@ eels/.venv/bin/python frame/sighash_vectors.py   # EELS signature-hash vectors f
 eels/.venv/bin/python frame/eels_strategy_b.py   # writes frame/results/eels-strategy-b*.csv
 eels/.venv/bin/python frame/strategy_b_vectors.py   # strategy B digest vectors for rust/tests
 eels/.venv/bin/python frame/eels_rotation.py   # writes frame/results/eels-rotation*.csv
+eels/.venv/bin/python frame/nethermind_engine.py chainspec --run-dir RUN   # needs rust/target/release/pqaa; prints the docker command
+# for each scenario (negatives rotation mempool-refused verify-effects reorg exhaustion replacement rust-signer),
+# start a FRESH node with the printed command, then:
+eels/.venv/bin/python frame/nethermind_engine.py SCENARIO --run-dir RUN   # writes frame/results/nethermind-engine/SCENARIO.json
+# rust-signer needs unused pqaa stores: for a second run, delete RUN/rust and run chainspec again
 eels/.venv/bin/python frame/eels_window.py     # AP3: the Yul range check against W; writes frame/results/eels-window.csv (committed at EELS 52ca492: run it in a disposable worktree)
 eels/.venv/bin/python frame/rust_signer_e2e.py   # writes frame/results/rust-signer-e2e.json
 

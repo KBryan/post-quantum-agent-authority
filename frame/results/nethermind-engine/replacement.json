@@ -1,0 +1,86 @@
+[
+  {
+    "step": "mempool: v1, then v2 (higher fee), then v3 (+1 wei)",
+    "pool": [
+      {
+        "variant": "v1 leaf 4, priority 1",
+        "pool": "accepted",
+        "pool_error": null
+      },
+      {
+        "variant": "v2 leaf 5, priority 2, maxFee x2",
+        "pool": "accepted",
+        "pool_error": null
+      },
+      {
+        "variant": "v3 leaf 6, maxFee + 1 wei",
+        "pool": "refused",
+        "pool_error": "replacement transaction underpriced"
+      }
+    ],
+    "pending": [
+      "0x3ba67cdda695acd041388f1636f50246b11fdc45d09b5a9be4afcfc23d0ceb87"
+    ],
+    "builder_included": [
+      "0x3ba67cdda695acd041388f1636f50246b11fdc45d09b5a9be4afcfc23d0ceb87"
+    ],
+    "v2": "0x3ba67cdda695acd041388f1636f50246b11fdc45d09b5a9be4afcfc23d0ceb87",
+    "ok": true
+  },
+  {
+    "step": "one block with v1 and v2 (same nonce)",
+    "number": 1,
+    "hash": "0x735d4c9f8dbd96f64165dc258ea27c367ff4799d55449b0b0b5fbe7742f51c24",
+    "expect": "invalid",
+    "ok": true,
+    "note": "",
+    "nethermind": "INVALID",
+    "nethermind_error": "Transaction 0x3ba67cdda695acd041388f1636f50246b11fdc45d09b5a9be4afcfc23d0ceb87 at index 1 failed with error frame transaction nonce too low",
+    "verdict": "tx-invalid",
+    "eels": "tx-rejected",
+    "eels_error": "[TransactionException.NONCE_MISMATCH_TOO_LOW] Failed transaction: NonceMismatchError('nonce too low')",
+    "agree": true
+  },
+  {
+    "step": "v1 alone",
+    "number": 1,
+    "hash": "0x091c3816a7878c6c579127e85ac041361eade29ed3f74646dc8c5c5b316bd3cd",
+    "expect": "valid",
+    "ok": true,
+    "note": "",
+    "nethermind": "VALID",
+    "nethermind_error": "",
+    "verdict": "valid",
+    "eels": "valid",
+    "eels_error": "",
+    "agree": true
+  },
+  {
+    "step": "v2 after v1 is included (nonce used)",
+    "number": 2,
+    "hash": "0x50b652019ca099b3aafbb79171d385e4176d00fb58b4e7db894789beccbe4546",
+    "expect": "invalid",
+    "ok": true,
+    "note": "",
+    "nethermind": "INVALID",
+    "nethermind_error": "Transaction 0x3ba67cdda695acd041388f1636f50246b11fdc45d09b5a9be4afcfc23d0ceb87 at index 0 failed with error frame transaction nonce too low",
+    "verdict": "tx-invalid",
+    "eels": "tx-rejected",
+    "eels_error": "[TransactionException.NONCE_MISMATCH_TOO_LOW] Failed transaction: NonceMismatchError('nonce too low')",
+    "agree": true
+  },
+  {
+    "step": "v2 alone (any one variant is valid)",
+    "number": 1,
+    "hash": "0x6c1bb71ca9ad758b627d4280184991d58756c2893749c6687003478808d9c130",
+    "expect": "valid",
+    "ok": true,
+    "note": "",
+    "nethermind": "VALID",
+    "nethermind_error": "",
+    "verdict": "valid",
+    "eels": "valid",
+    "eels_error": "",
+    "agree": true
+  }
+]

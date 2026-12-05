@@ -1,0 +1,385 @@
+[
+  {
+    "case": "genesis: empty block 1",
+    "block": "0xff486634d426e3bb1f146cbcdf5a5711a2f1d74692b34797e3b2d84c823f0937",
+    "nethermind": "VALID",
+    "nethermind_error": "",
+    "verdict": "valid",
+    "eels": "valid",
+    "eels_error": "",
+    "agree": true
+  },
+  {
+    "step": "block A1: T0 nonce 1",
+    "number": 1,
+    "hash": "0xc35b5fa43c824b99f935c8ed0b817349911f763bf39513870e3257b1f5f3cc55",
+    "expect": "valid",
+    "ok": true,
+    "nethermind": "VALID",
+    "nethermind_error": "",
+    "verdict": "valid",
+    "eels": "valid",
+    "eels_error": "",
+    "agree": true
+  },
+  {
+    "step": "block A2: rotation T0 -> T1 (nonce 2)",
+    "number": 2,
+    "hash": "0x9280124da6a14c87c1f4d7bbb12c6e9cd729d09e85782a4edec87fc8f0c991ab",
+    "expect": "valid",
+    "ok": true,
+    "nethermind": "VALID",
+    "nethermind_error": "",
+    "verdict": "valid",
+    "eels": "valid",
+    "eels_error": "",
+    "agree": true
+  },
+  {
+    "step": "block A3: T1 nonce 3",
+    "number": 3,
+    "hash": "0x0f1f5b8505f4c95b444f5ba15f5940403e8031a2caa1104722dc6ed3999839ca",
+    "expect": "valid",
+    "ok": true,
+    "nethermind": "VALID",
+    "nethermind_error": "",
+    "verdict": "valid",
+    "eels": "valid",
+    "eels_error": "",
+    "agree": true
+  },
+  {
+    "step": "head -> A3",
+    "head": "0x0f1f5b8505f4c95b444f5ba15f5940403e8031a2caa1104722dc6ed3999839ca",
+    "finalized": "0x828589f78d75a851c8dffca351be979c85bd0f04fcda83d0bcecd13e897dc773",
+    "forkchoice": "VALID",
+    "forkchoice_error": null,
+    "ok": true,
+    "authority": {
+      "nethermind": {
+        "op_key": "T1",
+        "n0": 3,
+        "floor": 1,
+        "nonce": 4
+      },
+      "eels": {
+        "op_key": "T1",
+        "n0": 3,
+        "floor": 1,
+        "nonce": 4
+      },
+      "same": true
+    },
+    "eth_blockNumber": 3
+  },
+  {
+    "step": "block B2: T0 nonce 2",
+    "number": 2,
+    "hash": "0xfe3b829de8920e5ed9a3d5d867065ffd5a8c0eaa1c32eac9a4f14879bdd3762e",
+    "expect": "valid",
+    "ok": true,
+    "nethermind": "VALID",
+    "nethermind_error": "",
+    "verdict": "valid",
+    "eels": "valid",
+    "eels_error": "",
+    "agree": true
+  },
+  {
+    "step": "block B3: empty",
+    "number": 3,
+    "hash": "0x50a535a841a55d08ace0be8540e102af6b838d87430285583820934d98758111",
+    "expect": "valid",
+    "ok": true,
+    "nethermind": "VALID",
+    "nethermind_error": "",
+    "verdict": "valid",
+    "eels": "valid",
+    "eels_error": "",
+    "agree": true
+  },
+  {
+    "step": "block B4: empty",
+    "number": 4,
+    "hash": "0x6958394792b38e8129017e369e580ce80ae24551209d9ef45b2d1223b5269812",
+    "expect": "valid",
+    "ok": true,
+    "nethermind": "VALID",
+    "nethermind_error": "",
+    "verdict": "valid",
+    "eels": "valid",
+    "eels_error": "",
+    "agree": true
+  },
+  {
+    "step": "head -> B4 (reorg: A2, A3 orphaned; the rotation is undone, T0 active again)",
+    "head": "0x6958394792b38e8129017e369e580ce80ae24551209d9ef45b2d1223b5269812",
+    "finalized": "0x828589f78d75a851c8dffca351be979c85bd0f04fcda83d0bcecd13e897dc773",
+    "forkchoice": "VALID",
+    "forkchoice_error": null,
+    "ok": true,
+    "authority": {
+      "nethermind": {
+        "op_key": "T0",
+        "n0": 0,
+        "floor": 0,
+        "nonce": 3
+      },
+      "eels": {
+        "op_key": "T0",
+        "n0": 0,
+        "floor": 0,
+        "nonce": 3
+      },
+      "same": true
+    },
+    "eth_blockNumber": 4
+  },
+  {
+    "step": "block B5: A2's rotation bytes (nonce 2, used on B)",
+    "number": 5,
+    "hash": "0xded74f124ea755c8fe620d57cd9e280b0a4ca85a6cead8298480efdaefe6e899",
+    "expect": "invalid",
+    "ok": true,
+    "nethermind": "INVALID",
+    "nethermind_error": "Transaction 0x9c53e37faa7f2618b5b518252b2e7a8939592b37717b0c5c632af26590199904 at index 0 failed with error frame transaction nonce too low",
+    "verdict": "tx-invalid",
+    "eels": "tx-rejected",
+    "eels_error": "[TransactionException.NONCE_MISMATCH_TOO_LOW] Failed transaction: NonceMismatchError('nonce too low')",
+    "agree": true
+  },
+  {
+    "step": "block B5: A3's T1 signature (T1 not installed on B)",
+    "number": 5,
+    "hash": "0xf7e6dd1a65bda34e4069f07bab4dae87f77f4c9936a580fbdd7727e5f57cceb6",
+    "expect": "invalid",
+    "ok": true,
+    "nethermind": "INVALID",
+    "nethermind_error": "Transaction 0xa143bbcdaacaf7c38ba0123010137e1c38aadb6b41dccc2a3e2d23f34079ca59 at index 0 failed with error VERIFY frame reverted",
+    "verdict": "tx-invalid",
+    "eels": "tx-rejected",
+    "eels_error": "[TransactionException.TYPE_6_INVALID_FRAME_EXECUTION] Failed transaction: FrameTransactionExecutionError('VERIFY frame failed')",
+    "agree": true
+  },
+  {
+    "step": "block B5: T0 nonce 3 (nonce restored to 3 on B)",
+    "number": 5,
+    "hash": "0x2f73eb367f4217f77cb45ebe80ecfdfdf382cad35ffee220e9896d89507973ab",
+    "expect": "valid",
+    "ok": true,
+    "nethermind": "VALID",
+    "nethermind_error": "",
+    "verdict": "valid",
+    "eels": "valid",
+    "eels_error": "",
+    "agree": true
+  },
+  {
+    "step": "head -> B5",
+    "head": "0x2f73eb367f4217f77cb45ebe80ecfdfdf382cad35ffee220e9896d89507973ab",
+    "finalized": "0x828589f78d75a851c8dffca351be979c85bd0f04fcda83d0bcecd13e897dc773",
+    "forkchoice": "VALID",
+    "forkchoice_error": null,
+    "ok": true,
+    "authority": {
+      "nethermind": {
+        "op_key": "T0",
+        "n0": 0,
+        "floor": 0,
+        "nonce": 4
+      },
+      "eels": {
+        "op_key": "T0",
+        "n0": 0,
+        "floor": 0,
+        "nonce": 4
+      },
+      "same": true
+    },
+    "eth_blockNumber": 5
+  },
+  {
+    "step": "block C2: empty",
+    "number": 2,
+    "hash": "0xccc0f4e904616228265b6a5b104a3da6ea4047710157975c4f9bc08d9b804b4a",
+    "expect": "valid",
+    "ok": true,
+    "nethermind": "VALID",
+    "nethermind_error": "",
+    "verdict": "valid",
+    "eels": "valid",
+    "eels_error": "",
+    "agree": true
+  },
+  {
+    "step": "head -> A3 again",
+    "head": "0x0f1f5b8505f4c95b444f5ba15f5940403e8031a2caa1104722dc6ed3999839ca",
+    "finalized": "0x828589f78d75a851c8dffca351be979c85bd0f04fcda83d0bcecd13e897dc773",
+    "forkchoice": "VALID",
+    "forkchoice_error": null,
+    "ok": true,
+    "authority": {
+      "nethermind": {
+        "op_key": "T1",
+        "n0": 3,
+        "floor": 1,
+        "nonce": 4
+      },
+      "eels": {
+        "op_key": "T1",
+        "n0": 3,
+        "floor": 1,
+        "nonce": 4
+      },
+      "same": true
+    },
+    "eth_blockNumber": 3
+  },
+  {
+    "step": "head -> C2 (A2 and A3 orphaned, both still valid here)",
+    "head": "0xccc0f4e904616228265b6a5b104a3da6ea4047710157975c4f9bc08d9b804b4a",
+    "finalized": "0x828589f78d75a851c8dffca351be979c85bd0f04fcda83d0bcecd13e897dc773",
+    "forkchoice": "VALID",
+    "forkchoice_error": null,
+    "ok": true,
+    "authority": {
+      "nethermind": {
+        "op_key": "T0",
+        "n0": 0,
+        "floor": 0,
+        "nonce": 2
+      },
+      "eels": {
+        "op_key": "T0",
+        "n0": 0,
+        "floor": 0,
+        "nonce": 2
+      },
+      "same": true
+    },
+    "eth_blockNumber": 2
+  },
+  {
+    "step": "txpool after A3 -> C2",
+    "pending_nonces": [],
+    "readded": [],
+    "ok": true
+  },
+  {
+    "step": "block C3: A2's rotation bytes, re-included",
+    "number": 3,
+    "hash": "0x44128d042a2b0d7312cda55e84bd7cc4f829e7166a09ff7f5c51a965f702c61d",
+    "expect": "valid",
+    "ok": true,
+    "nethermind": "VALID",
+    "nethermind_error": "",
+    "verdict": "valid",
+    "eels": "valid",
+    "eels_error": "",
+    "agree": true
+  },
+  {
+    "step": "block C4: A3's T1 bytes (nonce 3, T1 installed by C3)",
+    "number": 4,
+    "hash": "0xa6aab6fc4985c4b0a5f61faa981991b42f69ce38893e3bd3e286b941f7968d9a",
+    "expect": "valid",
+    "ok": true,
+    "nethermind": "VALID",
+    "nethermind_error": "",
+    "verdict": "valid",
+    "eels": "valid",
+    "eels_error": "",
+    "agree": true
+  },
+  {
+    "step": "head -> C4 (orphaned rotation and T1 signature re-included)",
+    "head": "0xa6aab6fc4985c4b0a5f61faa981991b42f69ce38893e3bd3e286b941f7968d9a",
+    "finalized": "0x828589f78d75a851c8dffca351be979c85bd0f04fcda83d0bcecd13e897dc773",
+    "forkchoice": "VALID",
+    "forkchoice_error": null,
+    "ok": true,
+    "authority": {
+      "nethermind": {
+        "op_key": "T1",
+        "n0": 3,
+        "floor": 1,
+        "nonce": 4
+      },
+      "eels": {
+        "op_key": "T1",
+        "n0": 3,
+        "floor": 1,
+        "nonce": 4
+      },
+      "same": true
+    },
+    "eth_blockNumber": 4
+  },
+  {
+    "step": "head -> A3, A2 finalized",
+    "head": "0x0f1f5b8505f4c95b444f5ba15f5940403e8031a2caa1104722dc6ed3999839ca",
+    "finalized": "0x9280124da6a14c87c1f4d7bbb12c6e9cd729d09e85782a4edec87fc8f0c991ab",
+    "forkchoice": "VALID",
+    "forkchoice_error": null,
+    "ok": true,
+    "authority": {
+      "nethermind": {
+        "op_key": "T1",
+        "n0": 3,
+        "floor": 1,
+        "nonce": 4
+      },
+      "eels": {
+        "op_key": "T1",
+        "n0": 3,
+        "floor": 1,
+        "nonce": 4
+      },
+      "same": true
+    },
+    "eth_blockNumber": 3
+  },
+  {
+    "step": "head -> B5 with A2 still finalized (conflicts with finality)",
+    "head": "0x2f73eb367f4217f77cb45ebe80ecfdfdf382cad35ffee220e9896d89507973ab",
+    "finalized": "0x9280124da6a14c87c1f4d7bbb12c6e9cd729d09e85782a4edec87fc8f0c991ab",
+    "forkchoice": "ERROR",
+    "forkchoice_error": {
+      "code": -38002,
+      "message": "Inconsistent ForkChoiceState - finalized block hash. Request: ForkChoice: 5 (0x2f73eb...7973ab), Safe: 5 (0x2f73eb...7973ab), Finalized: 2 (0x928012...c991ab)"
+    },
+    "ok": true
+  },
+  {
+    "step": "head -> B5 with genesis as finalized (finality moved backwards)",
+    "head": "0x2f73eb367f4217f77cb45ebe80ecfdfdf382cad35ffee220e9896d89507973ab",
+    "finalized": "0x828589f78d75a851c8dffca351be979c85bd0f04fcda83d0bcecd13e897dc773",
+    "forkchoice": "VALID",
+    "forkchoice_error": null,
+    "ok": true,
+    "authority": {
+      "nethermind": {
+        "op_key": "T0",
+        "n0": 0,
+        "floor": 0,
+        "nonce": 4
+      },
+      "eels": {
+        "op_key": "T0",
+        "n0": 0,
+        "floor": 0,
+        "nonce": 4
+      },
+      "same": true
+    },
+    "eth_blockNumber": 5
+  },
+  {
+    "step": "txpool after the reorgs (blocks came by newPayload, not the pool)",
+    "txpool": {
+      "pending": "0x0",
+      "queued": "0x0"
+    },
+    "ok": true
+  }
+]
