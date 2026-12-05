@@ -275,6 +275,14 @@ using the store (in-process mutex plus an inter-process file lock), and each one
 replicas under the lock. Without this, two writers can overwrite a newer state with an older
 snapshot and reissue a leaf with no rollback at all (TLC counterexample `KS_RACE`).
 
+**Signing context.** The signature bytes for a bound leaf depend on the key material, the
+LMS and LM-OTS types, and three derivations: the LM-OTS private keys (RFC 8554 Appendix A),
+the randomiser `C` (§3.3) and the encoding (§3.2). An implementation that computed any of
+them differently would produce a second signature value for an already bound leaf. Key
+generation MUST record identifiers for the three derivations with the key, and opening a
+key whose recorded identifiers (or `key.json` version) the implementation does not support
+MUST fail before anything is read into the store or written.
+
 ### 7.3 Crash and rollback rules
 
 - **Crash** at any point loses at most one leaf per in-flight request. A leaf that is `Reserved` with no
@@ -282,7 +290,11 @@ snapshot and reissue a leaf with no rollback at all (TLC counterexample `KS_RACE
   or burnt (`burn_reserved`). Either is safe, because binding happens before signing.
 - **Open/recovery:** load every replica and take `next = max(next_r)`. The bound-digest
   map is the union of all replicas. If two replicas record different digests for the
-  same leaf, the store MUST refuse to sign (`Equivocation`). If the replicas disagree on
+  same leaf, the store MUST refuse to sign (`Equivocation`). A leaf stays `Reserved` only if
+  every replica records it as `Reserved`; a leaf that one replica has `Reserved` and another
+  has `Free` or `Burnt` MUST be burnt, never reassigned. The disagreeing replica may have
+  been rolled back past a binding that no other replica saw, and binding the leaf to another
+  digest would meet that binding again when the old state returns. If the replicas disagree on
   `next`, the store reports `RollbackDetected` and continues from the maximum. A rollback and a
   crash between two replica writes look identical, so this is a warning, not proof of tampering.
   Replicas that differ are repaired before any further operation.

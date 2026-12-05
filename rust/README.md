@@ -111,7 +111,7 @@ decimal string because for L > 1 it can reach 200 bits.
 | Where | File | Contents | Mode |
 |---|---|---|---|
 | primary | `seed.bin` | `"PQAASD01" ‖ u32 lms ‖ u32 ots ‖ I ‖ SEED` | 0600 |
-| primary | `key.json` | params, publicKey, keyId, reservedTail, witness paths, and for a frame key `frame: {keysPerNonce, startNonce}`. Written **last** at keygen | 0644 |
+| primary | `key.json` | `version` (2), the signing `context`, params, publicKey, keyId, reservedTail, witness paths, and for a frame key `frame: {keysPerNonce, startNonce}`. Written **last** at keygen | 0644 |
 | primary | `tree.cache` | `"PQAATR01" ‖ u32 lms ‖ I ‖ nodes[1..2^(h+1))` | 0600 |
 | every replica | `state-<keyId>.bin` | `"PQAAST02" ‖ keyId ‖ u32 next ‖ reserved set ‖ bound map ‖ replica set ‖ SHA-256 checksum` (v1, `"PQAAST01"` without the replica set, is still read and rewritten as v2) | 0600 |
 | every replica | `.pqaa.lock` | `flock` target | |
@@ -234,8 +234,12 @@ state is cached between calls.
    - `next = max(next_r)`.
    - `bound = ⋃ bound_r`. Two different digests for one leaf → `Equivocation`, and every
      operation, including `sign`, is refused.
-   - A leaf is Reserved iff some replica reserves it, no replica binds it, and no replica
-     considers it Burnt.
+   - A leaf is Reserved iff every replica reserves it and no replica binds it. A leaf one
+     replica reserves and another has Free or Burnt is burnt: that replica may have been
+     rolled back past a binding the others never saw, so binding the leaf to another
+     digest could meet that binding again (TLC `KSS_AMONO_Adopt`; test
+     `ambiguous_reservation_is_burnt_after_a_rollback`). Since Phase 4; before, such a leaf
+     stayed Reserved.
 5. If any replica differs from the merged state, report the difference and rewrite every
    replica from the merged state (**repair before acting**):
    - `RollbackDetected` if `next` differs, or a state file was missing and is being
@@ -247,6 +251,50 @@ state is cached between calls.
    replicas are done. Any I/O error aborts it.
 8. `sign` computes and self-verifies the signature only after steps 1–7 succeeded. By
    then the binding is durable in every replica.
+
+### Signing context
+
+A signature is a function of the seed, `I`, the leaf, the digest and three derivations: the
+LM-OTS private keys, the randomiser `C` and the encoding. Regenerating a bound leaf's
+signature after an upgrade that changed one of them would release a second value for that
+leaf (AP2 condition 5). So `key.json` (version 2) records them:
+
+```json
+"context": {
+  "keyDerivation": "rfc8554-appendix-a",
+  "randomiser": "pqaa-seed-fffd-v1",
+  "encoding": "rfc8554-hss-l1"
+}
+```
+
+Every open compares `version` and `context` with what the running implementation computes and
+refuses anything else with `UnsupportedContext`, before reading state or writing anything. A
+version 1 `key.json` records no context and is refused: its key must be replaced (there is
+no migration). A version 2 file with the context missing or malformed is `Corrupt`. The
+types, `I` and the key id were already recorded and checked. The public key identifies the
+seed: the root is a function of it, open checks it whenever the tree is rebuilt, and every
+signature is verified against it before release. Test: `signing_context_is_recorded_and_checked`.
+
+### Equivocation
+
+`Equivocation` means two replicas bind one leaf to different digests. With the rules above it
+cannot happen while one replica is never rolled back and replicas are not edited, so it is
+evidence that A-MONO failed or a state file was altered. The store then refuses every
+operation, and **no tool resolves it**. Do not edit a state file to keep one of the digests:
+if the other digest's signature was released, the kept one would make a second value for
+the leaf.
+
+What to do:
+1. Stop using the key and keep every replica directory unchanged, as evidence.
+2. Find out which replica was restored or changed, and when. The error names the leaf and both
+   digests.
+3. Treat the key as one whose consumption record can no longer be trusted, and move the
+   account to a new key. A frame account with a recovery key rotates with it
+   (`frame/ROTATION.md`). An ERC-1271 master key's `Rotate` is signed by this same store, so
+   it is not available while the store refuses. Recovering such an account is not covered here.
+
+A repair that burns the equivocating leaves and keeps everything else is safe (it releases no
+new value) but is not implemented.
 
 ### Missing state files
 
@@ -300,8 +348,9 @@ The crash test catches this (see "Sabotage checks" below).
 
 ## What is tested vs assumed
 
-`cargo test --release` runs 75 tests in about 24 s. The property test counts
-once.
+`cargo test --release` runs 99 tests in about 30 s. Each property test counts once. The
+real-process kill test needs a test-only feature and adds 2:
+`cargo test --release --features crash-points --test kill_boundaries`.
 
 | Claim | Evidence | Where |
 |---|---|---|
@@ -312,11 +361,15 @@ once.
 | Our signatures (W1/2/4/8 × H5, W4/W8 × H10) verify under hbs-lms; hbs-lms signatures (L = 1, 2; all W) verify under ours with the right index | [TEST] differential | `tests/differential.rs` |
 | Both verifiers agree on 600 random corruptions of the RFC vectors | [TEST] differential | `verifiers_agree_on_rfc_vectors_and_corruptions` |
 | Random messages and leaves verify; any single bit flip in sig/pub/msg fails (96 cases × 4 W) | [TEST] proptest | `tests/proptest_lms.rs` |
-| P1 under crashes: no leaf is ever released for two digests; `next` never falls below an acknowledged value; acknowledged bindings and signatures survive; every acknowledged transition is in **every** replica | [TEST] crash injection | `tests/keystore_crash.rs` |
+| P1 under crashes: no leaf is ever released for two digests; `next` never falls below an acknowledged value, and every acknowledged leaf is below the recovered `next` and not free (AP1, per leaf); acknowledged bindings and signatures survive; every acknowledged transition is in **every** replica | [TEST] crash injection | `tests/keystore_crash.rs` |
 | … at every one of 168 fault points × 6 crash models (lose unsynced, keep all, 4 mixed), 3 replicas | 1008 runs | `crash_at_every_fault_point` |
 | … with a second crash at each of the first 14 operations of recovery | 4704 runs | `crash_during_recovery` |
 | Keygen into new directories, crashed at each of its 34 fault points or after it returns, × 6 crash models: either `key.json` is lost, or every replica directory and state file survives. The crash model loses a new directory whose parent was not fsynced | 210 runs | `crash_during_keygen`, `sim_new_directory_needs_a_parent_sync` |
 | Equivocating replicas → `Equivocation`; open and sign refused | [TEST] | `equivocation_refuses_to_sign` |
+| The Phase 3 `KSS_AMONO_Adopt` sequence (a bind on the primary only, a crash, the primary restored to genesis, then its later backup): the ambiguous leaf is burnt, the other digest is never bound, no `Equivocation`; a half-written reservation is burnt. Both fail with the earlier merge rule | [TEST] | `ambiguous_reservation_is_burnt_after_a_rollback`, `half_written_reservation_is_burnt`, `merge_rules` |
+| Signing context (AP2 condition 5): keygen records version 2 and the context; open refuses version 1 (with or without a context), version 3, no version and another randomiser (`UnsupportedContext`), and a missing context, a missing field or an unknown field (`Corrupt`), writing nothing; the CLI refuses too | [TEST] | `signing_context_is_recorded_and_checked`, `cli_refuses_an_unsupported_context` |
+| AP2 condition 4: a real `pqaa sign` and `pqaa frame-sign` process is SIGKILLed at each of its 9 file-operation boundaries (before the bind's first write, then after each write, fsync, rename and directory fsync on both replicas), after the signature is computed and after it is printed; a new process re-requesting the digest returns bytes identical to an uninterrupted twin store. Fails if `C` is made non-deterministic | [TEST] real processes | `tests/kill_boundaries.rs` (feature `crash-points`) |
+| AP3: `FrameParams::window` equals the window `W` wherever it returns one, and refuses only windows `W` leaves partial or empty, over the Phase 2 boundary set (`n = n0`, last whole window, the one after, `2^64 − 2`, `n < n0`; `K` = 1, 2, 3, 7, `2^h/2`, `2^h − 1`, `2^h`; h = 5..25) and 20,000 random inputs; windows of consecutive nonces are adjacent | [TEST] property | `tests/frame_window.rs` |
 | Old primary restored while the witness is newer → `RollbackDetected`, continue from max, no reuse, primary repaired | [TEST] | `rollback_of_primary_is_detected_and_no_leaf_is_reused` |
 | All replicas restored → reuse is possible (A-MONO is necessary); chain sync protects only consumed leaves | [TEST] | `amono_all_replicas_rolled_back` |
 | 8 threads × 25 reserves, 6 independent handles, and 12 processes × 3 CLI reserves → all leaves unique and contiguous | [TEST] | `threads_…`, `independent_handles_…`, `processes_…` |

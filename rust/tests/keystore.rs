@@ -731,3 +731,144 @@ fn configured_witness_must_be_reachable() {
     std::fs::remove_dir_all(&env.witness).unwrap();
     assert!(matches!(KeyStore::open_dir(&env.primary, &[]), Err(Error::WitnessUnavailable { .. })));
 }
+
+/// The `KSS_AMONO_Adopt` trace (Phase 3, `tla/README.md` §10) on the real file system. A
+/// reservation whose binding reached the primary only, a primary restored to an earlier
+/// backup, and another client's digest bound to the same reserved leaf used to drive the
+/// store into permanent Equivocation once the primary's later backup came back. A leaf the
+/// replicas disagree on is now burnt, so the second digest is never bound.
+#[test]
+fn ambiguous_reservation_is_burnt_after_a_rollback() {
+    let (env, ks) = setup(LmsType::H5);
+    let (pp, wp) = (state_path(&env.primary, &ks), state_path(&env.witness, &ks));
+    let genesis = std::fs::read(&pp).unwrap();
+    assert_eq!(ks.reserve().unwrap(), 0);
+    // The bind of leaf 0 to d(1) reaches the primary, and the process dies before the
+    // witness write: the witness keeps its state from before the bind.
+    let witness_before_bind = std::fs::read(&wp).unwrap();
+    ks.bind(0, &d(1)).unwrap();
+    drop(ks);
+    std::fs::write(&wp, witness_before_bind).unwrap();
+    let backup_with_binding = std::fs::read(&pp).unwrap(); // operator backs up the primary
+
+    // The primary is restored to genesis. The witness is never rolled back (A-MONO).
+    std::fs::write(&pp, &genesis).unwrap();
+    let ks = reopen(&env);
+    assert!(matches!(&ks.take_warnings()[..], [Warning::RollbackDetected { next: 1, .. }]));
+    // Leaf 0 is reserved on the witness, free on the primary: ambiguous, so burnt.
+    assert_eq!(ks.leaf_state(0).unwrap(), LeafState::Burnt);
+    assert!(matches!(
+        ks.bind(0, &d(2)),
+        Err(Error::NotReserved { leaf: 0, state: LeafState::Burnt })
+    ));
+    let n = ks.reserve().unwrap();
+    assert_eq!(n, 1);
+    ks.bind_and_sign(n, &d(2)).unwrap();
+    drop(ks);
+
+    // The backup comes back. Only d(1) was ever bound to leaf 0: no Equivocation.
+    std::fs::write(&pp, &backup_with_binding).unwrap();
+    let ks = reopen(&env);
+    assert_eq!(ks.leaf_state(0).unwrap(), LeafState::Bound(d(1)));
+    assert_eq!(ks.leaf_state(1).unwrap(), LeafState::Bound(d(2)));
+    assert!(matches!(ks.bind(0, &d(2)), Err(Error::NotReserved { .. })));
+}
+
+/// A crash between the replica writes of `reserve` leaves the new leaf on some replicas
+/// only. `reserve` never returned it, so burning it costs one leaf and nothing else.
+#[test]
+fn half_written_reservation_is_burnt() {
+    let (env, ks) = setup(LmsType::H5);
+    let wp = state_path(&env.witness, &ks);
+    let witness_before = std::fs::read(&wp).unwrap();
+    assert_eq!(ks.reserve().unwrap(), 0);
+    drop(ks);
+    std::fs::write(&wp, witness_before).unwrap(); // the witness write was lost
+    let ks = reopen(&env);
+    assert_eq!(ks.leaf_state(0).unwrap(), LeafState::Burnt);
+    assert_eq!(ks.reserve().unwrap(), 1);
+}
+
+fn edit_key_json(primary: &Path, f: impl FnOnce(&mut serde_json::Value)) {
+    let p = primary.join("key.json");
+    let mut meta: serde_json::Value = serde_json::from_slice(&std::fs::read(&p).unwrap()).unwrap();
+    f(&mut meta);
+    std::fs::write(&p, serde_json::to_vec_pretty(&meta).unwrap()).unwrap();
+}
+
+/// AP2 condition 5: keygen records the signing context, and open refuses a version or
+/// context it does not support, before anything is read into the store or written.
+#[test]
+fn signing_context_is_recorded_and_checked() {
+    let (env, ks) = setup(LmsType::H5);
+    let n = ks.reserve().unwrap();
+    let sig = ks.bind_and_sign(n, &d(1)).unwrap();
+    drop(ks);
+    let meta: serde_json::Value =
+        serde_json::from_slice(&std::fs::read(env.primary.join("key.json")).unwrap()).unwrap();
+    assert_eq!(meta["version"], 2);
+    assert_eq!(
+        meta["context"],
+        serde_json::json!({
+            "keyDerivation": "rfc8554-appendix-a",
+            "randomiser": "pqaa-seed-fffd-v1",
+            "encoding": "rfc8554-hss-l1",
+        })
+    );
+    let state_before = std::fs::read(state_path(&env.primary, &reopen(&env))).unwrap();
+
+    type Edit = fn(&mut serde_json::Value);
+    let unsupported: [(&str, Edit); 5] = [
+        ("version 1, no context", |m| {
+            m["version"] = 1.into();
+            m.as_object_mut().unwrap().remove("context");
+        }),
+        ("version 1 with a context", |m| m["version"] = 1.into()),
+        ("version 3", |m| m["version"] = 3.into()),
+        ("no version", |m| {
+            m.as_object_mut().unwrap().remove("version");
+        }),
+        ("another randomiser", |m| m["context"]["randomiser"] = "fresh-random".into()),
+    ];
+    let corrupt: [(&str, Edit); 3] = [
+        ("version 2, no context", |m| {
+            m.as_object_mut().unwrap().remove("context");
+        }),
+        ("a context field missing", |m| {
+            m["context"].as_object_mut().unwrap().remove("encoding");
+        }),
+        ("an unknown context field", |m| m["context"]["wotsW"] = 4.into()),
+    ];
+    let original = std::fs::read(env.primary.join("key.json")).unwrap();
+    for (what, edit) in unsupported {
+        edit_key_json(&env.primary, edit);
+        let r = KeyStore::open_dir(&env.primary, &[]);
+        assert!(matches!(r, Err(Error::UnsupportedContext(_))), "{what}: {r:?}");
+        std::fs::write(env.primary.join("key.json"), &original).unwrap();
+    }
+    for (what, edit) in corrupt {
+        edit_key_json(&env.primary, edit);
+        let r = KeyStore::open_dir(&env.primary, &[]);
+        assert!(matches!(r, Err(Error::Corrupt { .. })), "{what}: {r:?}");
+        std::fs::write(env.primary.join("key.json"), &original).unwrap();
+    }
+    // Nothing was written by the refused opens, and the restored file opens and signs the
+    // same bytes.
+    let ks = reopen(&env);
+    assert_eq!(std::fs::read(state_path(&env.primary, &ks)).unwrap(), state_before);
+    assert_eq!(ks.sign(n, &d(1)).unwrap(), sig);
+}
+
+#[test]
+fn cli_refuses_an_unsupported_context() {
+    let (env, ks) = setup(LmsType::H5);
+    drop(ks);
+    edit_key_json(&env.primary, |m| m["context"]["encoding"] = "other".into());
+    let out = Command::new(env!("CARGO_BIN_EXE_pqaa"))
+        .args(["status", "--dir", env.primary.to_str().unwrap()])
+        .output()
+        .unwrap();
+    assert!(!out.status.success());
+    let err = String::from_utf8_lossy(&out.stderr);
+    assert!(err.contains("unsupported signing context"), "{err}");
+}

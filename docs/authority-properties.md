@@ -126,6 +126,11 @@ Rolling the replicas back one at a time is the same case. `protocol-spec.md` §7
 - `KSF_AMONO_Small` was not extended with `AP1`.
 - With Rust bind semantics, `KSS_AMONO_Adopt` violates `AP1Bind`, through the model's post-Equivocation `Repair` (§12.1 step 4; `tla/README.md` §10).
 
+**Phase 4 status:**
+
+- [TEST] The crash suite asserts AP1 per leaf: every acknowledged leaf is below the recovered `next` and not free, after every crash (`check` in `rust/tests/keystore_crash.rs`; `crash_at_every_fault_point`, `crash_during_recovery`).
+- The merge rule burns a leaf the replicas disagree on (`rust/src/keystore.rs` `merge`; spec §7.3), which removes the `KSS_AMONO_Adopt` sequence [TEST]. `KeyStoreSig.tla`'s `Adopt` still models the earlier rule, so there is no [MC] result for the new one.
+
 ## 3. AP2: one-time signing safety
 
 **Claim.** For every tree `t` and leaf `q`:
@@ -214,6 +219,12 @@ What this loses compared with a fresh random `C`:
 - `KSF_AMONO_Small` was not extended with `c` and `ctx`.
 - The argument is §12.3. A cryptography reviewer read it in Phase 3, and their findings are applied.
 
+**Phase 4 status:**
+
+- **Condition 4** [TEST]: `rust/tests/kill_boundaries.rs` SIGKILLs a real `pqaa sign` and `pqaa frame-sign` process at each of its 9 file-operation boundaries, after generation and after release. A new process re-requesting the digest returns bytes identical to an uninterrupted twin store, and the test fails if `C` is made non-deterministic. The persistence boundaries are those of the bind, which is the only write of a signing request.
+- **Condition 5** [TEST]: `key.json` version 2 records `keyDerivation`, `randomiser` and `encoding`. Open refuses another `version` or `context` (`UnsupportedContext`), and a missing or malformed context (`Corrupt`), before reading state; `version` is checked. Version 1 keys are refused, with no migration, so no leaf of a key with an unknown context is ever regenerated. Types, `I` and the key id were already recorded and checked. The public key identifies SEED, so no new SEED-keyed value is published.
+- **Not done:** a vector for every supported context (there is one context, and the committed vector file covers it); the other Phase 3 fault mitigations of §12.3, except the `window_sign` guard.
+
 ## 4. AP3: nonce confinement (EIP-8141 transaction authentication)
 
 **Claim.** Within one tree and epoch (`t`, `n0`), distinct nonces have disjoint admissible leaf windows. Every leaf the signer hands out, and every leaf the verifier accepts, for nonce `n` lies in that nonce's window.
@@ -227,7 +238,7 @@ AP3Verifier == \A d : \A i \in 1 .. Len(chain[d]) :
                  ~chain[d][i].rot => chain[d][i].q \in W(N0(d), K, h, chain[d][i].n)   \* FS InRange
 ```
 
-`AP3Disjoint` is arithmetic. In the model, `AP3Verifier` restates the admission rule (`InRange` in `FrameSigner.tla`'s `Admissible`), so it holds by construction whenever `RangeCheck` is on. Its control (`FSA_Bug_ReuseOld_NoRange`) shows it detects a verifier without the rule. It is not evidence about the implemented window arithmetic. The claim with content is that the **implemented** window functions equal `W` for every permitted input, with no wrap-around:
+`AP3Disjoint` is arithmetic. In the model, `AP3Verifier` restates the admission rule (`InRange` in `FrameSigner.tla`'s `Admissible`), so it holds by construction whenever `RangeCheck` is on. Its control (`FSA_Bug_ReuseOld_NoRange`) shows it detects a verifier without the rule. It is not evidence about the implemented window arithmetic. The claim with content is that the **implemented** window functions agree with `W` for every permitted input, with no wrap-around. Phase 4 found that the Rust signer's agreement is not equality: it refuses the last window when `W` leaves it partial (`K` does not divide `2^h`). That is fail closed and costs at most `K − 1` leaves. The verifier equals `W`:
 
 - Rust `FrameParams::window`;
 - the Yul range check in `frame/yul/PqaaFrameAccount*.yul`.
@@ -265,6 +276,11 @@ Both are governed by AP4. Changing `K` in `key.json` (`KSF` `TamperK`) moves the
 - **Phase 4 [TEST]:**
   - a property test of `FrameParams::window` against `W` over the boundary set: `n = n0`, `n = n0 + ⌊2^h/K⌋ − 1`, `n = n0 + ⌊2^h/K⌋`, `n = 2^64 − 2`, `n < n0`, `K = 1`, and the largest `K` allowed;
   - a differential test of the Yul range check against the same set, on EELS.
+
+**Phase 4 status:**
+
+- [TEST] `rust/tests/frame_window.rs`: `FrameParams::window` returns exactly `W` wherever it returns a window, and returns none only where `W` is empty or partial. This covers the boundary set, at `K` = 1, 2, 3, 7, `2^h/2`, `2^h − 1` and `2^h`, every `h`, `n0` up to `2^64 − 2`, and 20,000 random inputs. Windows of consecutive nonces are adjacent. Three of four mutations of `window` are caught (a capacity bound one too large, an offset `lo`, a narrowed window). The fourth (admitting `n = n0 − 1`) is equivalent in a release build, because the subtraction wraps out of the tree.
+- [TEST] `frame/eels_window.py` on EELS @ `52ca4927`: `PqaaFrameAccount` (`n0 = 0`) and `PqaaFrameAccountR` (`n0` = 0, 3, `2^64 − 4`), `h` = 5 and 10, the boundary nonces including `2^64 − 2` and `n < n0`, leaves at each window's edges. All 100 cases agree with `W`: 32 inside are included, 68 outside fail VERIFY. `K` is a code constant (4) in both accounts, so the `K` boundaries apply to the signer only.
 
 ## 5. AP4: namespace isolation
 
