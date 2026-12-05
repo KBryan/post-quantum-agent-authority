@@ -58,20 +58,26 @@ class LmsSigner:
 
     signature_scheme = None
 
-    def __init__(self, key: LmsKey, q: int, grind: int = 1, corrupt=None):
+    def __init__(self, key: LmsKey, q: int, grind: int = 1, corrupt=None, extra: int = 0, fixed=None):
+        # extra: bytes appended (> 0) or removed (< 0); the committed length follows it.
+        # fixed: release these signature bytes whatever the message (replay cases).
         self.key, self.q, self.grind, self.corrupt = key, q, grind, corrupt
+        self.extra, self.fixed = extra, fixed
         self.last_hashes = None
         self.last_attempt = None
 
     @property
     def signature_length(self) -> int:
-        return self.key.signature_length()
+        return self.key.signature_length() + self.extra
 
     def __bytes__(self) -> bytes:
         return b""
 
     def sign_message(self, message) -> Bytes:
         msg = bytes(message)
+        self.last_message = msg
+        if self.fixed is not None:
+            return Bytes(self.fixed)
         best = min(
             range(self.grind),
             key=lambda a: (self.key.chain_hashes(self.q, msg, self.key.randomiser(self.q, a)), a),
@@ -83,6 +89,10 @@ class LmsSigner:
         assert self.key.verify(sig, msg)
         if self.corrupt:
             sig = self.corrupt(sig)
+        if self.extra > 0:
+            sig += bytes(self.extra)
+        elif self.extra < 0:
+            sig = sig[: self.extra]
         return Bytes(sig)
 
 
@@ -108,10 +118,10 @@ def account_storage(key: LmsKey) -> dict:
 
 
 def build_tx(signer: LmsSigner, nonce: int, verify_gas: int = VERIFY_GAS_LIMIT, chain_id: int = CHAIN_ID,
-             max_fee: int = 10**17):
+             max_fee: int = 10**17, sender=None):
     tx = Transaction(
         chain_id=chain_id,
-        sender=EOA(sender_of(signer.key), key=None),
+        sender=EOA(sender or sender_of(signer.key), key=None),
         nonce=nonce,
         frames=[
             Frame(mode=1, flags=3, target=None, gas_limit=verify_gas, state_gas_limit=0),
@@ -125,11 +135,11 @@ def build_tx(signer: LmsSigner, nonce: int, verify_gas: int = VERIFY_GAS_LIMIT, 
     return tx
 
 
-def run(tx: Transaction, key: LmsKey, account_nonce: int, chain_id: int = CHAIN_ID):
+def run(tx: Transaction, key: LmsKey, account_nonce: int, chain_id: int = CHAIN_ID, storage=None, sender=None):
     pre = Alloc(
         {
-            sender_of(key): Account(code=ACCOUNT_CODE, storage=account_storage(key), balance=10**18,
-                                    nonce=account_nonce),
+            (sender or sender_of(key)): Account(code=ACCOUNT_CODE, storage=storage or account_storage(key),
+                                                balance=10**18, nonce=account_nonce),
             RECIPIENT: Account(balance=1),
         }
     )
@@ -198,27 +208,67 @@ def flip(i: int):
 
 
 def negative() -> list:
-    """Each case must be rejected. H5/W2, account nonce 2, so valid q is in [8, 12)."""
+    """Admissibility cases. H5/W2, account nonce 2, so the admissible leaves are [8, 12).
+    Each case: (name, expect_rejected, build) where build() returns (tx, run kwargs)."""
     key = make_key(5, 2)
+    other = LmsKey(hashlib.sha256(b"pqaa-frame-other").digest(), hashlib.sha256(b"pqaa-frame-other-id").digest()[:16], 5, 2)
     nonce = 2
+    other_sender = Address(0x9A9A0000000000000000000000000000000000CC)
+
+    def plain(signer, **kw):
+        return lambda: (build_tx(signer, nonce, **kw), {})
+
+    def replay_advanced_nonce():
+        # Signed and valid for nonce 2; the account has moved on to nonce 3.
+        return build_tx(LmsSigner(key, 8), nonce), dict(account_nonce=3)
+
+    def wrong_root():
+        st = account_storage(key)
+        st[1] ^= 1
+        return build_tx(LmsSigner(key, 8), nonce), dict(storage=st)
+
+    def other_tree_same_params():
+        # A valid signature from another key (different I and root), q in range.
+        return build_tx(LmsSigner(other, 8), nonce), {}
+
+    def cross_chain():
+        # Signed for chain 2, submitted on chain 1.
+        return build_tx(LmsSigner(key, 8), nonce, chain_id=2), {}
+
+    def cross_account_replay():
+        # Account A's signature bytes, reused verbatim for account B holding the same key.
+        a = LmsSigner(key, 8)
+        build_tx(a, nonce)
+        sig = key.sign(8, a.last_message, key.randomiser(8))
+        b_tx = build_tx(LmsSigner(key, 8, fixed=sig), nonce, sender=other_sender)
+        return b_tx, dict(sender=other_sender)
+
     cases = [
-        ("control_valid", LmsSigner(key, 8), {}),
-        ("q_below_nonce_range", LmsSigner(key, 7), {}),
-        ("q_above_nonce_range", LmsSigner(key, 12), {}),
-        ("flipped_chain_value", LmsSigner(key, 9, corrupt=flip(4 + 40 + 5)), {}),
-        ("flipped_randomiser", LmsSigner(key, 9, corrupt=flip(4 + 8)), {}),
-        ("flipped_auth_path", LmsSigner(key, 9, corrupt=flip(key.signature_length() - 1)), {}),
-        ("verify_gas_limit_too_low", LmsSigner(key, 10), dict(verify_gas=50_000)),
+        ("control_lower_boundary_q8", False, plain(LmsSigner(key, 8))),
+        ("upper_boundary_q11", False, plain(LmsSigner(key, 11))),
+        ("q_below_nonce_range_q7", True, plain(LmsSigner(key, 7))),
+        ("q_above_nonce_range_q12", True, plain(LmsSigner(key, 12))),
+        ("replay_against_advanced_nonce", True, replay_advanced_nonce),
+        ("flipped_chain_value", True, plain(LmsSigner(key, 9, corrupt=flip(4 + 40 + 5)))),
+        ("flipped_randomiser", True, plain(LmsSigner(key, 9, corrupt=flip(4 + 8)))),
+        ("flipped_auth_path", True, plain(LmsSigner(key, 9, corrupt=flip(key.signature_length() - 1)))),
+        ("trailing_byte_committed_length", True, plain(LmsSigner(key, 9, extra=1))),
+        ("truncated_byte_committed_length", True, plain(LmsSigner(key, 9, extra=-1))),
+        ("wrong_tree_root", True, wrong_root),
+        ("other_tree_same_parameters", True, other_tree_same_params),
+        ("cross_chain_replay", True, cross_chain),
+        ("cross_account_replay_same_key", True, cross_account_replay),
+        ("verify_gas_limit_too_low", True, plain(LmsSigner(key, 10), verify_gas=50_000)),
     ]
     rows = []
-    for name, signer, kw in cases:
-        tx = build_tx(signer, nonce, **kw)
-        res = run(tx, key, nonce)
+    for name, expect, build in cases:
+        tx, kw = build()
+        kw.setdefault("account_nonce", nonce)
+        acct_nonce = kw.pop("account_nonce")
+        res = run(tx, key, acct_nonce, **kw)
         rejected = bool(res.rejected_transactions)
         err = str(res.rejected_transactions[0].error) if rejected else ""
-        expect = name != "control_valid"
-        rows.append(dict(case=name, q=signer.q, rejected=rejected, expected_rejected=expect,
-                         ok=rejected == expect, error=err))
+        rows.append(dict(case=name, rejected=rejected, expected_rejected=expect, ok=rejected == expect, error=err))
         print(rows[-1])
     return rows
 
@@ -238,13 +288,15 @@ def main() -> None:
     ap = argparse.ArgumentParser()
     ap.add_argument("--samples", type=int, default=8)
     ap.add_argument("--results", default=str(ROOT / "results"))
+    ap.add_argument("--negative-only", action="store_true")
     args = ap.parse_args()
     results = pathlib.Path(args.results)
     rlp_dir = results / "eels-txs"
     rlp_dir.mkdir(parents=True, exist_ok=True)
     neg = negative()
     write_csv(results / "eels-negative.csv", neg)
-    write_csv(results / "eels-frames.csv", positive(args.samples, rlp_dir))
+    if not args.negative_only:
+        write_csv(results / "eels-frames.csv", positive(args.samples, rlp_dir))
     if not all(r["ok"] for r in neg):
         sys.exit("a negative case was not rejected as expected")
 

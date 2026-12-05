@@ -1,8 +1,9 @@
 """Minimal RFC 8554 LMS signer (SHA-256, M = N = 32, L = 1) for the frame-transaction runs.
 
 Test tooling only: keys are derived from a seed with the RFC 8554 Appendix A method, the whole
-tree is held in memory, and nothing stops a leaf being used twice. Production signing is the Rust
-crate in rust/, with its crash-safe key store.
+tree is held in memory, and nothing stops a leaf being used twice. No production signer for frame
+transactions exists yet: the Rust key store in rust/ allocates leaves for the ERC-1271 path
+(leaf = nonce) and has no per-nonce window (docs/stateful-signer-security.md, H1).
 
 Signatures come out in HSS form (u32 Nspk = 0 || LMS signature), which is what the PQAA verifiers
 and the frame account take.

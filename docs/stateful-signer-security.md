@@ -1,0 +1,338 @@
+# Stateful post-quantum signers in EIP-8141 frame transactions
+
+Status: research note, 2026-12-04. Evidence labels follow `docs/assurance-ledger.md`:
+**[SPEC]** normative text, **[MC]** bounded TLC model checking (not a proof), **[TEST]** an
+executed test, **[INSP]** code or spec inspection, **[ASSUMED]** an explicit assumption.
+
+## 1. Answer
+
+**Can Ethereum support stateful post-quantum transaction authority without the protocol
+managing signing state? Yes, for safety. But the property that matters, that no one-time key
+signs twice, is enforced entirely by the signer, and nothing in Ethereum can check it.**
+
+What the protocol and the account can do:
+- **[SPEC]** Bind every signature to one `(chain, sender, nonce, frames, fees)`, through the
+  canonical signature hash.
+- **[SPEC]** Consume each nonce at most once on any given chain history.
+- **[MC]** Through a nonce-derived leaf range in the verifier, make a double-signed leaf
+  harmless once its nonce is consumed **on every fork the adversary can still produce**.
+
+What they cannot do:
+- Stop a signer from signing twice.
+- Stop a reorg from un-consuming a nonce.
+
+Requirements, each of which is shown below to be necessary (its absence yields a
+counterexample or a failed test):
+1. Durable, rollback-resistant signer state, updated before a signature is released.
+2. One key namespace per `(chain, sender, purpose)`.
+3. A range check in the verifier.
+4. Rotation that counts as effective only after finality.
+5. A recovery path that does not depend on the exhausted key set.
+
+## 2. Pinned sources
+
+| Source | Version |
+|---|---|
+| EIP-8141 | ethereum/EIPs master `dc5d5fa6` (2026-11-01). PR #12502 (committed signature length) is merged into it, at `46005d74`, 2026-10-22. PR #12644 (`MAX_VERIFY_GAS` 300k) is open. |
+| EELS | ethereum/execution-specs `eips/bogota/eip-8141` @ `52ca492` |
+| Nethermind | `nethermindeth/nethermind:master-71667a0` |
+| Magicians | frame-transaction thread, post #152 (derek, 2026-05-12) |
+| RFC 8554 | LMS. §2 forbids signing two messages with one private key value. §5.2: two signatures on one LM-OTS key let an attacker "potentially generate a forged signature of a third message". |
+| NIST SP 800-208 | Stateful hash-based signatures (LMS, XMSS). Referenced in §9, not re-audited here. |
+| TLC | `tla/tla2tools.jar` (TLA+ v1.8.0 release), OpenJDK 17 |
+
+## 3. What EIP-8141 guarantees, and what it does not
+
+**Consensus [SPEC]:**
+- `tx.nonce == state[tx.sender].nonce` is checked before any frame runs.
+- The nonce is incremented only inside `APPROVE` with a **payment** scope (`APPROVE_PAYMENT`
+  or `APPROVE_EXECUTION_AND_PAYMENT`). `APPROVE_EXECUTION` alone does not touch the nonce.
+- `APPROVE_PAYMENT` requires `sender_approved` already set.
+- A reverting or exceptionally halting `VERIFY` frame makes the transaction **invalid**, which
+  unrolls `APPROVE`.
+- A transaction in which no frame sets `payer` is invalid.
+- Once `payer` is set, failures of later `SENDER` frames do not restore the nonce.
+- **[SPEC + TEST]** `compute_sig_hash` covers `chain_id`, `nonce`, `sender`, every frame
+  (`mode`, `flags`, `target`, `limits`, `value`, `data`), every signature entry (elided bytes by
+  length) and both fee fields.
+  - EELS rejects cross-chain replay with `INVALID_CHAINID`.
+  - EELS rejects cross-account replay of identical signature bytes, through the account's
+    `VERIFY` frame.
+- `nonce < 2^64 − 1` is checked by EELS (`NonceOverflowError`).
+
+**Mempool policy [SPEC]**, which binds no builder:
+- At most one pending frame transaction per sender.
+- A replacement should raise both `max_fee` and `max_priority_fee_per_gas` (10% by convention).
+- `MAX_VERIFY_GAS` limits validation work.
+- Safety arguments must not depend on any of these. The model (§6) lets the builder include
+  any valid transaction.
+
+**Not guaranteed by anything on chain:**
+- **The nonce is consumed only on a given chain history.** A reorg that drops the including
+  block makes the nonce unconsumed again on the new head, and every signature ever released for
+  it is valid again there.
+- That a leaf was used once.
+
+**I-10, answered.** Only payment approval consumes the nonce. It happens at the
+`APPROVE(…PAYMENT)` instruction. It is undone by:
+- the approving frame reverting, which can happen only through a reverting call path within
+  `resolved_target`, because `APPROVE` itself exits the frame successfully;
+- a later `VERIFY` frame failing, which invalidates the whole transaction;
+- a reorg removing the block.
+
+Execution approval and payment approval are separate flags. In a sponsored transaction the
+nonce is consumed by the **paymaster's** `APPROVE`.
+
+## 4. The admissibility predicate
+
+```text
+Admissible(q, n, n₀, K, h) ≜ n ≥ n₀ ∧ K > 0 ∧ K·(n − n₀) ≤ q < K·(n − n₀ + 1) ∧ q < 2^h
+```
+
+Here `n` is `TXPARAM(0x01)` and `n₀` is the nonce at which the active tree was installed.
+
+**Integer representation [INSP]:**
+- `n < 2^64 − 1` (consensus), and `K` is a small constant, so `K·(n − n₀ + 1) < 2^256`.
+- The EVM's `sub` wraps. If an implementation stores `n₀`, it must check `n ≥ n₀` explicitly.
+  Without the check, a wrapped `n − n₀` gives an empty range, so the transaction is rejected.
+  That is safe by accident and should not be relied on.
+- The measured account (`frame/yul/PqaaFrameAccount.yul`) has no `n₀`, which is the same as
+  `n₀ = 0`.
+
+**Capacity [INSP]:**
+- A tree serves nonces `n₀ … n₀ + ⌊2^h / K⌋ − 1`.
+- There are `K − 1` replacements per nonce.
+- The account must rotate (§7) before `n − n₀` reaches `⌊2^h / K⌋`.
+- Retransmitting an already-signed transaction costs no leaf.
+
+**What the range check buys [MC]:**
+- It makes a leaf usable only at one nonce. A leaf double-signed by a faulty signer then
+  threatens only that nonce:
+  - `FS_Bug_ReuseOld_NoRange`: without the range check, a stale signer reusing a leaf from
+    consumed nonce 0 lets the adversary forge an arbitrary transaction at nonce 1.
+  - `FS_ReuseOld_Range_NoReorg`: with the range check, the same signer fault is harmless.
+  - `FS_ReuseOld_Range_Reorg`: the same fault becomes exploitable again after a reorg brings
+    nonce 0 back.
+- So the range check bounds damage. It does not replace signer durability, and "consumed"
+  means **final**, not "included".
+
+**What it does not buy:**
+- `TXPARAM(0x01)` is the **transaction's** nonce, the sender's. Used as a paymaster for other
+  senders, the measured account would key its leaves to someone else's nonce (§9, M1).
+- Cross-chain and cross-account replay are already prevented by the signature hash, not by the
+  range.
+
+## 5. Invariants
+
+| ID | Invariant | Enforced by | Evidence |
+|---|---|---|---|
+| I-01 | Consumed keys never return (`U` monotone) | **Signer only** | [MC] `ConsumedMonotone` holds in `FS_Safe_A`/`FS_Safe_B`; violated by `FS_Bug_UnconsumeOnReorg_Mono`. [MC] `KeyStore.tla` `MonoNext` under A-MONO (an existing result) |
+| I-02 | One message per key; retransmitting an identical signature is not signing | **Signer only** | [MC] `NoDoubleSign`; violated by `FS_Bug_ReleaseFirst`, `FS_Bug_ChainDerived`, `FS_Bug_UnconsumeOnReorg`, `FS_Bug_TwoChains_SeparateStores`. Retransmission is modelled: `Include` may re-include any released transaction |
+| I-03 | A signature for nonce `n` authorises nothing at another nonce | Protocol (signature hash) + verifier (range) | [SPEC]; [TEST] `replay_against_advanced_nonce` rejected (`NONCE_MISMATCH_TOO_LOW`); [MC] `Authentic` |
+| I-04 | Reorgs never release keys | **Signer only** | [MC] `FS_Bug_UnconsumeOnReorg`: Sign, Include, Reorg, Sign gives a double-signed leaf in 4 steps |
+| I-05 | Removing `VERIFY` frames leaves execution unchanged | Protocol (`VERIFY` = `STATICCALL`, only `APPROVE` writes) | [SPEC]. The design adds no `VERIFY` writes. [INSP] the measured account writes nothing |
+| I-06 | Authentication commits to every later `SENDER` frame and every execution-relevant field | Signature hash (strategy A) or the account's digest (strategy B) | [SPEC] Execution Approval section; [MC] `FS_Bug_B_NoFrames`, `FS_Bug_B_NoCap` |
+| I-07 | No interchange across accounts, chains, trees, epochs or purposes | Signature hash (chain, sender) + per-namespace keys | [TEST] cross-chain, cross-account, other-tree and wrong-root cases rejected; [MC] `FS_Bug_TwoChains_SeparateStores` (one key, two nonce sequences, two stores) violates `NoDoubleSign` in 2 steps |
+| I-08 | Recovery restores capacity without reviving retired authority | Verifier (active tree only) + finality | [MC] `FS_Bug_RotKeepsOld`; `FS_Bug_LeakBeforeFinal` (a leaked retired tree is active again on a fork that drops the rotation) |
+| I-09 | Crash, restore or concurrency never permits reuse | **Signer only** | [MC] `FS_Bug_ReleaseFirst`, `FS_Bug_ChainDerived`, `FS_Bug_Restore`; existing `KeyStore.tla` (`KS_AMONO*` hold, `KS_ALL`/`KS_PARTIAL`/`KS_RACE` violate); [TEST] `rust/tests/keystore_crash.rs` |
+| I-10 | Exactly which approvals consume the nonce | Protocol | [SPEC] §3 |
+
+## 6. Model: `tla/FrameSigner.tla`
+
+**Separate state machines:**
+- **Signer.** Durable `U`, volatile `vol`, backups.
+- **Chain per domain.** A sequence of blocks, nonce = position, reorgs, a moving base fee, and
+  rotations authorised by a recovery key.
+- **Adversary.** It keeps every released signature, including those from orphaned blocks. It
+  builds blocks and includes any admissible transaction it can construct.
+
+**Cryptographic assumptions, stated rather than proved:**
+- **C1.** Two messages on one leaf let the adversary sign anything on that leaf.
+- **C2.** Trees are independent.
+- **C3.** The recovery key is not forged.
+- **C4.** The signed digest is `Msg(tx)`.
+- **Leaked.** A retired tree's secret may be learnt, since compromise is the usual reason to
+  rotate.
+
+**Constants.** `K = 2`, two nonces per tree, two trees, three blocks, two execution choices,
+two fee levels. Where enabled: one reorg of depth ≤ 2, one crash, one restore. Liveness runs
+have no reorgs or crashes, one execution choice and one nonce per tree.
+
+| Config | Change from the safe model | Checks | Result | Distinct states | Counterexample |
+|---|---|---|---|---|---|
+| `FS_Safe_A` | none: sign the canonical hash | TypeOK, NoDoubleSign, Authentic, ConsumedMonotone | holds | 8,978,458 | |
+| `FS_Safe_B` | fee-agnostic digest over frames + cap, cap checked | same | holds | 18,430,626 | |
+| `FS_TwoChains_SharedStore` | one key on two chains, one consumed set | TypeOK, NoDoubleSign, Authentic | holds | 2,832,898 | |
+| `FS_ReuseOld_Range_NoReorg` | stale signer reuses an old leaf; range check; no reorg | Authentic | holds | 1,778,798 | |
+| `FS_Bug_ReleaseFirst` | release before persisting | NoDoubleSign | violated | 118 | Sign, Crash, Sign |
+| `FS_Bug_ChainDerived` | allocation from chain nonce + memory only | NoDoubleSign | violated | 95 | Sign, Crash, Sign |
+| `FS_Bug_UnconsumeOnReorg` | reorged leaves returned to the free set | NoDoubleSign | violated | 276 | Sign, Include, Reorg, Sign |
+| `FS_Bug_UnconsumeOnReorg_Mono` | same | ConsumedMonotone | violated | 80 | Sign, Include, Reorg |
+| `FS_Bug_Restore` | durable store restored from a backup | Authentic | violated | 505 | Sign, Restore, Sign, Include (forged) |
+| `FS_Bug_ReuseOld_NoRange` | stale leaf reuse, no range check | Authentic | violated | 326 | Sign, Include, ReuseOld, Include (forged) |
+| `FS_ReuseOld_Range_Reorg` | stale leaf reuse, range check, reorg | Authentic | violated | 1,171 | Sign, Include, ReuseOld, Reorg, Include (forged) |
+| `FS_Bug_B_NoFrames` | B digest omits the frames | Authentic | violated | 22 | Sign, Include (other frames) |
+| `FS_Bug_B_NoCap` | B cap not enforced | Authentic | violated | 16 | Sign, Include (fee above cap) |
+| `FS_Bug_RotKeepsOld` | verifier still accepts the retired tree | Authentic | violated | 86,836 | RotateAuth, Include, Sign, Include, Sign, Include, Leak, Reorg, Include (old tree) |
+| `FS_Bug_LeakBeforeFinal` | retired tree leaks before the rotation is final | Authentic | violated | 2,532 | RotateAuth, Include, Leak, Reorg, Include (forged on old tree) |
+| `FS_Bug_TwoChains_SeparateStores` | one key on two chains, a store per chain | NoDoubleSign | violated | 27 | Sign (A, nonce 0), Sign (B, nonce 0): leaf 0 twice |
+| `FS_Live_Rot` | rotation on exhaustion; SF inclusion; fee low infinitely often | Progress | holds | | |
+| `FS_Live_NoRot` | no rotation | Progress | violated | 22 | tree exhausted |
+| `FS_Live_K1_FeeFairness` | `K = 1` | Progress | holds | | retransmission suffices |
+| `FS_Live_NoFeeFairness` | `K = 1`, the base fee may stay high | Progress | violated | 34 | the only leaf was signed at the low fee |
+| `FS_Live_K2_NoFeeFairness` | `K = 2`, the base fee may stay high | Progress | holds | | the second leaf signs the top fee |
+
+**Fairness.**
+- Strong fairness on inclusion: a transaction includable infinitely often is eventually
+  included. Weak fairness is not enough. TLC found a cycle in which the base fee flips and the
+  transaction is never continuously includable.
+- Weak fairness on signing and on rotation.
+- `FeeFairness`: the base fee returns to its minimum infinitely often.
+
+**Liveness conclusion [MC]:**
+- `K` buys fee responsiveness, not liveness. With `K = 1` an account makes progress as long as
+  the fee it signed eventually clears.
+- `K` must be at least the number of fee steps the wallet may need before the fee falls back.
+- Rotations are a finite resource. The first `FS_Live_Rot` run used a rotation early and
+  stalled when the second tree ran out.
+
+**Limits.**
+- Small bounds and one key per domain.
+- Fee levels are abstract.
+- The digest is a tuple. Hash collisions and LMS internals are out of scope (C1–C4).
+- Paymasters are not modelled; see M1 in §9.
+
+## 7. Fee replacement: strategy A versus strategy B
+
+**Strategy A: sign the canonical signature hash (`TXPARAM(0x08)`).**
+- Every distinct variant costs a leaf. Retransmitting the same bytes costs none.
+- Nothing new to get wrong in the digest: the protocol defines it.
+- `K` caps the number of variants per nonce.
+- **[TEST]** Measured on EELS and Nethermind (`frame/README.md`).
+- **[MC]** `FS_Safe_A`.
+
+**Strategy B: a fee-agnostic digest computed by the account.**
+- The signature is verified over `D = H(domain ‖ chain_id ‖ sender ‖ nonce ‖ frames ‖ cap ‖ …)`
+  and the account checks `TXPARAM(0x04) ≤ cap`.
+- EIP-8141's `max_fee` is a **total** in wei, not a per-gas price, so one comparison bounds the
+  payer's whole exposure.
+- **[MC]** `FS_Safe_B` holds. `FS_Bug_B_NoFrames` and `FS_Bug_B_NoCap` show that omitting the
+  frames or the cap check is enough to break it.
+
+**What `D` must cover [SPEC + INSP]:**
+- `chain_id` (via `CHAINID`), `sender`, `nonce`.
+- For **every** frame: `mode`, `flags`, `target`, both `limits`, `value` and `data`.
+  - Leaving out the `SENDER` frames' gas limits lets a relayer starve them. The transaction is
+    included, execution fails, the nonce is consumed and fees are charged.
+  - Leaving out `VERIFY`/`pay` frames lets a relayer change who pays, and in what order.
+- The atomic-batch flags.
+- `blob_versioned_hashes`.
+- The other signature entries and their schemes.
+- `max_priority_fee_per_gas` may be left out. It only splits a total already bounded by
+  `max_fee`.
+
+**Costs of B:**
+- Computing `D` in `VERIFY` means introspecting every frame (`FRAMEPARAM`, `FRAMEDATACOPY`)
+  and hashing it, which is **not measured**.
+- `D` must be a canonical encoding. It is a new, hand-written serialisation, and any omission
+  is an authorisation bug: the "unchecked fields" class the EIP warns about.
+
+**Recommendation.**
+- Strategy A by default, with `K` sized for the wallet's fee policy (§6, liveness).
+- Strategy B only with a published field list, a differential test of `D` against
+  `compute_sig_hash` with the fee fields masked, and the gas measured.
+- It is not recommended until those exist.
+
+## 8. Cross-client evidence
+
+**[TEST] EELS, `frame/eels_run.py --negative-only`** (`frame/results/eels-negative.csv`). H5/W2,
+account nonce 2, admissible leaves `[8, 12)`:
+
+| Case | Result | How |
+|---|---|---|
+| lower boundary `q = 8` | included | |
+| upper boundary `q = 11` | included | |
+| `q = 7`, `q = 12` | rejected | `VERIFY` frame failed |
+| signature for nonce 2 replayed at account nonce 3 | rejected | `NONCE_MISMATCH_TOO_LOW` (protocol) |
+| flipped bit in a chain value, the randomiser, or the auth path | rejected | `VERIFY` |
+| one trailing byte (committed length +1) | rejected | `VERIFY` (exact-length check) |
+| one byte truncated | rejected | `VERIFY` |
+| wrong tree root in storage | rejected | `VERIFY` |
+| valid signature from another tree with the same parameters | rejected | `VERIFY` |
+| signed for chain 2, run on chain 1 | rejected | `INVALID_CHAINID` (protocol) |
+| account A's signature bytes reused by account B with the same key | rejected | `VERIFY` (the sender is in the hash) |
+| `VERIFY` limit 50,000 | rejected | out of gas in `VERIFY` |
+
+**Nethermind** (`master-71667a0`; `frame/results/nethermind/`):
+- Pool admission and block inclusion for 10 valid transactions, all identical to EELS.
+- Pool refusal for an out-of-range leaf and for an over-budget `VERIFY`.
+- **The new EELS cases above have not been run on Nethermind.**
+
+**Not tested on any client:**
+- concurrent signing, crash during signing, exhausted allocation or tree, rotation, and reorgs.
+
+Those are signer-side or need a multi-block harness. They are covered only by the model and,
+for the Rust key store, by its own tests. The measured account has no rotation (§9, M2).
+
+## 9. Audit of the existing implementation
+
+| ID | Finding | Status |
+|---|---|---|
+| H1 | The Rust signer has no frame-transaction path. `reserve()` allocates sequentially, with no per-nonce window. `sync_with_chain` assumes leaf = nonce (`rust/src/keystore.rs:788`), which is true for `PQAuthorityAccount.sol` (`q == nonce`, line 356) but not for frames (`q ∈ [4n, 4n+4)`). `frame/lms.py` called the Rust crate "production signing" for frames; corrected. | [INSP] confirmed |
+| H2 | Rollback detection needs a witness replica on independent media. The spec says MUST (`protocol-spec.md` §7.2), but the key store defaults to none (`keystore.rs:442`) and checks independence by path only. With no witness, restoring a snapshot re-issues leaves: `KS_ALL`. | [INSP] confirmed |
+| M1 | `PqaaFrameAccount.yul` approves without checking `TXPARAM(0x02) == ADDRESS`. Used as a paymaster (`APPROVE_PAYMENT` does not require `resolved_target == tx.sender` [SPEC]), its range is keyed to other senders' nonces, so senders at the same nonce share its `K` leaves. Fix: require `TXPARAM(0x02) == ADDRESS()`, or a separate key namespace per sponsored sender. | [SPEC + INSP] |
+| M2 | The measured account has a fixed key (storage slots 0 and 1): no rotation, and exhaustion after `2^h / K` nonces (8 at H5). | [INSP] confirmed; documented |
+| M3 | The ERC-1271 path (leaf = nonce) and the frame path (`[4n, 4n+4)`) map the same leaves to different operations. One tree serving both guarantees reuse unless one store allocates for both. Use one tree per `(chain, account, purpose)`. | [INSP]; [MC] by analogy with `FS_Bug_TwoChains_SeparateStores` |
+| M4 | NIST SP 800-208 §8 expects key generation and signing in a hardware module, with no export or cloning of private state. The software key store (plaintext seed file, restorable backups) does not meet it. The repo cites SP 800-208 for the scheme and the encoding; no document should be read as claiming conformance. | [INSP]; SP 800-208 not re-read here |
+
+## 10. Separation from ERC-1271, ERC-8001 and ERC-8107
+
+| Layer | Authority | Key namespace |
+|---|---|---|
+| EIP-8141 | transaction authentication (`VERIFY`) | tree per `(chainId, sender)`, nonce-derived range |
+| ERC-1271 / PQAA account | contract signatures, grants | tree per account, leaf = account nonce, on-chain used-bitmap |
+| ERC-8001 | coordination intents, acceptances | signs through ERC-1271; same namespace as the account's 1271 path |
+| ERC-8107 | trust and participation | no signing key of its own |
+
+One LMS tree must not serve two of these allocation rules. The rules are independent functions
+from different counters to leaves, so one tree serving two of them reuses leaves by
+construction. Separate trees cost only key generation and a second root in storage. The
+domain-separated digests (EIP-712 domain, frame signature hash) already prevent cross-protocol
+*message* confusion. They do not prevent *leaf* reuse, which is the property that matters for
+one-time keys. No change to ERC-8001 or ERC-8107 is needed.
+
+## 11. Proposed EIP-8141 Security Considerations text
+
+> **Stateful signature schemes.** Some `ARBITRARY` schemes, such as LMS and XMSS (NIST SP
+> 800-208), use one-time keys: two signatures on different messages from one key can let an
+> attacker forge others. A `VERIFY` frame cannot record that a key was used, and a chain
+> reorganisation can make a consumed nonce, and every signature released for it, valid again.
+> The signer's durable record of used keys is therefore the only protection against reuse. A
+> key is used when a signature is first produced, before it is released, and it does not become
+> unused when the transaction is replaced, evicted, dropped or reorganised out. Retransmitting
+> an already-signed transaction does not use another key. Every other change, including a fee
+> bump, changes the signature hash and needs a new key. A verifier can limit the damage of a
+> signer failure by admitting only keys from a range derived from the transaction nonce
+> (`TXPARAM(0x01)`). A key whose nonce is final then authorises nothing, and a range of `K`
+> keys allows `K − 1` replacements per nonce. One set of keys should not serve more than one
+> sender, chain or nonce sequence. Accounts should provide a rotation or recovery path that does
+> not depend on the exhausted keys, and should treat a rotation as effective only once it is
+> final.
+
+This text proposes no consensus change, no `VERIFY` writes and no LMS-specific structure. It
+uses no MUST about wallets, which the protocol cannot enforce.
+
+## 12. Limitations and open questions
+
+- **No frame-capable durable signer exists** (H1). The frame results use `frame/lms.py`, a
+  test signer with no persistence. The next deliverable is the Rust key store's per-nonce window
+  allocation, frame signature hashing and `sync` by `⌊q / K⌋`. KeyStore.tla's model would need
+  the window rule added and re-checked.
+- Strategy B: no implementation and no gas measurement.
+- Nethermind has not run the new negative cases, reorgs or rotation.
+- The model's bounds (§6). Liveness assumes strong fairness on inclusion and that fees fall
+  back. Neither is guaranteed in a real fee market.
+- HSS (`L > 1`) to extend capacity is not supported by the account or the frame verifier.
+- Paymaster use (M1) and the account's missing rotation (M2) are design gaps in the
+  measurement account, not in the protocol.
+- SP 800-208 conformance (M4) is not claimed and not met.

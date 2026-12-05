@@ -84,11 +84,26 @@ All 10 have the same transaction hash, the same gas for each frame and the same 
 
 ### Negative cases (EELS)
 
-All rejected as `TYPE_6_INVALID_FRAME_EXECUTION` (VERIFY frame failed), with a valid control
-included (`results/eels-negative.csv`):
-- a leaf index just below and just above the nonce's range;
-- a single flipped bit in a chain value, the randomiser, or the authentication path;
-- a VERIFY execution limit (50,000) below what verification needs.
+`eels_run.py --negative-only` writes `results/eels-negative.csv`. It uses H5/W2 at account
+nonce 2, so the admissible leaves are `[8, 12)`.
+
+**Included:** both boundaries, `q = 8` and `q = 11`.
+
+**Rejected by the protocol:**
+- the nonce-2 transaction replayed at account nonce 3 (`NONCE_MISMATCH_TOO_LOW`);
+- a transaction signed for chain 2 run on chain 1 (`INVALID_CHAINID`).
+
+**Rejected by the account's `VERIFY` frame** (`TYPE_6_INVALID_FRAME_EXECUTION`):
+- `q = 7` and `q = 12`;
+- a flipped bit in a chain value, the randomiser or the authentication path;
+- one trailing byte, and one truncated byte, each with the committed length adjusted to match;
+- a wrong root in storage;
+- a valid signature from another tree with the same parameters;
+- account A's signature bytes replayed by account B, which holds the same key (the sender is
+  in the signed hash);
+- a `VERIFY` limit of 50,000.
+
+These cases have not been run on Nethermind.
 
 ## Reproduce
 
@@ -99,6 +114,7 @@ python3 frame/build.py                       # solc 0.8.30 --strict-assembly; wr
 git clone -b eips/bogota/eip-8141 https://github.com/ethereum/execution-specs eels   # @ 52ca492
 (cd eels && uvx uv@latest sync)              # EELS needs uv >= 0.13.4
 eels/.venv/bin/python frame/eels_run.py      # writes frame/results/eels-*.csv
+eels/.venv/bin/python frame/eels_run.py --negative-only   # admissibility and replay cases only
 
 git clone https://github.com/NethermindEth/nethermind   # @ 71667a0, for Chains/spaceneth.json
 eels/.venv/bin/python frame/nethermind_run.py chainspec --spaceneth nethermind/src/Nethermind/Chains/spaceneth.json

@@ -4,6 +4,27 @@ All results are [MC]: bounded model checking, not proofs.
 
 | config | checked | result | distinct states | TLC wall time | trace length |
 |---|---|---|---|---|---|
+| FS_Bug_B_NoCap | Authentic | VIOLATED: Authentic | 16 | 0s | 3 |
+| FS_Bug_B_NoFrames | Authentic | VIOLATED: Authentic | 22 | 0s | 3 |
+| FS_Bug_ChainDerived | TypeOK | VIOLATED: NoDoubleSign | 95 | 0s | 4 |
+| FS_Bug_LeakBeforeFinal | Authentic | VIOLATED: Authentic | 2532 | 1s | 6 |
+| FS_Bug_ReleaseFirst | TypeOK | VIOLATED: NoDoubleSign | 118 | 1s | 4 |
+| FS_Bug_Restore | Authentic | VIOLATED: Authentic | 505 | 1s | 5 |
+| FS_Bug_ReuseOld_NoRange | Authentic | VIOLATED: Authentic | 326 | 1s | 5 |
+| FS_Bug_RotKeepsOld | Authentic | VIOLATED: Authentic | 86836 | 15s | 10 |
+| FS_Bug_TwoChains_SeparateStores | NoDoubleSign | VIOLATED: NoDoubleSign | 27 | 0s | 3 |
+| FS_Bug_UnconsumeOnReorg | NoDoubleSign | VIOLATED: NoDoubleSign | 276 | 1s | 5 |
+| FS_Bug_UnconsumeOnReorg_Mono | ConsumedMonotone | VIOLATED: ConsumedMonotone | 80 | 1s | 4 |
+| FS_Live_K1_FeeFairness | Progress | holds | 34 | 0s |  |
+| FS_Live_K2_NoFeeFairness | Progress | holds | 166 | 1s |  |
+| FS_Live_NoFeeFairness | Progress | VIOLATED: Progress | 34 | 1s | 3 |
+| FS_Live_NoRot | Progress | VIOLATED: Progress | 22 | 1s | 4 |
+| FS_Live_Rot | Progress | holds | 166 | 1s |  |
+| FS_ReuseOld_Range_NoReorg | Authentic | holds | 1778798 | 331s |  |
+| FS_ReuseOld_Range_Reorg | Authentic | VIOLATED: Authentic | 1171 | 1s | 6 |
+| FS_Safe_A | TypeOK ConsumedMonotone | holds | 8978458 | 814s |  |
+| FS_Safe_B | TypeOK ConsumedMonotone | holds | 18430626 | 2705s |  |
+| FS_TwoChains_SharedStore | TypeOK | holds | 2832898 | 428s |  |
 | KS_ALL | TypeOK P1 | VIOLATED: P1 | 622035 | 6s | 22 |
 | KS_AMONO | TypeOK P1 P1Bound CrashWaste NoSyncJump MonoNext | holds | 28861197 | 521s |  |
 | KS_AMONO_L | TypeOK P1 P1Bound CrashWaste NoSyncJump MonoNext | holds | 68725662 | 1622s |  |

@@ -10,6 +10,8 @@ it is a proof. The spec is [`docs/protocol-spec.md`](../docs/protocol-spec.md) o
 | `KeyStore.tla` | Signer key store, spec §7 (property P1, crash/rollback rules, A-MONO) |
 | `Account.tla` | On-chain account, spec §4–§6, adversarial environment (P2–P9) |
 | `MCAccount.tla` | Concrete constants for the `MC_*.cfg` configurations |
+| `FrameSigner.tla` | Nonce-bound one-time keys for EIP-8141 frame transactions: signer, chain with reorgs and rotation, adversarial builder (§8) |
+| `FS_*.cfg`, `gen_frame.py` | Its configurations and their generator |
 | `KS_*.cfg`, `MC_*.cfg` | One TLC configuration per check |
 | `results/*.out` | TLC output, including every counterexample trace |
 | `results/SUMMARY.md` | Table generated from `results/*.out` by `summarize.py` |
@@ -333,3 +335,44 @@ effect-level property is needed.
   plus serialised writes (issues S1, S2).
 - **Liveness** relies on the fairness assumptions in §4 and is checked only on the small
   `MC_Live*` models.
+
+## 8. FrameSigner.tla (EIP-8141 frame transactions)
+
+`FrameSigner.tla` is the EIP-8141 counterpart of `Account.tla`. It is the account in
+`frame/yul/PqaaFrameAccount.yul`, generalised to `n₀`, rotation and two fee strategies. It
+models:
+- **The signer:** a durable consumed set, volatile state, backups.
+- **The chain, one per domain:** nonce = block position, bounded reorgs, a moving base fee, and
+  rotations authorised by a separate recovery key.
+- **An adversarial builder:** it knows every signature ever released and includes any
+  admissible transaction it can build.
+
+There is no mempool constraint, because a builder is not bound by mempool policy.
+
+The cryptographic assumptions (C1–C4), every configuration, its result and its counterexample
+are in [`docs/stateful-signer-security.md`](../docs/stateful-signer-security.md) §6. Every
+result is [MC], from `./run.sh FrameSigner <config>`, with configurations written by
+`./gen_frame.py`.
+
+**Holds:**
+- `FS_Safe_A` and `FS_Safe_B`, for `NoDoubleSign`, `Authentic` and `ConsumedMonotone`.
+- `FS_TwoChains_SharedStore`.
+- `FS_ReuseOld_Range_NoReorg`.
+- `FS_Live_Rot`, `FS_Live_K1_FeeFairness` and `FS_Live_K2_NoFeeFairness`, for `Progress`.
+
+**Must fail, and does:**
+- **Signer faults:**
+  - `FS_Bug_ReleaseFirst`, `FS_Bug_ChainDerived` and `FS_Bug_UnconsumeOnReorg(_Mono)`;
+  - `FS_Bug_Restore`.
+- **Verifier faults:**
+  - `FS_Bug_ReuseOld_NoRange`, plus `FS_ReuseOld_Range_Reorg`, where the range check alone is
+    not enough under reorgs;
+  - `FS_Bug_B_NoFrames` and `FS_Bug_B_NoCap`.
+- **Key and rotation faults:**
+  - `FS_Bug_TwoChains_SeparateStores`;
+  - `FS_Bug_RotKeepsOld` and `FS_Bug_LeakBeforeFinal`.
+- **Liveness:** `FS_Live_NoRot` and `FS_Live_NoFeeFairness`.
+
+Liveness needs strong fairness on inclusion. With weak fairness, TLC finds a cycle in which the
+base fee keeps flipping, so the transaction is never continuously includable.
+
