@@ -40,8 +40,9 @@ contract LmsMemDifferentialTest is Test {
         view
         returns (bytes memory pub, bytes memory sig)
     {
-        (LmsTestSigner.Key memory k, bytes32[] memory path) =
-            LmsTestSigner.syntheticKey(keccak256(abi.encode(seed)), bytes16(keccak256(abi.encode(seed, "id"))), lt, ot, q);
+        (LmsTestSigner.Key memory k, bytes32[] memory path) = LmsTestSigner.syntheticKey(
+            keccak256(abi.encode(seed)), bytes16(keccak256(abi.encode(seed, "id"))), lt, ot, q
+        );
         pub = LmsTestSigner.publicKey(k);
         sig = abi.encodePacked(
             uint32(0), LmsTestSigner.signLms(k, q, abi.encodePacked(m), LmsTestSigner.randomiser(k, q), path)
@@ -103,10 +104,13 @@ contract LmsMemDifferentialTest is Test {
     }
 
     /// Arbitrary bytes under a well-formed public key header, so the length and type checks run.
-    function testFuzz_arbitrary_wellformed_pub_agree(uint8 ltRaw, uint8 otRaw, bytes32 root, bytes32 m, bytes memory sig)
-        public
-        view
-    {
+    function testFuzz_arbitrary_wellformed_pub_agree(
+        uint8 ltRaw,
+        uint8 otRaw,
+        bytes32 root,
+        bytes32 m,
+        bytes memory sig
+    ) public view {
         uint32 lt = uint32(bound(ltRaw, 4, 10));
         uint32 ot = uint32(bound(otRaw, 0, 5));
         bytes memory pub = abi.encodePacked(uint32(1), lt, ot, bytes16(root), root);

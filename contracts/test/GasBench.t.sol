@@ -71,9 +71,7 @@ contract GasBench is Test {
         string memory row = string.concat(
             vm.toString(5 * (uint256(lt) - 4)), ",", vm.toString(uint256(1) << (ot - 1)), ",", vm.toString(a[7]), ","
         );
-        row = string.concat(
-            row, vm.toString(a[0] / SAMPLES), ",", vm.toString(a[1]), ",", vm.toString(a[2]), ","
-        );
+        row = string.concat(row, vm.toString(a[0] / SAMPLES), ",", vm.toString(a[1]), ",", vm.toString(a[2]), ",");
         return string.concat(
             row,
             vm.toString(a[3] / SAMPLES),

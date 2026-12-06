@@ -1,9 +1,5 @@
 # PQAA: a brief for reviewers
 
-**Status:** draft for the repository owner. It has not been sent to anyone. It describes `main`
-as of the merge of PR #35. Every claim below is copied from a document in this repository,
-which is cited, and carries that document's evidence class.
-
 **What we ask of you:** read §1–§3 (about ten minutes), then answer whichever questions in §5
 fall in your area. Short answers help. "This is wrong because…" helps most.
 

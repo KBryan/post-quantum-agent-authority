@@ -24,7 +24,7 @@
 
 use pqaa_signer::keystore::{KeyStore, KeygenOptions, LeafState};
 use pqaa_signer::lms::{LmsType, OtsType};
-use std::io::{BufRead, BufReader};
+use std::io::{BufRead, BufReader, Read};
 use std::path::{Path, PathBuf};
 use std::process::{Command, Stdio};
 
@@ -89,6 +89,15 @@ fn run(primary: &Path, mode: Mode, digest: &[u8; 32], pause: Option<(&str, &str)
         cmd.env(k, v);
     }
     let mut child = cmd.spawn().unwrap();
+    // Drain stdout on its own thread while stderr is read here. Reading stderr to the end
+    // first would deadlock once stdout (a signature: about 4.7 kB) outgrows the pipe's
+    // buffer, which on some Linux hosts is smaller than that.
+    let mut stdout_pipe = child.stdout.take().unwrap();
+    let stdout_reader = std::thread::spawn(move || {
+        let mut out = Vec::new();
+        stdout_pipe.read_to_end(&mut out).unwrap();
+        out
+    });
     let mut err = BufReader::new(child.stderr.take().unwrap());
     let mut line = String::new();
     let mut stderr = String::new();
@@ -96,16 +105,18 @@ fn run(primary: &Path, mode: Mode, digest: &[u8; 32], pause: Option<(&str, &str)
         if let Some(at) = line.strip_prefix("PQAA_PAUSED ") {
             child.kill().unwrap(); // SIGKILL
             child.wait().unwrap();
+            stdout_reader.join().unwrap();
             return Outcome::Paused(at.trim().to_string());
         }
         stderr.push_str(&line);
         line.clear();
     }
-    let out = child.wait_with_output().unwrap();
-    if !out.status.success() {
+    let status = child.wait().unwrap();
+    let stdout = stdout_reader.join().unwrap();
+    if !status.success() {
         return Outcome::Refused(stderr);
     }
-    let v: serde_json::Value = serde_json::from_slice(&out.stdout).unwrap();
+    let v: serde_json::Value = serde_json::from_slice(&stdout).unwrap();
     Outcome::Finished(v["signature"].as_str().unwrap().to_string(), v["leaf"].as_u64().unwrap())
 }
 
