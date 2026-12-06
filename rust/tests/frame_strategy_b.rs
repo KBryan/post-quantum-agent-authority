@@ -21,13 +21,54 @@ fn digest_matches_reference() {
     }
 }
 
+/// Entries the protocol would refuse are refused by the encoder too, with the reference's error.
 #[test]
-fn non_arbitrary_entries_are_refused() {
+fn invalid_entries_are_refused() {
     let v = vectors();
-    for c in v["refused"].as_array().unwrap() {
+    let refused = v["refused"].as_array().unwrap();
+    assert_eq!(refused.len(), 8);
+    for c in refused {
         let tx = FrameTx::from_json(&c["tx"].to_string()).expect("parse");
-        assert_eq!(tx.fee_agnostic_digest(), Err(FrameError::NotArbitrary(1)), "{}", c["name"]);
+        let i = c["entry"].as_u64().unwrap() as usize;
+        let want = match c["error"].as_str().unwrap() {
+            "BadSigner" => FrameError::BadSigner(i),
+            "BadSignatureLength" => FrameError::BadSignatureLength(i),
+            "UnknownScheme" => FrameError::UnknownScheme(i),
+            "ZeroMsg" => FrameError::ZeroMsg(i),
+            "ElisionMismatch" => FrameError::ElisionMismatch(i),
+            e => panic!("unknown error {e}"),
+        };
+        assert_eq!(tx.fee_agnostic_digest(), Err(want), "{}", c["name"]);
     }
+}
+
+/// A protocol-validated entry commits its resolved signer and msg but not its bytes: the
+/// sponsor re-signs each fee variant over the canonical hash, the LMS signature stays.
+#[test]
+fn protocol_validated_entry_commits_signer_not_bytes() {
+    let v = vectors();
+    let base =
+        v["cases"].as_array().unwrap().iter().find(|c| c["name"] == "secp_explicit_msg").unwrap()
+            ["tx"]
+            .clone();
+    let d = |t: &serde_json::Value| {
+        FrameTx::from_json(&t.to_string()).unwrap().fee_agnostic_digest().unwrap()
+    };
+    let d0 = d(&base);
+    let mut other_bytes = base.clone();
+    other_bytes["signatures"][1]["signature"] = format!("0x{}", "02".repeat(65)).into();
+    assert_eq!(d(&other_bytes), d0, "signature bytes are not in D");
+    for (field, value) in
+        [("signer", format!("0x{}", "e1".repeat(20))), ("msg", format!("0x{}", "23".repeat(32)))]
+    {
+        let mut t = base.clone();
+        t["signatures"][1][field] = value.into();
+        assert_ne!(d(&t), d0, "{field} is in D");
+    }
+    let mut p256 = base.clone();
+    p256["signatures"][1]["scheme"] = 2.into();
+    p256["signatures"][1]["signature"] = format!("0x{}", "01".repeat(128)).into();
+    assert_ne!(d(&p256), d0, "the scheme is in D");
 }
 
 /// Fees are out of `D`; every other field is in it. Unlike the canonical hash, a different

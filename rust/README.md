@@ -237,7 +237,8 @@ leaves or produce a signature the account rejects.
 - `--strategy b` signs the fee-agnostic digest of `frame/STRATEGY_B.md` (for
   `frame/yul/PqaaFrameAccountB.yul`) instead of the canonical hash. It refuses, before using a
   leaf, a transaction whose VERIFY frame does not carry a 32-byte fee cap, or whose `maxFee` is
-  above the cap. Fee variants share one digest, so they re-sign one leaf (`"reused": true`).
+  above the cap, or whose cap equals the recovery tag (`PqaaFrameAccountRB` routes that to its
+  recovery path). Fee variants share one digest, so they re-sign one leaf (`"reused": true`).
 - Sync with a **final** account nonce: a reorg can bring back a nonce whose window a sync
   burnt, and the signer will then refuse new variants for it.
 
@@ -495,7 +496,7 @@ pausing build never replaces `target/release/pqaa`).
 | Committed `rust-lms.json` equals the generator's output; CLI `digest` matches the KATs | [TEST] | `tests/vectors_cli.rs` |
 | `rust-lms.json` against **Solidity**: 28 positive sigs pass `LmsVerifier.verifySingleLevel`, 27 negatives fail `verifyHss`, all EIP-712 KATs equal `PQAuthorityAccount.hashTypedData`/`domainSeparator` (2 domains), FFI end-to-end `keygen → digest execute → reserve/sign → execute` succeeds and replay reverts | [TEST] run once, by hand | `xcheck/RustXCheck.t.sol` (see below) |
 | EIP-8141 signature hash equals EELS `compute_frame_signature_hash` (`eips/bogota/eip-8141` @ 52ca492) on 11 transactions: PQAA shapes, elided lengths 0/127/128/255/256, explicit `msg`, an EOA-sponsored rotation with an elided secp256k1 entry, max values, many frames, blobs; each of 14 field changes changes the hash | [TEST] differential | `tests/frame_sighash.rs` (vectors: `frame/sighash_vectors.py`) |
-| Strategy B digest (`FrameTx::fee_agnostic_digest`) equals the Python reference `frame/strategy_b.py` on 14 vectors (other modes and flags, explicit-`msg` entries, blobs, maximum values, 8 frames); 18 field changes each change it, fee changes do not; non-`ARBITRARY` entries refused | [TEST] differential | `tests/frame_strategy_b.rs` (vectors: `frame/strategy_b_vectors.py`) |
+| Strategy B digest (`FrameTx::fee_agnostic_digest`) (v2) equals the Python reference `frame/strategy_b.py` on 20 vectors (other modes and flags, explicit-`msg` entries, blobs, maximum values, 8 frames, secp256k1 and P256 entries); 18 field changes each change it, fee changes do not; a protocol-validated entry's signer, `msg` and scheme change it, its bytes do not; 8 entries the protocol would refuse are refused with the reference's error | [TEST] differential | `tests/frame_strategy_b.rs` (vectors: `frame/strategy_b_vectors.py`) |
 | Frame keys: leaves only in the nonce's window; `K` variants then refusal; retry re-signs with identical bytes and no new leaf; skip ahead burns, never reuses; sync burns only dead windows; `n₀`, range, purpose refusals; params survive reopen; rollback of the primary detected | [TEST] | `tests/frame_keystore.rs` |
 | Frame keys: `key.json` edited to 5 other `(K, n₀)` values, then signing nonces 0..5 under each: no leaf twice | [TEST] | `tampered_params_never_reuse` |
 | Frame keys: 8 threads, each with its own store handle, sign 6 variants over 3 nonces: no leaf twice, every leaf in its window | [TEST] | `concurrent_signers_never_share_a_leaf` |

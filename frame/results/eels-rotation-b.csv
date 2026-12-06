@@ -1,0 +1,43 @@
+case,expect,got,n0_after,recovery_floor_after,retired_trees_after,account_nonce_after,ok
+lifecycle_b,"[[1, 1], [1, 1], [1, 1], 'rejected', 'rejected', [1, 1], [1, 1], [1, 1]]","[[1, 1], [1, 1], [1, 1], 'rejected', 'rejected', [1, 1], [1, 1], [1, 1]]",6,2,2,7,True
+fee_variant_max_fee_at_cap,"[[1, 1]]","[[1, 1]]",0,0,0,2,True
+fee_variant_half_cap,"[[1, 1]]","[[1, 1]]",0,0,0,2,True
+fee_variant_other_priority_fee,"[[1, 1]]","[[1, 1]]",0,0,0,2,True
+fee_over_cap,['rejected'],['rejected'],0,0,0,1,True
+fee_variants_after_rotation_share_a_leaf,"[[1, 1], [1, 1]]","[[1, 1], [1, 1]]",2,1,1,3,True
+canonical_hash_on_operational_path,['rejected'],['rejected'],0,0,0,1,True
+digest_d_on_recovery_path,['rejected'],['rejected'],0,0,0,1,True
+operational_data_empty,['rejected'],['rejected'],0,0,0,1,True
+cap_equal_to_recovery_tag,['rejected'],['rejected'],0,0,0,1,True
+rotate_authorised_by_operational_key,"[[1, 0]]","[[1, 0]]",0,0,0,2,True
+recovery_then_payment,['rejected'],['rejected'],0,0,0,1,True
+recovery_leaf_reused_after_rotation,"[[1, 1], 'rejected']","[[1, 1], 'rejected']",2,1,1,2,True
+rotate_back_to_retired_tree,"[[1, 1], [1, 0]]","[[1, 1], [1, 0]]",2,1,1,3,True
+new_tree_nonce_below_n0,['rejected'],['rejected'],4,1,0,3,True
+drained_eoa_sponsored_rotation_then_contract_sponsored_b,"[[1, 1, 1], [1, 1, 1]]","[[1, 1, 1], [1, 1, 1]]",2,1,1,3,True
+drained_sig_sponsored_rotation,"[[1, 1, 1]]","[[1, 1, 1]]",2,1,1,2,True
+drained_eoa_sponsored_rotation_then_eoa_sponsored_b,"[[1, 1, 1], [1, 1, 1]]","[[1, 1, 1], [1, 1, 1]]",2,1,1,3,True
+rb_drained_eoa_sponsored_operational,"[[1, 1, 1]]","[[1, 1, 1]]",0,0,0,2,True
+rb_drained_eoa_sponsored_operational_fee_variant,"[[1, 1, 1]]","[[1, 1, 1]]",0,0,0,2,True
+rb_drained_sig_sponsored_operational,"[[1, 1, 1]]","[[1, 1, 1]]",0,0,0,2,True
+rb_drained_sig_sponsored_operational_fee_variant,"[[1, 1, 1]]","[[1, 1, 1]]",0,0,0,2,True
+rb_drained_p256_sponsored_operational,"[[1, 1, 1]]","[[1, 1, 1]]",0,0,0,2,True
+rb_drained_p256_sponsored_operational_fee_variant,"[[1, 1, 1]]","[[1, 1, 1]]",0,0,0,2,True
+rb_unused_secp_entry_signer_swapped,['rejected'],['rejected'],0,0,0,1,True
+rb_unused_secp_entry_control,"[[1, 1, 1]]","[[1, 1, 1]]",0,0,0,2,True
+rb_unused_p256_entry_signer_swapped,['rejected'],['rejected'],0,0,0,1,True
+rb_unused_p256_entry_control,"[[1, 1, 1]]","[[1, 1, 1]]",0,0,0,2,True
+b_drained_eoa_sponsored_operational,"[[1, 1, 1]]","[[1, 1, 1]]",0,0,0,2,True
+b_drained_eoa_sponsored_operational_fee_variant,"[[1, 1, 1]]","[[1, 1, 1]]",0,0,0,2,True
+b_drained_sig_sponsored_operational,"[[1, 1, 1]]","[[1, 1, 1]]",0,0,0,2,True
+b_drained_sig_sponsored_operational_fee_variant,"[[1, 1, 1]]","[[1, 1, 1]]",0,0,0,2,True
+b_drained_p256_sponsored_operational,"[[1, 1, 1]]","[[1, 1, 1]]",0,0,0,2,True
+b_drained_p256_sponsored_operational_fee_variant,"[[1, 1, 1]]","[[1, 1, 1]]",0,0,0,2,True
+b_unused_secp_entry_signer_swapped,['rejected'],['rejected'],0,0,0,1,True
+b_unused_secp_entry_control,"[[1, 1, 1]]","[[1, 1, 1]]",0,0,0,2,True
+b_unused_p256_entry_signer_swapped,['rejected'],['rejected'],0,0,0,1,True
+b_unused_p256_entry_control,"[[1, 1, 1]]","[[1, 1, 1]]",0,0,0,2,True
+p256_sponsor_other_p256_key,['rejected'],['rejected'],0,0,0,1,True
+p256_sponsor_secp256k1_entry,['rejected'],['rejected'],0,0,0,1,True
+drained_p256_sponsored_rotation,"[[1, 1, 1]]","[[1, 1, 1]]",2,1,1,2,True
+cross_chain_b,['rejected'],['rejected'],0,0,0,1,True

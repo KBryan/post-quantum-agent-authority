@@ -1,4 +1,4 @@
-# Strategy B: a fee-agnostic digest for PQAA frame transactions (v1)
+# Strategy B: a fee-agnostic digest for PQAA frame transactions (v2)
 
 Under strategy A, the LMS signature covers EIP-8141's canonical signature hash. That hash
 commits to `max_fee` and `max_priority_fee_per_gas`, so every fee bump is a new message and costs
@@ -17,14 +17,14 @@ This is a research artifact: not audited, and not part of any standard.
 
 | # | Word | Source on chain |
 |---|---|---|
-| 1 | `TAG = keccak256("PQAA frame transaction, fee-agnostic digest, v1")` | constant |
+| 1 | `TAG = keccak256("PQAA frame transaction, fee-agnostic digest, v2")` | constant |
 | 2 | chain id | `CHAINID` |
 | 3 | sender (left-padded) | `TXPARAM(0x02)` |
 | 4 | nonce | `TXPARAM(0x01)` |
 | 5 | `F`, the number of frames | `TXPARAM(0x09)` |
 | | for each frame: `mode`, `flags`, resolved target, execution gas limit, state gas limit, `value`, `keccak256(data)` | `FRAMEPARAM` 0x02, 0x03, 0x00, 0x01, 0x09, 0x08; `FRAMEDATACOPY` |
 | | `S`, the number of signature entries | `TXPARAM(0x0B)` |
-| | for each entry: `scheme`, `msg` (0 if empty), signature length | `SIGPARAM` 0x01, 0x02, 0x03 |
+| | for each entry: `scheme`, resolved signer, `msg` (0 if empty), signature length; see below | `SIGPARAM` 0x01, 0x00, 0x02, 0x03 |
 | | `B`, the number of blob versioned hashes, then each hash | `TXPARAM(0x07)`, `BLOBHASH` |
 
 Every list is preceded by its length, and every item has a fixed width (variable-length data
@@ -38,20 +38,53 @@ per-gas price, so this single comparison bounds what the payer can be charged. T
 **Left out on purpose:**
 - `max_fee` and `max_priority_fee_per_gas`. The cap bounds the first. The second only splits a
   total that `max_fee` already bounds.
-- The raw signature bytes of every entry. Only their length is in `D`, which fixes what the
-  payer is charged for them. The canonical hash leaves out the bytes of empty-`msg` entries in
-  the same way. Entry 0 is the account's own signature and cannot commit to itself.
+- The raw signature bytes of every entry. For an `ARBITRARY` entry only the length is in `D`,
+  which fixes what the payer is charged for them. The canonical hash leaves out the bytes of
+  empty-`msg` entries in the same way. Entry 0 is the account's own signature and cannot commit
+  to itself. For a protocol-validated entry, see below.
 
 **Resolved values.** `D` holds the resolved target: an empty target is the sender. On chain the
 empty form and the explicit form are the same frame, and no opcode can tell them apart. The
-same holds for an empty `msg` and an all-zero `msg`: `SIGPARAM` returns 0 for both. Every
-on-chain reader therefore sees those pairs as equal, and so does `D`. The canonical hash does
-not.
+same holds for a protocol-validated entry's signer: an empty `signer` and one equal to the
+sender resolve alike. Every on-chain reader therefore sees those pairs as equal, and so does
+`D`. The canonical hash does not. The explicit forms cost more calldata, so a relayer can switch
+between them and change the payer's charge, but only within `max_fee ≤ cap`. For a signer this
+is possible only on an explicit-`msg` entry: with an empty `msg` the entry's own signature
+covers its `signer` field.
 
-**Version 1 refuses protocol-validated entries** (`scheme ≠ 0`). Their resolved signer is known
-only after they are signed, and a digest a wallet cannot compute before signing is useless.
-Supporting them would mean committing to the entry's `signer` field, which `SIGPARAM` does not
-expose.
+`SIGPARAM` also reads an empty `msg` as 0. An explicit all-zero `msg` would collide with it, but
+EELS refuses one (`validate_signature`), and so do both off-chain encoders (`ZeroMsg`).
+
+**Signature entries (version 2).** Each entry contributes four words, the ones `SIGPARAM` can
+read for its scheme. EELS halts on a resolved-signer read of an `ARBITRARY` entry and on a
+length read of a protocol-validated one:
+
+| Scheme | Words |
+|---|---|
+| `ARBITRARY` (0) | `0`, 0, `msg`, signature length. `signer` must be empty (EELS) |
+| `SECP256K1` (1), `P256` (2) | `scheme`, resolved signer, `msg`, 0 |
+
+The resolved signer is the entry's `signer` field, or the sender if it is empty, as EELS
+`validate_signature` resolves it. The wallet knows it before anyone signs. A protocol-validated
+entry's length is fixed by its scheme (65 or 128 bytes), and its bytes are not in `D`. The
+protocol checks them against the resolved signer and `msg` before any frame runs, and no opcode
+reads them: `SIGPARAM`'s length and `SIGDATACOPY` halt for these schemes.
+
+What the bytes cost the payer: with an empty `msg` they are priced by length, so the scheme
+fixes it. With an explicit `msg` they are priced as calldata, so a re-signature (another ECDSA
+nonce) can change the cost by a few zero bytes. Only the entry's key holder can make one, and
+`max_fee ≤ cap` still bounds the charge. Leaving them
+out is what lets a sponsor (an EOA, or `SigSponsor`'s authoriser) re-sign each fee variant over
+the canonical hash while the LMS signature, and its leaf, stay the same. The Python and Rust
+encoders refuse entries the protocol would refuse: a non-empty `ARBITRARY` signer, a signer of
+another length, a wrong length for the scheme, an unknown scheme, an all-zero explicit `msg`.
+Both take an empty-`msg` entry's bytes as a length and an explicit-`msg` entry's as bytes, as
+the canonical hash does. For an explicit-`msg` protocol-validated entry that means the wallet
+needs the cosigner's bytes (or placeholder bytes of the right length) to compute `D`, though
+`D` does not depend on them.
+
+Version 1 had three words per entry and refused every protocol-validated entry. Its `TAG`
+differs, so no v1 signature is valid under v2.
 
 ## Why each field is there
 
@@ -62,6 +95,7 @@ expose.
 | frames: gas limits | starve the `SENDER` frames: the transaction is included, execution fails, the nonce is consumed and fees are charged |
 | frames: mode, flags, count, order | change who pays, add or drop frames, or move approvals (`FS_Bug_B_NoFrames`) |
 | signature entries: count, scheme, msg, length | add entries that change the payer's cost or the verification work |
+| signature entries: resolved signer | swap the party a frame trusts. A contract that reads an entry's signer (as `SigSponsor` does) would see whoever the relayer chose. `D` binds it even when no frame reads it |
 | blob hashes | attach blobs that the payer pays for |
 | cap (VERIFY data), and the cap check | charge any fee (`FS_Bug_B_NoCap`) |
 
@@ -70,7 +104,8 @@ expose.
 | Claim | Evidence |
 |---|---|
 | The Yul encoder computes the same `D` as `strategy_b.py` | [TEST] EELS: every included strategy-B transaction (45 measured, 14 in the case table) verifies a signature over the reference `D` |
-| The Rust encoder (`FrameTx::fee_agnostic_digest`) computes the same `D` as `strategy_b.py` | [TEST] 14 vectors from `strategy_b_vectors.py` (`rust/tests/frame_strategy_b.rs`) |
+| The Rust encoder (`FrameTx::fee_agnostic_digest`) computes the same `D` as `strategy_b.py` | [TEST] 20 vectors from `strategy_b_vectors.py` (`rust/tests/frame_strategy_b.rs`), 6 with protocol-validated entries; 8 invalid entries refused by both with the same error |
+| Protocol-validated entries work, and their resolved signer is in `D` | [TEST] EELS (`eels_rotation_b.py`), on `PqaaFrameAccountB` and `PqaaFrameAccountRB`: a drained account paid for by an EOA sponsor, by `SigSponsor` (secp256k1) and by `P256Sponsor` (P256), each at two fees with the same LMS bytes, is included. An unused secp256k1 or P256 entry whose signer is swapped after signing is rejected; its control is included. Rust: the signer and `msg` change `D`, the bytes do not. Nethermind: the same cases, identical. Rust end to end: `pqaa frame-sign --strategy b` signs an EOA-sponsored transaction, included; its fee variant reuses the leaf |
 | Rust equals Yul directly | [TEST] `rust_signer_e2e.py`: `pqaa frame-sign --strategy b` signatures are included on EELS |
 | Fees are out of `D`; every other field is in it | [TEST] Rust: 18 field changes each change `D`, fee changes do not. EELS: each of 10 changes made after signing is rejected, and its control (the same change, re-signed) is included, so the rejection comes from `D` alone |
 | One leaf serves every fee variant | [TEST] EELS: the same signature bytes are included at `max_fee` = cap, cap/2, and another priority fee. Rust end to end: four fee variants, one leaf (`reused`), all included |
@@ -85,9 +120,13 @@ transaction valid.
 ## Cost
 
 VERIFY gas, EELS, from `results/eels-strategy-b.csv` and `results/eels-strategy-b-scaling.csv`:
-- **About +1,300 gas over strategy A** for a two-frame transaction: 1,301–1,307 across H5/H10 ×
-  W1/W2/W4. This comes from a joint fit with a shared per-hash slope (266.6–267.1 gas per hash,
-  maximum residual 29).
+- **About +1,340 gas over strategy A** for a two-frame transaction. Version 1 measured
+  1,301–1,307 across H5/H10 × W1/W2/W4, from a joint fit with a shared per-hash slope
+  (266.6–267.1 gas per hash, maximum residual 29). Version 2 adds **35 gas per `ARBITRARY`
+  entry**: measured exactly on every H10 sample whose hash count is unchanged, and on every
+  scaling row with hashes subtracted (40 at 8 KiB of data, from memory expansion). The cost of
+  a protocol-validated entry (a resolved-signer read instead of a length read) is not
+  measured separately.
 - **+340 gas per additional frame.** From 2 to 8 frames it is exactly 340 per frame.
 - **About 0.36 gas per byte of frame data**, from copying, hashing and memory: +2.9k at 8 KiB.
 
@@ -118,6 +157,12 @@ limit), each of which is a new `D`.
 
 - Not audited. The encoding is hand-written: an omission is an authorisation bug, which is the
   class of risk the EIP warns about for unchecked fields.
-- Protocol-validated signature entries are not supported (see above).
+- A P256 entry and a secp256k1 entry cannot share a resolved signer (their keys hash to
+  different addresses), so the scheme word's role is tested off chain only.
+- Version 2 has had one independent review: no Critical, High or Medium issue. Its findings
+  are fixed (an all-zero explicit `msg`, and one input form in Python and Rust) or documented
+  above (resolved-signer forms, explicit-`msg` byte cost, gas per entry kind).
+- The rotation-capable variant is `PqaaFrameAccountRB` (`ROTATION.md`, "Strategy B"). It shares
+  this digest through `yul/fee_agnostic_digest.yul`.
 - Mempool replacement of a strategy-B transaction is not tested on Nethermind: the dev chain
   seals each transaction immediately.

@@ -122,6 +122,12 @@ EELS included it.
   slot limit still applies to the authoriser's own transactions: a second authorised
   transaction from another account is refused while the rotation is pending. The griefing
   above therefore needs the authoriser's cooperation.
+- **The same for a P256 key.** The protocol's default code accepts only secp256k1, so a P256
+  key (a passkey, a secure enclave) pays through code. `yul/P256Sponsor.yul` (76 bytes) is
+  `SigSponsor` checking for a P256 entry 1 (scheme 2) by its authoriser, whose address is
+  `keccak256(qx ‖ qy)[12:]`. On EELS and Nethermind, identically (`eels_rotation_b.py`): it
+  pays for a drained account's rotation and for its strategy-B transactions at two fees, and
+  refuses another P256 key and a secp256k1 entry.
 - **Use a plain EOA as the sponsor** (no code): the protocol's default VERIFY code approves
   payment if signature entry 1 is the EOA's secp256k1 signature over the canonical hash. It is
   not capped, and nobody else can spend its balance. Its frame costs 3,000 gas.
@@ -250,6 +256,79 @@ signature, correcting `n₀` in `key.json` does not help (the store refuses the 
 cannot be generated after the nonce is known, because the rotation carries it. The way out is
 another rotation (Phase 5 review, G4; `frame/results/nethermind-engine/rust-signer.json`, C4).
 
+## Strategy B: `PqaaFrameAccountRB`
+
+`yul/PqaaFrameAccountRB.yul` is this account with strategy B (`STRATEGY_B.md`) on the
+**operational** path. The recovery path and `rotate` are unchanged.
+
+| VERIFY data | Path | Signed message | Leaves |
+|---|---|---|---|
+| `RECOVERY_TAG` | recovery, exactly as above | the canonical signature hash | `q ≥ floor` |
+| any other 32 bytes | operational; the data is the fee cap, `max_fee ≤ cap` | `D`, the fee-agnostic digest | `[K(n − n₀), K(n − n₀) + K)` |
+| anything else | — | — | reverts |
+
+**Why the recovery path stays on the canonical hash.** Rotations are rare, so fee bumps costing
+recovery leaves matter little, and keeping the recovery path byte-for-byte R's keeps its
+review. (`D` v1 refused protocol-validated entries, which would also have shut out the EOA
+sponsor and `SigSponsor`; `D` v2 accepts them on the operational path.)
+
+**What that costs.** A cap equal to
+`RECOVERY_TAG` (about 1.1 × 10⁷⁷ wei) is routed to recovery and is therefore unusable; the Rust
+signer refuses it. A sponsored operational transaction from a zero-balance account must carry
+no value: Nethermind's pool refuses one whose value exceeds the sender's balance, though EELS
+includes it with that frame failing (found while testing).
+
+**Evidence.**
+- [TEST] EELS, `eels_rotation_b.py`, 42 cases (`results/eels-rotation-b.csv`):
+  - a lifecycle under B with two rotations;
+  - fee variants that share a leaf and a signature (identical bytes), and a fee over the cap;
+  - the two messages not mixing (a canonical-hash signature on the operational path, a `D`
+    signature on the recovery path);
+  - empty data, a cap equal to the tag, and the inherited recovery rules;
+  - a drained account recovered through an EOA sponsor, `SigSponsor` and `P256Sponsor`, then
+    operated through an EOA sponsor;
+  - `D` v2 on RB and on `PqaaFrameAccountB`: operational transactions of a drained account paid
+    by an EOA sponsor, `SigSponsor` and `P256Sponsor`, at two fees with the same LMS bytes; an
+    unused secp256k1 or P256 entry's signer swapped after signing (rejected) and its control;
+  - `P256Sponsor` refusing another P256 key and a secp256k1 entry.
+- [TEST] Nethermind: the same 42 cases (54 transactions, 37 included) agree with EELS on every
+  outcome, frame status, gas, event and final state (`nethermind_run.py rotation --strategy b`).
+  On one earlier run the node's first transaction after start-up was refused with
+  "validation-prefix simulation timed out", and the rest of that case followed from it; a
+  rerun on a fresh node agreed throughout. The time limit is a pool setting, not a rule of the
+  transaction.
+- [TEST] Rust end to end (`rust_signer_e2e.py` §10): in one block, `frame-sign --strategy b`
+  for T0, a `--recovery-floor` rotation, `--strategy b` for T1, and an EOA-sponsored
+  `--strategy b` for T1; fee variants re-sign their leaf; a cap equal to the tag is refused by
+  the signer.
+- **Cost.** An operational VERIFY costs 2,309 gas more than on `PqaaFrameAccountB` (93,785 →
+  96,094 at H5/W2, 179,386 → 181,695 at H10/W4, same `D` and leaf;
+  `results/eels-rotation-b-gas.csv`): the `n₀` read and the tag comparison.
+- **Independent review** (of the combination; the parts were reviewed before). It found no
+  Critical, High or Medium issue, and recompiled the account to the committed bytecode. It
+  checked that:
+  - a signature for one path is never accepted on the other (different keys, and messages
+    with distinct, injective preimages);
+  - the operational key cannot pass `rotate`'s frame-0 check (the routing depends only on
+    frame 0's data, and a failing VERIFY invalidates the transaction);
+  - every self-call still ends in `rotate`;
+  - `D`'s words, the frame-data hashing area, the signature and the verifier's scratch do not
+    overlap;
+  - the recovery path enforces everything R's does;
+  - the window and the floor behave as in R.
+
+  Its informational notes are inherited from R or B:
+  - **Deployment must keep the recovery `I` different from the initial operational `I`.**
+    Nothing on chain checks the initial state. Under RB the two paths sign *different
+    messages*, so a shared tree would sign `D` and the canonical hash with the same leaf:
+    one-time-key reuse.
+  - A tree must back one account only. `D` binds the sender, so a signature is never accepted
+    by another account, but the accounts' windows would overlap in the signer.
+  - Others can set what `D` leaves out: the priority fee up to the cap, other `ARBITRARY`
+    entries' bytes, and an empty versus an explicit sender target (`STRATEGY_B.md`).
+  - Large frame data raises the operational VERIFY's gas: `D` hashes every frame's data
+    inside VERIFY. The VERIFY gas limit is in `D`, so the signer must budget for it.
+
 ## Open
 
 - Not audited. Three independent reviews; the value-0 check added after the third has not been
@@ -261,9 +340,10 @@ another rotation (Phase 5 review, G4; `frame/results/nethermind-engine/rust-sign
   payment for anyone, which is fine in EELS but blockable in Nethermind's public mempool (see
   "Choosing a sponsor"). An EOA sponsor is not capped and works on EELS and Nethermind; a contract
   sponsor that checks its authoriser's signature works too, but holds one pending transaction
-  at a time. `SigSponsor` is a test contract: it has no spending limit, no key rotation of its
-  own and no replay protection beyond the sponsored transaction's nonce.
-- The account accepts only strategy A (the canonical hash). A strategy-B version has not been
-  built. `D` already covers the VERIFY frame's data, which is where the tag sits.
+  at a time. `SigSponsor` and `P256Sponsor` are test contracts: they have no spending limit,
+  no key rotation of their own and no replay protection beyond the sponsored transaction's
+  nonce.
+- `PqaaFrameAccountRB` (above) has had one independent review, of the account with `D` v1.
+  `D` v2 has had its own review (`STRATEGY_B.md`, "Open").
 - Recovery leaves and the floor are not in the TLA+ model. The model assumes the recovery key is
   safe (C3).

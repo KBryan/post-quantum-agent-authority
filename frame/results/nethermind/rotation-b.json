@@ -1,0 +1,2660 @@
+[
+  {
+    "case": "lifecycle_b",
+    "account": "0x9a9b000000000000000000000000000000000700",
+    "expect": [
+      [
+        1,
+        1
+      ],
+      [
+        1,
+        1
+      ],
+      [
+        1,
+        1
+      ],
+      "rejected",
+      "rejected",
+      [
+        1,
+        1
+      ],
+      [
+        1,
+        1
+      ],
+      [
+        1,
+        1
+      ]
+    ],
+    "nethermind": [
+      [
+        1,
+        1
+      ],
+      [
+        1,
+        1
+      ],
+      [
+        1,
+        1
+      ],
+      "rejected",
+      "rejected",
+      [
+        1,
+        1
+      ],
+      [
+        1,
+        1
+      ],
+      [
+        1,
+        1
+      ]
+    ],
+    "steps_same": true,
+    "state_same": true,
+    "matches_expect": true,
+    "steps": [
+      {
+        "nethermind": {
+          "outcome": "included",
+          "tx_hash": "0x2a547b37988b18ec9dbc14f396d979fc1beb8bd15fd310374412486e86eaca4b",
+          "frames": [
+            1,
+            1
+          ],
+          "frame_gas": [
+            90487,
+            3000
+          ],
+          "frame_state_gas": [
+            0,
+            0
+          ],
+          "rotated": []
+        },
+        "eels": {
+          "outcome": "included",
+          "tx_hash": "0x2a547b37988b18ec9dbc14f396d979fc1beb8bd15fd310374412486e86eaca4b",
+          "frames": [
+            1,
+            1
+          ],
+          "frame_gas": [
+            90487,
+            3000
+          ],
+          "frame_state_gas": [
+            0,
+            0
+          ]
+        },
+        "same": true
+      },
+      {
+        "nethermind": {
+          "outcome": "included",
+          "tx_hash": "0xd949980c3d206cbff1a16aa57cae5fa23eae45a646c8bdb44925b63b1fd452cf",
+          "frames": [
+            1,
+            1
+          ],
+          "frame_gas": [
+            89271,
+            63776
+          ],
+          "frame_state_gas": [
+            0,
+            293760
+          ],
+          "rotated": [
+            [
+              3,
+              1
+            ]
+          ]
+        },
+        "eels": {
+          "outcome": "included",
+          "tx_hash": "0xd949980c3d206cbff1a16aa57cae5fa23eae45a646c8bdb44925b63b1fd452cf",
+          "frames": [
+            1,
+            1
+          ],
+          "frame_gas": [
+            89271,
+            63776
+          ],
+          "frame_state_gas": [
+            0,
+            293760
+          ]
+        },
+        "same": true
+      },
+      {
+        "nethermind": {
+          "outcome": "included",
+          "tx_hash": "0xdaa51b216d04dc55aa71daba90563c3ff909e7e0b35f0f1b70af727978b8b6f3",
+          "frames": [
+            1,
+            1
+          ],
+          "frame_gas": [
+            90472,
+            3000
+          ],
+          "frame_state_gas": [
+            0,
+            0
+          ],
+          "rotated": []
+        },
+        "eels": {
+          "outcome": "included",
+          "tx_hash": "0xdaa51b216d04dc55aa71daba90563c3ff909e7e0b35f0f1b70af727978b8b6f3",
+          "frames": [
+            1,
+            1
+          ],
+          "frame_gas": [
+            90472,
+            3000
+          ],
+          "frame_state_gas": [
+            0,
+            0
+          ]
+        },
+        "same": true
+      },
+      {
+        "nethermind": {
+          "outcome": "rejected",
+          "pool_error": "frame transaction validation-prefix simulation failed, validation prefix frame reverted"
+        },
+        "eels": {
+          "outcome": "rejected",
+          "error": "[TransactionException.TYPE_6_INVALID_FRAME_EXECUTION] Failed transaction: FrameTransactionExecutionError('VERIFY frame failed')"
+        },
+        "same": true
+      },
+      {
+        "nethermind": {
+          "outcome": "rejected",
+          "pool_error": "frame transaction validation-prefix simulation failed, validation prefix frame reverted"
+        },
+        "eels": {
+          "outcome": "rejected",
+          "error": "[TransactionException.TYPE_6_INVALID_FRAME_EXECUTION] Failed transaction: FrameTransactionExecutionError('VERIFY frame failed')"
+        },
+        "same": true
+      },
+      {
+        "nethermind": {
+          "outcome": "included",
+          "tx_hash": "0xab13b03d5dfe2d6604e6af2b0086e9d7ee817018a50d2f56cf09f95e97734d41",
+          "frames": [
+            1,
+            1
+          ],
+          "frame_gas": [
+            96925,
+            3000
+          ],
+          "frame_state_gas": [
+            0,
+            0
+          ],
+          "rotated": []
+        },
+        "eels": {
+          "outcome": "included",
+          "tx_hash": "0xab13b03d5dfe2d6604e6af2b0086e9d7ee817018a50d2f56cf09f95e97734d41",
+          "frames": [
+            1,
+            1
+          ],
+          "frame_gas": [
+            96925,
+            3000
+          ],
+          "frame_state_gas": [
+            0,
+            0
+          ]
+        },
+        "same": true
+      },
+      {
+        "nethermind": {
+          "outcome": "included",
+          "tx_hash": "0x283ff21653b8958aab2dd3389fb71fca24d949fecbf4a739a6fb0f7afacc6baa",
+          "frames": [
+            1,
+            1
+          ],
+          "frame_gas": [
+            86883,
+            63776
+          ],
+          "frame_state_gas": [
+            0,
+            97920
+          ],
+          "rotated": [
+            [
+              6,
+              2
+            ]
+          ]
+        },
+        "eels": {
+          "outcome": "included",
+          "tx_hash": "0x283ff21653b8958aab2dd3389fb71fca24d949fecbf4a739a6fb0f7afacc6baa",
+          "frames": [
+            1,
+            1
+          ],
+          "frame_gas": [
+            86883,
+            63776
+          ],
+          "frame_state_gas": [
+            0,
+            97920
+          ]
+        },
+        "same": true
+      },
+      {
+        "nethermind": {
+          "outcome": "included",
+          "tx_hash": "0xa5b969f4c977d312b0efb410f07923b0468e57ee8c5f84cd286add73e830b9b8",
+          "frames": [
+            1,
+            1
+          ],
+          "frame_gas": [
+            92875,
+            3000
+          ],
+          "frame_state_gas": [
+            0,
+            0
+          ],
+          "rotated": []
+        },
+        "eels": {
+          "outcome": "included",
+          "tx_hash": "0xa5b969f4c977d312b0efb410f07923b0468e57ee8c5f84cd286add73e830b9b8",
+          "frames": [
+            1,
+            1
+          ],
+          "frame_gas": [
+            92875,
+            3000
+          ],
+          "frame_state_gas": [
+            0,
+            0
+          ]
+        },
+        "same": true
+      }
+    ],
+    "agree": true
+  },
+  {
+    "case": "fee_variant_max_fee_at_cap",
+    "account": "0x9a9b000000000000000000000000000000000701",
+    "expect": [
+      [
+        1,
+        1
+      ]
+    ],
+    "nethermind": [
+      [
+        1,
+        1
+      ]
+    ],
+    "steps_same": true,
+    "state_same": true,
+    "matches_expect": true,
+    "steps": [
+      {
+        "nethermind": {
+          "outcome": "included",
+          "tx_hash": "0x23646d98786ff869008809f296da22ff566b08e7dabb6d299bda31160954e30e",
+          "frames": [
+            1,
+            1
+          ],
+          "frame_gas": [
+            92890,
+            3000
+          ],
+          "frame_state_gas": [
+            0,
+            0
+          ],
+          "rotated": []
+        },
+        "eels": {
+          "outcome": "included",
+          "tx_hash": "0x23646d98786ff869008809f296da22ff566b08e7dabb6d299bda31160954e30e",
+          "frames": [
+            1,
+            1
+          ],
+          "frame_gas": [
+            92890,
+            3000
+          ],
+          "frame_state_gas": [
+            0,
+            0
+          ]
+        },
+        "same": true
+      }
+    ],
+    "agree": true
+  },
+  {
+    "case": "fee_variant_half_cap",
+    "account": "0x9a9b000000000000000000000000000000000702",
+    "expect": [
+      [
+        1,
+        1
+      ]
+    ],
+    "nethermind": [
+      [
+        1,
+        1
+      ]
+    ],
+    "steps_same": true,
+    "state_same": true,
+    "matches_expect": true,
+    "steps": [
+      {
+        "nethermind": {
+          "outcome": "included",
+          "tx_hash": "0x883273014e9c485527249bca4162e8b2ad35b307e1966907a90445a256b9927c",
+          "frames": [
+            1,
+            1
+          ],
+          "frame_gas": [
+            100900,
+            3000
+          ],
+          "frame_state_gas": [
+            0,
+            0
+          ],
+          "rotated": []
+        },
+        "eels": {
+          "outcome": "included",
+          "tx_hash": "0x883273014e9c485527249bca4162e8b2ad35b307e1966907a90445a256b9927c",
+          "frames": [
+            1,
+            1
+          ],
+          "frame_gas": [
+            100900,
+            3000
+          ],
+          "frame_state_gas": [
+            0,
+            0
+          ]
+        },
+        "same": true
+      }
+    ],
+    "agree": true
+  },
+  {
+    "case": "fee_variant_other_priority_fee",
+    "account": "0x9a9b000000000000000000000000000000000703",
+    "expect": [
+      [
+        1,
+        1
+      ]
+    ],
+    "nethermind": [
+      [
+        1,
+        1
+      ]
+    ],
+    "steps_same": true,
+    "state_same": true,
+    "matches_expect": true,
+    "steps": [
+      {
+        "nethermind": {
+          "outcome": "included",
+          "tx_hash": "0x8def18c31df4ef447268718628e624bbdd5b8d1f83900ab6e32df3ab8988ff61",
+          "frames": [
+            1,
+            1
+          ],
+          "frame_gas": [
+            99298,
+            3000
+          ],
+          "frame_state_gas": [
+            0,
+            0
+          ],
+          "rotated": []
+        },
+        "eels": {
+          "outcome": "included",
+          "tx_hash": "0x8def18c31df4ef447268718628e624bbdd5b8d1f83900ab6e32df3ab8988ff61",
+          "frames": [
+            1,
+            1
+          ],
+          "frame_gas": [
+            99298,
+            3000
+          ],
+          "frame_state_gas": [
+            0,
+            0
+          ]
+        },
+        "same": true
+      }
+    ],
+    "agree": true
+  },
+  {
+    "case": "fee_over_cap",
+    "account": "0x9a9b000000000000000000000000000000000704",
+    "expect": [
+      "rejected"
+    ],
+    "nethermind": [
+      "rejected"
+    ],
+    "steps_same": true,
+    "state_same": true,
+    "matches_expect": true,
+    "steps": [
+      {
+        "nethermind": {
+          "outcome": "rejected",
+          "pool_error": "frame transaction validation-prefix simulation failed, validation prefix frame reverted"
+        },
+        "eels": {
+          "outcome": "rejected",
+          "error": "[TransactionException.TYPE_6_INVALID_FRAME_EXECUTION] Failed transaction: FrameTransactionExecutionError('VERIFY frame failed')"
+        },
+        "same": true
+      }
+    ],
+    "agree": true
+  },
+  {
+    "case": "fee_variants_after_rotation_share_a_leaf",
+    "account": "0x9a9b000000000000000000000000000000000705",
+    "expect": [
+      [
+        1,
+        1
+      ],
+      [
+        1,
+        1
+      ]
+    ],
+    "nethermind": [
+      [
+        1,
+        1
+      ],
+      [
+        1,
+        1
+      ]
+    ],
+    "steps_same": true,
+    "state_same": true,
+    "matches_expect": true,
+    "steps": [
+      {
+        "nethermind": {
+          "outcome": "included",
+          "tx_hash": "0x8110ff434e67a23da057f9d97b04db3549bc57bc5452855cbfca4bef91f5e61d",
+          "frames": [
+            1,
+            1
+          ],
+          "frame_gas": [
+            100485,
+            63776
+          ],
+          "frame_state_gas": [
+            0,
+            293760
+          ],
+          "rotated": [
+            [
+              2,
+              1
+            ]
+          ]
+        },
+        "eels": {
+          "outcome": "included",
+          "tx_hash": "0x8110ff434e67a23da057f9d97b04db3549bc57bc5452855cbfca4bef91f5e61d",
+          "frames": [
+            1,
+            1
+          ],
+          "frame_gas": [
+            100485,
+            63776
+          ],
+          "frame_state_gas": [
+            0,
+            293760
+          ]
+        },
+        "same": true
+      },
+      {
+        "nethermind": {
+          "outcome": "included",
+          "tx_hash": "0xbcf04c6e77da72dd80104cbf5df77cdc6d5df57cc58216e23c326f67f7f53497",
+          "frames": [
+            1,
+            1
+          ],
+          "frame_gas": [
+            96079,
+            3000
+          ],
+          "frame_state_gas": [
+            0,
+            0
+          ],
+          "rotated": []
+        },
+        "eels": {
+          "outcome": "included",
+          "tx_hash": "0xbcf04c6e77da72dd80104cbf5df77cdc6d5df57cc58216e23c326f67f7f53497",
+          "frames": [
+            1,
+            1
+          ],
+          "frame_gas": [
+            96079,
+            3000
+          ],
+          "frame_state_gas": [
+            0,
+            0
+          ]
+        },
+        "same": true
+      }
+    ],
+    "agree": true
+  },
+  {
+    "case": "canonical_hash_on_operational_path",
+    "account": "0x9a9b000000000000000000000000000000000706",
+    "expect": [
+      "rejected"
+    ],
+    "nethermind": [
+      "rejected"
+    ],
+    "steps_same": true,
+    "state_same": true,
+    "matches_expect": true,
+    "steps": [
+      {
+        "nethermind": {
+          "outcome": "rejected",
+          "pool_error": "frame transaction validation-prefix simulation failed, validation prefix frame reverted"
+        },
+        "eels": {
+          "outcome": "rejected",
+          "error": "[TransactionException.TYPE_6_INVALID_FRAME_EXECUTION] Failed transaction: FrameTransactionExecutionError('VERIFY frame failed')"
+        },
+        "same": true
+      }
+    ],
+    "agree": true
+  },
+  {
+    "case": "digest_d_on_recovery_path",
+    "account": "0x9a9b000000000000000000000000000000000707",
+    "expect": [
+      "rejected"
+    ],
+    "nethermind": [
+      "rejected"
+    ],
+    "steps_same": true,
+    "state_same": true,
+    "matches_expect": true,
+    "steps": [
+      {
+        "nethermind": {
+          "outcome": "rejected",
+          "pool_error": "frame transaction validation-prefix simulation failed, validation prefix frame reverted"
+        },
+        "eels": {
+          "outcome": "rejected",
+          "error": "[TransactionException.TYPE_6_INVALID_FRAME_EXECUTION] Failed transaction: FrameTransactionExecutionError('VERIFY frame failed')"
+        },
+        "same": true
+      }
+    ],
+    "agree": true
+  },
+  {
+    "case": "operational_data_empty",
+    "account": "0x9a9b000000000000000000000000000000000708",
+    "expect": [
+      "rejected"
+    ],
+    "nethermind": [
+      "rejected"
+    ],
+    "steps_same": true,
+    "state_same": true,
+    "matches_expect": true,
+    "steps": [
+      {
+        "nethermind": {
+          "outcome": "rejected",
+          "pool_error": "frame transaction validation-prefix simulation failed, validation prefix frame reverted"
+        },
+        "eels": {
+          "outcome": "rejected",
+          "error": "[TransactionException.TYPE_6_INVALID_FRAME_EXECUTION] Failed transaction: FrameTransactionExecutionError('VERIFY frame failed')"
+        },
+        "same": true
+      }
+    ],
+    "agree": true
+  },
+  {
+    "case": "cap_equal_to_recovery_tag",
+    "account": "0x9a9b000000000000000000000000000000000709",
+    "expect": [
+      "rejected"
+    ],
+    "nethermind": [
+      "rejected"
+    ],
+    "steps_same": true,
+    "state_same": true,
+    "matches_expect": true,
+    "steps": [
+      {
+        "nethermind": {
+          "outcome": "rejected",
+          "pool_error": "frame transaction validation-prefix simulation failed, validation prefix frame reverted"
+        },
+        "eels": {
+          "outcome": "rejected",
+          "error": "[TransactionException.TYPE_6_INVALID_FRAME_EXECUTION] Failed transaction: FrameTransactionExecutionError('VERIFY frame failed')"
+        },
+        "same": true
+      }
+    ],
+    "agree": true
+  },
+  {
+    "case": "rotate_authorised_by_operational_key",
+    "account": "0x9a9b00000000000000000000000000000000070a",
+    "expect": [
+      [
+        1,
+        0
+      ]
+    ],
+    "nethermind": [
+      [
+        1,
+        0
+      ]
+    ],
+    "steps_same": true,
+    "state_same": true,
+    "matches_expect": true,
+    "steps": [
+      {
+        "nethermind": {
+          "outcome": "included",
+          "tx_hash": "0x6b3cfb2d954f54a08fdb06015045eee60115dc3d577faba03b5150be3f8e6025",
+          "frames": [
+            1,
+            0
+          ],
+          "frame_gas": [
+            92116,
+            314
+          ],
+          "frame_state_gas": [
+            0,
+            0
+          ],
+          "rotated": []
+        },
+        "eels": {
+          "outcome": "included",
+          "tx_hash": "0x6b3cfb2d954f54a08fdb06015045eee60115dc3d577faba03b5150be3f8e6025",
+          "frames": [
+            1,
+            0
+          ],
+          "frame_gas": [
+            92116,
+            314
+          ],
+          "frame_state_gas": [
+            0,
+            0
+          ]
+        },
+        "same": true
+      }
+    ],
+    "agree": true
+  },
+  {
+    "case": "recovery_then_payment",
+    "account": "0x9a9b00000000000000000000000000000000070b",
+    "expect": [
+      "rejected"
+    ],
+    "nethermind": [
+      "rejected"
+    ],
+    "steps_same": true,
+    "state_same": true,
+    "matches_expect": true,
+    "steps": [
+      {
+        "nethermind": {
+          "outcome": "rejected",
+          "pool_error": "frame transaction validation-prefix simulation failed, validation prefix frame reverted"
+        },
+        "eels": {
+          "outcome": "rejected",
+          "error": "[TransactionException.TYPE_6_INVALID_FRAME_EXECUTION] Failed transaction: FrameTransactionExecutionError('VERIFY frame failed')"
+        },
+        "same": true
+      }
+    ],
+    "agree": true
+  },
+  {
+    "case": "recovery_leaf_reused_after_rotation",
+    "account": "0x9a9b00000000000000000000000000000000070c",
+    "expect": [
+      [
+        1,
+        1
+      ],
+      "rejected"
+    ],
+    "nethermind": [
+      [
+        1,
+        1
+      ],
+      "rejected"
+    ],
+    "steps_same": true,
+    "state_same": true,
+    "matches_expect": true,
+    "steps": [
+      {
+        "nethermind": {
+          "outcome": "included",
+          "tx_hash": "0xa5fe3f39c07fea695b28d014dd64d81141fcd822aff7f87816ce4d5a6185cb0a",
+          "frames": [
+            1,
+            1
+          ],
+          "frame_gas": [
+            90072,
+            63776
+          ],
+          "frame_state_gas": [
+            0,
+            293760
+          ],
+          "rotated": [
+            [
+              2,
+              1
+            ]
+          ]
+        },
+        "eels": {
+          "outcome": "included",
+          "tx_hash": "0xa5fe3f39c07fea695b28d014dd64d81141fcd822aff7f87816ce4d5a6185cb0a",
+          "frames": [
+            1,
+            1
+          ],
+          "frame_gas": [
+            90072,
+            63776
+          ],
+          "frame_state_gas": [
+            0,
+            293760
+          ]
+        },
+        "same": true
+      },
+      {
+        "nethermind": {
+          "outcome": "rejected",
+          "pool_error": "frame transaction validation-prefix simulation failed, validation prefix frame reverted"
+        },
+        "eels": {
+          "outcome": "rejected",
+          "error": "[TransactionException.TYPE_6_INVALID_FRAME_EXECUTION] Failed transaction: FrameTransactionExecutionError('VERIFY frame failed')"
+        },
+        "same": true
+      }
+    ],
+    "agree": true
+  },
+  {
+    "case": "rotate_back_to_retired_tree",
+    "account": "0x9a9b00000000000000000000000000000000070d",
+    "expect": [
+      [
+        1,
+        1
+      ],
+      [
+        1,
+        0
+      ]
+    ],
+    "nethermind": [
+      [
+        1,
+        1
+      ],
+      [
+        1,
+        0
+      ]
+    ],
+    "steps_same": true,
+    "state_same": true,
+    "matches_expect": true,
+    "steps": [
+      {
+        "nethermind": {
+          "outcome": "included",
+          "tx_hash": "0x4e6315a4d828645e612c8e34e67b3bd875b5942d2d36dfbad940a531109814d1",
+          "frames": [
+            1,
+            1
+          ],
+          "frame_gas": [
+            86067,
+            63776
+          ],
+          "frame_state_gas": [
+            0,
+            293760
+          ],
+          "rotated": [
+            [
+              2,
+              1
+            ]
+          ]
+        },
+        "eels": {
+          "outcome": "included",
+          "tx_hash": "0x4e6315a4d828645e612c8e34e67b3bd875b5942d2d36dfbad940a531109814d1",
+          "frames": [
+            1,
+            1
+          ],
+          "frame_gas": [
+            86067,
+            63776
+          ],
+          "frame_state_gas": [
+            0,
+            293760
+          ]
+        },
+        "same": true
+      },
+      {
+        "nethermind": {
+          "outcome": "included",
+          "tx_hash": "0x77f131de1ea8e2484a3581359a65a3e1c0660c26e1cd0b9f34a8b57ffecc074b",
+          "frames": [
+            1,
+            0
+          ],
+          "frame_gas": [
+            90888,
+            5071
+          ],
+          "frame_state_gas": [
+            0,
+            0
+          ],
+          "rotated": []
+        },
+        "eels": {
+          "outcome": "included",
+          "tx_hash": "0x77f131de1ea8e2484a3581359a65a3e1c0660c26e1cd0b9f34a8b57ffecc074b",
+          "frames": [
+            1,
+            0
+          ],
+          "frame_gas": [
+            90888,
+            5071
+          ],
+          "frame_state_gas": [
+            0,
+            0
+          ]
+        },
+        "same": true
+      }
+    ],
+    "agree": true
+  },
+  {
+    "case": "new_tree_nonce_below_n0",
+    "account": "0x9a9b00000000000000000000000000000000070e",
+    "expect": [
+      "rejected"
+    ],
+    "nethermind": [
+      "rejected"
+    ],
+    "steps_same": true,
+    "state_same": true,
+    "matches_expect": true,
+    "steps": [
+      {
+        "nethermind": {
+          "outcome": "rejected",
+          "pool_error": "frame transaction validation-prefix simulation failed, validation prefix frame reverted"
+        },
+        "eels": {
+          "outcome": "rejected",
+          "error": "[TransactionException.TYPE_6_INVALID_FRAME_EXECUTION] Failed transaction: FrameTransactionExecutionError('VERIFY frame failed')"
+        },
+        "same": true
+      }
+    ],
+    "agree": true
+  },
+  {
+    "case": "drained_eoa_sponsored_rotation_then_contract_sponsored_b",
+    "account": "0x9a9b00000000000000000000000000000000070f",
+    "expect": [
+      [
+        1,
+        1,
+        1
+      ],
+      [
+        1,
+        1,
+        1
+      ]
+    ],
+    "nethermind": [
+      [
+        1,
+        1,
+        1
+      ],
+      [
+        1,
+        1,
+        1
+      ]
+    ],
+    "steps_same": true,
+    "state_same": true,
+    "matches_expect": true,
+    "steps": [
+      {
+        "nethermind": {
+          "outcome": "included",
+          "tx_hash": "0x6bdc12988411e25e6887a48074d8c68610f927fc4038f23d34994b29ac461c02",
+          "frames": [
+            1,
+            1,
+            1
+          ],
+          "frame_gas": [
+            85324,
+            3000,
+            63776
+          ],
+          "frame_state_gas": [
+            0,
+            0,
+            293760
+          ],
+          "rotated": [
+            [
+              2,
+              1
+            ]
+          ]
+        },
+        "eels": {
+          "outcome": "included",
+          "tx_hash": "0x6bdc12988411e25e6887a48074d8c68610f927fc4038f23d34994b29ac461c02",
+          "frames": [
+            1,
+            1,
+            1
+          ],
+          "frame_gas": [
+            85324,
+            3000,
+            63776
+          ],
+          "frame_state_gas": [
+            0,
+            0,
+            293760
+          ]
+        },
+        "same": true
+      },
+      {
+        "nethermind": {
+          "outcome": "included",
+          "tx_hash": "0xe92d086c41c3431921aca16519677072240228d9407ec479d7e5806144a3bcce",
+          "frames": [
+            1,
+            1,
+            1
+          ],
+          "frame_gas": [
+            96419,
+            3009,
+            3000
+          ],
+          "frame_state_gas": [
+            0,
+            0,
+            0
+          ],
+          "rotated": []
+        },
+        "eels": {
+          "outcome": "included",
+          "tx_hash": "0xe92d086c41c3431921aca16519677072240228d9407ec479d7e5806144a3bcce",
+          "frames": [
+            1,
+            1,
+            1
+          ],
+          "frame_gas": [
+            96419,
+            3009,
+            3000
+          ],
+          "frame_state_gas": [
+            0,
+            0,
+            0
+          ]
+        },
+        "same": true
+      }
+    ],
+    "agree": true
+  },
+  {
+    "case": "drained_sig_sponsored_rotation",
+    "account": "0x9a9b000000000000000000000000000000000710",
+    "expect": [
+      [
+        1,
+        1,
+        1
+      ]
+    ],
+    "nethermind": [
+      [
+        1,
+        1,
+        1
+      ]
+    ],
+    "steps_same": true,
+    "state_same": true,
+    "matches_expect": true,
+    "steps": [
+      {
+        "nethermind": {
+          "outcome": "included",
+          "tx_hash": "0x0e52983a16f0e2d9401efdd2091bbcc6efde9bc7d4c34d7608af88a56fe0880b",
+          "frames": [
+            1,
+            1,
+            1
+          ],
+          "frame_gas": [
+            94135,
+            3132,
+            63776
+          ],
+          "frame_state_gas": [
+            0,
+            0,
+            293760
+          ],
+          "rotated": [
+            [
+              2,
+              1
+            ]
+          ]
+        },
+        "eels": {
+          "outcome": "included",
+          "tx_hash": "0x0e52983a16f0e2d9401efdd2091bbcc6efde9bc7d4c34d7608af88a56fe0880b",
+          "frames": [
+            1,
+            1,
+            1
+          ],
+          "frame_gas": [
+            94135,
+            3132,
+            63776
+          ],
+          "frame_state_gas": [
+            0,
+            0,
+            293760
+          ]
+        },
+        "same": true
+      }
+    ],
+    "agree": true
+  },
+  {
+    "case": "drained_eoa_sponsored_rotation_then_eoa_sponsored_b",
+    "account": "0x9a9b000000000000000000000000000000000711",
+    "expect": [
+      [
+        1,
+        1,
+        1
+      ],
+      [
+        1,
+        1,
+        1
+      ]
+    ],
+    "nethermind": [
+      [
+        1,
+        1,
+        1
+      ],
+      [
+        1,
+        1,
+        1
+      ]
+    ],
+    "steps_same": true,
+    "state_same": true,
+    "matches_expect": true,
+    "steps": [
+      {
+        "nethermind": {
+          "outcome": "included",
+          "tx_hash": "0xe0a41ccb2472f311141c1b26e36a83eeca2c83ab2c55b05720d1e0388ee95c8c",
+          "frames": [
+            1,
+            1,
+            1
+          ],
+          "frame_gas": [
+            95737,
+            3000,
+            63776
+          ],
+          "frame_state_gas": [
+            0,
+            0,
+            293760
+          ],
+          "rotated": [
+            [
+              2,
+              1
+            ]
+          ]
+        },
+        "eels": {
+          "outcome": "included",
+          "tx_hash": "0xe0a41ccb2472f311141c1b26e36a83eeca2c83ab2c55b05720d1e0388ee95c8c",
+          "frames": [
+            1,
+            1,
+            1
+          ],
+          "frame_gas": [
+            95737,
+            3000,
+            63776
+          ],
+          "frame_state_gas": [
+            0,
+            0,
+            293760
+          ]
+        },
+        "same": true
+      },
+      {
+        "nethermind": {
+          "outcome": "included",
+          "tx_hash": "0x0b5dd26414d9f1b160b908aed25cbcc3dc73dc12538c94f633a51d74459ee8c6",
+          "frames": [
+            1,
+            1,
+            1
+          ],
+          "frame_gas": [
+            88599,
+            3000,
+            3000
+          ],
+          "frame_state_gas": [
+            0,
+            0,
+            0
+          ],
+          "rotated": []
+        },
+        "eels": {
+          "outcome": "included",
+          "tx_hash": "0x0b5dd26414d9f1b160b908aed25cbcc3dc73dc12538c94f633a51d74459ee8c6",
+          "frames": [
+            1,
+            1,
+            1
+          ],
+          "frame_gas": [
+            88599,
+            3000,
+            3000
+          ],
+          "frame_state_gas": [
+            0,
+            0,
+            0
+          ]
+        },
+        "same": true
+      }
+    ],
+    "agree": true
+  },
+  {
+    "case": "rb_drained_eoa_sponsored_operational",
+    "account": "0x9a9b000000000000000000000000000000000712",
+    "expect": [
+      [
+        1,
+        1,
+        1
+      ]
+    ],
+    "nethermind": [
+      [
+        1,
+        1,
+        1
+      ]
+    ],
+    "steps_same": true,
+    "state_same": true,
+    "matches_expect": true,
+    "steps": [
+      {
+        "nethermind": {
+          "outcome": "included",
+          "tx_hash": "0xd091c3bbfc9e230791354e39fc9258206c7fef2332ee9f30188e94d898acb63d",
+          "frames": [
+            1,
+            1,
+            1
+          ],
+          "frame_gas": [
+            96624,
+            3000,
+            3000
+          ],
+          "frame_state_gas": [
+            0,
+            0,
+            0
+          ],
+          "rotated": []
+        },
+        "eels": {
+          "outcome": "included",
+          "tx_hash": "0xd091c3bbfc9e230791354e39fc9258206c7fef2332ee9f30188e94d898acb63d",
+          "frames": [
+            1,
+            1,
+            1
+          ],
+          "frame_gas": [
+            96624,
+            3000,
+            3000
+          ],
+          "frame_state_gas": [
+            0,
+            0,
+            0
+          ]
+        },
+        "same": true
+      }
+    ],
+    "agree": true
+  },
+  {
+    "case": "rb_drained_eoa_sponsored_operational_fee_variant",
+    "account": "0x9a9b000000000000000000000000000000000713",
+    "expect": [
+      [
+        1,
+        1,
+        1
+      ]
+    ],
+    "nethermind": [
+      [
+        1,
+        1,
+        1
+      ]
+    ],
+    "steps_same": true,
+    "state_same": true,
+    "matches_expect": true,
+    "steps": [
+      {
+        "nethermind": {
+          "outcome": "included",
+          "tx_hash": "0xa0b54dea89cdfa6ee3d405254fe8a91dd93087fa4288a81b22776e7d18ba3e45",
+          "frames": [
+            1,
+            1,
+            1
+          ],
+          "frame_gas": [
+            96624,
+            3000,
+            3000
+          ],
+          "frame_state_gas": [
+            0,
+            0,
+            0
+          ],
+          "rotated": []
+        },
+        "eels": {
+          "outcome": "included",
+          "tx_hash": "0xa0b54dea89cdfa6ee3d405254fe8a91dd93087fa4288a81b22776e7d18ba3e45",
+          "frames": [
+            1,
+            1,
+            1
+          ],
+          "frame_gas": [
+            96624,
+            3000,
+            3000
+          ],
+          "frame_state_gas": [
+            0,
+            0,
+            0
+          ]
+        },
+        "same": true
+      }
+    ],
+    "agree": true
+  },
+  {
+    "case": "rb_drained_sig_sponsored_operational",
+    "account": "0x9a9b000000000000000000000000000000000714",
+    "expect": [
+      [
+        1,
+        1,
+        1
+      ]
+    ],
+    "nethermind": [
+      [
+        1,
+        1,
+        1
+      ]
+    ],
+    "steps_same": true,
+    "state_same": true,
+    "matches_expect": true,
+    "steps": [
+      {
+        "nethermind": {
+          "outcome": "included",
+          "tx_hash": "0x29944b2bafedac8a5337e78f4a2b95561f24121a1ef3f3efc1b32621f476a2c9",
+          "frames": [
+            1,
+            1,
+            1
+          ],
+          "frame_gas": [
+            92619,
+            3132,
+            3000
+          ],
+          "frame_state_gas": [
+            0,
+            0,
+            0
+          ],
+          "rotated": []
+        },
+        "eels": {
+          "outcome": "included",
+          "tx_hash": "0x29944b2bafedac8a5337e78f4a2b95561f24121a1ef3f3efc1b32621f476a2c9",
+          "frames": [
+            1,
+            1,
+            1
+          ],
+          "frame_gas": [
+            92619,
+            3132,
+            3000
+          ],
+          "frame_state_gas": [
+            0,
+            0,
+            0
+          ]
+        },
+        "same": true
+      }
+    ],
+    "agree": true
+  },
+  {
+    "case": "rb_drained_sig_sponsored_operational_fee_variant",
+    "account": "0x9a9b000000000000000000000000000000000715",
+    "expect": [
+      [
+        1,
+        1,
+        1
+      ]
+    ],
+    "nethermind": [
+      [
+        1,
+        1,
+        1
+      ]
+    ],
+    "steps_same": true,
+    "state_same": true,
+    "matches_expect": true,
+    "steps": [
+      {
+        "nethermind": {
+          "outcome": "included",
+          "tx_hash": "0xc45a65b84c7d91e811abd03797df42b121f7e9b54684b1133de8cb05570026c8",
+          "frames": [
+            1,
+            1,
+            1
+          ],
+          "frame_gas": [
+            91818,
+            3132,
+            3000
+          ],
+          "frame_state_gas": [
+            0,
+            0,
+            0
+          ],
+          "rotated": []
+        },
+        "eels": {
+          "outcome": "included",
+          "tx_hash": "0xc45a65b84c7d91e811abd03797df42b121f7e9b54684b1133de8cb05570026c8",
+          "frames": [
+            1,
+            1,
+            1
+          ],
+          "frame_gas": [
+            91818,
+            3132,
+            3000
+          ],
+          "frame_state_gas": [
+            0,
+            0,
+            0
+          ]
+        },
+        "same": true
+      }
+    ],
+    "agree": true
+  },
+  {
+    "case": "rb_drained_p256_sponsored_operational",
+    "account": "0x9a9b000000000000000000000000000000000716",
+    "expect": [
+      [
+        1,
+        1,
+        1
+      ]
+    ],
+    "nethermind": [
+      [
+        1,
+        1,
+        1
+      ]
+    ],
+    "steps_same": true,
+    "state_same": true,
+    "matches_expect": true,
+    "steps": [
+      {
+        "nethermind": {
+          "outcome": "included",
+          "tx_hash": "0x400625c327e39a9b7068e70459af4254febf40973f8d18bf543eea495cba48ad",
+          "frames": [
+            1,
+            1,
+            1
+          ],
+          "frame_gas": [
+            89415,
+            3132,
+            3000
+          ],
+          "frame_state_gas": [
+            0,
+            0,
+            0
+          ],
+          "rotated": []
+        },
+        "eels": {
+          "outcome": "included",
+          "tx_hash": "0x400625c327e39a9b7068e70459af4254febf40973f8d18bf543eea495cba48ad",
+          "frames": [
+            1,
+            1,
+            1
+          ],
+          "frame_gas": [
+            89415,
+            3132,
+            3000
+          ],
+          "frame_state_gas": [
+            0,
+            0,
+            0
+          ]
+        },
+        "same": true
+      }
+    ],
+    "agree": true
+  },
+  {
+    "case": "rb_drained_p256_sponsored_operational_fee_variant",
+    "account": "0x9a9b000000000000000000000000000000000717",
+    "expect": [
+      [
+        1,
+        1,
+        1
+      ]
+    ],
+    "nethermind": [
+      [
+        1,
+        1,
+        1
+      ]
+    ],
+    "steps_same": true,
+    "state_same": true,
+    "matches_expect": true,
+    "steps": [
+      {
+        "nethermind": {
+          "outcome": "included",
+          "tx_hash": "0xf3b61e84352d35adcb1e2dc77f3e64513d7804b3432b979c4d9baee061eccd05",
+          "frames": [
+            1,
+            1,
+            1
+          ],
+          "frame_gas": [
+            97425,
+            3132,
+            3000
+          ],
+          "frame_state_gas": [
+            0,
+            0,
+            0
+          ],
+          "rotated": []
+        },
+        "eels": {
+          "outcome": "included",
+          "tx_hash": "0xf3b61e84352d35adcb1e2dc77f3e64513d7804b3432b979c4d9baee061eccd05",
+          "frames": [
+            1,
+            1,
+            1
+          ],
+          "frame_gas": [
+            97425,
+            3132,
+            3000
+          ],
+          "frame_state_gas": [
+            0,
+            0,
+            0
+          ]
+        },
+        "same": true
+      }
+    ],
+    "agree": true
+  },
+  {
+    "case": "rb_unused_secp_entry_signer_swapped",
+    "account": "0x9a9b000000000000000000000000000000000718",
+    "expect": [
+      "rejected"
+    ],
+    "nethermind": [
+      "rejected"
+    ],
+    "steps_same": true,
+    "state_same": true,
+    "matches_expect": true,
+    "steps": [
+      {
+        "nethermind": {
+          "outcome": "rejected",
+          "pool_error": "frame transaction validation-prefix simulation failed, validation prefix frame reverted"
+        },
+        "eels": {
+          "outcome": "rejected",
+          "error": "[TransactionException.TYPE_6_INVALID_FRAME_EXECUTION] Failed transaction: FrameTransactionExecutionError('VERIFY frame failed')"
+        },
+        "same": true
+      }
+    ],
+    "agree": true
+  },
+  {
+    "case": "rb_unused_secp_entry_control",
+    "account": "0x9a9b000000000000000000000000000000000719",
+    "expect": [
+      [
+        1,
+        1,
+        1
+      ]
+    ],
+    "nethermind": [
+      [
+        1,
+        1,
+        1
+      ]
+    ],
+    "steps_same": true,
+    "state_same": true,
+    "matches_expect": true,
+    "steps": [
+      {
+        "nethermind": {
+          "outcome": "included",
+          "tx_hash": "0x8492802b98f32f9d808ebf89c1688d20a1fb13a6637f145ab5742fea9b1e9941",
+          "frames": [
+            1,
+            1,
+            1
+          ],
+          "frame_gas": [
+            89415,
+            3009,
+            3000
+          ],
+          "frame_state_gas": [
+            0,
+            0,
+            0
+          ],
+          "rotated": []
+        },
+        "eels": {
+          "outcome": "included",
+          "tx_hash": "0x8492802b98f32f9d808ebf89c1688d20a1fb13a6637f145ab5742fea9b1e9941",
+          "frames": [
+            1,
+            1,
+            1
+          ],
+          "frame_gas": [
+            89415,
+            3009,
+            3000
+          ],
+          "frame_state_gas": [
+            0,
+            0,
+            0
+          ]
+        },
+        "same": true
+      }
+    ],
+    "agree": true
+  },
+  {
+    "case": "rb_unused_p256_entry_signer_swapped",
+    "account": "0x9a9b00000000000000000000000000000000071a",
+    "expect": [
+      "rejected"
+    ],
+    "nethermind": [
+      "rejected"
+    ],
+    "steps_same": true,
+    "state_same": true,
+    "matches_expect": true,
+    "steps": [
+      {
+        "nethermind": {
+          "outcome": "rejected",
+          "pool_error": "frame transaction validation-prefix simulation failed, validation prefix frame reverted"
+        },
+        "eels": {
+          "outcome": "rejected",
+          "error": "[TransactionException.TYPE_6_INVALID_FRAME_EXECUTION] Failed transaction: FrameTransactionExecutionError('VERIFY frame failed')"
+        },
+        "same": true
+      }
+    ],
+    "agree": true
+  },
+  {
+    "case": "rb_unused_p256_entry_control",
+    "account": "0x9a9b00000000000000000000000000000000071b",
+    "expect": [
+      [
+        1,
+        1,
+        1
+      ]
+    ],
+    "nethermind": [
+      [
+        1,
+        1,
+        1
+      ]
+    ],
+    "steps_same": true,
+    "state_same": true,
+    "matches_expect": true,
+    "steps": [
+      {
+        "nethermind": {
+          "outcome": "included",
+          "tx_hash": "0x4f91d1d55a7e9adaf8e81d7a2ca09e7ff9a64301a0ed3187af1ec1c3ed7bcfe7",
+          "frames": [
+            1,
+            1,
+            1
+          ],
+          "frame_gas": [
+            95823,
+            3009,
+            3000
+          ],
+          "frame_state_gas": [
+            0,
+            0,
+            0
+          ],
+          "rotated": []
+        },
+        "eels": {
+          "outcome": "included",
+          "tx_hash": "0x4f91d1d55a7e9adaf8e81d7a2ca09e7ff9a64301a0ed3187af1ec1c3ed7bcfe7",
+          "frames": [
+            1,
+            1,
+            1
+          ],
+          "frame_gas": [
+            95823,
+            3009,
+            3000
+          ],
+          "frame_state_gas": [
+            0,
+            0,
+            0
+          ]
+        },
+        "same": true
+      }
+    ],
+    "agree": true
+  },
+  {
+    "case": "b_drained_eoa_sponsored_operational",
+    "account": "0x9a9b00000000000000000000000000000000071c",
+    "expect": [
+      [
+        1,
+        1,
+        1
+      ]
+    ],
+    "nethermind": [
+      [
+        1,
+        1,
+        1
+      ]
+    ],
+    "steps_same": true,
+    "state_same": true,
+    "matches_expect": true,
+    "steps": [
+      {
+        "nethermind": {
+          "outcome": "included",
+          "tx_hash": "0x5465a612ed595e9735eabf31df4660829147f5c691f2851c66c7284f7e97d6d5",
+          "frames": [
+            1,
+            1,
+            1
+          ],
+          "frame_gas": [
+            95116,
+            3000,
+            3000
+          ],
+          "frame_state_gas": [
+            0,
+            0,
+            0
+          ],
+          "rotated": []
+        },
+        "eels": {
+          "outcome": "included",
+          "tx_hash": "0x5465a612ed595e9735eabf31df4660829147f5c691f2851c66c7284f7e97d6d5",
+          "frames": [
+            1,
+            1,
+            1
+          ],
+          "frame_gas": [
+            95116,
+            3000,
+            3000
+          ],
+          "frame_state_gas": [
+            0,
+            0,
+            0
+          ]
+        },
+        "same": true
+      }
+    ],
+    "agree": true
+  },
+  {
+    "case": "b_drained_eoa_sponsored_operational_fee_variant",
+    "account": "0x9a9b00000000000000000000000000000000071d",
+    "expect": [
+      [
+        1,
+        1,
+        1
+      ]
+    ],
+    "nethermind": [
+      [
+        1,
+        1,
+        1
+      ]
+    ],
+    "steps_same": true,
+    "state_same": true,
+    "matches_expect": true,
+    "steps": [
+      {
+        "nethermind": {
+          "outcome": "included",
+          "tx_hash": "0x94c373f5d7899b507099f053965b5c372449f8e9365ca66b8228365182537a61",
+          "frames": [
+            1,
+            1,
+            1
+          ],
+          "frame_gas": [
+            94315,
+            3000,
+            3000
+          ],
+          "frame_state_gas": [
+            0,
+            0,
+            0
+          ],
+          "rotated": []
+        },
+        "eels": {
+          "outcome": "included",
+          "tx_hash": "0x94c373f5d7899b507099f053965b5c372449f8e9365ca66b8228365182537a61",
+          "frames": [
+            1,
+            1,
+            1
+          ],
+          "frame_gas": [
+            94315,
+            3000,
+            3000
+          ],
+          "frame_state_gas": [
+            0,
+            0,
+            0
+          ]
+        },
+        "same": true
+      }
+    ],
+    "agree": true
+  },
+  {
+    "case": "b_drained_sig_sponsored_operational",
+    "account": "0x9a9b00000000000000000000000000000000071e",
+    "expect": [
+      [
+        1,
+        1,
+        1
+      ]
+    ],
+    "nethermind": [
+      [
+        1,
+        1,
+        1
+      ]
+    ],
+    "steps_same": true,
+    "state_same": true,
+    "matches_expect": true,
+    "steps": [
+      {
+        "nethermind": {
+          "outcome": "included",
+          "tx_hash": "0x6e91da8a4ce24483b3b31ebb51e7bf3d45b6f0eb67722cc3efbfd62f014087e1",
+          "frames": [
+            1,
+            1,
+            1
+          ],
+          "frame_gas": [
+            91111,
+            3132,
+            3000
+          ],
+          "frame_state_gas": [
+            0,
+            0,
+            0
+          ],
+          "rotated": []
+        },
+        "eels": {
+          "outcome": "included",
+          "tx_hash": "0x6e91da8a4ce24483b3b31ebb51e7bf3d45b6f0eb67722cc3efbfd62f014087e1",
+          "frames": [
+            1,
+            1,
+            1
+          ],
+          "frame_gas": [
+            91111,
+            3132,
+            3000
+          ],
+          "frame_state_gas": [
+            0,
+            0,
+            0
+          ]
+        },
+        "same": true
+      }
+    ],
+    "agree": true
+  },
+  {
+    "case": "b_drained_sig_sponsored_operational_fee_variant",
+    "account": "0x9a9b00000000000000000000000000000000071f",
+    "expect": [
+      [
+        1,
+        1,
+        1
+      ]
+    ],
+    "nethermind": [
+      [
+        1,
+        1,
+        1
+      ]
+    ],
+    "steps_same": true,
+    "state_same": true,
+    "matches_expect": true,
+    "steps": [
+      {
+        "nethermind": {
+          "outcome": "included",
+          "tx_hash": "0x9a295f0eaee527438625736cac75b1a847c0af8fddd094a0f58c1f0bf041222c",
+          "frames": [
+            1,
+            1,
+            1
+          ],
+          "frame_gas": [
+            95116,
+            3132,
+            3000
+          ],
+          "frame_state_gas": [
+            0,
+            0,
+            0
+          ],
+          "rotated": []
+        },
+        "eels": {
+          "outcome": "included",
+          "tx_hash": "0x9a295f0eaee527438625736cac75b1a847c0af8fddd094a0f58c1f0bf041222c",
+          "frames": [
+            1,
+            1,
+            1
+          ],
+          "frame_gas": [
+            95116,
+            3132,
+            3000
+          ],
+          "frame_state_gas": [
+            0,
+            0,
+            0
+          ]
+        },
+        "same": true
+      }
+    ],
+    "agree": true
+  },
+  {
+    "case": "b_drained_p256_sponsored_operational",
+    "account": "0x9a9b000000000000000000000000000000000720",
+    "expect": [
+      [
+        1,
+        1,
+        1
+      ]
+    ],
+    "nethermind": [
+      [
+        1,
+        1,
+        1
+      ]
+    ],
+    "steps_same": true,
+    "state_same": true,
+    "matches_expect": true,
+    "steps": [
+      {
+        "nethermind": {
+          "outcome": "included",
+          "tx_hash": "0x2cee2999778a64e014eab41c63599bdfeec51fd97fa1014f06dd9846bb975388",
+          "frames": [
+            1,
+            1,
+            1
+          ],
+          "frame_gas": [
+            93514,
+            3132,
+            3000
+          ],
+          "frame_state_gas": [
+            0,
+            0,
+            0
+          ],
+          "rotated": []
+        },
+        "eels": {
+          "outcome": "included",
+          "tx_hash": "0x2cee2999778a64e014eab41c63599bdfeec51fd97fa1014f06dd9846bb975388",
+          "frames": [
+            1,
+            1,
+            1
+          ],
+          "frame_gas": [
+            93514,
+            3132,
+            3000
+          ],
+          "frame_state_gas": [
+            0,
+            0,
+            0
+          ]
+        },
+        "same": true
+      }
+    ],
+    "agree": true
+  },
+  {
+    "case": "b_drained_p256_sponsored_operational_fee_variant",
+    "account": "0x9a9b000000000000000000000000000000000721",
+    "expect": [
+      [
+        1,
+        1,
+        1
+      ]
+    ],
+    "nethermind": [
+      [
+        1,
+        1,
+        1
+      ]
+    ],
+    "steps_same": true,
+    "state_same": true,
+    "matches_expect": true,
+    "steps": [
+      {
+        "nethermind": {
+          "outcome": "included",
+          "tx_hash": "0x9d299db7bc7611eb183b53bb613bd08b466404b7040a42660492d2f2015b7293",
+          "frames": [
+            1,
+            1,
+            1
+          ],
+          "frame_gas": [
+            94315,
+            3132,
+            3000
+          ],
+          "frame_state_gas": [
+            0,
+            0,
+            0
+          ],
+          "rotated": []
+        },
+        "eels": {
+          "outcome": "included",
+          "tx_hash": "0x9d299db7bc7611eb183b53bb613bd08b466404b7040a42660492d2f2015b7293",
+          "frames": [
+            1,
+            1,
+            1
+          ],
+          "frame_gas": [
+            94315,
+            3132,
+            3000
+          ],
+          "frame_state_gas": [
+            0,
+            0,
+            0
+          ]
+        },
+        "same": true
+      }
+    ],
+    "agree": true
+  },
+  {
+    "case": "b_unused_secp_entry_signer_swapped",
+    "account": "0x9a9b000000000000000000000000000000000722",
+    "expect": [
+      "rejected"
+    ],
+    "nethermind": [
+      "rejected"
+    ],
+    "steps_same": true,
+    "state_same": true,
+    "matches_expect": true,
+    "steps": [
+      {
+        "nethermind": {
+          "outcome": "rejected",
+          "pool_error": "frame transaction validation-prefix simulation failed, validation prefix frame reverted"
+        },
+        "eels": {
+          "outcome": "rejected",
+          "error": "[TransactionException.TYPE_6_INVALID_FRAME_EXECUTION] Failed transaction: FrameTransactionExecutionError('VERIFY frame failed')"
+        },
+        "same": true
+      }
+    ],
+    "agree": true
+  },
+  {
+    "case": "b_unused_secp_entry_control",
+    "account": "0x9a9b000000000000000000000000000000000723",
+    "expect": [
+      [
+        1,
+        1,
+        1
+      ]
+    ],
+    "nethermind": [
+      [
+        1,
+        1,
+        1
+      ]
+    ],
+    "steps_same": true,
+    "state_same": true,
+    "matches_expect": true,
+    "steps": [
+      {
+        "nethermind": {
+          "outcome": "included",
+          "tx_hash": "0x4235a99f891e9eb8765bc5af894e591fa7ee8c97ab6d6fcc6f0ad019c4f3a7f3",
+          "frames": [
+            1,
+            1,
+            1
+          ],
+          "frame_gas": [
+            94315,
+            3009,
+            3000
+          ],
+          "frame_state_gas": [
+            0,
+            0,
+            0
+          ],
+          "rotated": []
+        },
+        "eels": {
+          "outcome": "included",
+          "tx_hash": "0x4235a99f891e9eb8765bc5af894e591fa7ee8c97ab6d6fcc6f0ad019c4f3a7f3",
+          "frames": [
+            1,
+            1,
+            1
+          ],
+          "frame_gas": [
+            94315,
+            3009,
+            3000
+          ],
+          "frame_state_gas": [
+            0,
+            0,
+            0
+          ]
+        },
+        "same": true
+      }
+    ],
+    "agree": true
+  },
+  {
+    "case": "b_unused_p256_entry_signer_swapped",
+    "account": "0x9a9b000000000000000000000000000000000724",
+    "expect": [
+      "rejected"
+    ],
+    "nethermind": [
+      "rejected"
+    ],
+    "steps_same": true,
+    "state_same": true,
+    "matches_expect": true,
+    "steps": [
+      {
+        "nethermind": {
+          "outcome": "rejected",
+          "pool_error": "frame transaction validation-prefix simulation failed, validation prefix frame reverted"
+        },
+        "eels": {
+          "outcome": "rejected",
+          "error": "[TransactionException.TYPE_6_INVALID_FRAME_EXECUTION] Failed transaction: FrameTransactionExecutionError('VERIFY frame failed')"
+        },
+        "same": true
+      }
+    ],
+    "agree": true
+  },
+  {
+    "case": "b_unused_p256_entry_control",
+    "account": "0x9a9b000000000000000000000000000000000725",
+    "expect": [
+      [
+        1,
+        1,
+        1
+      ]
+    ],
+    "nethermind": [
+      [
+        1,
+        1,
+        1
+      ]
+    ],
+    "steps_same": true,
+    "state_same": true,
+    "matches_expect": true,
+    "steps": [
+      {
+        "nethermind": {
+          "outcome": "included",
+          "tx_hash": "0x6b8a512aed778831e3c7ffba4bb6653733da45764ff19d458ab425c2a50f9161",
+          "frames": [
+            1,
+            1,
+            1
+          ],
+          "frame_gas": [
+            98320,
+            3009,
+            3000
+          ],
+          "frame_state_gas": [
+            0,
+            0,
+            0
+          ],
+          "rotated": []
+        },
+        "eels": {
+          "outcome": "included",
+          "tx_hash": "0x6b8a512aed778831e3c7ffba4bb6653733da45764ff19d458ab425c2a50f9161",
+          "frames": [
+            1,
+            1,
+            1
+          ],
+          "frame_gas": [
+            98320,
+            3009,
+            3000
+          ],
+          "frame_state_gas": [
+            0,
+            0,
+            0
+          ]
+        },
+        "same": true
+      }
+    ],
+    "agree": true
+  },
+  {
+    "case": "p256_sponsor_other_p256_key",
+    "account": "0x9a9b000000000000000000000000000000000726",
+    "expect": [
+      "rejected"
+    ],
+    "nethermind": [
+      "rejected"
+    ],
+    "steps_same": true,
+    "state_same": true,
+    "matches_expect": true,
+    "steps": [
+      {
+        "nethermind": {
+          "outcome": "rejected",
+          "pool_error": "frame transaction validation-prefix simulation failed, validation prefix frame reverted"
+        },
+        "eels": {
+          "outcome": "rejected",
+          "error": "[TransactionException.TYPE_6_INVALID_FRAME_EXECUTION] Failed transaction: FrameTransactionExecutionError('VERIFY frame failed')"
+        },
+        "same": true
+      }
+    ],
+    "agree": true
+  },
+  {
+    "case": "p256_sponsor_secp256k1_entry",
+    "account": "0x9a9b000000000000000000000000000000000727",
+    "expect": [
+      "rejected"
+    ],
+    "nethermind": [
+      "rejected"
+    ],
+    "steps_same": true,
+    "state_same": true,
+    "matches_expect": true,
+    "steps": [
+      {
+        "nethermind": {
+          "outcome": "rejected",
+          "pool_error": "frame transaction validation-prefix simulation failed, validation prefix frame reverted"
+        },
+        "eels": {
+          "outcome": "rejected",
+          "error": "[TransactionException.TYPE_6_INVALID_FRAME_EXECUTION] Failed transaction: FrameTransactionExecutionError('VERIFY frame failed')"
+        },
+        "same": true
+      }
+    ],
+    "agree": true
+  },
+  {
+    "case": "drained_p256_sponsored_rotation",
+    "account": "0x9a9b000000000000000000000000000000000728",
+    "expect": [
+      [
+        1,
+        1,
+        1
+      ]
+    ],
+    "nethermind": [
+      [
+        1,
+        1,
+        1
+      ]
+    ],
+    "steps_same": true,
+    "state_same": true,
+    "matches_expect": true,
+    "steps": [
+      {
+        "nethermind": {
+          "outcome": "included",
+          "tx_hash": "0xe0f590ecfefee89c40f0d63578302d7a42bf871c7c9d095dbf2301e6bf7e2fc9",
+          "frames": [
+            1,
+            1,
+            1
+          ],
+          "frame_gas": [
+            89329,
+            3132,
+            63776
+          ],
+          "frame_state_gas": [
+            0,
+            0,
+            293760
+          ],
+          "rotated": [
+            [
+              2,
+              1
+            ]
+          ]
+        },
+        "eels": {
+          "outcome": "included",
+          "tx_hash": "0xe0f590ecfefee89c40f0d63578302d7a42bf871c7c9d095dbf2301e6bf7e2fc9",
+          "frames": [
+            1,
+            1,
+            1
+          ],
+          "frame_gas": [
+            89329,
+            3132,
+            63776
+          ],
+          "frame_state_gas": [
+            0,
+            0,
+            293760
+          ]
+        },
+        "same": true
+      }
+    ],
+    "agree": true
+  },
+  {
+    "case": "cross_chain_b",
+    "account": "0x9a9b000000000000000000000000000000000729",
+    "expect": [
+      "rejected"
+    ],
+    "nethermind": [
+      "rejected"
+    ],
+    "steps_same": true,
+    "state_same": true,
+    "matches_expect": true,
+    "steps": [
+      {
+        "nethermind": {
+          "outcome": "rejected",
+          "pool_error": "transaction invalid, InvalidTxChainId: Expected 99, got 100."
+        },
+        "eels": {
+          "outcome": "rejected",
+          "error": "[TransactionException.INVALID_CHAINID] Failed transaction: WrongChainIdError('expected chain_id `99` but got `100`')"
+        },
+        "same": true
+      }
+    ],
+    "agree": true
+  }
+]

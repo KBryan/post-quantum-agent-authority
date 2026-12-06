@@ -55,13 +55,15 @@ _last_signers = []  # the signer objects of the last to_tx (tx.sign() replaces t
 
 def to_tx(j, sig: bytes, key, eoas=()) -> Transaction:
     """The EELS transaction for JSON `j`; every empty-msg ARBITRARY entry carries `sig`. A
-    secp256k1 entry (scheme 1) is signed by the EOA in `eoas` whose address is its signer."""
+    secp256k1 (scheme 1) or P256 (scheme 2) entry is signed by the signer in `eoas` (EOA or
+    P256Signer) whose address is its signer."""
     sigs = []
     _last_signers.clear()
     for s in j["signatures"]:
-        if s["scheme"] == 1:
+        if s["scheme"] in (1, 2):
             (eoa,) = [e for e in eoas if str(e).lower() == s["signer"].lower()]
-            assert s["msg"] == "0x" and s["signatureLength"] == 65
+            assert int(eoa.signature_scheme) == s["scheme"], (eoa, s)
+            assert s["msg"] == "0x" and s["signatureLength"] == eoa.signature_length
             sigs.append(eoa)
             continue
         assert s["msg"] == "0x" and s["signer"] == "0x" and s["scheme"] == 0

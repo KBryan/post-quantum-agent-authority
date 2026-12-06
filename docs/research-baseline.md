@@ -18,7 +18,7 @@ Evidence labels follow mandate §13: SPEC, MC, TEST, INSP, ASSUMED, PAPER, PROOF
 | Baseline B | `314953d291437a274cfb4a404e12003c654550a0` (merge of #21; parents `5a9d809`, `02821e2`) |
 | Phase 0b merge | `bde372e6ce9ba316a8aa1c55c0d0e66d01905da6` (#22). Only the Rust suite and `KS_SINGLE` were run here, as §11 requires |
 | Head H / model M | N/A (Phase 1 changes nothing) |
-| Not in B | `feat/the-final-stage` commits after `73464dc` (`cd8e05a`, `0629bab`, …), pending a separately approved integration |
+| Not in B | `feat/the-final-stage` commits after `73464dc` (`cd8e05a`, `0629bab`, `18653ea`). Merged into `main` after B, with the owner's approval on 2026-12-06; this inventory does not cover them |
 | Hardware | Apple M5 Pro, 15 cores, 24 GB, macOS 26.6.2 (aarch64) |
 | Tools | OpenJDK 17.0.21.1; `tla2tools.jar` 2026.12.03.193208, as `tla/README.md` states; rustc/cargo 1.98.0; forge 1.8.5; Docker 29.8.2; EELS `eips/bogota/eip-8141` @ `52ca4927`; Nethermind `master-71667a0` |
 | Raw output | [`results/2026-12-05-314953d/`](../results/2026-12-05-314953d/README.md), with the command for every run |
@@ -395,4 +395,4 @@ Mandate phases 2–6 apply to this scope. Each step stops for approval.
 - **Independent review (§10):** not performed. Phase 1 changes no code or model.
 - **Mutation tests and the ledger's run counts:** not rerun (§5).
 - **Specifications:** the content of ERCs PR #2258 and #2099, and SP 800-90A (needed to judge whether any approved DRBG has the one-hash form), were not reviewed. See `specs/` for the full lists.
-- **`feat/the-final-stage` after `73464dc`:** not in B, so not inventoried.
+- **`feat/the-final-stage` after `73464dc`:** not in B, so not inventoried. Merged into `main` after B (2026-12-06).

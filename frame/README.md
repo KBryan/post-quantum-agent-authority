@@ -14,8 +14,9 @@ Nothing here was sent to a public network.
 
 `yul/PqaaFrameAccount.yul` is the account's validation path. It is **not** the PQAA account in
 `contracts/src`: it has no execution path, grants or key rotation, and it is not audited.
-`yul/PqaaFrameAccountB.yul` (strategy B) and `yul/PqaaFrameAccountR.yul` (rotation) are
-variants of it, described below. In a `VERIFY` frame it does the following:
+`yul/PqaaFrameAccountB.yul` (strategy B), `yul/PqaaFrameAccountR.yul` (rotation) and
+`yul/PqaaFrameAccountRB.yul` (rotation with strategy B) are variants of it, described below. In a `VERIFY` frame it does
+the following:
 
 1. Requires `CALLER` to be the frame entry point and the frame mode to be `VERIFY`.
 2. Requires `TXPARAM(0x02)` (the transaction's sender) to be the account itself. It approves
@@ -205,6 +206,11 @@ The specification, the reason for each rule and the evidence are in
 - **Nethermind.** `nethermind_run.py rotation` sends the same 43 cases, 66 transactions. Every
   outcome, frame status, execution and state gas, `Rotated` event, and the account's storage
   and nonce afterwards equal EELS (`results/nethermind/rotation.json`).
+- **Strategy B.** `yul/PqaaFrameAccountRB.yul` puts strategy B on the operational path
+  (VERIFY data = the fee cap, signature over `D`) and keeps the recovery path on the canonical
+  hash. With `D` v2 it takes EOA, `SigSponsor` and `P256Sponsor` sponsorship on both paths.
+  `eels_rotation_b.py`: 42 cases; Nethermind (`rotation --strategy b`): the same 42, 54
+  transactions, identical. +2,309 gas over `PqaaFrameAccountB` per operational VERIFY.
 - **Cost.** The operational VERIFY costs **2,214 gas** more than `PqaaFrameAccount` (reading
   `n₀`). A rotation's SENDER frame uses 63,776 execution gas, plus 293,760 state gas the first
   time (three new slots) and 97,920 after (`results/eels-rotation-gas.csv`).
@@ -262,6 +268,9 @@ asks the signer for, and has EELS execute the result. The rows in
 | rotation: a fee variant, then a retry of the first | 1, then 0 (`reused`) | |
 | `frame-sync --recovery-floor 5` on the recovery key | `next = 5`, 3 burnt | |
 | rotation: the account drained (balance 0), a sponsored rotation T1 → T2 at nonce 4 (`--recovery-floor 1`) | 5 | included, frames `[1, 1, 1]`; the account ends with T2, `n₀ = 5`, recovery floor 6 |
+| `PqaaFrameAccountRB`: T0 `--strategy b` nonce 1, recovery rotation nonce 2, T1 `--strategy b` nonce 3, one block | 4, 0, 0 | each included; `sigHash` = `D` (operational) or the canonical hash (rotation) |
+| `PqaaFrameAccountRB`: a fee variant of T0's nonce 1 (half the cap, another priority fee) | 4 (`reused`, identical bytes) | |
+| `PqaaFrameAccountRB`: a cap equal to the recovery tag | none | refused by the signer |
 | rotation: an EOA sponsor (no code, secp256k1 entry 1 signed in Python) pays for the rotation T2 → T3 at nonce 5 (`--recovery-floor 6`) and T3's first transaction at nonce 6, one block; `pqaa frame-hash` = EELS for both | 6, 0 | each included; the account ends with T3, `n₀ = 6`, recovery floor 7, three retired trees |
 
 The rust tests check the signature hash against EELS directly (`frame/sighash_vectors.py` writes
@@ -289,6 +298,7 @@ eels/.venv/bin/python frame/nethermind_engine.py SCENARIO --run-dir RUN   # writ
 # rust-signer needs unused pqaa stores: for a second run, delete RUN/rust and run chainspec again
 eels/.venv/bin/python frame/eels_phase5_review.py   # 18 adversarial cases of the Phase 5 review (docs/phase5-review-findings.md)
 eels/.venv/bin/python frame/eels_window.py     # AP3: the Yul range check against W; writes frame/results/eels-window.csv (committed at EELS 52ca492: run it in a disposable worktree)
+eels/.venv/bin/python frame/eels_rotation_b.py   # PqaaFrameAccountRB; writes frame/results/eels-rotation-b*.csv
 eels/.venv/bin/python frame/rust_signer_e2e.py   # writes frame/results/rust-signer-e2e.json
 eels/.venv/bin/python frame/eels_measure.py --results DIR   # eight rotations in a row: gas and storage (docs/phase6-measurements.md §3.4)
 
@@ -299,6 +309,7 @@ eels/.venv/bin/python frame/nethermind_run.py send
 eels/.venv/bin/python frame/nethermind_run.py compare
 eels/.venv/bin/python frame/nethermind_run.py negatives   # every EELS negative case, one account each
 eels/.venv/bin/python frame/nethermind_run.py rotation    # every rotation case, one account each
+eels/.venv/bin/python frame/nethermind_run.py rotation --strategy b   # PqaaFrameAccountRB, same comparison
 eels/.venv/bin/python frame/nethermind_run.py sponsor-state   # contract sponsors that read state: refused by the pool
 eels/.venv/bin/python frame/nethermind_run.py sponsor-sig     # a contract sponsor that checks a signature: works
 # on a fresh node started with --Mining.Enabled false (same chainspec):
