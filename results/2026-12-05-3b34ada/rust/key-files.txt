@@ -1,0 +1,4 @@
+# for p in H10 H15 H20: pqaa keygen --dir D/p --witness D/w --lms $p --ots W4 --frame-k 4; stat -f "%N %z" D/p/* D/w/*  (test keys, deleted afterwards)
+H10 key.json 740 seed.bin 64 state-fd2efbcf6515ac0aaaa05a8445002af0a8076975a4ef01e38e0aa123443195e8.bin 222 tree.cache 65532  witness: 222 
+H15 key.json 740 seed.bin 64 state-e398522bb3ee636fd479708c0f0763a2e23c178debfb36713cc4540feac5ad58.bin 222 tree.cache 2097148  witness: 222 
+H20 key.json 740 seed.bin 64 state-9fdcb9e23e65586cf38152ebe7eae71d20b0a7748b97a166fd54851849c90ad0.bin 222 tree.cache 67108860  witness: 222 
