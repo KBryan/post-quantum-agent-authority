@@ -37,10 +37,37 @@ All results are [MC]: bounded model checking, not proofs.
 | FS_Safe_A | TypeOK NoDoubleSign Authentic ConsumedMonotone | holds | 8978458 | 660s |  |
 | FS_Safe_B | TypeOK NoDoubleSign Authentic ConsumedMonotone | holds | 18430626 | 1379s |  |
 | FS_TwoChains_SharedStore | TypeOK NoDoubleSign Authentic | holds | 2832898 | 256s |  |
+| KSC_AMONO | TypeOKC P1 P1Bound CrashWaste AP1C AP1BindC AP2 AP2Gen | holds | 1874651 | 27s |  |
+| KSC_AMONO_2Ops | TypeOKC P1 P1Bound CrashWaste AP1C AP1BindC AP2 AP2Gen | holds | 16898566 | 275s |  |
+| KSC_AMONO_2W | TypeOKC P1 P1Bound CrashWaste AP1C AP1BindC AP2 AP2Gen | holds | 817302 | 12s |  |
+| KSC_AMONO_L | TypeOKC P1 P1Bound CrashWaste AP1C AP1BindC AP2 AP2Gen | holds | 51964407 | 759s |  |
+| KSC_Bug_FormerPrimaryCounts | TypeOKC P1 P1Bound CrashWaste AP1C AP1BindC AP2 | VIOLATED: AP1C | 116756 | 2s | 14 |
+| KSC_Bug_NarrowAMONO | TypeOKC P1 P1Bound CrashWaste AP1C AP1BindC AP2 | VIOLATED: AP1C | 92969 | 2s | 15 |
+| KSC_Bug_NoTombstone | TypeOKC P1 P1Bound CrashWaste AP1C AP1BindC AP2 | VIOLATED: AP1C | 147726 | 3s | 17 |
+| KSC_Bug_RepairFromPrimary | TypeOKC P1 P1Bound CrashWaste AP1C AP1BindC AP2 | VIOLATED: AP1C | 25548 | 1s | 11 |
+| KSC_Bug_RetireNoGuard | TypeOKC P1 P1Bound CrashWaste AP1C AP1BindC AP2 | VIOLATED: AP1C | 198244 | 3s | 15 |
+| KSC_Can_Moved | Can_Moved | VIOLATED: Can_Moved | 38557 | 1s | 12 |
+| KSC_Can_Repaired | Can_RepairedC | VIOLATED: Can_RepairedC | 9886 | 1s | 10 |
+| KSC_Can_Retired | Can_Retired | VIOLATED: Can_Retired | 27355 | 1s | 10 |
 | KSF_AMONO | TypeOK P1 P1Bound CrashWaste InWindow HandedOnce MonoNext | incomplete | 121,069,018 | 1803s |  |
 | KSF_AMONO_Small | TypeOK P1 P1Bound CrashWaste InWindow HandedOnce MonoNext | holds | 39528539 | 656s |  |
 | KSF_Bug_LowerNext | TypeOK P1 P1Bound InWindow HandedOnce MonoNext | VIOLATED: MonoNext | 51 | 0s | 3 |
 | KSF_Bug_LowerNext_Reuse | TypeOK P1 P1Bound InWindow HandedOnce | VIOLATED: HandedOnce | 1041170 | 11s | 12 |
+| KSM_AMONO_Adopt | TypeOKM P1 CrashWaste NoSyncJump AP1 AP1Bind AP2 MonoNext AP2Gen BurnFinal | incomplete | 106,444,358 | 1802s |  |
+| KSM_Adopt_NoEquiv | TypeOKM P1 CrashWaste AP1 AP1Bind AP2 NoEquivocation MonoNext AP2Gen BurnFinal | holds | 2540814 | 35s |  |
+| KSM_Adopt_Small | TypeOKM P1 CrashWaste AP1 AP1Bind AP2 MonoNext AP2Gen BurnFinal | holds | 836396 | 11s |  |
+| KSM_Bug_NoBurn | NoEquivocation | VIOLATED: NoEquivocation | 367828 | 4s | 19 |
+| KSM_Bug_RepairEquivocation | TypeOKM P1 CrashWaste NoSyncJump AP1 AP1Bind AP2 | VIOLATED: AP1Bind | 13427615 | 194s | 22 |
+| KSM_Can_Burnt | Can_Burnt | VIOLATED: Can_Burnt | 147 | 0s | 6 |
+| KSM_Can_Equivocation | NoEquivocation | VIOLATED: NoEquivocation | 581795 | 7s | 19 |
+| KSR_AMONO | TypeOKR P1 P1Bound CrashWaste AP1R AP1BindR AP2 MonoNextR AP2Gen | holds | 1369931 | 20s |  |
+| KSR_AMONO_3 | TypeOKR P1 P1Bound CrashWaste AP1R AP1BindR AP2 MonoNextR AP2Gen | holds | 4002926 | 63s |  |
+| KSR_Adopt_Small | TypeOKR P1 CrashWaste AP1R AP1BindR AP2 MonoNextR AP2Gen | VIOLATED: AP1BindR | 971971 | 13s | 22 |
+| KSR_Adopt_Small_AP2 | TypeOKR P1 CrashWaste AP1R AP2 MonoNextR AP2Gen | holds | 3258756 | 44s |  |
+| KSR_Bug_RepairFromPrimary | TypeOKR AP1BindR | VIOLATED: AP1BindR | 10369 | 0s | 12 |
+| KSR_Bug_RepairFromPrimary_AP2 | TypeOKR AP2 | VIOLATED: AP2 | 680061 | 9s | 24 |
+| KSR_Bug_RepairFromPrimary_P1 | TypeOKR P1 | VIOLATED: P1 | 913857 | 11s | 26 |
+| KSR_Can_Repaired | Can_Repaired | VIOLATED: Can_Repaired | 98 | 1s | 4 |
 | KSS_ALL | TypeOKSig AP1 | VIOLATED: AP1 | 408 | 0s | 6 |
 | KSS_AMONO | TypeOKSig P1 P1Bound CrashWaste NoSyncJump AP1 AP1Bind AP2 MonoNext AP2Gen | incomplete | 79,802,318 | 1804s |  |
 | KSS_AMONO_Adopt | TypeOKSig P1 CrashWaste NoSyncJump AP1 AP1Bind AP2 MonoNext AP2Gen | VIOLATED: AP1Bind | 13420405 | 243s | 22 |
@@ -62,6 +89,13 @@ All results are [MC]: bounded model checking, not proofs.
 | KSS_ROT | TypeOKSig P1 P1Bound CrashWaste NoSyncJump TailForRotate TailOnChain AP1 AP1Bind AP2 MonoNext AP2Gen | incomplete | 63,801,524 | 1804s |  |
 | KSS_ROT_INV | TypeOKSig P1 P1Bound CrashWaste NoSyncJump TailForRotate TailOnChain AP1 AP1Bind AP2 MonoNext AP2Gen | holds | 58575714 | 1665s |  |
 | KSS_SINGLE | TypeOKSig AP1 | VIOLATED: AP1 | 99 | 0s | 5 |
+| KSW_AMONO_Adopt | TypeOKM P1 CrashWaste NoSyncJump AP1 AP1Bind AP2 NoEquivocation MonoNext AP2Gen BurnFinal | incomplete | 103,982,634 | 1802s |  |
+| KSW_Adopt_NoEquiv | TypeOKM P1 CrashWaste AP1 AP1Bind AP2 NoEquivocation MonoNext AP2Gen BurnFinal | holds | 1981946 | 28s |  |
+| KSW_Can_BothReleased | Can_BothReleased | VIOLATED: Can_BothReleased | 395257 | 6s | 21 |
+| KSW_Off_TwoBackups | NoEquivocation | VIOLATED: NoEquivocation | 581561 | 7s | 19 |
+| KSW_Partial | NoEquivocation | VIOLATED: NoEquivocation | 1114015 | 13s | 19 |
+| KSW_ThreeBackups | TypeOKM P1 CrashWaste AP1 AP1Bind AP2 NoEquivocation MonoNext AP2Gen BurnFinal | holds | 19624780 | 352s |  |
+| KSW_TwoBackups | TypeOKM P1 CrashWaste AP1 AP1Bind AP2 NoEquivocation MonoNext AP2Gen BurnFinal | holds | 6271148 | 97s |  |
 | KS_ALL | TypeOK P1 | VIOLATED: P1 | 576539 | 8s | 22 |
 | KS_AMONO | TypeOK P1 P1Bound CrashWaste NoSyncJump MonoNext | holds | 23388373 | 301s |  |
 | KS_AMONO_L | TypeOK P1 P1Bound CrashWaste NoSyncJump MonoNext | holds | 65075690 | 881s |  |
