@@ -16,8 +16,8 @@ built on LMS (RFC 8554), a stateful hash-based signature scheme. It has three pa
   and run on EELS (`eips/bogota/eip-8141` @ `52ca492`) and on Nethermind (`master-71667a0`).
   They target an earlier revision of EIP-8141 (§2). The Yul accounts are research artifacts
   and have not been audited.
-- **An ERC-1271 account** (`contracts/`). It has scoped, revocable delegation, uses ERC-8001
-  and ERC-8107 without modifying either, and is the original v0.1 design (`docs/protocol-spec.md`).
+- **An ERC-1271 account** (`contracts/`) with scoped, revocable delegation: the original v0.1
+  design (`docs/protocol-spec.md`). It is not needed for anything below.
 
 Nothing here has been deployed to a public network.
 
@@ -42,9 +42,13 @@ on the signature list. We have not re-implemented the accounts on proof frames; 
 and 3 ask how you would expect that to look.
 
 One limit is the same at both revisions: `MAX_VERIFY_GAS` is 100,000. We ran at 290,000, and
-Nethermind at 300,000, following EIPs PR #12644, which is still open. At 100,000:
+Nethermind at 300,000, following EIPs PR #12644, which is still open. At 100,000 (ranges are
+the minimum and maximum execution gas of one `VERIFY` frame, over H5 and H10, which give
+similar ranges):
 - W2 `VERIFY` frames fit (87k–97k gas);
-- W1 is at the edge (97k–106k);
+- W1 is at the edge (97k–106k). W1 needs fewer hash steps than W2 (about 133 against 200 on
+  average) but has twice as many chains (265 against 133); by our estimate from the per-hash
+  fit, the per-chain work, not copying the signature, is what pushes it to the edge;
 - W4 does not fit (148k–176k), although it is the cheapest per transaction (§5.2).
 
 ## 3. Relation to leanSPHINCS
@@ -54,10 +58,18 @@ EIP-8141 at `7188434f` gives the reason for a stateless scheme in its own words:
 > It is stateless: unlike a stateful hash-based scheme, its signer keeps no index whose reuse
 > would break the key, so one key can sign from several devices and be restored from a backup.
 
-That is the problem PQAA's key store exists to solve. A native leanSPHINCS verifier takes a
-constant 13,200 gas for a 7,740-byte signature. Our LMS verification runs as EVM code in a
-`VERIFY` frame and costs 87k–176k gas (§5.2). So for an account that can use leanSPHINCS, we do
-not claim LMS is the better choice.
+That is the problem PQAA's key store exists to solve.
+
+On cost: a native leanSPHINCS verifier takes a constant 13,200 gas of execution for a
+7,740-byte signature. Our LMS verification runs as EVM code in a `VERIFY` frame and takes
+87k–176k gas of execution (§2, §5.2). Per transaction the picture changes, because signature
+bytes are priced too: an LMS H10/W4 signature is about 2.5 KB, a third the size of a
+leanSPHINCS signature. At `7188434f` a proof is priced by its length as non-zero calldata, so
+the EIP-7976 floor charges 64 gas per proof byte. By our arithmetic from the EIP's formulas,
+that puts a leanSPHINCS transaction at about 0.51 Mgas, set by the floor. Our H10/W4
+transactions cost 184k–236k at `dc5d5fa6` [TEST]; on proof frames we expect a similar figure,
+but have not built or measured it. Cost aside, statelessness is the property that decides it:
+for an account that can use leanSPHINCS, we do not claim LMS is the better choice.
 
 Two points from this work may still be useful to you:
 - **Signers have to count.** The EIP's "leanSPHINCS Signature Limit" section already puts a
@@ -68,11 +80,12 @@ Two points from this work may still be useful to you:
     it.
   - For LMS, one reused one-time key can be enough: two signatures on one LM-OTS key let an
     attacker "potentially generate a forged signature of a third message" (RFC 8554 §5.2).
+
   The evidence in §5.1 is about keeping that state correct.
 - **Stateful schemes as contract verifiers.** Our LMS verifier hashes only through the SHA-256
-  precompile, so it could run as a contract verifier in a proof frame. What it would lose is the range
-  check (§4, requirement 3), because the account can no longer read the leaf index.
-  Question 2 asks about that.
+  precompile, so it could run as a contract verifier in a proof frame. It would lose the range
+  check (§4, requirement 3), because the account can no longer read the leaf index, unless the
+  leaf index is carried in the claim. Question 2 sketches how.
 
 ## 4. The central claim
 
@@ -111,53 +124,62 @@ Every result carries an evidence class (`docs/assurance-ledger.md`):
 | [ASSUMED] | unverified assumptions, listed in `docs/threat-model.md` §3 |
 
 No claim here is a machine-checked proof. Every positive model result is bounded, and several
-of the larger ones stopped at the time budget without a violation (§5.4). Each positive model
-result comes with negative controls. Each control removes one rule and must produce a
-counterexample. All of them do (`tla/README.md`).
+of the larger ones stopped at the time budget without a violation (§5.4). Every positive model
+result has negative controls, though some planned controls for AP3 and AP4 were not built
+(§5.4). Each control removes one rule and must produce a counterexample. All of the controls
+built so far do (`tla/README.md`).
 
 ### 5.1 Key store (independent of EIP-8141)
 
 The store keeps a primary and one or more witness replicas. Each durable write reaches every
 replica before it returns, and an open merges every replica (`docs/protocol-spec.md` §7).
-Safety rests on **A-MONO**: every witness is never rolled back, though one may be lost
+Safety rests on **A-MONO**: no witness is ever rolled back, though one may be lost
 (`docs/authority-properties.md` §2, as amended in Phase 8).
 
 - **Crashes [TEST]:** crash injection at 168 fault points under 6 power-loss models (1,008
-  runs), plus 4,704 double-crash runs; 4 of 4 mutants caught. Real-process `SIGKILL` at all
-  12 signing boundaries gives byte-identical signatures when the request is repeated
-  (`docs/assurance-ledger.md` §1, §6).
+  runs), plus 4,704 double-crash runs. Real-process `SIGKILL` at all 12 signing boundaries
+  gives byte-identical signatures when the request is repeated (`docs/assurance-ledger.md` §1,
+  §6).
 - **Operator procedures:** a Phase 5 review found that documented procedures could break
   one-time use even with honest code:
   - G2: repairing a lost witness from a rolled-back primary;
   - G3: retiring a replica that still exists, after copying the store.
 
-  Both are fixed in Phase 8 (G3 where the originals can still be reached). Each fix is a rule
-  in the store, covered by tests and by a model in which the replica set can change
-  (`tla/KeyStoreReconfig.tla`: up to 52.0M states hold; five controls each break the property)
+  Both are fixed in Phase 8. G3 is fixed only where the original replicas can still be
+  reached; where they cannot, it is open. Each fix is a rule in the store, covered by tests and
+  by a model in which the replica set can change (`tla/KeyStoreReconfig.tla`: no violation in
+  up to 52.0M states, every run completed; five controls each break the property)
   (`docs/assurance-ledger.md` §5, §7).
-- **Rollback that goes unseen:** when a primary is restored to a backup that agrees with the
-  witness, the store can end in Equivocation. It then refuses to sign: it fails closed, and
+- **Rollback that goes unseen:** a request binds leaf 0 on the primary and crashes before the
+  witness is written. The primary is then restored from a backup that agrees with the witness,
+  in which leaf 0 is only reserved. Every replica present agrees, so the open cannot tell, and
+  leaf 0 is bound to a second message. When the primary's earlier backup returns, the store
+  holds two bindings for one leaf: Equivocation. It then refuses to sign: it fails closed, and
   nothing is signed twice. Writing the witness before the primary removes this case in the
   model (one witness, small bounds). That change is not implemented (`tla/README.md` §14–§15).
 
 ### 5.2 EIP-8141 frame accounts (at `dc5d5fa6`)
 
-- **Gas [TEST, EELS]:** a `VERIFY` frame costs 91k–160k gas on average, depending on the LMS
-  parameters. At W1–W2 the calldata floor sets the price. Under Amsterdam pricing, H10/W4
-  (184k–236k per transaction) costs less than H10/W2 (315k). H5/W8 exceeds the 290k execution
-  limit used (`frame/README.md`). §2 compares these with `MAX_VERIFY_GAS`.
+- **Gas [TEST, EELS]:** averaged per LMS parameter set, a `VERIFY` frame costs 91k–160k gas;
+  individual frames range from 87k to 176k (§2). At W1–W2 the calldata floor sets the price.
+  Under Amsterdam pricing, H10/W4 (184k–236k per transaction) costs less than H10/W2 (315k).
+  H5/W8 exceeds the 290k execution limit used (`frame/README.md`). §2 compares these with
+  `MAX_VERIFY_GAS`.
 - **Two digest strategies** (`docs/stateful-signer-security.md` §7):
   - Strategy A signs the canonical signature hash, so every fee bump costs a new one-time
     leaf. Up to `K` variants per nonce.
   - Strategy B has the account compute a digest that leaves the fees out and enforce a signed
-    fee cap, so one leaf serves every fee variant. In the model, leaving out the frames or the
-    cap check breaks it [MC]. Its digest (v2) also binds sponsors' signature entries, so EOA,
-    secp256k1 and P256 sponsors can each re-sign a fee variant (`frame/STRATEGY_B.md`). It is
-    implemented and tested on EELS and Nethermind, but not audited.
+    fee cap, so one leaf serves every fee variant. In the model it holds with the frames bound
+    in the digest and the cap checked; removing either gives a counterexample [MC]. Its digest
+    (v2) also binds sponsors' signature entries, so EOA, secp256k1 and P256 sponsors can each
+    re-sign a fee variant (`frame/STRATEGY_B.md`). It is implemented and tested on EELS and
+    Nethermind, but not audited.
 - **Rotation and recovery** (`frame/ROTATION.md`): a recovery tree installs a new operational
   tree, with strategy A or, in `PqaaFrameAccountRB`, strategy B. A rotation costs about 0.4
   Mgas, plus one storage slot that is never freed (`docs/assurance-ledger.md` §8). Retired
-  trees cannot return [TEST]. In the model, they are excluded only after finality [MC].
+  trees cannot return [TEST]. In the model, a retired tree stays excluded once its rotation is
+  final [MC]; before that, a reorg that orphans the rotation made the retired tree operational
+  again on EELS and Nethermind [TEST].
 - **Agreement between implementations [TEST]:** blocks were imported into Nethermind through
   the Engine API and computed independently by EELS. The two agreed on every case run,
   including a 2-block reorg that orphans a rotation. Only one execution client besides EELS
@@ -179,10 +201,13 @@ From `docs/assurance-ledger.md` §6, §7 and §9:
   leaves, the attacker can exhaust recovery. Nothing enforces the safe sizing yet.
 - **G1 (medium):** Equivocation in a recovery store refuses every operation, so recovery is
   lost.
+- **G3 (medium, part):** retiring a replica whose originals can no longer be reached, and a
+  clone of the whole host (§5.1).
 - **G4 (low):** a rotation that lands at another nonce leaves the new key unusable.
 - **Unfinished model runs:** several larger positive configurations reached the 30-minute
   budget with no violation. That is bounded evidence, not a completed check.
-- **Not built:** some model controls for nonce confinement (AP3) and namespace isolation (AP4).
+- **Not built:** two planned AP3 controls (off-by-one window, wrapping subtraction), and for
+  AP4 a two-namespace configuration and a cross-allocator control.
 - **Not done at all:**
   - the frame accounts on proof frames (§2);
   - audits;
@@ -212,17 +237,21 @@ From `docs/assurance-ledger.md` §6, §7 and §9:
    index `q` and admits only leaves in `[K·nonce, K·nonce + K)`. Under proof frames, the
    account sees only `(verifier, key, msg)`.
    - **Our sketch** (not built or tested): carry `q` in the claim's `key`, as
-     `keccak256(keyId || q)`, with `msg` left as the canonical signature hash. The contract
-     verifier checks that the signature's leaf is `q`. The account tests `HASCLAIM` for each of
-     the `K` values of `q` in its window. (`msg` cannot carry `q` together with the signature
-     hash, because the signature hash commits to every claim.)
+     `keccak256(keyId || q)`, where `keyId` commits to the LMS public key. `msg` stays the
+     canonical signature hash. The proof supplies the LMS public key, `q` and the signature;
+     the verifier derives `keyId` from the public key, checks that `keccak256(keyId || q)`
+     equals the claim's `key`, that the signature's leaf is `q`, and that it verifies. The
+     account, which stores `keyId`, tests `HASCLAIM` for each of the `K` values of `q` in its
+     window.
+   - (`msg` cannot carry `q` together with the signature hash: the signature hash commits to
+     every claim's encoded `key` and `msg`, and a zero `msg` stands for the hash only because
+     zero is what is encoded.)
    - **The question:** is that the pattern you would expect, or is there a better way to bind
      something the proof contains to account state?
 3. **Strategy B under proof frames.** Under proof frames, the account could compute its
    fee-agnostic digest `D` in `VERIFY` and test for a claim with `msg = D`. `D` would then have
-   to leave out the claim that carries it. Do you expect
-   accounts to use a fee-agnostic digest with a signed fee cap? Or is there a reason to keep
-   them on the canonical signature hash?
+   to leave out the claim that carries it. Do you expect accounts to use a fee-agnostic digest
+   with a signed fee cap? Or is there a reason to keep them on the canonical signature hash?
 4. **Is a stateful scheme still of interest?** With leanSPHINCS native, do you see a role for
    stateful schemes such as LMS in frame accounts? Or should work like this target leanSPHINCS
    accounts, where the signer only has to count?
@@ -237,7 +266,7 @@ From `docs/assurance-ledger.md` §6, §7 and §9:
 
 These are outside EIP-8141. Answer them only if they are in your area.
 
-- **A-MONO.** Is "every witness is never rolled back, though it may be lost" an assumption
+- **A-MONO.** Is "no witness is ever rolled back, though one may be lost" an assumption
   operators can actually meet? What would you put in place of it?
 - **Witness-first.** Is writing the witnesses before the primary worth the change to the
   implementation, given it helps only while A-MONO holds (`tla/README.md` §15)?
