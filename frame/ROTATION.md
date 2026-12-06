@@ -116,7 +116,7 @@ EELS included it.
   sponsor-sig`: an authorised sponsored transaction and an authorised sponsored rotation are
   admitted and included on Nethermind, as in EELS. Entry 1 by another key, no entry 1, or the
   authoriser's signature over an explicit digest instead of the canonical hash are rejected by
-  both clients (`results/nethermind/sponsor-sig.json`). On a node that does not produce blocks
+  EELS and Nethermind (`results/nethermind/sponsor-sig.json`). On a node that does not produce blocks
   (`sponsor-cap`), a third party without the authoriser's signature cannot occupy the sponsor's
   one pending slot (its transaction is refused), so the authorised rotation is admitted. The
   slot limit still applies to the authoriser's own transactions: a second authorised
@@ -259,7 +259,7 @@ another rotation (Phase 5 review, G4; `frame/results/nethermind-engine/rust-sign
   one recovery leaf per attempt. A rotation sent privately to a builder avoids the race.
 - A drained account needs a sponsor that will pay for its rotation. The test sponsor approves
   payment for anyone, which is fine in EELS but blockable in Nethermind's public mempool (see
-  "Choosing a sponsor"). An EOA sponsor is not capped and works on both clients; a contract
+  "Choosing a sponsor"). An EOA sponsor is not capped and works on EELS and Nethermind; a contract
   sponsor that checks its authoriser's signature works too, but holds one pending transaction
   at a time. `SigSponsor` is a test contract: it has no spending limit, no key rotation of its
   own and no replay protection beyond the sponsored transaction's nonce.
