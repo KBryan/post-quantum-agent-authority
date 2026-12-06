@@ -662,3 +662,38 @@ The `FSF_*` configurations run with `./run.sh FrameSignerFin <Config>`.
 - AP8, which is [SPEC] and [INSP].
 - Window arithmetic at EVM integer bounds. The model's integers are small; that is a Phase 4
   property test.
+
+## 12. KeyStoreRepair.tla (G2 and R2; Phase 8)
+
+`KeyStoreRepair.tla` extends `KeyStoreSig.tla`, which is unchanged, with lost state files and
+their repair: the transition behind Phase 5 G2 and Phase 8 G2b, which no earlier model had.
+
+- `Witnesses`: the replicas the amended A-MONO covers ("every witness is never rolled back; a
+  witness may be lost"). Under `RollbackMode = "AMONO"` restores exclude every witness.
+- `Wipe(r)`: replica `r` loses its state file while the process is down (bounded by
+  `MaxWipes`). A running Rust store refuses at its next transaction, so this loses no step
+  that could still reach a replica.
+- `Open` needs every state file; `OpenRepair` merges the present replicas and rewrites every
+  missing or differing one before any operation. **R2:** it is enabled only if a witness is
+  present. `BugRepairFromPrimary` drops that condition (the code before R2).
+- `AP1R` and `AP1BindR` are `AP1` and `AP1Bind` over what a permitted open would read; when
+  no open is permitted the store refuses and nothing is claimed. `MonoNextR` excludes lost
+  replicas (a loss is not a rollback).
+
+Not modelled: a replica set that changes (adding or retiring a replica, copying a store; G3
+and R3), and the Rust rule that a replica the state files do not record yet (a witness just
+added) may be initialised from any present replica. Every replica here is recorded.
+
+All configurations: `N = 2`, two operations, at most two crashes, one restore, one backup, no
+outages, no chain sync, `MaxUpgrades = 0`. Run with `./run.sh KeyStoreRepair <config>`.
+
+| Config | Setting | Expected | Result (TLC 2026.12.03.193208, 2 workers) |
+|---|---|---|---|
+| `KSR_AMONO` | `{p, w}`, one wipe | `P1`, `P1Bound`, `CrashWaste`, `AP1R`, `AP1BindR`, `AP2`, `MonoNextR`, `AP2Gen` hold | **holds** [MC]: 1,369,931 distinct states, depth 41, 20 s |
+| `KSR_AMONO_3` | `{p, w1, w2}`, two witnesses, two wipes | as `KSR_AMONO` | **holds** [MC]: 4,002,926 distinct states, depth 50, 63 s |
+| `KSR_Adopt_Small_AP2` | `KSR_AMONO` with Rust bind semantics (`RustBind`) | `P1`, `CrashWaste`, `AP1R`, `AP2`, `MonoNextR`, `AP2Gen` hold | **holds** [MC]: 3,258,756 distinct states, depth 44, 44 s |
+| `KSR_Adopt_Small` | as `KSR_Adopt_Small_AP2`, also checking `AP1BindR` | see result | `AP1BindR` violated, trace 22. Not G2: the binding reaches only the primary before a crash, the primary is backed up and wiped, the repair from the witness leaves the leaf `Reserved`, it is bound to another op, the backup returns (Equivocation) and the model's post-Equivocation `Repair`, which Rust does not have, drops the acknowledged binding. Nothing was generated for the first op. The same artifact as `KSS_AMONO_Adopt` (§10) |
+| `KSR_Can_Repaired` | canary | `Can_Repaired` violated (a wiped replica is repaired under R2) | violated, 98 distinct states, trace 4 |
+| `KSR_Bug_RepairFromPrimary` | `BugRepairFromPrimary` | `AP1BindR` violated | violated, 10,369 distinct states, trace 12 |
+| `KSR_Bug_RepairFromPrimary_AP2` | `BugRepairFromPrimary` | `AP2` violated | violated, 680,061 distinct states, trace 24: the primary is restored to the genesis backup, the witness is wiped, `OpenRepair` merges the primary alone (`next` 0 with leaf 0 acknowledged) and leaf 0 is generated for a second op |
+| `KSR_Bug_RepairFromPrimary_P1` | `BugRepairFromPrimary` | `P1` violated | violated, 913,857 distinct states, trace 26 |

@@ -10,7 +10,7 @@
 //! * `reserve` never hands out a leaf twice, across all crashes;
 //! * no leaf is ever released with two different digests (P1).
 
-use pqaa_signer::keystore::{Error, KeyStore, KeygenOptions, LeafState};
+use pqaa_signer::keystore::{Error, KeyStore, KeygenOptions, LeafState, OpenOptions};
 use pqaa_signer::lms::{LmsType, OtsType};
 use pqaa_signer::vfs::{CrashPolicy, SimFs, Vfs};
 use std::collections::BTreeMap;
@@ -313,6 +313,94 @@ fn exhaustion_reserve() {
     assert!(matches!(ks.reserve(), Err(Error::Exhausted { .. })));
     assert_eq!(ks.reserve_for_rotation().unwrap(), 31);
     assert!(matches!(ks.reserve_for_rotation(), Err(Error::Exhausted { .. })));
+}
+
+/// Repair of a missing replica (Phase 8 R2), interrupted at every fault point of the
+/// repairing open under every power-loss model. The script runs to the end; then one of:
+///
+/// * the primary loses its state file (both witnesses survive);
+/// * witness 1 loses its state file (the primary and witness 2 survive);
+/// * the primary is restored to a backup taken mid-script and witness 1 loses its state
+///   file; witness 2 survives and holds everything the client was told.
+///
+/// Last, with both witnesses lost next to the rolled-back primary, the open is refused.
+///
+/// The operator opens naming the missing replica for repair; after a crash, it reopens the
+/// same way. Every reopen must succeed (a surviving witness is never lost by a crash) and
+/// `check` must hold: nothing acknowledged is lost, no leaf is free again, every released
+/// signature re-signs identically and no released leaf can be bound to another digest.
+#[test]
+fn crash_during_repair_of_a_missing_replica() {
+    let base = fresh();
+    let fs = Arc::new(base.clone());
+    let ks = open(&fs).unwrap();
+    let kid = hex::encode(ks.key_id());
+    let state = |dir: &str| PathBuf::from(dir).join(format!("state-{kid}.bin"));
+    let mut m = Model::default();
+    let mut snapshot = None;
+    for (i, &s) in SCRIPT.iter().enumerate() {
+        assert!(run_step(&ks, &fs, &mut m, s));
+        if i == 6 {
+            snapshot = fs.read(&state(PRIMARY)).unwrap();
+        }
+    }
+    drop(ks);
+    let done = SimFs::clone(&fs);
+    // (name, primary restored to the mid-script backup?, replica that loses its state file)
+    let cases = [
+        ("primary lost", false, PRIMARY),
+        ("witness 1 lost", false, W1),
+        ("primary rolled back, witness 1 lost", true, W1),
+    ];
+    let mut runs = 0;
+    for (name, roll_back, target) in cases {
+        let damaged = done.clone();
+        if roll_back {
+            damaged.restore(&state(PRIMARY), snapshot.clone());
+        }
+        damaged.restore(&state(target), None);
+        let opts = OpenOptions {
+            repair_missing_replicas: vec![PathBuf::from(target)],
+            ..OpenOptions::default()
+        };
+        let reopen = |f: &Arc<SimFs>| {
+            KeyStore::open_with(f.clone() as Arc<dyn Vfs>, Path::new(PRIMARY), &[], &opts)
+        };
+        let probe = Arc::new(damaged.clone());
+        let start = probe.ops();
+        assert!(matches!(open(&probe), Err(Error::ReplicaStateMissing { .. })), "{name}");
+        reopen(&probe).unwrap_or_else(|e| panic!("{name}: {e}"));
+        let k_total = probe.ops() - start;
+        for k in 1..=k_total + 1 {
+            for p in POLICIES {
+                let f = Arc::new(damaged.clone());
+                f.fail_at(Some(f.ops() + k));
+                if reopen(&f).is_err() {
+                    assert!(f.has_crashed(), "{name}: fault {k} {p:?}: error without a crash");
+                }
+                f.fail_at(None);
+                f.crash(p);
+                let ks = reopen(&f)
+                    .unwrap_or_else(|e| panic!("{name}: fault {k} {p:?}: reopen failed: {e}"));
+                check(&ks, &m);
+                runs += 1;
+            }
+        }
+    }
+    // Both witnesses lost next to a rolled-back primary: refused, nothing written.
+    let lost = Arc::new(done.clone());
+    lost.restore(&state(PRIMARY), snapshot.clone());
+    lost.restore(&state(W1), None);
+    lost.restore(&state(W2), None);
+    let opts = OpenOptions {
+        repair_missing_replicas: vec![PathBuf::from(W1), PathBuf::from(W2)],
+        ..OpenOptions::default()
+    };
+    let r = KeyStore::open_with(lost.clone() as Arc<dyn Vfs>, Path::new(PRIMARY), &[], &opts);
+    assert!(matches!(r, Err(Error::NoSurvivingWitness { .. })), "{:?}", r.err());
+    assert_eq!(lost.read(&state(PRIMARY)).unwrap(), snapshot, "primary untouched");
+    assert_eq!(lost.read(&state(W1)).unwrap(), None);
+    eprintln!("repair fault runs: {runs}");
 }
 
 /// Keygen interrupted at every fault point, or completed and then followed by power loss,

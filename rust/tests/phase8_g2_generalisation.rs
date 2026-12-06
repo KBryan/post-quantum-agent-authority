@@ -1,22 +1,24 @@
-//! G2b: the "Missing state files" repair (rust/README.md) is unsafe for every key kind, not
-//! only recovery keys (Phase 5 G2, `tests/phase5_open_findings.rs`). The documented guard is to
-//! compare the `next` in the `ReplicaStateMissing` error with the on-chain nonce. The chain shows
-//! only signatures that were included, so a signature that was released but not (yet) included
-//! is invisible to it:
+//! G2 and G2b regression tests (Phase 8 R2). Until R2, the "Missing state files" repair let a
+//! store whose witness had lost its state file continue from the primary alone. The documented
+//! guard compared the primary's `next` with the on-chain nonce, and the chain shows only
+//! signatures that were included. A released signature that was not (yet) included was
+//! invisible to it, for every key kind:
 //!
-//! * a frame key's fee variant for a nonce that has not advanced;
-//! * an ERC-1271 signature handed to a relayer and not yet executed.
+//! * a recovery leaf lost in a race (G2, `tests/phase5_open_findings.rs`);
+//! * a frame key's fee variant for a nonce that has not advanced (G2b);
+//! * an ERC-1271 signature handed to a relayer and not yet executed (G2b).
 //!
-//! Each test restores the primary to a backup taken before that signature, wipes the witness,
-//! checks that the documented comparison passes, follows the documented repair and sync, and
-//! shows the same leaf signing a second digest. Both signatures verify under the key.
+//! Each `h_g2b_*` test restores the primary to a backup taken before such a signature and wipes
+//! the witness, the sequence that once let the same leaf sign a second digest. The store now
+//! refuses with `NoSurvivingWitness`, with and without the repair option, and writes nothing.
 //!
-//! These tests assert the CURRENT, UNSAFE behaviour, so they pass today. A fix must make them
-//! fail; then invert each into its regression test (the repair is refused).
+//! The `repair_from_a_surviving_witness_*` tests show the other side of the rule: a replica that
+//! lost its state file while a recorded witness kept its own is repaired from the witness, and
+//! every binding survives (retries return identical bytes, other digests are refused).
 
 use pqaa_signer::eip712::keccak256;
 use pqaa_signer::keystore::{Error, KeyStore, KeygenOptions, OpenOptions};
-use pqaa_signer::lms::{self, LmsType, OtsType};
+use pqaa_signer::lms::{LmsType, OtsType};
 use std::path::{Path, PathBuf};
 
 fn dg(i: u32) -> [u8; 32] {
@@ -25,26 +27,34 @@ fn dg(i: u32) -> [u8; 32] {
 fn sp(dir: &Path, ks: &KeyStore) -> PathBuf {
     dir.join(format!("state-{}.bin", hex::encode(ks.key_id())))
 }
-/// The leaf a valid signature over `d` was made with (panics if it does not verify).
-fn leaf(ks: &KeyStore, d: &[u8; 32], s: &[u8]) -> u32 {
-    lms::hss_verify(ks.public_key(), d, s).unwrap().levels[0].0
-}
-/// The `next` values the `ReplicaStateMissing` error reports for the replicas that still have a
-/// state file: what the documented procedure compares with the chain.
-fn present_next(e: &Error) -> Vec<u32> {
-    match e {
-        Error::ReplicaStateMissing { present, .. } => present.iter().map(|(_, n)| *n).collect(),
-        other => panic!("expected ReplicaStateMissing, got {other:?}"),
+fn repair(dirs: &[&Path]) -> OpenOptions {
+    OpenOptions {
+        repair_missing_replicas: dirs.iter().map(|p| p.to_path_buf()).collect(),
+        ..Default::default()
     }
 }
+/// Expects `NoSurvivingWitness` naming `lost`; returns the `next` of each replica present.
+fn expect_no_witness<T: std::fmt::Debug>(r: Result<T, Error>, lost: &[&Path]) -> Vec<u32> {
+    match r {
+        Err(Error::NoSurvivingWitness { lost: l, present }) => {
+            let want: Vec<PathBuf> =
+                lost.iter().map(|p| std::fs::canonicalize(p).unwrap()).collect();
+            assert_eq!(l, want);
+            present.into_iter().map(|(_, n)| n).collect()
+        }
+        other => panic!("expected NoSurvivingWitness, got {other:?}"),
+    }
+}
+/// After a refusal: the primary is byte-identical and the wiped witness was not rewritten.
+fn assert_untouched(pp: &Path, primary_bytes: &[u8], wp: &Path) {
+    assert_eq!(std::fs::read(pp).unwrap(), primary_bytes, "nothing written to the primary");
+    assert!(!wp.exists(), "nothing written to the witness");
+}
 
-/// Frame key, K = 4, n0 = 0. Nonces 0 and 1 are signed and included, so the chain's account
-/// nonce is 2 and its window is [8, 12). A backup of the primary is taken. The signer then signs
-/// nonce 2 (leaf 8) and a fee bump of it (leaf 9); neither is included yet, so the chain still
-/// shows nonce 2. The primary is restored to the backup and the witness is wiped. The error's
-/// `next` (5) is below the first leaf of nonce 2's window, so the store looks consistent with a
-/// chain where nonce 2 is unused. After the repair and `frame_sync(2)`, nonce 2 signs a third
-/// digest with leaf 8, which already signed the first. A builder can include either.
+/// Frame key, K = 4, n0 = 0. Nonces 0 and 1 are signed and included (chain nonce 2, window
+/// [8, 12)). After a backup of the primary, nonce 2 signs at leaf 8 and a fee bump at leaf 9;
+/// neither is included. The primary is restored and the witness wiped: the open is refused
+/// with the primary's stale `next` (5) in the error, and the repair option does not help.
 #[test]
 fn h_g2b_frame_fee_variant_is_invisible_to_the_nonce_check() {
     let t = tempfile::tempdir().unwrap();
@@ -55,36 +65,22 @@ fn h_g2b_frame_fee_variant_is_invisible_to_the_nonce_check() {
     let (pp, wp) = (sp(&p, &ks), sp(&w, &ks));
     assert_eq!(ks.frame_sign(0, &dg(0)).unwrap().0, 0);
     assert_eq!(ks.frame_sign(1, &dg(1)).unwrap().0, 4);
-    let chain_nonce = 2u64; // nonces 0 and 1 included
     let backup = std::fs::read(&pp).unwrap();
-    let (l1, s1, _) = ks.frame_sign(chain_nonce, &dg(10)).unwrap(); // released, not included
-    let (l2, _, _) = ks.frame_sign(chain_nonce, &dg(11)).unwrap(); // fee bump, not included
-    assert_eq!((l1, l2), (8, 9));
+    assert_eq!(ks.frame_sign(2, &dg(10)).unwrap().0, 8); // released, not included
+    assert_eq!(ks.frame_sign(2, &dg(11)).unwrap().0, 9); // fee bump, not included
     drop(ks);
 
     std::fs::write(&pp, &backup).unwrap(); // primary restored to the backup
     std::fs::remove_file(&wp).unwrap(); // witness wiped
-    let e = KeyStore::open_dir(&p, &[]).err().unwrap();
-    let next = present_next(&e);
-    // Documented comparison: no leaf of the chain's current nonce window is recorded as used.
-    let window_start = 4 * chain_nonce as u32;
-    assert_eq!(next, vec![5]);
-    assert!(next.iter().all(|&n| n <= window_start), "documented check passes");
-
-    let opts = OpenOptions { repair_missing_replicas: vec![w.clone()], ..Default::default() };
-    let ks = KeyStore::open_dir_with(&p, &[], &opts).unwrap();
-    ks.frame_sync(chain_nonce).unwrap(); // `pqaa sync`: raise next to the chain
-    let (l3, s3, reused) = ks.frame_sign(chain_nonce, &dg(12)).unwrap();
-    assert_eq!((l3, reused), (8, false));
-    assert_eq!((leaf(&ks, &dg(10), &s1), leaf(&ks, &dg(12), &s3)), (8, 8), "leaf 8 signed twice");
+    assert_eq!(expect_no_witness(KeyStore::open_dir(&p, &[]), &[&w]), [5]);
+    expect_no_witness(KeyStore::open_dir_with(&p, &[], &repair(&[&w])), &[&w]);
+    assert_untouched(&pp, &backup, &wp);
 }
 
-/// ERC-1271 key (leaf = account nonce). Leaf 0 is signed and executed, so the chain's next
-/// nonce is 1. A backup of the primary is taken. Leaf 1 is reserved, bound and signed, and the
-/// signature is handed to a relayer that has not executed it. The primary is restored to the
-/// backup and the witness is wiped. The error's `next` (1) equals the chain's nonce, so the
-/// documented comparison passes. After the repair and `sync_with_chain(0)`, leaf 1 is reserved
-/// again and signs a second digest. The relayer still holds the first signature.
+/// ERC-1271 key (leaf = account nonce). Leaf 0 is signed and executed (chain nonce 1). After a
+/// backup of the primary, leaf 1 signs a digest handed to a relayer that has not executed it.
+/// The primary is restored and the witness wiped: the error's `next` equals the chain nonce,
+/// which the old documented check accepted. The open is refused, with or without the repair.
 #[test]
 fn h_g2b_erc1271_unexecuted_signature_is_invisible_to_the_nonce_check() {
     let t = tempfile::tempdir().unwrap();
@@ -94,25 +90,125 @@ fn h_g2b_erc1271_unexecuted_signature_is_invisible_to_the_nonce_check() {
     let ks = KeyStore::create_dir(&p, &o).unwrap();
     let (pp, wp) = (sp(&p, &ks), sp(&w, &ks));
     let n = ks.reserve().unwrap();
-    assert_eq!(n, 0);
     ks.bind_and_sign(n, &dg(0)).unwrap(); // executed: chain nonce is now 1
-    let chain_nonce = 1u32;
     let backup = std::fs::read(&pp).unwrap();
     let n1 = ks.reserve().unwrap();
-    assert_eq!(n1, 1);
-    let s1 = ks.bind_and_sign(n1, &dg(20)).unwrap(); // handed to a relayer, not executed
+    ks.bind_and_sign(n1, &dg(20)).unwrap(); // handed to a relayer, not executed
     drop(ks);
 
     std::fs::write(&pp, &backup).unwrap();
     std::fs::remove_file(&wp).unwrap();
-    let e = KeyStore::open_dir(&p, &[]).err().unwrap();
-    assert_eq!(present_next(&e), vec![chain_nonce], "documented check passes: next = chain nonce");
+    assert_eq!(expect_no_witness(KeyStore::open_dir(&p, &[]), &[&w]), [1]);
+    expect_no_witness(KeyStore::open_dir_with(&p, &[], &repair(&[&w])), &[&w]);
+    assert_untouched(&pp, &backup, &wp);
+}
 
-    let opts = OpenOptions { repair_missing_replicas: vec![w.clone()], ..Default::default() };
-    let ks = KeyStore::open_dir_with(&p, &[], &opts).unwrap();
-    ks.sync_with_chain(chain_nonce - 1).unwrap(); // `pqaa sync --max-used-nonce 0`
-    let n2 = ks.reserve().unwrap();
-    assert_eq!(n2, 1);
-    let s2 = ks.bind_and_sign(n2, &dg(21)).unwrap();
-    assert_eq!((leaf(&ks, &dg(20), &s1), leaf(&ks, &dg(21), &s2)), (1, 1), "leaf 1 signed twice");
+/// A handle that is already open sees the witness lose its state file and refuses every
+/// operation from then on; a retry of an earlier signature is refused too.
+#[test]
+fn an_open_handle_refuses_once_the_witness_is_lost() {
+    let t = tempfile::tempdir().unwrap();
+    let (p, w) = (t.path().join("p"), t.path().join("w"));
+    let mut o = KeygenOptions::new(LmsType::H5, OtsType::W2);
+    o.witnesses = vec![w.clone()];
+    let ks = KeyStore::create_dir(&p, &o).unwrap();
+    let n = ks.reserve().unwrap();
+    ks.bind_and_sign(n, &dg(1)).unwrap();
+    let (pp, wp) = (sp(&p, &ks), sp(&w, &ks));
+    std::fs::remove_file(&wp).unwrap();
+    let before = std::fs::read(&pp).unwrap();
+    expect_no_witness(ks.reserve(), &[&w]);
+    expect_no_witness(ks.sign(n, &dg(1)), &[&w]);
+    expect_no_witness(ks.status(), &[&w]);
+    assert_untouched(&pp, &before, &wp);
+}
+
+/// Frame key: the primary loses its state file and the witness keeps its own. The repair
+/// rewrites the primary from the witness. Both released signatures for nonce 2 survive: a
+/// retry of either returns the same leaf and identical bytes, and a new digest for nonce 2
+/// takes a fresh leaf of the window (10), never 8 or 9.
+#[test]
+fn repair_from_a_surviving_witness_keeps_frame_bindings() {
+    let t = tempfile::tempdir().unwrap();
+    let (p, w) = (t.path().join("p"), t.path().join("w"));
+    let mut o = KeygenOptions::frame(LmsType::H5, OtsType::W2, 4, 0);
+    o.witnesses = vec![w.clone()];
+    let ks = KeyStore::create_dir(&p, &o).unwrap();
+    let pp = sp(&p, &ks);
+    ks.frame_sign(0, &dg(0)).unwrap();
+    ks.frame_sign(1, &dg(1)).unwrap();
+    let (l1, s1, _) = ks.frame_sign(2, &dg(10)).unwrap();
+    let (l2, s2, _) = ks.frame_sign(2, &dg(11)).unwrap();
+    drop(ks);
+
+    std::fs::remove_file(&pp).unwrap(); // primary's state file lost
+    let r = KeyStore::open_dir(&p, &[]);
+    assert!(matches!(r, Err(Error::ReplicaStateMissing { .. })), "{r:?}");
+    let ks = KeyStore::open_dir_with(&p, &[], &repair(&[&p])).unwrap();
+    assert!(pp.exists(), "primary rewritten from the witness");
+    assert_eq!(ks.frame_sign(2, &dg(10)).unwrap(), (l1, s1, true));
+    assert_eq!(ks.frame_sign(2, &dg(11)).unwrap(), (l2, s2, true));
+    assert_eq!(ks.frame_sign(2, &dg(12)).unwrap().0, 10);
+}
+
+/// ERC-1271 key with two witnesses. The primary is restored to an old backup and witness 1 is
+/// wiped; witness 2 survives. The repair rewrites witness 1 from the merge, which includes
+/// witness 2's binding of leaf 1: re-signing it returns identical bytes, binding it to another
+/// digest is refused, and the next reservation is leaf 2.
+#[test]
+fn repair_from_a_surviving_witness_keeps_erc1271_bindings() {
+    let t = tempfile::tempdir().unwrap();
+    let (p, w1, w2) = (t.path().join("p"), t.path().join("w1"), t.path().join("w2"));
+    let mut o = KeygenOptions::new(LmsType::H5, OtsType::W2);
+    o.witnesses = vec![w1.clone(), w2.clone()];
+    let ks = KeyStore::create_dir(&p, &o).unwrap();
+    let (pp, w1p) = (sp(&p, &ks), sp(&w1, &ks));
+    let n = ks.reserve().unwrap();
+    ks.bind_and_sign(n, &dg(0)).unwrap();
+    let backup = std::fs::read(&pp).unwrap();
+    let n1 = ks.reserve().unwrap();
+    let s1 = ks.bind_and_sign(n1, &dg(20)).unwrap();
+    drop(ks);
+
+    std::fs::write(&pp, &backup).unwrap();
+    std::fs::remove_file(&w1p).unwrap();
+    let r = KeyStore::open_dir(&p, &[]);
+    assert!(matches!(r, Err(Error::ReplicaStateMissing { .. })), "{r:?}");
+    let ks = KeyStore::open_dir_with(&p, &[], &repair(&[&w1])).unwrap();
+    assert!(w1p.exists(), "witness 1 rewritten");
+    assert_eq!(ks.sign(n1, &dg(20)).unwrap(), s1);
+    assert!(matches!(ks.bind(n1, &dg(21)), Err(Error::NotReserved { .. })));
+    assert_eq!(ks.reserve().unwrap(), 2);
+}
+
+/// Residual (documented in rust/README.md "Missing state files"): a key given its first witness
+/// after keygen. A backup of the primary taken before that migration does not record the
+/// witness, so when it is restored and the witness is lost, the witness looks newly added and
+/// the repair initialises it from the stale primary: leaf 1, already signed, is handed out
+/// again. This test pins today's behaviour; the key had no witness before the migration, so
+/// A-MONO never covered that backup.
+#[test]
+fn residual_backup_from_before_the_first_witness_is_not_detected() {
+    let t = tempfile::tempdir().unwrap();
+    let (p, w) = (t.path().join("p"), t.path().join("w"));
+    let mut o = KeygenOptions::new(LmsType::H5, OtsType::W2);
+    o.insecure_no_witness = true;
+    let ks = KeyStore::create_dir(&p, &o).unwrap();
+    let n = ks.reserve().unwrap();
+    ks.bind_and_sign(n, &dg(0)).unwrap();
+    let pp = sp(&p, &ks);
+    let backup = std::fs::read(&pp).unwrap(); // records only the primary
+    drop(ks);
+
+    std::fs::create_dir(&w).unwrap();
+    let ks = KeyStore::open_dir_with(&p, std::slice::from_ref(&w), &repair(&[&w])).unwrap();
+    assert_eq!(ks.reserve().unwrap(), 1);
+    ks.bind_and_sign(1, &dg(1)).unwrap();
+    let wp = sp(&w, &ks);
+    drop(ks);
+
+    std::fs::write(&pp, &backup).unwrap();
+    std::fs::remove_file(&wp).unwrap();
+    let ks = KeyStore::open_dir_with(&p, std::slice::from_ref(&w), &repair(&[&w])).unwrap();
+    assert_eq!(ks.reserve().unwrap(), 1, "leaf 1 handed out again");
 }

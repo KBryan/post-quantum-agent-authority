@@ -27,7 +27,13 @@
 //! [`Error::ReplicaStateMissing`]: a wiped witness next to a rolled-back primary would
 //! otherwise let the store continue from a stale `next`. Opening with
 //! [`OpenOptions::repair_missing_replicas`] naming such replicas rewrites them once, during
-//! the open, after the operator has checked that no replica was rolled back.
+//! the open. A replica the state files record (one that was written to and has since lost
+//! its state file) is rewritten only if a witness they record still has its state file:
+//! witnesses are never rolled back (A-MONO), so the merge then contains every acknowledged
+//! consumption. If only the primary survives, nothing local can tell whether it was rolled
+//! back, and the open fails with [`Error::NoSurvivingWitness`] whatever the options say.
+//! A replica the state files do not record (a witness just added) is initialised from the
+//! replicas present, as before.
 //!
 //! Each state file also records the replica set it was written to. A replica recorded by
 //! any reachable replica but missing from the configured set (deleted from `key.json`, or
@@ -110,6 +116,17 @@ pub enum Error {
     /// example against the on-chain nonce) before repairing.
     ReplicaStateMissing {
         missing: Vec<PathBuf>,
+        present: Vec<(PathBuf, u32)>,
+    },
+    /// A replica recorded in the state files has lost its state file, and no recorded
+    /// witness has one: only the primary survives. The primary may have been rolled back
+    /// (a restored backup), and nothing local can tell: neither its `next` nor a comparison
+    /// with the on-chain nonce sees a signature that was released but not included (G2,
+    /// G2b). Repairing from it could sign a used leaf again, so no option allows it. No
+    /// state file was written. The key must not sign again: rotate it (an operational key)
+    /// or treat it as lost (a recovery key).
+    NoSurvivingWitness {
+        lost: Vec<PathBuf>,
         present: Vec<(PathBuf, u32)>,
     },
     /// The replica set has no witness: only the primary. Spec §7.2 requires a primary and at
@@ -217,6 +234,24 @@ impl fmt::Display for Error {
                     "); refusing to continue. If no replica was rolled back (or a witness was just added), \
                      reopen naming each of them for repair (CLI: status or sync with \
                      --repair-missing-replica DIR) to rewrite them"
+                )
+            }
+            Self::NoSurvivingWitness { lost, present } => {
+                write!(f, "replica(s) recorded for this key have lost their state file: ")?;
+                for (i, p) in lost.iter().enumerate() {
+                    write!(f, "{}{}", if i > 0 { ", " } else { "" }, p.display())?;
+                }
+                write!(f, " (replicas with a state file:")?;
+                for (p, next) in present {
+                    write!(f, " {}: next={next}", p.display())?;
+                }
+                write!(
+                    f,
+                    "); no recorded witness survives, so nothing local can show that the primary \
+                     was not rolled back, and a released signature that was never included is \
+                     invisible to the on-chain nonce. Refusing to continue; no repair option \
+                     overrides this. Do not sign with this key again: rotate it, or for a \
+                     recovery key treat recovery as lost"
                 )
             }
             Self::NoWitness => write!(
@@ -327,11 +362,12 @@ impl fmt::Display for Warning {
 #[derive(Clone, Debug, Default)]
 pub struct OpenOptions {
     /// Replica directories (the primary or witnesses) that may be rewritten from the other
-    /// replicas if they have no state file, during this open only. Use it after checking
-    /// that no replica was rolled back, or when a witness has just been added. A missing
+    /// replicas if they have no state file, during this open only: a witness just added, or
+    /// a replica that lost its state file while a recorded witness kept its own. A missing
     /// replica that is not named here makes the open fail with
     /// [`Error::ReplicaStateMissing`], so adding a witness cannot also repair a wiped one.
-    /// Every path must be one of the store's replicas.
+    /// A recorded replica can never be repaired from the primary alone
+    /// ([`Error::NoSurvivingWitness`]). Every path must be one of the store's replicas.
     pub repair_missing_replicas: Vec<PathBuf>,
     /// Replica directories recorded in the state files that may be dropped from the
     /// replica set, during this open only. Each must be recorded and not configured. Use
@@ -1365,14 +1401,30 @@ impl KeyStore {
             .filter(|(_, s)| s.is_none())
             .map(|(p, _)| p.clone())
             .collect();
-        if missing.iter().any(|p| !repair.contains(p)) {
-            let present = self
-                .replicas
+        let present = || {
+            self.replicas
                 .iter()
                 .zip(&loaded)
                 .filter_map(|(p, s)| s.as_ref().map(|s| (p.clone(), s.next)))
-                .collect();
-            return Err(Error::ReplicaStateMissing { missing, present });
+                .collect()
+        };
+        // A replica is recorded if the state files name it. v1 files record no set; then
+        // every replica counts as recorded, so a missing one is treated as lost.
+        let recorded = |p: &PathBuf| {
+            st.replicas.is_empty() || p.to_str().is_some_and(|n| st.replicas.contains(n))
+        };
+        // G2 (Phase 8 R2): a recorded replica lost its state file. The merge reads the
+        // replicas present; it holds every acknowledged consumption only if one of them
+        // is a witness (A-MONO: never rolled back) that was in the write set. The primary
+        // is replicas[0].
+        let lost: Vec<PathBuf> = missing.iter().filter(|p| recorded(p)).cloned().collect();
+        let witness_survives =
+            self.replicas.iter().zip(&loaded).skip(1).any(|(p, s)| s.is_some() && recorded(p));
+        if !lost.is_empty() && !witness_survives {
+            return Err(Error::NoSurvivingWitness { lost, present: present() });
+        }
+        if missing.iter().any(|p| !repair.contains(p)) {
+            return Err(Error::ReplicaStateMissing { missing, present: present() });
         }
         if let Some(r) = retire.iter().find(|r| !st.replicas.contains(*r)) {
             return Err(Error::InvalidArgument(format!(

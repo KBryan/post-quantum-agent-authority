@@ -306,9 +306,17 @@ changed computation is refused even if its identifier was not changed.
   wiped replica is that replica rolled back to nothing, and next to a rolled-back primary it
   would let the store continue from a stale `next`. Keygen makes its new directories durable
   (§7.2) and writes the state files before `key.json`, so a crash cannot leave one missing. The
-  operator MAY repair it explicitly (copy the state from the other replicas), after checking
-  that no replica was rolled back or when adding a new witness. The repair names each replica
-  it may rewrite, applies to that one open, and SHOULD NOT be part of a call that signs.
+  operator MAY repair it explicitly (copy the state from the other replicas). The repair names
+  each replica it may rewrite, applies to that one open, and SHOULD NOT be part of a call that
+  signs. A replica the state files record (one that was written to) MUST be repaired only if a
+  recorded witness still has its state file; if only the primary does, the store MUST refuse
+  (`NoSurvivingWitness`) and no option overrides it. Nothing local can show that the primary
+  was not rolled back, and the on-chain nonce does not show a signature that was released but
+  not included (a fee variant, a signature held by a relayer, a lost race). The key must then
+  not sign again: an operational key is rotated, and a recovery key is lost. A replica the
+  state files do not record (a witness just added) MAY be initialised from the replicas
+  present. Reconfiguring the replica set is governed by AP1-reconfig
+  (`docs/authority-properties.md` §2).
 - **Unreachable replica:** the operation fails. The store never writes to fewer replicas than
   the set fixed at key generation.
 - **Recorded replica set:** every state write also records the set of replicas it went to. Each
@@ -331,8 +339,10 @@ changed computation is refused even if its identifier was not changed.
   with the last reserved leaf SHOULD use `deadline = 2^64 − 1`, so a relayer that withholds it until
   its deadline passes cannot lock the account; alternatively reserve `R ≥ 2`.
 
-**Assumption A-MONO.** At least one replica is never rolled back, ever. Restoring one replica and
-later the other counts as rolling back every replica, even if the two restores are far apart and from
+**Assumption A-MONO.** Every witness is never rolled back, ever; a witness may be lost. A lost
+witness is a detected fault (its state file is missing, `ReplicaStateMissing` or
+`NoSurvivingWitness`), not an undetected rollback. The primary may be rolled back. (Before
+Phase 8 this read "at least one replica is never rolled back".) Restoring one replica and later the other counts as rolling back every replica, even if the two restores are far apart and from
 different snapshots (TLC finds a P1 violation, and `RollbackDetected` does not fire). If every replica is
 restored from the same old snapshot, local state cannot detect it. Chain sync then closes
 the gap only for leaves that were already consumed on-chain. This assumption is stated in

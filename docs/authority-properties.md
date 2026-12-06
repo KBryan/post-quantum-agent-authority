@@ -87,6 +87,34 @@ The quorums therefore always intersect. AP1 needs only that the intersection, an
 
 **Availability cost.** Losing any replica stops signing. This is fail-closed, by design.
 
+**AP1-reconfig (Phase 8 amendment, approved).** The argument above fixes the replica set. A
+transition that changes the read set (repair of a replica that lost its state file, retirement,
+adding a witness, migration) is permitted only if the new read set contains a replica that
+(a) was in the previous write quorum and (b) is covered by A-MONO. Then the intersection
+argument still holds across the change. Two cases need stating:
+
+- *Adding a replica* keeps the whole previous quorum, so it satisfies the rule whenever the key
+  already had a witness.
+- *Giving a single-replica key (opt-in `insecure_no_witness`) its first witness* has no A-MONO
+  replica in the previous quorum. The key had no AP1 before; the migration establishes it from
+  then on and does not cover earlier history. A backup of the primary from before the
+  migration can still be restored undetected (`residual_backup_from_before_the_first_witness_is_not_detected`).
+
+G2 was this rule broken: the previous quorum `{p, w}`, the new read set `{p}`, and `p` is the
+replica that was rolled back. The store now refuses a repair whose present replicas hold no
+recorded witness (`NoSurvivingWitness`, spec §7.3; R2). Evidence: [TEST] the inverted G2/G2b tests and
+`crash_during_repair_of_a_missing_replica` (every fault point of the repairing open); [MC]
+`KeyStoreRepair.tla` (`tla/README.md` §12): `KSR_AMONO`, `KSR_AMONO_3` and
+`KSR_Adopt_Small_AP2` hold, and `KSR_Bug_RepairFromPrimary(_AP2, _P1)` violate `AP1BindR`, `AP2`
+and `P1`. The model's replica set is fixed, so only the repair case of AP1-reconfig is [MC]. G3 breaks it with an empty
+intersection (copies of `p` and `w`, originals retired); it is open (R3).
+
+**A-MONO, amended (Phase 8).** *Every witness is never rolled back; a witness may be lost.* Loss
+is a detected fault (a missing state file), not an undetected rollback. It used to read "at
+least one replica is never rolled back"; the model's `AMONO` mode already fixed the designated
+witness, so the change states what was checked. With several witnesses, any surviving one is
+a replica of (a) and (b) above.
+
 **Boundary (impossibility; PAPER, sketch).** Suppose every replica in the recorded set can be restored, at once or at different times, to contents it held at an earlier time τ₁. Then any recovery function that reads only replica contents violates AP1.
 
 1. Take an execution in which, after τ₁, a leaf `n` is acknowledged.
@@ -137,6 +165,14 @@ Rolling the replicas back one at a time is the same case. `protocol-spec.md` §7
 
 - the store binds `q` to at most one digest;
 - at most one distinct signature value for `(t, q)` is ever **generated**.
+
+**AP2-scope (Phase 8 amendment, approved).** The quantification is over every store that
+holds `SEED_t`, for the whole lifetime of `t`, not only the modelled store. A-ONESTORE
+excludes a second store made by a permitted procedure only where the store can refuse it: a
+copied key directory that keeps the original witness is refused (`copy_instead_of_move_with_shared_witness_fails_closed`).
+It cannot exclude a whole-host clone of every replica, which no local check can tell apart
+(`whole_host_clone_is_indistinguishable_locally`), nor a copy whose witness was copied too and
+whose originals were retired while they still exist (G3, open).
 
 Generation includes values that are never released. Stating the property over generation rather than observation makes it independent of the observation boundary: logs, crash dumps, temporary storage. What a compromised process sees cannot then be a second value.
 

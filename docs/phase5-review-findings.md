@@ -125,7 +125,7 @@ refused only because of the paymaster cap left by an earlier row.
 Reproductions: `rust/tests/phase5_open_findings.rs`. Each test asserts the current behaviour, and fails once the
 finding is fixed.
 
-### G2 (high, open): a rolled-back recovery store passes the "Missing state files" check
+### G2 (high, fixed in Phase 8 by R2): a rolled-back recovery store passes the "Missing state files" check
 
 **Finding.** `rust/README.md` "Missing state files" tells the operator to compare the store's `next` with the on-chain
 nonce before repairing. For a recovery key the chain shows only the floor. Leaves spent in lost races or on fee
@@ -143,16 +143,26 @@ LM-OTS key break that key, and a forged rotation would hand over the account. No
 operator passes a forward burn to the highest recovery leaf ever published (for example from an append-only send
 log).
 
-**Regression test.** `g2_missing_state_check_cannot_see_lost_race_leaves`, inverted: no repair re-signs a leaf the
-earlier state had bound.
+The forward burn was not adopted: a local send log can be restored with everything else, and an operator-supplied
+number is the same attestation that G2 shows to be unsafe.
+
+**Fix (Phase 8, R2).** A replica the state files record, and that has lost its state file, is repaired only if a
+recorded witness still has its state file; otherwise the open fails with `NoSurvivingWitness`, whatever the options
+say (`rust/src/keystore.rs` `transact_inner`; spec §7.3; AP1-reconfig in `docs/authority-properties.md` §2). Under
+the amended A-MONO no witness is rolled back, so the merge from a surviving witness holds every acknowledged
+consumption. Cost: with one witness, losing it next to the primary loses the key; for a recovery key, recovery.
+
+**Regression test.** `g2_repair_from_a_rolled_back_primary_is_refused` (inverted from
+`g2_missing_state_check_cannot_see_lost_race_leaves`): the open is refused with and without the repair option, and
+nothing is written.
 
 **Generalisation (G2b, reproduced after Phase 7).** The same procedure is unsafe for every key kind, not only
 recovery keys, because the chain shows only signatures that were included. A frame key's fee variant for a nonce
 that has not advanced, and an ERC-1271 signature handed to a relayer and not yet executed, are invisible to the
 nonce comparison. After the documented repair and sync, the same leaf signs a second digest
 (`rust/tests/phase8_g2_generalisation.rs`: `h_g2b_frame_fee_variant_is_invisible_to_the_nonce_check`,
-`h_g2b_erc1271_unexecuted_signature_is_invisible_to_the_nonce_check`). The README's warning, which names recovery
-keys only, is therefore too narrow.
+`h_g2b_erc1271_unexecuted_signature_is_invisible_to_the_nonce_check`). The README's warning, which named recovery
+keys only, was therefore too narrow. Both tests are inverted by R2 (refused, nothing written).
 
 ### G1 (medium, open): Equivocation in a recovery store loses recovery for good
 
