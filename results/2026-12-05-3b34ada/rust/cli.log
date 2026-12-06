@@ -1,0 +1,17 @@
+$ python3 commands/p6-cli.py <scratch> rust/cli.csv
+{'commit': 'pre4', 'round': 1, 'lms': 'H10', 'ots': 'W4', 'bound': 0, 'calls': 20, 'mean_ms': 20.47, 'p50_ms': 20.844, 'max_ms': 22.885}
+{'commit': 'H', 'round': 1, 'lms': 'H10', 'ots': 'W4', 'bound': 0, 'calls': 20, 'mean_ms': 21.202, 'p50_ms': 21.58, 'max_ms': 23.083}
+{'commit': 'H', 'round': 2, 'lms': 'H10', 'ots': 'W4', 'bound': 0, 'calls': 20, 'mean_ms': 19.203, 'p50_ms': 19.032, 'max_ms': 23.387}
+{'commit': 'pre4', 'round': 2, 'lms': 'H10', 'ots': 'W4', 'bound': 0, 'calls': 20, 'mean_ms': 18.13, 'p50_ms': 18.243, 'max_ms': 20.014}
+{'commit': 'pre4', 'round': 1, 'lms': 'H15', 'ots': 'W4', 'bound': 0, 'calls': 20, 'mean_ms': 25.285, 'p50_ms': 25.078, 'max_ms': 26.962}
+{'commit': 'H', 'round': 1, 'lms': 'H15', 'ots': 'W4', 'bound': 0, 'calls': 20, 'mean_ms': 26.838, 'p50_ms': 26.988, 'max_ms': 28.259}
+{'commit': 'H', 'round': 2, 'lms': 'H15', 'ots': 'W4', 'bound': 0, 'calls': 20, 'mean_ms': 26.328, 'p50_ms': 26.81, 'max_ms': 27.871}
+{'commit': 'pre4', 'round': 2, 'lms': 'H15', 'ots': 'W4', 'bound': 0, 'calls': 20, 'mean_ms': 25.978, 'p50_ms': 26.047, 'max_ms': 27.087}
+{'commit': 'pre4', 'round': 1, 'lms': 'H20', 'ots': 'W4', 'bound': 0, 'calls': 20, 'mean_ms': 269.731, 'p50_ms': 269.482, 'max_ms': 272.557}
+{'commit': 'H', 'round': 1, 'lms': 'H20', 'ots': 'W4', 'bound': 0, 'calls': 20, 'mean_ms': 272.675, 'p50_ms': 271.423, 'max_ms': 282.786}
+{'commit': 'H', 'round': 2, 'lms': 'H20', 'ots': 'W4', 'bound': 0, 'calls': 20, 'mean_ms': 271.929, 'p50_ms': 271.423, 'max_ms': 277.478}
+{'commit': 'pre4', 'round': 2, 'lms': 'H20', 'ots': 'W4', 'bound': 0, 'calls': 20, 'mean_ms': 271.197, 'p50_ms': 270.86, 'max_ms': 275.829}
+{'commit': 'H', 'round': 1, 'lms': 'H20', 'ots': 'W4', 'bound': 100000, 'calls': 20, 'mean_ms': 387.522, 'p50_ms': 386.882, 'max_ms': 394.125}
+{'commit': 'H', 'round': 1, 'lms': 'H20', 'ots': 'W4', 'bound': 1048000, 'calls': 20, 'mean_ms': 1622.906, 'p50_ms': 1606.286, 'max_ms': 1879.011}
+perl -e 'alarm 1800; exec @ARGV' python3 $R/commands/p6-cli.py $S   829.35s user 8.49s system 672% cpu 2:04.55 total
+exit=0

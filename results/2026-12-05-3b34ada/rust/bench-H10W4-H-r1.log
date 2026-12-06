@@ -1,0 +1,10 @@
+$ <scratch>/p6/rust/target/release/examples/bench H10 W4 200 <scratch>
+LMS_SHA256_M32_H10 / LMOTS_SHA256_N32_W4  threads=15
+keygen (tree + durable files) 0.06 s
+open (load + check tree cache) 0.001 s
+reserve (2 replicas, fsync)  n=200  mean=  15.822 ms  p50=  16.005 ms  p99=  19.167 ms
+bind (2 replicas, fsync)     n=200  mean=  15.847 ms  p50=  15.997 ms  p99=  19.020 ms
+sign (reload + LMS sign)     n=200  mean=   0.912 ms  p50=   0.861 ms  p99=   1.891 ms
+reserve+bind+sign            n=200  mean=  32.581 ms  p50=  32.935 ms  p99=  37.578 ms
+verify                       n=200  mean=   0.145 ms  p50=   0.134 ms  p99=   0.301 ms
+exit=0 wall=6s

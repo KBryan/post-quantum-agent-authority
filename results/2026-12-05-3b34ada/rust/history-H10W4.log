@@ -1,0 +1,6 @@
+$ <scratch>/p6/rust/target/release/examples/measure history H10 W4 20 0 100 1000
+lms,ots,bound,state_bytes,open_ms,frame_sign_mean_ms,p50_ms,p99_ms,max_ms
+LMS_SHA256_M32_H10,LMOTS_SHA256_N32_W4,0,233,0.597,13.837,13.993,15.981,15.981
+LMS_SHA256_M32_H10,LMOTS_SHA256_N32_W4,100,3833,0.606,14.252,14.082,16.126,16.126
+LMS_SHA256_M32_H10,LMOTS_SHA256_N32_W4,1000,36233,1.136,17.260,17.053,18.848,18.848
+exit=0 wall=1s

@@ -1,0 +1,8 @@
+eels head: 52ca4927fa58c3158e68faa62cec26ae7e4c3d96
+eels_run: exit=0 wall=7s
+eels_rotation: exit=0 wall=4s
+eels_measure: exit=0 wall=6s
+eels-frames.csv: identical to the reference
+eels-rotation-gas.csv: identical to the reference
+eels-rotation.csv: identical to the reference
+done Sat Dec  5 20:02:35 EST 2026

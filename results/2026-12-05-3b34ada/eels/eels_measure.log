@@ -1,0 +1,39 @@
+$ <scratch>/eels/.venv/bin/python frame/eels_measure.py --results <scratch>/p6/results/2026-12-05-3b34ada/eels --rotations 8
+{'h': 5, 'w': 2, 'sig_bytes': 4464, 'kind': 'operational', 'generation': 0, 'leaf': 4, 'verify_gas': 94662, 'second_frame_gas': 3000, 'second_frame_state_gas': 0, 'receipt_gas': 304746}
+{'h': 5, 'w': 2, 'sig_bytes': 4464, 'kind': 'rotation', 'generation': 1, 'leaf': 0, 'verify_gas': 91660, 'second_frame_gas': 63776, 'second_frame_state_gas': 293760, 'receipt_gas': 598906}
+{'h': 5, 'w': 2, 'sig_bytes': 4464, 'kind': 'operational', 'generation': 1, 'leaf': 0, 'verify_gas': 89841, 'second_frame_gas': 3000, 'second_frame_state_gas': 0, 'receipt_gas': 304746}
+{'h': 5, 'w': 2, 'sig_bytes': 4464, 'kind': 'rotation', 'generation': 2, 'leaf': 1, 'verify_gas': 89272, 'second_frame_gas': 63776, 'second_frame_state_gas': 97920, 'receipt_gas': 403066}
+{'h': 5, 'w': 2, 'sig_bytes': 4464, 'kind': 'operational', 'generation': 2, 'leaf': 0, 'verify_gas': 89040, 'second_frame_gas': 3000, 'second_frame_state_gas': 0, 'receipt_gas': 304746}
+{'h': 5, 'w': 2, 'sig_bytes': 4464, 'kind': 'rotation', 'generation': 3, 'leaf': 2, 'verify_gas': 90874, 'second_frame_gas': 63776, 'second_frame_state_gas': 97920, 'receipt_gas': 403066}
+{'h': 5, 'w': 2, 'sig_bytes': 4464, 'kind': 'operational', 'generation': 3, 'leaf': 0, 'verify_gas': 97851, 'second_frame_gas': 3000, 'second_frame_state_gas': 0, 'receipt_gas': 304746}
+{'h': 5, 'w': 2, 'sig_bytes': 4464, 'kind': 'rotation', 'generation': 4, 'leaf': 3, 'verify_gas': 98098, 'second_frame_gas': 63776, 'second_frame_state_gas': 97920, 'receipt_gas': 403066}
+{'h': 5, 'w': 2, 'sig_bytes': 4464, 'kind': 'operational', 'generation': 4, 'leaf': 0, 'verify_gas': 90642, 'second_frame_gas': 3000, 'second_frame_state_gas': 0, 'receipt_gas': 304746}
+{'h': 5, 'w': 2, 'sig_bytes': 4464, 'kind': 'rotation', 'generation': 5, 'leaf': 4, 'verify_gas': 90073, 'second_frame_gas': 63776, 'second_frame_state_gas': 97920, 'receipt_gas': 403066}
+{'h': 5, 'w': 2, 'sig_bytes': 4464, 'kind': 'operational', 'generation': 5, 'leaf': 0, 'verify_gas': 98652, 'second_frame_gas': 3000, 'second_frame_state_gas': 0, 'receipt_gas': 304746}
+{'h': 5, 'w': 2, 'sig_bytes': 4464, 'kind': 'rotation', 'generation': 6, 'leaf': 5, 'verify_gas': 91690, 'second_frame_gas': 63776, 'second_frame_state_gas': 97920, 'receipt_gas': 403066}
+{'h': 5, 'w': 2, 'sig_bytes': 4464, 'kind': 'operational', 'generation': 6, 'leaf': 0, 'verify_gas': 96249, 'second_frame_gas': 3000, 'second_frame_state_gas': 0, 'receipt_gas': 304746}
+{'h': 5, 'w': 2, 'sig_bytes': 4464, 'kind': 'rotation', 'generation': 7, 'leaf': 6, 'verify_gas': 94894, 'second_frame_gas': 63776, 'second_frame_state_gas': 97920, 'receipt_gas': 403066}
+{'h': 5, 'w': 2, 'sig_bytes': 4464, 'kind': 'operational', 'generation': 7, 'leaf': 0, 'verify_gas': 90642, 'second_frame_gas': 3000, 'second_frame_state_gas': 0, 'receipt_gas': 304746}
+{'h': 5, 'w': 2, 'sig_bytes': 4464, 'kind': 'rotation', 'generation': 8, 'leaf': 7, 'verify_gas': 98113, 'second_frame_gas': 63776, 'second_frame_state_gas': 97920, 'receipt_gas': 403066}
+{'h': 5, 'w': 2, 'sig_bytes': 4464, 'kind': 'operational', 'generation': 8, 'leaf': 0, 'verify_gas': 93846, 'second_frame_gas': 3000, 'second_frame_state_gas': 0, 'receipt_gas': 304746}
+{'h': 5, 'w': 2, 'kind': 'block', 'generation': 8, 'receipt_gas': 5183882, 'nonzero_slots': 14, 'slots_above_5': 8}
+{'h': 10, 'w': 4, 'sig_bytes': 2512, 'kind': 'operational', 'generation': 0, 'leaf': 4, 'verify_gas': 144218, 'second_frame_gas': 3000, 'second_frame_state_gas': 0, 'receipt_gas': 206460}
+{'h': 10, 'w': 4, 'sig_bytes': 2512, 'kind': 'rotation', 'generation': 1, 'leaf': 0, 'verify_gas': 176460, 'second_frame_gas': 63776, 'second_frame_state_gas': 293760, 'receipt_gas': 588670}
+{'h': 10, 'w': 4, 'sig_bytes': 2512, 'kind': 'operational', 'generation': 1, 'leaf': 0, 'verify_gas': 152213, 'second_frame_gas': 3000, 'second_frame_state_gas': 0, 'receipt_gas': 214455}
+{'h': 10, 'w': 4, 'sig_bytes': 2512, 'kind': 'rotation', 'generation': 2, 'leaf': 1, 'verify_gas': 160455, 'second_frame_gas': 63776, 'second_frame_state_gas': 97920, 'receipt_gas': 376825}
+{'h': 10, 'w': 4, 'sig_bytes': 2512, 'kind': 'operational', 'generation': 2, 'leaf': 0, 'verify_gas': 164228, 'second_frame_gas': 3000, 'second_frame_state_gas': 0, 'receipt_gas': 226470}
+{'h': 10, 'w': 4, 'sig_bytes': 2512, 'kind': 'rotation', 'generation': 3, 'leaf': 2, 'verify_gas': 160455, 'second_frame_gas': 63776, 'second_frame_state_gas': 97920, 'receipt_gas': 376825}
+{'h': 10, 'w': 4, 'sig_bytes': 2512, 'kind': 'operational', 'generation': 3, 'leaf': 0, 'verify_gas': 160223, 'second_frame_gas': 3000, 'second_frame_state_gas': 0, 'receipt_gas': 222465}
+{'h': 10, 'w': 4, 'sig_bytes': 2512, 'kind': 'rotation', 'generation': 4, 'leaf': 3, 'verify_gas': 160470, 'second_frame_gas': 63776, 'second_frame_state_gas': 97920, 'receipt_gas': 376840}
+{'h': 10, 'w': 4, 'sig_bytes': 2512, 'kind': 'operational', 'generation': 4, 'leaf': 0, 'verify_gas': 132188, 'second_frame_gas': 3000, 'second_frame_state_gas': 0, 'receipt_gas': 194430}
+{'h': 10, 'w': 4, 'sig_bytes': 2512, 'kind': 'rotation', 'generation': 5, 'leaf': 4, 'verify_gas': 180480, 'second_frame_gas': 63776, 'second_frame_state_gas': 97920, 'receipt_gas': 396850}
+{'h': 10, 'w': 4, 'sig_bytes': 2512, 'kind': 'operational', 'generation': 5, 'leaf': 0, 'verify_gas': 160223, 'second_frame_gas': 3000, 'second_frame_state_gas': 0, 'receipt_gas': 222465}
+{'h': 10, 'w': 4, 'sig_bytes': 2512, 'kind': 'rotation', 'generation': 6, 'leaf': 5, 'verify_gas': 160470, 'second_frame_gas': 63776, 'second_frame_state_gas': 97920, 'receipt_gas': 376840}
+{'h': 10, 'w': 4, 'sig_bytes': 2512, 'kind': 'operational', 'generation': 6, 'leaf': 0, 'verify_gas': 144203, 'second_frame_gas': 3000, 'second_frame_state_gas': 0, 'receipt_gas': 206445}
+{'h': 10, 'w': 4, 'sig_bytes': 2512, 'kind': 'rotation', 'generation': 7, 'leaf': 6, 'verify_gas': 176490, 'second_frame_gas': 63776, 'second_frame_state_gas': 97920, 'receipt_gas': 392860}
+{'h': 10, 'w': 4, 'sig_bytes': 2512, 'kind': 'operational', 'generation': 7, 'leaf': 0, 'verify_gas': 160223, 'second_frame_gas': 3000, 'second_frame_state_gas': 0, 'receipt_gas': 222465}
+{'h': 10, 'w': 4, 'sig_bytes': 2512, 'kind': 'rotation', 'generation': 8, 'leaf': 7, 'verify_gas': 156480, 'second_frame_gas': 63776, 'second_frame_state_gas': 97920, 'receipt_gas': 372850}
+{'h': 10, 'w': 4, 'sig_bytes': 2512, 'kind': 'operational', 'generation': 8, 'leaf': 0, 'verify_gas': 168233, 'second_frame_gas': 3000, 'second_frame_state_gas': 0, 'receipt_gas': 230475}
+{'h': 10, 'w': 4, 'kind': 'block', 'generation': 8, 'receipt_gas': 4225490, 'nonzero_slots': 14, 'slots_above_5': 8}
+wrote <scratch>/p6/results/2026-12-05-3b34ada/eels/eels-rotation-sequence.csv
+exit=0 wall=6s
