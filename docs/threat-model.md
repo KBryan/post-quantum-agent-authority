@@ -275,7 +275,7 @@ No claim is [PROOF]. Details are in [assurance-ledger.md](assurance-ledger.md).
 - *Boundary*: nothing is claimed before finality, or under a finality violation (A-FFG).
   N confirmations are not protocol finality.
 - *Phase 5* [TEST], direct block validation on Nethermind and EELS (`frame/nethermind_engine.py reorg`, `rust-signer`):
-  - A 2-block reorg that orphans a rotation makes the retired tree T0 the operational key again, on both clients.
+  - A 2-block reorg that orphans a rotation makes the retired tree T0 the operational key again, on EELS and Nethermind.
   - The orphaned rotation's bytes, and the new tree's orphaned signatures, are valid again on any branch where their nonce is open. Nethermind itself puts an orphaned rotation that is still valid back in its pool within about a second; no one has to keep the bytes.
   - The execution client refuses a head that conflicts with the finalized block it was given (`-38002`), but follows a consensus client that moves finality backwards. Finality, and so AP5, rests on the consensus layer (A-FFG), not on the execution client.
   - A reorg that moves a rotation to another nonce leaves the new key's recorded `n0` wrong, and its signatures are rejected (liveness). The operator rotates again, to a key made with the right `n0`.
@@ -287,7 +287,7 @@ No claim is [PROOF]. Details are in [assurance-ledger.md](assurance-ledger.md).
   and Nethermind.
 - *Boundary*: no guarantee if the recovery key is exhausted or compromised (A-REC), under
   permanent censorship, or when no one pays the fee (A-FAIR).
-- *Phase 5* [TEST] (`frame/nethermind_engine.py exhaustion`, both clients): past the operational
+- *Phase 5* [TEST] (`frame/nethermind_engine.py exhaustion`, EELS and Nethermind): past the operational
   tree's last window no operational signature is admissible and a recovery rotation moves the
   account on; after the recovery tree's last leaf no further rotation is admissible.
 - *Phase 5 review* (`docs/phase5-review-findings.md`), open:
@@ -305,9 +305,9 @@ No claim is [PROOF]. Details are in [assurance-ledger.md](assurance-ledger.md).
 - *Mitigation*: every safety property is stated over consensus validity. `VERIFY` changes no
   state beyond `APPROVE`'s protocol effects [SPEC; INSP of `frame/yul/`].
 - *Phase 5* [TEST], direct block validation (`frame/nethermind_engine.py`):
-  - Every negative case gives the same verdict as a block as it did in the mempool: 18 valid, 31 invalid, on both clients.
-  - The transactions the pool refuses by policy are valid blocks on both clients: sponsors that read state, several sponsored transactions through one paymaster, and a value-free `CALL` from `VERIFY` to another account.
-  - `VERIFY` with `SSTORE`, `TSTORE`, `LOG0` or a `CALL` with value makes the transaction invalid on both clients (AP8).
+  - Every negative case gives the same verdict as a block as it did in the mempool: 18 valid, 31 invalid, on EELS and Nethermind.
+  - The transactions the pool refuses by policy are valid blocks on EELS and Nethermind: sponsors that read state, several sponsored transactions through one paymaster, and a value-free `CALL` from `VERIFY` to another account.
+  - `VERIFY` with `SSTORE`, `TSTORE`, `LOG0` or a `CALL` with value makes the transaction invalid on EELS and Nethermind (AP8).
   - `sponsor-cap`, repeated on 10 fresh nodes, ran without a simulation timeout. The Phase 1 timeout did not recur.
 - *Residual*: one execution-client implementation besides EELS (no second frame-transaction client was available, `frame/README.md`). A block builder that skips the pool can include anything consensus-valid, as shown above.
 

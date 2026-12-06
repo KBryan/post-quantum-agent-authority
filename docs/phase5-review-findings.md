@@ -46,7 +46,7 @@ sets, no transaction:
 - rotated without the recovery key;
 - lowered the recovery floor.
 
-The two clients never disagreed.
+EELS and Nethermind never disagreed.
 
 ## Consensus semantics
 
@@ -116,7 +116,7 @@ refused only because of the paymaster cap left by an earlier row.
   agreeing.
 - `verify-effects` now also covers `CREATE`, `CREATE2` and `SELFDESTRUCT` in `VERIFY` (each invalid). It also covers
   a value-free `CALL` and a `DELEGATECALL` into a storage writer: valid, the inner call fails under the static
-  context, and nothing is written, on both clients.
+  context, and nothing is written, on EELS and Nethermind.
 - Not added: replay of strategy B signatures into a sibling block with another base fee (covered only by nonce
   checks).
 
