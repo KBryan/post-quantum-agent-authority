@@ -19,9 +19,30 @@ it is a proof. The spec is [`docs/protocol-spec.md`](../docs/protocol-spec.md) o
 | `run.sh`, `gen.sh` | Run one config; regenerate an `MC_*.cfg` |
 
 Running a check: `TLA2TOOLS=/path/tla2tools.jar ./run.sh KeyStore KS_AMONO` or
-`./run.sh MCAccount MC_Safety3`. Results were produced with the `tla2tools.jar` asset of the
-TLA+ v1.8.0 release (it reports `Version 2026.12.03.193208`), OpenJDK 17.0.21.1, `-workers 2
+`./run.sh MCAccount MC_Safety3`. Results were produced with OpenJDK 17.0.21.1, `-workers 2
 -Xmx3g`, four configs at a time on a 15-core / 24 GB machine. TLC's deadlock check is off: a finished system may stop.
+
+**TLC version.** The first line of every `results/*.out` records the TLC build that produced it:
+- 132 results: `Version 2026.12.03.193208 (rev: 5073dc5)`, the `tla2tools.jar` asset of the TLA+
+  v1.8.0 release as of 2026-12-03;
+- 22 results, every `FS_*` configuration of `FrameSigner.tla` and `KS_SINGLE`:
+  `Version 2026.12.01.201816 (rev: faafd17)`, an earlier build of the same release.
+
+v1.8.0 is a rolling pre-release: its jar is replaced as TLA+ changes, and neither build above can
+still be downloaded (on 2026-12-06 it was `2026.12.06.053005`, rev `ee917f6`). To reproduce with
+the source of the main build, build TLC at `5073dc5`:
+
+```sh
+git clone https://github.com/tlaplus/tlaplus && cd tlaplus && git checkout 5073dc5
+cd tlatools/org.lamport.tlatools
+ant -f customBuild.xml info compile compile-test dist   # writes dist/tla2tools.jar; needs JDK 17, Ant, git history
+```
+
+The jar reports its own build time with `rev: 5073dc5`. Built this way on 2026-12-06, it
+reproduced `KSC_AMONO` and `KSR_AMONO` exactly (states generated, distinct states and depth), and
+`KSC_Bug_NoTombstone` violated `AP1C` with the recorded 17-state trace. A control that stops on a
+violation reports a different state count from run to run with two workers; its trace does not
+change.
 
 ## 1. KeyStore.tla (spec §7)
 
