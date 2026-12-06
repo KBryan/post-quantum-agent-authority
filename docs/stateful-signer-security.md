@@ -37,7 +37,7 @@ counterexample or a failed test):
 | EELS | ethereum/execution-specs `eips/bogota/eip-8141` @ `52ca492` |
 | Nethermind | `nethermindeth/nethermind:master-71667a0` |
 | Magicians | frame-transaction thread, post #152 (derek, 2026-05-12) |
-| RFC 8554 | LMS. §2 forbids signing two messages with one private key value. §5.2: two signatures on one LM-OTS key let an attacker "potentially generate a forged signature of a third message". |
+| RFC 8554 | LMS. §2 forbids signing two messages with one private key value. §5.4.1: two signatures on one LM-OTS key let an attacker "potentially generate a forged signature of a third message". |
 | NIST SP 800-208 | Stateful hash-based signatures (LMS, XMSS). Referenced in §9, not re-audited here. |
 | TLC | `tla/tla2tools.jar` (TLA+ v1.8.0 release), OpenJDK 17 |
 
