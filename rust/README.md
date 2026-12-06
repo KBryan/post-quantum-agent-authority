@@ -14,6 +14,8 @@ code implements it, where it interprets the spec, and what is tested versus assu
 ```
 cargo fmt --check && cargo clippy --all-targets -- -D warnings && cargo test --release
 cargo run --release --example bench -- H20 W4 200       # performance numbers below
+cargo run --release --example measure -- history H20 W4 20 0 1000 100000   # cost against history; see the file header
+cargo test --release --features crash-points --target-dir target/crash-points --test kill_boundaries
 pqaa vectors --out ../contracts/test/vectors/rust-lms.json
 ```
 
@@ -468,6 +470,13 @@ with the Solidity work. To run it, copy it to `contracts/test/` and build the re
 binary first.
 
 ## Performance (measured)
+
+The tables below are from an earlier Linux machine and predate Phase 4. Phase 6 measured the
+current code on another machine (Apple M5 Pro, APFS, where each durable write uses
+`F_FULLFSYNC`), including cost against key history, replica count, crash cost and out-of-order
+nonces: [`docs/phase6-measurements.md`](../docs/phase6-measurements.md). Its main result is not
+visible in these tables: every signature rewrites the whole state file, so cost grows with the
+number of signatures already made (an H20 key ends near 0.9 s per signature).
 
 Machine: Cloudroom cloud sandbox, 4 vCPU AMD EPYC with SHA-NI, 7 GB RAM, ext4 on a
 virtual disk. Release build, `cargo run --release --example bench -- <H> W4 200`. The

@@ -1,12 +1,21 @@
 # Assurance Ledger
 
-Each security property is listed with **all** the evidence for it, kept in four separate classes.
-Never read a stronger class into a weaker one.
+Each security property is listed with **all** the evidence for it, kept in separate classes.
+Never read a stronger class into a weaker one. The classes are those of the research mandate
+(`docs/PQAA-Research-Mandate-v2.5-Final.md` §13):
 
-- **[PAPER]**: a paper proof over the contract's transition system ([proofs.md](proofs.md)). Rigorous but not machine-checked.
-- **[MC]**: TLC model checking with small, fixed constants and idealised cryptography (`tla/`). "Holds" means no counterexample exists within the bounds.
-- **[TEST]**: executed tests: Foundry unit, fuzz and stateful-invariant tests (`contracts/test`), and Rust unit, property and crash-injection tests (`rust/tests`).
+- **[SPEC]**: supported by a normative specification, cited by revision.
+- **[PAPER]**: a written mathematical argument that has not been machine-checked ([proofs.md](proofs.md), [authority-properties.md](authority-properties.md) §12; of the latter, only §12.3 was read by a reviewer, in Phase 3).
+- **[MC]**: TLC model checking with small, fixed constants and idealised cryptography (`tla/`). "Holds" means no counterexample exists within the bounds. A run stopped by its time budget is **INCOMPLETE**, not [MC].
+- **[TEST]**: executed tests and measurements: Foundry unit, fuzz and stateful-invariant tests (`contracts/test`), Rust unit, property, crash-injection and real-process kill tests (`rust/tests`), and the EELS and Nethermind harnesses (`frame/`).
+- **[INSP]**: inspection of the implementation or a specification.
 - **[ASSUMED]**: unverified ([threat-model.md §3](threat-model.md)).
+- **[PROOF]**: a completed, machine-checked, appropriately scoped proof. **No claim in this repository is [PROOF].** Before the label is used, the entry must name the proof checker and its version, the exact statement proved and its relation to the property stated here, every axiom or assumption the proof uses, and a command that re-checks it from the repository.
+
+Sections 1–5 cover the ERC-1271 account's properties P1–P9 (`docs/protocol-spec.md` §8). Section 6
+covers the mandate's authority properties AP1–AP8 (`docs/authority-properties.md`), for the
+approved A → C → D scope, at head H = `336241e`. The two schemes are related only as
+`authority-properties.md` §10 states.
 
 Every counterexample the models are expected to find ("teeth") is listed next to the property it supports.
 
@@ -76,3 +85,63 @@ counterexample differ slightly between runs because of worker scheduling.
 - `KeyStore.tla` has no replica without a state file, so the key store's refusal of a missing state file (`ReplicaStateMissing`, spec §7.3) is [TEST] only. In the model's terms a wiped replica is a restore of that replica to nothing, which A-MONO already rules out; the refusal makes the store stop instead of continuing when that happens next to a rolled-back primary.
 - `Invalidate` is [MC] only at small bounds: target lists of at most two leaves, one account, and the targets as a set (`MC_Inv`, `MC_Live_Inv_P9R`). The EIP-712 encoding of the signed target list (`uint256[]`), the empty-list refusal and the `LeafInvalidated` events are [TEST] only (`InvalidateTest`, the EIP-712 vectors and `RustXCheck`).
 - Gas is a boolean in the TLA+ model (`gasOk` in `Account.tla`): a submitted `Execute` either forwards all of `callGas` or reverts. EVM gas accounting (memory expansion when `data` is copied for the call, the call's own charge, the 63/64 rule) is not modelled, so [MC] for P8 and P9 takes the contract's gas checks to be exact. That is how a gap in `execute` escaped [MC]: with large `data`, the copy cost more than the pre-check's fixed margin, so the inner call could get less than `callGas` while the leaf was consumed. It was found in review and is fixed by a check immediately before the call. The fix is covered by [TEST] only (`GasGriefTest`), not [MC].
+
+## 6. Authority properties AP1–AP8 (mandate scope A → C → D)
+
+Status at H = `336241e`. Statements, controls and acceptance criteria are in
+[authority-properties.md](authority-properties.md); the property-by-property detail behind each cell is there and in
+`tla/README.md` §10–§11. "Met" means every acceptance criterion of `authority-properties.md` has its evidence; anything
+less is stated.
+
+| Property | [MC] | [TEST] | Other | Status | Rests on [ASSUMED] |
+|---|---|---|---|---|---|
+| **AP1** monotonic key consumption (conditional) | `KSS_ROT_INV` holds (58.6M states); `KSS_Adopt_Small` (Rust bind semantics, small bounds) holds (1.0M). `KSS_AMONO`, `_L`, `_noWB`, `KSS_INV`, `_INV_ANY`, `KSS_ROT`: **INCOMPLETE** (30-min budget, 63.8–80.5M states, no violation); `KSS_AMONO_Adopt_AP2` INCOMPLETE (113.8M). **Teeth:** `KSS_ALL`, `KSS_PARTIAL`, `KSS_SINGLE`, `KSS_RACE`, `KSS_Bug_AckEarly`. `KSS_AMONO_Adopt` violates `AP1Bind` through the model's post-Equivocation `Repair`, which Rust does not have | Crash suite asserts AP1 per leaf at every fault point (`keystore_crash.rs`); merge rule burns a leaf the replicas disagree on (`ambiguous_reservation_is_burnt_after_a_rollback`, `half_written_reservation_is_burnt`); witness required (`witness_required.rs`) | [PAPER] sufficiency and impossibility (§12.1–12.2) | **Not met in full**: most positive runs INCOMPLETE; the Phase 4 merge rule has no [MC] result (`KeyStoreSig.tla` models the earlier rule); a restore to an agreeing backup still ends in Equivocation (fail closed, pinned by `rollback_to_an_agreeing_backup_still_equivocates`) | A-MONO, A-INDEP, A-FSYNC, A-ONESTORE |
+| **AP2** one-time signing safety | Same configurations extended with `C` and context: `KSS_ROT_INV` and `KSS_Adopt_Small` hold; the six above and `KSS_AMONO_Adopt_AP2` INCOMPLETE; `KSS_AMONO_Adopt` stops on its `AP1Bind` violation. **Teeth:** `KSS_Bug_FreshC`, `KSS_Bug_BindNoCheck`, `KSS_Bug_UpgradeNoCheck`, `KSS_Bug_GenEarly(_Adopt)`; canary `KSS_Can_Regenerated` | Condition 4: real-process SIGKILL at all 12 boundaries of `sign`, `frame-sign` and recovery signing gives byte-identical re-requests (`kill_boundaries.rs`). Condition 5: `key.json` v2 context and known answer, refusal of other contexts (`signing_context_is_recorded_and_checked`, `cli_refuses_an_unsupported_context`), seed tied to the tree (`foreign_seed_is_refused_before_signing`). Sabotage checks in `rust/README.md` | [PAPER] value uniqueness (§12.3), read by a cryptography reviewer in Phase 3 | **Not met in full**. The design closes conditions 1–5, with stated deviations: the context is in unauthenticated `key.json` (tampering only causes refusal), and an unsupported context refuses the key rather than burning bound leaves. Most [MC] positives are INCOMPLETE. Two open Phase 5 findings reach one-time use through operator procedures: G2 (`--repair-missing-replica` after a rollback) and G3 (`--retire-replica` of a replica that still exists) | AP1's, A-DET, A-NOFAULT, A-PRF (security), A-HASH |
+| **AP3** nonce confinement | `FSA_Safe_A`, `FSA_Safe_B` hold `AP3Verifier` (by construction of the admission rule). **Teeth:** `FSA_Bug_ReuseOld_NoRange` | `frame_window.rs`: `FrameParams::window` equals `W` wherever it returns a window, over the boundary set and 20,000 random inputs; 3 of 4 mutants caught (the fourth equivalent). `eels_window.py`: 100 of 100 cases agree with `W` on EELS | [SPEC] `n < 2^64 − 1` | **Not met in full**: the [TEST] criteria are met, but the two new Phase 3 [MC] controls (off-by-one window, wrapping subtraction) were not built, and `AP3Verifier` holds by construction of the admission rule. The signer refuses a partial last window (fail closed, costs at most `K − 1` leaves) | A-EVM |
+| **AP4** namespace isolation | `FSA_TwoChains_SharedStore` holds. **Teeth:** `FSA_Bug_TwoChains_SeparateStores` (`AP4Leaf`), `FSF_SharedStore_AP4Key` (`AP4Key`) | `one_purpose_per_key`, `copied_key_directory_is_refused` | — | **Not met in full**: `AP4Leaf` holds [MC]; `AP4Key` has no positive [MC] result (only its violating control) and rests on the Rust rule (`one_purpose_per_key`, [TEST]). The two-namespace `KeyStoreFrame` configuration and the control of one key served by both allocators were not built. A copied store is excluded by A-ONESTORE, which G3 shows an operator procedure can break (§7) | A-ONESTORE, A-KECCAK |
+| **AP5** retired authority exclusion | `FSA_Safe_A`, `FSA_Safe_B` hold `AP5F1`; `FSF_Safe_A` holds `AP5` with history. **Teeth:** `FSA_Bug_RotKeepsOld`, `FSF_Bug_ReorgPastFinal`. `FSA_LeakBeforeFinal_AP5` INCOMPLETE | Direct block validation, Nethermind and EELS agree at every head through a 2-block reorg that orphans a rotation (`nethermind_engine.py reorg`, `rust-signer`). Re-installing a retired tree refused ([TEST] only, `eels_rotation.py`) | F2 (Casper FFG) not modelled | **Met under F1** within the model's bounds (`MaxReorgs ≤ 1`), with one acceptance control (no re-installation of a retired tree) covered by [TEST] instead of [MC]. After protocol finality it rests on A-FFG: the execution client follows a consensus client that moves finality backwards (Phase 5) | A-REORG for F1, A-FFG for F2, C3 |
+| **AP6** recoverable authority | `FS_Live_Rot` / `FSA_Live_Rot3` hold `Progress`. **Teeth:** `FS_Live_NoRot`; `FSA_Live_NoMoreTrees` marks the model's bound | `eels_rotation.py` 43/43; `nethermind_run.py rotation` and `nethermind_engine.py rotation` agree with EELS; `exhaustion` on both clients | Phase 6: 0.4 Mgas per rotation, one storage slot per rotation | **Not met in full**: open findings G2 (high: a rolled-back recovery store can sign a recovery leaf twice), G1 (Equivocation in a recovery store loses recovery for good), G5 (racing can exhaust the recovery tree), G4 (a rotation at another nonce leaves the new key unusable). The recovery tree's own exhaustion is not modelled | A-FAIR, A-REC, a fee payer |
+| **AP7** bounded authorisation | `FSA_Safe_A`, `FSA_Safe_B` hold `Authentic`. **Teeth:** `FS_Bug_B_NoCap`, `FS_Bug_B_NoFrames`, `FS_Bug_LeakBeforeFinal` | Strategy B: 18 Rust field changes each change `D`; 10 EELS field changes rejected, each with a re-signed control that is included. Strategy A: per-field mutation not enumerated | — | **Not met in full**: strategy A mutation evidence missing (deferred Workstream E); limit S1: an extra signature entry with an empty `msg` is not committed and can be rewritten by anyone (the accounts never read it) | A-KECCAK, C4 |
+| **AP8** verification purity | — | `nethermind_engine.py verify-effects`: `SSTORE`, `TSTORE`, `LOG0`, value `CALL`, `CREATE`, `CREATE2`, `SELFDESTRUCT` in `VERIFY` make the block invalid on Nethermind and EELS; controls valid | [SPEC] EIP-8141; [INSP] no PQAA `VERIFY` path writes state | **Met** for the two clients run | A-EVM |
+
+**Not established for any AP:** [PROOF]. Every [MC] result is bounded with idealised cryptography. Cross-client
+evidence covers one execution client besides EELS (Nethermind `master-71667a0`); no second frame-transaction client
+was available.
+
+## 7. Open findings (Phase 5 review)
+
+From [phase5-review-findings.md](phase5-review-findings.md). G1–G4 and S1 have committed reproductions that assert the
+current behaviour (`rust/tests/phase5_open_findings.rs` g1–g4; `frame/eels_phase5_review.py` A1); fixing one must flip
+its assertion. G5 has none: only the cost per lost race is tested (`eels_rotation.py` `rotation_after_four_lost_races`).
+None is fixed at H.
+
+| Finding | Severity | Property | Summary |
+|---|---|---|---|
+| G2 | high | AP6, one-time use (AP2) | A rolled-back recovery store passes the "Missing state files" check, and a recovery leaf is signed for a second digest |
+| G1 | medium | AP6 | Equivocation in a recovery store refuses every operation; the recovery tree cannot be replaced, so recovery is lost |
+| G3 | medium | one-time use (AP2); A-ONESTORE | `--retire-replica` accepts replicas that still exist; a copied key and witness become two live stores of one seed |
+| G5 | medium | AP6 | An attacker can exhaust a recovery tree smaller than the operational tree's nonce count: each lost race costs one recovery leaf (keygen accepts H10 with K = 1 next to an H5 recovery tree) |
+| S1 | low | AP7 | Extra empty-`msg` ARBITRARY entries are not committed and can be rewritten by anyone |
+| G4 | low | AP6 (liveness) | A rotation that lands at another nonce leaves the new key's `n0` wrong |
+
+## 8. Cost and capacity (Phase 6)
+
+Measured at `3b34ada`, the Phase 6 head (no signer, contract or model change from there to H), on one machine;
+detail and raw output in [phase6-measurements.md](phase6-measurements.md). They bound practical use, not safety.
+Measurements are [TEST]; figures derived from them are [INSP], as marked.
+
+- **Per signature:** Phase 4's checks add 0.2–0.4 ms at W1–W4 and 1.8 ms at W8. Each replica adds about 8 ms of durable writes on the measured machine; the required witness doubles latency.
+- **History:** the state file keeps every binding and is rewritten in full on every signature. Signing cost grows linearly with signatures made: an H20 key with a full K = 1 history takes about 0.9 s per signature [TEST]. Derived [INSP]: about 0.24 s at the end of a K = 4 account key; total writes grow quadratically, about 20 TB per replica over an H20 K = 1 key's life; H25 is impractical with this state format.
+- **Losses:** a crash costs at most one leaf, and none if the request is retried; out-of-order signing of one account's nonces refuses about 80% of 16 concurrent requests and burns K leaves per refused nonce.
+- **On chain:** a rotation costs about 0.4 Mgas after the first (about 0.59 Mgas) and adds one storage slot that is never freed [TEST, EELS]; at most 2^h_R rotations [INSP].
+
+## 9. Outstanding (not done, or not approved)
+
+- **INCOMPLETE TLC runs:** the AP1/AP2 positive `KSS_*` configurations, `KSF_AMONO` (121M states) and `FSA_LeakBeforeFinal_AP5` reached the 30-minute budget. Complete runs need approval (mandate §2.5).
+- **Model–implementation gaps:** `KeyStore.tla`'s post-Equivocation `Repair` differs from Rust (which refuses); `KeyStoreSig.tla` models the pre-Phase-4 merge rule; writing witnesses before the primary is neither modelled nor implemented.
+- **Phase 5 open findings** (§7).
+- **Missing [MC] controls:** AP3's two new controls; AP4's two-namespace `KeyStoreFrame` configuration and cross-allocator control (§6).
+- **Earlier documents with the old labels:** `docs/paper.md` still uses "[PROOF]" for paper proofs and "[ASSUMPTION]"; read them as [PAPER] and [ASSUMED]. The paper draft is not approved for Phase 7.
+- **Second execution client:** none available at the time of Phase 5.
+- **Phase 7 drafts not approved:** standards impact assessment, draft EIP-8141 Security Considerations text, paper draft.
+- **Workstream B** (renewable post-quantum authority: `docs/authority-continuity.md`, `docs/renewable-recovery-analysis.md`) and deferred Workstreams E–G were not approved, and their documents do not exist.

@@ -7,7 +7,7 @@ This document states the mandate's properties formally: [`PQAA-Research-Mandate-
 - the negative controls that must detect a violation;
 - the acceptance criteria for Phases 3–5.
 
-**Status.** These are specifications, not results. Nothing here is established by this document. The evidence available today is in [`research-baseline.md`](research-baseline.md) §8. Labels follow mandate §13.
+**Status.** These are specifications, not results. Nothing here is established by this document. The evidence at baseline B is in [`research-baseline.md`](research-baseline.md) §8. Each property's Phase 3–5 status follows its acceptance criteria below, and the summary through Phase 6 is [`assurance-ledger.md`](assurance-ledger.md) §6. Labels follow mandate §13.
 
 **Baseline.** B = `314953d`. The spec-level citations of the Phase 0b witness requirement refer to `bde372e`.
 

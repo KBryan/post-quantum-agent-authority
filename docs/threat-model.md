@@ -14,7 +14,8 @@ It also covers the EIP-8141 frame-transaction path ([stateful-signer-security.md
 The properties the mandate asks for, AP1–AP8, are stated formally in
 [authority-properties.md](authority-properties.md). This document gives the adversaries,
 failure model and assumptions those statements rest on. Its baseline is B = `314953d`, plus the
-witness requirement of `bde372e`.
+witness requirement of `bde372e`. Evidence and residuals are updated through Phase 6 (H = `336241e`).
+The current status of each property is in [assurance-ledger.md](assurance-ledger.md) §6.
 
 ## 1. Assets
 
@@ -183,9 +184,20 @@ No claim is [PROOF]. Details are in [assurance-ledger.md](assurance-ledger.md).
 - `keyId` commits to `alg` and the LMS/LM-OTS types. The verifier requires the signature's types
   to equal the key's. The account requires L = 1 [TEST RFC vectors + tampering fuzz, PAPER P7].
 
-### T9. Key exhaustion (liveness)
+### T9. Key exhaustion and signer cost (liveness)
 - The key store holds back `reserved_tail` leaves of the master for `Rotate`
   [TEST rust, MC]. Agent keys are replaced by issuing a new `Grant`.
+- *Phase 6* ([phase6-measurements.md](phase6-measurements.md); measurements [TEST], derived figures [INSP]):
+  - A frame key with `K` leaves per nonce serves `2^h / K` nonces (H20, K = 4: 262,144) [INSP].
+  - Leaves are lost to crashes (at most one per abandoned request, none if retried) and to
+    out-of-order signing (`K` per refused nonce, T12).
+  - **Cost, not leaves, limits large keys.** The state file keeps every binding and every
+    signature rewrites it on every replica, so signing slows linearly with use: an H20 key with a
+    full K = 1 history takes about 0.9 s per signature [TEST]. Derived [INSP]: about 0.24 s at
+    the end of a K = 4 key, quadratic total writes (about 20 TB per replica over an H20 K = 1
+    key's life), and H25 impractical with this format. A signer that falls behind cannot keep up with an account's
+    nonce rate near the end of a large key's life. Bounding the file is a design change (it
+    touches the immutable-binding argument of AP1/AP2) and is not done.
 
 ### T10. Signer rollback, cloning and replication (ADV-S, ADV-OP) [AP1]
 - *Threat*: a restore, VM clone or container replica brings back a state from before some leaves
@@ -202,6 +214,13 @@ No claim is [PROOF]. Details are in [assurance-ledger.md](assurance-ledger.md).
   authority-properties §2. A clone of a machine holding every replica is this case, and is also
   a second store (A-ONESTORE).
 - *Residual*: A-INDEP is not checked. A witness on the same disk passes.
+- *Phase 4* [TEST]: the merge rule burns a leaf the replicas disagree on. A restore to a backup
+  that agrees with every other replica on that leaf still ends in Equivocation (fail closed);
+  see §5.
+- *Phase 5 review*, open (`docs/phase5-review-findings.md`): operator procedures can defeat the
+  replica checks. G2: after a rollback, the "Missing state files" procedure passes and a recovery
+  leaf is signed twice. G3: `--retire-replica` accepts replicas that still exist, so a copied key
+  and witness become two live stores of one seed (A-ONESTORE broken by the operator).
 
 ### T11. Regenerated signatures (ADV-S, ADV-B) [AP2]
 - *Threat*: after a crash or an upgrade, the signer regenerates bytes for a bound leaf that
@@ -212,8 +231,11 @@ No claim is [PROOF]. Details are in [assurance-ledger.md](assurance-ledger.md).
   value, not only released ones, removes any dependence on what logs, crash dumps or temporary
   files expose.
 - *Residual*:
-  - condition 4 is partial (no real-process crash test);
-  - condition 5 is missing (no derivation or encoding identifier; `version` is unchecked);
+  - Since Phase 4, condition 4 has a real-process SIGKILL test at every persistence boundary
+    (`kill_boundaries.rs`) and condition 5 is enforced (`key.json` v2 context and known answer;
+    §5). At B, condition 4 was partial and condition 5 missing.
+  - The recorded context is not authenticated with the key; tampering with it can only cause
+    refusal.
   - A-NOFAULT and A-PRF are ASSUMED.
 
 ### T12. Nonce windows and fee replacement (ADV-B, ADV-OP) [AP3, AP4]
@@ -237,6 +259,9 @@ No claim is [PROOF]. Details are in [assurance-ledger.md](assurance-ledger.md).
     moves `next` past the earlier nonces' windows, and those requests are refused (liveness, not
     safety): in `processes_frame_sign_under_kills`, more than half of 96 requests. A signer serving
     several pending nonces of one account should sign them in nonce order.
+- *Phase 6* [TEST]: with 16 nonces requested in random order, 3.35 are signed on average (the
+  expected number of left-to-right maxima, H₁₆ ≈ 3.38). About 80% are refused, and each refused
+  nonce burns its window of `K` leaves.
 
 ### T13. Retired-tree revival (ADV-C, ADV-B) [AP5]
 - *Threat*: a reorg drops a rotation while a retired tree's secret is known.
@@ -266,6 +291,9 @@ No claim is [PROOF]. Details are in [assurance-ledger.md](assurance-ledger.md).
   - G5: an attacker with more operational nonces than the recovery tree has leaves can exhaust recovery by racing.
   - G1: Equivocation in a recovery store loses recovery for good.
   - G2: a rolled-back recovery store passes the "Missing state files" check and can sign a recovery leaf twice.
+- *Phase 6* [TEST, EELS]: a rotation costs about 0.59 Mgas the first time and about 0.4 Mgas
+  after, and adds one account storage slot that is never freed. The recovery tree bounds both:
+  at most `2^h_R` rotations (32 at H5).
 
 ### T15. Mempool versus consensus (ADV-B) [AP7, AP8]
 - *Threat*: relying on a client's mempool policy for safety. Examples: refusing contract
@@ -282,11 +310,11 @@ No claim is [PROOF]. Details are in [assurance-ledger.md](assurance-ledger.md).
 
 ## 5. Signer failure model
 
-The fault classes of the mandate's §5, and how each is handled at B:
+The fault classes of the mandate's §5, and how each is handled at B, with the changes of Phases 4–6 marked:
 
 | Fault | Handling | Evidence | Rests on |
 |---|---|---|---|
-| Process termination, crash at any instruction | Bind before sign; open recovers from the replicas | [MC] `KS_*`; [TEST] crash injection at every fault point | A-FSYNC |
+| Process termination, crash at any instruction | Bind before sign; open recovers from the replicas. A retried request after a kill returns the same leaf and bytes; an abandoned one costs at most one more leaf (Phase 6) | [MC] `KS_*`; [TEST] crash injection at every fault point; real-process kill at every boundary (`kill_boundaries.rs`, Phase 4); leaf cost per kill point (`results/2026-12-05-3b34ada/rust/crash-cost.csv`) | A-FSYNC |
 | Power failure | Durable write = temporary file, `fsync`, rename, directory `fsync`, on every replica | [TEST] six power-loss models in `SimFs` | A-FSYNC, and the `SimFs` model is faithful |
 | Partial (torn) writes | Rename makes each replica write atomic | [ASSUMED]: torn files are not modelled | A-FSYNC |
 | Filesystem failure of one replica | Unreachable or missing replica means the operation fails | [MC] outages; [TEST] `ReplicaStateMissing` | — |
