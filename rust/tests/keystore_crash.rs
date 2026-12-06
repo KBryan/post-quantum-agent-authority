@@ -403,6 +403,78 @@ fn crash_during_repair_of_a_missing_replica() {
     eprintln!("repair fault runs: {runs}");
 }
 
+/// Retirement of a witness (Phase 8 R3a), interrupted at every fault point of the retiring
+/// open under every power-loss model. Witness 2 is left off the configuration and retired;
+/// witness 1 survives. After a crash the operator repeats the open; once the retirement is
+/// durable the store no longer records witness 2, the option is then rejected, and the plain
+/// open is used. Whatever the crash, `check` holds, and witness 2 is never usable again once
+/// the retirement is acknowledged.
+#[test]
+fn crash_during_retirement_of_a_witness() {
+    let fs = Arc::new(fresh());
+    let ks = open(&fs).unwrap();
+    let mut m = Model::default();
+    for &s in SCRIPT {
+        assert!(run_step(&ks, &fs, &mut m, s));
+    }
+    drop(ks);
+    let done = SimFs::clone(&fs);
+    let only_w1 = |f: &Arc<SimFs>, opts: &OpenOptions| {
+        KeyStore::open_with(f.clone() as Arc<dyn Vfs>, Path::new(PRIMARY), &[], opts)
+    };
+    let retire = OpenOptions { retire_replicas: vec![PathBuf::from(W2)], ..OpenOptions::default() };
+    // The base store configures both witnesses in key.json; leave witness 2 off by
+    // configuring witness 1 only through a key.json rewrite on the simulated disk.
+    let meta_path = Path::new(PRIMARY).join("key.json");
+    let meta: serde_json::Value =
+        serde_json::from_slice(&done.read(&meta_path).unwrap().unwrap()).unwrap();
+    let mut meta1 = meta.clone();
+    meta1["witnesses"] = serde_json::json!([W1]);
+    done.restore(&meta_path, Some(serde_json::to_vec_pretty(&meta1).unwrap()));
+    let probe = Arc::new(done.clone());
+    assert!(matches!(only_w1(&probe, &OpenOptions::default()), Err(Error::ReplicaDropped { .. })));
+    let start = probe.ops();
+    only_w1(&probe, &retire).unwrap();
+    let k_total = probe.ops() - start;
+    let mut runs = 0;
+    for k in 1..=k_total + 1 {
+        for p in POLICIES {
+            let f = Arc::new(done.clone());
+            f.fail_at(Some(f.ops() + k));
+            let acked = match only_w1(&f, &retire) {
+                Ok(_) => true,
+                Err(e) => {
+                    assert!(f.has_crashed(), "fault {k} {p:?}: error without a crash: {e}");
+                    false
+                }
+            };
+            f.fail_at(None);
+            f.crash(p);
+            let ks = match only_w1(&f, &retire) {
+                Err(Error::InvalidArgument(_)) => only_w1(&f, &OpenOptions::default()),
+                other => other,
+            }
+            .unwrap_or_else(|e| panic!("fault {k} {p:?}: reopen failed: {e}"));
+            check(&ks, &m);
+            drop(ks);
+            if acked {
+                let both = KeyStore::open(
+                    f.clone() as Arc<dyn Vfs>,
+                    Path::new(PRIMARY),
+                    &[PathBuf::from(W2)],
+                );
+                assert!(
+                    matches!(both, Err(Error::ReplicaRetired { .. })),
+                    "fault {k} {p:?}: retired witness usable: {:?}",
+                    both.err()
+                );
+            }
+            runs += 1;
+        }
+    }
+    eprintln!("retire fault runs: {runs}");
+}
+
 /// Keygen interrupted at every fault point, or completed and then followed by power loss,
 /// under every power-loss model, into directories that do not exist yet. Afterwards either
 /// `key.json` is gone (the key never existed) or the store opens with every replica

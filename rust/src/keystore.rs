@@ -118,8 +118,8 @@ pub enum Error {
         missing: Vec<PathBuf>,
         present: Vec<(PathBuf, u32)>,
     },
-    /// A replica recorded in the state files has lost its state file, and no recorded
-    /// witness has one: only the primary survives. The primary may have been rolled back
+    /// A replica recorded in the state files has lost its state file, or is being retired,
+    /// and no recorded witness that stays has a state file: only the primary survives. The primary may have been rolled back
     /// (a restored backup), and nothing local can tell: neither its `next` nor a comparison
     /// with the on-chain nonce sees a signature that was released but not included (G2,
     /// G2b). Repairing from it could sign a used leaf again, so no option allows it. No
@@ -128,6 +128,13 @@ pub enum Error {
     NoSurvivingWitness {
         lost: Vec<PathBuf>,
         present: Vec<(PathBuf, u32)>,
+    },
+    /// A configured replica was retired from this key's replica set (it carries the marker
+    /// that retiring writes). Its state stopped receiving writes when it was retired, so it is
+    /// no evidence of what was consumed since, and a store that uses it is a second store for
+    /// the seed (G3). No state file was written. Remove it from the configuration.
+    ReplicaRetired {
+        replica: PathBuf,
     },
     /// The replica set has no witness: only the primary. Spec §7.2 requires a primary and at
     /// least one witness on an independent medium, because a single replica can be rolled
@@ -237,7 +244,7 @@ impl fmt::Display for Error {
                 )
             }
             Self::NoSurvivingWitness { lost, present } => {
-                write!(f, "replica(s) recorded for this key have lost their state file: ")?;
+                write!(f, "replica(s) recorded for this key have lost their state file or are being retired: ")?;
                 for (i, p) in lost.iter().enumerate() {
                     write!(f, "{}{}", if i > 0 { ", " } else { "" }, p.display())?;
                 }
@@ -254,6 +261,13 @@ impl fmt::Display for Error {
                      recovery key treat recovery as lost"
                 )
             }
+            Self::ReplicaRetired { replica } => write!(
+                f,
+                "replica {} was retired from this key's replica set; refusing to use it (it \
+                 is no evidence of what was consumed since, and using it would make a second \
+                 store for the seed). Remove it from {META_FILE} and from --witness",
+                replica.display()
+            ),
             Self::NoWitness => write!(
                 f,
                 "no witness replica: spec §7.2 requires a primary and at least one witness on an \
@@ -676,6 +690,12 @@ fn decode_seed(b: &[u8]) -> Option<PrivateKey> {
 
 fn state_file(dir: &Path, key_id: &Digest32) -> PathBuf {
     dir.join(format!("state-{}.bin", hex::encode(key_id)))
+}
+
+/// Marker written into a replica directory when it is retired (Phase 8 R3a). A configured
+/// replica that carries it is refused ([`Error::ReplicaRetired`]).
+fn retired_marker(dir: &Path, key_id: &Digest32) -> PathBuf {
+    dir.join(format!("retired-{}", hex::encode(key_id)))
 }
 
 fn threads() -> usize {
@@ -1358,6 +1378,10 @@ impl KeyStore {
     fn load_replicas(&self) -> Result<Vec<Option<State>>, Error> {
         let mut loaded = Vec::with_capacity(self.replicas.len());
         for r in &self.replicas {
+            let m = retired_marker(r, &self.key_id);
+            if self.fs.read(&m).map_err(io(format!("reading {}", m.display())))?.is_some() {
+                return Err(Error::ReplicaRetired { replica: r.clone() });
+            }
             let p = state_file(r, &self.key_id);
             let bytes = self.fs.read(&p).map_err(io(format!("reading {}", p.display())))?;
             let st = bytes
@@ -1431,6 +1455,15 @@ impl KeyStore {
                 "{r} (to retire) is not recorded as a replica of this key"
             )));
         }
+        // Retiring shrinks the read set too (AP1-reconfig): the same surviving witness is
+        // required, whatever the options (G2 through retire, Phase 8 review F1). A retired
+        // replica is never configured, so it cannot be the surviving witness.
+        if !retire.is_empty() && !witness_survives {
+            return Err(Error::NoSurvivingWitness {
+                lost: retire.iter().map(PathBuf::from).collect(),
+                present: present(),
+            });
+        }
         let dropped: Vec<PathBuf> = st
             .replicas
             .iter()
@@ -1439,6 +1472,22 @@ impl KeyStore {
             .collect();
         if !dropped.is_empty() {
             return Err(Error::ReplicaDropped { dropped, configured: self.replicas.clone() });
+        }
+        // R3a: mark every retired replica that still exists, before the replica set that
+        // drops it is written, so it can never count as a replica again (Phase 8 review F2;
+        // G3 when the originals are reachable). A retire that cannot mark fails closed.
+        for r in retire {
+            let dir = PathBuf::from(r);
+            if self.fs.canonicalize(&dir).is_err() {
+                continue; // gone: nothing to mark
+            }
+            let _lock = self
+                .fs
+                .lock(&dir.join(LOCK_FILE))
+                .map_err(io(format!("locking {} (to retire)", dir.display())))?;
+            let m = retired_marker(&dir, &self.key_id);
+            durable_write(self.fs.as_ref(), &m, b"PQAA retired replica\n", 0o600)
+                .map_err(io(format!("marking {} as retired", m.display())))?;
         }
         st.replicas = self.replica_names.clone();
         let diverged = |s: &Option<State>| s.as_ref().map(State::leaves) != Some(st.leaves());

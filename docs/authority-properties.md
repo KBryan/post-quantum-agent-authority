@@ -106,8 +106,17 @@ recorded witness (`NoSurvivingWitness`, spec §7.3; R2). Evidence: [TEST] the in
 `crash_during_repair_of_a_missing_replica` (every fault point of the repairing open); [MC]
 `KeyStoreRepair.tla` (`tla/README.md` §12): `KSR_AMONO`, `KSR_AMONO_3` and
 `KSR_Adopt_Small_AP2` hold, and `KSR_Bug_RepairFromPrimary(_AP2, _P1)` violate `AP1BindR`, `AP2`
-and `P1`. The model's replica set is fixed, so only the repair case of AP1-reconfig is [MC]. G3 breaks it with an empty
-intersection (copies of `p` and `w`, originals retired); it is open (R3).
+and `P1`. The model's replica set is fixed, so only the repair case of AP1-reconfig is [MC].
+
+The Phase 8 independent review found the rule enforced for repair only: retiring the lost
+witness while adding a new one (F1), or a witness retired earlier whose old state file was left
+behind (F2), still reached G2. Both are now closed and [TEST] only: a retire needs the same
+surviving recorded witness, and a retired replica that still exists is marked and refused from
+then on (R3a; `review_f1_*`, `review_f2_*`, `crash_during_retirement_of_a_witness`). G3 breaks
+the rule with an empty intersection (copies of `p` and `w`, originals retired): retiring both
+originals is now refused, and retiring a reachable original marks it
+(`g3_copy_and_retire_is_refused`). Not closed: a retired replica that could not be reached
+when it was retired, if it ever returns, and a whole-host clone (R3b, design only).
 
 **A-MONO, amended (Phase 8).** *Every witness is never rolled back; a witness may be lost.* Loss
 is a detected fault (a missing state file), not an undetected rollback. It used to read "at
@@ -171,8 +180,9 @@ holds `SEED_t`, for the whole lifetime of `t`, not only the modelled store. A-ON
 excludes a second store made by a permitted procedure only where the store can refuse it: a
 copied key directory that keeps the original witness is refused (`copy_instead_of_move_with_shared_witness_fails_closed`).
 It cannot exclude a whole-host clone of every replica, which no local check can tell apart
-(`whole_host_clone_is_indistinguishable_locally`), nor a copy whose witness was copied too and
-whose originals were retired while they still exist (G3, open).
+(`whole_host_clone_is_indistinguishable_locally`), nor a copy whose originals could not be
+reached when they were retired (they are not marked). A copy whose originals were reachable
+when retired is closed by the marker (G3, Phase 8 R3a).
 
 Generation includes values that are never released. Stating the property over generation rather than observation makes it independent of the observation boundary: logs, crash dumps, temporary storage. What a compromised process sees cannot then be a second value.
 

@@ -221,7 +221,8 @@ No claim is [PROOF]. Details are in [assurance-ledger.md](assurance-ledger.md).
   replica checks. G2 (fixed in Phase 8, R2): after a rollback, the "Missing state files"
   procedure passed and a leaf of any key kind was signed twice (G2b); a recorded replica is now
   repaired only from a surviving recorded witness (`NoSurvivingWitness` otherwise) [TEST, MC
-  `KSR_*`]. G3, open: `--retire-replica` accepts replicas that still exist, so a copied key
+  `KSR_*`]; a retire needs the same surviving witness (review F1). G3 (fixed for reachable originals
+  by R3a: a retired replica that still exists is marked and refused, `ReplicaRetired`): `--retire-replica` accepts replicas that still exist, so a copied key
   and witness become two live stores of one seed (A-ONESTORE broken by the operator).
 
 ### T11. Regenerated signatures (ADV-S, ADV-B) [AP2]

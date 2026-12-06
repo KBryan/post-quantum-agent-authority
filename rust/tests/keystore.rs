@@ -508,26 +508,66 @@ fn added_witness_stays_required_until_retired() {
     assert_eq!(ks.reserve().unwrap(), 1);
 }
 
-/// A retired replica that no longer exists is matched by the path as given.
+/// Retiring the only witness, even one that no longer exists, would leave the primary alone,
+/// and nothing local can show the primary was not rolled back (G2 through retire, Phase 8
+/// review F1). It is refused with or without the opt-in, and nothing is written.
 #[test]
-fn a_deleted_witness_can_be_retired() {
+fn retiring_the_only_witness_is_refused_even_with_the_opt_in() {
     let (env, ks) = setup(LmsType::H5);
+    let pp = state_path(&env.primary, &ks);
     drop(ks);
     let canon_w = canon(&env.witness);
     std::fs::remove_dir_all(&env.witness).unwrap();
     set_witnesses_in_key_json(&env.primary, &[]);
-    // Retiring the only witness leaves the primary alone, so every open here needs the
-    // opt-in; without it the open is refused before the replica set is even read.
     assert!(matches!(KeyStore::open_dir(&env.primary, &[]), Err(Error::NoWitness)));
     let r = KeyStore::open_dir_with(&env.primary, &[], &insecure(OpenOptions::default()));
     assert!(
         matches!(&r, Err(Error::ReplicaDropped { dropped, .. }) if *dropped == [canon_w.clone()]),
         "{r:?}"
     );
-    KeyStore::open_dir_with(&env.primary, &[], &insecure(retire(&[&canon_w]))).unwrap();
-    assert!(matches!(KeyStore::open_dir(&env.primary, &[]), Err(Error::NoWitness)));
-    let ks = KeyStore::open_dir_with(&env.primary, &[], &insecure(OpenOptions::default())).unwrap();
-    assert!(ks.insecure_no_witness());
+    let before = std::fs::read(&pp).unwrap();
+    let r = KeyStore::open_dir_with(&env.primary, &[], &insecure(retire(&[&canon_w])));
+    assert!(
+        matches!(&r, Err(Error::NoSurvivingWitness { lost, .. }) if *lost == [canon_w.clone()]),
+        "{r:?}"
+    );
+    assert_eq!(std::fs::read(&pp).unwrap(), before, "nothing written");
+}
+
+/// A deleted witness is retired (matched by the path as given) when another recorded witness
+/// survives. A retired witness that still exists is marked and refused if configured again
+/// (Phase 8 R3a), even after a later backup of the primary is restored.
+#[test]
+fn a_witness_can_be_retired_while_another_survives() {
+    let (env, ks) = setup(LmsType::H5);
+    drop(ks);
+    let w2 = env.primary.parent().unwrap().join("witness2");
+    std::fs::create_dir(&w2).unwrap();
+    drop(
+        KeyStore::open_dir_with(&env.primary, std::slice::from_ref(&w2), &repair(&[&w2])).unwrap(),
+    );
+    set_witnesses_in_key_json(&env.primary, &[&w2]);
+    let ks = KeyStore::open_dir_with(&env.primary, &[], &retire(&[&env.witness])).unwrap();
+    assert_eq!(ks.reserve().unwrap(), 0);
+    drop(ks);
+    let marker = std::fs::read_dir(&env.witness)
+        .unwrap()
+        .any(|e| e.unwrap().file_name().to_str().unwrap().starts_with("retired-"));
+    assert!(marker, "the retired witness is marked");
+    let r = KeyStore::open_dir(&env.primary, std::slice::from_ref(&env.witness));
+    assert!(matches!(r, Err(Error::ReplicaRetired { .. })), "{r:?}");
+
+    // A deleted witness is matched by the path as given.
+    let w3 = env.primary.parent().unwrap().join("witness3");
+    std::fs::create_dir(&w3).unwrap();
+    drop(
+        KeyStore::open_dir_with(&env.primary, std::slice::from_ref(&w3), &repair(&[&w3])).unwrap(),
+    );
+    let canon_w2 = canon(&w2);
+    std::fs::remove_dir_all(&w2).unwrap();
+    set_witnesses_in_key_json(&env.primary, &[&w3]);
+    let ks = KeyStore::open_dir_with(&env.primary, &[], &retire(&[&canon_w2])).unwrap();
+    assert_eq!(ks.reserve().unwrap(), 1);
 }
 
 /// Retiring is only for a recorded replica that is no longer configured.
@@ -593,28 +633,40 @@ fn v1_state_files_are_upgraded() {
     assert_eq!(ks.reserve().unwrap(), 1);
 }
 
-/// The CLI names the retire flag, takes it on `status` only, and retires with it.
+/// The CLI names the retire flag, takes it on `status` only, and retires with it while another
+/// witness survives. Retiring the only witness is refused, even with `--insecure-no-witness`.
 #[test]
 fn cli_retires_a_dropped_replica() {
     let tmp = tempfile::tempdir().unwrap();
-    let (dir, wit) = (tmp.path().join("p"), tmp.path().join("w"));
+    let (dir, w1, w2) = (tmp.path().join("p"), tmp.path().join("w1"), tmp.path().join("w2"));
     let pqaa =
         |args: &[&str]| Command::new(env!("CARGO_BIN_EXE_pqaa")).args(args).output().unwrap();
-    let (ds, ws) = (dir.to_str().unwrap(), wit.to_str().unwrap());
-    assert!(pqaa(&["keygen", "--dir", ds, "--lms", "H5", "--witness", ws]).status.success());
-    set_witnesses_in_key_json(&dir, &[]);
-    // The witness is gone from key.json, so the primary is alone: refused without the
-    // opt-in, and with it the recorded replica set still refuses.
-    assert_eq!(pqaa(&["reserve", "--dir", ds]).status.code(), Some(1));
-    let out = pqaa(&["reserve", "--dir", ds, "--insecure-no-witness"]);
+    let (ds, w1s, w2s) = (dir.to_str().unwrap(), w1.to_str().unwrap(), w2.to_str().unwrap());
+    let kg = ["keygen", "--dir", ds, "--lms", "H5", "--witness", w1s, "--witness", w2s];
+    assert!(pqaa(&kg).status.success());
+    set_witnesses_in_key_json(&dir, &[&w2]);
+    let out = pqaa(&["reserve", "--dir", ds]);
     assert_eq!(out.status.code(), Some(1));
     let err = String::from_utf8(out.stderr).unwrap();
     assert!(err.contains("--retire-replica"), "{err}");
-    assert_eq!(pqaa(&["reserve", "--dir", ds, "--retire-replica", ws]).status.code(), Some(2));
-    let st = ["status", "--dir", ds, "--retire-replica", ws, "--insecure-no-witness"];
-    assert!(pqaa(&st).status.success());
-    assert!(pqaa(&["reserve", "--dir", ds, "--insecure-no-witness"]).status.success());
-    assert_eq!(pqaa(&["reserve", "--dir", ds]).status.code(), Some(1));
+    assert_eq!(pqaa(&["reserve", "--dir", ds, "--retire-replica", w1s]).status.code(), Some(2));
+    assert!(pqaa(&["status", "--dir", ds, "--retire-replica", w1s]).status.success());
+    assert!(pqaa(&["reserve", "--dir", ds]).status.success());
+    let out = pqaa(&["reserve", "--dir", ds, "--witness", w1s]);
+    assert_eq!(out.status.code(), Some(1));
+    assert!(String::from_utf8(out.stderr).unwrap().contains("was retired"));
+
+    // Now the last witness: refused, with or without the opt-in.
+    set_witnesses_in_key_json(&dir, &[]);
+    for extra in [&[][..], &["--insecure-no-witness"][..]] {
+        let mut args = vec!["status", "--dir", ds, "--retire-replica", w2s];
+        args.extend_from_slice(extra);
+        let out = pqaa(&args);
+        assert_eq!(out.status.code(), Some(1), "{args:?}");
+    }
+    let out = pqaa(&["status", "--dir", ds, "--retire-replica", w2s, "--insecure-no-witness"]);
+    let err = String::from_utf8(out.stderr).unwrap();
+    assert!(err.contains("no repair option overrides this"), "{err}");
 }
 
 /// Assumption A-MONO is necessary: if EVERY replica is restored from the same old

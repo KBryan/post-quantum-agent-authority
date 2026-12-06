@@ -682,7 +682,11 @@ their repair: the transition behind Phase 5 G2 and Phase 8 G2b, which no earlier
 
 Not modelled: a replica set that changes (adding or retiring a replica, copying a store; G3
 and R3), and the Rust rule that a replica the state files do not record yet (a witness just
-added) may be initialised from any present replica. Every replica here is recorded.
+added) may be initialised from any present replica. Every replica here is recorded. The
+Phase 8 independent review found two G2 paths in exactly that gap (F1: retire the lost
+witness and add a new one; F2: a retired witness vouches for a repair). Their fixes (a retire
+needs a surviving recorded witness; a retired replica is marked) are [TEST] only. Making the
+replica set a variable (plan §6.1) is outstanding.
 
 All configurations: `N = 2`, two operations, at most two crashes, one restore, one backup, no
 outages, no chain sync, `MaxUpgrades = 0`. Run with `./run.sh KeyStoreRepair <config>`.

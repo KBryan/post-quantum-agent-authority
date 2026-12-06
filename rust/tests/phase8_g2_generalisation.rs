@@ -212,3 +212,102 @@ fn residual_backup_from_before_the_first_witness_is_not_detected() {
     let ks = KeyStore::open_dir_with(&p, std::slice::from_ref(&w), &repair(&[&w])).unwrap();
     assert_eq!(ks.reserve().unwrap(), 1, "leaf 1 handed out again");
 }
+
+fn rec(w: &Path) -> KeygenOptions {
+    let mut o = KeygenOptions::recovery(LmsType::H5, OtsType::W2);
+    o.witnesses = vec![w.to_path_buf()];
+    o
+}
+fn set_witnesses(primary: &Path, ws: &[&Path]) {
+    let p = primary.join("key.json");
+    let mut m: serde_json::Value = serde_json::from_slice(&std::fs::read(&p).unwrap()).unwrap();
+    m["witnesses"] = ws
+        .iter()
+        .map(|w| std::fs::canonicalize(w).unwrap().to_str().unwrap().to_string())
+        .collect();
+    std::fs::write(&p, serde_json::to_vec_pretty(&m).unwrap()).unwrap();
+}
+fn expect_no_witness_any<T: std::fmt::Debug>(r: Result<T, Error>) {
+    assert!(matches!(r, Err(Error::NoSurvivingWitness { .. })), "{:?}", r.err());
+}
+
+/// Phase 8 independent review F1 (variant A): after the G2 setup (primary restored, witness
+/// lost), the operator replaces the lost witness: `key.json` names a new witness `w2`, and the
+/// open retires `w` and repairs `w2`. `w2` is not recorded, so it is no evidence; retiring `w`
+/// would leave only the primary. Refused; nothing written.
+#[test]
+fn review_f1_retire_and_replace_the_lost_witness_is_refused() {
+    let t = tempfile::tempdir().unwrap();
+    let (p, w, w2) = (t.path().join("p"), t.path().join("w"), t.path().join("w2"));
+    let ks = KeyStore::create_dir(&p, &rec(&w)).unwrap();
+    let (pp, wp) = (sp(&p, &ks), sp(&w, &ks));
+    let backup0 = std::fs::read(&pp).unwrap();
+    assert_eq!(ks.recovery_sign(0, &dg(1)).unwrap().0, 0);
+    drop(ks);
+    std::fs::write(&pp, &backup0).unwrap();
+    std::fs::remove_file(&wp).unwrap();
+    std::fs::create_dir(&w2).unwrap();
+    set_witnesses(&p, &[&w2]);
+    let opts = OpenOptions {
+        retire_replicas: vec![w.clone()],
+        repair_missing_replicas: vec![w2.clone()],
+        ..Default::default()
+    };
+    expect_no_witness_any(KeyStore::open_dir_with(&p, &[], &opts));
+    assert_eq!(std::fs::read(&pp).unwrap(), backup0);
+    let state_in_w2 = std::fs::read_dir(&w2)
+        .unwrap()
+        .any(|e| e.unwrap().file_name().to_str().unwrap().starts_with("state-"));
+    assert!(!state_in_w2, "w2 not written");
+}
+
+/// Review F1 (variant B): the lost witness's directory is gone, `key.json` lists no witness,
+/// and `w2` is passed for the call. Refused.
+#[test]
+fn review_f1_retire_a_deleted_witness_and_add_one_is_refused() {
+    let t = tempfile::tempdir().unwrap();
+    let (p, w, w2) = (t.path().join("p"), t.path().join("w"), t.path().join("w2"));
+    let ks = KeyStore::create_dir(&p, &rec(&w)).unwrap();
+    let pp = sp(&p, &ks);
+    let backup0 = std::fs::read(&pp).unwrap();
+    ks.recovery_sign(0, &dg(1)).unwrap();
+    drop(ks);
+    std::fs::write(&pp, &backup0).unwrap();
+    let wc = std::fs::canonicalize(&w).unwrap();
+    std::fs::remove_dir_all(&w).unwrap();
+    set_witnesses(&p, &[]);
+    std::fs::create_dir(&w2).unwrap();
+    let opts = OpenOptions {
+        retire_replicas: vec![wc],
+        repair_missing_replicas: vec![w2.clone()],
+        ..Default::default()
+    };
+    expect_no_witness_any(KeyStore::open_dir_with(&p, std::slice::from_ref(&w2), &opts));
+    assert_eq!(std::fs::read(&pp).unwrap(), backup0);
+}
+
+/// Review F2: a witness `w2` retired earlier keeps its old state file (never rolled back, it
+/// just stopped receiving writes). After the G2 setup, it is configured again to vouch for the
+/// repair of `w` from the stale primary. The retirement marked it (R3a), so it is refused.
+#[test]
+fn review_f2_a_retired_witness_cannot_vouch_for_a_repair() {
+    let t = tempfile::tempdir().unwrap();
+    let (p, w, w2) = (t.path().join("p"), t.path().join("w"), t.path().join("w2"));
+    drop(KeyStore::create_dir(&p, &rec(&w)).unwrap());
+    std::fs::create_dir(&w2).unwrap();
+    drop(KeyStore::open_dir_with(&p, std::slice::from_ref(&w2), &repair(&[&w2])).unwrap());
+    let ks = KeyStore::open_dir(&p, std::slice::from_ref(&w2)).unwrap();
+    let (pp, wp) = (sp(&p, &ks), sp(&w, &ks));
+    let backup = std::fs::read(&pp).unwrap(); // records {p, w, w2}
+    drop(ks);
+    let ret = OpenOptions { retire_replicas: vec![w2.clone()], ..Default::default() };
+    let ks = KeyStore::open_dir_with(&p, &[], &ret).unwrap();
+    assert_eq!(ks.recovery_sign(0, &dg(1)).unwrap().0, 0);
+    drop(ks);
+    std::fs::write(&pp, &backup).unwrap();
+    std::fs::remove_file(&wp).unwrap();
+    let r = KeyStore::open_dir_with(&p, std::slice::from_ref(&w2), &repair(&[&w]));
+    assert!(matches!(r, Err(Error::ReplicaRetired { .. })), "{:?}", r.err());
+    assert_eq!(std::fs::read(&pp).unwrap(), backup);
+    assert!(!wp.exists());
+}
