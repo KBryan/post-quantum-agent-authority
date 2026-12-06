@@ -181,11 +181,12 @@ Rolling the replicas back one at a time is the same case. `protocol-spec.md` §7
 - `KSS_AMONO`, `KSS_AMONO_L`, `KSS_AMONO_noWB`, `KSS_INV`, `KSS_INV_ANY` and `KSS_ROT` reached the 30-minute budget with no violation. That is bounded evidence, not a completed check.
 - `KSF_AMONO_Small` was not extended with `AP1`.
 - With Rust bind semantics, `KSS_AMONO_Adopt` violates `AP1Bind`, through the model's post-Equivocation `Repair` (§12.1 step 4; `tla/README.md` §10).
+- Phase 8: `KeyStoreMerge.tla` replaces that `Repair` with the Rust refusal and the Phase 4 merge rule. With `KSS_AMONO_Adopt`'s constants, `KSM_AMONO_Adopt` reached the 30-minute budget with no violation (106.4M states, every state to BFS depth 27, past the 22-state trace): bounded evidence. `KSM_Adopt_Small` and `KSM_Adopt_NoEquiv` hold `AP1` and `AP1Bind` [MC]. Restoring the old `Repair` (`KSM_Bug_RepairEquivocation`) brings back the `KSS_AMONO_Adopt` trace (`tla/README.md` §14).
 
 **Phase 4 status:**
 
 - [TEST] The crash suite asserts AP1 per leaf: every acknowledged leaf is below the recovered `next` and not free, after every crash (`check` in `rust/tests/keystore_crash.rs`; `crash_at_every_fault_point`, `crash_during_recovery`).
-- The merge rule burns a leaf the replicas disagree on (`rust/src/keystore.rs` `merge`; spec §7.3). That removes the `KSS_AMONO_Adopt` trace, in which the primary is restored to genesis [TEST]. It does not remove a variant where the primary is restored to a backup that agrees with the witness on the leaf: that still ends in Equivocation, fail closed, with the witness never rolled back (`rollback_to_an_agreeing_backup_still_equivocates`, which pins the behaviour). Writing the witnesses before the primary would close it when a witness is the monotone replica. That is not implemented or modelled. `KeyStoreSig.tla`'s `Adopt` still models the earlier rule, so neither rule has an [MC] result.
+- The merge rule burns a leaf the replicas disagree on (`rust/src/keystore.rs` `merge`; spec §7.3). That removes the `KSS_AMONO_Adopt` trace, in which the primary is restored to genesis [TEST]. It does not remove a variant where the primary is restored to a backup that agrees with the witness on the leaf: that still ends in Equivocation, fail closed, with the witness never rolled back (`rollback_to_an_agreeing_backup_still_equivocates`, which pins the behaviour). Writing the witnesses before the primary would close it when a witness is the monotone replica. That is not implemented or modelled. Phase 8: `KeyStoreMerge.tla` models the rule [MC]. With one backup, `KSM_Adopt_NoEquiv` holds `NoEquivocation` and `KSM_Bug_NoBurn` (the earlier rule) violates it. With two backups, `KSM_Can_Equivocation` reaches the agreeing-backup residual, fail closed (`tla/README.md` §14).
 
 ## 3. AP2: one-time signing safety
 
@@ -638,7 +639,7 @@ These are written arguments, not machine-checked proofs. Each states exactly wha
 4. Hence `max_r next_r ≥ next_w > n`. The same reasoning applies to `bound`. `bound_w[n]` is never cleared, because no transition unbinds and a snapshot carries every binding of the state it was taken from. That uses one further fact: no leaf is ever bound to two digests (`P1Bound` / `AP2Bind`).
    - If two digests existed, open would report Equivocation.
    - The Rust store then refuses every operation and writes nothing.
-   - `KeyStore.tla`'s `Repair` would instead write a merged state that picks one digest. That could overwrite the witness's binding, so the model relies on `P1Bound` (checked in the same configurations) to exclude the case. With Rust bind semantics `P1Bound` fails, and `KSS_AMONO_Adopt` reaches exactly this case: a crash, a primary restore and a leaf taken up by another request give Equivocation, and the model's `Repair` erases an acknowledged binding. The Rust store would halt with both bindings intact.
+   - `KeyStore.tla`'s `Repair` would instead write a merged state that picks one digest. That could overwrite the witness's binding, so the model relies on `P1Bound` (checked in the same configurations) to exclude the case. With Rust bind semantics `P1Bound` fails, and `KSS_AMONO_Adopt` reaches exactly this case: a crash, a primary restore and a leaf taken up by another request give Equivocation, and the model's `Repair` erases an acknowledged binding. The Rust store would halt with both bindings intact. `KeyStoreMerge.tla` models that refusal (`tla/README.md` §14).
 
    So the union contains every acknowledged binding. ∎
 
