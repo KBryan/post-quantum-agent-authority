@@ -140,7 +140,7 @@ Measurements are [TEST]; figures derived from them are [INSP], as marked.
 ## 9. Outstanding (not done, or not approved)
 
 - **INCOMPLETE TLC runs:** the AP1/AP2 positive `KSS_*` configurations, `KSF_AMONO` (121M states) and `FSA_LeakBeforeFinal_AP5` reached the 30-minute budget. Complete runs need approval (mandate §2.5).
-- **Model–implementation gaps:** `KeyStore.tla`'s post-Equivocation `Repair` differs from Rust (which refuses), and `KeyStoreSig.tla` models the pre-Phase-4 merge rule. `KeyStoreMerge.tla` models both as Rust has them (`tla/README.md` §14), but `KeyStoreRepair.tla` and `KeyStoreReconfig.tla` still keep a disputed reservation; writing witnesses before the primary is neither modelled nor implemented.
+- **Model–implementation gaps:** `KeyStore.tla`'s post-Equivocation `Repair` differs from Rust (which refuses), and `KeyStoreSig.tla` models the pre-Phase-4 merge rule. `KeyStoreMerge.tla` models both as Rust has them (`tla/README.md` §14), but `KeyStoreRepair.tla` and `KeyStoreReconfig.tla` still keep a disputed reservation; writing witnesses before the primary is modelled with one witness at small bounds (`KeyStoreWF.tla`, `tla/README.md` §15) and not implemented.
 - **Phase 5 open findings** (§7).
 - **Missing [MC] controls:** AP3's two new controls; AP4's two-namespace `KeyStoreFrame` configuration and cross-allocator control (§6).
 - **Earlier documents with the old labels:** `docs/paper.md` still uses "[PROOF]" for paper proofs and "[ASSUMPTION]"; read them as [PAPER] and [ASSUMED]. The paper draft is not approved for Phase 7.

@@ -1,0 +1,37 @@
+TLC2 Version 2026.12.03.193208 (rev: 5073dc5)
+Running breadth-first search Model-Checking with fp 64 and seed -83939259453438689 with 2 workers on 15 cores with 2731MB heap and 64MB offheap memory [pid: 2844] (Mac OS X 26.6.2 aarch64, Homebrew 17.0.21.1 64bit, MSBDiskFPSet, DiskStateQueue).
+Parsing file <repo>/tla/KeyStoreWF.tla
+Parsing file <repo>/tla/KeyStoreMerge.tla
+Parsing file <repo>/tla/KeyStoreSig.tla
+Parsing file <repo>/tla/KeyStore.tla
+Parsing file <tmp>/tlc-14288343625617717201/Naturals.tla (jar:file:<tools>/tla2tools.jar!/tla2sany/StandardModules/Naturals.tla)
+Parsing file <tmp>/tlc-14288343625617717201/FiniteSets.tla (jar:file:<tools>/tla2tools.jar!/tla2sany/StandardModules/FiniteSets.tla)
+Parsing file <tmp>/tlc-14288343625617717201/TLC.tla (jar:file:<tools>/tla2tools.jar!/tla2sany/StandardModules/TLC.tla)
+Parsing file <tmp>/tlc-14288343625617717201/Sequences.tla (jar:file:<tools>/tla2tools.jar!/tla2sany/StandardModules/Sequences.tla)
+Semantic processing of module Naturals
+Semantic processing of module Sequences
+Semantic processing of module FiniteSets
+Semantic processing of module TLC
+Semantic processing of module KeyStore
+Semantic processing of module KeyStoreSig
+Semantic processing of module KeyStoreMerge
+Semantic processing of module KeyStoreWF
+Linting of module KeyStore
+Linting of module KeyStoreSig
+Linting of module KeyStoreMerge
+Linting of module KeyStoreWF
+Starting... (2026-12-06 08:20:59)
+Computing initial states...
+Finished computing initial states: 1 distinct state generated at 2026-12-06 08:20:59.
+Progress(17) at 2026-12-06 08:21:02: 684,802 states generated (684,802 s/min), 208,620 distinct states found (208,620 ds/min), 80,320 states left on queue.
+Progress(29) at 2026-12-06 08:22:02: 14,932,905 states generated (14,248,103 s/min), 4,182,352 distinct states found (3,973,732 ds/min), 444,883 states left on queue.
+Model checking completed. No error has been found.
+  Estimates of the probability that TLC did not check all reachable states
+  because two distinct states had the same fingerprint:
+  calculated (optimistic):  val = 5.6E-6
+  based on the actual fingerprints:  val = 5.7E-6
+22798759 states generated, 6271148 distinct states found, 0 states left on queue.
+The depth of the complete state graph search is 43.
+The average outdegree of the complete state graph is 1 (minimum is 0, the maximum 9 and the 95th percentile is 3).
+Finished in 01min 37s at (2026-12-06 08:22:36)
+exit=0 wall=97s

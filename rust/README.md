@@ -365,8 +365,9 @@ see this sequence, in which the witness is never rolled back:
 
 Nothing was generated for `D1`, so AP2 holds, but open now reports Equivocation (test
 `rollback_to_an_agreeing_backup_still_equivocates`). Writing the witnesses before the primary
-would close this case when a witness is the replica that is never rolled back; it is not
-implemented (it would need modelling first). Equivocation can also come from a rollback of
+would close this case when a witness is the replica that is never rolled back. It is now
+modelled, with one witness and at small bounds (`tla/README.md` §15, `KeyStoreWF.tla`), but it
+is not implemented. Equivocation can also come from a rollback of
 every replica or an edited state file. The store refuses every operation, and **no tool
 resolves it**. Do not edit a state file to keep one of the digests:
 if the other digest's signature was released, the kept one would make a second value for
