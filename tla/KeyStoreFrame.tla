@@ -64,8 +64,12 @@ FrameReserve(o, w) ==
        IN
        /\ hi <= N                                  \* window inside the tree
        /\ IF mine # {}
-          THEN \* retry / retransmission of the digest bound in this window
-               /\ req' = [req EXCEPT ![o] = [NoReq EXCEPT !.pc = "sign", !.leaf = CHOOSE n \in mine : TRUE]]
+          THEN \* retry / retransmission of the digest bound in this window.  Like
+               \* KeyStore.tla's Reserve, the retry first writes the (merged) state
+               \* durably and only then signs: the Rust frame_sign signs through
+               \* sign(), which rewrites the state to every replica before signing,
+               \* so a binding left only in memory by a failed write is never signed.
+               /\ req' = [req EXCEPT ![o] = [NoReq EXCEPT !.pc = "wbind", !.leaf = CHOOSE n \in mine : TRUE]]
                /\ UNCHANGED <<mem, skipped, asked>>
           ELSE IF BugLowerNext
           THEN LET free == {n \in lo .. hi - 1 : mem.bound[n] = NoOp}
@@ -82,7 +86,7 @@ FrameReserve(o, w) ==
                   /\ req' = [req EXCEPT ![o] = [NoReq EXCEPT !.pc = "wrsv", !.leaf = s]]
                   /\ asked' = [asked EXCEPT ![o] = <<lo, hi>>]
     /\ UNCHANGED <<up, halted, wb, lock, env, counts, lost, jumped, everBound,
-                   rollbackDetected, everRestored, kk, handed>>
+                   rollbackDetected, everRestored, kk, handed, withdrawn>>
 
 \* frame_sync(a) with any account nonce a; persisted by the next durable write.
 FrameSync(a) ==
@@ -92,7 +96,7 @@ FrameSync(a) ==
        /\ mem' = [mem EXCEPT !.next = IF t > @ THEN t ELSE @, !.floor = t]
        /\ skipped' = skipped \cup {n \in Leaves : n < t /\ mem.bound[n] = NoOp}
     /\ UNCHANGED <<up, halted, wb, req, lock, env, counts, lost, jumped, everBound,
-                   rollbackDetected, everRestored, kk, asked, handed>>
+                   rollbackDetected, everRestored, kk, asked, handed, withdrawn>>
 
 \* key.json edited while the process is down.
 TamperK(k) ==

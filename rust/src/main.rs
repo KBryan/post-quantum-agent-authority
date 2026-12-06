@@ -6,22 +6,39 @@ use pqaa_signer::frame::FrameTx;
 use pqaa_signer::keystore::{KeyStore, KeygenOptions, OpenOptions, Warning, DEFAULT_RESERVED_TAIL};
 use pqaa_signer::lms::{self, LmsType, OtsType};
 use pqaa_signer::vectors;
+use pqaa_signer::vfs::Vfs;
 use serde_json::{json, Value};
 use std::path::PathBuf;
 use std::process::ExitCode;
+use std::sync::Arc;
+
+/// The file system the store runs on: the real one, behind the test-only pause points when
+/// the `crash-points` feature is built in.
+fn store_fs() -> Arc<dyn Vfs> {
+    #[cfg(feature = "crash-points")]
+    return Arc::new(pqaa_signer::crash_points::PauseFs::from_env());
+    #[cfg(not(feature = "crash-points"))]
+    Arc::new(pqaa_signer::vfs::RealFs)
+}
+
+/// A test-only pause point (no-op unless the `crash-points` feature is built in).
+fn pause_point(_name: &str) {
+    #[cfg(feature = "crash-points")]
+    pqaa_signer::crash_points::point(_name);
+}
 
 const USAGE: &str = "\
 usage:
-  pqaa keygen  --dir D [--lms H10] [--ots W4] [--witness W]... [--reserved-tail N]
+  pqaa keygen  --dir D --witness W [--witness W]... [--lms H10] [--ots W4] [--reserved-tail N]
                [--frame-k K [--frame-n0 N]]   (an EIP-8141 frame-transaction key: K leaves
                                                per nonce from nonce N; no rotation reserve)
                [--recovery]       (a recovery key of PqaaFrameAccountR: signs rotations only,
                                    at leaves >= the account's recovery floor; frame/ROTATION.md)
   pqaa pubkey  --dir D [--witness W]...
-  pqaa status  --dir D [--witness W]... [--repair-missing-replica R]...
+  pqaa status  --dir D [--witness W]... [--repair-missing-replica R]... [--retire-replica R]...
   pqaa reserve --dir D [--witness W]... [--for-rotation]
   pqaa sign    --dir D --leaf N --digest 0x<32 bytes> [--witness W]...   (bind, then sign)
-  pqaa sync    --dir D --max-used-nonce N [--witness W]... [--repair-missing-replica R]...
+  pqaa sync    --dir D --max-used-nonce N [--witness W]... [--repair-missing-replica R]... [--retire-replica R]...
   pqaa frame-hash --tx FILE [--strategy a|b]    (a: EIP-8141 canonical signature hash;
                                                 b: fee-agnostic digest, frame/STRATEGY_B.md)
   pqaa frame-sign --dir D (--tx FILE [--strategy a|b] | --nonce N --sig-hash 0x<32 bytes>)
@@ -33,7 +50,14 @@ usage:
                   [--repair-missing-replica R]...
   pqaa frame-rotate-data --dir D [--witness W]...   (the rotate() call installing key D)
   (--repair-missing-replica R: rewrite replica R from the others if it has no state file,
-   e.g. a new witness; only after checking that no replica was rolled back)
+   e.g. a new witness. A recorded replica is repaired only if a recorded witness that was
+   never the primary still has its state file; otherwise the key is refused for good)
+  (--retire-replica R: drop R, a replica recorded in the state files but no longer configured,
+   e.g. a lost witness. Needs the same surviving witness; a retired R that still exists is
+   overwritten with a tombstone and can never be used again)
+  (--insecure-no-witness: keygen, and every command that opens a key, refuse a replica set
+   with no witness (spec §7.2: a lone replica can be rolled back and sign a used leaf again).
+   This flag accepts that risk for one call; it is never stored, and each use warns on stderr)
   pqaa verify  --public-key 0x.. (--digest 0x<32 bytes> | --message 0x..) --signature 0x..
   pqaa keyid   --public-key 0x..
   pqaa vectors --out FILE
@@ -46,6 +70,8 @@ usage:
                       --valid-after N --valid-until N --deadline N
   pqaa digest revoke  --chain-id N --account 0xA --grant-id N --nonce N --target-grant-id N --deadline N
   pqaa digest rotate  --chain-id N --account 0xA --grant-id N --nonce N --new-key-id 0x.. --deadline N
+  pqaa digest invalidate --chain-id N --account 0xA --grant-id N --nonce N --target-nonces N,N,..
+                      --deadline N   (sign with a fresh leaf, never one of the target nonces)
 Integers are decimal or 0x-hex. Output hex is 0x-prefixed.";
 
 enum Fail {
@@ -69,8 +95,8 @@ struct Args {
     flags: Vec<String>,
 }
 
-const FLAGS: &[&str] = &["for-rotation", "recovery"];
-const REPEATABLE: &[&str] = &["witness", "repair-missing-replica"];
+const FLAGS: &[&str] = &["for-rotation", "recovery", "insecure-no-witness"];
+const REPEATABLE: &[&str] = &["witness", "repair-missing-replica", "retire-replica"];
 
 impl Args {
     fn parse(raw: &[String], allowed: &[&str]) -> Result<Self, Fail> {
@@ -140,8 +166,28 @@ fn with_warnings(mut v: Value, ks: &KeyStore) -> Value {
 }
 
 fn open(a: &Args) -> Result<KeyStore, Fail> {
-    let opts = OpenOptions { repair_missing_replicas: a.all("repair-missing-replica") };
-    Ok(KeyStore::open_dir_with(&PathBuf::from(a.req("dir")?), &a.all("witness"), &opts)?)
+    let opts = OpenOptions {
+        repair_missing_replicas: a.all("repair-missing-replica"),
+        retire_replicas: a.all("retire-replica"),
+        insecure_no_witness: a.flag("insecure-no-witness"),
+    };
+    let ks =
+        KeyStore::open_with(store_fs(), &PathBuf::from(a.req("dir")?), &a.all("witness"), &opts)?;
+    warn_if_insecure(&ks);
+    Ok(ks)
+}
+
+/// The store runs on its primary alone (only possible with --insecure-no-witness): say so on
+/// stderr, every time.
+fn warn_if_insecure(ks: &KeyStore) {
+    if ks.insecure_no_witness() {
+        eprintln!(
+            "{}",
+            json!({"warning": "INSECURE: --insecure-no-witness: this key has no witness replica. \
+                A rollback of its only replica (snapshot, backup restore, VM clone) can make it \
+                sign a used leaf again, which enables forgery (spec §7.2)"})
+        );
+    }
 }
 
 fn key_info(ks: &KeyStore) -> Value {
@@ -193,6 +239,7 @@ fn run(argv: &[String]) -> Result<Value, Fail> {
                     "frame-k",
                     "frame-n0",
                     "recovery",
+                    "insecure-no-witness",
                 ],
             )?;
             let lms = LmsType::parse(a.get("lms").unwrap_or("H10"))
@@ -216,6 +263,7 @@ fn run(argv: &[String]) -> Result<Value, Fail> {
                 None => KeygenOptions::new(lms, ots),
             };
             o.witnesses = a.all("witness");
+            o.insecure_no_witness = a.flag("insecure-no-witness");
             if a.get("reserved-tail").is_some() {
                 o.reserved_tail = a.uint("reserved-tail", 32)? as u32;
             } else if o.frame.is_none() {
@@ -223,6 +271,7 @@ fn run(argv: &[String]) -> Result<Value, Fail> {
             }
             let start = std::time::Instant::now();
             let ks = KeyStore::create_dir(&PathBuf::from(a.req("dir")?), &o)?;
+            warn_if_insecure(&ks);
             let mut v = key_info(&ks);
             v["reservedTail"] = json!(o.reserved_tail);
             v["replicas"] = json!(ks.replicas());
@@ -230,12 +279,21 @@ fn run(argv: &[String]) -> Result<Value, Fail> {
             Ok(with_warnings(v, &ks))
         }
         "pubkey" => {
-            let a = Args::parse(rest, &["dir", "witness"])?;
+            let a = Args::parse(rest, &["dir", "witness", "insecure-no-witness"])?;
             let ks = open(&a)?;
             Ok(with_warnings(key_info(&ks), &ks))
         }
         "status" => {
-            let a = Args::parse(rest, &["dir", "witness", "repair-missing-replica"])?;
+            let a = Args::parse(
+                rest,
+                &[
+                    "dir",
+                    "witness",
+                    "repair-missing-replica",
+                    "retire-replica",
+                    "insecure-no-witness",
+                ],
+            )?;
             let ks = open(&a)?;
             let s = ks.status()?;
             let replicas: Vec<Value> = ks
@@ -253,27 +311,39 @@ fn run(argv: &[String]) -> Result<Value, Fail> {
                 "bound": s.bound,
                 "burnt": s.burnt,
                 "replicas": replicas,
+                "insecure_no_witness": ks.insecure_no_witness(),
             });
             Ok(with_warnings(v, &ks))
         }
         "reserve" => {
-            let a = Args::parse(rest, &["dir", "witness", "for-rotation"])?;
+            let a = Args::parse(rest, &["dir", "witness", "for-rotation", "insecure-no-witness"])?;
             let ks = open(&a)?;
             let leaf =
                 if a.flag("for-rotation") { ks.reserve_for_rotation()? } else { ks.reserve()? };
             Ok(with_warnings(json!({"leaf": leaf}), &ks))
         }
         "sign" => {
-            let a = Args::parse(rest, &["dir", "witness", "leaf", "digest"])?;
+            let a =
+                Args::parse(rest, &["dir", "witness", "leaf", "digest", "insecure-no-witness"])?;
             let leaf = a.uint("leaf", 32)? as u32;
             let digest = a.hex_n::<32>("digest")?;
             let ks = open(&a)?;
             let sig = ks.bind_and_sign(leaf, &digest)?;
+            pause_point("generated");
             Ok(with_warnings(json!({"leaf": leaf, "signature": hx(&sig)}), &ks))
         }
         "sync" => {
-            let a =
-                Args::parse(rest, &["dir", "witness", "max-used-nonce", "repair-missing-replica"])?;
+            let a = Args::parse(
+                rest,
+                &[
+                    "dir",
+                    "witness",
+                    "max-used-nonce",
+                    "repair-missing-replica",
+                    "retire-replica",
+                    "insecure-no-witness",
+                ],
+            )?;
             let n = a.uint("max-used-nonce", 32)? as u32;
             let ks = open(&a)?;
             let burnt = ks.sync_with_chain(n)?;
@@ -289,7 +359,16 @@ fn run(argv: &[String]) -> Result<Value, Fail> {
         "frame-sign" => {
             let a = Args::parse(
                 rest,
-                &["dir", "witness", "tx", "nonce", "sig-hash", "strategy", "recovery-floor"],
+                &[
+                    "dir",
+                    "witness",
+                    "tx",
+                    "nonce",
+                    "sig-hash",
+                    "strategy",
+                    "recovery-floor",
+                    "insecure-no-witness",
+                ],
             )?;
             if a.get("recovery-floor").is_some() {
                 return recovery_sign(&a);
@@ -358,6 +437,7 @@ fn run(argv: &[String]) -> Result<Value, Fail> {
                 }
             }
             let (leaf, sig, reused) = ks.frame_sign(nonce, &digest)?;
+            pause_point("generated");
             Ok(with_warnings(
                 json!({"nonce": nonce, "sigHash": hx(&digest), "leaf": leaf,
                        "reused": reused, "signature": hx(&sig)}),
@@ -367,7 +447,14 @@ fn run(argv: &[String]) -> Result<Value, Fail> {
         "frame-sync" => {
             let a = Args::parse(
                 rest,
-                &["dir", "witness", "account-nonce", "recovery-floor", "repair-missing-replica"],
+                &[
+                    "dir",
+                    "witness",
+                    "account-nonce",
+                    "recovery-floor",
+                    "repair-missing-replica",
+                    "insecure-no-witness",
+                ],
             )?;
             let by_nonce = match (a.get("account-nonce"), a.get("recovery-floor")) {
                 (Some(_), None) => Some(a.uint("account-nonce", 64)?),
@@ -383,7 +470,7 @@ fn run(argv: &[String]) -> Result<Value, Fail> {
             Ok(with_warnings(json!({"next": next, "burnt": burnt}), &ks))
         }
         "frame-rotate-data" => {
-            let a = Args::parse(rest, &["dir", "witness"])?;
+            let a = Args::parse(rest, &["dir", "witness", "insecure-no-witness"])?;
             let ks = open(&a)?;
             let pk = ks.lms_public_key();
             let fp = ks.frame_params();
@@ -475,6 +562,7 @@ fn recovery_sign(a: &Args) -> Result<Value, Fail> {
         }
     }
     let (leaf, sig, reused) = ks.recovery_sign(floor, &digest)?;
+    pause_point("generated");
     Ok(with_warnings(
         json!({"recoveryFloor": floor, "nonce": nonce, "sigHash": hx(&digest), "leaf": leaf,
                "reused": reused, "signature": hx(&sig)}),
@@ -501,6 +589,7 @@ fn digest(argv: &[String]) -> Result<Value, Fail> {
         ],
         "revoke" => &["target-grant-id"],
         "rotate" => &["new-key-id"],
+        "invalidate" => &["target-nonces"],
         other => return Err(usage(format!("unknown digest operation {other:?}"))),
     };
     let allowed: Vec<&str> = common.iter().chain(extra).copied().collect();
@@ -534,6 +623,14 @@ fn digest(argv: &[String]) -> Result<Value, Fail> {
             Op::Revoke { grant_id, nonce, target_grant_id: a.u256("target-grant-id")?, deadline }
         }
         "rotate" => Op::Rotate { grant_id, nonce, new_key_id: a.hex_n("new-key-id")?, deadline },
+        "invalidate" => {
+            let list = a.req("target-nonces")?;
+            let target_nonces = list
+                .split(',')
+                .map(|n| parse_u256(n.trim()).map_err(|e| usage(format!("--target-nonces: {e}"))))
+                .collect::<Result<Vec<_>, _>>()?;
+            Op::Invalidate { grant_id, nonce, target_nonces, deadline }
+        }
         _ => Op::ApproveTyped {
             grant_id,
             nonce,
@@ -563,6 +660,7 @@ fn main() -> ExitCode {
     match run(&argv) {
         Ok(v) => {
             println!("{v}");
+            pause_point("released");
             ExitCode::SUCCESS
         }
         Err(Fail::Usage(m)) => {

@@ -1,0 +1,7 @@
+$ <scratch>/p6/rust/target/release/examples/measure replicas H10 W4 100 3
+lms,ots,witnesses,replicas,frame_sign_mean_ms,p50_ms,p99_ms,max_ms
+LMS_SHA256_M32_H10,LMOTS_SHA256_N32_W4,0,1,8.662,8.635,13.191,13.191
+LMS_SHA256_M32_H10,LMOTS_SHA256_N32_W4,1,2,17.394,17.193,26.826,26.826
+LMS_SHA256_M32_H10,LMOTS_SHA256_N32_W4,2,3,23.222,23.748,30.272,30.272
+LMS_SHA256_M32_H10,LMOTS_SHA256_N32_W4,3,4,33.428,33.299,40.203,40.203
+exit=0 wall=9s

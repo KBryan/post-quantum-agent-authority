@@ -4,7 +4,7 @@ version = "0.1.0"
 edition = "2021"
 rust-version = "1.89" # std::fs::File::lock
 description = "PQAA research prototype: RFC 8554 LMS signer with a crash-safe, rollback-detecting key store"
-license = "MIT OR Apache-2.0"
+license = "MIT"
 publish = false
 
 [lib]
@@ -14,6 +14,16 @@ path = "src/lib.rs"
 [[bin]]
 name = "pqaa"
 path = "src/main.rs"
+
+[[test]]
+name = "kill_boundaries"
+required-features = ["crash-points"]
+
+[features]
+# Test-only pause points in the `pqaa` binary (src/main.rs, `crash_points`), for the
+# real-process kill test `tests/kill_boundaries.rs`. Never enable it in a build that signs
+# for real: an environment variable then makes the process stop and wait to be killed.
+crash-points = []
 
 [dependencies]
 sha2 = { version = "0.10", features = ["compress"] }

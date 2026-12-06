@@ -59,6 +59,19 @@
             "validUntil": 1710000000,
             "valueBudget": "1000000000000000000"
           },
+          "invalidate": {
+            "deadline": 1700000000,
+            "digest": "0xb17d780aad2b96f7e97dede937b840da20ff77ececc2a9281609ebb5ed484d7d",
+            "grantId": "1",
+            "nonce": "9",
+            "primaryTypeHash": "0xf26300c3c3e49543a6d3cda0c4e0f3ce68e29a1d70fa690198ba99000dd0a836",
+            "structHash": "0x368be39b33e6a6b157a04834d2dcfa848699fbb7ed31b183039d2abc5a2c985f",
+            "targetNonces": [
+              "3",
+              "5",
+              "300"
+            ]
+          },
           "revoke": {
             "deadline": 1700000000,
             "digest": "0xa6cadbd8e55ff3a074ad2a0079da38ff0c0cd84d1a13940bf65f25e688212bd2",
@@ -137,6 +150,19 @@
             "validUntil": 1710000000,
             "valueBudget": "1000000000000000000"
           },
+          "invalidate": {
+            "deadline": 1700000000,
+            "digest": "0xb76608dd0c6eab7ac403f8604c7829b87a5a238660e0f25fff03e1520f2d655d",
+            "grantId": "1",
+            "nonce": "9",
+            "primaryTypeHash": "0xf26300c3c3e49543a6d3cda0c4e0f3ce68e29a1d70fa690198ba99000dd0a836",
+            "structHash": "0x368be39b33e6a6b157a04834d2dcfa848699fbb7ed31b183039d2abc5a2c985f",
+            "targetNonces": [
+              "3",
+              "5",
+              "300"
+            ]
+          },
           "revoke": {
             "deadline": 1700000000,
             "digest": "0xf081740446c8c98b384ed08f4ed8170535e5aedc5fb14c9703a083c4debf6cb8",
@@ -171,6 +197,10 @@
       "Grant": {
         "type": "Grant(uint256 grantId,uint256 nonce,bytes32 delegateKeyId,bytes32 scopeRoot,uint256 maxValuePerCall,uint256 valueBudget,uint32 maxUses,uint64 validAfter,uint64 validUntil,uint64 deadline)",
         "typeHash": "0xd6d3f03291491979ded9e1be1b510f23beae8b4f7a3fba71d0dfadcd74123845"
+      },
+      "Invalidate": {
+        "type": "Invalidate(uint256 grantId,uint256 nonce,uint256[] targetNonces,uint64 deadline)",
+        "typeHash": "0xf26300c3c3e49543a6d3cda0c4e0f3ce68e29a1d70fa690198ba99000dd0a836"
       },
       "Revoke": {
         "type": "Revoke(uint256 grantId,uint256 nonce,uint256 targetGrantId,uint64 deadline)",

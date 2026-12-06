@@ -46,7 +46,7 @@ contract Handler is PQAABase {
         keys[0] = m;
         keys[1] = a1;
         keys[2] = a2;
-        items.push(_callItem(BOB, bytes4(0)));
+        items.push(_transferItem(BOB));
         items.push(_delegateItem());
     }
 

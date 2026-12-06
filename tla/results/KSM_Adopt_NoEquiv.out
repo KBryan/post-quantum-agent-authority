@@ -1,0 +1,33 @@
+TLC2 Version 2026.12.03.193208 (rev: 5073dc5)
+Running breadth-first search Model-Checking with fp 66 and seed -8434446123988759653 with 2 workers on 15 cores with 2731MB heap and 64MB offheap memory [pid: 80367] (Mac OS X 26.6.2 aarch64, Homebrew 17.0.21.1 64bit, MSBDiskFPSet, DiskStateQueue).
+Parsing file <repo>/tla/KeyStoreMerge.tla
+Parsing file <repo>/tla/KeyStoreSig.tla
+Parsing file <repo>/tla/KeyStore.tla
+Parsing file <tmp>/tlc-1158037907723495732/Naturals.tla (jar:file:<tools>/tla2tools.jar!/tla2sany/StandardModules/Naturals.tla)
+Parsing file <tmp>/tlc-1158037907723495732/FiniteSets.tla (jar:file:<tools>/tla2tools.jar!/tla2sany/StandardModules/FiniteSets.tla)
+Parsing file <tmp>/tlc-1158037907723495732/TLC.tla (jar:file:<tools>/tla2tools.jar!/tla2sany/StandardModules/TLC.tla)
+Parsing file <tmp>/tlc-1158037907723495732/Sequences.tla (jar:file:<tools>/tla2tools.jar!/tla2sany/StandardModules/Sequences.tla)
+Semantic processing of module Naturals
+Semantic processing of module Sequences
+Semantic processing of module FiniteSets
+Semantic processing of module TLC
+Semantic processing of module KeyStore
+Semantic processing of module KeyStoreSig
+Semantic processing of module KeyStoreMerge
+Linting of module KeyStore
+Linting of module KeyStoreSig
+Linting of module KeyStoreMerge
+Starting... (2026-12-06 06:09:45)
+Computing initial states...
+Finished computing initial states: 1 distinct state generated at 2026-12-06 06:09:45.
+Progress(18) at 2026-12-06 06:09:48: 671,460 states generated (671,460 s/min), 220,939 distinct states found (220,939 ds/min), 73,569 states left on queue.
+Model checking completed. No error has been found.
+  Estimates of the probability that TLC did not check all reachable states
+  because two distinct states had the same fingerprint:
+  calculated (optimistic):  val = 7.8E-7
+  based on the actual fingerprints:  val = 1.0E-6
+8208216 states generated, 2540814 distinct states found, 0 states left on queue.
+The depth of the complete state graph search is 42.
+The average outdegree of the complete state graph is 1 (minimum is 0, the maximum 8 and the 95th percentile is 3).
+Finished in 35s at (2026-12-06 06:10:20)
+exit=0 wall=35s

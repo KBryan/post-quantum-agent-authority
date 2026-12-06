@@ -2,6 +2,8 @@
 //! PQAA EIP-712 digests. See `README.md` and `docs/protocol-spec.md`.
 #![forbid(unsafe_code)]
 
+#[cfg(feature = "crash-points")]
+pub mod crash_points;
 pub mod eip712;
 pub mod frame;
 pub mod keystore;

@@ -1,0 +1,83 @@
+$ eels/.venv/bin/python frame/nethermind_run.py negatives --rpc http://127.0.0.1:8546
+WARNING:T8N:Transaction 0 failed: FrameTransactionExecutionError('VERIFY frame failed')
+WARNING:T8N:Transaction 0 failed: FrameTransactionExecutionError('VERIFY frame failed')
+WARNING:T8N:Transaction 0 failed: NonceMismatchError('nonce too low')
+WARNING:T8N:Transaction 0 failed: FrameTransactionExecutionError('VERIFY frame failed')
+WARNING:T8N:Transaction 0 failed: FrameTransactionExecutionError('VERIFY frame failed')
+WARNING:T8N:Transaction 0 failed: FrameTransactionExecutionError('VERIFY frame failed')
+WARNING:T8N:Transaction 0 failed: FrameTransactionExecutionError('VERIFY frame failed')
+WARNING:T8N:Transaction 0 failed: FrameTransactionExecutionError('VERIFY frame failed')
+WARNING:T8N:Transaction 0 failed: FrameTransactionExecutionError('VERIFY frame failed')
+WARNING:T8N:Transaction 0 failed: FrameTransactionExecutionError('VERIFY frame failed')
+WARNING:T8N:Transaction 0 failed: WrongChainIdError('expected chain_id `99` but got `100`')
+WARNING:T8N:Transaction 0 failed: FrameTransactionExecutionError('VERIFY frame failed')
+WARNING:T8N:Transaction 0 failed: FrameTransactionExecutionError('VERIFY frame failed')
+WARNING:T8N:Transaction 0 failed: FrameTransactionExecutionError('VERIFY frame failed')
+WARNING:T8N:Transaction 0 failed: FrameTransactionExecutionError('VERIFY frame failed')
+WARNING:T8N:Transaction 0 failed: FrameTransactionExecutionError('VERIFY frame failed')
+WARNING:T8N:Transaction 0 failed: FrameTransactionExecutionError('VERIFY frame failed')
+WARNING:T8N:Transaction 0 failed: FrameTransactionExecutionError('VERIFY frame failed')
+WARNING:T8N:Transaction 0 failed: FrameTransactionExecutionError('VERIFY frame failed')
+WARNING:T8N:Transaction 0 failed: FrameTransactionExecutionError('VERIFY frame failed')
+WARNING:T8N:Transaction 0 failed: FrameTransactionExecutionError('VERIFY frame failed')
+WARNING:T8N:Transaction 0 failed: FrameTransactionExecutionError('VERIFY frame failed')
+WARNING:T8N:Transaction 0 failed: FrameTransactionExecutionError('VERIFY frame failed')
+WARNING:T8N:Transaction 0 failed: FrameTransactionExecutionError('VERIFY frame failed')
+WARNING:T8N:Transaction 0 failed: FrameTransactionExecutionError('VERIFY frame failed')
+WARNING:T8N:Transaction 0 failed: FrameTransactionExecutionError('VERIFY frame failed')
+WARNING:T8N:Transaction 0 failed: FrameTransactionExecutionError('VERIFY frame failed')
+WARNING:T8N:Transaction 0 failed: FrameTransactionExecutionError('VERIFY frame failed')
+WARNING:T8N:Transaction 0 failed: FrameTransactionExecutionError('VERIFY frame failed')
+WARNING:T8N:Transaction 0 failed: FrameTransactionExecutionError('VERIFY frame failed')
+{"label": "a/control_lower_boundary_q8", "expect": "included", "nethermind": "included", "eels": "included", "agree": true} 
+{"label": "a/upper_boundary_q11", "expect": "included", "nethermind": "included", "eels": "included", "agree": true} 
+{"label": "a/q_below_nonce_range_q7", "expect": "rejected", "nethermind": "rejected", "eels": "rejected", "agree": true} frame transaction validation-prefix simulation failed, validation prefix frame r
+{"label": "a/q_above_nonce_range_q12", "expect": "rejected", "nethermind": "rejected", "eels": "rejected", "agree": true} frame transaction validation-prefix simulation failed, validation prefix frame r
+{"label": "a/replay_against_advanced_nonce", "expect": "rejected", "nethermind": "rejected", "eels": "rejected", "agree": true} nonce too low
+{"label": "a/flipped_chain_value", "expect": "rejected", "nethermind": "rejected", "eels": "rejected", "agree": true} frame transaction validation-prefix simulation failed, validation prefix frame r
+{"label": "a/flipped_randomiser", "expect": "rejected", "nethermind": "rejected", "eels": "rejected", "agree": true} frame transaction validation-prefix simulation failed, validation prefix frame r
+{"label": "a/flipped_auth_path", "expect": "rejected", "nethermind": "rejected", "eels": "rejected", "agree": true} frame transaction validation-prefix simulation failed, validation prefix frame r
+{"label": "a/trailing_byte_committed_length", "expect": "rejected", "nethermind": "rejected", "eels": "rejected", "agree": true} frame transaction validation-prefix simulation failed, validation prefix frame r
+{"label": "a/truncated_byte_committed_length", "expect": "rejected", "nethermind": "rejected", "eels": "rejected", "agree": true} frame transaction validation-prefix simulation failed, validation prefix frame r
+{"label": "a/wrong_tree_root", "expect": "rejected", "nethermind": "rejected", "eels": "rejected", "agree": true} frame transaction validation-prefix simulation failed, validation prefix frame r
+{"label": "a/other_tree_same_parameters", "expect": "rejected", "nethermind": "rejected", "eels": "rejected", "agree": true} frame transaction validation-prefix simulation failed, validation prefix frame r
+{"label": "a/cross_chain_replay", "expect": "rejected", "nethermind": "rejected", "eels": "rejected", "agree": true} transaction invalid, InvalidTxChainId: Expected 99, got 100.
+{"label": "a/cross_account_replay_same_key", "expect": "rejected", "nethermind": "rejected", "eels": "rejected", "agree": true} frame transaction validation-prefix simulation failed, validation prefix frame r
+{"label": "a/verify_gas_limit_too_low", "expect": "rejected", "nethermind": "rejected", "eels": "rejected", "agree": true} frame transaction validation-prefix simulation failed, validation prefix frame r
+{"label": "a/payer_for_another_sender", "expect": "rejected", "nethermind": "rejected", "eels": "rejected", "agree": true} frame transaction validation-prefix simulation failed, validation prefix frame r
+{"label": "b/b_base_max_fee_eq_cap", "expect": "included", "nethermind": "included", "eels": "included", "agree": true} 
+{"label": "b/b_same_sig_max_fee_half_cap", "expect": "included", "nethermind": "included", "eels": "included", "agree": true} 
+{"label": "b/b_same_sig_priority_fee_changed", "expect": "included", "nethermind": "included", "eels": "included", "agree": true} 
+{"label": "b/b_upper_boundary_q11", "expect": "included", "nethermind": "included", "eels": "included", "agree": true} 
+{"label": "b/b_max_fee_above_cap", "expect": "rejected", "nethermind": "rejected", "eels": "rejected", "agree": true} frame transaction validation-prefix simulation failed, validation prefix frame r
+{"label": "b/b_cap_raised_after_signing", "expect": "rejected", "nethermind": "rejected", "eels": "rejected", "agree": true} frame transaction validation-prefix simulation failed, validation prefix frame r
+{"label": "b/b_cap_raised_after_signing__control_resigned", "expect": "included", "nethermind": "included", "eels": "included", "agree": true} 
+{"label": "b/b_cap_data_31_bytes", "expect": "rejected", "nethermind": "rejected", "eels": "rejected", "agree": true} frame transaction validation-prefix simulation failed, validation prefix frame r
+{"label": "b/b_sender_frame_value", "expect": "rejected", "nethermind": "rejected", "eels": "rejected", "agree": true} frame transaction validation-prefix simulation failed, validation prefix frame r
+{"label": "b/b_sender_frame_value__control_resigned", "expect": "included", "nethermind": "included", "eels": "included", "agree": true} 
+{"label": "b/b_sender_frame_target", "expect": "rejected", "nethermind": "rejected", "eels": "rejected", "agree": true} frame transaction validation-prefix simulation failed, validation prefix frame r
+{"label": "b/b_sender_frame_target__control_resigned", "expect": "included", "nethermind": "included", "eels": "included", "agree": true} 
+{"label": "b/b_sender_frame_execution_gas", "expect": "rejected", "nethermind": "rejected", "eels": "rejected", "agree": true} frame transaction validation-prefix simulation failed, validation prefix frame r
+{"label": "b/b_sender_frame_execution_gas__control_resigned", "expect": "included", "nethermind": "included", "eels": "included", "agree": true} 
+{"label": "b/b_sender_frame_state_gas", "expect": "rejected", "nethermind": "rejected", "eels": "rejected", "agree": true} frame transaction validation-prefix simulation failed, validation prefix frame r
+{"label": "b/b_sender_frame_state_gas__control_resigned", "expect": "included", "nethermind": "included", "eels": "included", "agree": true} 
+{"label": "b/b_sender_frame_data", "expect": "rejected", "nethermind": "rejected", "eels": "rejected", "agree": true} frame transaction validation-prefix simulation failed, validation prefix frame r
+{"label": "b/b_sender_frame_data__control_resigned", "expect": "included", "nethermind": "included", "eels": "included", "agree": true} 
+{"label": "b/b_verify_frame_execution_gas", "expect": "rejected", "nethermind": "rejected", "eels": "rejected", "agree": true} frame transaction validation-prefix simulation failed, validation prefix frame r
+{"label": "b/b_verify_frame_execution_gas__control_resigned", "expect": "included", "nethermind": "included", "eels": "included", "agree": true} 
+{"label": "b/b_frame_appended", "expect": "rejected", "nethermind": "rejected", "eels": "rejected", "agree": true} frame transaction validation-prefix simulation failed, validation prefix frame r
+{"label": "b/b_frame_appended__control_resigned", "expect": "included", "nethermind": "included", "eels": "included", "agree": true} 
+{"label": "b/b_frame_removed", "expect": "rejected", "nethermind": "rejected", "eels": "rejected", "agree": true} frame transaction validation-prefix simulation failed, validation prefix frame r
+{"label": "b/b_frame_removed__control_resigned", "expect": "included", "nethermind": "included", "eels": "included", "agree": true} 
+{"label": "b/b_signature_entry_appended", "expect": "rejected", "nethermind": "rejected", "eels": "rejected", "agree": true} frame transaction validation-prefix simulation failed, validation prefix frame r
+{"label": "b/b_signature_entry_appended__control_resigned", "expect": "included", "nethermind": "included", "eels": "included", "agree": true} 
+{"label": "b/b_q_below_range_q7", "expect": "rejected", "nethermind": "rejected", "eels": "rejected", "agree": true} frame transaction validation-prefix simulation failed, validation prefix frame r
+{"label": "b/b_q_above_range_q12", "expect": "rejected", "nethermind": "rejected", "eels": "rejected", "agree": true} frame transaction validation-prefix simulation failed, validation prefix frame r
+{"label": "b/a_signature_on_b_account", "expect": "rejected", "nethermind": "rejected", "eels": "rejected", "agree": true} frame transaction validation-prefix simulation failed, validation prefix frame r
+{"label": "b/b_signature_on_a_account", "expect": "rejected", "nethermind": "rejected", "eels": "rejected", "agree": true} frame transaction validation-prefix simulation failed, validation prefix frame r
+{"label": "b/a_signature_on_a_account_control", "expect": "included", "nethermind": "included", "eels": "included", "agree": true}WARNING:T8N:Transaction 0 failed: FrameTransactionExecutionError('VERIFY frame failed')
+ 
+{"label": "b/b_cross_account_same_key", "expect": "rejected", "nethermind": "rejected", "eels": "rejected", "agree": true} frame transaction validation-prefix simulation failed, validation prefix frame r
+{"label": "b/b_cross_account_same_key__control_resigned", "expect": "included", "nethermind": "included", "eels": "included", "agree": true} 
+49 cases, 18 included, 31 rejected; disagreements: none
+exit=0 wall=13s

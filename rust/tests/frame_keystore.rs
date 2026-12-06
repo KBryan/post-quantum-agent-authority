@@ -21,6 +21,17 @@ fn dg(i: u32) -> [u8; 32] {
     keccak256(&i.to_be_bytes())
 }
 
+/// `KeyStore::create_dir` with a witness at `<dir>/witness` when `o` names none: keygen
+/// refuses a key without a witness (spec §7.2). Single-replica behaviour is not the subject
+/// of these tests.
+fn create(dir: &Path, o: &KeygenOptions) -> Result<KeyStore, Error> {
+    let mut o = o.clone();
+    if o.witnesses.is_empty() {
+        o.witnesses = vec![dir.join("witness")];
+    }
+    KeyStore::create_dir(dir, &o)
+}
+
 fn frame_opts(k: u32, n0: u64) -> KeygenOptions {
     let mut o = KeygenOptions::frame(LmsType::H5, OtsType::W2, k, n0);
     o.seed = Some(([3; 32], [4; 16]));
@@ -35,7 +46,7 @@ fn verify_leaf(ks: &KeyStore, digest: &[u8; 32], sig: &[u8]) -> u32 {
 #[test]
 fn window_allocation_and_exhaustion() {
     let dir = tempfile::tempdir().unwrap();
-    let ks = KeyStore::create_dir(dir.path(), &frame_opts(4, 0)).unwrap();
+    let ks = create(dir.path(), &frame_opts(4, 0)).unwrap();
     // nonce 2: leaves 8..12, in order, one per distinct digest
     for (i, want) in (8..12).enumerate() {
         let (leaf, sig, reused) = ks.frame_sign(2, &dg(i as u32)).unwrap();
@@ -60,7 +71,7 @@ fn window_allocation_and_exhaustion() {
 #[test]
 fn skipping_ahead_never_reuses() {
     let dir = tempfile::tempdir().unwrap();
-    let ks = KeyStore::create_dir(dir.path(), &frame_opts(4, 0)).unwrap();
+    let ks = create(dir.path(), &frame_opts(4, 0)).unwrap();
     assert_eq!(ks.frame_sign(1, &dg(1)).unwrap().0, 4);
     assert_eq!(ks.frame_sign(5, &dg(2)).unwrap().0, 20);
     // nonce 1 again (e.g. a reorg brought it back): a new variant would need a fresh leaf
@@ -75,7 +86,7 @@ fn skipping_ahead_never_reuses() {
 #[test]
 fn sync_burns_dead_windows_only() {
     let dir = tempfile::tempdir().unwrap();
-    let ks = KeyStore::create_dir(dir.path(), &frame_opts(4, 0)).unwrap();
+    let ks = create(dir.path(), &frame_opts(4, 0)).unwrap();
     ks.frame_sign(0, &dg(0)).unwrap();
     assert_eq!(ks.frame_sync(3).unwrap(), 11); // leaves 1..12 burnt
     assert_eq!(ks.status().unwrap().next, 12);
@@ -93,7 +104,7 @@ fn sync_burns_dead_windows_only() {
 #[test]
 fn start_nonce_and_range() {
     let dir = tempfile::tempdir().unwrap();
-    let ks = KeyStore::create_dir(dir.path(), &frame_opts(4, 100)).unwrap();
+    let ks = create(dir.path(), &frame_opts(4, 100)).unwrap();
     assert!(matches!(ks.frame_sign(99, &dg(0)), Err(Error::NonceOutOfRange { nonce: 99 })));
     assert_eq!(ks.frame_sign(100, &dg(0)).unwrap().0, 0);
     assert_eq!(ks.frame_sign(107, &dg(1)).unwrap().0, 28);
@@ -104,7 +115,7 @@ fn start_nonce_and_range() {
 #[test]
 fn one_purpose_per_key() {
     let dir = tempfile::tempdir().unwrap();
-    let fk = KeyStore::create_dir(dir.path(), &frame_opts(4, 0)).unwrap();
+    let fk = create(dir.path(), &frame_opts(4, 0)).unwrap();
     assert!(matches!(fk.reserve(), Err(Error::WrongPurpose(_))));
     assert!(matches!(fk.reserve_for_rotation(), Err(Error::WrongPurpose(_))));
     assert!(matches!(fk.sync_with_chain(3), Err(Error::WrongPurpose(_))));
@@ -114,27 +125,24 @@ fn one_purpose_per_key() {
     let dir2 = tempfile::tempdir().unwrap();
     let mut o = KeygenOptions::new(LmsType::H5, OtsType::W2);
     o.seed = Some(([5; 32], [6; 16]));
-    let ek = KeyStore::create_dir(dir2.path(), &o).unwrap();
+    let ek = create(dir2.path(), &o).unwrap();
     assert!(matches!(ek.frame_sign(0, &dg(0)), Err(Error::WrongPurpose(_))));
     assert!(matches!(ek.frame_sync(1), Err(Error::WrongPurpose(_))));
     // keygen refuses a rotation reserve on a frame key, and K = 0 / K beyond the tree
     let mut bad = frame_opts(4, 0);
     bad.reserved_tail = 1;
     let d3 = tempfile::tempdir().unwrap();
-    assert!(matches!(KeyStore::create_dir(d3.path(), &bad), Err(Error::InvalidArgument(_))));
+    assert!(matches!(create(d3.path(), &bad), Err(Error::InvalidArgument(_))));
     for k in [0, 33] {
         let d4 = tempfile::tempdir().unwrap();
-        assert!(matches!(
-            KeyStore::create_dir(d4.path(), &frame_opts(k, 0)),
-            Err(Error::InvalidArgument(_))
-        ));
+        assert!(matches!(create(d4.path(), &frame_opts(k, 0)), Err(Error::InvalidArgument(_))));
     }
 }
 
 #[test]
 fn frame_params_survive_reopen() {
     let dir = tempfile::tempdir().unwrap();
-    KeyStore::create_dir(dir.path(), &frame_opts(4, 7)).unwrap();
+    create(dir.path(), &frame_opts(4, 7)).unwrap();
     let ks = KeyStore::open_dir(dir.path(), &[]).unwrap();
     assert_eq!(
         ks.frame_params(),
@@ -149,7 +157,7 @@ fn frame_params_survive_reopen() {
 #[test]
 fn tampered_params_never_reuse() {
     let dir = tempfile::tempdir().unwrap();
-    let ks = KeyStore::create_dir(dir.path(), &frame_opts(4, 0)).unwrap();
+    let ks = create(dir.path(), &frame_opts(4, 0)).unwrap();
     let mut used: BTreeMap<u32, [u8; 32]> = BTreeMap::new();
     let (l, ..) = ks.frame_sign(1, &dg(1)).unwrap();
     used.insert(l, dg(1));
@@ -180,7 +188,7 @@ fn tampered_params_never_reuse() {
 #[test]
 fn concurrent_signers_never_share_a_leaf() {
     let dir = tempfile::tempdir().unwrap();
-    KeyStore::create_dir(dir.path(), &frame_opts(4, 0)).unwrap();
+    create(dir.path(), &frame_opts(4, 0)).unwrap();
     let path = dir.path().to_path_buf();
     let handles: Vec<_> = (0..8u32)
         .map(|t| {
@@ -384,4 +392,116 @@ fn real_fs_smoke() {
     let ks = KeyStore::create(Arc::new(RealFs), &base.path().join("p"), &o).unwrap();
     assert_eq!(ks.frame_sign(3, &dg(1)).unwrap().0, 6);
     assert_eq!(ks.replicas().len(), 2);
+}
+
+/// Concurrency and process death together (Phase 5): 8 rounds of 12 `pqaa frame-sign` processes on one
+/// store, 4 per nonce (each nonce's whole window, K = 4), a third of them SIGKILLed after a short,
+/// staggered delay. Every digest whose process was killed is then requested again. Across everything
+/// any process printed: no leaf signs two digests, every signature verifies with its leaf, the leaf is
+/// in its nonce's window and is `Bound` to that digest in the store, and a digest asked twice gets the
+/// same leaf and bytes. A request may be refused only because its nonce's window is used up (a
+/// later nonce signed first moves `next` past it: liveness, not safety).
+#[test]
+fn processes_frame_sign_under_kills() {
+    use std::process::{Command, Stdio};
+    let tmp = tempfile::tempdir().unwrap();
+    let primary = tmp.path().join("primary");
+    let mut o = KeygenOptions::frame(LmsType::H10, OtsType::W4, 4, 0);
+    o.witnesses = vec![tmp.path().join("witness")];
+    let ks = KeyStore::create_dir(&primary, &o).unwrap();
+    let pk = ks.public_key().to_vec();
+    let fp = ks.frame_params().unwrap();
+    drop(ks);
+    let bin = env!("CARGO_BIN_EXE_pqaa");
+    let sign = |nonce: u64, d: &[u8; 32]| {
+        Command::new(bin)
+            .args([
+                "frame-sign",
+                "--dir",
+                primary.to_str().unwrap(),
+                "--nonce",
+                &nonce.to_string(),
+                "--sig-hash",
+            ])
+            .arg(format!("0x{}", hex::encode(d)))
+            .stdout(Stdio::piped())
+            .stderr(Stdio::piped())
+            .spawn()
+            .unwrap()
+    };
+    // (nonce, digest) -> (leaf, signature) for every signature any process printed.
+    let mut released: BTreeMap<(u64, [u8; 32]), (u32, String)> = BTreeMap::new();
+    let mut record = |nonce: u64, d: [u8; 32], out: &std::process::Output, refused: &mut u32| {
+        if !out.status.success() {
+            let e = String::from_utf8_lossy(&out.stderr);
+            // A later nonce signed first raises `next` past this nonce's window, burning it (liveness).
+            assert!(e.contains("every leaf of its window"), "refused: {e}");
+            *refused += 1;
+            return;
+        }
+        let v: serde_json::Value = serde_json::from_slice(&out.stdout).unwrap();
+        let (leaf, sig) =
+            (v["leaf"].as_u64().unwrap() as u32, v["signature"].as_str().unwrap().to_string());
+        if let Some(prev) = released.get(&(nonce, d)) {
+            assert_eq!(prev, &(leaf, sig.clone()), "digest asked twice: different leaf or bytes");
+        }
+        released.insert((nonce, d), (leaf, sig));
+    };
+    let (mut killed, mut refused) = (0, 0);
+    for round in 0..8u64 {
+        let jobs: Vec<(u64, [u8; 32])> =
+            (0..12u32).map(|i| (3 * round + (i % 3) as u64, dg(1000 * round as u32 + i))).collect();
+        // Each target is killed by its own thread, at its delay counted from its own spawn.
+        // Killing from this thread after the round was spawned let a fast host finish the
+        // targets first, so no kill landed.
+        let (mut kills, mut waits) = (Vec::new(), Vec::new());
+        for (i, job) in jobs.iter().enumerate() {
+            let mut c = sign(job.0, &job.1);
+            if i % 3 != 0 {
+                waits.push((*job, c));
+                continue;
+            }
+            let at = std::time::Duration::from_millis(((i * 7 + round as usize) % 16) as u64);
+            kills.push((
+                *job,
+                std::thread::spawn(move || {
+                    std::thread::sleep(at);
+                    let running = c.try_wait().unwrap().is_none();
+                    if running {
+                        c.kill().unwrap(); // SIGKILL
+                    }
+                    let _ = c.wait();
+                    running
+                }),
+            ));
+        }
+        let mut again = Vec::new();
+        for (job, k) in kills {
+            killed += u32::from(k.join().unwrap());
+            again.push(job);
+        }
+        for (job, c) in waits {
+            let out = c.wait_with_output().unwrap();
+            record(job.0, job.1, &out, &mut refused);
+        }
+        for (n, d) in again {
+            let out = sign(n, &d).wait_with_output().unwrap();
+            record(n, d, &out, &mut refused);
+        }
+    }
+    assert!(killed > 0, "no process was killed mid-flight");
+    let ks = KeyStore::open_dir(&primary, &[]).unwrap();
+    let mut by_leaf: BTreeMap<u32, [u8; 32]> = BTreeMap::new();
+    for ((nonce, d), (leaf, sig)) in &released {
+        assert_eq!(verify_leaf_pk(&pk, d, &hex::decode(&sig[2..]).unwrap()), *leaf);
+        let (lo, hi) = fp.window(*nonce, ks.capacity()).unwrap();
+        assert!((lo..hi).contains(leaf), "leaf {leaf} outside nonce {nonce}'s window");
+        assert!(by_leaf.insert(*leaf, *d).is_none(), "leaf {leaf} released for two digests");
+        assert_eq!(ks.leaf_state(*leaf).unwrap(), pqaa_signer::keystore::LeafState::Bound(*d));
+    }
+    eprintln!("released {}, killed {killed}, refused {refused}", released.len());
+}
+
+fn verify_leaf_pk(pk: &[u8], digest: &[u8; 32], sig: &[u8]) -> u32 {
+    lms::hss_verify(pk, digest, sig).expect("signature verifies").levels[0].0
 }

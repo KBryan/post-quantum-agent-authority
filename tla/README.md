@@ -20,7 +20,7 @@ it is a proof. The spec is [`docs/protocol-spec.md`](../docs/protocol-spec.md) o
 
 Running a check: `TLA2TOOLS=/path/tla2tools.jar ./run.sh KeyStore KS_AMONO` or
 `./run.sh MCAccount MC_Safety3`. Results were produced with the `tla2tools.jar` asset of the
-TLA+ v1.8.0 release (it reports `Version 2026.12.01.201816`), OpenJDK 17, `-workers 2
+TLA+ v1.8.0 release (it reports `Version 2026.12.03.193208`), OpenJDK 17.0.21.1, `-workers 2
 -Xmx3g`, four configs at a time on a 15-core / 24 GB machine. TLC's deadlock check is off: a finished system may stop.
 
 ## 1. KeyStore.tla (spec §7)
@@ -36,23 +36,33 @@ to `nonce = n`.
 
 | Action | Spec |
 |---|---|
-| `Reserve`, `Bind`, `BindRefused`, `Sign` | §7.1 leaf state machine. `bind` only for Reserved (`floor ≤ n < next`, no digest) or the same `Bound(D)`. Sign only for `Bound(D)`, after the binding is durable. |
+| `Reserve`, `Bind`, `BindRefused`, `Sign` | §7.1 leaf state machine. `reserve` stops `R` leaves short of `N` (the exhaustion reserve); only the Rotate (`Rotator`, `reserve_for_rotation`) may take the last `R`, and like the implementation it takes `next`, so it uses an ordinary leaf while one is left. `bind` only for Reserved (`floor ≤ n < next`, no digest) or the same `Bound(D)`. Sign only for `Bound(D)`, after the binding is durable. A request whose op is already bound resumes with a durable write before it signs, as the implementation's `sign()` rewrites the merged state to every replica first; so a binding left only in memory by a failed write is never signed. Under `InvPolicy = "ISSUED"` the `Invalidate` is bound only when every target is below `next` (§7.3). |
 | `StartWrite`, `WriteReplica` | §7.2 durable write: snapshot memory, then write every replica in any order. Each replica write is atomic (tmp + fsync + rename + dir fsync). `SerializeWrites` = mutex + `flock`. |
 | `WriteFails`, `Outage`, `Heal` | §7.3 unreachable replica ⇒ the operation fails; never write to fewer replicas |
 | `Crash` | §7.3 crash at any step. A request holding a durable reservation MAY keep it across the restart (separate reserve and sign processes); other in-flight leaves are lost. |
 | `Open`, `Repair` | §7.3 recovery: `next = max`, union of bindings, `Equivocation` halts signing, `RollbackDetected`. Differing replicas are repaired before any further operation (`WriteBackOnOpen`). |
 | `ChainSync` | §7.3 `next := max(next, maxUsed+1)`. Leaves skipped by the jump and Reserved leaves `≤ maxUsed` are burnt (`floor`). |
 | `Backup`, `Restore` | Restore-from-backup of a replica subset allowed by `RollbackMode` |
-| `Include` | Compromised relayer: may put any released signature on chain, or withhold it forever |
+| `Include` | Compromised relayer: may put any released signature on chain, or withhold it forever. Including the `Invalidate` (`Invalidator`) also marks its `InvTargets` used, issued or not; those not already used are recorded in `withdrawn`. |
 
 **Properties.** `P1`: no leaf released for two digests. `P1Bound`: no leaf is ever bound, even
 only in memory, to two digests. `CrashWaste`: every burnt leaf was held by a request that
 crashed or failed, or was burnt by chain sync. `NoSyncJump`: under A-MONO the chain-sync
 jump never moves `next`. `MonoNext` (action property): `next` never decreases on a replica
 that is never restored, and never decreases in memory while the process stays up.
+`Can_Withdrawn` (a canary, expected to be violated): a released signature for an ordinary
+op is withdrawn by an included `Invalidate`. `TailForRotate`: no leaf of the reserve is ever
+bound, even only in memory, to anything but the Rotate. `TailOnChain`: on chain, a leaf of
+the reserve is used only by the Rotate's own signature, never by another op and never
+withdrawn by an `Invalidate`. `Can_RotateInTail` (canary): the Rotate is signed on a leaf of
+the reserve.
 
 **Constants.** `Replicas = {p, w}`, `Witness = w`, `N = 3`, `Ops = {o1, o2}` (two
-concurrent requests), `ChainSyncOn = TRUE`. The rest are per config, below.
+concurrent requests), `ChainSyncOn = TRUE`, `Invalidator = NoOp`. The `KS_INV*` and
+`KS_Can_Withdrawn` configs replace `o2` with `i1`, an `Invalidate` naming leaf 1
+(`InvTargets = {1}`). `R = 0` and `Rotator = NoOp` except in the `KS_ROT*` and
+`KS_Can_RotateInTail` configs: `R = 1` (the default), with `o2` replaced by `r1`, the Rotate
+(and, in `KS_ROT_INV*`, `o1` by `i1`). The rest are per config, below.
 
 ## 2. Account.tla (spec §4–§6)
 
@@ -66,6 +76,10 @@ and a reorg counter. The account state is `[epoch, master, used, grants, appr]` 
 chain checks and consumption, then the §6.3 effect. A failed check reverts and nothing
 changes. Where the spec is silent the model follows `contracts/src/PQAuthorityAccount.sol`:
 - `Revoke` requires `op.grantId` to be the target or one of its ancestors (a grant-chain check).
+- `Invalidate` needs a non-empty set of target leaves, no scope item and no live authoriser,
+  consumes no use, and adds `<<keyId, n>>` to `used` for each target `n`, where `keyId` is the
+  signing key's. Each block records the pairs it burnt (`ev.burnt`). `BugInvalidateAnyKey`
+  burns the leaves of a key the operation names instead, for the counterexamples in §3.2.
 - Value is pre-deducted from budgets and refunded if the call fails.
 - `ApproveRule` selects the `ApproveTyped` rule. `REPLACE` is the contract's: a currently valid
   approval may be replaced only through its own grant or a grant above it (the master is above
@@ -80,7 +94,7 @@ changes. Where the spec is silent the model follows `contracts/src/PQAuthorityAc
 | Honest master and honest agent `ak1` | `HonestSign`: sign an intent on the next fresh leaf |
 | Signer with a broken store (`DoubleSign`) | `DoubleSignStep`: re-signs an already used leaf for another intent (A-MONO violated) |
 | Compromised relayer | `RelayerSubmit`: replays, reorders or withholds any released signature, on any fork, at any time. Chooses the gas (`GasGrief`: under-funded `callGas`) and, where targets may fail, the inner-call outcome. |
-| Adversarial agent `ak2` (`Compromised`) | `AdvSubmit`: any template in `AdvIntents` on any nonce. Templates exceed scope or `maxValuePerCall`, sub-delegate wider authority, use revoked grants, revoke as a non-live authoriser, and attempt master takeover. |
+| Adversarial agent `ak2` (`Compromised`) | `AdvSubmit`: any template in `AdvIntents` on any nonce. Templates exceed scope or `maxValuePerCall`, sub-delegate wider authority, use revoked grants, revoke as a non-live authoriser, attempt master takeover, and (in the `Invalidate` configurations) invalidate leaves while naming the honest agent's key. |
 | Forger | `AdvSubmit` on a `(key, leaf)` with **two distinct released messages**: any message (idealised OTS security) |
 | Downgrade | `AdvDowngrade`: signatures under a weak algorithm id 2 that anyone can forge for any key |
 | Chain | `Reorg(k)`: drop the last `k ≤ MaxReorgDepth` blocks (at most `MaxReorgs` times). Dropped transactions stay known and can be re-included. |
@@ -100,7 +114,8 @@ a reachable state, so they hold "on every chain history"):
 | P5 | `P5` | No `Execute`/`ApproveTyped`/`Grant` through a chain containing a grant revoked in an earlier block of the same chain; `isValidSignature` rejects approvals made through a revoked chain |
 | P6 | `P6` | Whatever a child grant did, its parent chain alone was authorised to do in the same pre-state (same item, value, time) |
 | P7 | `P7`, `Authentic` | Every accepted signature was verified under LMS, the algorithm its keyId commits to; every accepted op was released by its key's holder, made with a compromised key, or forged on a double-signed leaf |
-| P8 | `P8` | The block's leaf is unused before and used after, nothing else is consumed, and every honoured ERC-1271 approval's leaf is consumed |
+| P8 | `P8` | The block's leaf is unused before and used after; nothing else is consumed except the leaves an `Invalidate` burns, which are all the signing key's own; and every honoured ERC-1271 approval's leaf is consumed |
+| — | `Withdrawn` | Once a block has burnt `(keyId, n)` with `Invalidate`, no later block on that chain accepts an operation on `(keyId, n)` |
 | P9 | `P9`, `P9R`, `P9Effect` | Temporal, see §4 |
 
 ## 3. Results
@@ -112,15 +127,21 @@ Distinct-state counts and TLC wall-clock times are copied from `results/*.out`
 
 | Property | Config | Constants (beyond the defaults in §1/§2) | Distinct states | Time | Result |
 |---|---|---|---|---|---|
-| P1, P1Bound, CrashWaste, NoSyncJump, MonoNext | `KS_AMONO` | A-MONO (witness never restored), serialised writes, repair on open, ≤2 crashes, ≤2 restores, ≤1 extra backup, ≤1 replica outage | 28,861,197 | 521 s | holds [MC] |
-| same | `KS_AMONO_noWB` | as above, no repair on open | 30,488,854 | 575 s | holds [MC] |
-| same | `KS_AMONO_L` | ≤3 crashes, ≤3 restores, ≤2 extra backups, no outages | 68,725,662 | 1,622 s | holds [MC] |
-| P2, P3, P4, P5, P6, P7, P8, Authentic, Forged | `MC_Safety3` | keys mk1, mk2, ak1, ak2; ak2 compromised; ak1's store double-signs; 2 leaves/key; `MaxTime = 2`; ≤3 grants; chains of ≤3 blocks; 1 reorg of depth ≤2; gas griefing and failing targets on; contract approve rule (replacement through the same grant or one above); 6 honest intents (including a master approval of m1 that may replace ak1's), 11 adversarial templates | 2,733,920 | 550 s | holds [MC] |
-| same | `MC_Safety` | as above with chains of ≤4 blocks | 11,235,344 | 2,676 s | holds [MC] |
-| P2, P4, P5, P6, P8 at delegation depth 3 | `MC_Deleg` | keys mk1, ak2 (compromised); 4 leaves; ≤4 grants; chain g2 → g3 → g4 with wider declared params at every level; g2 may replace g4's approval of m1 from above; master may revoke g2; ≤5 blocks | 633,424 | 152 s | holds [MC] |
-| P7, Authentic under downgrade attempts | `MC_Down_P7` | `MC_Safety3` plus weak-algorithm (id 2) signatures for any key | 112,794 | 15 s | holds [MC] |
+| P1, P1Bound, CrashWaste, NoSyncJump, MonoNext | `KS_AMONO` | A-MONO (witness never restored), serialised writes, repair on open, ≤2 crashes, ≤2 restores, ≤1 extra backup, ≤1 replica outage | 23,388,373 | 301 s | holds [MC] |
+| same | `KS_AMONO_noWB` | as above, no repair on open | 24,317,608 | 286 s | holds [MC] |
+| same | `KS_AMONO_L` | ≤3 crashes, ≤3 restores, ≤2 extra backups, no outages | 65,075,690 | 881 s | holds [MC] |
+| same, with `Invalidate` | `KS_INV` | `KS_AMONO` with `Ops = {o1, i1}`; i1 invalidates leaf 1; `InvPolicy = "ISSUED"` | 21,346,365 | 275 s | holds [MC] |
+| P1, P1Bound, CrashWaste, MonoNext | `KS_INV_ANY` | as `KS_INV` with `InvPolicy = "ANY"`: the client may name leaves the store has not issued | 24,076,536 | 326 s | holds [MC] |
+| P1, P1Bound, CrashWaste, NoSyncJump, TailForRotate, TailOnChain, MonoNext | `KS_ROT` | `KS_AMONO` with `Ops = {o1, r1}`; r1 is the Rotate; `R = 1` | 13,674,339 | 186 s | holds [MC] |
+| same | `KS_ROT_INV` | `Ops = {i1, r1}`; i1 invalidates leaf 1, outside the reserve; `R = 1` | 11,891,087 | 160 s | holds [MC] |
+| P2, P3, P4, P5, P6, P7, P8, Authentic, Forged | `MC_Safety3` | keys mk1, mk2, ak1, ak2; ak2 compromised; ak1's store double-signs; 2 leaves/key; `MaxTime = 2`; ≤3 grants; chains of ≤3 blocks; 1 reorg of depth ≤2; gas griefing and failing targets on; contract approve rule (replacement through the same grant or one above); 6 honest intents (including a master approval of m1 that may replace ak1's), 11 adversarial templates | 2,733,920 | 525 s | holds [MC] |
+| same | `MC_Safety` | as above with chains of ≤4 blocks | 11,235,344 | 2,175 s | holds [MC] |
+| P2–P8, Withdrawn, Authentic, Forged with `Invalidate` | `MC_Inv` | `MC_Safety3` plus: the master and ak1 may each sign an `Invalidate` of their own leaf 0; the compromised ak2 may submit an `Invalidate` naming ak1's leaves 0 and 1 through its own grant g2, and one naming ak1's leaf 1 through ak1's grant g1 | 42,987,902 | 6,816 s | holds [MC] |
+| P2, P4, P5, P6, P8 at delegation depth 3 | `MC_Deleg` | keys mk1, ak2 (compromised); 4 leaves; ≤4 grants; chain g2 → g3 → g4 with wider declared params at every level; g2 may replace g4's approval of m1 from above; master may revoke g2; ≤5 blocks | 633,424 | 179 s | holds [MC] |
+| P7, Authentic under downgrade attempts | `MC_Down_P7` | `MC_Safety3` plus weak-algorithm (id 2) signatures for any key | 112,794 | 16 s | holds [MC] |
 | P9R, P9Effect | `MC_Live_P9R` | keys mk1, ak1, ak2; `MaxTime = 1`; 1 reorg of depth 1; contract approve rule; `callGas` check on; relayer may under-fund gas; ak2 may approve m1; the master also approves m1 and may replace any approval of it | 7,740 | 2 s | holds [MC] |
-| P9R, P9Effect | `MC_Live2_P9R` | 4 keys, 3 leaves, `MaxTime = 2`, 2 reorgs of depth ≤2, master revoke + rotate, two honest Executes sharing a budget, adversarial co-delegate that approves and spends | 5,356,623 | 2,151 s | holds [MC] |
+| P9R, P9Effect | `MC_Live2_P9R` | 4 keys, 3 leaves, `MaxTime = 2`, 2 reorgs of depth ≤2, master revoke + rotate, two honest Executes sharing a budget, adversarial co-delegate that approves and spends | 5,356,623 | 1,840 s | holds [MC] |
+| P9R, P9Effect with `Invalidate` | `MC_Live_Inv_P9R` | `MC_Live_P9R` plus: ak1 may sign an `Invalidate` of its own leaf 0; the compromised ak2 may submit an `Invalidate` naming ak1's leaves 0 and 1 | 102,828 | 18 s | holds [MC] |
 
 ### 3.2 Counterexamples TLC must find (the models have teeth)
 
@@ -130,20 +151,25 @@ Distinct-state counts and TLC wall-clock times are copied from `results/*.out`
 | `KS_PARTIAL` | each restore partial, but two in a row | P1 | 23 | as `KS_ALL`, with p and then w restored separately while the process is down (issue S2) |
 | `KS_RACE` | durable writes not serialised, no rollback at all | P1 | 25 | an older snapshot is renamed over a newer one; after a crash leaf 1 is re-issued (issue S1) |
 | `KS_RACE_MONO` | same | MonoNext | 7 | `next` decreases on a replica that was never restored |
+| `KS_ROT_NOTAIL` | `reserve` ignores the reserve (`BugNoTail`) | TailForRotate | 12 | r1 takes leaf 1; a failed write loses o1's leaf 0; o1 retries and binds leaf 2, the reserve |
+| `KS_ROT_INV_TAIL` | the master invalidates the reserve (i1 names leaf 2) | TailOnChain | 15 | r1's reservation of leaf 1 is lost in a crash; r1 retries and gets leaf 2; i1, now naming an issued leaf, is signed and included, so the Rotate can never land |
+| `KS_INV_ANY_JUMP` | `Invalidate` names a leaf not yet issued (`InvPolicy = "ANY"`) | NoSyncJump | 12 | i1 is signed on leaf 0 naming leaf 1; the relayer includes it; chain sync moves `next` past leaf 1, burning it unused |
 | `MC_Bug_View1271_P2` | ERC-1271 verifies the PQ signature in a view, without consuming | P2 | 4 | ak1's store double-signs leaf 0 (for domains A and B); the honest op on leaf 0 lands on chain, and a forged 1271 signature on the same leaf is also honoured |
 | `MC_Bug_View1271_P8` | same | P8 | 2 | a 1271 signature is honoured while its leaf is unconsumed |
 | `MC_Bug_ConsumeOnSuccess_P2` | `used` set only when the inner call succeeds | P2 | 3 | an Execute with a failing call lands, then the same leaf is used again |
 | `MC_Bug_ConsumeOnSuccess_P3` | same | P3 | 3 | the same signed op is accepted twice |
 | `MC_Bug_ConsumeOnSuccess_P8` | same | P8 | 2 | a use is consumed without the leaf |
 | `MC_Bug_NoAncestorCheck_P4/P5/P6` | `authorised`/`live` check only the grant itself | P4, P5, P6 | 3, 5, 3 | ak2 creates a wide child g3: spends beyond g2's budget (P4); approves after g2 is revoked (P5); does what g2 could not (P6) |
-| `MC_Bug_NoAncestorCheck_Deleg_P4/P6` | same, depth-3 chain | P4, P6 | 5, 5 | the same through g2 → g3 → g4 |
+| `MC_Bug_NoAncestorCheck_Deleg_P4/P6` | same, depth-3 chain | P4, P6 | 5, 4 | the same through g2 → g3 → g4 |
 | `MC_Bug_NoAlgCommit_P7` | `keyId = H(pk)`; algorithm taken from the envelope | P7 | 2 | a weak-algorithm forgery under an honest key is accepted |
 | `MC_Bug_NoDomain_P3` | digest does not bind chainId / account | P3 | 3 | ak1's signature for domain B is replayed on A |
-| `MC_P5Literal` | none (protocol as specified); checks P5's literal wording | P5Literal | 6 | revoked g2's key still revokes its child g3 (issue S5) |
-| `MC_Live_P9` | none; unrefined P9 | P9 | 11 | the master's valid approval of m1, which ak1's grant cannot replace, blocks ak1's `ApproveTyped(m1)` forever (issue S4) |
+| `MC_P5Literal` | none (protocol as specified); checks P5's literal wording | P5Literal | 5 | revoked g2's key still revokes its child g3 (issue S5) |
+| `MC_Live_P9` | none; unrefined P9 | P9 | 12 | the master's valid approval of m1, which ak1's grant cannot replace, blocks ak1's `ApproveTyped(m1)` forever (issue S4) |
 | `MC_Live_SPEC_P9R`, `MC_Live2_SPEC_P9R` | spec's approve rule ("absent or expired") | P9R | 11, 7 | ak2 approves m1; the master revokes ak2's grant; ak1's `ApproveTyped(m1)` still reverts (issue S3) |
 | `MC_Live_IMPL_P9R` | the contract's earlier rule: a valid approval is never replaced | P9R | 12 | ak2 approves m1; the master revokes ak2's grant; ak1 approves m1; the master's own `ApproveTyped(m1)` then reverts `AlreadyApproved` for as long as ak1's approval is valid, although the master is above ak1's grant |
-| `MC_Live_NoGasCheck_Effect`, `MC_Live2_NoGasCheck_Effect` | no `callGas` check | P9Effect | 12, 6 | the relayer submits ak1's Execute with too little gas; the call fails, and the leaf and use are burnt |
+| `MC_Bug_InvalidateAnyKey_P8` | `Invalidate` burns the named leaves of any key, not only the signer's | P8 | 2 | the compromised ak2's `Invalidate` burns ak1's leaves 0 and 1 |
+| `MC_Live_Bug_InvalidateAnyKey_P9R` | same | P9R | 8 | ak1 signs an `Execute`; the compromised ak2's `Invalidate` burns ak1's leaf 0, so ak1's op stays viable and is never included |
+| `MC_Live_NoGasCheck_Effect`, `MC_Live2_NoGasCheck_Effect` | no `callGas` check | P9Effect | 13, 6 | the relayer submits ak1's Execute with too little gas; the call fails, and the leaf and use are burnt |
 
 Liveness traces end in a lasso: the last state stutters forever while the honest op stays
 viable and unincluded.
@@ -160,15 +186,21 @@ vacuous:
 - a valid approval replaced by another `ApproveTyped` (`MC_Can_Replaced`);
 - a failed inner call;
 - a reorg;
-- a signature released for the other domain.
+- a signature released for the other domain;
+- an `Invalidate` included (`MC_Can_Invalidated`), a released operation withdrawn by its own
+  key's `Invalidate` and never included (`MC_Can_WithdrawnBlocked`), and an `Invalidate` naming
+  a leaf that had already been used, a cancel that lost the race (`MC_Can_InvalidateLostRace`).
 
 ## 4. P9 (trust liveness): formalisation and fairness
 
 `SpecViable(s)` encodes P9's preconditions for a released honest operation:
 - it is signed for this domain and within its deadline;
-- its nonce is unused;
+- its nonce is unused, or was burnt by another key's `Invalidate` (`ForeignBurnt`). A leaf its
+  own key invalidated excuses the op (spec P9's exception); one burnt by anyone else does not,
+  so a broken `Invalidate` cannot make P9 hold vacuously;
 - its key is the master, or every grant on its chain is live (not revoked, current epoch,
-  inside its window) with uses, budget, per-call value and scope for the op;
+  inside its window) with uses, budget, per-call value and scope for the op. An `Invalidate`
+  needs only its key to match its grant's, as in the contract;
 - an `ApproveTyped` has `approvalExpiry > now`.
 
 `SpecViableR` adds "no approval of the same digest is currently valid that this op's grant
@@ -208,6 +240,18 @@ because each block consumes a distinct `(keyId, leaf)`.
    differing set and `Repair` writes the merged state. Every request action waits for the
    repair (`Ready`). `KS_AMONO_noWB` shows P1 does not depend on repair as long as A-MONO
    holds; repair still matters for the next rollback (issue S2).
+5. *Invalidation targets SHOULD be leaves the store has already issued.* With the rule
+   (`KS_INV`) every property holds, `NoSyncJump` included. Without it (`KS_INV_ANY`) P1,
+   P1Bound, CrashWaste and MonoNext still hold, so the rule protects leaves, not single
+   use, and `KS_INV_ANY_JUMP` shows the jump it prevents. `KS_Can_Withdrawn` shows a
+   released signature being withdrawn.
+6. *The last `R` leaves are held back for `Rotate`, and a master MUST NOT invalidate them.*
+   With `R = 1`, `KS_ROT` and `KS_ROT_INV` show that only the Rotate is ever bound in the
+   reserve (`TailForRotate`) and that on chain only the Rotate uses it (`TailOnChain`), under
+   crashes, rollback and outages; `KS_Can_RotateInTail` shows the Rotate does reach the
+   reserve. `KS_ROT_NOTAIL` shows the reserve is what keeps ordinary ops out. The MUST NOT
+   is not implied by the "targets already issued" rule: `KS_ROT_INV_TAIL` names the reserved
+   leaf after the Rotate has reserved it, so it counts as issued, and the Rotate can never land.
 
 ## 6. Spec issues found
 
@@ -293,7 +337,7 @@ double-signs a leaf, the forger can use that leaf once in *each* account. P2 sho
 P3's cross-domain part holds [MC] because the digest binds the domain
 (`MC_Bug_NoDomain_P3` shows what fails without it).
 
-**S9. Exhaustion reserve vs censorship of `Rotate`. [ANALYSIS, not modelled]**
+**S9. Exhaustion reserve vs censorship of `Rotate`. [ANALYSIS; the reserve itself is MC, §5 item 6]**
 With `R = 1`, the master's last leaf is held back for `Rotate`. If that signed `Rotate`
 has a finite `deadline` and is withheld past it, the leaf is spent off-chain (re-signing
 it would break P1) and the master can never act again: the account is locked. Recommend
@@ -332,7 +376,8 @@ effect-level property is needed.
 - **Off-chain counterparties.** ERC-8001/8107 counterparties are reduced to "query
   `isValidSignature` now". What they do with an approval later is out of scope.
 - **Key store.** One key, writes to one replica are atomic (no torn files, `fsync` is
-  honest), and the exhaustion reserve `R` is not modelled. P1 is only as good as A-MONO
+  honest), and no deadlines, so the advice on the last reserved leaf's deadline (S9) is not
+  modelled. P1 is only as good as A-MONO
   plus serialised writes (issues S1, S2).
 - **Liveness** relies on the fairness assumptions in §4 and is checked only on the small
   `MC_Live*` models.
@@ -407,13 +452,437 @@ edit is the path of the `KSF_Bug_LowerNext_Reuse` counterexample.
 
 | Config | Allocator | Expected | Result |
 |---|---|---|---|
-| `KSF_AMONO_Small` | as in Rust | hold | **holds** [MC]: 34,576,345 distinct states, depth 43, 508 s |
-| `KSF_AMONO` | as in Rust | hold | **did not finish.** Stopped after 92 minutes with no violation: 393,250,127 distinct states, depth 22, 162 million states still queued and the queue still growing |
+| `KSF_AMONO_Small` | as in Rust | hold | **holds** [MC]: 39,528,539 distinct states, depth 44, 656 s |
+| `KSF_AMONO` | as in Rust | hold | **INCOMPLETE** (30-min budget), no violation: 121,069,018 distinct states, BFS level 19. An earlier 92-minute run, before the retry repair below, reached 393,250,127 states at depth 22 without finishing |
 | `KSF_Bug_LowerNext` | first unbound leaf of the window; `next := leaf + 1`, even if that lowers it | violate | `MonoNext` violated, 51 distinct states |
-| `KSF_Bug_LowerNext_Reuse` | same, without `MonoNext` | violate | `HandedOnce` violated, 932,268 distinct states. Leaf 0's reservation reaches both replicas, then a crash, `K` is edited to 1, and leaf 0 is handed out again |
+| `KSF_Bug_LowerNext_Reuse` | same, without `MonoNext` | violate | `HandedOnce` violated, 1,041,170 distinct states. Leaf 0's reservation reaches both replicas, then a crash, `K` is edited to 1, and leaf 0 is handed out again |
+
+**Retry repair (Phase 3).** `FrameReserve`'s retry branch, for a digest already bound in the
+window, used to go straight to `"sign"`. A binding left only in memory by a failed write could
+then be signed without ever being durable. The Rust code never does this. `frame_sign` signs
+through `sign()`, which runs a transaction first. That transaction re-reads every replica and,
+if any differs from the merged state, writes the merged state to all of them before signing.
+The retry now goes through `"wbind"`, a durable write and then the signature, exactly like
+`KeyStore.tla`'s `Reserve`. The four results above are from the repaired model. The model
+change explains why the counts moved.
+
+**`Limit` is not needed here.** `FrameReserve` does not apply `KeyStore.tla`'s `Limit(o)`. A
+frame key has no exhaustion reserve: keygen refuses `reserved_tail ≠ 0` for frame keys, and every
+`KSF` configuration sets `R = 0`. So `Limit(o) = N`, and `hi <= N` already enforces it.
 
 A first version recorded `HandedOnce` at allocation in memory. TLC then found a false
 counterexample: a crash before the reservation was durable, after which the leaf was handed out
 again. That is correct behaviour, because nothing was ever acknowledged or signed. The ghost now
 records a leaf when its reservation reaches every replica.
 
+
+## 10. KeyStoreSig.tla (AP1 and AP2; Phase 3)
+
+`KeyStoreSig.tla` extends `KeyStore.tla` without changing it. Every existing `KS_*` result
+therefore still stands. It adds what AP1 and AP2 of
+[`docs/authority-properties.md`](../docs/authority-properties.md) need and `KeyStore.tla`
+cannot express:
+
+- **Generate / Release.** `Sign` is split into `Generate` (the bytes exist in the process; the
+  event is recorded in the ghost `gen`) and `Release`. A crash between the two loses the
+  request. Its retry finds the leaf `Bound(D)` and generates again: `Can_Regenerated` shows this
+  path is reachable.
+- **Signature values.** A generated value is `[leaf, digest, C, context]`. `CMode = "DET"` is
+  the seed-derived randomiser of spec §3.3 (`Cdet(q) = q`). `"FRESH"` draws `C` anew from
+  `CPool` on every generation.
+- **Context.** `CtxRec` is the context recorded with the key. Between process lifetimes,
+  `Upgrade` may change the running context (`MaxUpgrades`). With `CtxCheck`, the store generates
+  only under the recorded context (AP2 condition 5, fail closed).
+- **Ghosts `ack` and `ackBound`.** These record the leaves, and the bindings, whose durable
+  write reached every replica and was acknowledged.
+- **Rust bind semantics (`RustBind`).** `KeyStore.tla`'s client binds a reservation kept across
+  a crash only to its own request's digest. The Rust `bind(n, D)` accepts any digest on a
+  `Reserved` leaf. `Adopt` lets an idle request take up a `Reserved`, unbound leaf that no live
+  request holds and bind it to its own digest. With `RustBind`, `P1Bound` is stricter than what
+  the implementation guarantees and is not checked.
+
+Properties:
+
+- `AP1`: every acknowledged leaf is below the `next` recovery would compute.
+- `AP1Bind`: every acknowledged binding survives on some replica.
+- `AP2`: at most one value is ever **generated** per leaf.
+- `AP2Gen` (action, over all variables): every generation has an acknowledged durable binding,
+  `C = Cdet(q)` and the recorded context.
+
+**The positive results assume a context check that the implementation at B does not have.**
+The positive configurations run with `CtxCheck = TRUE` (AP2 condition 5). The Rust store at
+B does not record the context: `key.json` has a `version` field that keygen sets to 1 and open
+never checks, and nothing is compared before generating. With one upgrade between
+process lifetimes it corresponds to `KSS_Bug_UpgradeNoCheck`, which violates `AP2`. The positive
+results are evidence for the design with condition 5 closed, not for the implementation at B.
+
+The `KSS_*` configurations use the constants of the `KS_*` configuration they are named after.
+The positive ones add one upgrade with `CtxCheck` on, keep `RustBind = FALSE`, and check the
+original invariants too. The `*_Adopt*` configurations turn `RustBind` on.
+
+| Config | Change | Expected | Result |
+|---|---|---|---|
+| `KSS_ROT_INV` | — | hold | **holds** [MC]: 58,575,714 distinct states, depth 61, 1,665 s |
+| `KSS_AMONO` | — | hold | **INCOMPLETE** (30-min budget), no violation: 79,802,318 states, BFS level 36, 6.9M queued |
+| `KSS_AMONO_L` | — | hold | **INCOMPLETE**, no violation: 79,586,494 states, level 31, 15.4M queued |
+| `KSS_AMONO_noWB` | — | hold | **INCOMPLETE**, no violation: 64,804,382 states, level 32, 7.4M queued |
+| `KSS_INV` | — | hold | **INCOMPLETE**, no violation: 66,530,882 states, level 34, 6.7M queued |
+| `KSS_INV_ANY` | — | hold | **INCOMPLETE**, no violation: 80,500,130 states, level 35, 7.3M queued |
+| `KSS_ROT` | — | hold | **INCOMPLETE**, no violation: 63,801,524 states, level 42, 1.0M queued |
+| `KSS_Adopt_Small` | `RustBind`; `N = 2`, one crash, no outage, no chain sync | hold | **holds** [MC]: 1,021,566 distinct states, depth 38, 19 s |
+| `KSS_AMONO_Adopt` | `RustBind`, `MaxUpgrades = 0` | hold | **`AP1Bind` violated**, 13,420,405 states, trace 22. See below |
+| `KSS_AMONO_Adopt_AP2` | as `KSS_AMONO_Adopt`, without `AP1Bind` | hold | **INCOMPLETE** (30-min budget), no violation of `P1`, `AP1` or `AP2`: 113,758,490 states, level 28, 30.0M queued |
+| `KSS_ALL` | all replicas restored | `AP1` violated | `AP1` violated, 408 states, trace 6 |
+| `KSS_PARTIAL` | replicas restored one at a time | `AP1` violated | `AP1` violated, 939 states, trace 7 |
+| `KSS_SINGLE` | one replica | `AP1` violated | `AP1` violated, 99 states, trace 5 |
+| `KSS_RACE` | unserialised writes | `AP1` violated | `AP1` violated, 1,411 states, trace 9 |
+| `KSS_Bug_AckEarly` | acknowledge once the primary has the write | `AP1` violated | `AP1` violated, 156 states, trace 5 |
+| `KSS_Bug_FreshC` | `CMode = "FRESH"` | `AP2` violated | `AP2` violated, 754,761 states, trace 17: generate, crash before release, reopen, generate again with another `C` |
+| `KSS_Bug_BindNoCheck` | `sign(n, D')` without the `Bound(D)` check | `AP2` violated | `AP2` violated, 3,919,482 states, trace 19 |
+| `KSS_Bug_UpgradeNoCheck` | `CtxCheck = FALSE` (the implementation at B) | `AP2` violated | `AP2` violated, 1,225,376 states, trace 18: generate, crash, upgrade, regenerate under the new context |
+| `KSS_Bug_GenEarly` | generate while the binding is only in memory | `AP2Gen` violated | `AP2Gen` violated, 710 states, trace 7 |
+| `KSS_Bug_GenEarly_Adopt` | `BugGenEarly` with `RustBind` | `AP2` violated | `AP2` violated, 49,765 states, trace 12: generate early, crash, another request adopts the leaf and generates for its own digest |
+| `KSS_Can_Regenerated` | canary | violated | violated, 692,823 states, trace 17: regeneration is reachable |
+
+Counts differ slightly from the first run of these configurations because `Adopt` and the
+numeric `Cdet` change the model. Every number above is from the committed `results/*.out`.
+
+**State space.** The ghosts and the single upgrade multiply the state space by about five
+(`KS_ROT_INV` 11.9M, `KSS_ROT_INV` 58.6M). Within the 30-minute budget for a new configuration
+(mandate §2.5), only `KSS_ROT_INV` completes. The others are bounded evidence up to the level
+reached, and are not a completed [MC] result. Raising the budget, or adding companion
+configurations with `MaxUpgrades = 0`, needs approval.
+
+**`BugGenEarly`.** Generating before the binding is durable violates the rule (`AP2Gen`). With
+the model's own client it gave no second value within the explored states. With Rust bind
+semantics it does (`KSS_Bug_GenEarly_Adopt`): the early value is generated, the process crashes
+before the binding reaches the replicas, and another request binds the same leaf to its own
+digest and generates. The rule is the safeguard: generate only after the binding is durable.
+
+**`KSS_AMONO_Adopt`: Equivocation is reachable under A-MONO with Rust bind semantics.** The
+trace (22 states):
+
+1. o1 reserves leaf 0 (acknowledged), binds it in memory, and writes the binding to `p` only.
+   The process crashes. The binding was never acknowledged and nothing was generated.
+2. A backup of `p` is taken. It holds o1's binding.
+3. `p` is restored to the genesis snapshot (a restore that excludes the witness, so A-MONO
+   holds). Open reports `RollbackDetected` and leaf 0 is `Reserved` and unbound.
+4. o2 adopts leaf 0 and binds it to its own digest. The binding reaches both replicas and is
+   acknowledged.
+5. The process crashes, and `p` is restored from the backup of step 2.
+6. Open sees two digests for leaf 0 and halts (Equivocation). `KeyStore.tla`'s `Open` then
+   picks one digest with `CHOOSE` and `Repair` writes it to every replica, erasing o2's
+   acknowledged binding. `AP1Bind` fails.
+
+Step 6 is where the model and the implementation differ. The Rust `merge`
+(`rust/src/keystore.rs`) returns `Err(Equivocation)` before any repair and writes nothing, so
+o2's binding stays on the witness. `docs/authority-properties.md` §12.1 step 4 already notes
+that the argument for `AP1Bind` needs `P1Bound` to exclude this case. With `RustBind`,
+`P1Bound` does not hold. `KeyStore.tla` is the baseline model and is not changed here.
+
+What the trace does show about the implementation is that a crash, one primary restore and
+a reservation taken up by another request drive the Rust store into Equivocation. That is
+fail-closed: nothing was generated for o1 and AP2 is not violated in the trace. But the store
+then refuses every operation until an operator resolves it, and no procedure for that exists.
+An operator who resolved it by copying the primary to the witness would erase o2's binding.
+If o2's signature had been released, the store could then sign leaf 0 for o1's digest.
+
+**Phase 4.** The Rust merge now burns a leaf that one replica has `Reserved` and another
+`Free` or `Burnt` (spec §7.3), which removes the sequence above
+(`rust/tests/keystore.rs` `ambiguous_reservation_is_burnt_after_a_rollback`). `Adopt`
+here still models the earlier rule, and the new rule has no model result. A restore to a
+backup that agrees with every other replica on the leaf is not visible to the rule; that
+residual is in `docs/threat-model.md` §5. The store also records and checks the signing
+context now, which is `CtxCheck = TRUE`. §14 (`KeyStoreMerge.tla`, Phase 8) models the
+Phase 4 rule and the Rust refusal on Equivocation.
+
+**What the model abstracts.**
+
+- `C` and the context are symbolic. Uniqueness of values is checked; their cryptographic
+  quality (A-PRF) is not modelled.
+- Faults in the computation (A-NOFAULT) are not modelled. The Rust `sign()` verifies each
+  signature before release (`rust/src/keystore.rs`, `SelfCheckFailed`). That stops invalid
+  values. It does not stop a valid second value, which a fault can produce in several ways
+  (a wrong `C`, a digest corrupted after the check, a skipped binding comparison, or
+  `window_sign` overwriting a binding). See `docs/threat-model.md`, A-NOFAULT.
+- Operator resolution of Equivocation is not modelled.
+
+## 11. FrameSignerAP.tla (AP3–AP7; Phase 3)
+
+`FrameSignerAP.tla` extends `FrameSigner.tla` with definitions only. It adds no variables and no
+actions, so every `FSA_*` configuration has the state space of the `FS_*` configuration with the
+same constants, and `FrameSigner.tla`'s results stand. The `FSA_*` configurations are generated
+by `gen_frame.py` and run with `./run.sh FrameSignerAP <Config>`.
+
+The properties, from [`docs/authority-properties.md`](../docs/authority-properties.md) §4–§8:
+
+- `AP3Verifier`: every included operation's leaf lies in its nonce's window, for the tree and
+  `n0` in force at its position. `FrameSigner.tla`'s inclusion rule admits only such
+  operations, so in the safe configurations this holds by construction: it checks the
+  admission rule, not the signer.
+- `AP4Leaf`: no leaf of a tree is released for two domains. With one domain it is vacuous.
+- `AP5F1`: once the rotation at position `i` is final (depth greater than `MaxDepth`), no later
+  operation uses the tree it retired. It is a predicate over the current chain, and with
+  `MaxReorgs ≤ 1` the admission rule alone makes it hold. F1 is sound here only because
+  every configuration has `MaxReorgs ≤ 1`. With several reorgs, depth is not a monotone
+  finality notion.
+- `AP7`: `Authentic`, by name.
+- AP6 is `Progress` under `LiveSpec`.
+
+`FrameSignerFin.tla` extends `FrameSignerAP.tla` with what a state predicate cannot express:
+
+- `AP5` (with history): the ghost `everFinal` records every rotation that was ever final under
+  F1, and `AP5` requires that its retired tree is never used after its position on any later
+  chain. A reorg that shortens the chain lowers the depth of positions that stay on it, so
+  `everFinal` adds states (`FSF_Safe_A` 9,002,394 against `FSA_Safe_A` 8,978,458).
+- `AP4Key`: no tree is released for two domains, on any leaf. A design rule: the Rust store
+  binds a frame key to one `(chainId, sender)`.
+
+The `FSF_*` configurations run with `./run.sh FrameSignerFin <Config>`.
+
+| Config | Change | Expected | Result |
+|---|---|---|---|
+| `FSA_Safe_A` | — | hold | **holds** [MC]: 8,978,458 distinct states (= `FS_Safe_A`), depth 20, 604 s |
+| `FSA_Safe_B` | strategy B | hold | **holds** [MC]: 18,430,626 distinct states (= `FS_Safe_B`), depth 20, 1,389 s |
+| `FSA_TwoChains_SharedStore` | two domains, one store | hold | **holds** [MC]: 2,832,898 distinct states (= `FS_TwoChains_SharedStore`), depth 15 |
+| `FSA_Live_Rot3` | `MaxNonce = 4`, `MaxTrees = 3` | `Progress` holds | **holds** [MC]: 310 distinct states, depth 12 |
+| `FSA_LeakBeforeFinal_AP5` | the retired tree leaks before finality | `AP5F1` holds (AP5 makes no claim before finality) | **INCOMPLETE** (30-min budget), no violation: 65,251,685 distinct states, BFS level 18. `FS_Bug_LeakBeforeFinal` shows that `Authentic` (AP7) fails in this configuration |
+| `FSA_Bug_ReuseOld_NoRange` | no range check | `AP3Verifier` violated | violated, 246 states, trace 5 |
+| `FSA_Bug_TwoChains_SeparateStores` | two stores, one key | `AP4Leaf` violated | violated, 32 states, trace 3 |
+| `FSA_Bug_RotKeepsOld` | the verifier accepts retired trees | `AP5F1` violated | violated, 147,410 states, trace 10 |
+| `FSA_Live_NoMoreTrees` | `MaxNonce = 4`, `MaxTrees = 2`: the model has no tree left to rotate to | `Progress` violated | violated, 166 states, trace 10 (a lasso back to state 9). This is the bound of the model, not an AP6 violation: AP6 assumes a tree is available |
+| `FSF_Safe_A` | — | `AP5` holds | **holds** [MC]: 9,002,394 distinct states, depth 20, 258 s |
+| `FSF_Bug_ReorgPastFinal` | `MaxReorgs = 2`: a reorg removes a final rotation | `AP5` violated | `AP5` violated, 736,206 states, trace 12 |
+| `FSF_SharedStore_AP4Key` | two domains, one shared store | `AP4Key` violated | `AP4Key` violated, 32 states, trace 3: both domains are signed with tree 0 |
+
+**Not modelled here:**
+
+- Re-installing a retired tree. Trees only ever increase in `FrameSigner.tla`; the contract's
+  `retired_slot` check is [TEST] only, in `frame/ROTATION.md`.
+- AP5 under Casper FFG finality (A-FFG).
+- AP8, which is [SPEC] and [INSP].
+- Window arithmetic at EVM integer bounds. The model's integers are small; that is a Phase 4
+  property test.
+
+## 12. KeyStoreRepair.tla (G2 and R2; Phase 8)
+
+`KeyStoreRepair.tla` extends `KeyStoreSig.tla`, which is unchanged, with lost state files and
+their repair: the transition behind Phase 5 G2 and Phase 8 G2b, which no earlier model had.
+
+- `Witnesses`: the replicas the amended A-MONO covers (former witnesses are not modelled, as the
+  replica set is fixed; "every witness is never rolled back; a
+  witness may be lost"). Under `RollbackMode = "AMONO"` restores exclude every witness.
+- `Wipe(r)`: replica `r` loses its state file while the process is down (bounded by
+  `MaxWipes`). A running Rust store refuses at its next transaction, so this loses no step
+  that could still reach a replica.
+- `Open` needs every state file; `OpenRepair` merges the present replicas and rewrites every
+  missing or differing one before any operation. **R2:** it is enabled only if a witness is
+  present. `BugRepairFromPrimary` drops that condition (the code before R2).
+- `AP1R` and `AP1BindR` are `AP1` and `AP1Bind` over what a permitted open would read; when
+  no open is permitted the store refuses and nothing is claimed. `MonoNextR` excludes lost
+  replicas (a loss is not a rollback).
+
+Not modelled: a replica set that changes (adding or retiring a replica, copying a store; G3
+and R3), and the Rust rule that a replica the state files do not record yet (a witness just
+added) may be initialised from any present replica. Every replica here is recorded. The
+Phase 8 independent review found two G2 paths in exactly that gap (F1: retire the lost
+witness and add a new one; F2: a retired witness vouches for a repair). `KeyStoreReconfig.tla`
+(§13) makes the replica set a variable and model-checks those rules.
+
+All configurations: `N = 2`, two operations, at most two crashes, one restore, one backup, no
+outages, no chain sync, `MaxUpgrades = 0`. Run with `./run.sh KeyStoreRepair <config>`.
+
+| Config | Setting | Expected | Result (TLC 2026.12.03.193208, 2 workers) |
+|---|---|---|---|
+| `KSR_AMONO` | `{p, w}`, one wipe | `P1`, `P1Bound`, `CrashWaste`, `AP1R`, `AP1BindR`, `AP2`, `MonoNextR`, `AP2Gen` hold | **holds** [MC]: 1,369,931 distinct states, depth 41, 20 s |
+| `KSR_AMONO_3` | `{p, w1, w2}`, two witnesses, two wipes | as `KSR_AMONO` | **holds** [MC]: 4,002,926 distinct states, depth 50, 63 s |
+| `KSR_Adopt_Small_AP2` | `KSR_AMONO` with Rust bind semantics (`RustBind`) | `P1`, `CrashWaste`, `AP1R`, `AP2`, `MonoNextR`, `AP2Gen` hold | **holds** [MC]: 3,258,756 distinct states, depth 44, 44 s |
+| `KSR_Adopt_Small` | as `KSR_Adopt_Small_AP2`, also checking `AP1BindR` | see result | `AP1BindR` violated, trace 22. Not G2: the binding reaches only the primary before a crash, the primary is backed up and wiped, the repair from the witness leaves the leaf `Reserved`, it is bound to another op, the backup returns (Equivocation) and the model's post-Equivocation `Repair`, which Rust does not have, drops the acknowledged binding. Nothing was generated for the first op. The same artifact as `KSS_AMONO_Adopt` (§10) |
+| `KSR_Can_Repaired` | canary | `Can_Repaired` violated (a wiped replica is repaired under R2) | violated, 98 distinct states, trace 4 |
+| `KSR_Bug_RepairFromPrimary` | `BugRepairFromPrimary` | `AP1BindR` violated | violated, 10,369 distinct states, trace 12 |
+| `KSR_Bug_RepairFromPrimary_AP2` | `BugRepairFromPrimary` | `AP2` violated | violated, 680,061 distinct states, trace 24: the primary is restored to the genesis backup, the witness is wiped, `OpenRepair` merges the primary alone (`next` 0 with leaf 0 acknowledged) and leaf 0 is generated for a second op |
+| `KSR_Bug_RepairFromPrimary_P1` | `BugRepairFromPrimary` | `P1` violated | violated, 913,857 distinct states, trace 26 |
+
+## 13. KeyStoreReconfig.tla (a replica set that changes; Phase 8 plan §6.1)
+
+`KeyStoreReconfig.tla` extends `KeyStoreRepair.tla`; `KeyStore.tla`, `KeyStoreSig.tla` and
+`KeyStoreRepair.tla` are unchanged. It replaces the actions that read or write "every
+replica" with ones over a configured set that changes.
+
+- `Replicas` is the set of directories that may ever hold the key's state. The configured
+  primary `cfgP` and witnesses `cfgW` (`key.json`) are variables. `Reconfig` edits them while
+  the process is down: any primary that holds the seed, any non-empty witness set.
+  `CopyStore(s, d)` copies a seeded directory, so the copy can be configured as the primary.
+- Every state file records what the Rust format v3 records (`dmeta`): the replica set it was
+  written to, every replica ever recorded as the primary, and whether it is a retirement
+  tombstone. `WipeC` loses a state file, a tombstone included. `BackupC` and `RestoreC` carry
+  that record with the leaf state.
+- `OpenC` is the Rust open (`transact_inner`), with the repair option always offered and any
+  retire set `Ret`. It merges the configured replicas that are present and the retired ones
+  that hold state. It is enabled only if:
+  - no configured replica is a tombstone (`ReplicaRetired`);
+  - `Ret` is recorded (`InvalidArgument`);
+  - nothing recorded is neither configured nor retired (`ReplicaDropped`);
+  - when a recorded configured replica is missing, or `Ret` is not empty, a recorded witness
+    that was never recorded as the primary is present (`NoSurvivingWitness`: R2, review F1,
+    the third review).
+
+  The merge is written to every configured replica while still recording `Ret`. Then each
+  retired directory becomes a tombstone (`TombC`). Then the configured replicas are
+  rewritten with the smaller set.
+- A-MONO, widened: `RestoreC` never restores a directory ever configured as a witness
+  (`everW`), and `CopyStore` never overwrites one.
+- **`AP1C`** and **`AP1BindC`** are AP1 at the point of use: once an open has finished and the
+  store signs, the process holds every acknowledged consumption and binding, whatever the
+  replica set has become. `P1`, `P1Bound`, `CrashWaste`, `AP2` and `AP2Gen` are as before.
+
+Not modelled:
+- state files of format v1 or v2;
+- retiring a directory that cannot be reached;
+- a whole-host clone (two processes);
+- torn files;
+- the fourth review's ordering: a crash between a tombstone and the merge mattered only under
+  an A-MONO violation; it is [TEST] `crash_during_retirement_keeps_the_retired_evidence`;
+- Rust's burning of a leaf that is reserved on one replica and free on another. Like
+  `KeyStoreRepair.tla`, the merge keeps it reserved.
+
+As in §12, opens check the replicas once, while the process is down.
+
+The constants match §12, except that `Replicas = {a, b, c}` and the primary is `a`. One
+operation, at most two crashes, one reconfig, one copy, one wipe, one restore and one backup,
+unless the table says otherwise. Run with `./run.sh KeyStoreReconfig <config>`. Every run
+fits the 30-minute budget (plan §6.1 item 5).
+
+| Config | Setting | Expected | Result (TLC 2026.12.03.193208, 2 workers) |
+|---|---|---|---|
+| `KSC_AMONO` | witness `{b}` | `P1`, `P1Bound`, `CrashWaste`, `AP1C`, `AP1BindC`, `AP2`, `AP2Gen` hold | **holds** [MC]: 1,874,651 distinct states, depth 40, 26 s |
+| `KSC_AMONO_2W` | witnesses `{b, c}`, two reconfigs, no copy | as `KSC_AMONO` | **holds** [MC]: 817,302 distinct states, depth 44, 11 s |
+| `KSC_AMONO_2Ops` | two operations, one crash | as `KSC_AMONO` | **holds** [MC]: 16,898,566 distinct states, depth 44, 4 min 34 s |
+| `KSC_AMONO_L` | three crashes, two reconfigs, two wipes | as `KSC_AMONO` | **holds** [MC]: 51,964,407 distinct states, depth 54, 12 min 39 s |
+| `KSC_Can_Retired` | canary | `Can_Retired` violated (a retire completes) | violated, 27,355 distinct states, trace 10 |
+| `KSC_Can_Moved` | canary | `Can_Moved` violated (a copy becomes the primary and serves) | violated, 38,557 distinct states, trace 12 |
+| `KSC_Can_Repaired` | canary | `Can_RepairedC` violated (a wiped replica is repaired) | violated, 9,886 distinct states, trace 10 |
+| `KSC_Bug_RepairFromPrimary` | `BugRepairFromPrimary` (before R2) | `AP1C` violated | violated, 25,548 distinct states, trace 11. G2: the primary is restored to the genesis backup, the witness is wiped, and the repair merges the primary alone |
+| `KSC_Bug_RetireNoGuard` | `BugRetireNoGuard` (review F1) | `AP1C` violated | violated, 198,244 distinct states, trace 15. The witness `b` is wiped and retired while a new witness `c` is added, next to the restored primary |
+| `KSC_Bug_NoTombstone` | `BugNoTombstone` (review F2); witnesses `{b, c}`, two reconfigs | `AP1C` violated | violated, 147,726 distinct states, trace 17. `c` is retired with no tombstone, leaf 0 is acknowledged without it, and `c` is configured again. Stale, it vouches for a retire of the wiped `b` next to the restored primary |
+| `KSC_Bug_FormerPrimaryCounts` | `BugFormerPrimaryCounts` (third review) | `AP1C` violated | violated, 116,756 distinct states, trace 14. `a` is copied to `c`, rolled back, and configured as a witness of `c`. With `b` wiped, it vouches for the repair |
+| `KSC_Bug_NarrowAMONO` | `NarrowAMONO`: A-MONO before it was widened; witnesses `{b, c}`, two reconfigs | `AP1C` violated (an assumption control, not a code bug) | violated, 92,969 distinct states, trace 15. `c` is dropped from `key.json`, restored to the genesis backup while unconfigured, configured again, and with `b` wiped it vouches for the repair. Second review A1, without the retire |
+
+Each control differs from `KSC_AMONO` (or `KSC_AMONO_2W`) only in its flag. Each is
+violated by the path of the finding it names, as read from its trace.
+
+
+## 14. KeyStoreMerge.tla (the Phase 4 merge rule; Phase 8 plan §6 item 2)
+
+`KeyStoreMerge.tla` extends `KeyStoreSig.tla` and replaces only `Open`. `KeyStore.tla` and
+`KeyStoreSig.tla` are unchanged, and so are their results, including `KSS_AMONO_Adopt`'s
+violation (§10).
+
+`OpenM` is the Rust `merge` (`rust/src/keystore.rs`):
+
+- **Equivocation.** When the replicas hold two digests for one leaf, the Rust open returns
+  `Err(Equivocation)` before any repair and writes nothing. `OpenM` is then not enabled: the
+  process stays down and every replica keeps its binding. `KeyStore.tla`'s post-Equivocation
+  `Repair`, which picks one digest and writes it everywhere, has no counterpart. The store is
+  not marked halted for good, because Rust keeps no such mark: a later permitted restore
+  (never of the witness under A-MONO) that removes the conflict lets an open succeed.
+- **Burn on disagreement.** A leaf stays `Reserved` only if every replica has it `Reserved`.
+  A leaf that is unbound everywhere, below the merged `next` and not below the merged
+  `floor`, and `Free` or burnt on some replica, is burnt. `KeyStore.tla`'s state has no
+  reserved set, so the burn is the model value `Burn` in `bound`: it is not `NoOp`, so
+  `Bind` and `Adopt` never take the leaf, and writes and backups carry it like the rest of
+  the state.
+
+Two flags restore the earlier behaviour. `BugRepairEquivocation` is `KeyStore.tla`'s `Open`
+on Equivocation, and `BugNoBurn` is the merge before Phase 4. With both set, `OpenM` is
+`KeyStore.tla`'s `Open`.
+
+New properties:
+- `NoEquivocation`: the store is never down with replicas that hold two digests for one leaf.
+  As an invariant it says Equivocation is unreachable at the configuration's bounds.
+- `BurnFinal`: a leaf the merge burnt stays burnt while the process is up.
+- `Can_Burnt`: a canary.
+
+`P1`, `CrashWaste`, `NoSyncJump`, `AP1`, `AP1Bind`, `AP2`, `AP2Gen` and `MonoNext` are
+`KeyStoreSig.tla`'s. A leaf the merge burnt is not in `CrashWaste`'s `Burnt`, because its
+`bound` is `Burn`: the merge burns because of a rollback, not a crash.
+
+Not modelled, as in `KeyStoreSig.tla`:
+- The merge runs at open (Rust also re-reads the replicas in each transaction).
+- Every replica is read. `KeyStoreRepair.tla`'s `OpenRepair` and `KeyStoreReconfig.tla`'s
+  `OpenC` still keep a disputed reservation (§12, §13).
+- Operator resolution of Equivocation.
+
+Configurations are generated by `gen_ksm.py`. The constants are `KSS_AMONO_Adopt`'s (Rust
+bind semantics, A-MONO), unless the table says otherwise. Run with
+`./run.sh KeyStoreMerge <config>`. Every run fits the 30-minute budget.
+
+| Config | Setting | Expected | Result (TLC 2026.12.03.193208, 2 workers) |
+|---|---|---|---|
+| `KSM_AMONO_Adopt` | `KSS_AMONO_Adopt`'s constants | `P1`, `CrashWaste`, `NoSyncJump`, `AP1`, `AP1Bind`, `AP2`, `MonoNext`, `AP2Gen`, `BurnFinal` hold | **INCOMPLETE** (30-minute budget): no violation in 106,444,358 distinct states, BFS level 28 reached, 26.3M states left on queue. Every state up to BFS depth 27 was checked, and `KSS_AMONO_Adopt`'s violation is a 22-state trace, so it has no counterpart here. Bounded evidence, not a completed check |
+| `KSM_Adopt_Small` | `KSS_Adopt_Small`'s bounds (`N = 2`, one crash, one upgrade, no outage or chain sync) | as above, without `NoSyncJump` | **holds** [MC]: 836,396 distinct states, depth 38, 11 s |
+| `KSM_Adopt_NoEquiv` | `N = 2`, two crashes, two restores, one backup, no outage or chain sync | as `KSM_Adopt_Small`, and `NoEquivocation` | **holds** [MC]: 2,540,814 distinct states, depth 42, 35 s |
+| `KSM_Bug_RepairEquivocation` | both flags (`KeyStore.tla`'s `Open`), `KSS_AMONO_Adopt`'s constants | `AP1Bind` violated | violated, 13,427,615 distinct states, trace 22: `KSS_AMONO_Adopt`'s trace. o1's binding reaches only `p`, `p` is backed up and restored to genesis, o2 takes up leaf 0 and its binding is acknowledged on both replicas, `p` returns from the backup, and the repair writes o1 over `w`'s binding |
+| `KSM_Bug_NoBurn` | `BugNoBurn`, bounds of `KSM_Adopt_NoEquiv` | `NoEquivocation` violated | violated, 367,828 distinct states, trace 19: the same sequence, ending down with two digests for leaf 0 (no repair) |
+| `KSM_Can_Equivocation` | canary: two backups, bounds of `KSM_Adopt_NoEquiv` | `NoEquivocation` violated (the residual, `docs/threat-model.md` §5) | violated, 581,795 distinct states, trace 19. o1's binding reaches only `p`. `p` is backed up, `w` (leaf 0 `Reserved`) is backed up, and `p` is restored from `w`'s backup. Nothing disagrees, so leaf 0 stays reservable. o2 binds it, and `p` returns from its first backup. The Rust counterpart is `rollback_to_an_agreeing_backup_still_equivocates` |
+| `KSM_Can_Burnt` | canary, bounds of `KSM_Adopt_Small` | `Can_Burnt` violated | violated, 147 distinct states, trace 6: a reservation reaches only `p`, a crash, and the open burns leaf 0 (`half_written_reservation_is_burnt`) |
+
+`KSM_Adopt_NoEquiv` and `KSM_Bug_NoBurn` differ only in `BugNoBurn`. With one backup, the
+burn removes every path to Equivocation at these bounds. With two backups, a restore to a
+backup that agrees with the witness still reaches it (`KSM_Can_Equivocation`). In every path
+the store stays down with both bindings on the replicas: fail closed, as the Rust tests pin.
+
+## 15. KeyStoreWF.tla (witness-first persistence, evaluated; Phase 8 plan §6 item 3)
+
+`docs/threat-model.md` §5 and `rust/README.md` "Equivocation" both say that writing the
+witnesses before the primary would close the agreeing-backup residual of the Phase 4 merge
+rule (§14, `KSM_Can_Equivocation`), when a witness is the monotone replica. This section
+checks that claim; it does not assume it.
+
+`KeyStoreWF.tla` extends `KeyStoreMerge.tla`. With `WitnessFirst`, the primary may be written
+only after the witness has the same write. That applies to an operation's durable write
+(`WriteReplicaW`) and to the repair after an open (`RepairW`). Nothing else changes: with
+`WitnessFirst = FALSE` the module is `KeyStoreMerge.tla`. `KeyStoreMerge.tla` lets the
+replicas be written in any order, so it includes the Rust order. Rust's `write_all` writes
+`replicas[0]`, the primary, first.
+
+**Not implemented.** This is design evidence only. The Rust store is unchanged.
+
+Configurations are generated by `gen_ksw.py`. The constants are `KSS_AMONO_Adopt`'s (Rust
+bind semantics, A-MONO, one witness), with `WitnessFirst = TRUE`, unless the table says
+otherwise. Every positive configuration also checks `NoEquivocation`. Run with
+`./run.sh KeyStoreWF <config>`. Every run fits the 30-minute budget.
+
+| Config | Setting | Expected | Result (TLC 2026.12.03.193208, 2 workers) |
+|---|---|---|---|
+| `KSW_AMONO_Adopt` | `KSS_AMONO_Adopt`'s constants | `P1`, `CrashWaste`, `NoSyncJump`, `AP1`, `AP1Bind`, `AP2`, `NoEquivocation`, `MonoNext`, `AP2Gen`, `BurnFinal` hold | **INCOMPLETE** (30-minute budget): no violation in 103,982,634 distinct states, BFS level 29 reached, 22.4M states left on queue. Every state up to BFS depth 28 was checked. Bounded evidence, not a completed check |
+| `KSW_Adopt_NoEquiv` | `KSM_Adopt_NoEquiv`'s bounds: `N = 2`, two crashes, two restores, one backup, no outage or chain sync | as above, without `NoSyncJump` | **holds** [MC]: 1,981,946 distinct states, depth 42, 28 s |
+| `KSW_TwoBackups` | as `KSW_Adopt_NoEquiv`, two backups: the bounds at which `KSM_Can_Equivocation` reaches the residual | as `KSW_Adopt_NoEquiv` | **holds** [MC]: 6,271,148 distinct states, depth 43, 1 min 37 s |
+| `KSW_ThreeBackups` | three backups, three restores | as `KSW_Adopt_NoEquiv` | **holds** [MC]: 19,624,780 distinct states, depth 45, 5 min 51 s |
+| `KSW_Off_TwoBackups` | control: `WitnessFirst = FALSE`, otherwise `KSW_TwoBackups` | `NoEquivocation` violated | violated, 581,561 distinct states, trace 19: `KSM_Can_Equivocation`'s trace |
+| `KSW_Partial` | limit: `RollbackMode = "PARTIAL"` (the witness may be restored, one replica per restore), two backups | `NoEquivocation` violated | violated, 1,114,015 distinct states, trace 19. o1's binding reaches `w` first, then a crash. `p` (leaf 0 `Reserved`) and `w` (bound to o1) are backed up, and `w` is restored from `p`'s backup. o2 binds leaf 0, its write reaches `w`, a crash, and `p` is restored from `w`'s backup, which holds o1. Both replicas were restored once |
+| `KSW_Can_BothReleased` | canary, bounds of `KSW_Adopt_NoEquiv` | `Can_BothReleased` violated | violated, 395,257 distinct states, trace 21: both operations are bound, written witness-first, and released |
+
+**Evaluation.**
+
+- **What witness-first gives, at these bounds:** with one witness under A-MONO, no
+  Equivocation is reachable with up to three backups and three restores, and every safety
+  property holds. Without it, the same bounds reach the residual (`KSW_Off_TwoBackups`).
+  The reason: a binding reaches the primary, and so any backup of the primary, only after it
+  reaches the witness, and under A-MONO the witness never loses it. So no backup can hold a
+  binding that the witness lacks.
+- **Where it stops helping:** it relies entirely on the witness being monotone. When the
+  witness can be restored (`KSW_Partial`), Equivocation is reachable again. It does not
+  change AP1 or AP2, which hold with and without it (§14). It is an availability
+  improvement: the residual is fail closed either way.
+- **Not covered:**
+  - **More than one witness.** The natural rule is "every witness before the primary". The
+    order among witnesses would then not matter under the widened A-MONO, which covers every
+    witness. Not modelled: these modules have one witness.
+  - **Lost state files and changing replica sets** (§12, §13). With a wiped witness, R2
+    already refuses a repair from the primary alone. With retirement, which replica is "the
+    witness" changes over time. Neither is combined with witness-first here.
+  - **Cost.** No extra writes, only their order. A crash between the witness write and the
+    primary write leaves the witness ahead, which the merge already handles (union of
+    bindings, maximum `next`).
+  - **Larger bounds.** The positive results are at the bounds in the table only.

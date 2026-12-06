@@ -21,6 +21,17 @@ contract Sink {
     }
 }
 
+/// Stands in for any contract whose fallback acts on calldata (a proxy, a router, a wallet).
+contract FallbackActor {
+    bytes public lastData;
+
+    receive() external payable {}
+
+    fallback() external payable {
+        lastData = msg.data;
+    }
+}
+
 /// Unit tests for spec sections 6.1–6.4. Property IDs (P1–P9) refer to spec section 8.
 contract PQAuthorityAccountTest is PQAABase {
     using LmsTestSigner for LmsTestSigner.Key;
@@ -138,7 +149,7 @@ contract PQAuthorityAccountTest is PQAABase {
     {
         items = new bytes32[](3);
         items[0] = _callItem(address(sink), Sink.ping.selector);
-        items[1] = _callItem(bob, bytes4(0));
+        items[1] = _transferItem(bob);
         items[2] = _delegateItem();
         id = _grant(master, _grantReq(0, 20, _keyId(agent), _scope(items), perCall, budget, uses), _noProofs());
     }
@@ -230,7 +241,7 @@ contract PQAuthorityAccountTest is PQAABase {
     function test_monotonic_scope() public {
         (uint256 g, bytes32[] memory items) = _agentGrant(1 ether, 5 ether, 10);
         bytes32[] memory subItems = new bytes32[](2);
-        subItems[0] = _callItem(bob, bytes4(0));
+        subItems[0] = _transferItem(bob);
         subItems[1] = _callItem(address(sink), Sink.fail.selector); // parent never had this
         uint256 c = _subGrant(g, items, subItems, 100 ether, 100 ether);
         bytes32[][] memory proofs = _pair(_proof(subItems, 1), _proof(items, 0));
@@ -243,7 +254,7 @@ contract PQAuthorityAccountTest is PQAABase {
     function test_monotonic_budget() public {
         (uint256 g, bytes32[] memory items) = _agentGrant(1 ether, 1 ether, 10);
         bytes32[] memory subItems = new bytes32[](1);
-        subItems[0] = _callItem(bob, bytes4(0));
+        subItems[0] = _transferItem(bob);
         uint256 c = _subGrant(g, items, subItems, 100 ether, 100 ether);
         bytes32[][] memory proofs = _pair(_proof(subItems, 0), _proof(items, 1));
         assertTrue(_exec(sub, c, 0, bob, 0.6 ether, "", proofs));
@@ -253,7 +264,7 @@ contract PQAuthorityAccountTest is PQAABase {
 
     function test_subdelegation_requires_delegate_item() public {
         bytes32[] memory items = new bytes32[](1);
-        items[0] = _callItem(bob, bytes4(0));
+        items[0] = _transferItem(bob);
         uint256 g = _grant(master, _grantReq(0, 21, _keyId(agent), _scope(items), 1 ether, 1 ether, 10), _noProofs());
         _grantExpect(
             agent,
@@ -281,13 +292,48 @@ contract PQAuthorityAccountTest is PQAABase {
         );
     }
 
+    /// Spec section 5: permission to send value to a target does not cover calldata whose selector
+    /// is 0x00000000, which would reach the target's fallback with arbitrary arguments.
+    function test_transfer_item_does_not_cover_zero_selector_calldata() public {
+        FallbackActor x = new FallbackActor();
+        bytes32[] memory items = new bytes32[](2);
+        items[0] = _transferItem(address(x));
+        items[1] = _delegateItem();
+        uint256 g = _grant(master, _grantReq(0, 23, _keyId(agent), _scope(items), 1 ether, 1 ether, 10), _noProofs());
+        bytes memory payload = abi.encodePacked(bytes4(0), abi.encode(address(0xBAD), type(uint256).max));
+        _execExpect(
+            agent, g, 0, address(x), 0, payload, _single(_proof(items, 0)), PQAuthorityAccount.OutOfScope.selector
+        );
+        _execExpect(
+            agent, g, 0, address(x), 0, hex"00000000", _single(_proof(items, 0)), PQAuthorityAccount.OutOfScope.selector
+        );
+        assertTrue(_exec(agent, g, 0, address(x), 0.1 ether, "", _single(_proof(items, 0))));
+        assertEq(address(x).balance, 0.1 ether);
+        assertEq(x.lastData().length, 0);
+    }
+
+    /// The converse: a call item for selector 0x00000000 covers that calldata, not a plain transfer.
+    function test_zero_selector_call_item_does_not_cover_transfer() public {
+        FallbackActor x = new FallbackActor();
+        bytes32[] memory items = new bytes32[](2);
+        items[0] = _callItem(address(x), bytes4(0));
+        items[1] = _delegateItem();
+        uint256 g = _grant(master, _grantReq(0, 24, _keyId(agent), _scope(items), 1 ether, 1 ether, 10), _noProofs());
+        _execExpect(
+            agent, g, 0, address(x), 0.1 ether, "", _single(_proof(items, 0)), PQAuthorityAccount.OutOfScope.selector
+        );
+        bytes memory payload = abi.encodePacked(bytes4(0), uint256(42));
+        assertTrue(_exec(agent, g, 0, address(x), 0, payload, _single(_proof(items, 0))));
+        assertEq(x.lastData(), payload);
+    }
+
     // ───────── revocation and rotation ─────────
 
     /// P5: revoking an ancestor disables the whole subtree immediately.
     function test_revoke_parent_kills_child() public {
         (uint256 g, bytes32[] memory items) = _agentGrant(1 ether, 5 ether, 10);
         bytes32[] memory subItems = new bytes32[](1);
-        subItems[0] = _callItem(bob, bytes4(0));
+        subItems[0] = _transferItem(bob);
         uint256 c = _subGrant(g, items, subItems, 1 ether, 1 ether);
         uint64 dl = uint64(block.timestamp + 1 hours);
         account.revoke(0, 30, g, dl, _auth(master, 30, _revokeHash(0, 30, g, dl), _noProofs()));
@@ -300,7 +346,7 @@ contract PQAuthorityAccountTest is PQAABase {
     function test_child_cannot_revoke_parent() public {
         (uint256 g, bytes32[] memory items) = _agentGrant(1 ether, 5 ether, 10);
         bytes32[] memory subItems = new bytes32[](1);
-        subItems[0] = _callItem(bob, bytes4(0));
+        subItems[0] = _transferItem(bob);
         uint256 c = _subGrant(g, items, subItems, 1 ether, 1 ether);
         uint64 dl = uint64(block.timestamp + 1 hours);
         PQAuthorityAccount.Auth memory a = _auth(sub, 0, _revokeHash(c, 0, g, dl), _noProofs());

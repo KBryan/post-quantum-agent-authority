@@ -1,0 +1,7 @@
+$ python3 frame/build.py
+PqaaFrameAccount: 1043 bytes, sha256 b6182bca3f9f2eed
+PqaaFrameAccountB: 1403 bytes, sha256 c0a77934998f7071
+PqaaFrameAccountR: 1640 bytes, sha256 c95807b88dec8e31
+SigSponsor: 75 bytes, sha256 082fc0a37ab7861c
+LmsMemHarness: 975 bytes, sha256 08e2e41210c39834
+exit=0 wall=0s

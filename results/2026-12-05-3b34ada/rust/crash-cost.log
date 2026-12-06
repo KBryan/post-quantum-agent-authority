@@ -1,0 +1,27 @@
+$ python3 commands/p6-crash.py rust/target/crash-points/release/pqaa <scratch> rust/crash-cost.csv
+{'mode': 'frame', 'killed': 'before op 1', 'retry_result': 'signed', 'retry_leaf': 0, 'retry_leaves_consumed': 1, 'abandon_result': 'signed', 'abandon_leaf': 0, 'abandon_leaves_consumed': 1}
+{'mode': 'frame', 'killed': 'after op 1', 'retry_result': 'signed', 'retry_leaf': 0, 'retry_leaves_consumed': 1, 'abandon_result': 'signed', 'abandon_leaf': 0, 'abandon_leaves_consumed': 1}
+{'mode': 'frame', 'killed': 'after op 2', 'retry_result': 'signed', 'retry_leaf': 0, 'retry_leaves_consumed': 1, 'abandon_result': 'signed', 'abandon_leaf': 0, 'abandon_leaves_consumed': 1}
+{'mode': 'frame', 'killed': 'after op 3', 'retry_result': 'signed', 'retry_leaf': 0, 'retry_leaves_consumed': 1, 'abandon_result': 'signed', 'abandon_leaf': 1, 'abandon_leaves_consumed': 2}
+{'mode': 'frame', 'killed': 'after op 4', 'retry_result': 'signed', 'retry_leaf': 0, 'retry_leaves_consumed': 1, 'abandon_result': 'signed', 'abandon_leaf': 1, 'abandon_leaves_consumed': 2}
+{'mode': 'frame', 'killed': 'after op 5', 'retry_result': 'signed', 'retry_leaf': 0, 'retry_leaves_consumed': 1, 'abandon_result': 'signed', 'abandon_leaf': 1, 'abandon_leaves_consumed': 2}
+{'mode': 'frame', 'killed': 'after op 6', 'retry_result': 'signed', 'retry_leaf': 0, 'retry_leaves_consumed': 1, 'abandon_result': 'signed', 'abandon_leaf': 1, 'abandon_leaves_consumed': 2}
+{'mode': 'frame', 'killed': 'after op 7', 'retry_result': 'signed', 'retry_leaf': 0, 'retry_leaves_consumed': 1, 'abandon_result': 'signed', 'abandon_leaf': 1, 'abandon_leaves_consumed': 2}
+{'mode': 'frame', 'killed': 'after op 8', 'retry_result': 'signed', 'retry_leaf': 0, 'retry_leaves_consumed': 1, 'abandon_result': 'signed', 'abandon_leaf': 1, 'abandon_leaves_consumed': 2}
+{'mode': 'frame', 'killed': 'generating', 'retry_result': 'signed', 'retry_leaf': 0, 'retry_leaves_consumed': 1, 'abandon_result': 'signed', 'abandon_leaf': 1, 'abandon_leaves_consumed': 2}
+{'mode': 'frame', 'killed': 'generated', 'retry_result': 'signed', 'retry_leaf': 0, 'retry_leaves_consumed': 1, 'abandon_result': 'signed', 'abandon_leaf': 1, 'abandon_leaves_consumed': 2}
+{'mode': 'frame', 'killed': 'released', 'retry_result': 'signed', 'retry_leaf': 0, 'retry_leaves_consumed': 1, 'abandon_result': 'signed', 'abandon_leaf': 1, 'abandon_leaves_consumed': 2}
+{'mode': 'recovery', 'killed': 'before op 1', 'retry_result': 'signed', 'retry_leaf': 0, 'retry_leaves_consumed': 1, 'abandon_result': 'signed', 'abandon_leaf': 0, 'abandon_leaves_consumed': 1}
+{'mode': 'recovery', 'killed': 'after op 1', 'retry_result': 'signed', 'retry_leaf': 0, 'retry_leaves_consumed': 1, 'abandon_result': 'signed', 'abandon_leaf': 0, 'abandon_leaves_consumed': 1}
+{'mode': 'recovery', 'killed': 'after op 2', 'retry_result': 'signed', 'retry_leaf': 0, 'retry_leaves_consumed': 1, 'abandon_result': 'signed', 'abandon_leaf': 0, 'abandon_leaves_consumed': 1}
+{'mode': 'recovery', 'killed': 'after op 3', 'retry_result': 'signed', 'retry_leaf': 0, 'retry_leaves_consumed': 1, 'abandon_result': 'signed', 'abandon_leaf': 1, 'abandon_leaves_consumed': 2}
+{'mode': 'recovery', 'killed': 'after op 4', 'retry_result': 'signed', 'retry_leaf': 0, 'retry_leaves_consumed': 1, 'abandon_result': 'signed', 'abandon_leaf': 1, 'abandon_leaves_consumed': 2}
+{'mode': 'recovery', 'killed': 'after op 5', 'retry_result': 'signed', 'retry_leaf': 0, 'retry_leaves_consumed': 1, 'abandon_result': 'signed', 'abandon_leaf': 1, 'abandon_leaves_consumed': 2}
+{'mode': 'recovery', 'killed': 'after op 6', 'retry_result': 'signed', 'retry_leaf': 0, 'retry_leaves_consumed': 1, 'abandon_result': 'signed', 'abandon_leaf': 1, 'abandon_leaves_consumed': 2}
+{'mode': 'recovery', 'killed': 'after op 7', 'retry_result': 'signed', 'retry_leaf': 0, 'retry_leaves_consumed': 1, 'abandon_result': 'signed', 'abandon_leaf': 1, 'abandon_leaves_consumed': 2}
+{'mode': 'recovery', 'killed': 'after op 8', 'retry_result': 'signed', 'retry_leaf': 0, 'retry_leaves_consumed': 1, 'abandon_result': 'signed', 'abandon_leaf': 1, 'abandon_leaves_consumed': 2}
+{'mode': 'recovery', 'killed': 'generating', 'retry_result': 'signed', 'retry_leaf': 0, 'retry_leaves_consumed': 1, 'abandon_result': 'signed', 'abandon_leaf': 1, 'abandon_leaves_consumed': 2}
+{'mode': 'recovery', 'killed': 'generated', 'retry_result': 'signed', 'retry_leaf': 0, 'retry_leaves_consumed': 1, 'abandon_result': 'signed', 'abandon_leaf': 1, 'abandon_leaves_consumed': 2}
+{'mode': 'recovery', 'killed': 'released', 'retry_result': 'signed', 'retry_leaf': 0, 'retry_leaves_consumed': 1, 'abandon_result': 'signed', 'abandon_leaf': 1, 'abandon_leaves_consumed': 2}
+perl -e 'alarm 1200; exec @ARGV' python3 $R/commands/p6-crash.py  $S   0.67s user 0.86s system 27% cpu 5.598 total
+exit=0

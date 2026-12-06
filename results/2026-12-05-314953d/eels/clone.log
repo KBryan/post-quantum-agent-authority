@@ -1,0 +1,2 @@
+$ git clone -q -b eips/bogota/eip-8141 https://github.com/ethereum/execution-specs eels
+exit=0 wall=7s

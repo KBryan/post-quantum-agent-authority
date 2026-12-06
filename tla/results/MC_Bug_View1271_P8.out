@@ -1,11 +1,11 @@
-TLC2 Version 2026.12.01.201816 (rev: faafd17)
-Running breadth-first search Model-Checking with fp 49 and seed 5155628405688717928 with 2 workers on 15 cores with 2731MB heap and 64MB offheap memory [pid: 56330] (Mac OS X 26.6.2 aarch64, Homebrew 17.0.21.1 64bit, MSBDiskFPSet, DiskStateQueue).
+TLC2 Version 2026.12.03.193208 (rev: 5073dc5)
+Running breadth-first search Model-Checking with fp 18 and seed 7226977293770995556 with 2 workers on 15 cores with 2731MB heap and 64MB offheap memory [pid: 33098] (Mac OS X 26.6.2 aarch64, Eclipse Adoptium 17.0.21.1 64bit, MSBDiskFPSet, DiskStateQueue).
 Parsing file <repo>/tla/MCAccount.tla
 Parsing file <repo>/tla/Account.tla
-Parsing file <tmp>/tlc-9940266594463554060/Naturals.tla (jar:file:<repo>/tla/tla2tools.jar!/tla2sany/StandardModules/Naturals.tla)
-Parsing file <tmp>/tlc-9940266594463554060/Sequences.tla (jar:file:<repo>/tla/tla2tools.jar!/tla2sany/StandardModules/Sequences.tla)
-Parsing file <tmp>/tlc-9940266594463554060/FiniteSets.tla (jar:file:<repo>/tla/tla2tools.jar!/tla2sany/StandardModules/FiniteSets.tla)
-Parsing file <tmp>/tlc-9940266594463554060/TLC.tla (jar:file:<repo>/tla/tla2tools.jar!/tla2sany/StandardModules/TLC.tla)
+Parsing file <tmp>/tlc-13777291579640616275/Naturals.tla (jar:file:<tools>/tla2tools.jar!/tla2sany/StandardModules/Naturals.tla)
+Parsing file <tmp>/tlc-13777291579640616275/Sequences.tla (jar:file:<tools>/tla2tools.jar!/tla2sany/StandardModules/Sequences.tla)
+Parsing file <tmp>/tlc-13777291579640616275/FiniteSets.tla (jar:file:<tools>/tla2tools.jar!/tla2sany/StandardModules/FiniteSets.tla)
+Parsing file <tmp>/tlc-13777291579640616275/TLC.tla (jar:file:<tools>/tla2tools.jar!/tla2sany/StandardModules/TLC.tla)
 Semantic processing of module Naturals
 Semantic processing of module Sequences
 Semantic processing of module FiniteSets
@@ -14,9 +14,9 @@ Semantic processing of module Account
 Semantic processing of module MCAccount
 Linting of module Account
 Linting of module MCAccount
-Starting... (2026-12-03 13:02:11)
+Starting... (2026-12-04 07:21:59)
 Computing initial states...
-Finished computing initial states: 1 distinct state generated at 2026-12-03 13:02:11.
+Finished computing initial states: 1 distinct state generated at 2026-12-04 07:21:59.
 Error: Invariant P8 is violated.
 Error: The behavior up to this point is:
 State 1: <Initial predicate>
@@ -27,12 +27,13 @@ State 1: <Initial predicate>
 /\ reorgs = 0
 /\ hnext = [mk1 |-> 0, mk2 |-> 0, ak1 |-> 0, ak2 |-> 0]
 
-State 2: <HonestSign([key |-> "ak1", t |-> [type |-> "Sig1271", msg |-> "m1", dom |-> "A", gid |-> 1, nonce |-> 0, target |-> "none", value |-> 0, aexp |-> 0, dkey |-> "none", gp |-> [scope |-> {}, maxPer |-> 0, budget |-> 0, uses |-> 0, va |-> 0, vu |-> 0], rtarget |-> 0, newKey |-> "none", deadline |-> 2]]) line 256, col 5 to line 261, col 39 of module Account>
+State 2: <HonestSign([key |-> "ak1", t |-> [type |-> "Sig1271", msg |-> "m1", dom |-> "A", inv |-> {}, gid |-> 1, nonce |-> 0, target |-> "none", value |-> 0, aexp |-> 0, dkey |-> "none", gp |-> [scope |-> {}, maxPer |-> 0, budget |-> 0, uses |-> 0, va |-> 0, vu |-> 0], rtarget |-> 0, newKey |-> "none", ikey |-> "none", deadline |-> 2]]) line 269, col 5 to line 274, col 39 of module Account>
 /\ signed = { [ key |-> "ak1",
     t |->
         [ type |-> "Sig1271",
           msg |-> "m1",
           dom |-> "A",
+          inv |-> {},
           gid |-> 1,
           nonce |-> 0,
           target |-> "none",
@@ -48,6 +49,7 @@ State 2: <HonestSign([key |-> "ak1", t |-> [type |-> "Sig1271", msg |-> "m1", do
                 vu |-> 0 ],
           rtarget |-> 0,
           newKey |-> "none",
+          ikey |-> "none",
           deadline |-> 2 ] ] }
 /\ now = 0
 /\ chain = <<>>
@@ -55,6 +57,7 @@ State 2: <HonestSign([key |-> "ak1", t |-> [type |-> "Sig1271", msg |-> "m1", do
         [ type |-> "Sig1271",
           msg |-> "m1",
           dom |-> "A",
+          inv |-> {},
           gid |-> 1,
           nonce |-> 0,
           target |-> "none",
@@ -70,6 +73,7 @@ State 2: <HonestSign([key |-> "ak1", t |-> [type |-> "Sig1271", msg |-> "m1", do
                 vu |-> 0 ],
           rtarget |-> 0,
           newKey |-> "none",
+          ikey |-> "none",
           deadline |-> 2 ],
     pk |-> "ak1",
     leaf |-> 0,
@@ -79,5 +83,5 @@ State 2: <HonestSign([key |-> "ak1", t |-> [type |-> "Sig1271", msg |-> "m1", do
 
 14 states generated, 14 distinct states found, 10 states left on queue.
 The depth of the complete state graph search is 3.
-Finished in 00s at (2026-12-03 13:02:11)
+Finished in 00s at (2026-12-04 07:21:59)
 exit=12 wall=0s

@@ -1,11 +1,11 @@
-TLC2 Version 2026.12.01.201816 (rev: faafd17)
-Running breadth-first search Model-Checking with fp 115 and seed 1393372255053425901 with 2 workers on 15 cores with 2731MB heap and 64MB offheap memory [pid: 56152] (Mac OS X 26.6.2 aarch64, Homebrew 17.0.21.1 64bit, MSBDiskFPSet, DiskStateQueue).
+TLC2 Version 2026.12.03.193208 (rev: 5073dc5)
+Running breadth-first search Model-Checking with fp 23 and seed 3520642768262335355 with 2 workers on 15 cores with 2731MB heap and 64MB offheap memory [pid: 32905] (Mac OS X 26.6.2 aarch64, Eclipse Adoptium 17.0.21.1 64bit, MSBDiskFPSet, DiskStateQueue).
 Parsing file <repo>/tla/MCAccount.tla
 Parsing file <repo>/tla/Account.tla
-Parsing file <tmp>/tlc-13796613358082765617/Naturals.tla (jar:file:<repo>/tla/tla2tools.jar!/tla2sany/StandardModules/Naturals.tla)
-Parsing file <tmp>/tlc-13796613358082765617/Sequences.tla (jar:file:<repo>/tla/tla2tools.jar!/tla2sany/StandardModules/Sequences.tla)
-Parsing file <tmp>/tlc-13796613358082765617/FiniteSets.tla (jar:file:<repo>/tla/tla2tools.jar!/tla2sany/StandardModules/FiniteSets.tla)
-Parsing file <tmp>/tlc-13796613358082765617/TLC.tla (jar:file:<repo>/tla/tla2tools.jar!/tla2sany/StandardModules/TLC.tla)
+Parsing file <tmp>/tlc-16229876071115811467/Naturals.tla (jar:file:<tools>/tla2tools.jar!/tla2sany/StandardModules/Naturals.tla)
+Parsing file <tmp>/tlc-16229876071115811467/Sequences.tla (jar:file:<tools>/tla2tools.jar!/tla2sany/StandardModules/Sequences.tla)
+Parsing file <tmp>/tlc-16229876071115811467/FiniteSets.tla (jar:file:<tools>/tla2tools.jar!/tla2sany/StandardModules/FiniteSets.tla)
+Parsing file <tmp>/tlc-16229876071115811467/TLC.tla (jar:file:<tools>/tla2tools.jar!/tla2sany/StandardModules/TLC.tla)
 Semantic processing of module Naturals
 Semantic processing of module Sequences
 Semantic processing of module FiniteSets
@@ -14,9 +14,9 @@ Semantic processing of module Account
 Semantic processing of module MCAccount
 Linting of module Account
 Linting of module MCAccount
-Starting... (2026-12-03 13:02:07)
+Starting... (2026-12-04 07:21:55)
 Computing initial states...
-Finished computing initial states: 1 distinct state generated at 2026-12-03 13:02:07.
+Finished computing initial states: 1 distinct state generated at 2026-12-04 07:21:56.
 Error: Invariant P8 is violated.
 Error: The behavior up to this point is:
 State 1: <Initial predicate>
@@ -27,7 +27,7 @@ State 1: <Initial predicate>
 /\ reorgs = 0
 /\ hnext = [mk1 |-> 0, mk2 |-> 0, ak1 |-> 0, ak2 |-> 0]
 
-State 2: <AdvSubmit line 300, col 9 to line 302, col 73 of module Account>
+State 2: <AdvSubmit line 313, col 9 to line 315, col 73 of module Account>
 /\ signed = {}
 /\ now = 0
 /\ chain = << [ src |-> "compromised",
@@ -66,21 +66,22 @@ State 2: <AdvSubmit line 300, col 9 to line 302, col 73 of module Account>
                     moved |-> 0,
                     count |-> 1 ] >>,
            epoch |-> 0,
-           master |-> <<1, "mk1">>,
            used |-> {},
+           master |-> <<1, "mk1">>,
            appr |->
                [ m1 |->
                      [ key |-> <<0, "none">>,
                        epoch |-> 0,
+                       leaf |-> 0,
                        gid |-> 0,
-                       exp |-> 0,
-                       leaf |-> 0 ] ] ],
+                       exp |-> 0 ] ] ],
      ev |->
          [ chain |-> <<2>>,
            op |->
                [ type |-> "Execute",
                  msg |-> "none",
                  dom |-> "A",
+                 inv |-> {},
                  gid |-> 2,
                  nonce |-> 0,
                  target |-> "t1",
@@ -96,12 +97,14 @@ State 2: <AdvSubmit line 300, col 9 to line 302, col 73 of module Account>
                        vu |-> 0 ],
                  rtarget |-> 0,
                  newKey |-> "none",
+                 ikey |-> "none",
                  deadline |-> 2 ],
            success |-> FALSE,
-           v |-> 1,
            leaf |-> 0,
-           item |-> <<"call", "t1">>,
+           burnt |-> {},
            kid |-> <<1, "ak2">>,
+           v |-> 1,
+           item |-> <<"call", "t1">>,
            alg |-> 1,
            ach |-> <<2>>,
            consumed |-> FALSE ] ] >>
@@ -111,5 +114,5 @@ State 2: <AdvSubmit line 300, col 9 to line 302, col 73 of module Account>
 
 20 states generated, 19 distinct states found, 15 states left on queue.
 The depth of the complete state graph search is 3.
-Finished in 00s at (2026-12-03 13:02:07)
+Finished in 00s at (2026-12-04 07:21:56)
 exit=12 wall=1s

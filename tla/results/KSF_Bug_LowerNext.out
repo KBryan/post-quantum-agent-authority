@@ -1,11 +1,11 @@
-TLC2 Version 2026.12.01.201816 (rev: faafd17)
-Running breadth-first search Model-Checking with fp 98 and seed 3745011315441746195 with 2 workers on 15 cores with 2731MB heap and 64MB offheap memory [pid: 59807] (Mac OS X 26.6.2 aarch64, Homebrew 17.0.21.1 64bit, MSBDiskFPSet, DiskStateQueue).
-Parsing file /Users/archimedes/Documents/GitHub/post-quantum-agent-authority/tla/KeyStoreFrame.tla
-Parsing file /Users/archimedes/Documents/GitHub/post-quantum-agent-authority/tla/KeyStore.tla
-Parsing file /private/var/folders/j2/1d889q1n46x2bn9n3htbj15m0000gn/T/tlc-18237292780097871971/Naturals.tla (jar:file:/Users/archimedes/Documents/GitHub/post-quantum-agent-authority/tla/tla2tools.jar!/tla2sany/StandardModules/Naturals.tla)
-Parsing file /private/var/folders/j2/1d889q1n46x2bn9n3htbj15m0000gn/T/tlc-18237292780097871971/FiniteSets.tla (jar:file:/Users/archimedes/Documents/GitHub/post-quantum-agent-authority/tla/tla2tools.jar!/tla2sany/StandardModules/FiniteSets.tla)
-Parsing file /private/var/folders/j2/1d889q1n46x2bn9n3htbj15m0000gn/T/tlc-18237292780097871971/TLC.tla (jar:file:/Users/archimedes/Documents/GitHub/post-quantum-agent-authority/tla/tla2tools.jar!/tla2sany/StandardModules/TLC.tla)
-Parsing file /private/var/folders/j2/1d889q1n46x2bn9n3htbj15m0000gn/T/tlc-18237292780097871971/Sequences.tla (jar:file:/Users/archimedes/Documents/GitHub/post-quantum-agent-authority/tla/tla2tools.jar!/tla2sany/StandardModules/Sequences.tla)
+TLC2 Version 2026.12.03.193208 (rev: 5073dc5)
+Running breadth-first search Model-Checking with fp 17 and seed 4121160415972176104 with 2 workers on 15 cores with 2731MB heap and 64MB offheap memory [pid: 44874] (Mac OS X 26.6.2 aarch64, Homebrew 17.0.21.1 64bit, MSBDiskFPSet, DiskStateQueue).
+Parsing file <repo>/tla/KeyStoreFrame.tla
+Parsing file <repo>/tla/KeyStore.tla
+Parsing file <tmp>/tlc-6020070427408741955/Naturals.tla (jar:file:<tools>/tla2tools.jar!/tla2sany/StandardModules/Naturals.tla)
+Parsing file <tmp>/tlc-6020070427408741955/FiniteSets.tla (jar:file:<tools>/tla2tools.jar!/tla2sany/StandardModules/FiniteSets.tla)
+Parsing file <tmp>/tlc-6020070427408741955/TLC.tla (jar:file:<tools>/tla2tools.jar!/tla2sany/StandardModules/TLC.tla)
+Parsing file <tmp>/tlc-6020070427408741955/Sequences.tla (jar:file:<tools>/tla2tools.jar!/tla2sany/StandardModules/Sequences.tla)
 Semantic processing of module Naturals
 Semantic processing of module Sequences
 Semantic processing of module FiniteSets
@@ -14,14 +14,15 @@ Semantic processing of module KeyStore
 Semantic processing of module KeyStoreFrame
 Linting of module KeyStore
 Linting of module KeyStoreFrame
-Starting... (2026-12-04 20:35:24)
+Starting... (2026-12-05 13:57:53)
 Computing initial states...
-Finished computing initial states: 1 distinct state generated at 2026-12-04 20:35:24.
+Finished computing initial states: 1 distinct state generated at 2026-12-05 13:57:53.
 Error: Action property MonoNext is violated.
 Error: The behavior up to this point is:
 State 1: <Initial predicate>
 /\ handed = {}
 /\ unreach = {}
+/\ withdrawn = {}
 /\ asked = (o1 :> <<0, 0>> @@ o2 :> <<0, 0>>)
 /\ disk = [ p |->
       [ next |-> 0,
@@ -73,9 +74,10 @@ State 1: <Initial predicate>
   floor |-> 0 ]
 /\ outages = 0
 
-State 2: <FrameReserve(o1,1) line 60, col 5 to line 85, col 63 of module KeyStoreFrame>
+State 2: <FrameReserve(o1,1) line 60, col 5 to line 89, col 74 of module KeyStoreFrame>
 /\ handed = {}
 /\ unreach = {}
+/\ withdrawn = {}
 /\ asked = (o1 :> <<2, 4>> @@ o2 :> <<0, 0>>)
 /\ disk = [ p |->
       [ next |-> 0,
@@ -127,9 +129,10 @@ State 2: <FrameReserve(o1,1) line 60, col 5 to line 85, col 63 of module KeyStor
   floor |-> 0 ]
 /\ outages = 0
 
-State 3: <FrameReserve(o2,0) line 60, col 5 to line 85, col 63 of module KeyStoreFrame>
+State 3: <FrameReserve(o2,0) line 60, col 5 to line 89, col 74 of module KeyStoreFrame>
 /\ handed = {}
 /\ unreach = {}
+/\ withdrawn = {}
 /\ asked = (o1 :> <<2, 4>> @@ o2 :> <<0, 2>>)
 /\ disk = [ p |->
       [ next |-> 0,
@@ -183,5 +186,5 @@ State 3: <FrameReserve(o2,0) line 60, col 5 to line 85, col 63 of module KeyStor
 
 67 states generated, 51 distinct states found, 42 states left on queue.
 The depth of the complete state graph search is 4.
-Finished in 00s at (2026-12-04 20:35:24)
+Finished in 00s at (2026-12-05 13:57:53)
 exit=13 wall=0s

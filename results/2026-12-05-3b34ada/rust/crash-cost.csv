@@ -1,0 +1,25 @@
+mode,killed,retry_result,retry_leaf,retry_leaves_consumed,abandon_result,abandon_leaf,abandon_leaves_consumed
+frame,before op 1,signed,0,1,signed,0,1
+frame,after op 1,signed,0,1,signed,0,1
+frame,after op 2,signed,0,1,signed,0,1
+frame,after op 3,signed,0,1,signed,1,2
+frame,after op 4,signed,0,1,signed,1,2
+frame,after op 5,signed,0,1,signed,1,2
+frame,after op 6,signed,0,1,signed,1,2
+frame,after op 7,signed,0,1,signed,1,2
+frame,after op 8,signed,0,1,signed,1,2
+frame,generating,signed,0,1,signed,1,2
+frame,generated,signed,0,1,signed,1,2
+frame,released,signed,0,1,signed,1,2
+recovery,before op 1,signed,0,1,signed,0,1
+recovery,after op 1,signed,0,1,signed,0,1
+recovery,after op 2,signed,0,1,signed,0,1
+recovery,after op 3,signed,0,1,signed,1,2
+recovery,after op 4,signed,0,1,signed,1,2
+recovery,after op 5,signed,0,1,signed,1,2
+recovery,after op 6,signed,0,1,signed,1,2
+recovery,after op 7,signed,0,1,signed,1,2
+recovery,after op 8,signed,0,1,signed,1,2
+recovery,generating,signed,0,1,signed,1,2
+recovery,generated,signed,0,1,signed,1,2
+recovery,released,signed,0,1,signed,1,2

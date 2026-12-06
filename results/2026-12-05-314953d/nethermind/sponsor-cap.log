@@ -1,0 +1,13 @@
+$ eels/.venv/bin/python frame/nethermind_run.py sponsor-cap --rpc http://127.0.0.1:8546
+WARNING:T8N:Transaction 0 failed: FrameTransactionExecutionError('VERIFY frame failed')
+{"label": "contract-sponsor: account 1, sponsored transaction", "account": "0x9a9b000000000000000000000000000000000400", "eels_alone": "included", "pool": "refused", "pool_error": "frame transaction validation-prefix simulation failed, validation-prefix simulation timed out", "expect": "accepted", "ok": false}
+{"label": "contract-sponsor: account 2, sponsored transaction", "account": "0x9a9b000000000000000000000000000000000401", "eels_alone": "included", "pool": "accepted", "pool_error": null, "expect": "refused", "ok": false}
+{"label": "contract-sponsor: account 2, sponsored rotation", "account": "0x9a9b000000000000000000000000000000000401", "eels_alone": "included", "pool": "refused", "pool_error": "replacement transaction underpriced", "expect": "refused", "ok": true}
+{"label": "eoa-sponsor: account 3, sponsored transaction", "account": "0x9a9b000000000000000000000000000000000402", "eels_alone": "included", "pool": "accepted", "pool_error": null, "expect": "accepted", "ok": true}
+{"label": "eoa-sponsor: account 4, sponsored rotation", "account": "0x9a9b000000000000000000000000000000000403", "eels_alone": "included", "pool": "accepted", "pool_error": null, "expect": "accepted", "ok": true}
+{"label": "sig-sponsor: account 5, entry 1 by another key", "account": "0x9a9b000000000000000000000000000000000404", "eels_alone": "rejected", "pool": "refused", "pool_error": "frame transaction validation-prefix simulation failed, validation prefix frame reverted", "expect": "refused", "ok": true}
+{"label": "sig-sponsor: account 6, authorised sponsored rotation", "account": "0x9a9b000000000000000000000000000000000405", "eels_alone": "included", "pool": "accepted", "pool_error": null, "expect": "accepted", "ok": true}
+{"label": "sig-sponsor: account 7, authorised sponsored transaction", "account": "0x9a9b000000000000000000000000000000000406", "eels_alone": "included", "pool": "refused", "pool_error": "non-canonical paymaster already sponsors the maximum number of pending frame transactions", "expect": "refused", "ok": true}
+txpool_status {'pending': '0x4', 'queued': '0x0'}
+all as expected: False
+exit=0 wall=2s

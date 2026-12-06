@@ -1,0 +1,204 @@
+TLC2 Version 2026.12.03.193208 (rev: 5073dc5)
+Running breadth-first search Model-Checking with fp 41 and seed -7053819610330255505 with 2 workers on 15 cores with 2731MB heap and 64MB offheap memory [pid: 78618] (Mac OS X 26.6.2 aarch64, Homebrew 17.0.21.1 64bit, MSBDiskFPSet, DiskStateQueue).
+Parsing file <repo>/tla/KeyStoreRepair.tla
+Parsing file <repo>/tla/KeyStoreSig.tla
+Parsing file <repo>/tla/KeyStore.tla
+Parsing file <tmp>/tlc-9108111066645924971/Naturals.tla (jar:file:<tools>/tla2tools.jar!/tla2sany/StandardModules/Naturals.tla)
+Parsing file <tmp>/tlc-9108111066645924971/FiniteSets.tla (jar:file:<tools>/tla2tools.jar!/tla2sany/StandardModules/FiniteSets.tla)
+Parsing file <tmp>/tlc-9108111066645924971/TLC.tla (jar:file:<tools>/tla2tools.jar!/tla2sany/StandardModules/TLC.tla)
+Parsing file <tmp>/tlc-9108111066645924971/Sequences.tla (jar:file:<tools>/tla2tools.jar!/tla2sany/StandardModules/Sequences.tla)
+Semantic processing of module Naturals
+Semantic processing of module Sequences
+Semantic processing of module FiniteSets
+Semantic processing of module TLC
+Semantic processing of module KeyStore
+Semantic processing of module KeyStoreSig
+Semantic processing of module KeyStoreRepair
+Linting of module KeyStore
+Linting of module KeyStoreSig
+Linting of module KeyStoreRepair
+Starting... (2026-12-05 21:44:41)
+Computing initial states...
+Finished computing initial states: 1 distinct state generated at 2026-12-05 21:44:41.
+Error: Invariant Can_Repaired is violated.
+Error: The behavior up to this point is:
+State 1: <Initial predicate>
+/\ regen = FALSE
+/\ unreach = {}
+/\ withdrawn = {}
+/\ upgrades = 0
+/\ wipes = 0
+/\ disk = [ p |-> [next |-> 0, bound |-> (0 :> NoOp @@ 1 :> NoOp), floor |-> 0],
+  w |-> [next |-> 0, bound |-> (0 :> NoOp @@ 1 :> NoOp), floor |-> 0] ]
+/\ lock = NoOp
+/\ restores = 0
+/\ req = ( o1 :>
+      [ pc |-> "idle",
+        leaf |-> 0,
+        snap |-> [next |-> 0, bound |-> (0 :> NoOp @@ 1 :> NoOp), floor |-> 0],
+        todo |-> {},
+        writing |-> FALSE ] @@
+  o2 :>
+      [ pc |-> "idle",
+        leaf |-> 0,
+        snap |-> [next |-> 0, bound |-> (0 :> NoOp @@ 1 :> NoOp), floor |-> 0],
+        todo |-> {},
+        writing |-> FALSE ] )
+/\ jumped = {}
+/\ missing = {}
+/\ released = {}
+/\ halted = FALSE
+/\ ack = {}
+/\ ctxRun = "x1"
+/\ crashes = 0
+/\ onchain = {}
+/\ lost = {}
+/\ up = TRUE
+/\ skipped = {}
+/\ everRestored = {}
+/\ ackBound = {}
+/\ nbackups = 0
+/\ everBound = {}
+/\ backups = {[next |-> 0, bound |-> (0 :> NoOp @@ 1 :> NoOp), floor |-> 0]}
+/\ wb = {}
+/\ gen = {}
+/\ rollbackDetected = FALSE
+/\ mem = [next |-> 0, bound |-> (0 :> NoOp @@ 1 :> NoOp), floor |-> 0]
+/\ outages = 0
+
+State 2: <NextR line 94, col 8 to line 103, col 34 of module KeyStoreRepair>
+/\ regen = FALSE
+/\ unreach = {}
+/\ withdrawn = {}
+/\ upgrades = 0
+/\ wipes = 0
+/\ disk = [ p |-> [next |-> 0, bound |-> (0 :> NoOp @@ 1 :> NoOp), floor |-> 0],
+  w |-> [next |-> 0, bound |-> (0 :> NoOp @@ 1 :> NoOp), floor |-> 0] ]
+/\ lock = NoOp
+/\ restores = 0
+/\ req = ( o1 :>
+      [ pc |-> "idle",
+        leaf |-> 0,
+        snap |-> [next |-> 0, bound |-> (0 :> NoOp @@ 1 :> NoOp), floor |-> 0],
+        todo |-> {},
+        writing |-> FALSE ] @@
+  o2 :>
+      [ pc |-> "idle",
+        leaf |-> 0,
+        snap |-> [next |-> 0, bound |-> (0 :> NoOp @@ 1 :> NoOp), floor |-> 0],
+        todo |-> {},
+        writing |-> FALSE ] )
+/\ jumped = {}
+/\ missing = {}
+/\ released = {}
+/\ halted = FALSE
+/\ ack = {}
+/\ ctxRun = "x1"
+/\ crashes = 1
+/\ onchain = {}
+/\ lost = {}
+/\ up = FALSE
+/\ skipped = {}
+/\ everRestored = {}
+/\ ackBound = {}
+/\ nbackups = 0
+/\ everBound = {}
+/\ backups = {[next |-> 0, bound |-> (0 :> NoOp @@ 1 :> NoOp), floor |-> 0]}
+/\ wb = {}
+/\ gen = {}
+/\ rollbackDetected = FALSE
+/\ mem = [next |-> 0, bound |-> (0 :> NoOp @@ 1 :> NoOp), floor |-> 0]
+/\ outages = 0
+
+State 3: <Wipe("p") line 62, col 5 to line 67, col 86 of module KeyStoreRepair>
+/\ regen = FALSE
+/\ unreach = {}
+/\ withdrawn = {}
+/\ upgrades = 0
+/\ wipes = 1
+/\ disk = [ p |-> [next |-> 0, bound |-> (0 :> NoOp @@ 1 :> NoOp), floor |-> 0],
+  w |-> [next |-> 0, bound |-> (0 :> NoOp @@ 1 :> NoOp), floor |-> 0] ]
+/\ lock = NoOp
+/\ restores = 0
+/\ req = ( o1 :>
+      [ pc |-> "idle",
+        leaf |-> 0,
+        snap |-> [next |-> 0, bound |-> (0 :> NoOp @@ 1 :> NoOp), floor |-> 0],
+        todo |-> {},
+        writing |-> FALSE ] @@
+  o2 :>
+      [ pc |-> "idle",
+        leaf |-> 0,
+        snap |-> [next |-> 0, bound |-> (0 :> NoOp @@ 1 :> NoOp), floor |-> 0],
+        todo |-> {},
+        writing |-> FALSE ] )
+/\ jumped = {}
+/\ missing = {"p"}
+/\ released = {}
+/\ halted = FALSE
+/\ ack = {}
+/\ ctxRun = "x1"
+/\ crashes = 1
+/\ onchain = {}
+/\ lost = {}
+/\ up = FALSE
+/\ skipped = {}
+/\ everRestored = {}
+/\ ackBound = {}
+/\ nbackups = 0
+/\ everBound = {}
+/\ backups = {[next |-> 0, bound |-> (0 :> NoOp @@ 1 :> NoOp), floor |-> 0]}
+/\ wb = {}
+/\ gen = {}
+/\ rollbackDetected = FALSE
+/\ mem = [next |-> 0, bound |-> (0 :> NoOp @@ 1 :> NoOp), floor |-> 0]
+/\ outages = 0
+
+State 4: <NextR line 105, col 8 to line 106, col 74 of module KeyStoreRepair>
+/\ regen = FALSE
+/\ unreach = {}
+/\ withdrawn = {}
+/\ upgrades = 0
+/\ wipes = 1
+/\ disk = [ p |-> [next |-> 0, bound |-> (0 :> NoOp @@ 1 :> NoOp), floor |-> 0],
+  w |-> [next |-> 0, bound |-> (0 :> NoOp @@ 1 :> NoOp), floor |-> 0] ]
+/\ lock = NoOp
+/\ restores = 1
+/\ req = ( o1 :>
+      [ pc |-> "idle",
+        leaf |-> 0,
+        snap |-> [next |-> 0, bound |-> (0 :> NoOp @@ 1 :> NoOp), floor |-> 0],
+        todo |-> {},
+        writing |-> FALSE ] @@
+  o2 :>
+      [ pc |-> "idle",
+        leaf |-> 0,
+        snap |-> [next |-> 0, bound |-> (0 :> NoOp @@ 1 :> NoOp), floor |-> 0],
+        todo |-> {},
+        writing |-> FALSE ] )
+/\ jumped = {}
+/\ missing = {}
+/\ released = {}
+/\ halted = FALSE
+/\ ack = {}
+/\ ctxRun = "x1"
+/\ crashes = 1
+/\ onchain = {}
+/\ lost = {}
+/\ up = FALSE
+/\ skipped = {}
+/\ everRestored = {"p"}
+/\ ackBound = {}
+/\ nbackups = 0
+/\ everBound = {}
+/\ backups = {[next |-> 0, bound |-> (0 :> NoOp @@ 1 :> NoOp), floor |-> 0]}
+/\ wb = {}
+/\ gen = {}
+/\ rollbackDetected = FALSE
+/\ mem = [next |-> 0, bound |-> (0 :> NoOp @@ 1 :> NoOp), floor |-> 0]
+/\ outages = 0
+
+179 states generated, 98 distinct states found, 61 states left on queue.
+The depth of the complete state graph search is 5.
+Finished in 00s at (2026-12-05 21:44:41)
+exit=12 wall=1s

@@ -19,14 +19,28 @@
 //!
 //! `next = max(next_r)`; bound maps are united, and two different digests for the same
 //! leaf is [`Error::Equivocation`] (the store refuses every operation). A leaf is
-//! `Reserved` only if no replica considers it burnt. Replicas that disagree on `next`
+//! `Reserved` only if every replica has it `Reserved`; a leaf the replicas disagree on is
+//! burnt, never reassigned. Replicas that disagree on `next`
 //! produce a [`Warning::RollbackDetected`] and are rewritten from the merged state.
 //!
 //! A reachable replica with no state file, while another replica has one, is refused with
 //! [`Error::ReplicaStateMissing`]: a wiped witness next to a rolled-back primary would
 //! otherwise let the store continue from a stale `next`. Opening with
 //! [`OpenOptions::repair_missing_replicas`] naming such replicas rewrites them once, during
-//! the open, after the operator has checked that no replica was rolled back.
+//! the open. A replica the state files record (one that was written to and has since lost
+//! its state file) is rewritten only if a witness they record still has its state file:
+//! witnesses are never rolled back (A-MONO), so the merge then contains every acknowledged
+//! consumption. If only the primary survives, nothing local can tell whether it was rolled
+//! back, and the open fails with [`Error::NoSurvivingWitness`] whatever the options say.
+//! A replica the state files do not record (a witness just added) is initialised from the
+//! replicas present, as before.
+//!
+//! Each state file also records the replica set it was written to. A replica recorded by
+//! any reachable replica but missing from the configured set (deleted from `key.json`, or
+//! a later `--witness` left off) is refused with [`Error::ReplicaDropped`] until the
+//! operator retires it explicitly ([`OpenOptions::retire_replicas`]). Without this, the
+//! store would open on fewer replicas with no warning, and a rolled-back primary would go
+//! unnoticed.
 //!
 //! # Frame-transaction keys (EIP-8141)
 //!
@@ -58,7 +72,17 @@ pub const SEED_FILE: &str = "seed.bin";
 pub const TREE_FILE: &str = "tree.cache";
 pub const LOCK_FILE: &str = ".pqaa.lock";
 const SEED_MAGIC: &[u8; 8] = b"PQAASD01";
-const STATE_MAGIC: &[u8; 8] = b"PQAAST01";
+/// State file format v1: no recorded replica set. Still read; rewritten as v2.
+const STATE_MAGIC_V1: &[u8; 8] = b"PQAAST01";
+/// State file format v2: v1 plus the replica set the state was written to. Still read;
+/// rewritten as v3.
+const STATE_MAGIC_V2: &[u8; 8] = b"PQAAST02";
+/// State file format v3: v2 plus every replica ever recorded as the primary (Phase 8 third
+/// review: a former primary must never count as a surviving witness).
+const STATE_MAGIC: &[u8; 8] = b"PQAAST03";
+/// A retired replica's state file is overwritten with `RETIRED_MAGIC ‖ keyId` (Phase 8 R3a):
+/// the replica can never be used again, and deleting the file only makes it a lost replica.
+const RETIRED_MAGIC: &[u8; 8] = b"PQAARTRD";
 
 /// Default exhaustion reserve: the last leaf of a master key is kept for `Rotate`.
 pub const DEFAULT_RESERVED_TAIL: u32 = 1;
@@ -100,6 +124,39 @@ pub enum Error {
     ReplicaStateMissing {
         missing: Vec<PathBuf>,
         present: Vec<(PathBuf, u32)>,
+    },
+    /// A replica recorded in the state files has lost its state file, or is being retired,
+    /// and no recorded witness that stays has a state file: only the primary survives. The primary may have been rolled back
+    /// (a restored backup), and nothing local can tell: neither its `next` nor a comparison
+    /// with the on-chain nonce sees a signature that was released but not included (G2,
+    /// G2b). Repairing from it could sign a used leaf again, so no option allows it. No
+    /// state file was written. The key must not sign again: rotate it (an operational key)
+    /// or treat it as lost (a recovery key).
+    NoSurvivingWitness {
+        lost: Vec<PathBuf>,
+        present: Vec<(PathBuf, u32)>,
+    },
+    /// A configured replica was retired from this key's replica set (its state file is the
+    /// tombstone that retiring writes). Its state stopped receiving writes when it was retired, so it is
+    /// no evidence of what was consumed since, and a store that uses it is a second store for
+    /// the seed (G3). No state file was written. Remove it from the configuration.
+    ReplicaRetired {
+        replica: PathBuf,
+    },
+    /// The replica set has no witness: only the primary. Spec §7.2 requires a primary and at
+    /// least one witness on an independent medium, because a single replica can be rolled
+    /// back (snapshot, backup restore, VM clone) and then sign a used leaf again. Nothing
+    /// was created, read into the store or written. Configure a witness, or pass
+    /// [`KeygenOptions::insecure_no_witness`] / [`OpenOptions::insecure_no_witness`].
+    NoWitness,
+    /// A replica recorded in the state files is not among the configured replicas (it was
+    /// deleted from `key.json`, or a witness added with `--witness` was left off). Opening
+    /// on fewer replicas would lose the rollback evidence they hold. No state file was
+    /// written. Pass the replica again, or retire it explicitly
+    /// ([`OpenOptions::retire_replicas`]).
+    ReplicaDropped {
+        dropped: Vec<PathBuf>,
+        configured: Vec<PathBuf>,
     },
     /// Two replicas bind `leaf` to different digests. The store refuses to sign.
     Equivocation {
@@ -156,6 +213,12 @@ pub enum Error {
         reason: lms::LmsError,
     },
     Random(String),
+    /// `key.json` does not record a signing context this implementation supports: a
+    /// `version` other than [`META_VERSION`], or a `context` other than [`SIGNING_CONTEXT`].
+    /// Signing under another key derivation, randomiser derivation or encoding could produce
+    /// a second signature value for a leaf that is already bound (AP2 condition 5), so the
+    /// store refuses to open. Nothing was read into the store or written.
+    UnsupportedContext(String),
 }
 
 impl fmt::Display for Error {
@@ -185,6 +248,55 @@ impl fmt::Display for Error {
                     "); refusing to continue. If no replica was rolled back (or a witness was just added), \
                      reopen naming each of them for repair (CLI: status or sync with \
                      --repair-missing-replica DIR) to rewrite them"
+                )
+            }
+            Self::NoSurvivingWitness { lost, present } => {
+                write!(f, "replica(s) recorded for this key have lost their state file or are being retired: ")?;
+                for (i, p) in lost.iter().enumerate() {
+                    write!(f, "{}{}", if i > 0 { ", " } else { "" }, p.display())?;
+                }
+                write!(f, " (replicas with a state file:")?;
+                for (p, next) in present {
+                    write!(f, " {}: next={next}", p.display())?;
+                }
+                write!(
+                    f,
+                    "); no recorded witness survives, so nothing local can show that the primary \
+                     was not rolled back, and a released signature that was never included is \
+                     invisible to the on-chain nonce. Refusing to continue; no repair option \
+                     overrides this. Do not sign with this key again: rotate it, or for a \
+                     recovery key treat recovery as lost"
+                )
+            }
+            Self::ReplicaRetired { replica } => write!(
+                f,
+                "replica {} was retired from this key's replica set; refusing to use it (it \
+                 is no evidence of what was consumed since, and using it would make a second \
+                 store for the seed). Remove it from {META_FILE} and from --witness",
+                replica.display()
+            ),
+            Self::NoWitness => write!(
+                f,
+                "no witness replica: spec §7.2 requires a primary and at least one witness on an \
+                 independent medium, since a single replica can be rolled back and then sign a \
+                 used leaf again. Pass --witness DIR (for an existing key, also \
+                 --repair-missing-replica DIR once to initialise it), or --insecure-no-witness \
+                 to accept that risk for this call only"
+            ),
+            Self::ReplicaDropped { dropped, configured } => {
+                write!(f, "replica(s) recorded in the state files but not configured: ")?;
+                for (i, p) in dropped.iter().enumerate() {
+                    write!(f, "{}{}", if i > 0 { ", " } else { "" }, p.display())?;
+                }
+                write!(f, " (configured:")?;
+                for p in configured {
+                    write!(f, " {}", p.display())?;
+                }
+                write!(
+                    f,
+                    "); refusing to continue on fewer replicas. Pass each of them with --witness \
+                     (or list it in {META_FILE}), or, if it is really gone and no replica was rolled \
+                     back, reopen retiring it (CLI: status or sync with --retire-replica DIR)"
                 )
             }
             Self::Equivocation { leaf, a, b } => write!(
@@ -222,6 +334,7 @@ impl fmt::Display for Error {
                 "signature for leaf {leaf} failed self-verification ({reason}); not released. Delete {TREE_FILE} to rebuild the tree cache"
             ),
             Self::Random(s) => write!(f, "OS random number generator failed: {s}"),
+            Self::UnsupportedContext(r) => write!(f, "unsupported signing context in {META_FILE}: {r}; refusing to open"),
         }
     }
 }
@@ -270,12 +383,24 @@ impl fmt::Display for Warning {
 #[derive(Clone, Debug, Default)]
 pub struct OpenOptions {
     /// Replica directories (the primary or witnesses) that may be rewritten from the other
-    /// replicas if they have no state file, during this open only. Use it after checking
-    /// that no replica was rolled back, or when a witness has just been added. A missing
+    /// replicas if they have no state file, during this open only: a witness just added, or
+    /// a replica that lost its state file while a recorded witness kept its own. A missing
     /// replica that is not named here makes the open fail with
     /// [`Error::ReplicaStateMissing`], so adding a witness cannot also repair a wiped one.
-    /// Every path must be one of the store's replicas.
+    /// A recorded replica can never be repaired from the primary alone
+    /// ([`Error::NoSurvivingWitness`]). Every path must be one of the store's replicas.
     pub repair_missing_replicas: Vec<PathBuf>,
+    /// Replica directories recorded in the state files that may be dropped from the
+    /// replica set, during this open only. Each must be recorded and not configured. Use
+    /// it only for a replica that is really gone (or has moved), after checking that no
+    /// remaining replica was rolled back. Without it, a recorded replica that is not
+    /// configured makes the open fail with [`Error::ReplicaDropped`].
+    pub retire_replicas: Vec<PathBuf>,
+    /// Open even if the replica set (recorded witnesses plus `extra_witnesses`) holds no
+    /// witness. Insecure: see [`Error::NoWitness`]. It applies to this open only and is
+    /// never persisted, so every use must state it again. Without it such an open fails
+    /// with [`Error::NoWitness`].
+    pub insecure_no_witness: bool,
 }
 
 // ---------------------------------------------------------------------------------------
@@ -308,6 +433,11 @@ struct State {
     next: u32,
     reserved: BTreeSet<u32>,
     bound: BTreeMap<u32, Digest32>,
+    /// Canonical paths of the replicas this state was written to (empty in a v1 file).
+    replicas: BTreeSet<String>,
+    /// Canonical paths of every replica ever recorded as the primary; `None` in a v1 or v2
+    /// file, which does not record roles.
+    primaries: Option<BTreeSet<String>>,
 }
 
 impl State {
@@ -323,7 +453,14 @@ impl State {
         }
     }
 
-    /// `magic ‖ keyId ‖ u32 next ‖ u32 #reserved ‖ u32* ‖ u32 #bound ‖ (u32 ‖ digest)* ‖ sha256`
+    /// The leaf state, without the replica set.
+    fn leaves(&self) -> (u32, &BTreeSet<u32>, &BTreeMap<u32, Digest32>) {
+        (self.next, &self.reserved, &self.bound)
+    }
+
+    /// `magic ‖ keyId ‖ u32 next ‖ u32 #reserved ‖ u32* ‖ u32 #bound ‖ (u32 ‖ digest)*
+    /// ‖ u32 #replicas ‖ (u32 len ‖ utf8 path)* ‖ u32 #primaries ‖ (u32 len ‖ utf8 path)*
+    /// ‖ sha256` (v3)
     fn encode(&self, key_id: &Digest32) -> Vec<u8> {
         let mut b = Vec::with_capacity(84 + 4 * self.reserved.len() + 36 * self.bound.len());
         b.extend_from_slice(STATE_MAGIC);
@@ -338,6 +475,17 @@ impl State {
             b.extend_from_slice(&n.to_be_bytes());
             b.extend_from_slice(d);
         }
+        b.extend_from_slice(&(self.replicas.len() as u32).to_be_bytes());
+        for r in &self.replicas {
+            b.extend_from_slice(&(r.len() as u32).to_be_bytes());
+            b.extend_from_slice(r.as_bytes());
+        }
+        let primaries = self.primaries.clone().unwrap_or_default();
+        b.extend_from_slice(&(primaries.len() as u32).to_be_bytes());
+        for r in &primaries {
+            b.extend_from_slice(&(r.len() as u32).to_be_bytes());
+            b.extend_from_slice(r.as_bytes());
+        }
         let sum: [u8; 32] = Sha256::digest(&b).into();
         b.extend_from_slice(&sum);
         b
@@ -351,9 +499,12 @@ impl State {
         if Sha256::digest(body).as_slice() != sum {
             return Err("checksum mismatch".into());
         }
-        if &body[..8] != STATE_MAGIC {
-            return Err("bad magic".into());
-        }
+        let version = match &body[..8] {
+            m if m == STATE_MAGIC => 3,
+            m if m == STATE_MAGIC_V2 => 2,
+            m if m == STATE_MAGIC_V1 => 1,
+            _ => return Err("bad magic".into()),
+        };
         if &body[8..40] != key_id {
             return Err("state file belongs to a different key".into());
         }
@@ -393,10 +544,29 @@ impl State {
             let d = take(&mut off, 32)?;
             bound.insert(n, d.try_into().expect("32 bytes"));
         }
+        let paths = |off: &mut usize| -> Result<BTreeSet<String>, String> {
+            let n = u32_at(off)? as usize;
+            let mut out = BTreeSet::new();
+            let mut prev: Option<String> = None;
+            for _ in 0..n {
+                let len = u32_at(off)? as usize;
+                let r = std::str::from_utf8(take(off, len)?)
+                    .map_err(|_| "replica path not UTF-8")?
+                    .to_string();
+                if r.is_empty() || prev.as_ref().is_some_and(|p| p >= &r) {
+                    return Err("replica set empty path or not sorted".into());
+                }
+                prev = Some(r.clone());
+                out.insert(r);
+            }
+            Ok(out)
+        };
+        let replicas = if version >= 2 { paths(&mut off)? } else { BTreeSet::new() };
+        let primaries = if version >= 3 { Some(paths(&mut off)?) } else { None };
         if off != body.len() {
             return Err("trailing bytes".into());
         }
-        Ok(Self { next, reserved, bound })
+        Ok(Self { next, reserved, bound, replicas, primaries })
     }
 }
 
@@ -431,23 +601,91 @@ fn merge(replicas: &[Option<State>]) -> Result<State, Error> {
             }
         }
     }
-    let reserved = present
+    // A leaf stays `Reserved` only if every replica records it as `Reserved`. A leaf that
+    // some replica has `Reserved` and another has `Free` or `Burnt` is ambiguous: the
+    // disagreeing replica may have been rolled back past a binding that no other replica
+    // saw. Binding it now could later meet that binding again, when the rolled-back state
+    // returns, and the store would halt on Equivocation (TLC: `KSS_AMONO_Adopt`). So it is
+    // burnt, never reassigned. `reserve` returns a leaf only after every replica has it, so
+    // a returned reservation is lost only when a replica is later rolled back (or a store
+    // is repaired from such a replica); the caller then reserves again.
+    let reserved = present[0]
+        .reserved
         .iter()
-        .flat_map(|s| s.reserved.iter().copied())
+        .copied()
         .filter(|n| !bound.contains_key(n))
-        .filter(|&n| present.iter().all(|s| s.leaf(n) != LeafState::Burnt))
+        .filter(|n| present.iter().all(|s| s.reserved.contains(n)))
         .collect();
-    Ok(State { next, reserved, bound })
+    let replicas = present.iter().flat_map(|s| s.replicas.iter().cloned()).collect();
+    // Roles are known only if every present file records them (v3); then they are united.
+    let primaries = present.iter().try_fold(BTreeSet::new(), |mut acc, s| {
+        acc.extend(s.primaries.as_ref()?.iter().cloned());
+        Some(acc)
+    });
+    Ok(State { next, reserved, bound, replicas, primaries })
 }
 
 // ---------------------------------------------------------------------------------------
 // Files
 // ---------------------------------------------------------------------------------------
 
+/// `key.json` format version. Version 2 adds the signing context; version 1 records none
+/// and is refused ([`Error::UnsupportedContext`]).
+pub const META_VERSION: u32 = 2;
+
+/// The cryptographic context a signature value depends on, besides the key material and
+/// the types (AP2 condition 5). Recorded in `key.json` at keygen and compared on every
+/// open: a store whose recorded context differs from what this implementation computes is
+/// refused, so an upgrade that changes any of these cannot regenerate a different value
+/// for an already bound leaf.
+///
+/// The identifiers are labels; `known_answer` makes the check behavioural: open recomputes
+/// it with the running code, so a changed derivation is refused even if its label was not
+/// changed. It covers the LM-OTS layer only; the LMS and HSS framing and the message mapping
+/// rest on their labels (and on the committed test vectors, `tests/vectors_cli.rs`).
+///
+/// The key's other context is already recorded and checked: the LMS and LM-OTS types and
+/// the tree identifier `I` (in `publicKey`, checked against the seed file), and the key id.
+/// SEED is tied to the public key leaf by leaf: before signing with leaf `q`, `sign`
+/// recomputes `q`'s leaf node from SEED and compares it with the tree, which the root
+/// authenticates.
+#[derive(Clone, Debug, PartialEq, Eq, Serialize, Deserialize)]
+#[serde(rename_all = "camelCase", deny_unknown_fields)]
+pub struct SigningContext {
+    /// LM-OTS private key derivation from SEED.
+    pub key_derivation: String,
+    /// Derivation of the LM-OTS randomiser `C`.
+    pub randomiser: String,
+    /// Public key and signature encoding.
+    pub encoding: String,
+    /// What is signed for a bound digest `D`: `D` itself, as the LMS message.
+    pub message: String,
+    /// `0x`-hex [`lms::PrivateKey::context_known_answer`] for the key's types.
+    pub known_answer: String,
+}
+
+/// The only context this implementation supports (`rust/src/lms.rs`):
+/// * `x_q[i] = H(I ‖ u32(q) ‖ u16(i) ‖ u8(0xFF) ‖ SEED)` (RFC 8554 Appendix A);
+/// * `C = H(I ‖ u32(q) ‖ u16(0xFFFD) ‖ u8(0xFF) ‖ SEED)` (spec §3.3);
+/// * one-level HSS encodings of RFC 8554 §6 (spec §3.2);
+/// * the bound 32-byte digest is the LMS message, unchanged;
+///
+/// with the known answer for `lms` and `ots`, computed now by this code.
+pub fn signing_context(lms: LmsType, ots: OtsType) -> SigningContext {
+    SigningContext {
+        key_derivation: "rfc8554-appendix-a".into(),
+        randomiser: "pqaa-seed-fffd-v1".into(),
+        encoding: "rfc8554-hss-l1".into(),
+        message: "digest32-raw".into(),
+        known_answer: format!("0x{}", hex::encode(PrivateKey::context_known_answer(lms, ots))),
+    }
+}
+
 #[derive(Serialize, Deserialize)]
 #[serde(rename_all = "camelCase", deny_unknown_fields)]
 struct Meta {
     version: u32,
+    context: SigningContext,
     lms_type: String,
     ots_type: String,
     public_key: String,
@@ -498,10 +736,18 @@ pub struct KeygenOptions {
     /// Number of final leaves that only [`KeyStore::reserve_for_rotation`] may hand out.
     pub reserved_tail: u32,
     /// Fixed `(SEED, I)` for deterministic tests; `None` draws from the OS CSPRNG.
+    /// Never set this for a real key, and never create two stores from one seed: each store
+    /// tracks its leaves alone, so together they can sign one leaf twice. That is one-time-key
+    /// reuse, which enables forgery (spec §7.4).
     pub seed: Option<([u8; 32], [u8; 16])>,
     /// `Some`: a frame-transaction key (EIP-8141 nonce windows); `reserved_tail` must be 0,
     /// because rotating such a key is the recovery key's job, not a leaf of this one.
     pub frame: Option<FrameParams>,
+    /// Create the key even with no witness. Insecure: see [`Error::NoWitness`]. It is not
+    /// recorded in `key.json`; every later open of the key needs
+    /// [`OpenOptions::insecure_no_witness`] until a witness is added. Without it, keygen with
+    /// no witness fails with [`Error::NoWitness`].
+    pub insecure_no_witness: bool,
 }
 
 impl KeygenOptions {
@@ -513,6 +759,7 @@ impl KeygenOptions {
             reserved_tail: DEFAULT_RESERVED_TAIL,
             seed: None,
             frame: None,
+            insecure_no_witness: false,
         }
     }
 
@@ -558,12 +805,16 @@ pub struct ReplicaState {
     pub next: u32,
     pub reserved: Vec<u32>,
     pub bound: BTreeMap<u32, Digest32>,
+    /// The replica set recorded in this file (empty for a v1 file).
+    pub replicas: Vec<PathBuf>,
 }
 
 pub struct KeyStore {
     fs: Arc<dyn Vfs>,
     /// Canonical replica directories, primary first.
     replicas: Vec<PathBuf>,
+    /// `replicas` as recorded in the state files.
+    replica_names: BTreeSet<String>,
     sk: PrivateKey,
     tree: Tree,
     public_key: Vec<u8>,
@@ -615,10 +866,27 @@ fn canonical_dirs(
     Ok(out)
 }
 
+/// Replica directories as recorded in a state file (UTF-8 canonical paths).
+fn replica_names(replicas: &[PathBuf]) -> Result<BTreeSet<String>, Error> {
+    replicas
+        .iter()
+        .map(|p| {
+            p.to_str().map(str::to_string).ok_or_else(|| {
+                Error::InvalidArgument(format!("replica path {} is not UTF-8", p.display()))
+            })
+        })
+        .collect()
+}
+
 impl KeyStore {
     /// Generates a key in `dir` (which must not already hold one) and initialises the state
     /// in every replica. `key.json` is written last and marks a complete key.
     pub fn create(fs: Arc<dyn Vfs>, dir: &Path, opts: &KeygenOptions) -> Result<Self, Error> {
+        // Before any file system effect. A witness that resolves to the primary is refused by
+        // `canonical_dirs`, so a non-empty list always yields at least one witness replica.
+        if opts.witnesses.is_empty() && !opts.insecure_no_witness {
+            return Err(Error::NoWitness);
+        }
         let capacity = opts.lms.leaves();
         if opts.reserved_tail >= capacity {
             return Err(Error::InvalidArgument(format!(
@@ -657,6 +925,7 @@ impl KeyStore {
         let tree = sk.build_tree(threads());
         let public_key = sk.public_key(&tree).to_hss_bytes();
         let kid = key_id(&public_key);
+        let names = replica_names(&replicas)?;
         for r in &replicas {
             let p = state_file(r, &kid);
             if fs.read(&p).map_err(io(format!("reading {}", p.display())))?.is_some() {
@@ -673,6 +942,7 @@ impl KeyStore {
         let store = Self {
             fs: fs.clone(),
             replicas: replicas.clone(),
+            replica_names: names.clone(),
             sk,
             tree,
             public_key,
@@ -681,9 +951,11 @@ impl KeyStore {
             frame: opts.frame,
             inner: Mutex::new(Vec::new()),
         };
-        store.write_all(&State::default())?;
+        let primaries = Some(BTreeSet::from([store.primary_name()?]));
+        store.write_all(&State { replicas: names, primaries, ..State::default() })?;
         let meta = Meta {
-            version: 1,
+            version: META_VERSION,
+            context: signing_context(opts.lms, opts.ots),
             lms_type: opts.lms.name().into(),
             ots_type: opts.ots.name().into(),
             public_key: format!("0x{}", hex::encode(&store.public_key)),
@@ -721,6 +993,19 @@ impl KeyStore {
             .read(&meta_path)
             .map_err(io(format!("reading {}", meta_path.display())))?
             .ok_or_else(|| Error::NotInitialized(primary.clone()))?;
+        // The version first, so that a version 1 file, which has no context, is refused as
+        // unsupported rather than as corrupt.
+        let version = serde_json::from_slice::<serde_json::Value>(&meta_bytes)
+            .map_err(|e| Error::Corrupt { path: meta_path.clone(), reason: e.to_string() })?
+            .get("version")
+            .cloned();
+        if version != Some(serde_json::json!(META_VERSION)) {
+            return Err(Error::UnsupportedContext(format!(
+                "version {} (this implementation reads only version {META_VERSION}; version 1 \
+                 records no signing context, and its key must be replaced)",
+                version.map(|v| v.to_string()).unwrap_or_else(|| "missing".into())
+            )));
+        }
         let meta: Meta = serde_json::from_slice(&meta_bytes)
             .map_err(|e| Error::Corrupt { path: meta_path.clone(), reason: e.to_string() })?;
         let seed_path = primary.join(SEED_FILE);
@@ -741,6 +1026,14 @@ impl KeyStore {
         if pk.levels != 1 || pk.top.lms != sk.lms || pk.top.ots != sk.ots || pk.top.id != sk.id {
             return Err(Error::KeyMismatch("seed file does not match key.json".into()));
         }
+        // Before the tree cache is read or rebuilt, and before any lock, state read or write.
+        let context = signing_context(sk.lms, sk.ots);
+        if meta.context != context {
+            return Err(Error::UnsupportedContext(format!(
+                "recorded {:?}, this implementation has {context:?}",
+                meta.context
+            )));
+        }
         let kid = key_id(&public_key);
         if meta.key_id != format!("0x{}", hex::encode(kid)) {
             return Err(Error::KeyMismatch("keyId in key.json does not match publicKey".into()));
@@ -748,6 +1041,10 @@ impl KeyStore {
         let mut witnesses = meta.witnesses.clone();
         witnesses.extend(extra_witnesses.iter().cloned());
         let replicas = canonical_dirs(fs.as_ref(), &primary, &witnesses, false)?;
+        // Before any write (the tree cache rebuild below writes to the primary).
+        if replicas.len() < 2 && !opts.insecure_no_witness {
+            return Err(Error::NoWitness);
+        }
 
         let mut warnings = Vec::new();
         let tree_path = primary.join(TREE_FILE);
@@ -772,6 +1069,7 @@ impl KeyStore {
         };
         let store = Self {
             fs,
+            replica_names: replica_names(&replicas)?,
             replicas,
             sk,
             tree,
@@ -791,7 +1089,23 @@ impl KeyStore {
                 ))
             })?);
         }
-        store.transact_inner(|_| Ok(()), &repair)?;
+        let mut retire = BTreeSet::new();
+        for d in &opts.retire_replicas {
+            // A retired replica may be gone, so match its canonical path if it still
+            // resolves and the path as given otherwise.
+            let c = store.fs.canonicalize(d).unwrap_or_else(|_| d.clone());
+            let name = c.to_str().map(str::to_string).ok_or_else(|| {
+                Error::InvalidArgument(format!("{} (to retire) is not UTF-8", d.display()))
+            })?;
+            if store.replica_names.contains(&name) {
+                return Err(Error::InvalidArgument(format!(
+                    "{} (to retire) is still a configured replica",
+                    d.display()
+                )));
+            }
+            retire.insert(name);
+        }
+        store.transact_inner(|_| Ok(()), &repair, &retire)?;
         Ok(store)
     }
 
@@ -829,6 +1143,11 @@ impl KeyStore {
     }
     pub fn replicas(&self) -> &[PathBuf] {
         &self.replicas
+    }
+    /// `true` if this store runs on its primary alone, which is possible only with the
+    /// `insecure_no_witness` opt-in ([`Error::NoWitness`]).
+    pub fn insecure_no_witness(&self) -> bool {
+        self.replicas.len() < 2
     }
     /// `Some` for a frame-transaction key.
     pub fn frame_params(&self) -> Option<FrameParams> {
@@ -913,6 +1232,14 @@ impl KeyStore {
             LeafState::Bound(d) if &d == digest => Ok(()),
             state => Err(Error::NotBound { leaf, state, digest: *digest }),
         })?;
+        // Tie SEED to the public key for this leaf before generating anything with it: a seed
+        // file that does not belong to the key (same types and `I`) would otherwise produce a
+        // value under other secrets, which the check below rejects only after generation.
+        if !self.sk.leaf_matches(&self.tree, leaf) {
+            return Err(Error::KeyMismatch(format!(
+                "the seed does not generate leaf {leaf} of the public key's tree; nothing was signed"
+            )));
+        }
         let sig = self
             .sk
             .sign_hss(&self.tree, leaf, digest)
@@ -985,6 +1312,12 @@ impl KeyStore {
                 return Err(exhausted(st.next));
             }
             let n = st.next;
+            // `n = next` is never bound or reserved in a decoded state; check it anyway, so a
+            // fault that points here at a used leaf fails instead of overwriting its binding
+            // (which would be written to every replica, where Equivocation cannot see it).
+            if st.leaf(n) != LeafState::Free {
+                return Err(Error::NotReserved { leaf: n, state: st.leaf(n) });
+            }
             st.next = n + 1;
             st.bound.insert(n, *digest);
             Ok((n, false))
@@ -1056,22 +1389,43 @@ impl KeyStore {
                         next: s.next,
                         reserved: s.reserved.into_iter().collect(),
                         bound: s.bound,
+                        replicas: s.replicas.into_iter().map(PathBuf::from).collect(),
                     }),
                 ))
             })
             .collect()
     }
 
+    /// The primary's canonical path as recorded in state files.
+    fn primary_name(&self) -> Result<String, Error> {
+        self.replicas[0].to_str().map(str::to_string).ok_or_else(|| {
+            Error::InvalidArgument(format!("{} is not UTF-8", self.replicas[0].display()))
+        })
+    }
+
+    /// Reads one replica's state file: `Ok(Err(()))` if it is a retirement tombstone.
+    fn load_dir(&self, dir: &Path) -> Result<Result<Option<State>, ()>, Error> {
+        let p = state_file(dir, &self.key_id);
+        let bytes = self.fs.read(&p).map_err(io(format!("reading {}", p.display())))?;
+        if let Some(b) = &bytes {
+            if b.len() == 40 && &b[..8] == RETIRED_MAGIC && b[8..] == self.key_id[..] {
+                return Ok(Err(()));
+            }
+        }
+        let st = bytes
+            .map(|b| State::decode(&b, &self.key_id, self.capacity()))
+            .transpose()
+            .map_err(|reason| Error::Corrupt { path: p.clone(), reason })?;
+        Ok(Ok(st))
+    }
+
     fn load_replicas(&self) -> Result<Vec<Option<State>>, Error> {
         let mut loaded = Vec::with_capacity(self.replicas.len());
         for r in &self.replicas {
-            let p = state_file(r, &self.key_id);
-            let bytes = self.fs.read(&p).map_err(io(format!("reading {}", p.display())))?;
-            let st = bytes
-                .map(|b| State::decode(&b, &self.key_id, self.capacity()))
-                .transpose()
-                .map_err(|reason| Error::Corrupt { path: p.clone(), reason })?;
-            loaded.push(st);
+            match self.load_dir(r)? {
+                Ok(st) => loaded.push(st),
+                Err(()) => return Err(Error::ReplicaRetired { replica: r.clone() }),
+            }
         }
         Ok(loaded)
     }
@@ -1085,20 +1439,48 @@ impl KeyStore {
 
     /// Lock, load + merge + repair every replica, apply `f`, write the result everywhere.
     fn transact<R>(&self, f: impl FnOnce(&mut State) -> Result<R, Error>) -> Result<R, Error> {
-        self.transact_inner(f, &[])
+        self.transact_inner(f, &[], &BTreeSet::new())
     }
 
-    /// `transact`, rewriting the replicas in `repair` if they have no state file. Any other
-    /// replica without one is refused.
+    /// `transact`, rewriting the replicas in `repair` if they have no state file (any other
+    /// replica without one is refused) and dropping the replicas in `retire` from the
+    /// recorded set (any other recorded replica that is not configured is refused).
     fn transact_inner<R>(
         &self,
         f: impl FnOnce(&mut State) -> Result<R, Error>,
         repair: &[PathBuf],
+        retire: &BTreeSet<String>,
     ) -> Result<R, Error> {
         let mut warnings = self.inner.lock().unwrap_or_else(|e| e.into_inner());
-        let _locks = lock_all(self.fs.as_ref(), &self.replicas)?;
+        // Replicas being retired that still exist: locked in the same sorted pass as the
+        // configured ones (no lock-order deadlock between keys sharing directories, Phase 8
+        // second review A4), read, and merged below.
+        let retiring: Vec<PathBuf> =
+            retire.iter().map(PathBuf::from).filter(|d| self.fs.canonicalize(d).is_ok()).collect();
+        let mut to_lock = self.replicas.clone();
+        to_lock.extend(retiring.iter().cloned());
+        let _locks = lock_all(self.fs.as_ref(), &to_lock)?;
         let loaded = self.load_replicas()?;
-        let mut st = merge(&loaded)?;
+        // A replica being retired is still evidence of what it was written: its state is
+        // merged (more burnt, never less; a conflict is Equivocation), so retiring an intact
+        // witness can never lose its bindings (second review A2).
+        let mut evidence = loaded.clone();
+        for d in &retiring {
+            // A tombstone (a retire interrupted before the new replica set was written)
+            // holds nothing more.
+            evidence.push(self.load_dir(d)?.unwrap_or(None));
+        }
+        let mut st = merge(&evidence)?;
+        // Every replica any file records as a former primary. `st.primaries` is `None` if a
+        // file records no roles (so no witness counts), but what the other files recorded is
+        // kept and written back, never erased (fourth review).
+        let known_primaries: BTreeSet<String> = evidence
+            .iter()
+            .flatten()
+            .filter_map(|s| s.primaries.as_ref())
+            .flatten()
+            .cloned()
+            .collect();
         let missing: Vec<PathBuf> = self
             .replicas
             .iter()
@@ -1106,16 +1488,97 @@ impl KeyStore {
             .filter(|(_, s)| s.is_none())
             .map(|(p, _)| p.clone())
             .collect();
-        if missing.iter().any(|p| !repair.contains(p)) {
-            let present = self
-                .replicas
+        let present = || {
+            self.replicas
                 .iter()
                 .zip(&loaded)
                 .filter_map(|(p, s)| s.as_ref().map(|s| (p.clone(), s.next)))
-                .collect();
-            return Err(Error::ReplicaStateMissing { missing, present });
+                .collect()
+        };
+        // A replica is recorded if the state files name it. v1 files record no set; then
+        // every replica counts as recorded, so a missing one is treated as lost.
+        let recorded = |p: &PathBuf| {
+            st.replicas.is_empty() || p.to_str().is_some_and(|n| st.replicas.contains(n))
+        };
+        // G2 (Phase 8 R2): a recorded replica lost its state file. The merge reads the
+        // replicas present; it holds every acknowledged consumption only if one of them
+        // is a witness (A-MONO: never rolled back) that was in the write set. The primary
+        // is replicas[0].
+        let lost: Vec<PathBuf> = missing.iter().filter(|p| recorded(p)).cloned().collect();
+        // With only v1 files nothing records the replica set, so no witness can be shown to
+        // have been written to: none counts as surviving (second review A3).
+        // A replica ever recorded as the primary is no witness, whatever it is configured
+        // as now: A-MONO never covered it (third review). Without recorded roles (a v1 or v2
+        // file present) no witness can be shown not to be a former primary: none counts.
+        let former_primary = |p: &PathBuf| {
+            p.to_str().is_some_and(|n| st.primaries.as_ref().is_some_and(|s| s.contains(n)))
+        };
+        let witness_survives = !st.replicas.is_empty()
+            && st.primaries.is_some()
+            && self
+                .replicas
+                .iter()
+                .zip(&loaded)
+                .skip(1)
+                .any(|(p, s)| s.is_some() && recorded(p) && !former_primary(p));
+        if !lost.is_empty() && !witness_survives {
+            return Err(Error::NoSurvivingWitness { lost, present: present() });
         }
-        if loaded.iter().any(|s| s.as_ref() != Some(&st)) {
+        if missing.iter().any(|p| !repair.contains(p)) {
+            return Err(Error::ReplicaStateMissing { missing, present: present() });
+        }
+        if let Some(r) = retire.iter().find(|r| !st.replicas.contains(*r)) {
+            return Err(Error::InvalidArgument(format!(
+                "{r} (to retire) is not recorded as a replica of this key (a replica that no \
+                 longer exists must be named exactly as recorded: its canonical path, as \
+                 `status` lists it)"
+            )));
+        }
+        // Retiring shrinks the read set too (AP1-reconfig): the same surviving witness is
+        // required, whatever the options (G2 through retire, Phase 8 review F1). A retired
+        // replica is never configured, so it cannot be the surviving witness.
+        if !retire.is_empty() && !witness_survives {
+            return Err(Error::NoSurvivingWitness {
+                lost: retire.iter().map(PathBuf::from).collect(),
+                present: present(),
+            });
+        }
+        let dropped: Vec<PathBuf> = st
+            .replicas
+            .iter()
+            .filter(|r| !self.replica_names.contains(*r) && !retire.contains(*r))
+            .map(PathBuf::from)
+            .collect();
+        if !dropped.is_empty() {
+            return Err(Error::ReplicaDropped { dropped, configured: self.replicas.clone() });
+        }
+        // R3a: mark every retired replica that still exists, before the replica set that
+        // drops it is written, so it can never count as a replica again (Phase 8 review F2;
+        // G3 when the originals are reachable). A retire that cannot mark fails closed.
+        // Replicas that no longer exist are not in `retiring`: nothing to mark.
+        let mut primaries = known_primaries;
+        primaries.insert(self.primary_name()?);
+        // Before any tombstone: persist the merge, which includes the retiring replicas'
+        // state, to every configured replica, still recording the retiring replicas. A crash
+        // after a tombstone then loses nothing, and the retry still finds them recorded
+        // (fourth review).
+        if !retiring.is_empty() {
+            let mut keep = st.clone();
+            keep.replicas.extend(self.replica_names.iter().cloned());
+            keep.primaries = Some(primaries.clone());
+            self.write_all(&keep)?;
+        }
+        for dir in &retiring {
+            let m = state_file(dir, &self.key_id);
+            let mut tomb = RETIRED_MAGIC.to_vec();
+            tomb.extend_from_slice(&self.key_id);
+            durable_write(self.fs.as_ref(), &m, &tomb, 0o600)
+                .map_err(io(format!("marking {} as retired", m.display())))?;
+        }
+        st.replicas = self.replica_names.clone();
+        st.primaries = Some(primaries);
+        let diverged = |s: &Option<State>| s.as_ref().map(State::leaves) != Some(st.leaves());
+        if loaded.iter().any(diverged) {
             if loaded.iter().any(|s| s.as_ref().map(|s| s.next) != Some(st.next)) {
                 warnings.push(Warning::RollbackDetected {
                     replicas: self
@@ -1132,11 +1595,15 @@ impl KeyStore {
                         .replicas
                         .iter()
                         .zip(&loaded)
-                        .filter(|(_, s)| s.as_ref() != Some(&st))
+                        .filter(|(_, s)| diverged(s))
                         .map(|(p, _)| p.clone())
                         .collect(),
                 });
             }
+        }
+        // Also rewrites replicas whose leaves agree but whose recorded set differs (a v1
+        // file, an added witness or a retired replica), without a warning.
+        if loaded.iter().any(|s| s.as_ref() != Some(&st)) {
             self.write_all(&st)?;
         }
         let before = st.clone();
@@ -1180,7 +1647,67 @@ mod tests {
             next,
             reserved: res.iter().copied().collect(),
             bound: bound.iter().map(|&(n, d)| (n, [d; 32])).collect(),
+            replicas: BTreeSet::new(),
+            primaries: Some(BTreeSet::new()),
         }
+    }
+
+    fn with_replicas(mut s: State, r: &[&str]) -> State {
+        s.replicas = r.iter().map(|x| x.to_string()).collect();
+        s
+    }
+
+    #[test]
+    fn replica_set_roundtrip_and_v1_compat() {
+        let k = [3u8; 32];
+        let mut s = with_replicas(st(4, &[3], &[(1, 7)]), &["/a/p", "/b/w"]);
+        s.primaries = Some(BTreeSet::from(["/a/p".to_string()]));
+        assert_eq!(State::decode(&s.encode(&k), &k, 32).unwrap(), s);
+        // v1 and v2 files are the v3 encoding without the trailing sections (both empty
+        // here: 4 bytes each), under their own magic. They record no roles.
+        let v3 = st(4, &[3], &[(1, 7)]).encode(&k);
+        let older = |magic: &[u8; 8], cut: usize| {
+            let mut b = v3[..v3.len() - 32 - cut].to_vec();
+            b[..8].copy_from_slice(magic);
+            let sum: [u8; 32] = Sha256::digest(&b).into();
+            b.extend_from_slice(&sum);
+            b
+        };
+        let no_roles = State { primaries: None, ..st(4, &[3], &[(1, 7)]) };
+        assert_eq!(State::decode(&older(STATE_MAGIC_V1, 8), &k, 32).unwrap(), no_roles);
+        assert_eq!(State::decode(&older(STATE_MAGIC_V2, 4), &k, 32).unwrap(), no_roles);
+        // Unsorted, duplicate or empty replica paths are rejected.
+        let v2 = older(STATE_MAGIC_V2, 4);
+        let with_paths = |paths: &[&str]| {
+            let mut b = v2[..v2.len() - 32 - 4].to_vec();
+            b.extend_from_slice(&(paths.len() as u32).to_be_bytes());
+            for p in paths {
+                b.extend_from_slice(&(p.len() as u32).to_be_bytes());
+                b.extend_from_slice(p.as_bytes());
+            }
+            let sum: [u8; 32] = Sha256::digest(&b).into();
+            b.extend_from_slice(&sum);
+            b
+        };
+        assert!(State::decode(&with_paths(&["/a", "/b"]), &k, 32).is_ok());
+        for bad in [&["/b", "/a"][..], &["/a", "/a"], &[""]] {
+            assert!(State::decode(&with_paths(bad), &k, 32).is_err(), "{bad:?}");
+        }
+    }
+
+    #[test]
+    fn merge_unites_replica_sets() {
+        let a = with_replicas(st(2, &[], &[]), &["/p", "/w"]);
+        let b = with_replicas(st(2, &[], &[]), &["/p", "/w2"]);
+        let m = merge(&[Some(a.clone()), Some(b.clone()), None]).unwrap();
+        assert_eq!(m.replicas, ["/p", "/w", "/w2"].iter().map(|x| x.to_string()).collect());
+        // Recorded primaries are united; one file without roles makes them unknown.
+        let pa = State { primaries: Some(BTreeSet::from(["/p".to_string()])), ..a };
+        let pb = State { primaries: Some(BTreeSet::from(["/q".to_string()])), ..b.clone() };
+        let m = merge(&[Some(pa.clone()), Some(pb)]).unwrap();
+        assert_eq!(m.primaries, Some(BTreeSet::from(["/p".to_string(), "/q".to_string()])));
+        let legacy = State { primaries: None, ..b };
+        assert_eq!(merge(&[Some(pa), Some(legacy)]).unwrap().primaries, None);
     }
 
     #[test]
@@ -1201,15 +1728,24 @@ mod tests {
 
     #[test]
     fn merge_rules() {
-        // next = max, union of bindings, burnt beats reserved, bound beats burnt.
+        // next = max, union of bindings, bound beats everything, and a leaf stays reserved
+        // only if every replica has it reserved.
         let a = st(6, &[5], &[(1, 1)]);
         let b = st(10, &[], &[(1, 1), (5, 9)]);
         let m = merge(&[Some(a.clone()), Some(b)]).unwrap();
         assert_eq!(m, st(10, &[], &[(1, 1), (5, 9)]));
         let c = st(10, &[8], &[]);
         let m = merge(&[Some(a.clone()), Some(c), None]).unwrap();
-        // leaf 5 is burnt in c (5 < 10, not reserved there).
-        assert_eq!(m, st(10, &[8], &[(1, 1)]));
+        // Leaf 5 is burnt in c (5 < 10, not reserved there). Leaf 8 is reserved in c but
+        // free in a (8 >= 6): ambiguous, so burnt too (until Phase 4 it stayed reserved).
+        assert_eq!(m, st(10, &[], &[(1, 1)]));
+        // Reserved on every replica: stays reserved, whatever else differs.
+        let m = merge(&[Some(st(9, &[4, 8], &[])), Some(st(9, &[4, 8], &[(2, 3)]))]).unwrap();
+        assert_eq!(m, st(9, &[4, 8], &[(2, 3)]));
+        // The Phase 3 trace: the primary was restored to genesis, the witness has leaf 0
+        // reserved. Leaf 0 must not be reservable, so no other digest can be bound to it.
+        let m = merge(&[Some(st(0, &[], &[])), Some(st(1, &[0], &[]))]).unwrap();
+        assert_eq!(m.leaf(0), LeafState::Burnt);
         // Missing replicas do not burn anything.
         assert_eq!(merge(&[Some(a.clone()), None]).unwrap(), a);
         assert!(matches!(merge(&[None, None]), Err(Error::StateMissing)));

@@ -6,7 +6,18 @@ for f in sorted(glob.glob(os.path.join(os.path.dirname(__file__) or ".", "result
     t = open(f, errors="replace").read()
     name = os.path.basename(f)[:-4]
     cfg = open(f.replace("results/", "").replace(".out", ".cfg")).read() if os.path.exists(f.replace("results/", "").replace(".out", ".cfg")) else ""
-    checked = " ".join(re.findall(r"^(?:INVARIANTS|PROPERTIES)\s+(.*)$", cfg, re.M))
+    # INVARIANTS / PROPERTIES may list names on the same line or on indented lines below.
+    names, block = [], False
+    for line in cfg.splitlines():
+        m = re.match(r"^(?:INVARIANTS?|PROPERTIES?)\b(.*)$", line)
+        if m:
+            block = True
+            names += m.group(1).split()
+        elif block and line[:1] in (" ", "\t"):
+            names += line.split()
+        else:
+            block = False
+    checked = " ".join(names)
     if "No error has been found" in t:
         res = "holds"
     else:

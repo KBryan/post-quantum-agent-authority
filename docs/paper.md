@@ -20,7 +20,7 @@ mainnet ENS name and sets ERC-8107 trust edges through the unmodified reference 
 verification costs 164–175k gas, and a complete PQ-authorised transaction cost 0.32–0.34 Mgas on
 a mainnet fork (measured before the assembly verifier). We provide paper proofs for on-chain single use, replay resistance, bounded execution,
 revocation, delegation monotonicity, downgrade resistance and atomic consumption. TLA+ models checked
-with TLC (bounded) find no violation of any of these, nor of signer-side single use (28.9M–68.7M states
+with TLC (bounded) find no violation of any of these, nor of signer-side single use (21.3M–65.1M states
 under crashes, concurrency and partial rollback), nor of a refined liveness property under explicit
 fairness. Every deliberately broken variant is caught, and so are the two necessary assumptions: an
 all-replica rollback and the absence of the signed `callGas` check. Evidence favours **no new ERC at this time**. We instead propose errata and

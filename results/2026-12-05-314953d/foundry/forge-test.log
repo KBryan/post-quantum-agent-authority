@@ -1,0 +1,67 @@
+$ cd contracts && forge fmt --check && forge test   # at 314953d
+Diff in test/LmsMemDifferential.t.sol:
+40  40   |         view
+41  41   |         returns (bytes memory pub, bytes memory sig)
+42  42   |     {
+43       |-        (LmsTestSigner.Key memory k, bytes32[] memory path) =
+44       |-            LmsTestSigner.syntheticKey(keccak256(abi.encode(seed)), bytes16(keccak256(abi.encode(seed, "id"))), lt, ot, q);
+    43   |+        (LmsTestSigner.Key memory k, bytes32[] memory path) = LmsTestSigner.syntheticKey(
+    44   |+            keccak256(abi.encode(seed)), bytes16(keccak256(abi.encode(seed, "id"))), lt, ot, q
+    45   |+        );
+45  46   |         pub = LmsTestSigner.publicKey(k);
+46  47   |         sig = abi.encodePacked(
+47  48   |             uint32(0), LmsTestSigner.signLms(k, q, abi.encodePacked(m), LmsTestSigner.randomiser(k, q), path)
+--------------------------------------------------------------------------------103 104  |     }
+104 105  | 
+105 106  |     /// Arbitrary bytes under a well-formed public key header, so the length and type checks run.
+106      |-    function testFuzz_arbitrary_wellformed_pub_agree(uint8 ltRaw, uint8 otRaw, bytes32 root, bytes32 m, bytes memory sig)
+107      |-        public
+108      |-        view
+109      |-    {
+    107  |+    function testFuzz_arbitrary_wellformed_pub_agree(
+    108  |+        uint8 ltRaw,
+    109  |+        uint8 otRaw,
+    110  |+        bytes32 root,
+    111  |+        bytes32 m,
+    112  |+        bytes memory sig
+    113  |+    ) public view {
+110 114  |         uint32 lt = uint32(bound(ltRaw, 4, 10));
+111 115  |         uint32 ot = uint32(bound(otRaw, 0, 5));
+112 116  |         bytes memory pub = abi.encodePacked(uint32(1), lt, ot, bytes16(root), root);
+
+Diff in test/GasBench.t.sol:
+71  71   |         string memory row = string.concat(
+72  72   |             vm.toString(5 * (uint256(lt) - 4)), ",", vm.toString(uint256(1) << (ot - 1)), ",", vm.toString(a[7]), ","
+73  73   |         );
+74       |-        row = string.concat(
+75       |-            row, vm.toString(a[0] / SAMPLES), ",", vm.toString(a[1]), ",", vm.toString(a[2]), ","
+76       |-        );
+    74   |+        row = string.concat(row, vm.toString(a[0] / SAMPLES), ",", vm.toString(a[1]), ",", vm.toString(a[2]), ",");
+77  75   |         return string.concat(
+78  76   |             row,
+79  77   |             vm.toString(a[3] / SAMPLES),
+
+Diff in test/LmsDifferential.t.sol:
+24  24   |         view
+25  25   |         returns (bytes memory pub, bytes memory sig)
+26  26   |     {
+27       |-        (LmsTestSigner.Key memory k, bytes32[] memory path) =
+28       |-            LmsTestSigner.syntheticKey(keccak256(abi.encode(seed)), bytes16(keccak256(abi.encode(seed, "id"))), lt, ot, q);
+    27   |+        (LmsTestSigner.Key memory k, bytes32[] memory path) = LmsTestSigner.syntheticKey(
+    28   |+            keccak256(abi.encode(seed)), bytes16(keccak256(abi.encode(seed, "id"))), lt, ot, q
+    29   |+        );
+29  30   |         pub = LmsTestSigner.publicKey(k);
+30  31   |         sig = abi.encodePacked(uint32(0), LmsTestSigner.signLms(k, q, message, LmsTestSigner.randomiser(k, q), path));
+31  32   |     }
+--------------------------------------------------------------------------------51  52   |     }
+52  53   | 
+53  54   |     /// Any single-bit flip in the signature: both verifiers give the same answer.
+54       |-    function testFuzz_sig_bitflip_agree(uint256 seed, uint8 ltRaw, uint8 otRaw, uint256 where, uint8 bit)
+55       |-        public
+56       |-        view
+57       |-    {
+    55   |+    function testFuzz_sig_bitflip_agree(uint256 seed, uint8 ltRaw, uint8 otRaw, uint256 where, uint8 bit) public view {
+58  56   |         uint32 lt = uint32(bound(ltRaw, 5, 9));
+59  57   |         uint32 ot = uint32(bound(otRaw, 1, 4));
+60  58   |         bytes memory message = abi.encodePacked(keccak256(abi.encode(seed, "m")));
+exit=1 wall=0s

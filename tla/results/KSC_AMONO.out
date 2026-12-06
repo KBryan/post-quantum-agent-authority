@@ -1,0 +1,36 @@
+TLC2 Version 2026.12.03.193208 (rev: 5073dc5)
+Running breadth-first search Model-Checking with fp 4 and seed -4889067211110101197 with 2 workers on 15 cores with 2731MB heap and 64MB offheap memory [pid: 28344] (Mac OS X 26.6.2 aarch64, Homebrew 17.0.21.1 64bit, MSBDiskFPSet, DiskStateQueue).
+Parsing file <repo>/tla/KeyStoreReconfig.tla
+Parsing file <repo>/tla/KeyStoreRepair.tla
+Parsing file <repo>/tla/KeyStoreSig.tla
+Parsing file <repo>/tla/KeyStore.tla
+Parsing file <tmp>/tlc-15543980348359573536/Naturals.tla (jar:file:<tools>/tla2tools.jar!/tla2sany/StandardModules/Naturals.tla)
+Parsing file <tmp>/tlc-15543980348359573536/FiniteSets.tla (jar:file:<tools>/tla2tools.jar!/tla2sany/StandardModules/FiniteSets.tla)
+Parsing file <tmp>/tlc-15543980348359573536/TLC.tla (jar:file:<tools>/tla2tools.jar!/tla2sany/StandardModules/TLC.tla)
+Parsing file <tmp>/tlc-15543980348359573536/Sequences.tla (jar:file:<tools>/tla2tools.jar!/tla2sany/StandardModules/Sequences.tla)
+Semantic processing of module Naturals
+Semantic processing of module Sequences
+Semantic processing of module FiniteSets
+Semantic processing of module TLC
+Semantic processing of module KeyStore
+Semantic processing of module KeyStoreSig
+Semantic processing of module KeyStoreRepair
+Semantic processing of module KeyStoreReconfig
+Linting of module KeyStore
+Linting of module KeyStoreSig
+Linting of module KeyStoreRepair
+Linting of module KeyStoreReconfig
+Starting... (2026-12-06 00:44:41)
+Computing initial states...
+Finished computing initial states: 1 distinct state generated at 2026-12-06 00:44:41.
+Progress(16) at 2026-12-06 00:44:45: 596,232 states generated (596,232 s/min), 215,082 distinct states found (215,082 ds/min), 64,898 states left on queue.
+Model checking completed. No error has been found.
+  Estimates of the probability that TLC did not check all reachable states
+  because two distinct states had the same fingerprint:
+  calculated (optimistic):  val = 3.1E-7
+  based on the actual fingerprints:  val = 1.8E-7
+4969814 states generated, 1874651 distinct states found, 0 states left on queue.
+The depth of the complete state graph search is 40.
+The average outdegree of the complete state graph is 1 (minimum is 0, the maximum 15 and the 95th percentile is 4).
+Finished in 26s at (2026-12-06 00:45:08)
+exit=0 wall=27s

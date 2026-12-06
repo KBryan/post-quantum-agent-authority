@@ -1,11 +1,11 @@
-TLC2 Version 2026.12.01.201816 (rev: faafd17)
-Running breadth-first search Model-Checking with fp 128 and seed -4738800796722992961 with 2 workers on 15 cores with 2731MB heap and 64MB offheap memory [pid: 59779] (Mac OS X 26.6.2 aarch64, Homebrew 17.0.21.1 64bit, MSBDiskFPSet, DiskStateQueue).
-Parsing file /Users/archimedes/Documents/GitHub/post-quantum-agent-authority/tla/KeyStoreFrame.tla
-Parsing file /Users/archimedes/Documents/GitHub/post-quantum-agent-authority/tla/KeyStore.tla
-Parsing file /private/var/folders/j2/1d889q1n46x2bn9n3htbj15m0000gn/T/tlc-2932197706640970740/Naturals.tla (jar:file:/Users/archimedes/Documents/GitHub/post-quantum-agent-authority/tla/tla2tools.jar!/tla2sany/StandardModules/Naturals.tla)
-Parsing file /private/var/folders/j2/1d889q1n46x2bn9n3htbj15m0000gn/T/tlc-2932197706640970740/FiniteSets.tla (jar:file:/Users/archimedes/Documents/GitHub/post-quantum-agent-authority/tla/tla2tools.jar!/tla2sany/StandardModules/FiniteSets.tla)
-Parsing file /private/var/folders/j2/1d889q1n46x2bn9n3htbj15m0000gn/T/tlc-2932197706640970740/TLC.tla (jar:file:/Users/archimedes/Documents/GitHub/post-quantum-agent-authority/tla/tla2tools.jar!/tla2sany/StandardModules/TLC.tla)
-Parsing file /private/var/folders/j2/1d889q1n46x2bn9n3htbj15m0000gn/T/tlc-2932197706640970740/Sequences.tla (jar:file:/Users/archimedes/Documents/GitHub/post-quantum-agent-authority/tla/tla2tools.jar!/tla2sany/StandardModules/Sequences.tla)
+TLC2 Version 2026.12.03.193208 (rev: 5073dc5)
+Running breadth-first search Model-Checking with fp 75 and seed -9034708598340256552 with 2 workers on 15 cores with 2731MB heap and 64MB offheap memory [pid: 44875] (Mac OS X 26.6.2 aarch64, Homebrew 17.0.21.1 64bit, MSBDiskFPSet, DiskStateQueue).
+Parsing file <repo>/tla/KeyStoreFrame.tla
+Parsing file <repo>/tla/KeyStore.tla
+Parsing file <tmp>/tlc-1987561908189010910/Naturals.tla (jar:file:<tools>/tla2tools.jar!/tla2sany/StandardModules/Naturals.tla)
+Parsing file <tmp>/tlc-1987561908189010910/FiniteSets.tla (jar:file:<tools>/tla2tools.jar!/tla2sany/StandardModules/FiniteSets.tla)
+Parsing file <tmp>/tlc-1987561908189010910/TLC.tla (jar:file:<tools>/tla2tools.jar!/tla2sany/StandardModules/TLC.tla)
+Parsing file <tmp>/tlc-1987561908189010910/Sequences.tla (jar:file:<tools>/tla2tools.jar!/tla2sany/StandardModules/Sequences.tla)
 Semantic processing of module Naturals
 Semantic processing of module Sequences
 Semantic processing of module FiniteSets
@@ -14,15 +14,16 @@ Semantic processing of module KeyStore
 Semantic processing of module KeyStoreFrame
 Linting of module KeyStore
 Linting of module KeyStoreFrame
-Starting... (2026-12-04 20:35:15)
+Starting... (2026-12-05 13:57:53)
 Computing initial states...
-Finished computing initial states: 1 distinct state generated at 2026-12-04 20:35:15.
-Progress(11) at 2026-12-04 20:35:18: 753,597 states generated (753,597 s/min), 228,699 distinct states found (228,699 ds/min), 145,747 states left on queue.
+Finished computing initial states: 1 distinct state generated at 2026-12-05 13:57:53.
+Progress(11) at 2026-12-05 13:57:56: 1,030,500 states generated (1,030,500 s/min), 309,333 distinct states found (309,333 ds/min), 196,693 states left on queue.
 Error: Invariant HandedOnce is violated.
 Error: The behavior up to this point is:
 State 1: <Initial predicate>
 /\ handed = {}
 /\ unreach = {}
+/\ withdrawn = {}
 /\ asked = (o1 :> <<0, 0>> @@ o2 :> <<0, 0>>)
 /\ disk = [ p |->
       [ next |-> 0,
@@ -74,9 +75,10 @@ State 1: <Initial predicate>
   floor |-> 0 ]
 /\ outages = 0
 
-State 2: <FrameReserve(o1,0) line 60, col 5 to line 85, col 63 of module KeyStoreFrame>
+State 2: <FrameReserve(o1,0) line 60, col 5 to line 89, col 74 of module KeyStoreFrame>
 /\ handed = {}
 /\ unreach = {}
+/\ withdrawn = {}
 /\ asked = (o1 :> <<0, 2>> @@ o2 :> <<0, 0>>)
 /\ disk = [ p |->
       [ next |-> 0,
@@ -128,9 +130,10 @@ State 2: <FrameReserve(o1,0) line 60, col 5 to line 85, col 63 of module KeyStor
   floor |-> 0 ]
 /\ outages = 0
 
-State 3: <NextF line 113, col 8 to line 118, col 41 of module KeyStoreFrame>
+State 3: <NextF line 117, col 8 to line 122, col 41 of module KeyStoreFrame>
 /\ handed = {}
 /\ unreach = {}
+/\ withdrawn = {}
 /\ asked = (o1 :> <<0, 2>> @@ o2 :> <<0, 0>>)
 /\ disk = [ p |->
       [ next |-> 0,
@@ -182,9 +185,10 @@ State 3: <NextF line 113, col 8 to line 118, col 41 of module KeyStoreFrame>
   floor |-> 0 ]
 /\ outages = 0
 
-State 4: <NextF line 108, col 11 to line 112, col 36 of module KeyStoreFrame>
+State 4: <NextF line 112, col 11 to line 116, col 36 of module KeyStoreFrame>
 /\ handed = {}
 /\ unreach = {}
+/\ withdrawn = {}
 /\ asked = (o1 :> <<0, 2>> @@ o2 :> <<0, 0>>)
 /\ disk = [ p |->
       [ next |-> 1,
@@ -236,9 +240,10 @@ State 4: <NextF line 108, col 11 to line 112, col 36 of module KeyStoreFrame>
   floor |-> 0 ]
 /\ outages = 0
 
-State 5: <NextF line 108, col 11 to line 112, col 36 of module KeyStoreFrame>
+State 5: <NextF line 112, col 11 to line 116, col 36 of module KeyStoreFrame>
 /\ handed = {<<0, 0, 2>>}
 /\ unreach = {}
+/\ withdrawn = {}
 /\ asked = (o1 :> <<0, 2>> @@ o2 :> <<0, 0>>)
 /\ disk = [ p |->
       [ next |-> 1,
@@ -290,9 +295,10 @@ State 5: <NextF line 108, col 11 to line 112, col 36 of module KeyStoreFrame>
   floor |-> 0 ]
 /\ outages = 0
 
-State 6: <NextF line 113, col 8 to line 118, col 41 of module KeyStoreFrame>
+State 6: <NextF line 117, col 8 to line 122, col 41 of module KeyStoreFrame>
 /\ handed = {<<0, 0, 2>>}
 /\ unreach = {}
+/\ withdrawn = {}
 /\ asked = (o1 :> <<0, 2>> @@ o2 :> <<0, 0>>)
 /\ disk = [ p |->
       [ next |-> 1,
@@ -344,9 +350,10 @@ State 6: <NextF line 113, col 8 to line 118, col 41 of module KeyStoreFrame>
   floor |-> 0 ]
 /\ outages = 0
 
-State 7: <TamperK(1) line 99, col 5 to line 101, col 40 of module KeyStoreFrame>
+State 7: <TamperK(1) line 103, col 5 to line 105, col 40 of module KeyStoreFrame>
 /\ handed = {<<0, 0, 2>>}
 /\ unreach = {}
+/\ withdrawn = {}
 /\ asked = (o1 :> <<0, 2>> @@ o2 :> <<0, 0>>)
 /\ disk = [ p |->
       [ next |-> 1,
@@ -398,9 +405,10 @@ State 7: <TamperK(1) line 99, col 5 to line 101, col 40 of module KeyStoreFrame>
   floor |-> 0 ]
 /\ outages = 0
 
-State 8: <NextF line 113, col 8 to line 118, col 41 of module KeyStoreFrame>
+State 8: <NextF line 117, col 8 to line 122, col 41 of module KeyStoreFrame>
 /\ handed = {<<0, 0, 2>>}
 /\ unreach = {}
+/\ withdrawn = {}
 /\ asked = (o1 :> <<0, 2>> @@ o2 :> <<0, 0>>)
 /\ disk = [ p |->
       [ next |-> 1,
@@ -452,9 +460,10 @@ State 8: <NextF line 113, col 8 to line 118, col 41 of module KeyStoreFrame>
   floor |-> 0 ]
 /\ outages = 0
 
-State 9: <FrameReserve(o1,0) line 60, col 5 to line 85, col 63 of module KeyStoreFrame>
+State 9: <FrameReserve(o1,0) line 60, col 5 to line 89, col 74 of module KeyStoreFrame>
 /\ handed = {<<0, 0, 2>>}
 /\ unreach = {}
+/\ withdrawn = {}
 /\ asked = (o1 :> <<0, 1>> @@ o2 :> <<0, 0>>)
 /\ disk = [ p |->
       [ next |-> 1,
@@ -506,9 +515,10 @@ State 9: <FrameReserve(o1,0) line 60, col 5 to line 85, col 63 of module KeyStor
   floor |-> 0 ]
 /\ outages = 0
 
-State 10: <NextF line 113, col 8 to line 118, col 41 of module KeyStoreFrame>
+State 10: <NextF line 117, col 8 to line 122, col 41 of module KeyStoreFrame>
 /\ handed = {<<0, 0, 2>>}
 /\ unreach = {}
+/\ withdrawn = {}
 /\ asked = (o1 :> <<0, 1>> @@ o2 :> <<0, 0>>)
 /\ disk = [ p |->
       [ next |-> 1,
@@ -560,9 +570,10 @@ State 10: <NextF line 113, col 8 to line 118, col 41 of module KeyStoreFrame>
   floor |-> 0 ]
 /\ outages = 0
 
-State 11: <NextF line 108, col 11 to line 112, col 36 of module KeyStoreFrame>
+State 11: <NextF line 112, col 11 to line 116, col 36 of module KeyStoreFrame>
 /\ handed = {<<0, 0, 2>>}
 /\ unreach = {}
+/\ withdrawn = {}
 /\ asked = (o1 :> <<0, 1>> @@ o2 :> <<0, 0>>)
 /\ disk = [ p |->
       [ next |-> 1,
@@ -614,9 +625,10 @@ State 11: <NextF line 108, col 11 to line 112, col 36 of module KeyStoreFrame>
   floor |-> 0 ]
 /\ outages = 0
 
-State 12: <NextF line 108, col 11 to line 112, col 36 of module KeyStoreFrame>
+State 12: <NextF line 112, col 11 to line 116, col 36 of module KeyStoreFrame>
 /\ handed = {<<0, 0, 1>>, <<0, 0, 2>>}
 /\ unreach = {}
+/\ withdrawn = {}
 /\ asked = (o1 :> <<0, 1>> @@ o2 :> <<0, 0>>)
 /\ disk = [ p |->
       [ next |-> 1,
@@ -668,7 +680,7 @@ State 12: <NextF line 108, col 11 to line 112, col 36 of module KeyStoreFrame>
   floor |-> 0 ]
 /\ outages = 0
 
-3235671 states generated, 932268 distinct states found, 578205 states left on queue.
+3626944 states generated, 1041170 distinct states found, 641159 states left on queue.
 The depth of the complete state graph search is 12.
-Finished in 09s at (2026-12-04 20:35:24)
-exit=12 wall=9s
+Finished in 10s at (2026-12-05 13:58:03)
+exit=12 wall=11s

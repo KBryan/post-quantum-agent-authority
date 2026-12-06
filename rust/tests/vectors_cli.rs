@@ -126,6 +126,11 @@ fn cli_digests_match_kats() {
         let mut a = base("rotate", o);
         a.extend(["--new-key-id".into(), s(&o["newKeyId"])]);
         cases.push(("rotate", a));
+        let o = &ops["invalidate"];
+        let mut a = base("invalidate", o);
+        let targets: Vec<String> = o["targetNonces"].as_array().unwrap().iter().map(s).collect();
+        a.extend(["--target-nonces".into(), targets.join(",")]);
+        cases.push(("invalidate", a));
 
         for (name, args) in cases {
             let args: Vec<&str> = args.iter().map(String::as_str).collect();
@@ -179,8 +184,10 @@ fn cli_end_to_end_and_errors() {
     assert_eq!(pqaa(&["sign", "--dir", d, "--leaf", "1", "--digest", "0x1234"]).0, 2);
     assert_eq!(pqaa(&["keygen", "--dir", d, "--lms", "H7"]).0, 2);
     assert_eq!(pqaa(&["frobnicate"]).0, 2);
-    // keygen refuses to overwrite.
-    assert_eq!(pqaa(&["keygen", "--dir", d]).0, 1);
+    // keygen refuses to overwrite (given a witness, so that is what it refuses).
+    let (c, e) = pqaa(&["keygen", "--dir", d, "--witness", w]);
+    assert_eq!(c, 1);
+    assert!(e["error"].as_str().unwrap().contains("refusing to overwrite"), "{e}");
     // sync + status.
     let (_, sy) = pqaa(&["sync", "--dir", d, "--max-used-nonce", "4"]);
     assert_eq!(sy["next"].as_u64(), Some(5));

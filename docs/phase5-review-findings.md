@@ -1,0 +1,294 @@
+# Phase 5 review findings
+
+The independent adversarial review of Phase 5 (Attack) followed mandate §10. Three reviewers each received the
+repository at `99849d0` (branch `attack/phase5`) and the property list. They did not receive the implementer's
+reasoning. Their dimensions:
+
+- Ethereum consensus semantics;
+- smart contract security;
+- recovery and governance.
+
+Baseline B = `314953d`. Each reviewer worked in its own copy. Every finding below was reproduced, by the reviewer or
+in this repository, where the reproduction column says so.
+
+**Status:**
+
+- **fixed**: changed in the Phase 5 PR.
+- **documented**: the docs that overstated it are corrected; the code is unchanged.
+- **open**: needs a change outside Phase 5's scope (attack, not implement). Each open finding names the regression
+  test that must accompany its fix.
+
+## Summary
+
+| ID | Severity | Property | Finding | Status |
+|---|---|---|---|---|
+| C1 | high | AP3, AP5, AP7, AP8 negatives | The harness counted a block invalid for another reason as agreement | fixed |
+| C2 | medium | AP5 (T13) | Nethermind does re-add orphaned transactions to its pool; the Phase 5 claim was a timing artefact | fixed |
+| C3 | low | AP7, AP8 (T15) | `mempool-refused` pool results depended on run order | fixed |
+| C4 | info | — | A wrong README sentence; Nethermind does not check `slotNumber`; the reorg head was not asserted | fixed |
+| C5 | info | AP5, AP8 | Same-block rotation attacks and more `VERIFY` side effects were not covered | fixed (scenarios added) |
+| G2 | high | AP6, one-time use | A rolled-back recovery store passes the "Missing state files" check and signs a recovery leaf twice | documented; open |
+| G1 | medium | AP6 | Equivocation in a recovery store loses recovery for good | documented; open |
+| G3 | medium | one-time use | Copying a key and witness, then retiring the originals while they exist, forks the store | documented; open |
+| G5 | medium | AP6 | An attacker can exhaust a recovery tree smaller than the operational tree's nonce count | documented; open |
+| S1 | low | AP7 | Extra empty-`msg` ARBITRARY entries are not committed and can be rewritten by anyone | documented; open |
+| G4 | low | AP6 (liveness) | A rotation that lands at another nonce leaves the new key unusable; the documented fix was circular | documented; open |
+| S2 | info | — | The retired-tree slot formula was written ambiguously | documented |
+| G6 | info | AP6 | The sponsor-griefing cost was overstated | documented |
+| S3 | info | AP3, AP5, AP7 | 18 adversarial EELS cases not in the existing sets | added (`frame/eels_phase5_review.py`) |
+
+No reviewer found a way to break the on-chain authority rules. Across the adversarial EELS cases and the existing
+sets, no transaction:
+
+- made an account approve without the right key's signature;
+- made it approve for another sender or payer;
+- accepted a leaf outside its window or a retired tree;
+- rotated without the recovery key;
+- lowered the recovery floor.
+
+EELS and Nethermind never disagreed.
+
+## Consensus semantics
+
+### C1 (high, fixed): the harness counted a block invalid for another reason as agreement
+
+**Finding.** `classify` in `frame/nethermind_engine.py` treated any INVALID answer without certain block-level words
+as "tx-invalid". It never checked that the answer named the transaction EELS rejected. The reviewer changed a header
+field in a block carrying a rejected transaction and recomputed its hash. Each of these errors was then counted as
+agreement:
+
+- `InvalidBaseFeePerGas`;
+- `InvalidTimestamp`;
+- `InvalidGasLimit`;
+- `HeaderExcessBlobGasMismatch`;
+- `InvalidExtraData`.
+
+The committed results were not affected: every rejection named the right transaction.
+
+**Fix.** A rejection now counts only when it matches `Transaction 0x<hash> at index <i>`, with the hash and index of
+the transaction EELS rejected. Alternatively, a one-transaction block may be refused with a known per-transaction
+code (`InvalidTxChainId`). Every such block also gets a control: the submitted payload without that transaction,
+every other header field unchanged and the hash recomputed, must be VALID.
+
+**Regression test.** `nethermind_engine.py selftest` (`results/nethermind-engine/selftest.json`) checks 9 cases:
+
+- 4 header changes, each invalid on its own, are disagreements (the control fails too):
+  - base fee + 1;
+  - timestamp + 1;
+  - gas limit × 2;
+  - 33 bytes of extra data.
+- 3 synthetic answers are disagreements:
+  - one naming the other index;
+  - one with the index right and the hash wrong;
+  - a header error.
+- The unchanged block and a two-transaction block still agree.
+
+### C2 (medium, fixed): Nethermind re-adds orphaned transactions to its pool
+
+**Finding.** The `reorg` scenario read `txpool_content` immediately after a reorg and recorded an empty pool. Polling
+showed the node re-adds the orphaned rotation (A2) within about a second, because it is still valid on the new
+branch. A3, which is invalid there, is not re-added. The Phase 5 README and T13 said the opposite.
+
+**Fix.** The scenario polls until the pool is stable and asserts that A2 is pending and A3 is not. `frame/README.md`
+and `docs/threat-model.md` T13 are corrected: the execution client itself re-offers an orphaned rotation wherever
+its nonce is open.
+
+### C3 (low, fixed): pool results depended on run order
+
+**Finding.** `mempool-refused` sent every row to one pool, which kept every pending transaction. A control was
+refused only because of the paymaster cap left by an earlier row.
+
+**Fix.** The scenario reports the mempool verdicts of Phase 1's controlled runs (`results/nethermind/sponsor-state.json`,
+`sponsor-cap.json`: a fresh pool per scenario), not of its own pool. Its consensus verdicts are unchanged.
+
+### C4 (info, fixed)
+
+- The README said a client accepting a rejected transaction "would answer VALID". It would answer INVALID with a
+  commitment mismatch, because the header commits to the block without it. Corrected.
+- Nethermind does not check the header's `slotNumber` (EIP-7843): blocks with slot 0 or 7 at height 1 were VALID.
+  Agreement on it rests on EELS. This is noted in the module and the README.
+- The reorg scenario now asserts that `latest` is the requested head after every `forkchoiceUpdated`.
+
+### C5 (info, fixed): coverage
+
+- `same-block`: the retired tree used in the block of its rotation, two rotations in one block (equal and
+  increasing recovery leaves), and a rotation back to a retired tree (included, its rotate frame fails). 9 steps, all
+  agreeing.
+- `verify-effects` now also covers `CREATE`, `CREATE2` and `SELFDESTRUCT` in `VERIFY` (each invalid). It also covers
+  a value-free `CALL` and a `DELEGATECALL` into a storage writer: valid, the inner call fails under the static
+  context, and nothing is written, on EELS and Nethermind.
+- Not added: replay of strategy B signatures into a sibling block with another base fee (covered only by nonce
+  checks).
+
+## Recovery and governance
+
+Reproductions: `rust/tests/phase5_open_findings.rs`. Each test asserts the current behaviour, and fails once the
+finding is fixed.
+
+### G2 (high, fixed in Phase 8 by R2): a rolled-back recovery store passes the "Missing state files" check
+
+**Finding.** `rust/README.md` "Missing state files" tells the operator to compare the store's `next` with the on-chain
+nonce before repairing. For a recovery key the chain shows only the floor. Leaves spent in lost races or on fee
+variants never reach the chain. The reproduction:
+
+1. Four rotations are signed with leaves 0–3 and lost to races, so the floor stays 0.
+2. The primary is restored to a backup from before them, and the witness is wiped.
+3. The documented comparison passes (`next` 0, floor 0).
+4. After the repair, leaf 0 signs a second digest.
+
+The party collecting those leaves is the attacker racing with a compromised operational key. Two signatures from one
+LM-OTS key break that key, and a forged rotation would hand over the account. No forgery was demonstrated.
+
+**Remediation.** For recovery keys the floor is not evidence. Refuse to repair or retire a recovery store unless the
+operator passes a forward burn to the highest recovery leaf ever published (for example from an append-only send
+log).
+
+The forward burn was not adopted: a local send log can be restored with everything else, and an operator-supplied
+number is the same attestation that G2 shows to be unsafe.
+
+**Fix (Phase 8, R2).** A replica the state files record, and that has lost its state file, is repaired only if a
+recorded witness still has its state file; otherwise the open fails with `NoSurvivingWitness`, whatever the options
+say (`rust/src/keystore.rs` `transact_inner`; spec §7.3; AP1-reconfig in `docs/authority-properties.md` §2). Under
+the amended A-MONO no witness is rolled back, so the merge from a surviving witness holds every acknowledged
+consumption. Cost: with one witness, losing it next to the primary loses the key; for a recovery key, recovery.
+
+**Regression test.** `g2_repair_from_a_rolled_back_primary_is_refused` (inverted from
+`g2_missing_state_check_cannot_see_lost_race_leaves`): the open is refused with and without the repair option, and
+nothing is written.
+
+**Generalisation (G2b, reproduced after Phase 7).** The same procedure is unsafe for every key kind, not only
+recovery keys, because the chain shows only signatures that were included. A frame key's fee variant for a nonce
+that has not advanced, and an ERC-1271 signature handed to a relayer and not yet executed, are invisible to the
+nonce comparison. After the documented repair and sync, the same leaf signs a second digest
+(`rust/tests/phase8_g2_generalisation.rs`: `h_g2b_frame_fee_variant_is_invisible_to_the_nonce_check`,
+`h_g2b_erc1271_unexecuted_signature_is_invisible_to_the_nonce_check`). The README's warning, which named recovery
+keys only, was therefore too narrow. Both tests are inverted by R2 (refused, nothing written).
+
+### G1 (medium, open): Equivocation in a recovery store loses recovery for good
+
+**Finding.** The Phase 4 residual (`rust/README.md` "Equivocation") halts the store for good. Its step 3 says to
+rotate with the recovery key. When the equivocating store *is* the recovery key, there is nothing to rotate with: the
+recovery tree cannot be replaced on chain. The account then runs on its operational tree until that is used up.
+
+**Remediation.** Implement the repair the README already calls safe: burn the equivocating leaves and keep everything
+else. Write the recovery-key case into the procedure.
+
+**Regression test.** `g1_recovery_equivocation_disables_recovery_for_good`, inverted: after the repair, `recovery_sign`
+returns a leaf above the equivocating one and never re-signs it.
+
+### G3 (medium, fixed for reachable originals in Phase 8 by R2 and R3a): copying a key and witness, then retiring the originals while they exist, forks the store
+
+**Finding.** The operator copies the primary and witness, edits the copy's `key.json` witness list (ADV-OP), and
+opens it with `--retire-replica` naming the originals. `retire_replicas` checks only that the path is not configured,
+not that it is gone, so the open is accepted. Both stores then sign leaf 1 for different digests. `rust/README.md`
+said a copied directory "keeps one seed in one store": corrected.
+
+**Remediation.** Refuse to retire a replica whose directory still holds this key's state file, unless the operator
+attests that it is destroyed.
+
+**Fix (Phase 8).** Not the attestation suggested above (an operator attestation is what G2 showed to be unsafe).
+Instead: a retire needs a recorded witness that stays configured and has its state file (R2, AP1-reconfig), so
+retiring both originals from the copy is refused; and a retired replica that still exists has its state merged and
+overwritten with a tombstone, durably and before the new replica set is written, and is refused from then on (R3a). Retiring the
+original primary from a copy that keeps the original witness therefore stops the original at its next operation.
+Not closed: originals that cannot be reached when they are retired (they are not marked) and a whole-host clone.
+
+**Regression test.** `g3_copy_and_retire_is_refused` (inverted from `g3_copy_and_retire_forks_the_store`).
+
+**Phase 8 independent review.** It found two more ways to reach G2 through retire, which the R2 commit alone left
+open: F1, retiring the lost witness and adding a new one in one open, and F2, a witness retired earlier whose old
+state file vouches for a repair. Both are closed by the same two rules (`review_f1_*`, `review_f2_*` in
+`rust/tests/phase8_g2_generalisation.rs`). A second review found A1-A4 and a third review found that a former primary
+configured as a witness could vouch; see `docs/authority-properties.md` §2 and `rust/tests/phase8_review2.rs`,
+`phase8_review3.rs`.
+
+**Bounds of G3 (reproduced after Phase 7, `rust/tests/phase8_g3_bounds.rs`).**
+- A copy of the key directory that keeps the original witness is fenced by that witness. The copy is refused
+  until the original is retired from it. After that the original is refused (since R3a by its retirement tombstone),
+  and no leaf is handed out twice (`copy_instead_of_move_with_shared_witness_fails_closed`).
+- A clone of the primary and the witness at the same paths (a whole-host clone) cannot be told apart locally.
+  Original and clone each open without a warning and sign the same leaf for different digests
+  (`whole_host_clone_is_indistinguishable_locally`). This is AP1's boundary reached by copying. No fix that reads
+  only local replicas can close it.
+
+### G5 (medium, open): racing can exhaust a recovery tree
+
+**Finding.** Each lost race costs the recovery holder one recovery leaf and costs the attacker one operational nonce.
+EELS `rotation_after_four_lost_races` shows the cost per race. An operational tree with more nonces than the recovery
+tree has leaves lets a public-mempool attacker exhaust recovery and keep the account. keygen accepts H10 with K = 1
+(1,024 nonces) next to an H5 recovery tree (32 leaves).
+
+**Remediation.** Require `2^h_R − floor > 2^h_op / K` at keygen or deployment, or state it as a deployment rule.
+Recommend private submission of rotations.
+
+**Regression test.** An EELS case with more operational nonces than recovery leaves, showing recovery exhausted.
+
+### G4 (low, open): a rotation that lands at another nonce leaves the new key unusable
+
+**Finding.** The rotation signer does not check that the transaction's nonce + 1 equals the new key's `startNonce`.
+After the first signature, correcting `startNonce` in `key.json` does not help: the store then refuses the nonce
+(`NonceWindowExhausted`). The documented fix ("generate the new key once the nonce is known") is circular, because
+the new key is inside the signed rotation. The Phase 5 `rust-signer` run shows the same thing on Nethermind (C4 of
+that run). Liveness only: the fix is another rotation.
+
+**Remediation.** `frame-sign --recovery-floor` takes the new key's directory and refuses when the `rotate` data or
+`n0` do not match the transaction. A command sets `n0` while no leaf of the key has been used.
+
+**Regression test.** `g4_wrong_n0_cannot_be_corrected_after_first_signature`, plus the CLI cross-check.
+
+### G6 (info, documented)
+
+`frame/ROTATION.md` said every refused sponsored rotation broadcast spends a recovery leaf. Re-broadcasting the same
+bytes is free (`reused`). A new leaf is spent only when the digest changes. Corrected.
+
+## Smart contract security
+
+Cases: `frame/eels_phase5_review.py` (18 cases, all as expected on EELS @ `52ca4927`).
+
+### S1 (low, open): extra signature entries can be rewritten by anyone
+
+**Finding.** The accounts check only signature entry 0 (strategy B commits only scheme, `msg` and length of the
+others), and none refuses additional entries. EELS's canonical hash replaces the bytes of every empty-`msg` entry by
+their length, but execution can still read them (`SIGDATACOPY`). Case A1: a third party replaces entry 1 of a signed
+transaction, and a SENDER frame then logs the attacker's bytes. The LMS signature stays valid, and the transaction
+hash changes.
+
+**Impact.** None on the accounts, which never read those entries. A frame that trusts unauthenticated ARBITRARY data
+can be fed attacker bytes, and wallets that track transactions by hash can be confused. The AP7 claim in
+`docs/authority-properties.md` §8 was too strong for strategy A and R: corrected.
+
+**Remediation.** In A, B and R, revert if any entry j ≥ 1 has scheme 0 (ARBITRARY) and an empty `msg`. secp256k1
+sponsor entries keep working.
+
+**Regression test.** A1 rejected, with the EOA-sponsor and SigSponsor controls still included.
+
+### S2 (info, documented)
+
+`frame/ROTATION.md` wrote the retired-tree slot as `keccak256(I ‖ 6)`. The code hashes the 32-byte word holding `I`
+and the 32-byte word 6: `keccak256(uint256(I) ‖ uint256(6))`. Corrected in `ROTATION.md`. The Yul comment is left
+as it is, because solc is not available to confirm that the compiled code is unchanged.
+
+The slots are collision-free: slots 0–5 are fixed, and a record slot is a keccak output.
+
+**Test to add.** Check the exact slot.
+
+### S3 (info): cases added
+
+`frame/eels_phase5_review.py`:
+
+- **Rejections pinned:**
+  - an explicit `msg` on entry 0 (A2, R7);
+  - the LMS signature moved to entry 1 (A3);
+  - `Nspk = 1` (A4);
+  - a payment-only first frame (A5);
+  - a key with a retired or recovery `I` but other types and root (R2, R3);
+  - the same rotation replayed at the next nonce (R8);
+  - the old tree in the new window (R9).
+- **Harmless shapes pinned as included:**
+  - one entry 0 for two VERIFY frames (A6);
+  - VERIFY at index 1 (A7);
+  - a VERIFY frame approving nothing in the sponsor slot (R4);
+  - approval flags on the rotate frame (R5);
+  - an extra entry on a rotation (R6);
+  - an explicit rotate target (R10);
+  - T0 → T1 → T2 → T0, with the last rotate frame failing and 2 records (R1).

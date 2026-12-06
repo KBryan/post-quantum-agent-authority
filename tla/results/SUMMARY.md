@@ -4,15 +4,27 @@ All results are [MC]: bounded model checking, not proofs.
 
 | config | checked | result | distinct states | TLC wall time | trace length |
 |---|---|---|---|---|---|
+| FSA_Bug_ReuseOld_NoRange | AP3Verifier | VIOLATED: AP3Verifier | 246 | 0s | 5 |
+| FSA_Bug_RotKeepsOld | AP5F1 | VIOLATED: AP5F1 | 147410 | 4s | 10 |
+| FSA_Bug_TwoChains_SeparateStores | AP4Leaf | VIOLATED: AP4Leaf | 32 | 0s | 3 |
+| FSA_LeakBeforeFinal_AP5 | AP5F1 | incomplete | 65,251,685 | 1803s |  |
+| FSA_Live_NoMoreTrees | Progress | VIOLATED: Progress | 166 | 0s | 10 |
+| FSA_Live_Rot3 | Progress | holds | 310 | 0s |  |
+| FSA_Safe_A | TypeOK NoDoubleSign AP3Verifier AP4Leaf AP5F1 AP7 ConsumedMonotone | holds | 8978458 | 604s |  |
+| FSA_Safe_B | TypeOK NoDoubleSign AP3Verifier AP4Leaf AP5F1 AP7 ConsumedMonotone | holds | 18430626 | 1389s |  |
+| FSA_TwoChains_SharedStore | TypeOK NoDoubleSign AP3Verifier AP4Leaf AP5F1 AP7 | holds | 2832898 | 222s |  |
+| FSF_Bug_ReorgPastFinal | AP5 | VIOLATED: AP5 | 736206 | 18s | 12 |
+| FSF_Safe_A | AP5 | holds | 9002394 | 258s |  |
+| FSF_SharedStore_AP4Key | AP4Key | VIOLATED: AP4Key | 32 | 0s | 3 |
 | FS_Bug_B_NoCap | Authentic | VIOLATED: Authentic | 16 | 0s | 3 |
 | FS_Bug_B_NoFrames | Authentic | VIOLATED: Authentic | 22 | 0s | 3 |
-| FS_Bug_ChainDerived | TypeOK | VIOLATED: NoDoubleSign | 95 | 0s | 4 |
+| FS_Bug_ChainDerived | TypeOK NoDoubleSign Authentic | VIOLATED: NoDoubleSign | 95 | 0s | 4 |
 | FS_Bug_LeakBeforeFinal | Authentic | VIOLATED: Authentic | 2532 | 1s | 6 |
-| FS_Bug_ReleaseFirst | TypeOK | VIOLATED: NoDoubleSign | 118 | 1s | 4 |
+| FS_Bug_ReleaseFirst | TypeOK NoDoubleSign Authentic | VIOLATED: NoDoubleSign | 118 | 1s | 4 |
 | FS_Bug_Restore | Authentic | VIOLATED: Authentic | 505 | 1s | 5 |
 | FS_Bug_ReuseOld_NoRange | Authentic | VIOLATED: Authentic | 326 | 1s | 5 |
 | FS_Bug_RotKeepsOld | Authentic | VIOLATED: Authentic | 86836 | 15s | 10 |
-| FS_Bug_TwoChains_SeparateStores | NoDoubleSign | VIOLATED: NoDoubleSign | 27 | 0s | 3 |
+| FS_Bug_TwoChains_SeparateStores | NoDoubleSign Authentic | VIOLATED: NoDoubleSign | 27 | 0s | 3 |
 | FS_Bug_UnconsumeOnReorg | NoDoubleSign | VIOLATED: NoDoubleSign | 276 | 1s | 5 |
 | FS_Bug_UnconsumeOnReorg_Mono | ConsumedMonotone | VIOLATED: ConsumedMonotone | 80 | 1s | 4 |
 | FS_Live_K1_FeeFairness | Progress | holds | 34 | 0s |  |
@@ -22,51 +34,93 @@ All results are [MC]: bounded model checking, not proofs.
 | FS_Live_Rot | Progress | holds | 166 | 1s |  |
 | FS_ReuseOld_Range_NoReorg | Authentic | holds | 1778798 | 331s |  |
 | FS_ReuseOld_Range_Reorg | Authentic | VIOLATED: Authentic | 1171 | 1s | 6 |
-| FS_Safe_A | TypeOK ConsumedMonotone | holds | 8978458 | 814s |  |
-| FS_Safe_B | TypeOK ConsumedMonotone | holds | 18430626 | 2705s |  |
-| FS_TwoChains_SharedStore | TypeOK | holds | 2832898 | 428s |  |
-| KS_ALL | TypeOK P1 | VIOLATED: P1 | 622035 | 6s | 22 |
-| KS_AMONO | TypeOK P1 P1Bound CrashWaste NoSyncJump MonoNext | holds | 28861197 | 521s |  |
-| KS_AMONO_L | TypeOK P1 P1Bound CrashWaste NoSyncJump MonoNext | holds | 68725662 | 1622s |  |
-| KS_AMONO_noWB | TypeOK P1 P1Bound CrashWaste NoSyncJump MonoNext | holds | 30488854 | 575s |  |
-| KS_PARTIAL | TypeOK P1 | VIOLATED: P1 | 1091128 | 10s | 23 |
-| KS_RACE | TypeOK P1 | VIOLATED: P1 | 328465 | 4s | 25 |
-| KS_RACE_MONO | TypeOK  MonoNext | VIOLATED: MonoNext | 207 | 0s | 7 |
-| MC_Bug_ConsumeOnSuccess_P2 | P2 | VIOLATED: P2 | 151 | 1s | 3 |
-| MC_Bug_ConsumeOnSuccess_P3 | P3 | VIOLATED: P3 | 184 | 0s | 3 |
+| FS_Safe_A | TypeOK NoDoubleSign Authentic ConsumedMonotone | holds | 8978458 | 814s |  |
+| FS_Safe_B | TypeOK NoDoubleSign Authentic ConsumedMonotone | holds | 18430626 | 2705s |  |
+| FS_TwoChains_SharedStore | TypeOK NoDoubleSign Authentic | holds | 2832898 | 428s |  |
+| KSF_AMONO | TypeOK P1 P1Bound CrashWaste InWindow HandedOnce MonoNext | incomplete | 121,069,018 | 1803s |  |
+| KSF_AMONO_Small | TypeOK P1 P1Bound CrashWaste InWindow HandedOnce MonoNext | holds | 39528539 | 656s |  |
+| KSF_Bug_LowerNext | TypeOK P1 P1Bound InWindow HandedOnce MonoNext | VIOLATED: MonoNext | 51 | 0s | 3 |
+| KSF_Bug_LowerNext_Reuse | TypeOK P1 P1Bound InWindow HandedOnce | VIOLATED: HandedOnce | 1041170 | 11s | 12 |
+| KSS_ALL | TypeOKSig AP1 | VIOLATED: AP1 | 408 | 0s | 6 |
+| KSS_AMONO | TypeOKSig P1 P1Bound CrashWaste NoSyncJump AP1 AP1Bind AP2 MonoNext AP2Gen | incomplete | 79,802,318 | 1804s |  |
+| KSS_AMONO_Adopt | TypeOKSig P1 CrashWaste NoSyncJump AP1 AP1Bind AP2 MonoNext AP2Gen | VIOLATED: AP1Bind | 13420405 | 243s | 22 |
+| KSS_AMONO_Adopt_AP2 | TypeOKSig P1 CrashWaste NoSyncJump AP1 AP2 MonoNext AP2Gen | incomplete | 113,758,490 | 1803s |  |
+| KSS_AMONO_L | TypeOKSig P1 P1Bound CrashWaste NoSyncJump AP1 AP1Bind AP2 MonoNext AP2Gen | incomplete | 79,586,494 | 1804s |  |
+| KSS_AMONO_noWB | TypeOKSig P1 P1Bound CrashWaste NoSyncJump AP1 AP1Bind AP2 MonoNext AP2Gen | incomplete | 64,804,382 | 1803s |  |
+| KSS_Adopt_Small | TypeOKSig P1 CrashWaste AP1 AP1Bind AP2 MonoNext AP2Gen | holds | 1021566 | 19s |  |
+| KSS_Bug_AckEarly | TypeOKSig AP1 | VIOLATED: AP1 | 156 | 0s | 5 |
+| KSS_Bug_BindNoCheck | TypeOKSig AP2 | VIOLATED: AP2 | 3919482 | 50s | 19 |
+| KSS_Bug_FreshC | TypeOKSig AP2 | VIOLATED: AP2 | 754761 | 10s | 17 |
+| KSS_Bug_GenEarly | TypeOKSig AP2Gen | VIOLATED: AP2Gen | 710 | 0s | 7 |
+| KSS_Bug_GenEarly_Adopt | TypeOKSig AP2 | VIOLATED: AP2 | 49765 | 1s | 12 |
+| KSS_Bug_UpgradeNoCheck | TypeOKSig AP2 | VIOLATED: AP2 | 1225376 | 16s | 18 |
+| KSS_Can_Regenerated | TypeOKSig Can_Regenerated | VIOLATED: Can_Regenerated | 692823 | 8s | 17 |
+| KSS_INV | TypeOKSig P1 P1Bound CrashWaste NoSyncJump AP1 AP1Bind AP2 MonoNext AP2Gen | incomplete | 66,530,882 | 1804s |  |
+| KSS_INV_ANY | TypeOKSig P1 P1Bound CrashWaste AP1 AP1Bind AP2 MonoNext AP2Gen | incomplete | 80,500,130 | 1804s |  |
+| KSS_PARTIAL | TypeOKSig AP1 | VIOLATED: AP1 | 939 | 0s | 7 |
+| KSS_RACE | TypeOKSig AP1 | VIOLATED: AP1 | 1411 | 0s | 9 |
+| KSS_ROT | TypeOKSig P1 P1Bound CrashWaste NoSyncJump TailForRotate TailOnChain AP1 AP1Bind AP2 MonoNext AP2Gen | incomplete | 63,801,524 | 1804s |  |
+| KSS_ROT_INV | TypeOKSig P1 P1Bound CrashWaste NoSyncJump TailForRotate TailOnChain AP1 AP1Bind AP2 MonoNext AP2Gen | holds | 58575714 | 1665s |  |
+| KSS_SINGLE | TypeOKSig AP1 | VIOLATED: AP1 | 99 | 0s | 5 |
+| KS_ALL | TypeOK P1 | VIOLATED: P1 | 576539 | 8s | 22 |
+| KS_AMONO | TypeOK P1 P1Bound CrashWaste NoSyncJump MonoNext | holds | 23388373 | 301s |  |
+| KS_AMONO_L | TypeOK P1 P1Bound CrashWaste NoSyncJump MonoNext | holds | 65075690 | 881s |  |
+| KS_AMONO_noWB | TypeOK P1 P1Bound CrashWaste NoSyncJump MonoNext | holds | 24317608 | 286s |  |
+| KS_Can_RotateInTail | TypeOK Can_RotateInTail | VIOLATED: Can_RotateInTail | 241431 | 3s | 16 |
+| KS_Can_Withdrawn | TypeOK Can_Withdrawn | VIOLATED: Can_Withdrawn | 1680548 | 24s | 20 |
+| KS_INV | TypeOK P1 P1Bound CrashWaste NoSyncJump MonoNext | holds | 21346365 | 275s |  |
+| KS_INV_ANY | TypeOK P1 P1Bound CrashWaste MonoNext | holds | 24076536 | 326s |  |
+| KS_INV_ANY_JUMP | TypeOK NoSyncJump | VIOLATED: NoSyncJump | 40697 | 2s | 12 |
+| KS_PARTIAL | TypeOK P1 | VIOLATED: P1 | 984078 | 12s | 23 |
+| KS_RACE | TypeOK P1 | VIOLATED: P1 | 321225 | 3s | 25 |
+| KS_RACE_MONO | TypeOK MonoNext | VIOLATED: MonoNext | 213 | 1s | 7 |
+| KS_ROT | TypeOK P1 P1Bound CrashWaste NoSyncJump TailForRotate TailOnChain MonoNext | holds | 13674339 | 186s |  |
+| KS_ROT_INV | TypeOK P1 P1Bound CrashWaste NoSyncJump TailForRotate TailOnChain MonoNext | holds | 11891087 | 160s |  |
+| KS_ROT_INV_TAIL | TypeOK TailOnChain | VIOLATED: TailOnChain | 97247 | 1s | 15 |
+| KS_ROT_NOTAIL | TypeOK TailForRotate | VIOLATED: TailForRotate | 24280 | 1s | 12 |
+| KS_SINGLE | TypeOK P1 | VIOLATED: P1 | 54717 | 2s | 18 |
+| MC_Bug_ConsumeOnSuccess_P2 | P2 | VIOLATED: P2 | 186 | 1s | 3 |
+| MC_Bug_ConsumeOnSuccess_P3 | P3 | VIOLATED: P3 | 190 | 0s | 3 |
 | MC_Bug_ConsumeOnSuccess_P8 | P8 | VIOLATED: P8 | 19 | 1s | 2 |
+| MC_Bug_InvalidateAnyKey_P8 | P8 | VIOLATED: P8 | 21 | 0s | 2 |
 | MC_Bug_NoAlgCommit_P7 | P7 | VIOLATED: P7 | 15 | 0s | 2 |
-| MC_Bug_NoAncestorCheck_Deleg_P4 | P4 | VIOLATED: P4 | 3926 | 1s | 5 |
-| MC_Bug_NoAncestorCheck_Deleg_P6 | P6 | VIOLATED: P6 | 388 | 0s | 5 |
-| MC_Bug_NoAncestorCheck_P4 | P4 | VIOLATED: P4 | 171 | 1s | 3 |
-| MC_Bug_NoAncestorCheck_P5 | P5 | VIOLATED: P5 | 2504 | 0s | 5 |
+| MC_Bug_NoAncestorCheck_Deleg_P4 | P4 | VIOLATED: P4 | 4050 | 1s | 5 |
+| MC_Bug_NoAncestorCheck_Deleg_P6 | P6 | VIOLATED: P6 | 396 | 1s | 4 |
+| MC_Bug_NoAncestorCheck_P4 | P4 | VIOLATED: P4 | 170 | 0s | 3 |
+| MC_Bug_NoAncestorCheck_P5 | P5 | VIOLATED: P5 | 2493 | 0s | 5 |
 | MC_Bug_NoAncestorCheck_P6 | P6 | VIOLATED: P6 | 157 | 1s | 3 |
-| MC_Bug_NoDomain_P3 | P3 | VIOLATED: P3 | 123 | 0s | 3 |
-| MC_Bug_View1271_P2 | P2 | VIOLATED: P2 | 745 | 1s | 4 |
+| MC_Bug_NoDomain_P3 | P3 | VIOLATED: P3 | 123 | 1s | 3 |
+| MC_Bug_View1271_P2 | P2 | VIOLATED: P2 | 633 | 0s | 4 |
 | MC_Bug_View1271_P8 | P8 | VIOLATED: P8 | 14 | 0s | 2 |
-| MC_Can_Approved | Can_Approved | VIOLATED: Can_Approved | 33 | 0s | 3 |
+| MC_Can_Approved | Can_Approved | VIOLATED: Can_Approved | 46 | 1s | 3 |
 | MC_Can_ChildUsed | Can_ChildUsed | VIOLATED: Can_ChildUsed | 163 | 1s | 3 |
 | MC_Can_CompromisedUsed | Can_CompromisedUsed | VIOLATED: Can_CompromisedUsed | 15 | 0s | 2 |
-| MC_Can_Depth3Used | Can_Depth3Used | VIOLATED: Can_Depth3Used | 417 | 1s | 4 |
-| MC_Can_ForgedAccepted | Can_ForgedAccepted | VIOLATED: Can_ForgedAccepted | 511 | 0s | 4 |
-| MC_Can_InnerFailed | Can_InnerFailed | VIOLATED: Can_InnerFailed | 19 | 1s | 2 |
-| MC_Can_OtherDomSigned | Can_OtherDomSigned | VIOLATED: Can_OtherDomSigned | 10 | 0s | 2 |
-| MC_Can_Reorged | Can_Reorged | VIOLATED: Can_Reorged | 159 | 0s | 3 |
-| MC_Can_Replaced | Can_Replaced | VIOLATED: Can_Replaced | 1076 | 1s | 5 |
-| MC_Can_Revoked | Can_Revoked | VIOLATED: Can_Revoked | 64 | 1s | 3 |
-| MC_Can_Rotated | Can_Rotated | VIOLATED: Can_Rotated | 81 | 0s | 3 |
+| MC_Can_Depth3Used | Can_Depth3Used | VIOLATED: Can_Depth3Used | 417 | 0s | 4 |
+| MC_Can_ForgedAccepted | Can_ForgedAccepted | VIOLATED: Can_ForgedAccepted | 647 | 0s | 5 |
+| MC_Can_InnerFailed | Can_InnerFailed | VIOLATED: Can_InnerFailed | 19 | 0s | 2 |
+| MC_Can_InvalidateLostRace | Can_InvalidateLostRace | VIOLATED: Can_InvalidateLostRace | 267 | 0s | 3 |
+| MC_Can_Invalidated | Can_Invalidated | VIOLATED: Can_Invalidated | 21 | 0s | 2 |
+| MC_Can_OtherDomSigned | Can_OtherDomSigned | VIOLATED: Can_OtherDomSigned | 10 | 1s | 2 |
+| MC_Can_Reorged | Can_Reorged | VIOLATED: Can_Reorged | 159 | 0s | 4 |
+| MC_Can_Replaced | Can_Replaced | VIOLATED: Can_Replaced | 1148 | 1s | 5 |
+| MC_Can_Revoked | Can_Revoked | VIOLATED: Can_Revoked | 38 | 0s | 3 |
+| MC_Can_Rotated | Can_Rotated | VIOLATED: Can_Rotated | 71 | 1s | 3 |
 | MC_Can_WideChild | Can_WideChild | VIOLATED: Can_WideChild | 15 | 0s | 2 |
-| MC_Deleg | P2 P4 P5 P6 P8 | holds | 633424 | 152s |  |
-| MC_Down_P7 | P7 Authentic | holds | 112794 | 15s |  |
-| MC_Live2_NoGasCheck_Effect | P9Effect | VIOLATED: P9Effect | 27652 | 3s | 6 |
-| MC_Live2_P9R | P9R P9Effect | holds | 5356623 | 2151s |  |
-| MC_Live2_SPEC_P9R | P9R | VIOLATED: P9R | 20529 | 4s | 7 |
+| MC_Can_WithdrawnBlocked | Can_WithdrawnBlocked | VIOLATED: Can_WithdrawnBlocked | 213 | 0s | 4 |
+| MC_Deleg | P2 P4 P5 P6 P8 | holds | 633424 | 179s |  |
+| MC_Down_P7 | P7 Authentic | holds | 112794 | 16s |  |
+| MC_Inv | P2 P3 P4 P5 P6 P7 P8 Withdrawn Authentic Forged | holds | 42987902 | 6816s |  |
+| MC_Live2_NoGasCheck_Effect | P9Effect | VIOLATED: P9Effect | 29050 | 3s | 6 |
+| MC_Live2_P9R | P9R P9Effect | holds | 5356623 | 1840s |  |
+| MC_Live2_SPEC_P9R | P9R | VIOLATED: P9R | 21206 | 4s | 7 |
+| MC_Live_Bug_InvalidateAnyKey_P9R | P9R | VIOLATED: P9R | 18856 | 4s | 8 |
 | MC_Live_IMPL_P9R | P9R | VIOLATED: P9R | 3016 | 1s | 12 |
-| MC_Live_NoGasCheck | P9R | holds | 12852 | 3s |  |
-| MC_Live_NoGasCheck_Effect | P9Effect | VIOLATED: P9Effect | 12852 | 3s | 12 |
-| MC_Live_P9 | P9 | VIOLATED: P9 | 7740 | 2s | 11 |
+| MC_Live_Inv_P9R | P9R P9Effect | holds | 102828 | 18s |  |
+| MC_Live_NoGasCheck | P9R | holds | 12852 | 2s |  |
+| MC_Live_NoGasCheck_Effect | P9Effect | VIOLATED: P9Effect | 12852 | 3s | 13 |
+| MC_Live_P9 | P9 | VIOLATED: P9 | 7740 | 2s | 12 |
 | MC_Live_P9R | P9R P9Effect | holds | 7740 | 2s |  |
 | MC_Live_SPEC_P9R | P9R | VIOLATED: P9R | 2432 | 1s | 11 |
-| MC_P5Literal | P5Literal | VIOLATED: P5Literal | 2253 | 1s | 6 |
-| MC_Safety | P2 P3 P4 P5 P6 P7 P8 Authentic Forged | holds | 11235344 | 2676s |  |
-| MC_Safety3 | P2 P3 P4 P5 P6 P7 P8 Authentic Forged | holds | 2733920 | 550s |  |
+| MC_P5Literal | P5Literal | VIOLATED: P5Literal | 2199 | 1s | 5 |
+| MC_Safety | P2 P3 P4 P5 P6 P7 P8 Authentic Forged | holds | 11235344 | 2175s |  |
+| MC_Safety3 | P2 P3 P4 P5 P6 P7 P8 Authentic Forged | holds | 2733920 | 525s |  |

@@ -1,0 +1,190 @@
+TLC2 Version 2026.12.03.193208 (rev: 5073dc5)
+Running breadth-first search Model-Checking with fp 14 and seed 2288044884338545170 with 2 workers on 15 cores with 2731MB heap and 64MB offheap memory [pid: 34525] (Mac OS X 26.6.2 aarch64, Homebrew 17.0.21.1 64bit, MSBDiskFPSet, DiskStateQueue).
+Parsing file <scratch>/p1/tla/KeyStoreFrame.tla
+Parsing file <scratch>/p1/tla/KeyStore.tla
+Parsing file /private/var/folders/j2/1d889q1n46x2bn9n3htbj15m0000gn/T/tlc-14180316750556758473/Naturals.tla (jar:file:<scratch>/tlc-1.8.0-20261203/tla2tools.jar!/tla2sany/StandardModules/Naturals.tla)
+Parsing file /private/var/folders/j2/1d889q1n46x2bn9n3htbj15m0000gn/T/tlc-14180316750556758473/FiniteSets.tla (jar:file:<scratch>/tlc-1.8.0-20261203/tla2tools.jar!/tla2sany/StandardModules/FiniteSets.tla)
+Parsing file /private/var/folders/j2/1d889q1n46x2bn9n3htbj15m0000gn/T/tlc-14180316750556758473/TLC.tla (jar:file:<scratch>/tlc-1.8.0-20261203/tla2tools.jar!/tla2sany/StandardModules/TLC.tla)
+Parsing file /private/var/folders/j2/1d889q1n46x2bn9n3htbj15m0000gn/T/tlc-14180316750556758473/Sequences.tla (jar:file:<scratch>/tlc-1.8.0-20261203/tla2tools.jar!/tla2sany/StandardModules/Sequences.tla)
+Semantic processing of module Naturals
+Semantic processing of module Sequences
+Semantic processing of module FiniteSets
+Semantic processing of module TLC
+Semantic processing of module KeyStore
+Semantic processing of module KeyStoreFrame
+Linting of module KeyStore
+Linting of module KeyStoreFrame
+Starting... (2026-12-05 09:04:19)
+Computing initial states...
+Finished computing initial states: 1 distinct state generated at 2026-12-05 09:04:19.
+Error: Action property MonoNext is violated.
+Error: The behavior up to this point is:
+State 1: <Initial predicate>
+/\ handed = {}
+/\ unreach = {}
+/\ withdrawn = {}
+/\ asked = (o1 :> <<0, 0>> @@ o2 :> <<0, 0>>)
+/\ disk = [ p |->
+      [ next |-> 0,
+        bound |-> (0 :> NoOp @@ 1 :> NoOp @@ 2 :> NoOp @@ 3 :> NoOp),
+        floor |-> 0 ],
+  w |->
+      [ next |-> 0,
+        bound |-> (0 :> NoOp @@ 1 :> NoOp @@ 2 :> NoOp @@ 3 :> NoOp),
+        floor |-> 0 ] ]
+/\ lock = NoOp
+/\ restores = 0
+/\ req = ( o1 :>
+      [ pc |-> "idle",
+        leaf |-> 0,
+        snap |->
+            [ next |-> 0,
+              bound |-> (0 :> NoOp @@ 1 :> NoOp @@ 2 :> NoOp @@ 3 :> NoOp),
+              floor |-> 0 ],
+        todo |-> {},
+        writing |-> FALSE ] @@
+  o2 :>
+      [ pc |-> "idle",
+        leaf |-> 0,
+        snap |->
+            [ next |-> 0,
+              bound |-> (0 :> NoOp @@ 1 :> NoOp @@ 2 :> NoOp @@ 3 :> NoOp),
+              floor |-> 0 ],
+        todo |-> {},
+        writing |-> FALSE ] )
+/\ jumped = {}
+/\ released = {}
+/\ halted = FALSE
+/\ crashes = 0
+/\ onchain = {}
+/\ lost = {}
+/\ up = TRUE
+/\ skipped = {}
+/\ everRestored = {}
+/\ nbackups = 0
+/\ everBound = {}
+/\ backups = { [ next |-> 0,
+    bound |-> (0 :> NoOp @@ 1 :> NoOp @@ 2 :> NoOp @@ 3 :> NoOp),
+    floor |-> 0 ] }
+/\ wb = {}
+/\ rollbackDetected = FALSE
+/\ kk = 2
+/\ mem = [ next |-> 0,
+  bound |-> (0 :> NoOp @@ 1 :> NoOp @@ 2 :> NoOp @@ 3 :> NoOp),
+  floor |-> 0 ]
+/\ outages = 0
+
+State 2: <FrameReserve(o1,1) line 60, col 5 to line 85, col 74 of module KeyStoreFrame>
+/\ handed = {}
+/\ unreach = {}
+/\ withdrawn = {}
+/\ asked = (o1 :> <<2, 4>> @@ o2 :> <<0, 0>>)
+/\ disk = [ p |->
+      [ next |-> 0,
+        bound |-> (0 :> NoOp @@ 1 :> NoOp @@ 2 :> NoOp @@ 3 :> NoOp),
+        floor |-> 0 ],
+  w |->
+      [ next |-> 0,
+        bound |-> (0 :> NoOp @@ 1 :> NoOp @@ 2 :> NoOp @@ 3 :> NoOp),
+        floor |-> 0 ] ]
+/\ lock = NoOp
+/\ restores = 0
+/\ req = ( o1 :>
+      [ pc |-> "wrsv",
+        leaf |-> 2,
+        snap |->
+            [ next |-> 0,
+              bound |-> (0 :> NoOp @@ 1 :> NoOp @@ 2 :> NoOp @@ 3 :> NoOp),
+              floor |-> 0 ],
+        todo |-> {},
+        writing |-> FALSE ] @@
+  o2 :>
+      [ pc |-> "idle",
+        leaf |-> 0,
+        snap |->
+            [ next |-> 0,
+              bound |-> (0 :> NoOp @@ 1 :> NoOp @@ 2 :> NoOp @@ 3 :> NoOp),
+              floor |-> 0 ],
+        todo |-> {},
+        writing |-> FALSE ] )
+/\ jumped = {}
+/\ released = {}
+/\ halted = FALSE
+/\ crashes = 0
+/\ onchain = {}
+/\ lost = {}
+/\ up = TRUE
+/\ skipped = {}
+/\ everRestored = {}
+/\ nbackups = 0
+/\ everBound = {}
+/\ backups = { [ next |-> 0,
+    bound |-> (0 :> NoOp @@ 1 :> NoOp @@ 2 :> NoOp @@ 3 :> NoOp),
+    floor |-> 0 ] }
+/\ wb = {}
+/\ rollbackDetected = FALSE
+/\ kk = 2
+/\ mem = [ next |-> 3,
+  bound |-> (0 :> NoOp @@ 1 :> NoOp @@ 2 :> NoOp @@ 3 :> NoOp),
+  floor |-> 0 ]
+/\ outages = 0
+
+State 3: <FrameReserve(o2,0) line 60, col 5 to line 85, col 74 of module KeyStoreFrame>
+/\ handed = {}
+/\ unreach = {}
+/\ withdrawn = {}
+/\ asked = (o1 :> <<2, 4>> @@ o2 :> <<0, 2>>)
+/\ disk = [ p |->
+      [ next |-> 0,
+        bound |-> (0 :> NoOp @@ 1 :> NoOp @@ 2 :> NoOp @@ 3 :> NoOp),
+        floor |-> 0 ],
+  w |->
+      [ next |-> 0,
+        bound |-> (0 :> NoOp @@ 1 :> NoOp @@ 2 :> NoOp @@ 3 :> NoOp),
+        floor |-> 0 ] ]
+/\ lock = NoOp
+/\ restores = 0
+/\ req = ( o1 :>
+      [ pc |-> "wrsv",
+        leaf |-> 2,
+        snap |->
+            [ next |-> 0,
+              bound |-> (0 :> NoOp @@ 1 :> NoOp @@ 2 :> NoOp @@ 3 :> NoOp),
+              floor |-> 0 ],
+        todo |-> {},
+        writing |-> FALSE ] @@
+  o2 :>
+      [ pc |-> "wrsv",
+        leaf |-> 0,
+        snap |->
+            [ next |-> 0,
+              bound |-> (0 :> NoOp @@ 1 :> NoOp @@ 2 :> NoOp @@ 3 :> NoOp),
+              floor |-> 0 ],
+        todo |-> {},
+        writing |-> FALSE ] )
+/\ jumped = {}
+/\ released = {}
+/\ halted = FALSE
+/\ crashes = 0
+/\ onchain = {}
+/\ lost = {}
+/\ up = TRUE
+/\ skipped = {}
+/\ everRestored = {}
+/\ nbackups = 0
+/\ everBound = {}
+/\ backups = { [ next |-> 0,
+    bound |-> (0 :> NoOp @@ 1 :> NoOp @@ 2 :> NoOp @@ 3 :> NoOp),
+    floor |-> 0 ] }
+/\ wb = {}
+/\ rollbackDetected = FALSE
+/\ kk = 2
+/\ mem = [ next |-> 1,
+  bound |-> (0 :> NoOp @@ 1 :> NoOp @@ 2 :> NoOp @@ 3 :> NoOp),
+  floor |-> 0 ]
+/\ outages = 0
+
+55 states generated, 42 distinct states found, 34 states left on queue.
+The depth of the complete state graph search is 4.
+Finished in 00s at (2026-12-05 09:04:19)
+exit=13 wall=0s

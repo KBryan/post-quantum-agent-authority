@@ -1,0 +1,150 @@
+[
+  {
+    "case": "genesis: empty block 1",
+    "block": "0x8556bdfbba675c83d53a23ce3a651efbba6f625b504d86760ddd771464c5da1c",
+    "nethermind": "VALID",
+    "nethermind_error": "",
+    "verdict": "valid",
+    "nethermind_named_index": null,
+    "eels": "valid",
+    "eels_rejected_index": null,
+    "eels_error": "",
+    "agree": true
+  },
+  {
+    "case": "sponsor-state: sload-own-flag: sponsored transaction",
+    "nethermind": "VALID",
+    "nethermind_error": "",
+    "verdict": "valid",
+    "nethermind_named_index": null,
+    "eels": "valid",
+    "eels_rejected_index": null,
+    "eels_error": "",
+    "agree": true,
+    "pool": "refused",
+    "pool_error": "frame transaction validation-prefix simulation failed, SLOAD outside tx.sender storage"
+  },
+  {
+    "case": "sponsor-state: sload-own-flag: sponsored rotation",
+    "nethermind": "VALID",
+    "nethermind_error": "",
+    "verdict": "valid",
+    "nethermind_named_index": null,
+    "eels": "valid",
+    "eels_rejected_index": null,
+    "eels_error": "",
+    "agree": true,
+    "pool": "refused",
+    "pool_error": "frame transaction validation-prefix simulation failed, SLOAD outside tx.sender storage"
+  },
+  {
+    "case": "sponsor-state: selfbalance: sponsored transaction",
+    "nethermind": "VALID",
+    "nethermind_error": "",
+    "verdict": "valid",
+    "nethermind_named_index": null,
+    "eels": "valid",
+    "eels_rejected_index": null,
+    "eels_error": "",
+    "agree": true,
+    "pool": "refused",
+    "pool_error": "frame transaction validation-prefix simulation failed, banned opcode SELFBALANCE in validation prefix"
+  },
+  {
+    "case": "sponsor-state: number: sponsored transaction",
+    "nethermind": "VALID",
+    "nethermind_error": "",
+    "verdict": "valid",
+    "nethermind_named_index": null,
+    "eels": "valid",
+    "eels_rejected_index": null,
+    "eels_error": "",
+    "agree": true,
+    "pool": "refused",
+    "pool_error": "frame transaction validation-prefix simulation failed, banned opcode NUMBER in validation prefix"
+  },
+  {
+    "case": "sponsor-state: timestamp: sponsored transaction",
+    "nethermind": "VALID",
+    "nethermind_error": "",
+    "verdict": "valid",
+    "nethermind_named_index": null,
+    "eels": "valid",
+    "eels_rejected_index": null,
+    "eels_error": "",
+    "agree": true,
+    "pool": "refused",
+    "pool_error": "frame transaction validation-prefix simulation failed, banned opcode TIMESTAMP in validation prefix"
+  },
+  {
+    "case": "sponsor-state: stateless control (test sponsor): sponsored transaction",
+    "nethermind": "VALID",
+    "nethermind_error": "",
+    "verdict": "valid",
+    "nethermind_named_index": null,
+    "eels": "valid",
+    "eels_rejected_index": null,
+    "eels_error": "",
+    "agree": true,
+    "pool": "included",
+    "pool_error": null
+  },
+  {
+    "case": "sponsor-state: stateless control (test sponsor): sponsored rotation",
+    "nethermind": "VALID",
+    "nethermind_error": "",
+    "verdict": "valid",
+    "nethermind_named_index": null,
+    "eels": "valid",
+    "eels_rejected_index": null,
+    "eels_error": "",
+    "agree": true,
+    "pool": "included",
+    "pool_error": null
+  },
+  {
+    "case": "sponsor-cap: 2 transactions through the contract sponsor and 2 through SigSponsor, one block",
+    "nethermind": "VALID",
+    "nethermind_error": "",
+    "verdict": "valid",
+    "nethermind_named_index": null,
+    "eels": "valid",
+    "eels_rejected_index": null,
+    "eels_error": "",
+    "agree": true,
+    "pool_phase1": {
+      "contract-sponsor: account 1, sponsored transaction": {
+        "pool": "accepted",
+        "pool_error": null
+      },
+      "contract-sponsor: account 2, sponsored transaction": {
+        "pool": "refused",
+        "pool_error": "non-canonical paymaster already sponsors the maximum number of pending frame transactions"
+      },
+      "contract-sponsor: account 2, sponsored rotation": {
+        "pool": "refused",
+        "pool_error": "non-canonical paymaster already sponsors the maximum number of pending frame transactions"
+      },
+      "eoa-sponsor: account 3, sponsored transaction": {
+        "pool": "accepted",
+        "pool_error": null
+      },
+      "eoa-sponsor: account 4, sponsored rotation": {
+        "pool": "accepted",
+        "pool_error": null
+      },
+      "sig-sponsor: account 5, entry 1 by another key": {
+        "pool": "refused",
+        "pool_error": "frame transaction validation-prefix simulation failed, validation prefix frame reverted"
+      },
+      "sig-sponsor: account 6, authorised sponsored rotation": {
+        "pool": "accepted",
+        "pool_error": null
+      },
+      "sig-sponsor: account 7, authorised sponsored transaction": {
+        "pool": "refused",
+        "pool_error": "non-canonical paymaster already sponsors the maximum number of pending frame transactions"
+      }
+    }
+  }
+]

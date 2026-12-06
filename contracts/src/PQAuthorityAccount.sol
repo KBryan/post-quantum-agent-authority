@@ -25,6 +25,7 @@ contract PQAuthorityAccount is EIP712, IERC1271, ReentrancyGuardTransient {
     uint256 public constant CALL_OVERHEAD = 2_600 + 2_600 + 9_000 + 300;
 
     bytes32 public constant SCOPE_CALL = keccak256("pqaa.scope.call");
+    bytes32 public constant SCOPE_TRANSFER = keccak256("pqaa.scope.transfer");
     bytes32 public constant SCOPE_APPROVE = keccak256("pqaa.scope.approve");
     bytes32 public constant SCOPE_DELEGATE = keccak256("pqaa.scope.delegate");
 
@@ -41,6 +42,8 @@ contract PQAuthorityAccount is EIP712, IERC1271, ReentrancyGuardTransient {
         keccak256("Revoke(uint256 grantId,uint256 nonce,uint256 targetGrantId,uint64 deadline)");
     bytes32 public constant ROTATE_TYPEHASH =
         keccak256("Rotate(uint256 grantId,uint256 nonce,bytes32 newKeyId,uint64 deadline)");
+    bytes32 public constant INVALIDATE_TYPEHASH =
+        keccak256("Invalidate(uint256 grantId,uint256 nonce,uint256[] targetNonces,uint64 deadline)");
 
     // ───────────────────────────── types ─────────────────────────────
 
@@ -123,6 +126,7 @@ contract PQAuthorityAccount is EIP712, IERC1271, ReentrancyGuardTransient {
     event GrantCreated(uint256 indexed grantId, uint256 indexed parent, bytes32 indexed keyId, bytes32 scopeRoot);
     event GrantRevoked(uint256 indexed grantId, uint256 indexed byGrantId);
     event MasterRotated(bytes32 indexed newKeyId, uint64 epoch);
+    event LeafInvalidated(bytes32 indexed keyId, uint256 indexed nonce);
 
     error Expired();
     error UnknownGrant();
@@ -289,6 +293,31 @@ contract PQAuthorityAccount is EIP712, IERC1271, ReentrancyGuardTransient {
         emit MasterRotated(newKeyId, epoch);
     }
 
+    /// @notice Mark leaves of the signing key as used, so that operations already signed with them
+    ///         (but not yet included) can never be accepted. Signed with a fresh leaf, never with a
+    ///         leaf it invalidates. A key can invalidate only its own leaves. Authorised by the master
+    ///         or by a grant's key, even if that grant is no longer live; consumes no uses. Leaves
+    ///         that are already used are skipped, so a cancel that loses the race still lands.
+    function invalidate(
+        uint256 grantId,
+        uint256 nonce,
+        uint256[] calldata targetNonces,
+        uint64 deadline,
+        Auth calldata auth
+    ) external nonReentrant {
+        if (targetNonces.length == 0) revert InvalidParameters();
+        bytes32 structHash = keccak256(
+            abi.encode(INVALIDATE_TYPEHASH, grantId, nonce, keccak256(abi.encodePacked(targetNonces)), deadline)
+        );
+        bytes32 keyId = _authenticate(grantId, nonce, deadline, structHash, auth, "Invalidate");
+        for (uint256 i; i < targetNonces.length; ++i) {
+            uint256 n = targetNonces[i];
+            if (isNonceUsed(keyId, n)) continue;
+            _used[keyId][n >> 8] |= uint256(1) << (n & 0xff);
+            emit LeafInvalidated(keyId, n);
+        }
+    }
+
     // ───────────────────────────── ERC-1271 (section 6.4) ─────────────────────────────
 
     /// @dev No cryptography here: the PQ signature was verified, and its leaf consumed, in approveTyped.
@@ -332,7 +361,7 @@ contract PQAuthorityAccount is EIP712, IERC1271, ReentrancyGuardTransient {
 
     // ───────────────────────────── internals ─────────────────────────────
 
-    /// @dev Section 6.1 steps 1–5. Consumes (keyId, nonce) on success.
+    /// @dev Section 6.1 steps 1–5. Consumes (keyId, nonce) on success and returns keyId.
     function _authenticate(
         uint256 grantId,
         uint256 nonce,
@@ -340,9 +369,9 @@ contract PQAuthorityAccount is EIP712, IERC1271, ReentrancyGuardTransient {
         bytes32 structHash,
         Auth calldata auth,
         bytes32 opType
-    ) internal {
+    ) internal returns (bytes32 keyId) {
         if (block.timestamp > deadline) revert Expired();
-        bytes32 keyId = keccak256(abi.encodePacked(ALG_LMS_SHA256, auth.publicKey));
+        keyId = keccak256(abi.encodePacked(ALG_LMS_SHA256, auth.publicKey));
         bytes32 expected;
         if (grantId == 0) {
             expected = masterKeyId;
@@ -415,10 +444,12 @@ contract PQAuthorityAccount is EIP712, IERC1271, ReentrancyGuardTransient {
         return a.expiry != 0 && block.timestamp <= a.expiry && a.epoch == epoch && (a.grantId == 0 || _live(a.grantId));
     }
 
+    /// @dev Empty calldata is a plain transfer and has its own item, so that permission to send
+    ///      value to a target never covers calldata whose selector happens to be 0x00000000.
     function _callLeaf(address target, bytes calldata data) internal pure returns (bytes32) {
-        if (data.length != 0 && data.length < 4) revert BadCalldata();
-        bytes4 selector = data.length == 0 ? bytes4(0) : bytes4(data[0:4]);
-        return _leaf(abi.encode(SCOPE_CALL, target, selector));
+        if (data.length == 0) return _leaf(abi.encode(SCOPE_TRANSFER, target));
+        if (data.length < 4) revert BadCalldata();
+        return _leaf(abi.encode(SCOPE_CALL, target, bytes4(data[0:4])));
     }
 
     /// @dev OpenZeppelin StandardMerkleTree leaf encoding: keccak(keccak(item)).

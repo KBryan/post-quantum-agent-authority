@@ -1,0 +1,862 @@
+[
+ {
+  "name": "FS_Bug_B_NoCap",
+  "recorded": "VIOLATED: Authentic",
+  "rec_distinct": "16",
+  "obs": "VIOLATED: Authentic",
+  "distinct": "14",
+  "depth": "3",
+  "trace": 3,
+  "cls": "EXPECTED VIOLATION"
+ },
+ {
+  "name": "FS_Bug_B_NoFrames",
+  "recorded": "VIOLATED: Authentic",
+  "rec_distinct": "22",
+  "obs": "VIOLATED: Authentic",
+  "distinct": "21",
+  "depth": "3",
+  "trace": 3,
+  "cls": "EXPECTED VIOLATION"
+ },
+ {
+  "name": "FS_Bug_ChainDerived",
+  "recorded": "VIOLATED: NoDoubleSign",
+  "rec_distinct": "95",
+  "obs": "VIOLATED: NoDoubleSign",
+  "distinct": "82",
+  "depth": "4",
+  "trace": 4,
+  "cls": "EXPECTED VIOLATION"
+ },
+ {
+  "name": "FS_Bug_TwoChains_SeparateStores",
+  "recorded": "VIOLATED: NoDoubleSign",
+  "rec_distinct": "27",
+  "obs": "VIOLATED: NoDoubleSign",
+  "distinct": "33",
+  "depth": "3",
+  "trace": 3,
+  "cls": "EXPECTED VIOLATION"
+ },
+ {
+  "name": "MC_Bug_ConsumeOnSuccess_P3",
+  "recorded": "VIOLATED: P3",
+  "rec_distinct": "190",
+  "obs": "VIOLATED: P3",
+  "distinct": "190",
+  "depth": "4",
+  "trace": 3,
+  "cls": "EXPECTED VIOLATION"
+ },
+ {
+  "name": "MC_Bug_InvalidateAnyKey_P8",
+  "recorded": "VIOLATED: P8",
+  "rec_distinct": "21",
+  "obs": "VIOLATED: P8",
+  "distinct": "21",
+  "depth": "3",
+  "trace": 2,
+  "cls": "EXPECTED VIOLATION"
+ },
+ {
+  "name": "MC_Bug_NoAlgCommit_P7",
+  "recorded": "VIOLATED: P7",
+  "rec_distinct": "15",
+  "obs": "VIOLATED: P7",
+  "distinct": "15",
+  "depth": "3",
+  "trace": 2,
+  "cls": "EXPECTED VIOLATION"
+ },
+ {
+  "name": "MC_Bug_NoAncestorCheck_P4",
+  "recorded": "VIOLATED: P4",
+  "rec_distinct": "170",
+  "obs": "VIOLATED: P4",
+  "distinct": "171",
+  "depth": "4",
+  "trace": 3,
+  "cls": "EXPECTED VIOLATION"
+ },
+ {
+  "name": "MC_Bug_NoAncestorCheck_P5",
+  "recorded": "VIOLATED: P5",
+  "rec_distinct": "2493",
+  "obs": "VIOLATED: P5",
+  "distinct": "1972",
+  "depth": "5",
+  "trace": 5,
+  "cls": "EXPECTED VIOLATION"
+ },
+ {
+  "name": "MC_Bug_View1271_P2",
+  "recorded": "VIOLATED: P2",
+  "rec_distinct": "633",
+  "obs": "VIOLATED: P2",
+  "distinct": "611",
+  "depth": "5",
+  "trace": 4,
+  "cls": "EXPECTED VIOLATION"
+ },
+ {
+  "name": "MC_Bug_View1271_P8",
+  "recorded": "VIOLATED: P8",
+  "rec_distinct": "14",
+  "obs": "VIOLATED: P8",
+  "distinct": "14",
+  "depth": "3",
+  "trace": 2,
+  "cls": "EXPECTED VIOLATION"
+ },
+ {
+  "name": "MC_Can_CompromisedUsed",
+  "recorded": "VIOLATED: Can_CompromisedUsed",
+  "rec_distinct": "15",
+  "obs": "VIOLATED: Can_CompromisedUsed",
+  "distinct": "15",
+  "depth": "3",
+  "trace": 2,
+  "cls": "EXPECTED VIOLATION"
+ },
+ {
+  "name": "MC_Can_Depth3Used",
+  "recorded": "VIOLATED: Can_Depth3Used",
+  "rec_distinct": "417",
+  "obs": "VIOLATED: Can_Depth3Used",
+  "distinct": "453",
+  "depth": "5",
+  "trace": 4,
+  "cls": "EXPECTED VIOLATION"
+ },
+ {
+  "name": "MC_Can_ForgedAccepted",
+  "recorded": "VIOLATED: Can_ForgedAccepted",
+  "rec_distinct": "647",
+  "obs": "VIOLATED: Can_ForgedAccepted",
+  "distinct": "423",
+  "depth": "4",
+  "trace": 4,
+  "cls": "EXPECTED VIOLATION"
+ },
+ {
+  "name": "MC_Can_InnerFailed",
+  "recorded": "VIOLATED: Can_InnerFailed",
+  "rec_distinct": "19",
+  "obs": "VIOLATED: Can_InnerFailed",
+  "distinct": "19",
+  "depth": "3",
+  "trace": 3,
+  "cls": "EXPECTED VIOLATION"
+ },
+ {
+  "name": "MC_Can_InvalidateLostRace",
+  "recorded": "VIOLATED: Can_InvalidateLostRace",
+  "rec_distinct": "267",
+  "obs": "VIOLATED: Can_InvalidateLostRace",
+  "distinct": "268",
+  "depth": "4",
+  "trace": 3,
+  "cls": "EXPECTED VIOLATION"
+ },
+ {
+  "name": "MC_Can_Invalidated",
+  "recorded": "VIOLATED: Can_Invalidated",
+  "rec_distinct": "21",
+  "obs": "VIOLATED: Can_Invalidated",
+  "distinct": "21",
+  "depth": "3",
+  "trace": 2,
+  "cls": "EXPECTED VIOLATION"
+ },
+ {
+  "name": "MC_Can_Reorged",
+  "recorded": "VIOLATED: Can_Reorged",
+  "rec_distinct": "159",
+  "obs": "VIOLATED: Can_Reorged",
+  "distinct": "159",
+  "depth": "4",
+  "trace": 4,
+  "cls": "EXPECTED VIOLATION"
+ },
+ {
+  "name": "MC_Can_Revoked",
+  "recorded": "VIOLATED: Can_Revoked",
+  "rec_distinct": "38",
+  "obs": "VIOLATED: Can_Revoked",
+  "distinct": "64",
+  "depth": "4",
+  "trace": 3,
+  "cls": "EXPECTED VIOLATION"
+ },
+ {
+  "name": "MC_Can_WideChild",
+  "recorded": "VIOLATED: Can_WideChild",
+  "rec_distinct": "15",
+  "obs": "VIOLATED: Can_WideChild",
+  "distinct": "15",
+  "depth": "3",
+  "trace": 2,
+  "cls": "EXPECTED VIOLATION"
+ },
+ {
+  "name": "MC_Can_WithdrawnBlocked",
+  "recorded": "VIOLATED: Can_WithdrawnBlocked",
+  "rec_distinct": "213",
+  "obs": "VIOLATED: Can_WithdrawnBlocked",
+  "distinct": "157",
+  "depth": "4",
+  "trace": 4,
+  "cls": "EXPECTED VIOLATION"
+ },
+ {
+  "name": "FS_Bug_LeakBeforeFinal",
+  "recorded": "VIOLATED: Authentic",
+  "rec_distinct": "2532",
+  "obs": "VIOLATED: Authentic",
+  "distinct": "2020",
+  "depth": "6",
+  "trace": 6,
+  "cls": "EXPECTED VIOLATION"
+ },
+ {
+  "name": "FS_Bug_ReleaseFirst",
+  "recorded": "VIOLATED: NoDoubleSign",
+  "rec_distinct": "118",
+  "obs": "VIOLATED: NoDoubleSign",
+  "distinct": "118",
+  "depth": "4",
+  "trace": 4,
+  "cls": "EXPECTED VIOLATION"
+ },
+ {
+  "name": "FS_Bug_Restore",
+  "recorded": "VIOLATED: Authentic",
+  "rec_distinct": "505",
+  "obs": "VIOLATED: Authentic",
+  "distinct": "453",
+  "depth": "5",
+  "trace": 5,
+  "cls": "EXPECTED VIOLATION"
+ },
+ {
+  "name": "FS_Bug_ReuseOld_NoRange",
+  "recorded": "VIOLATED: Authentic",
+  "rec_distinct": "326",
+  "obs": "VIOLATED: Authentic",
+  "distinct": "303",
+  "depth": "5",
+  "trace": 5,
+  "cls": "EXPECTED VIOLATION"
+ },
+ {
+  "name": "FS_Bug_UnconsumeOnReorg",
+  "recorded": "VIOLATED: NoDoubleSign",
+  "rec_distinct": "276",
+  "obs": "VIOLATED: NoDoubleSign",
+  "distinct": "251",
+  "depth": "5",
+  "trace": 5,
+  "cls": "EXPECTED VIOLATION"
+ },
+ {
+  "name": "FS_Bug_UnconsumeOnReorg_Mono",
+  "recorded": "VIOLATED: ConsumedMonotone",
+  "rec_distinct": "80",
+  "obs": "VIOLATED: ConsumedMonotone",
+  "distinct": "74",
+  "depth": "4",
+  "trace": 4,
+  "cls": "EXPECTED VIOLATION"
+ },
+ {
+  "name": "FS_Live_NoFeeFairness",
+  "recorded": "VIOLATED: Progress",
+  "rec_distinct": "34",
+  "obs": "VIOLATED: Progress",
+  "distinct": "34",
+  "depth": "8",
+  "trace": 3,
+  "cls": "EXPECTED VIOLATION"
+ },
+ {
+  "name": "FS_Live_NoRot",
+  "recorded": "VIOLATED: Progress",
+  "rec_distinct": "22",
+  "obs": "VIOLATED: Progress",
+  "distinct": "22",
+  "depth": "5",
+  "trace": 4,
+  "cls": "EXPECTED VIOLATION"
+ },
+ {
+  "name": "FS_ReuseOld_Range_Reorg",
+  "recorded": "VIOLATED: Authentic",
+  "rec_distinct": "1171",
+  "obs": "VIOLATED: Authentic",
+  "distinct": "1808",
+  "depth": "6",
+  "trace": 6,
+  "cls": "EXPECTED VIOLATION"
+ },
+ {
+  "name": "KSF_Bug_LowerNext",
+  "recorded": "VIOLATED: MonoNext",
+  "rec_distinct": "51",
+  "obs": "VIOLATED: MonoNext",
+  "distinct": "42",
+  "depth": "4",
+  "trace": 3,
+  "cls": "EXPECTED VIOLATION"
+ },
+ {
+  "name": "KS_RACE_MONO",
+  "recorded": "VIOLATED: MonoNext",
+  "rec_distinct": "213",
+  "obs": "VIOLATED: MonoNext",
+  "distinct": "231",
+  "depth": "7",
+  "trace": 7,
+  "cls": "EXPECTED VIOLATION"
+ },
+ {
+  "name": "KS_ROT_INV_TAIL",
+  "recorded": "VIOLATED: TailOnChain",
+  "rec_distinct": "97247",
+  "obs": "VIOLATED: TailOnChain",
+  "distinct": "97432",
+  "depth": "15",
+  "trace": 15,
+  "cls": "EXPECTED VIOLATION"
+ },
+ {
+  "name": "KS_ROT_NOTAIL",
+  "recorded": "VIOLATED: TailForRotate",
+  "rec_distinct": "24280",
+  "obs": "VIOLATED: TailForRotate",
+  "distinct": "25122",
+  "depth": "12",
+  "trace": 12,
+  "cls": "EXPECTED VIOLATION"
+ },
+ {
+  "name": "MC_Bug_ConsumeOnSuccess_P2",
+  "recorded": "VIOLATED: P2",
+  "rec_distinct": "186",
+  "obs": "VIOLATED: P2",
+  "distinct": "186",
+  "depth": "4",
+  "trace": 3,
+  "cls": "EXPECTED VIOLATION"
+ },
+ {
+  "name": "MC_Bug_ConsumeOnSuccess_P8",
+  "recorded": "VIOLATED: P8",
+  "rec_distinct": "19",
+  "obs": "VIOLATED: P8",
+  "distinct": "19",
+  "depth": "3",
+  "trace": 2,
+  "cls": "EXPECTED VIOLATION"
+ },
+ {
+  "name": "MC_Bug_NoAncestorCheck_Deleg_P4",
+  "recorded": "VIOLATED: P4",
+  "rec_distinct": "4050",
+  "obs": "VIOLATED: P4",
+  "distinct": "4168",
+  "depth": "6",
+  "trace": 5,
+  "cls": "EXPECTED VIOLATION"
+ },
+ {
+  "name": "MC_Bug_NoAncestorCheck_Deleg_P6",
+  "recorded": "VIOLATED: P6",
+  "rec_distinct": "396",
+  "obs": "VIOLATED: P6",
+  "distinct": "404",
+  "depth": "5",
+  "trace": 4,
+  "cls": "EXPECTED VIOLATION"
+ },
+ {
+  "name": "MC_Bug_NoAncestorCheck_P6",
+  "recorded": "VIOLATED: P6",
+  "rec_distinct": "157",
+  "obs": "VIOLATED: P6",
+  "distinct": "157",
+  "depth": "4",
+  "trace": 3,
+  "cls": "EXPECTED VIOLATION"
+ },
+ {
+  "name": "MC_Bug_NoDomain_P3",
+  "recorded": "VIOLATED: P3",
+  "rec_distinct": "123",
+  "obs": "VIOLATED: P3",
+  "distinct": "123",
+  "depth": "4",
+  "trace": 3,
+  "cls": "EXPECTED VIOLATION"
+ },
+ {
+  "name": "MC_Can_Approved",
+  "recorded": "VIOLATED: Can_Approved",
+  "rec_distinct": "46",
+  "obs": "VIOLATED: Can_Approved",
+  "distinct": "33",
+  "depth": "3",
+  "trace": 3,
+  "cls": "EXPECTED VIOLATION"
+ },
+ {
+  "name": "MC_Can_ChildUsed",
+  "recorded": "VIOLATED: Can_ChildUsed",
+  "rec_distinct": "163",
+  "obs": "VIOLATED: Can_ChildUsed",
+  "distinct": "163",
+  "depth": "4",
+  "trace": 3,
+  "cls": "EXPECTED VIOLATION"
+ },
+ {
+  "name": "MC_Can_OtherDomSigned",
+  "recorded": "VIOLATED: Can_OtherDomSigned",
+  "rec_distinct": "10",
+  "obs": "VIOLATED: Can_OtherDomSigned",
+  "distinct": "10",
+  "depth": "3",
+  "trace": 2,
+  "cls": "EXPECTED VIOLATION"
+ },
+ {
+  "name": "MC_Can_Replaced",
+  "recorded": "VIOLATED: Can_Replaced",
+  "rec_distinct": "1148",
+  "obs": "VIOLATED: Can_Replaced",
+  "distinct": "1136",
+  "depth": "5",
+  "trace": 5,
+  "cls": "EXPECTED VIOLATION"
+ },
+ {
+  "name": "MC_Can_Rotated",
+  "recorded": "VIOLATED: Can_Rotated",
+  "rec_distinct": "71",
+  "obs": "VIOLATED: Can_Rotated",
+  "distinct": "86",
+  "depth": "4",
+  "trace": 3,
+  "cls": "EXPECTED VIOLATION"
+ },
+ {
+  "name": "MC_Live_IMPL_P9R",
+  "recorded": "VIOLATED: P9R",
+  "rec_distinct": "3016",
+  "obs": "VIOLATED: P9R",
+  "distinct": "3016",
+  "depth": "12",
+  "trace": 12,
+  "cls": "EXPECTED VIOLATION"
+ },
+ {
+  "name": "MC_Live_SPEC_P9R",
+  "recorded": "VIOLATED: P9R",
+  "rec_distinct": "2432",
+  "obs": "VIOLATED: P9R",
+  "distinct": "2432",
+  "depth": "11",
+  "trace": 11,
+  "cls": "EXPECTED VIOLATION"
+ },
+ {
+  "name": "MC_P5Literal",
+  "recorded": "VIOLATED: P5Literal",
+  "rec_distinct": "2199",
+  "obs": "VIOLATED: P5Literal",
+  "distinct": "2335",
+  "depth": "5",
+  "trace": 5,
+  "cls": "EXPECTED VIOLATION"
+ },
+ {
+  "name": "KS_INV_ANY_JUMP",
+  "recorded": "VIOLATED: NoSyncJump",
+  "rec_distinct": "40697",
+  "obs": "VIOLATED: NoSyncJump",
+  "distinct": "46612",
+  "depth": "13",
+  "trace": 12,
+  "cls": "EXPECTED VIOLATION"
+ },
+ {
+  "name": "MC_Live_P9",
+  "recorded": "VIOLATED: P9",
+  "rec_distinct": "7740",
+  "obs": "VIOLATED: P9",
+  "distinct": "7740",
+  "depth": "14",
+  "trace": 13,
+  "cls": "EXPECTED VIOLATION"
+ },
+ {
+  "name": "KS_Can_RotateInTail",
+  "recorded": "VIOLATED: Can_RotateInTail",
+  "rec_distinct": "241431",
+  "obs": "VIOLATED: Can_RotateInTail",
+  "distinct": "242058",
+  "depth": "16",
+  "trace": 16,
+  "cls": "EXPECTED VIOLATION"
+ },
+ {
+  "name": "KS_RACE",
+  "recorded": "VIOLATED: P1",
+  "rec_distinct": "321225",
+  "obs": "VIOLATED: P1",
+  "distinct": "318594",
+  "depth": "25",
+  "trace": 25,
+  "cls": "EXPECTED VIOLATION"
+ },
+ {
+  "name": "MC_Live2_NoGasCheck_Effect",
+  "recorded": "VIOLATED: P9Effect",
+  "rec_distinct": "29050",
+  "obs": "VIOLATED: P9Effect",
+  "distinct": "23843",
+  "depth": "7",
+  "trace": 6,
+  "cls": "EXPECTED VIOLATION"
+ },
+ {
+  "name": "MC_Live_NoGasCheck_Effect",
+  "recorded": "VIOLATED: P9Effect",
+  "rec_distinct": "12852",
+  "obs": "VIOLATED: P9Effect",
+  "distinct": "12852",
+  "depth": "14",
+  "trace": 11,
+  "cls": "EXPECTED VIOLATION"
+ },
+ {
+  "name": "MC_Live2_SPEC_P9R",
+  "recorded": "VIOLATED: P9R",
+  "rec_distinct": "21206",
+  "obs": "VIOLATED: P9R",
+  "distinct": "18230",
+  "depth": "7",
+  "trace": 7,
+  "cls": "EXPECTED VIOLATION"
+ },
+ {
+  "name": "MC_Live_Bug_InvalidateAnyKey_P9R",
+  "recorded": "VIOLATED: P9R",
+  "rec_distinct": "18856",
+  "obs": "VIOLATED: P9R",
+  "distinct": "16623",
+  "depth": "8",
+  "trace": 7,
+  "cls": "EXPECTED VIOLATION"
+ },
+ {
+  "name": "KS_ALL",
+  "recorded": "VIOLATED: P1",
+  "rec_distinct": "576539",
+  "obs": "VIOLATED: P1",
+  "distinct": "562692",
+  "depth": "22",
+  "trace": 22,
+  "cls": "EXPECTED VIOLATION"
+ },
+ {
+  "name": "KSF_Bug_LowerNext_Reuse",
+  "recorded": "VIOLATED: HandedOnce",
+  "rec_distinct": "1041132",
+  "obs": "VIOLATED: HandedOnce",
+  "distinct": "1045066",
+  "depth": "12",
+  "trace": 12,
+  "cls": "EXPECTED VIOLATION"
+ },
+ {
+  "name": "KS_PARTIAL",
+  "recorded": "VIOLATED: P1",
+  "rec_distinct": "984078",
+  "obs": "VIOLATED: P1",
+  "distinct": "1008403",
+  "depth": "23",
+  "trace": 23,
+  "cls": "EXPECTED VIOLATION"
+ },
+ {
+  "name": "FS_Bug_RotKeepsOld",
+  "recorded": "VIOLATED: Authentic",
+  "rec_distinct": "86836",
+  "obs": "VIOLATED: Authentic",
+  "distinct": "122981",
+  "depth": "10",
+  "trace": 10,
+  "cls": "EXPECTED VIOLATION"
+ },
+ {
+  "name": "KS_Can_Withdrawn",
+  "recorded": "VIOLATED: Can_Withdrawn",
+  "rec_distinct": "1680548",
+  "obs": "VIOLATED: Can_Withdrawn",
+  "distinct": "1680023",
+  "depth": "20",
+  "trace": 20,
+  "cls": "EXPECTED VIOLATION"
+ },
+ {
+  "name": "FS_Live_K1_FeeFairness",
+  "recorded": "holds",
+  "rec_distinct": "34",
+  "obs": "HOLDS",
+  "distinct": "34",
+  "depth": "8",
+  "trace": "",
+  "cls": "PASS"
+ },
+ {
+  "name": "FS_Live_K2_NoFeeFairness",
+  "recorded": "holds",
+  "rec_distinct": "166",
+  "obs": "HOLDS",
+  "distinct": "166",
+  "depth": "10",
+  "trace": "",
+  "cls": "PASS"
+ },
+ {
+  "name": "FS_Live_Rot",
+  "recorded": "holds",
+  "rec_distinct": "166",
+  "obs": "HOLDS",
+  "distinct": "166",
+  "depth": "10",
+  "trace": "",
+  "cls": "PASS"
+ },
+ {
+  "name": "MC_Live_NoGasCheck",
+  "recorded": "holds",
+  "rec_distinct": "12852",
+  "obs": "HOLDS",
+  "distinct": "12852",
+  "depth": "14",
+  "trace": "",
+  "cls": "PASS"
+ },
+ {
+  "name": "MC_Live_P9R",
+  "recorded": "holds",
+  "rec_distinct": "7740",
+  "obs": "HOLDS",
+  "distinct": "7740",
+  "depth": "14",
+  "trace": "",
+  "cls": "PASS"
+ },
+ {
+  "name": "MC_Down_P7",
+  "recorded": "holds",
+  "rec_distinct": "112794",
+  "obs": "HOLDS",
+  "distinct": "112794",
+  "depth": "13",
+  "trace": "",
+  "cls": "PASS"
+ },
+ {
+  "name": "MC_Live_Inv_P9R",
+  "recorded": "holds",
+  "rec_distinct": "102828",
+  "obs": "HOLDS",
+  "distinct": "102828",
+  "depth": "14",
+  "trace": "",
+  "cls": "PASS"
+ },
+ {
+  "name": "KS_ROT_INV",
+  "recorded": "holds",
+  "rec_distinct": "11891087",
+  "obs": "HOLDS",
+  "distinct": "11891087",
+  "depth": "50",
+  "trace": "",
+  "cls": "PASS"
+ },
+ {
+  "name": "MC_Deleg",
+  "recorded": "holds",
+  "rec_distinct": "633424",
+  "obs": "HOLDS",
+  "distinct": "633424",
+  "depth": "11",
+  "trace": "",
+  "cls": "PASS"
+ },
+ {
+  "name": "KS_ROT",
+  "recorded": "holds",
+  "rec_distinct": "13674339",
+  "obs": "HOLDS",
+  "distinct": "13674339",
+  "depth": "49",
+  "trace": "",
+  "cls": "PASS"
+ },
+ {
+  "name": "KS_INV",
+  "recorded": "holds",
+  "rec_distinct": "21346365",
+  "obs": "HOLDS",
+  "distinct": "21346365",
+  "depth": "50",
+  "trace": "",
+  "cls": "PASS"
+ },
+ {
+  "name": "KS_AMONO_noWB",
+  "recorded": "holds",
+  "rec_distinct": "24317608",
+  "obs": "HOLDS",
+  "distinct": "24317608",
+  "depth": "46",
+  "trace": "",
+  "cls": "PASS"
+ },
+ {
+  "name": "KS_AMONO",
+  "recorded": "holds",
+  "rec_distinct": "23388373",
+  "obs": "HOLDS",
+  "distinct": "23388373",
+  "depth": "49",
+  "trace": "",
+  "cls": "PASS"
+ },
+ {
+  "name": "KS_INV_ANY",
+  "recorded": "holds",
+  "rec_distinct": "24076536",
+  "obs": "HOLDS",
+  "distinct": "24076536",
+  "depth": "50",
+  "trace": "",
+  "cls": "PASS"
+ },
+ {
+  "name": "FS_ReuseOld_Range_NoReorg",
+  "recorded": "holds",
+  "rec_distinct": "1778798",
+  "obs": "HOLDS",
+  "distinct": "1778798",
+  "depth": "14",
+  "trace": "",
+  "cls": "PASS"
+ },
+ {
+  "name": "KSF_AMONO_Small",
+  "recorded": "holds",
+  "rec_distinct": "34576345",
+  "obs": "HOLDS",
+  "distinct": "34576345",
+  "depth": "43",
+  "trace": "",
+  "cls": "PASS"
+ },
+ {
+  "name": "FS_TwoChains_SharedStore",
+  "recorded": "holds",
+  "rec_distinct": "2832898",
+  "obs": "HOLDS",
+  "distinct": "2832898",
+  "depth": "15",
+  "trace": "",
+  "cls": "PASS"
+ },
+ {
+  "name": "MC_Safety3",
+  "recorded": "holds",
+  "rec_distinct": "2733920",
+  "obs": "HOLDS",
+  "distinct": "2733920",
+  "depth": "13",
+  "trace": "",
+  "cls": "PASS"
+ },
+ {
+  "name": "FS_Safe_A",
+  "recorded": "holds",
+  "rec_distinct": "8978458",
+  "obs": "HOLDS",
+  "distinct": "8978458",
+  "depth": "20",
+  "trace": "",
+  "cls": "PASS"
+ },
+ {
+  "name": "KS_AMONO_L",
+  "recorded": "holds",
+  "rec_distinct": "65075690",
+  "obs": "HOLDS",
+  "distinct": "65075690",
+  "depth": "55",
+  "trace": "",
+  "cls": "PASS"
+ },
+ {
+  "name": "MC_Live2_P9R",
+  "recorded": "holds",
+  "rec_distinct": "5356623",
+  "obs": "HOLDS",
+  "distinct": "5356623",
+  "depth": "19",
+  "trace": "",
+  "cls": "PASS"
+ },
+ {
+  "name": "MC_Safety",
+  "recorded": "holds",
+  "rec_distinct": "11235344",
+  "obs": "HOLDS",
+  "distinct": "11235344",
+  "depth": "14",
+  "trace": "",
+  "cls": "PASS"
+ },
+ {
+  "name": "FS_Safe_B",
+  "recorded": "holds",
+  "rec_distinct": "18430626",
+  "obs": "HOLDS",
+  "distinct": "18430626",
+  "depth": "20",
+  "trace": "",
+  "cls": "PASS"
+ },
+ {
+  "name": "MC_Inv",
+  "recorded": "holds",
+  "rec_distinct": "42987902",
+  "obs": "NO VERDICT (budget)",
+  "distinct": "35185585",
+  "depth": "",
+  "trace": "",
+  "cls": "INCOMPLETE"
+ },
+ {
+  "name": "KSF_AMONO",
+  "recorded": "incomplete",
+  "rec_distinct": "136588266",
+  "obs": "NO VERDICT (budget)",
+  "distinct": "122490630",
+  "depth": "",
+  "trace": "",
+  "cls": "INCOMPLETE"
+ }
+]

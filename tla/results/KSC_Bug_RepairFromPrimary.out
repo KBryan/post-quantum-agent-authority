@@ -1,0 +1,592 @@
+TLC2 Version 2026.12.03.193208 (rev: 5073dc5)
+Running breadth-first search Model-Checking with fp 11 and seed 3581865701029715359 with 2 workers on 15 cores with 2731MB heap and 64MB offheap memory [pid: 28598] (Mac OS X 26.6.2 aarch64, Homebrew 17.0.21.1 64bit, MSBDiskFPSet, DiskStateQueue).
+Parsing file <repo>/tla/KeyStoreReconfig.tla
+Parsing file <repo>/tla/KeyStoreRepair.tla
+Parsing file <repo>/tla/KeyStoreSig.tla
+Parsing file <repo>/tla/KeyStore.tla
+Parsing file <tmp>/tlc-8512121671029743068/Naturals.tla (jar:file:<tools>/tla2tools.jar!/tla2sany/StandardModules/Naturals.tla)
+Parsing file <tmp>/tlc-8512121671029743068/FiniteSets.tla (jar:file:<tools>/tla2tools.jar!/tla2sany/StandardModules/FiniteSets.tla)
+Parsing file <tmp>/tlc-8512121671029743068/TLC.tla (jar:file:<tools>/tla2tools.jar!/tla2sany/StandardModules/TLC.tla)
+Parsing file <tmp>/tlc-8512121671029743068/Sequences.tla (jar:file:<tools>/tla2tools.jar!/tla2sany/StandardModules/Sequences.tla)
+Semantic processing of module Naturals
+Semantic processing of module Sequences
+Semantic processing of module FiniteSets
+Semantic processing of module TLC
+Semantic processing of module KeyStore
+Semantic processing of module KeyStoreSig
+Semantic processing of module KeyStoreRepair
+Semantic processing of module KeyStoreReconfig
+Linting of module KeyStore
+Linting of module KeyStoreSig
+Linting of module KeyStoreRepair
+Linting of module KeyStoreReconfig
+Starting... (2026-12-06 00:45:34)
+Computing initial states...
+Finished computing initial states: 1 distinct state generated at 2026-12-06 00:45:34.
+Error: Invariant AP1C is violated.
+Error: The behavior up to this point is:
+State 1: <Initial predicate>
+/\ ackBound = {}
+/\ lock = NoOp
+/\ jumped = {}
+/\ restores = 0
+/\ upgrades = 0
+/\ req = ( o1 :>
+      [ pc |-> "idle",
+        writing |-> FALSE,
+        snap |-> [next |-> 0, bound |-> (0 :> NoOp @@ 1 :> NoOp), floor |-> 0],
+        todo |-> {},
+        leaf |-> 0 ] )
+/\ wipes = 0
+/\ regen = FALSE
+/\ everRestored = {}
+/\ backups = {[next |-> 0, bound |-> (0 :> NoOp @@ 1 :> NoOp), floor |-> 0]}
+/\ gen = {}
+/\ outages = 0
+/\ skipped = {}
+/\ ctxRun = "x1"
+/\ cfgP = "a"
+/\ cfgW = {"b"}
+/\ withdrawn = {}
+/\ nbackups = 0
+/\ ncopies = 0
+/\ disk = [ a |-> [next |-> 0, bound |-> (0 :> NoOp @@ 1 :> NoOp), floor |-> 0],
+  b |-> [next |-> 0, bound |-> (0 :> NoOp @@ 1 :> NoOp), floor |-> 0],
+  c |-> [next |-> 0, bound |-> (0 :> NoOp @@ 1 :> NoOp), floor |-> 0] ]
+/\ seeded = {"a"}
+/\ nreconf = 0
+/\ everW = {"b"}
+/\ released = {}
+/\ halted = FALSE
+/\ mmeta = [rep |-> {"a", "b"}, prim |-> {"a"}]
+/\ crashes = 0
+/\ onchain = {}
+/\ ack = {}
+/\ lost = {}
+/\ everBound = {}
+/\ unreach = {}
+/\ cbackups = { << [next |-> 0, bound |-> (0 :> NoOp @@ 1 :> NoOp), floor |-> 0],
+     [rep |-> {"a", "b"}, prim |-> {"a"}, tomb |-> FALSE] >> }
+/\ mem = [next |-> 0, bound |-> (0 :> NoOp @@ 1 :> NoOp), floor |-> 0]
+/\ rollbackDetected = FALSE
+/\ up = TRUE
+/\ dmeta = [ a |-> [rep |-> {"a", "b"}, prim |-> {"a"}, tomb |-> FALSE],
+  b |-> [rep |-> {"a", "b"}, prim |-> {"a"}, tomb |-> FALSE],
+  c |-> [rep |-> {}, prim |-> {}, tomb |-> FALSE] ]
+/\ wb = {}
+/\ missing = {"c"}
+
+State 2: <NextC line 240, col 8 to line 246, col 46 of module KeyStoreReconfig>
+/\ ackBound = {}
+/\ lock = NoOp
+/\ jumped = {}
+/\ restores = 0
+/\ upgrades = 0
+/\ req = ( o1 :>
+      [ pc |-> "wrsv",
+        writing |-> FALSE,
+        snap |-> [next |-> 0, bound |-> (0 :> NoOp @@ 1 :> NoOp), floor |-> 0],
+        todo |-> {},
+        leaf |-> 0 ] )
+/\ wipes = 0
+/\ regen = FALSE
+/\ everRestored = {}
+/\ backups = {[next |-> 0, bound |-> (0 :> NoOp @@ 1 :> NoOp), floor |-> 0]}
+/\ gen = {}
+/\ outages = 0
+/\ skipped = {}
+/\ ctxRun = "x1"
+/\ cfgP = "a"
+/\ cfgW = {"b"}
+/\ withdrawn = {}
+/\ nbackups = 0
+/\ ncopies = 0
+/\ disk = [ a |-> [next |-> 0, bound |-> (0 :> NoOp @@ 1 :> NoOp), floor |-> 0],
+  b |-> [next |-> 0, bound |-> (0 :> NoOp @@ 1 :> NoOp), floor |-> 0],
+  c |-> [next |-> 0, bound |-> (0 :> NoOp @@ 1 :> NoOp), floor |-> 0] ]
+/\ seeded = {"a"}
+/\ nreconf = 0
+/\ everW = {"b"}
+/\ released = {}
+/\ halted = FALSE
+/\ mmeta = [rep |-> {"a", "b"}, prim |-> {"a"}]
+/\ crashes = 0
+/\ onchain = {}
+/\ ack = {}
+/\ lost = {}
+/\ everBound = {}
+/\ unreach = {}
+/\ cbackups = { << [next |-> 0, bound |-> (0 :> NoOp @@ 1 :> NoOp), floor |-> 0],
+     [rep |-> {"a", "b"}, prim |-> {"a"}, tomb |-> FALSE] >> }
+/\ mem = [next |-> 1, bound |-> (0 :> NoOp @@ 1 :> NoOp), floor |-> 0]
+/\ rollbackDetected = FALSE
+/\ up = TRUE
+/\ dmeta = [ a |-> [rep |-> {"a", "b"}, prim |-> {"a"}, tomb |-> FALSE],
+  b |-> [rep |-> {"a", "b"}, prim |-> {"a"}, tomb |-> FALSE],
+  c |-> [rep |-> {}, prim |-> {}, tomb |-> FALSE] ]
+/\ wb = {}
+/\ missing = {"c"}
+
+State 3: <NextC line 240, col 8 to line 246, col 46 of module KeyStoreReconfig>
+/\ ackBound = {}
+/\ lock = o1
+/\ jumped = {}
+/\ restores = 0
+/\ upgrades = 0
+/\ req = ( o1 :>
+      [ pc |-> "wrsv",
+        writing |-> TRUE,
+        snap |-> [next |-> 1, bound |-> (0 :> NoOp @@ 1 :> NoOp), floor |-> 0],
+        todo |-> {"a", "b"},
+        leaf |-> 0 ] )
+/\ wipes = 0
+/\ regen = FALSE
+/\ everRestored = {}
+/\ backups = {[next |-> 0, bound |-> (0 :> NoOp @@ 1 :> NoOp), floor |-> 0]}
+/\ gen = {}
+/\ outages = 0
+/\ skipped = {}
+/\ ctxRun = "x1"
+/\ cfgP = "a"
+/\ cfgW = {"b"}
+/\ withdrawn = {}
+/\ nbackups = 0
+/\ ncopies = 0
+/\ disk = [ a |-> [next |-> 0, bound |-> (0 :> NoOp @@ 1 :> NoOp), floor |-> 0],
+  b |-> [next |-> 0, bound |-> (0 :> NoOp @@ 1 :> NoOp), floor |-> 0],
+  c |-> [next |-> 0, bound |-> (0 :> NoOp @@ 1 :> NoOp), floor |-> 0] ]
+/\ seeded = {"a"}
+/\ nreconf = 0
+/\ everW = {"b"}
+/\ released = {}
+/\ halted = FALSE
+/\ mmeta = [rep |-> {"a", "b"}, prim |-> {"a"}]
+/\ crashes = 0
+/\ onchain = {}
+/\ ack = {}
+/\ lost = {}
+/\ everBound = {}
+/\ unreach = {}
+/\ cbackups = { << [next |-> 0, bound |-> (0 :> NoOp @@ 1 :> NoOp), floor |-> 0],
+     [rep |-> {"a", "b"}, prim |-> {"a"}, tomb |-> FALSE] >> }
+/\ mem = [next |-> 1, bound |-> (0 :> NoOp @@ 1 :> NoOp), floor |-> 0]
+/\ rollbackDetected = FALSE
+/\ up = TRUE
+/\ dmeta = [ a |-> [rep |-> {"a", "b"}, prim |-> {"a"}, tomb |-> FALSE],
+  b |-> [rep |-> {"a", "b"}, prim |-> {"a"}, tomb |-> FALSE],
+  c |-> [rep |-> {}, prim |-> {}, tomb |-> FALSE] ]
+/\ wb = {}
+/\ missing = {"c"}
+
+State 4: <NextC line 248, col 10 to line 249, col 95 of module KeyStoreReconfig>
+/\ ackBound = {}
+/\ lock = o1
+/\ jumped = {}
+/\ restores = 0
+/\ upgrades = 0
+/\ req = ( o1 :>
+      [ pc |-> "wrsv",
+        writing |-> TRUE,
+        snap |-> [next |-> 1, bound |-> (0 :> NoOp @@ 1 :> NoOp), floor |-> 0],
+        todo |-> {"b"},
+        leaf |-> 0 ] )
+/\ wipes = 0
+/\ regen = FALSE
+/\ everRestored = {}
+/\ backups = {[next |-> 0, bound |-> (0 :> NoOp @@ 1 :> NoOp), floor |-> 0]}
+/\ gen = {}
+/\ outages = 0
+/\ skipped = {}
+/\ ctxRun = "x1"
+/\ cfgP = "a"
+/\ cfgW = {"b"}
+/\ withdrawn = {}
+/\ nbackups = 0
+/\ ncopies = 0
+/\ disk = [ a |-> [next |-> 1, bound |-> (0 :> NoOp @@ 1 :> NoOp), floor |-> 0],
+  b |-> [next |-> 0, bound |-> (0 :> NoOp @@ 1 :> NoOp), floor |-> 0],
+  c |-> [next |-> 0, bound |-> (0 :> NoOp @@ 1 :> NoOp), floor |-> 0] ]
+/\ seeded = {"a"}
+/\ nreconf = 0
+/\ everW = {"b"}
+/\ released = {}
+/\ halted = FALSE
+/\ mmeta = [rep |-> {"a", "b"}, prim |-> {"a"}]
+/\ crashes = 0
+/\ onchain = {}
+/\ ack = {}
+/\ lost = {}
+/\ everBound = {}
+/\ unreach = {}
+/\ cbackups = { << [next |-> 0, bound |-> (0 :> NoOp @@ 1 :> NoOp), floor |-> 0],
+     [rep |-> {"a", "b"}, prim |-> {"a"}, tomb |-> FALSE] >> }
+/\ mem = [next |-> 1, bound |-> (0 :> NoOp @@ 1 :> NoOp), floor |-> 0]
+/\ rollbackDetected = FALSE
+/\ up = TRUE
+/\ dmeta = [ a |-> [rep |-> {"a", "b"}, prim |-> {"a"}, tomb |-> FALSE],
+  b |-> [rep |-> {"a", "b"}, prim |-> {"a"}, tomb |-> FALSE],
+  c |-> [rep |-> {}, prim |-> {}, tomb |-> FALSE] ]
+/\ wb = {}
+/\ missing = {"c"}
+
+State 5: <NextC line 248, col 10 to line 249, col 95 of module KeyStoreReconfig>
+/\ ackBound = {}
+/\ lock = NoOp
+/\ jumped = {}
+/\ restores = 0
+/\ upgrades = 0
+/\ req = ( o1 :>
+      [ pc |-> "bind",
+        writing |-> FALSE,
+        snap |-> [next |-> 1, bound |-> (0 :> NoOp @@ 1 :> NoOp), floor |-> 0],
+        todo |-> {},
+        leaf |-> 0 ] )
+/\ wipes = 0
+/\ regen = FALSE
+/\ everRestored = {}
+/\ backups = {[next |-> 0, bound |-> (0 :> NoOp @@ 1 :> NoOp), floor |-> 0]}
+/\ gen = {}
+/\ outages = 0
+/\ skipped = {}
+/\ ctxRun = "x1"
+/\ cfgP = "a"
+/\ cfgW = {"b"}
+/\ withdrawn = {}
+/\ nbackups = 0
+/\ ncopies = 0
+/\ disk = [ a |-> [next |-> 1, bound |-> (0 :> NoOp @@ 1 :> NoOp), floor |-> 0],
+  b |-> [next |-> 1, bound |-> (0 :> NoOp @@ 1 :> NoOp), floor |-> 0],
+  c |-> [next |-> 0, bound |-> (0 :> NoOp @@ 1 :> NoOp), floor |-> 0] ]
+/\ seeded = {"a"}
+/\ nreconf = 0
+/\ everW = {"b"}
+/\ released = {}
+/\ halted = FALSE
+/\ mmeta = [rep |-> {"a", "b"}, prim |-> {"a"}]
+/\ crashes = 0
+/\ onchain = {}
+/\ ack = {0}
+/\ lost = {}
+/\ everBound = {}
+/\ unreach = {}
+/\ cbackups = { << [next |-> 0, bound |-> (0 :> NoOp @@ 1 :> NoOp), floor |-> 0],
+     [rep |-> {"a", "b"}, prim |-> {"a"}, tomb |-> FALSE] >> }
+/\ mem = [next |-> 1, bound |-> (0 :> NoOp @@ 1 :> NoOp), floor |-> 0]
+/\ rollbackDetected = FALSE
+/\ up = TRUE
+/\ dmeta = [ a |-> [rep |-> {"a", "b"}, prim |-> {"a"}, tomb |-> FALSE],
+  b |-> [rep |-> {"a", "b"}, prim |-> {"a"}, tomb |-> FALSE],
+  c |-> [rep |-> {}, prim |-> {}, tomb |-> FALSE] ]
+/\ wb = {}
+/\ missing = {"c"}
+
+State 6: <NextC line 240, col 8 to line 246, col 46 of module KeyStoreReconfig>
+/\ ackBound = {}
+/\ lock = NoOp
+/\ jumped = {}
+/\ restores = 0
+/\ upgrades = 0
+/\ req = ( o1 :>
+      [ pc |-> "idle",
+        writing |-> FALSE,
+        snap |-> [next |-> 0, bound |-> (0 :> NoOp @@ 1 :> NoOp), floor |-> 0],
+        todo |-> {},
+        leaf |-> 0 ] )
+/\ wipes = 0
+/\ regen = FALSE
+/\ everRestored = {}
+/\ backups = {[next |-> 0, bound |-> (0 :> NoOp @@ 1 :> NoOp), floor |-> 0]}
+/\ gen = {}
+/\ outages = 0
+/\ skipped = {}
+/\ ctxRun = "x1"
+/\ cfgP = "a"
+/\ cfgW = {"b"}
+/\ withdrawn = {}
+/\ nbackups = 0
+/\ ncopies = 0
+/\ disk = [ a |-> [next |-> 1, bound |-> (0 :> NoOp @@ 1 :> NoOp), floor |-> 0],
+  b |-> [next |-> 1, bound |-> (0 :> NoOp @@ 1 :> NoOp), floor |-> 0],
+  c |-> [next |-> 0, bound |-> (0 :> NoOp @@ 1 :> NoOp), floor |-> 0] ]
+/\ seeded = {"a"}
+/\ nreconf = 0
+/\ everW = {"b"}
+/\ released = {}
+/\ halted = FALSE
+/\ mmeta = [rep |-> {"a", "b"}, prim |-> {"a"}]
+/\ crashes = 1
+/\ onchain = {}
+/\ ack = {0}
+/\ lost = {0}
+/\ everBound = {}
+/\ unreach = {}
+/\ cbackups = { << [next |-> 0, bound |-> (0 :> NoOp @@ 1 :> NoOp), floor |-> 0],
+     [rep |-> {"a", "b"}, prim |-> {"a"}, tomb |-> FALSE] >> }
+/\ mem = [next |-> 0, bound |-> (0 :> NoOp @@ 1 :> NoOp), floor |-> 0]
+/\ rollbackDetected = FALSE
+/\ up = FALSE
+/\ dmeta = [ a |-> [rep |-> {"a", "b"}, prim |-> {"a"}, tomb |-> FALSE],
+  b |-> [rep |-> {"a", "b"}, prim |-> {"a"}, tomb |-> FALSE],
+  c |-> [rep |-> {}, prim |-> {}, tomb |-> FALSE] ]
+/\ wb = {}
+/\ missing = {"c"}
+
+State 7: <WipeC("b") line 210, col 5 to line 216, col 81 of module KeyStoreReconfig>
+/\ ackBound = {}
+/\ lock = NoOp
+/\ jumped = {}
+/\ restores = 0
+/\ upgrades = 0
+/\ req = ( o1 :>
+      [ pc |-> "idle",
+        writing |-> FALSE,
+        snap |-> [next |-> 0, bound |-> (0 :> NoOp @@ 1 :> NoOp), floor |-> 0],
+        todo |-> {},
+        leaf |-> 0 ] )
+/\ wipes = 1
+/\ regen = FALSE
+/\ everRestored = {}
+/\ backups = {[next |-> 0, bound |-> (0 :> NoOp @@ 1 :> NoOp), floor |-> 0]}
+/\ gen = {}
+/\ outages = 0
+/\ skipped = {}
+/\ ctxRun = "x1"
+/\ cfgP = "a"
+/\ cfgW = {"b"}
+/\ withdrawn = {}
+/\ nbackups = 0
+/\ ncopies = 0
+/\ disk = [ a |-> [next |-> 1, bound |-> (0 :> NoOp @@ 1 :> NoOp), floor |-> 0],
+  b |-> [next |-> 0, bound |-> (0 :> NoOp @@ 1 :> NoOp), floor |-> 0],
+  c |-> [next |-> 0, bound |-> (0 :> NoOp @@ 1 :> NoOp), floor |-> 0] ]
+/\ seeded = {"a"}
+/\ nreconf = 0
+/\ everW = {"b"}
+/\ released = {}
+/\ halted = FALSE
+/\ mmeta = [rep |-> {"a", "b"}, prim |-> {"a"}]
+/\ crashes = 1
+/\ onchain = {}
+/\ ack = {0}
+/\ lost = {0}
+/\ everBound = {}
+/\ unreach = {}
+/\ cbackups = { << [next |-> 0, bound |-> (0 :> NoOp @@ 1 :> NoOp), floor |-> 0],
+     [rep |-> {"a", "b"}, prim |-> {"a"}, tomb |-> FALSE] >> }
+/\ mem = [next |-> 0, bound |-> (0 :> NoOp @@ 1 :> NoOp), floor |-> 0]
+/\ rollbackDetected = FALSE
+/\ up = FALSE
+/\ dmeta = [ a |-> [rep |-> {"a", "b"}, prim |-> {"a"}, tomb |-> FALSE],
+  b |-> [rep |-> {}, prim |-> {}, tomb |-> FALSE],
+  c |-> [rep |-> {}, prim |-> {}, tomb |-> FALSE] ]
+/\ wb = {}
+/\ missing = {"b", "c"}
+
+State 8: <NextC line 261, col 8 to line 261, col 60 of module KeyStoreReconfig>
+/\ ackBound = {}
+/\ lock = NoOp
+/\ jumped = {}
+/\ restores = 1
+/\ upgrades = 0
+/\ req = ( o1 :>
+      [ pc |-> "idle",
+        writing |-> FALSE,
+        snap |-> [next |-> 0, bound |-> (0 :> NoOp @@ 1 :> NoOp), floor |-> 0],
+        todo |-> {},
+        leaf |-> 0 ] )
+/\ wipes = 1
+/\ regen = FALSE
+/\ everRestored = {"a"}
+/\ backups = {[next |-> 0, bound |-> (0 :> NoOp @@ 1 :> NoOp), floor |-> 0]}
+/\ gen = {}
+/\ outages = 0
+/\ skipped = {}
+/\ ctxRun = "x1"
+/\ cfgP = "a"
+/\ cfgW = {"b"}
+/\ withdrawn = {}
+/\ nbackups = 0
+/\ ncopies = 0
+/\ disk = [ a |-> [next |-> 0, bound |-> (0 :> NoOp @@ 1 :> NoOp), floor |-> 0],
+  b |-> [next |-> 0, bound |-> (0 :> NoOp @@ 1 :> NoOp), floor |-> 0],
+  c |-> [next |-> 0, bound |-> (0 :> NoOp @@ 1 :> NoOp), floor |-> 0] ]
+/\ seeded = {"a"}
+/\ nreconf = 0
+/\ everW = {"b"}
+/\ released = {}
+/\ halted = FALSE
+/\ mmeta = [rep |-> {"a", "b"}, prim |-> {"a"}]
+/\ crashes = 1
+/\ onchain = {}
+/\ ack = {0}
+/\ lost = {0}
+/\ everBound = {}
+/\ unreach = {}
+/\ cbackups = { << [next |-> 0, bound |-> (0 :> NoOp @@ 1 :> NoOp), floor |-> 0],
+     [rep |-> {"a", "b"}, prim |-> {"a"}, tomb |-> FALSE] >> }
+/\ mem = [next |-> 0, bound |-> (0 :> NoOp @@ 1 :> NoOp), floor |-> 0]
+/\ rollbackDetected = FALSE
+/\ up = FALSE
+/\ dmeta = [ a |-> [rep |-> {"a", "b"}, prim |-> {"a"}, tomb |-> FALSE],
+  b |-> [rep |-> {}, prim |-> {}, tomb |-> FALSE],
+  c |-> [rep |-> {}, prim |-> {}, tomb |-> FALSE] ]
+/\ wb = {}
+/\ missing = {"b", "c"}
+
+State 9: <OpenC line 126, col 5 to line 160, col 37 of module KeyStoreReconfig>
+/\ ackBound = {}
+/\ lock = NoOp
+/\ jumped = {}
+/\ restores = 1
+/\ upgrades = 0
+/\ req = ( o1 :>
+      [ pc |-> "idle",
+        writing |-> FALSE,
+        snap |-> [next |-> 0, bound |-> (0 :> NoOp @@ 1 :> NoOp), floor |-> 0],
+        todo |-> {},
+        leaf |-> 0 ] )
+/\ wipes = 1
+/\ regen = FALSE
+/\ everRestored = {"a"}
+/\ backups = {[next |-> 0, bound |-> (0 :> NoOp @@ 1 :> NoOp), floor |-> 0]}
+/\ gen = {}
+/\ outages = 0
+/\ skipped = {}
+/\ ctxRun = "x1"
+/\ cfgP = "a"
+/\ cfgW = {"b"}
+/\ withdrawn = {}
+/\ nbackups = 0
+/\ ncopies = 0
+/\ disk = [ a |-> [next |-> 0, bound |-> (0 :> NoOp @@ 1 :> NoOp), floor |-> 0],
+  b |-> [next |-> 0, bound |-> (0 :> NoOp @@ 1 :> NoOp), floor |-> 0],
+  c |-> [next |-> 0, bound |-> (0 :> NoOp @@ 1 :> NoOp), floor |-> 0] ]
+/\ seeded = {"a"}
+/\ nreconf = 0
+/\ everW = {"b"}
+/\ released = {}
+/\ halted = FALSE
+/\ mmeta = [rep |-> {"a", "b"}, prim |-> {"a"}]
+/\ crashes = 1
+/\ onchain = {}
+/\ ack = {0}
+/\ lost = {0}
+/\ everBound = {}
+/\ unreach = {}
+/\ cbackups = { << [next |-> 0, bound |-> (0 :> NoOp @@ 1 :> NoOp), floor |-> 0],
+     [rep |-> {"a", "b"}, prim |-> {"a"}, tomb |-> FALSE] >> }
+/\ mem = [next |-> 0, bound |-> (0 :> NoOp @@ 1 :> NoOp), floor |-> 0]
+/\ rollbackDetected = TRUE
+/\ up = TRUE
+/\ dmeta = [ a |-> [rep |-> {"a", "b"}, prim |-> {"a"}, tomb |-> FALSE],
+  b |-> [rep |-> {}, prim |-> {}, tomb |-> FALSE],
+  c |-> [rep |-> {}, prim |-> {}, tomb |-> FALSE] ]
+/\ wb = {"a", "b"}
+/\ missing = {"b", "c"}
+
+State 10: <NextC line 251, col 10 to line 252, col 93 of module KeyStoreReconfig>
+/\ ackBound = {}
+/\ lock = NoOp
+/\ jumped = {}
+/\ restores = 1
+/\ upgrades = 0
+/\ req = ( o1 :>
+      [ pc |-> "idle",
+        writing |-> FALSE,
+        snap |-> [next |-> 0, bound |-> (0 :> NoOp @@ 1 :> NoOp), floor |-> 0],
+        todo |-> {},
+        leaf |-> 0 ] )
+/\ wipes = 1
+/\ regen = FALSE
+/\ everRestored = {"a"}
+/\ backups = {[next |-> 0, bound |-> (0 :> NoOp @@ 1 :> NoOp), floor |-> 0]}
+/\ gen = {}
+/\ outages = 0
+/\ skipped = {}
+/\ ctxRun = "x1"
+/\ cfgP = "a"
+/\ cfgW = {"b"}
+/\ withdrawn = {}
+/\ nbackups = 0
+/\ ncopies = 0
+/\ disk = [ a |-> [next |-> 0, bound |-> (0 :> NoOp @@ 1 :> NoOp), floor |-> 0],
+  b |-> [next |-> 0, bound |-> (0 :> NoOp @@ 1 :> NoOp), floor |-> 0],
+  c |-> [next |-> 0, bound |-> (0 :> NoOp @@ 1 :> NoOp), floor |-> 0] ]
+/\ seeded = {"a"}
+/\ nreconf = 0
+/\ everW = {"b"}
+/\ released = {}
+/\ halted = FALSE
+/\ mmeta = [rep |-> {"a", "b"}, prim |-> {"a"}]
+/\ crashes = 1
+/\ onchain = {}
+/\ ack = {0}
+/\ lost = {0}
+/\ everBound = {}
+/\ unreach = {}
+/\ cbackups = { << [next |-> 0, bound |-> (0 :> NoOp @@ 1 :> NoOp), floor |-> 0],
+     [rep |-> {"a", "b"}, prim |-> {"a"}, tomb |-> FALSE] >> }
+/\ mem = [next |-> 0, bound |-> (0 :> NoOp @@ 1 :> NoOp), floor |-> 0]
+/\ rollbackDetected = TRUE
+/\ up = TRUE
+/\ dmeta = [ a |-> [rep |-> {"a", "b"}, prim |-> {"a"}, tomb |-> FALSE],
+  b |-> [rep |-> {}, prim |-> {}, tomb |-> FALSE],
+  c |-> [rep |-> {}, prim |-> {}, tomb |-> FALSE] ]
+/\ wb = {"b"}
+/\ missing = {"b", "c"}
+
+State 11: <NextC line 251, col 10 to line 252, col 93 of module KeyStoreReconfig>
+/\ ackBound = {}
+/\ lock = NoOp
+/\ jumped = {}
+/\ restores = 1
+/\ upgrades = 0
+/\ req = ( o1 :>
+      [ pc |-> "idle",
+        writing |-> FALSE,
+        snap |-> [next |-> 0, bound |-> (0 :> NoOp @@ 1 :> NoOp), floor |-> 0],
+        todo |-> {},
+        leaf |-> 0 ] )
+/\ wipes = 1
+/\ regen = FALSE
+/\ everRestored = {"a"}
+/\ backups = {[next |-> 0, bound |-> (0 :> NoOp @@ 1 :> NoOp), floor |-> 0]}
+/\ gen = {}
+/\ outages = 0
+/\ skipped = {}
+/\ ctxRun = "x1"
+/\ cfgP = "a"
+/\ cfgW = {"b"}
+/\ withdrawn = {}
+/\ nbackups = 0
+/\ ncopies = 0
+/\ disk = [ a |-> [next |-> 0, bound |-> (0 :> NoOp @@ 1 :> NoOp), floor |-> 0],
+  b |-> [next |-> 0, bound |-> (0 :> NoOp @@ 1 :> NoOp), floor |-> 0],
+  c |-> [next |-> 0, bound |-> (0 :> NoOp @@ 1 :> NoOp), floor |-> 0] ]
+/\ seeded = {"a"}
+/\ nreconf = 0
+/\ everW = {"b"}
+/\ released = {}
+/\ halted = FALSE
+/\ mmeta = [rep |-> {"a", "b"}, prim |-> {"a"}]
+/\ crashes = 1
+/\ onchain = {}
+/\ ack = {0}
+/\ lost = {0}
+/\ everBound = {}
+/\ unreach = {}
+/\ cbackups = { << [next |-> 0, bound |-> (0 :> NoOp @@ 1 :> NoOp), floor |-> 0],
+     [rep |-> {"a", "b"}, prim |-> {"a"}, tomb |-> FALSE] >> }
+/\ mem = [next |-> 0, bound |-> (0 :> NoOp @@ 1 :> NoOp), floor |-> 0]
+/\ rollbackDetected = TRUE
+/\ up = TRUE
+/\ dmeta = [ a |-> [rep |-> {"a", "b"}, prim |-> {"a"}, tomb |-> FALSE],
+  b |-> [rep |-> {"a", "b"}, prim |-> {"a"}, tomb |-> FALSE],
+  c |-> [rep |-> {}, prim |-> {}, tomb |-> FALSE] ]
+/\ wb = {}
+/\ missing = {"c"}
+
+67258 states generated, 25548 distinct states found, 12288 states left on queue.
+The depth of the complete state graph search is 11.
+Finished in 01s at (2026-12-06 00:45:35)
+exit=12 wall=1s

@@ -24,8 +24,9 @@ contract LmsDifferentialTest is Test {
         view
         returns (bytes memory pub, bytes memory sig)
     {
-        (LmsTestSigner.Key memory k, bytes32[] memory path) =
-            LmsTestSigner.syntheticKey(keccak256(abi.encode(seed)), bytes16(keccak256(abi.encode(seed, "id"))), lt, ot, q);
+        (LmsTestSigner.Key memory k, bytes32[] memory path) = LmsTestSigner.syntheticKey(
+            keccak256(abi.encode(seed)), bytes16(keccak256(abi.encode(seed, "id"))), lt, ot, q
+        );
         pub = LmsTestSigner.publicKey(k);
         sig = abi.encodePacked(uint32(0), LmsTestSigner.signLms(k, q, message, LmsTestSigner.randomiser(k, q), path));
     }
@@ -51,10 +52,7 @@ contract LmsDifferentialTest is Test {
     }
 
     /// Any single-bit flip in the signature: both verifiers give the same answer.
-    function testFuzz_sig_bitflip_agree(uint256 seed, uint8 ltRaw, uint8 otRaw, uint256 where, uint8 bit)
-        public
-        view
-    {
+    function testFuzz_sig_bitflip_agree(uint256 seed, uint8 ltRaw, uint8 otRaw, uint256 where, uint8 bit) public view {
         uint32 lt = uint32(bound(ltRaw, 5, 9));
         uint32 ot = uint32(bound(otRaw, 1, 4));
         bytes memory message = abi.encodePacked(keccak256(abi.encode(seed, "m")));

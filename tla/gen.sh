@@ -34,6 +34,7 @@ CONSTANTS
     BugNoAlgCommit = ${B4:-FALSE}
     BugNoDomain = ${B5:-FALSE}
     BugNoGasCheck = ${B6:-FALSE}
+    BugInvalidateAnyKey = ${B7:-FALSE}
 SPECIFICATION ${SPEC:-Spec}
 EOF
 [ -n "$INV" ] && echo "INVARIANTS $INV" >> $n.cfg

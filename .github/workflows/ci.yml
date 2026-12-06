@@ -1,0 +1,89 @@
+# The checks of README.md "Build and test". Read-only: it publishes nothing, deploys nothing
+# and uses no secrets. TLA+, EELS and Nethermind runs are not here: see each harness's README.
+name: ci
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: ci-${{ github.ref }}
+  cancel-in-progress: true
+
+env:
+  CARGO_TERM_COLOR: always
+  RUST_TOOLCHAIN: "1.98.0"
+  FOUNDRY_VERSION: v1.8.5
+
+jobs:
+  rust:
+    name: Rust signer (fmt, clippy, tests, kill test)
+    runs-on: ubuntu-latest
+    timeout-minutes: 45
+    defaults:
+      run:
+        working-directory: rust
+    steps:
+      - uses: actions/checkout@v5
+      - uses: dtolnay/rust-toolchain@master
+        with:
+          toolchain: ${{ env.RUST_TOOLCHAIN }}
+          components: rustfmt, clippy
+      - uses: Swatinem/rust-cache@v2
+        with:
+          workspaces: rust
+      - run: cargo fmt --check
+      - run: cargo clippy --locked --all-targets -- -D warnings
+      - run: cargo test --locked --release
+      # Real-process kill test at every persistence boundary. The test-only feature builds a
+      # pqaa that pauses on request, so it gets its own target directory.
+      - run: cargo test --locked --release --features crash-points --target-dir target/crash-points --test kill_boundaries
+
+  contracts:
+    name: Contracts (fmt, tests, gas benchmark)
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    defaults:
+      run:
+        working-directory: contracts
+    steps:
+      - uses: actions/checkout@v5
+        with:
+          submodules: recursive
+      - uses: foundry-rs/foundry-toolchain@v1
+        with:
+          version: ${{ env.FOUNDRY_VERSION }}
+      - run: forge fmt --check
+      # The gas benchmark signs 640 times and needs the raised per-test gas limit of
+      # bench/README.md, so it runs in its own step. The FFI and mainnet-fork tests skip
+      # themselves here; the FFI test runs in the next job.
+      - run: forge test --no-match-contract GasBench
+      - run: forge test --match-contract GasBench --gas-limit 9223372036854775807
+
+  end-to-end:
+    name: End to end (Rust CLI signs, the account accepts)
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@v5
+        with:
+          submodules: recursive
+      - uses: dtolnay/rust-toolchain@master
+        with:
+          toolchain: ${{ env.RUST_TOOLCHAIN }}
+      - uses: Swatinem/rust-cache@v2
+        with:
+          workspaces: rust
+      - uses: foundry-rs/foundry-toolchain@v1
+        with:
+          version: ${{ env.FOUNDRY_VERSION }}
+      - run: cargo build --locked --release
+        working-directory: rust
+      - run: forge test --profile ffi --match-test Ffi
+        working-directory: contracts
+        env:
+          PQAA_FFI: "true"

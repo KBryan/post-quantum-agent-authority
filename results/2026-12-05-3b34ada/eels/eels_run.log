@@ -1,0 +1,152 @@
+$ <scratch>/eels/.venv/bin/python frame/eels_run.py --results <scratch>/p6/results/2026-12-05-3b34ada/eels/rerun
+WARNING:T8N:Transaction 0 failed: FrameTransactionExecutionError('VERIFY frame failed')
+WARNING:T8N:Transaction 0 failed: FrameTransactionExecutionError('VERIFY frame failed')
+WARNING:T8N:Transaction 0 failed: NonceMismatchError('nonce too low')
+WARNING:T8N:Transaction 0 failed: FrameTransactionExecutionError('VERIFY frame failed')
+WARNING:T8N:Transaction 0 failed: FrameTransactionExecutionError('VERIFY frame failed')
+WARNING:T8N:Transaction 0 failed: FrameTransactionExecutionError('VERIFY frame failed')
+WARNING:T8N:Transaction 0 failed: FrameTransactionExecutionError('VERIFY frame failed')
+WARNING:T8N:Transaction 0 failed: FrameTransactionExecutionError('VERIFY frame failed')
+WARNING:T8N:Transaction 0 failed: FrameTransactionExecutionError('VERIFY frame failed')
+WARNING:T8N:Transaction 0 failed: FrameTransactionExecutionError('VERIFY frame failed')
+WARNING:T8N:Transaction 0 failed: WrongChainIdError('expected chain_id `1` but got `2`')
+WARNING:T8N:Transaction 0 failed: FrameTransactionExecutionError('VERIFY frame failed')
+WARNING:T8N:Transaction 0 failed: FrameTransactionExecutionError('VERIFY frame failed')
+WARNING:T8N:Transaction 0 failed: FrameTransactionExecutionError('VERIFY frame failed')
+{'case': 'control_lower_boundary_q8', 'rejected': False, 'expected_rejected': False, 'ok': True, 'error': ''}
+{'case': 'upper_boundary_q11', 'rejected': False, 'expected_rejected': False, 'ok': True, 'error': ''}
+{'case': 'q_below_nonce_range_q7', 'rejected': True, 'expected_rejected': True, 'ok': True, 'error': "[TransactionException.TYPE_6_INVALID_FRAME_EXECUTION] Failed transaction: FrameTransactionExecutionError('VERIFY frame failed')"}
+{'case': 'q_above_nonce_range_q12', 'rejected': True, 'expected_rejected': True, 'ok': True, 'error': "[TransactionException.TYPE_6_INVALID_FRAME_EXECUTION] Failed transaction: FrameTransactionExecutionError('VERIFY frame failed')"}
+{'case': 'replay_against_advanced_nonce', 'rejected': True, 'expected_rejected': True, 'ok': True, 'error': "[TransactionException.NONCE_MISMATCH_TOO_LOW] Failed transaction: NonceMismatchError('nonce too low')"}
+{'case': 'flipped_chain_value', 'rejected': True, 'expected_rejected': True, 'ok': True, 'error': "[TransactionException.TYPE_6_INVALID_FRAME_EXECUTION] Failed transaction: FrameTransactionExecutionError('VERIFY frame failed')"}
+{'case': 'flipped_randomiser', 'rejected': True, 'expected_rejected': True, 'ok': True, 'error': "[TransactionException.TYPE_6_INVALID_FRAME_EXECUTION] Failed transaction: FrameTransactionExecutionError('VERIFY frame failed')"}
+{'case': 'flipped_auth_path', 'rejected': True, 'expected_rejected': True, 'ok': True, 'error': "[TransactionException.TYPE_6_INVALID_FRAME_EXECUTION] Failed transaction: FrameTransactionExecutionError('VERIFY frame failed')"}
+{'case': 'trailing_byte_committed_length', 'rejected': True, 'expected_rejected': True, 'ok': True, 'error': "[TransactionException.TYPE_6_INVALID_FRAME_EXECUTION] Failed transaction: FrameTransactionExecutionError('VERIFY frame failed')"}
+{'case': 'truncated_byte_committed_length', 'rejected': True, 'expected_rejected': True, 'ok': True, 'error': "[TransactionException.TYPE_6_INVALID_FRAME_EXECUTION] Failed transaction: FrameTransactionExecutionError('VERIFY frame failed')"}
+{'case': 'wrong_tree_root', 'rejected': True, 'expected_rejected': True, 'ok': True, 'error': "[TransactionException.TYPE_6_INVALID_FRAME_EXECUTION] Failed transaction: FrameTransactionExecutionError('VERIFY frame failed')"}
+{'case': 'other_tree_same_parameters', 'rejected': True, 'expected_rejected': True, 'ok': True, 'error': "[TransactionException.TYPE_6_INVALID_FRAME_EXECUTION] Failed transaction: FrameTransactionExecutionError('VERIFY frame failed')"}
+{'case': 'cross_chain_replay', 'rejected': True, 'expected_rejected': True, 'ok': True, 'error': "[TransactionException.INVALID_CHAINID] Failed transaction: WrongChainIdError('expected chain_id `1` but got `2`')"}
+{'case': 'cross_account_replay_same_key', 'rejected': True, 'expected_rejected': True, 'ok': True, 'error': "[TransactionException.TYPE_6_INVALID_FRAME_EXECUTION] Failed transaction: FrameTransactionExecutionError('VERIFY frame failed')"}
+{'case': 'verify_gas_limit_too_low', 'rejected': True, 'expected_rejected': True, 'ok': True, 'error': "[TransactionException.TYPE_6_INVALID_FRAME_EXECUTION] Failed transaction: FrameTransactionExecutionError('VERIFY frame failed')"}
+{'case': 'payer_for_another_sender', 'rejected': True, 'expected_rejected': True, 'ok': True, 'error': "[TransactionException.TYPE_6_INVALID_FRAME_EXECUTION] Failed transaction: FrameTransactionExecutionError('VERIFY frame failed')"}
+wrote <scratch>/p6/results/2026-12-05-3b34ada/eels/rerun/eels-negative.csv
+{'h': 5, 'w': 1, 'grind': 1, 'q': 4, 'chain_hashes': 136, 'status': 'included', 'verify_gas': 100837, 'tx_gas': 575082}
+{'h': 5, 'w': 1, 'grind': 1, 'q': 9, 'chain_hashes': 129, 'status': 'included', 'verify_gas': 98983, 'tx_gas': 575082}
+{'h': 5, 'w': 1, 'grind': 1, 'q': 14, 'chain_hashes': 121, 'status': 'included', 'verify_gas': 96862, 'tx_gas': 575082}
+{'h': 5, 'w': 1, 'grind': 1, 'q': 19, 'chain_hashes': 136, 'status': 'included', 'verify_gas': 100867, 'tx_gas': 575082}
+{'h': 5, 'w': 1, 'grind': 1, 'q': 20, 'chain_hashes': 137, 'status': 'included', 'verify_gas': 101119, 'tx_gas': 575082}
+{'h': 5, 'w': 1, 'grind': 1, 'q': 25, 'chain_hashes': 129, 'status': 'included', 'verify_gas': 98998, 'tx_gas': 575082}
+{'h': 5, 'w': 1, 'grind': 1, 'q': 30, 'chain_hashes': 125, 'status': 'included', 'verify_gas': 97945, 'tx_gas': 575082}
+{'h': 5, 'w': 1, 'grind': 256, 'q': 4, 'chain_hashes': 110, 'status': 'included', 'verify_gas': 93895, 'tx_gas': 575082}
+{'h': 5, 'w': 1, 'grind': 256, 'q': 9, 'chain_hashes': 106, 'status': 'included', 'verify_gas': 92842, 'tx_gas': 575082}
+{'h': 5, 'w': 1, 'grind': 256, 'q': 14, 'chain_hashes': 113, 'status': 'included', 'verify_gas': 94726, 'tx_gas': 575082}
+{'h': 5, 'w': 1, 'grind': 256, 'q': 19, 'chain_hashes': 111, 'status': 'included', 'verify_gas': 94192, 'tx_gas': 575082}
+{'h': 5, 'w': 1, 'grind': 256, 'q': 20, 'chain_hashes': 107, 'status': 'included', 'verify_gas': 93109, 'tx_gas': 575082}
+{'h': 5, 'w': 1, 'grind': 256, 'q': 25, 'chain_hashes': 111, 'status': 'included', 'verify_gas': 94192, 'tx_gas': 575082}
+{'h': 5, 'w': 1, 'grind': 256, 'q': 30, 'chain_hashes': 110, 'status': 'included', 'verify_gas': 93940, 'tx_gas': 575082}
+{'h': 5, 'w': 2, 'grind': 1, 'q': 4, 'chain_hashes': 225, 'status': 'included', 'verify_gas': 97254, 'tx_gas': 304746}
+{'h': 5, 'w': 2, 'grind': 1, 'q': 9, 'chain_hashes': 213, 'status': 'included', 'verify_gas': 94065, 'tx_gas': 304746}
+{'h': 5, 'w': 2, 'grind': 1, 'q': 14, 'chain_hashes': 192, 'status': 'included', 'verify_gas': 88473, 'tx_gas': 304746}
+{'h': 5, 'w': 2, 'grind': 1, 'q': 19, 'chain_hashes': 189, 'status': 'included', 'verify_gas': 87672, 'tx_gas': 304746}
+{'h': 5, 'w': 2, 'grind': 1, 'q': 20, 'chain_hashes': 207, 'status': 'included', 'verify_gas': 92463, 'tx_gas': 304746}
+{'h': 5, 'w': 2, 'grind': 1, 'q': 25, 'chain_hashes': 207, 'status': 'included', 'verify_gas': 92478, 'tx_gas': 304746}
+{'h': 5, 'w': 2, 'grind': 1, 'q': 30, 'chain_hashes': 186, 'status': 'included', 'verify_gas': 86886, 'tx_gas': 304746}
+{'h': 5, 'w': 2, 'grind': 256, 'q': 4, 'chain_hashes': 165, 'status': 'included', 'verify_gas': 81234, 'tx_gas': 304746}
+{'h': 5, 'w': 2, 'grind': 256, 'q': 9, 'chain_hashes': 159, 'status': 'included', 'verify_gas': 79647, 'tx_gas': 304746}
+{'h': 5, 'w': 2, 'grind': 256, 'q': 14, 'chain_hashes': 162, 'status': 'included', 'verify_gas': 80463, 'tx_gas': 304746}
+{'h': 5, 'w': 2, 'grind': 256, 'q': 19, 'chain_hashes': 171, 'status': 'included', 'verify_gas': 82866, 'tx_gas': 304746}
+{'h': 5, 'w': 2, 'grind': 256, 'q': 20, 'chain_hashes': 162, 'status': 'included', 'verify_gas': 80448, 'tx_gas': 304746}
+{'h': 5, 'w': 2, 'grind': 256, 'q': 25, 'chain_hashes': 165, 'status': 'included', 'verify_gas': 81264, 'tx_gas': 304746}
+{'h': 5, 'w': 2, 'grind': 256, 'q': 30, 'chain_hashes': 171, 'status': 'included', 'verify_gas': 82881, 'tx_gas': 304746}
+{'h': 5, 'w': 4, 'grind': 1, 'q': 4, 'chain_hashes': 465, 'status': 'included', 'verify_gas': 147701, 'tx_gas': 207383}
+{'h': 5, 'w': 4, 'grind': 1, 'q': 9, 'chain_hashes': 495, 'status': 'included', 'verify_gas': 155726, 'tx_gas': 215408}
+{'h': 5, 'w': 4, 'grind': 1, 'q': 14, 'chain_hashes': 555, 'status': 'included', 'verify_gas': 171761, 'tx_gas': 231443}
+{'h': 5, 'w': 4, 'grind': 1, 'q': 19, 'chain_hashes': 495, 'status': 'included', 'verify_gas': 155741, 'tx_gas': 215423}
+{'h': 5, 'w': 4, 'grind': 1, 'q': 20, 'chain_hashes': 570, 'status': 'included', 'verify_gas': 175751, 'tx_gas': 235433}
+{'h': 5, 'w': 4, 'grind': 1, 'q': 25, 'chain_hashes': 480, 'status': 'included', 'verify_gas': 151736, 'tx_gas': 211418}
+{'h': 5, 'w': 4, 'grind': 1, 'q': 30, 'chain_hashes': 495, 'status': 'included', 'verify_gas': 155756, 'tx_gas': 215438}
+{'h': 5, 'w': 4, 'grind': 256, 'q': 4, 'chain_hashes': 405, 'status': 'included', 'verify_gas': 131681, 'tx_gas': 191363}
+{'h': 5, 'w': 4, 'grind': 256, 'q': 9, 'chain_hashes': 405, 'status': 'included', 'verify_gas': 131696, 'tx_gas': 191378}
+{'h': 5, 'w': 4, 'grind': 256, 'q': 14, 'chain_hashes': 390, 'status': 'included', 'verify_gas': 127706, 'tx_gas': 187388}
+{'h': 5, 'w': 4, 'grind': 256, 'q': 19, 'chain_hashes': 405, 'status': 'included', 'verify_gas': 131711, 'tx_gas': 191393}WARNING:T8N:Transaction 0 failed: FrameTransactionExecutionError('VERIFY frame failed')
+WARNING:T8N:Transaction 0 failed: FrameTransactionExecutionError('VERIFY frame failed')
+WARNING:T8N:Transaction 0 failed: FrameTransactionExecutionError('VERIFY frame failed')
+WARNING:T8N:Transaction 0 failed: FrameTransactionExecutionError('VERIFY frame failed')
+WARNING:T8N:Transaction 0 failed: FrameTransactionExecutionError('VERIFY frame failed')
+WARNING:T8N:Transaction 0 failed: FrameTransactionExecutionError('VERIFY frame failed')
+WARNING:T8N:Transaction 0 failed: FrameTransactionExecutionError('VERIFY frame failed')
+WARNING:T8N:Transaction 0 failed: FrameTransactionExecutionError('VERIFY frame failed')
+WARNING:T8N:Transaction 0 failed: FrameTransactionExecutionError('VERIFY frame failed')
+WARNING:T8N:Transaction 0 failed: FrameTransactionExecutionError('VERIFY frame failed')
+WARNING:T8N:Transaction 0 failed: FrameTransactionExecutionError('VERIFY frame failed')
+WARNING:T8N:Transaction 0 failed: FrameTransactionExecutionError('VERIFY frame failed')
+WARNING:T8N:Transaction 0 failed: FrameTransactionExecutionError('VERIFY frame failed')
+WARNING:T8N:Transaction 0 failed: FrameTransactionExecutionError('VERIFY frame failed')
+
+{'h': 5, 'w': 4, 'grind': 256, 'q': 20, 'chain_hashes': 405, 'status': 'included', 'verify_gas': 131696, 'tx_gas': 191378}
+{'h': 5, 'w': 4, 'grind': 256, 'q': 25, 'chain_hashes': 405, 'status': 'included', 'verify_gas': 131711, 'tx_gas': 191393}
+{'h': 5, 'w': 4, 'grind': 256, 'q': 30, 'chain_hashes': 405, 'status': 'included', 'verify_gas': 131726, 'tx_gas': 191408}
+{'h': 5, 'w': 8, 'grind': 1, 'q': 4, 'chain_hashes': 3825, 'status': 'rejected', 'verify_gas': None, 'tx_gas': None}
+{'h': 5, 'w': 8, 'grind': 1, 'q': 9, 'chain_hashes': 5100, 'status': 'rejected', 'verify_gas': None, 'tx_gas': None}
+{'h': 5, 'w': 8, 'grind': 1, 'q': 14, 'chain_hashes': 5100, 'status': 'rejected', 'verify_gas': None, 'tx_gas': None}
+{'h': 5, 'w': 8, 'grind': 1, 'q': 19, 'chain_hashes': 4335, 'status': 'rejected', 'verify_gas': None, 'tx_gas': None}
+{'h': 5, 'w': 8, 'grind': 1, 'q': 20, 'chain_hashes': 3570, 'status': 'rejected', 'verify_gas': None, 'tx_gas': None}
+{'h': 5, 'w': 8, 'grind': 1, 'q': 25, 'chain_hashes': 4080, 'status': 'rejected', 'verify_gas': None, 'tx_gas': None}
+{'h': 5, 'w': 8, 'grind': 1, 'q': 30, 'chain_hashes': 4080, 'status': 'rejected', 'verify_gas': None, 'tx_gas': None}
+{'h': 5, 'w': 8, 'grind': 256, 'q': 4, 'chain_hashes': 3315, 'status': 'rejected', 'verify_gas': None, 'tx_gas': None}
+{'h': 5, 'w': 8, 'grind': 256, 'q': 9, 'chain_hashes': 3315, 'status': 'rejected', 'verify_gas': None, 'tx_gas': None}
+{'h': 5, 'w': 8, 'grind': 256, 'q': 14, 'chain_hashes': 3060, 'status': 'rejected', 'verify_gas': None, 'tx_gas': None}
+{'h': 5, 'w': 8, 'grind': 256, 'q': 19, 'chain_hashes': 3315, 'status': 'rejected', 'verify_gas': None, 'tx_gas': None}
+{'h': 5, 'w': 8, 'grind': 256, 'q': 20, 'chain_hashes': 3060, 'status': 'rejected', 'verify_gas': None, 'tx_gas': None}
+{'h': 5, 'w': 8, 'grind': 256, 'q': 25, 'chain_hashes': 3060, 'status': 'rejected', 'verify_gas': None, 'tx_gas': None}
+{'h': 5, 'w': 8, 'grind': 256, 'q': 30, 'chain_hashes': 2805, 'status': 'rejected', 'verify_gas': None, 'tx_gas': None}
+{'h': 10, 'w': 1, 'grind': 1, 'q': 4, 'chain_hashes': 139, 'status': 'included', 'verify_gas': 103958, 'tx_gas': 585322}
+{'h': 10, 'w': 1, 'grind': 1, 'q': 9, 'chain_hashes': 129, 'status': 'included', 'verify_gas': 101303, 'tx_gas': 585322}
+{'h': 10, 'w': 1, 'grind': 1, 'q': 14, 'chain_hashes': 128, 'status': 'included', 'verify_gas': 101051, 'tx_gas': 585322}
+{'h': 10, 'w': 1, 'grind': 1, 'q': 19, 'chain_hashes': 128, 'status': 'included', 'verify_gas': 101051, 'tx_gas': 585322}
+{'h': 10, 'w': 1, 'grind': 1, 'q': 20, 'chain_hashes': 146, 'status': 'included', 'verify_gas': 105842, 'tx_gas': 585322}
+{'h': 10, 'w': 1, 'grind': 1, 'q': 25, 'chain_hashes': 129, 'status': 'included', 'verify_gas': 101318, 'tx_gas': 585322}
+{'h': 10, 'w': 1, 'grind': 1, 'q': 30, 'chain_hashes': 114, 'status': 'included', 'verify_gas': 97328, 'tx_gas': 585322}
+{'h': 10, 'w': 1, 'grind': 1, 'q': 35, 'chain_hashes': 136, 'status': 'included', 'verify_gas': 103187, 'tx_gas': 585322}
+{'h': 10, 'w': 1, 'grind': 256, 'q': 4, 'chain_hashes': 113, 'status': 'included', 'verify_gas': 97016, 'tx_gas': 585322}
+{'h': 10, 'w': 1, 'grind': 256, 'q': 9, 'chain_hashes': 113, 'status': 'included', 'verify_gas': 97031, 'tx_gas': 585322}
+{'h': 10, 'w': 1, 'grind': 256, 'q': 14, 'chain_hashes': 110, 'status': 'included', 'verify_gas': 96245, 'tx_gas': 585322}
+{'h': 10, 'w': 1, 'grind': 256, 'q': 19, 'chain_hashes': 110, 'status': 'included', 'verify_gas': 96245, 'tx_gas': 585322}
+{'h': 10, 'w': 1, 'grind': 256, 'q': 20, 'chain_hashes': 107, 'status': 'included', 'verify_gas': 95429, 'tx_gas': 585322}
+{'h': 10, 'w': 1, 'grind': 256, 'q': 25, 'chain_hashes': 113, 'status': 'included', 'verify_gas': 97046, 'tx_gas': 585322}
+{'h': 10, 'w': 1, 'grind': 256, 'q': 30, 'chain_hashes': 113, 'status': 'included', 'verify_gas': 97061, 'tx_gas': 585322}
+{'h': 10, 'w': 1, 'grind': 256, 'q': 35, 'chain_hashes': 104, 'status': 'included', 'verify_gas': 94643, 'tx_gas': 585322}
+{'h': 10, 'w': 2, 'grind': 1, 'q': 4, 'chain_hashes': 189, 'status': 'included', 'verify_gas': 89957, 'tx_gas': 314986}
+{'h': 10, 'w': 2, 'grind': 1, 'q': 9, 'chain_hashes': 177, 'status': 'included', 'verify_gas': 86768, 'tx_gas': 314986}
+{'h': 10, 'w': 2, 'grind': 1, 'q': 14, 'chain_hashes': 204, 'status': 'included', 'verify_gas': 93992, 'tx_gas': 314986}
+{'h': 10, 'w': 2, 'grind': 1, 'q': 19, 'chain_hashes': 213, 'status': 'included', 'verify_gas': 96395, 'tx_gas': 314986}
+{'h': 10, 'w': 2, 'grind': 1, 'q': 20, 'chain_hashes': 207, 'status': 'included', 'verify_gas': 94778, 'tx_gas': 314986}
+{'h': 10, 'w': 2, 'grind': 1, 'q': 25, 'chain_hashes': 189, 'status': 'included', 'verify_gas': 89987, 'tx_gas': 314986}
+{'h': 10, 'w': 2, 'grind': 1, 'q': 30, 'chain_hashes': 210, 'status': 'included', 'verify_gas': 95609, 'tx_gas': 314986}
+{'h': 10, 'w': 2, 'grind': 1, 'q': 35, 'chain_hashes': 210, 'status': 'included', 'verify_gas': 95594, 'tx_gas': 314986}
+{'h': 10, 'w': 2, 'grind': 256, 'q': 4, 'chain_hashes': 165, 'status': 'included', 'verify_gas': 83549, 'tx_gas': 314986}
+{'h': 10, 'w': 2, 'grind': 256, 'q': 9, 'chain_hashes': 165, 'status': 'included', 'verify_gas': 83564, 'tx_gas': 314986}
+{'h': 10, 'w': 2, 'grind': 256, 'q': 14, 'chain_hashes': 171, 'status': 'included', 'verify_gas': 85181, 'tx_gas': 314986}
+{'h': 10, 'w': 2, 'grind': 256, 'q': 19, 'chain_hashes': 159, 'status': 'included', 'verify_gas': 81977, 'tx_gas': 314986}
+{'h': 10, 'w': 2, 'grind': 256, 'q': 20, 'chain_hashes': 159, 'status': 'included', 'verify_gas': 81962, 'tx_gas': 314986}
+{'h': 10, 'w': 2, 'grind': 256, 'q': 25, 'chain_hashes': 171, 'status': 'included', 'verify_gas': 85181, 'tx_gas': 314986}
+{'h': 10, 'w': 2, 'grind': 256, 'q': 30, 'chain_hashes': 171, 'status': 'included', 'verify_gas': 85196, 'tx_gas': 314986}
+{'h': 10, 'w': 2, 'grind': 256, 'q': 35, 'chain_hashes': 165, 'status': 'included', 'verify_gas': 83579, 'tx_gas': 314986}
+{'h': 10, 'w': 4, 'grind': 1, 'q': 4, 'chain_hashes': 510, 'status': 'included', 'verify_gas': 162029, 'tx_gas': 224271}
+{'h': 10, 'w': 4, 'grind': 1, 'q': 9, 'chain_hashes': 480, 'status': 'included', 'verify_gas': 154034, 'tx_gas': 216276}
+{'h': 10, 'w': 4, 'grind': 1, 'q': 14, 'chain_hashes': 555, 'status': 'included', 'verify_gas': 174074, 'tx_gas': 236316}
+{'h': 10, 'w': 4, 'grind': 1, 'q': 19, 'chain_hashes': 495, 'status': 'included', 'verify_gas': 158054, 'tx_gas': 220296}
+{'h': 10, 'w': 4, 'grind': 1, 'q': 20, 'chain_hashes': 465, 'status': 'included', 'verify_gas': 150029, 'tx_gas': 212271}
+{'h': 10, 'w': 4, 'grind': 1, 'q': 25, 'chain_hashes': 495, 'status': 'included', 'verify_gas': 158054, 'tx_gas': 220296}
+{'h': 10, 'w': 4, 'grind': 1, 'q': 30, 'chain_hashes': 555, 'status': 'included', 'verify_gas': 174089, 'tx_gas': 236331}
+{'h': 10, 'w': 4, 'grind': 1, 'q': 35, 'chain_hashes': 465, 'status': 'included', 'verify_gas': 150044, 'tx_gas': 212286}
+{'h': 10, 'w': 4, 'grind': 256, 'q': 4, 'chain_hashes': 420, 'status': 'included', 'verify_gas': 137999, 'tx_gas': 200241}
+{'h': 10, 'w': 4, 'grind': 256, 'q': 9, 'chain_hashes': 420, 'status': 'included', 'verify_gas': 138014, 'tx_gas': 200256}
+{'h': 10, 'w': 4, 'grind': 256, 'q': 14, 'chain_hashes': 420, 'status': 'included', 'verify_gas': 138029, 'tx_gas': 200271}
+{'h': 10, 'w': 4, 'grind': 256, 'q': 19, 'chain_hashes': 405, 'status': 'included', 'verify_gas': 134024, 'tx_gas': 196266}
+{'h': 10, 'w': 4, 'grind': 256, 'q': 20, 'chain_hashes': 390, 'status': 'included', 'verify_gas': 130004, 'tx_gas': 192246}
+{'h': 10, 'w': 4, 'grind': 256, 'q': 25, 'chain_hashes': 420, 'status': 'included', 'verify_gas': 138029, 'tx_gas': 200271}
+{'h': 10, 'w': 4, 'grind': 256, 'q': 30, 'chain_hashes': 360, 'status': 'included', 'verify_gas': 122024, 'tx_gas': 184266}
+{'h': 10, 'w': 4, 'grind': 256, 'q': 35, 'chain_hashes': 420, 'status': 'included', 'verify_gas': 138029, 'tx_gas': 200271}
+wrote <scratch>/p6/results/2026-12-05-3b34ada/eels/rerun/eels-frames.csv
+exit=0 wall=7s

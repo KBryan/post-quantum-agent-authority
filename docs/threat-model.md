@@ -4,6 +4,19 @@ Scope: one PQAA account `A` (spec §4–§6), its master key, its delegate (agen
 signer key stores (spec §7), the relayers that submit transactions, and the ERC-8001 / ERC-8107
 contracts that consume `A`'s ERC-1271 approvals.
 
+It also covers the EIP-8141 frame-transaction path ([stateful-signer-security.md](stateful-signer-security.md)):
+
+- the frame accounts `frame/yul/PqaaFrameAccount*.yul` (research artifacts, not audited);
+- their operational and recovery keys;
+- the frame allocator of the Rust key store;
+- the builders, mempools and sponsors that handle frame transactions.
+
+The properties the mandate asks for, AP1–AP8, are stated formally in
+[authority-properties.md](authority-properties.md). This document gives the adversaries,
+failure model and assumptions those statements rest on. Its baseline is B = `314953d`, plus the
+witness requirement of `bde372e`. Evidence and residuals are updated through Phase 6 (H = `336241e`).
+The current status of each property is in [assurance-ledger.md](assurance-ledger.md) §6.
+
 ## 1. Assets
 
 | Asset | Why it matters |
@@ -14,6 +27,8 @@ contracts that consume `A`'s ERC-1271 approvals.
 | Account funds and positions | Target of misuse |
 | Standing ERC-1271 approvals | Let third-party contracts treat `A` as having signed a message |
 | ENS name controlled by `A` | Identity in ERC-8107; whoever controls it controls `A`'s trust edges |
+| Frame operational key and recovery key secrets | The operational key authenticates every frame transaction of its account. The recovery key alone can rotate it |
+| The key's recorded cryptographic context (`key.json`: algorithm, types, `I`, frame window parameters) | Regenerating a signature under a different context produces a second value for one leaf (AP2 condition 5) |
 
 ## 2. Adversaries and capabilities
 
@@ -23,7 +38,9 @@ contracts that consume `A`'s ERC-1271 approvals.
 | ADV-R | Compromised relayer / bundler / builder | Sees every submitted signature, withholds, reorders, replays, re-submits with any gas limit, front-runs, and builds arbitrary calldata around signed requests | Cannot forge LMS signatures |
 | ADV-A | Adversarial agent (a legitimate delegate turned hostile) | Holds a delegate key. Tries to exceed scope, budget, uses, or time; tries to sub-delegate wider authority, revoke ancestors, or reuse leaves to equivocate | Has no master key |
 | ADV-C | Chain-level | Reorgs of bounded depth that drop included transactions back to the mempool, and transaction failures | No finality reversion beyond the reorg bound |
-| ADV-S | Key-store faults and attacks | Crashes at any instruction, concurrent signing requests, restore from backup or snapshot (rollback) | Under A-MONO: at least one replica is never rolled back |
+| ADV-S | Key-store faults and attacks | Crashes at any instruction, concurrent signing requests, restore from backup or snapshot (rollback). §5 lists each fault class and how it is handled | Under A-MONO: no witness is ever rolled back (one may be lost). Under A-ONESTORE: the key is not copied into a second store |
+| ADV-B | Frame-transaction builder, mempool or sponsor | Everything ADV-R can do, for frame transactions. Includes any consensus-valid transaction a mempool would refuse, and keeps every signature it ever saw, including those from dropped transactions and orphaned blocks | Cannot forge LMS signatures. Mempool policy is never relied on for safety |
+| ADV-OP | Operator error | Edits `key.json` (for example `K` or the witness list), runs a different signer version, or adds and drops replicas between calls | Does not hold the seed outside the store (A-ONESTORE) |
 | ADV-X | Hostile counterparty contract | A target or verifying contract that behaves maliciously (reentrancy, return bombs, lying about domains) | — |
 
 ## 3. Assumptions (unverified unless marked)
@@ -32,16 +49,39 @@ contracts that consume `A`'s ERC-1271 approvals.
 |---|---|---|
 | A-HASH | SHA-256 is second-preimage and multi-target resistant at the RFC 8554 security level (≈128-bit post-quantum for M=N=32) | LMS forgeries |
 | A-KECCAK | Keccak-256 is collision resistant (EIP-712 digests, keyId, Merkle scope) | Message substitution |
-| A-MONO | At least one key-store replica is never rolled back (spec §7.3) | Local leaf reuse, which enables forgery **until** the first use of that leaf lands on-chain in that account. A key registered in several accounts stays exposed in every account where the leaf is unused (spec §7.4) |
+| A-MONO | Every key-store witness is never rolled back; a witness may be lost, which the store detects and refuses (spec §7.3, amended in Phase 8). A directory that was ever configured as a witness of the key (written to or not) stays covered after it is retired: it is never restored from a backup. The primary may be rolled back | Local leaf reuse, which enables forgery **until** the first use of that leaf lands on-chain in that account. A key registered in several accounts stays exposed in every account where the leaf is unused (spec §7.4) |
 | A-RNG | Seeds come from a CSPRNG | Key recovery |
 | A-ADDR | No adversary finds a secp256k1 key for a given contract address (160-bit preimage, ≈2^80 Grover) | ECDSA-first checks (ERC-8107) accept a forged controller signature |
 | A-REORG | Reorg depth ≤ the deadline/expiry slack chosen by operators | A revocation could be reorged out after the operator acted on it |
 | A-EVM | Precompile 0x02 and the EVM behave per spec | Everything |
+| A-INDEP | Each witness is on a failure domain independent of the primary, for the rollback and failure model in §5. Two directories on one disk, or both replicas inside one VM image, are **not** independent. The store does not check this (Phase 0b scope) | A-MONO fails in practice: one restore rolls back every replica (AP1 boundary) |
+| A-FSYNC | `fsync` and rename are honest: a write reported durable survives power loss, and a rename is atomic | A durable write may be lost or torn on one replica. With every replica on one platform, possibly on all of them |
+| A-ONESTORE | Every signature for a key goes through one store (one recorded replica set). There are no copies of the seed: no VM clone, container replica or restored backup running as a second store (spec §7.4) | Two stores can issue one leaf twice. The store refuses a copied key directory, but cannot detect a clone of the whole machine |
+| A-PRF | `H(I ‖ u32(q) ‖ u16(0xFFFD) ‖ u8(0xFF) ‖ SEED)` with SHA-256 is a PRF in SEED. Its output is indistinguishable from uniform to anyone without SEED, including after seeing other leaves' signatures. Neither RFC 8554 nor SP 800-208 states this for `C` | The randomiser may be predictable, which weakens the one-time signature's randomised hashing |
+| A-DET | The implementation produces byte-identical signatures from identical `(SEED, I, q, D, C, context)`, across processes, restarts and every supported version. AP2 condition 4 is its evidence; condition 5 guards version changes | Regeneration yields a second value for one leaf, and AP2 is violated |
+| A-NOFAULT | No fault is injected into, or occurs in, the signing computation. SP 800-208 footnote 9 notes that regenerating a signature is "vulnerable to fault injection attacks" | A faulty regenerated value is a second value for the leaf and can leak hash-chain positions. The Rust `sign()` verifies each signature against the public key before release (`SelfCheckFailed`, [INSP]). That keeps an **invalid** faulty value from being released; the value is still generated. Faults that yield a **valid** second value pass the check:
+- a fault in `C` before the message hash;
+- a digest corrupted after the `Bound(D)` check (`sign` signs and verifies against the caller's digest);
+- a skipped binding comparison;
+- in `window_sign`, a fault that points `next` at an already bound leaf. Until Phase 4, `bound.insert` had no "not already bound" guard, so the overwritten binding would have been written to every replica, where Equivocation cannot see it. Phase 4 adds the guard: a used leaf there now fails the call. A fault that skips the guard itself still passes.
+
+A break of A-DET also gives a valid second value |
+| A-FFG | Casper FFG finality is not violated: no finalised checkpoint is reverted. Reverting one needs at least one third of stake to be slashable | AP5 under finality notion F2 fails |
+| A-FAIR | An admissible honest or recovery transaction at a fee at or above the base fee is eventually included (weak fairness), and fees eventually fall back. Nothing is censored forever | Liveness claims (AP6, P9) fail. Safety is unaffected |
+| A-REC | The recovery key is uncompromised (C3 in `tla/FrameSigner.tla`) and has leaves left | Recovery (AP6) is not guaranteed. The recovery tree is finite and cannot itself be rotated |
 
 ## 4. Threats, mitigations, evidence
 
-Evidence classes: **[PROOF]**, **[MC]** TLC model-checked (bounded), **[TEST]** Foundry/cargo,
-**[ASSUMPTION]**. Details are in [assurance-ledger.md](assurance-ledger.md).
+Evidence classes, per the mandate's §13:
+
+- **[SPEC]** normative specification;
+- **[MC]** TLC model-checked (bounded);
+- **[TEST]** Foundry, cargo, EELS or Nethermind;
+- **[INSP]** inspection;
+- **[ASSUMED]**;
+- **[PAPER]** rigorous, not machine-checked.
+
+No claim is [PROOF]. Details are in [assurance-ledger.md](assurance-ledger.md).
 
 ### T1. Quantum key theft (ADV-Q)
 - *Threat*: derive an ECDSA private key from a public key exposed on-chain, then act as `A`.
@@ -57,7 +97,11 @@ Evidence classes: **[PROOF]**, **[MC]** TLC model-checked (bounded), **[TEST]** 
   combines them to forge a third.
 - *Mitigations*: (a) reserve-then-bind-then-sign with durable multi-replica writes [MC P1, TEST];
   (b) on-chain, `nonce = q` with a bitmap, so at most one operation per leaf ever lands
-  [PROOF, TEST, MC P2]; (c) deterministic `C`, so retries after a crash are byte-identical.
+  [PAPER, TEST, MC P2]; (c) deterministic `C`, so retries after a crash are byte-identical.
+  Regenerating is allowed only under the AP2 regeneration rule
+  ([authority-properties.md](authority-properties.md) §3). Today conditions 1–3 hold, condition
+  4 is partial and condition 5 is missing ([research-baseline.md](research-baseline.md) §6), so
+  (c) is not yet established.
 - *Residual*: if A-MONO fails and both signatures are still unsubmitted, the attacker can race a
   forgery for leaf `q`. Rate is bounded by the leaves reused. Recommended: hardware monotonic
   counter (TPM NV counter) as one replica.
@@ -79,8 +123,20 @@ Evidence classes: **[PROOF]**, **[MC]** TLC model-checked (bounded), **[TEST]** 
   `test_tightest_gas_forwards_full_callGas_*`, `testFuzz_tightest_gas_forwards_full_callGas`].
 - *Withholding*: bounded by `deadline`. An operator can re-submit through another relayer
   (signatures are relayer-agnostic). Liveness requires at least one honest relayer [MC P9 fairness].
+  The signer can also withdraw a withheld operation before its deadline with `Invalidate`, signed
+  with a fresh leaf, which marks the withheld operation's leaf as used [TEST `InvalidateTest`].
+  It races the withheld operation: whichever is included first wins, and `LeafInvalidated` shows
+  which. A delegate can withdraw only its own operations; the master withdraws a delegate's by
+  revoking the grant.
 - *Front-running*: anyone may submit a signed operation. The result is identical whoever submits
-  it, so front-running gains nothing.
+  it, so it does not matter *who* submits. *When* it lands does: a relayer holding a signed
+  operation chooses the moment before `deadline`, and so the state the operation runs against. It
+  can land an `Execute` when the inner call will fail, which still consumes the leaf and a use
+  (P8; the value is refunded), or when the call's outcome is worst for the account, such as a swap
+  whose calldata sets no minimum output. The account checks only target, selector and value, so
+  protection against a bad moment belongs in the call itself: a minimum output, a price limit or
+  the counterparty's own deadline in the calldata. Short deadlines narrow the window, and a
+  withheld operation can be withdrawn by revoking its grant (or, for the master, rotating).
 
 ### T5. Authority escalation by agents (ADV-A)
 - Scope escape, budget overrun, use overrun, window escape, sub-delegation widening, revoking
@@ -126,13 +182,178 @@ Evidence classes: **[PROOF]**, **[MC]** TLC model-checked (bounded), **[TEST]** 
 
 ### T8. Downgrade (ADV-Q, ADV-R)
 - `keyId` commits to `alg` and the LMS/LM-OTS types. The verifier requires the signature's types
-  to equal the key's. The account requires L = 1 [TEST RFC vectors + tampering fuzz, PROOF P7].
+  to equal the key's. The account requires L = 1 [TEST RFC vectors + tampering fuzz, PAPER P7].
 
-### T9. Key exhaustion (liveness)
+### T9. Key exhaustion and signer cost (liveness)
 - The key store holds back `reserved_tail` leaves of the master for `Rotate`
   [TEST rust, MC]. Agent keys are replaced by issuing a new `Grant`.
+- *Phase 6* ([phase6-measurements.md](phase6-measurements.md); measurements [TEST], derived figures [INSP]):
+  - A frame key with `K` leaves per nonce serves `2^h / K` nonces (H20, K = 4: 262,144) [INSP].
+  - Leaves are lost to crashes (at most one per abandoned request, none if retried) and to
+    out-of-order signing (`K` per refused nonce, T12).
+  - **Cost, not leaves, limits large keys.** The state file keeps every binding and every
+    signature rewrites it on every replica, so signing slows linearly with use: an H20 key with a
+    full K = 1 history takes about 0.9 s per signature [TEST]. Derived [INSP]: about 0.24 s at
+    the end of a K = 4 key, quadratic total writes (about 20 TB per replica over an H20 K = 1
+    key's life), and H25 impractical with this format. A signer that falls behind cannot keep up with an account's
+    nonce rate near the end of a large key's life. Bounding the file is a design change (it
+    touches the immutable-binding argument of AP1/AP2) and is not done.
 
-## 5. Out of scope (v0.1)
+### T10. Signer rollback, cloning and replication (ADV-S, ADV-OP) [AP1]
+- *Threat*: a restore, VM clone or container replica brings back a state from before some leaves
+  were consumed, and the signer reuses them.
+- *Mitigation*:
+  - every durable write goes to every recorded replica before it returns;
+  - open takes the maximum `next` and the union of bindings;
+  - a missing, dropped or unreachable replica stops the store;
+  - from `bde372e`, a store must have a witness unless `--insecure-no-witness` is given on every call.
+
+  Evidence: [MC] `KS_AMONO*` hold; [TEST] crash injection, rollback and `witness_required`.
+- *Boundary*: if every replica can be rolled back, no mechanism that reads only replica contents
+  can preserve AP1. [MC] `KS_ALL`, `KS_PARTIAL` and `KS_SINGLE` exhibit this; [PAPER] sketch in
+  authority-properties §2. A clone of a machine holding every replica is this case, and is also
+  a second store (A-ONESTORE).
+- *Residual*: A-INDEP is not checked. A witness on the same disk passes.
+- *Phase 4* [TEST]: the merge rule burns a leaf the replicas disagree on. A restore to a backup
+  that agrees with every other replica on that leaf still ends in Equivocation (fail closed);
+  see §5.
+- *Phase 5 review* (`docs/phase5-review-findings.md`): operator procedures can defeat the
+  replica checks. G2 (fixed in Phase 8, R2): after a rollback, the "Missing state files"
+  procedure passed and a leaf of any key kind was signed twice (G2b); a recorded replica is now
+  repaired only from a surviving recorded witness (`NoSurvivingWitness` otherwise) [TEST, MC
+  `KSR_*`]; a retire needs the same surviving witness (review F1). G3 (fixed for reachable originals
+  by R3a: a retired replica that still exists is marked and refused, `ReplicaRetired`): `--retire-replica` accepts replicas that still exist, so a copied key
+  and witness become two live stores of one seed (A-ONESTORE broken by the operator).
+
+### T11. Regenerated signatures (ADV-S, ADV-B) [AP2]
+- *Threat*: after a crash or an upgrade, the signer regenerates bytes for a bound leaf that
+  differ from bytes already generated. Possible causes: a different `C`, a different encoding,
+  a different digest, or a fault. Two values for one leaf enable forgery even for the same
+  message.
+- *Mitigation*: the regeneration rule (AP2 conditions 1–5). Stating AP2 over every generated
+  value, not only released ones, removes any dependence on what logs, crash dumps or temporary
+  files expose.
+- *Residual*:
+  - Since Phase 4, condition 4 has a real-process SIGKILL test at every persistence boundary
+    (`kill_boundaries.rs`) and condition 5 is enforced (`key.json` v2 context and known answer;
+    §5). At B, condition 4 was partial and condition 5 missing.
+  - The recorded context is not authenticated with the key; tampering with it can only cause
+    refusal.
+  - A-NOFAULT and A-PRF are ASSUMED.
+
+### T12. Nonce windows and fee replacement (ADV-B, ADV-OP) [AP3, AP4]
+- *Threat*: a leaf admissible at two nonces, a window that wraps, a `(K+1)`-th fee bump spilling
+  into the next window, or one key serving two chains, accounts or purposes.
+- *Mitigation*:
+  - the verifier's range check;
+  - the signer's window allocation (`InWindow`);
+  - one key per `(chainId, sender)` and per purpose (`one_purpose_per_key`);
+  - accounts approve only themselves as sender (M1).
+
+  Evidence: [MC] `FS_Bug_ReuseOld_NoRange` and `FS_Bug_TwoChains_SeparateStores` violate; [TEST].
+- *Residual*: an operator who changes `K` loses liveness, not safety (`KSF` `TamperK`). Since
+  Phase 4 the window arithmetic is property-tested at its integer boundaries
+  (`rust/tests/frame_window.rs`, `frame/eels_window.py`).
+- *Phase 5* [TEST]:
+  - Fee variants on Nethermind (`frame/results/nethermind-engine/replacement.json`): a block with
+    two variants of one nonce is invalid, and either alone is valid. The pool replaces a variant
+    only with a sufficient fee bump.
+  - Concurrent signing of different nonces by one store burns windows. A later nonce signed first
+    moves `next` past the earlier nonces' windows, and those requests are refused (liveness, not
+    safety): in `processes_frame_sign_under_kills`, more than half of 96 requests. A signer serving
+    several pending nonces of one account should sign them in nonce order.
+- *Phase 6* [TEST]: with 16 nonces requested in random order, 3.35 are signed on average (the
+  expected number of left-to-right maxima, H₁₆ ≈ 3.38). About 80% are refused, and each refused
+  nonce burns its window of `K` leaves.
+
+### T13. Retired-tree revival (ADV-C, ADV-B) [AP5]
+- *Threat*: a reorg drops a rotation while a retired tree's secret is known.
+- *Mitigation*: the verifier accepts only the active tree, a retired tree cannot be installed
+  again, and the retired tree is treated as retired only once the rotation is final.
+  Evidence: [MC] `FS_Bug_LeakBeforeFinal` and `FS_Bug_RotKeepsOld` violate, and the safe
+  configurations hold.
+- *Boundary*: nothing is claimed before finality, or under a finality violation (A-FFG).
+  N confirmations are not protocol finality.
+- *Phase 5* [TEST], direct block validation on Nethermind and EELS (`frame/nethermind_engine.py reorg`, `rust-signer`):
+  - A 2-block reorg that orphans a rotation makes the retired tree T0 the operational key again, on EELS and Nethermind.
+  - The orphaned rotation's bytes, and the new tree's orphaned signatures, are valid again on any branch where their nonce is open. Nethermind itself puts an orphaned rotation that is still valid back in its pool within about a second; no one has to keep the bytes.
+  - The execution client refuses a head that conflicts with the finalized block it was given (`-38002`), but follows a consensus client that moves finality backwards. Finality, and so AP5, rests on the consensus layer (A-FFG), not on the execution client.
+  - A reorg that moves a rotation to another nonce leaves the new key's recorded `n0` wrong, and its signatures are rejected (liveness). The operator rotates again, to a key made with the right `n0`.
+
+### T14. Lost recovery (ADV-B, ADV-C) [AP6]
+- *Threat*: the operational tree is exhausted or compromised and no rotation is ever included.
+- *Mitigation*: an independent recovery key, sponsored rotation, and the exhaustion reserve
+  (spec §7.3). Evidence: [MC] `FS_Live_Rot` holds and `FS_Live_NoRot` violates; [TEST] EELS
+  and Nethermind.
+- *Boundary*: no guarantee if the recovery key is exhausted or compromised (A-REC), under
+  permanent censorship, or when no one pays the fee (A-FAIR).
+- *Phase 5* [TEST] (`frame/nethermind_engine.py exhaustion`, EELS and Nethermind): past the operational
+  tree's last window no operational signature is admissible and a recovery rotation moves the
+  account on; after the recovery tree's last leaf no further rotation is admissible.
+- *Phase 5 review* (`docs/phase5-review-findings.md`), open:
+  - G5: an attacker with more operational nonces than the recovery tree has leaves can exhaust recovery by racing.
+  - G1: Equivocation in a recovery store loses recovery for good.
+  - G2 (fixed in Phase 8, R2): a rolled-back recovery store passed the "Missing state files" check and could sign a recovery leaf twice. The fix turns this into a liveness cost: a recovery store whose only witness is lost next to the primary is refused for good, so recovery is lost (as in G1). Recovery keys SHOULD have at least two witnesses on independent failure domains.
+- *Phase 6* [TEST, EELS]: a rotation costs about 0.59 Mgas the first time and about 0.4 Mgas
+  after, and adds one account storage slot that is never freed. The recovery tree bounds both:
+  at most `2^h_R` rotations (32 at H5).
+
+### T15. Mempool versus consensus (ADV-B) [AP7, AP8]
+- *Threat*: relying on a client's mempool policy for safety. Examples: refusing contract
+  sponsors that read state, the cap on non-canonical paymasters, or the validation-prefix
+  simulation timeout. A builder can include any consensus-valid transaction.
+- *Mitigation*: every safety property is stated over consensus validity. `VERIFY` changes no
+  state beyond `APPROVE`'s protocol effects [SPEC; INSP of `frame/yul/`].
+- *Phase 5* [TEST], direct block validation (`frame/nethermind_engine.py`):
+  - Every negative case gives the same verdict as a block as it did in the mempool: 18 valid, 31 invalid, on EELS and Nethermind.
+  - The transactions the pool refuses by policy are valid blocks on EELS and Nethermind: sponsors that read state, several sponsored transactions through one paymaster, and a value-free `CALL` from `VERIFY` to another account.
+  - `VERIFY` with `SSTORE`, `TSTORE`, `LOG0` or a `CALL` with value makes the transaction invalid on EELS and Nethermind (AP8).
+  - `sponsor-cap`, repeated on 10 fresh nodes, ran without a simulation timeout. The Phase 1 timeout did not recur.
+- *Residual*: one execution-client implementation besides EELS (no second frame-transaction client was available, `frame/README.md`). A block builder that skips the pool can include anything consensus-valid, as shown above.
+
+## 5. Signer failure model
+
+The fault classes of the mandate's §5, and how each is handled at B, with the changes of Phases 4–6 marked:
+
+| Fault | Handling | Evidence | Rests on |
+|---|---|---|---|
+| Process termination, crash at any instruction | Bind before sign; open recovers from the replicas. A retried request after a kill returns the same leaf and bytes; an abandoned one costs at most one more leaf (Phase 6) | [MC] `KS_*`; [TEST] crash injection at every fault point; real-process kill at every boundary (`kill_boundaries.rs`, Phase 4); leaf cost per kill point (`results/2026-12-05-3b34ada/rust/crash-cost.csv`) | A-FSYNC |
+| Power failure | Durable write = temporary file, `fsync`, rename, directory `fsync`, on every replica | [TEST] six power-loss models in `SimFs` | A-FSYNC, and the `SimFs` model is faithful |
+| Partial (torn) writes | Rename makes each replica write atomic | [ASSUMED]: torn files are not modelled | A-FSYNC |
+| Filesystem failure of one replica | Unreachable or missing replica means the operation fails. A missing recorded replica is repaired only from a surviving recorded witness; with only the primary left the key is refused for good (`NoSurvivingWitness`) | [MC] outages, `KSR_*`; [TEST] `ReplicaStateMissing`, `NoSurvivingWitness`, `crash_during_repair_of_a_missing_replica` | A-MONO |
+| Stale replica | Open takes the maximum and repairs the others before any further operation; `RollbackDetected` | [MC], [TEST] | A-MONO |
+| Snapshot restore of some replicas | As for a stale replica | [MC] `KS_AMONO*` | A-MONO, A-INDEP |
+| Snapshot restore of the primary after a crash, with a kept reservation taken up for another digest | **Handled when the rollback is visible (Phase 4).** A leaf that one replica has `Reserved` and another `Free` or `Burnt` is burnt, so no other digest can be bound to it, and the restored binding later meets no conflict. **Residual:** a restore to a backup whose state for that leaf matches every other replica (both `Reserved`) is not visible, and can still end in Equivocation with the witness never rolled back: fail closed, nothing generated for the first digest, the store refuses every operation. Writing witnesses before the primary closes it when the witness is the monotone replica: [MC] at small bounds with one witness (`KSW_TwoBackups`, `KSW_ThreeBackups` hold `NoEquivocation`; `KSW_Partial` shows it fails when the witness can be rolled back; `tla/README.md` §15). Not implemented. `rust/README.md` "Equivocation" gives the operator steps; no tool resolves it | [MC] `KSS_AMONO_Adopt` (the trace, before the change); [MC] at small bounds, Phase 8: `KSM_Adopt_NoEquiv` (no Equivocation with one backup), `KSM_Bug_NoBurn` (the earlier rule reaches it), `KSM_Can_Equivocation` (the residual, with two backups); [TEST] `ambiguous_reservation_is_burnt_after_a_rollback`, `half_written_reservation_is_burnt`, `rollback_to_an_agreeing_backup_still_equivocates` | A-MONO; an availability cost |
+| Simultaneous restore of every replica | **Not handled. This is the AP1 boundary** | [MC] `KS_ALL`, `KS_PARTIAL` violate | — |
+| VM cloning, container replication | **Not handled if the clone contains every replica**: a second store | — | A-ONESTORE |
+| Concurrent signing | Serialised transitions (mutex plus inter-process lock), re-read under the lock | [MC] `KS_RACE` violates without serialisation; [TEST] 8 threads, 6 handles, 12 processes | — |
+| Network partition or witness unavailability | Fail closed: never write to fewer replicas | [MC] outages | — (an availability cost) |
+| A single replica | Refused unless `--insecure-no-witness` is given on every call | [TEST] `witness_required`; [MC] `KS_SINGLE` violates | — |
+| Fault in the signing computation | **Partly handled**. Verify-before-release in `sign()` keeps invalid outputs from being released (they are still generated). Faults that give a valid second value are not detected: in `C`, in the digest after the check, or a skipped binding comparison. An allocation onto a bound leaf in `window_sign` is refused since Phase 4, unless the fault skips that check too (A-NOFAULT row) | [INSP] `rust/src/keystore.rs` `sign`, `window_sign` (the guard is unreachable without a fault, so it has no test) | A-NOFAULT |
+| Software upgrade changing derivation or encoding | **Fail closed since Phase 4** (AP2 condition 5). `key.json` version 2 records identifiers for the key derivation, randomiser, encoding and message mapping, and a known answer that open recomputes. Open refuses another version or context before reading state. A change in the LM-OTS layer is refused even if its identifier is kept. A change only in the LMS/HSS framing or the message mapping is caught only by its identifier and the committed vectors | [TEST] `signing_context_is_recorded_and_checked`, `cli_refuses_an_unsupported_context`; the `D_RAND` mutation (`rust/README.md`, "Sabotage checks") | A-DET; identifiers changed with every framing or mapping change |
+| Seed file replaced by another with the same types and `I` | **Refused before generating since Phase 4**: `sign` recomputes the leaf's node from the seed and compares it with the authenticated tree (`KeyMismatch`) | [TEST] `foreign_seed_is_refused_before_signing` | — |
+
+## 6. Standards conformance
+
+Recorded under the owner's decision of 2026-12-05 to keep the seed-derived `C`
+([authority-properties.md](authority-properties.md)). Quotations are in
+`results/2026-12-05-314953d/specs/specs-crypto.md`.
+
+- **NIST SP 800-208: not conformant, and not claimed.**
+  - §6.1: `C` is not drawn from an approved RBG.
+  - §6.1: `I` and SEED must also come from an approved RBG. The signer uses the OS CSPRNG (`getrandom`, `rust/src/lms.rs`), and nothing establishes that it is approved.
+  - §8.1: an OTS key may generate the same signature again.
+  - §8.1: the signer is not a FIPS 140 Level 3 hardware module.
+  - §8.1: the module "shall not allow for the export of private keying material". SEED is held in a file.
+- **RFC 8554**: §7.1's "another unpredictable process" is met only under A-PRF. The derivation's input format `I ‖ q ‖ 0xFFFD ‖ 0xFF ‖ SEED` is not one of the formats §9.1 lists; it is Appendix A's format with `i` outside `[0, p)`, and distinct from every listed format. §5.2, read
+  literally, forbids using the seed for any purpose other than generating the private key, and
+  the derivation of `C` is such a use. This conflict is recorded, not resolved.
+- **RFC 8708 / RFC 9708 (CMS)**: read literally, "only one time" excludes regeneration. This
+  applies only if the signer is used in CMS, which it is not.
+
+## 7. Out of scope (v0.1)
 - Social recovery and guardians. HSS multi-level keys (spec §8.8). Privacy of coordination data.
 - Side channels in the signer implementation, and seed encryption at rest.
-- EIP-8141 and ERC-4337 adapters (designed in standards-analysis §1, not implemented).
+- A compromised signer process with access to SEED. No property that relies on the signer's correct behaviour holds then.
+- The ERC-4337 adapter (designed in standards-analysis §1, not implemented). The EIP-8141 frame accounts exist as unaudited research artifacts (`frame/`).
+- A PQAA account acting as payer for other senders (it would need a per-sender namespace; refused by the sender check).
