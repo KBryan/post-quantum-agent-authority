@@ -22,14 +22,18 @@ Running a check: `TLA2TOOLS=/path/tla2tools.jar ./run.sh KeyStore KS_AMONO` or
 `./run.sh MCAccount MC_Safety3`. Results were produced with OpenJDK 17.0.21.1, `-workers 2
 -Xmx3g`, four configs at a time on a 15-core / 24 GB machine. TLC's deadlock check is off: a finished system may stop.
 
-**TLC version.** The first line of every `results/*.out` records the TLC build that produced it:
+**TLC version.** Every result comes from TLC source revision `5073dc5`. The first line of each
+`results/*.out` records the build:
 - 132 results: `Version 2026.12.03.193208 (rev: 5073dc5)`, the `tla2tools.jar` asset of the TLA+
   v1.8.0 release as of 2026-12-03;
 - 22 results, every `FS_*` configuration of `FrameSigner.tla` and `KS_SINGLE`:
-  `Version 2026.12.01.201816 (rev: faafd17)`, an earlier build of the same release.
+  `Version 2026.12.06.191047 (rev: 5073dc5)`, the source build below. These were first produced
+  with an earlier build, `2026.12.01.201816 (rev: faafd17)`, and re-run on 2026-12-06. Every one
+  reproduced its earlier result: the same verdict and exit code; for the seven that hold, the same
+  distinct states and depth; for the fifteen violations, the same property and trace length.
 
-v1.8.0 is a rolling pre-release: its jar is replaced as TLA+ changes, and neither build above can
-still be downloaded (on 2026-12-06 it was `2026.12.06.053005`, rev `ee917f6`). To reproduce with
+v1.8.0 is a rolling pre-release: its jar is replaced as TLA+ changes, and neither the 2026-12-03
+nor the 2026-12-01 build can still be downloaded (on 2026-12-06 it was `2026.12.06.053005`, rev `ee917f6`). To reproduce with
 the source of the main build, build TLC at `5073dc5`:
 
 ```sh

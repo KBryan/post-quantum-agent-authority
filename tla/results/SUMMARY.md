@@ -16,27 +16,27 @@ All results are [MC]: bounded model checking, not proofs.
 | FSF_Bug_ReorgPastFinal | AP5 | VIOLATED: AP5 | 736206 | 18s | 12 |
 | FSF_Safe_A | AP5 | holds | 9002394 | 258s |  |
 | FSF_SharedStore_AP4Key | AP4Key | VIOLATED: AP4Key | 32 | 0s | 3 |
-| FS_Bug_B_NoCap | Authentic | VIOLATED: Authentic | 16 | 0s | 3 |
-| FS_Bug_B_NoFrames | Authentic | VIOLATED: Authentic | 22 | 0s | 3 |
+| FS_Bug_B_NoCap | Authentic | VIOLATED: Authentic | 14 | 0s | 3 |
+| FS_Bug_B_NoFrames | Authentic | VIOLATED: Authentic | 21 | 1s | 3 |
 | FS_Bug_ChainDerived | TypeOK NoDoubleSign Authentic | VIOLATED: NoDoubleSign | 95 | 0s | 4 |
-| FS_Bug_LeakBeforeFinal | Authentic | VIOLATED: Authentic | 2532 | 1s | 6 |
-| FS_Bug_ReleaseFirst | TypeOK NoDoubleSign Authentic | VIOLATED: NoDoubleSign | 118 | 1s | 4 |
-| FS_Bug_Restore | Authentic | VIOLATED: Authentic | 505 | 1s | 5 |
-| FS_Bug_ReuseOld_NoRange | Authentic | VIOLATED: Authentic | 326 | 1s | 5 |
-| FS_Bug_RotKeepsOld | Authentic | VIOLATED: Authentic | 86836 | 15s | 10 |
-| FS_Bug_TwoChains_SeparateStores | NoDoubleSign Authentic | VIOLATED: NoDoubleSign | 27 | 0s | 3 |
-| FS_Bug_UnconsumeOnReorg | NoDoubleSign | VIOLATED: NoDoubleSign | 276 | 1s | 5 |
-| FS_Bug_UnconsumeOnReorg_Mono | ConsumedMonotone | VIOLATED: ConsumedMonotone | 80 | 1s | 4 |
-| FS_Live_K1_FeeFairness | Progress | holds | 34 | 0s |  |
-| FS_Live_K2_NoFeeFairness | Progress | holds | 166 | 1s |  |
-| FS_Live_NoFeeFairness | Progress | VIOLATED: Progress | 34 | 1s | 3 |
+| FS_Bug_LeakBeforeFinal | Authentic | VIOLATED: Authentic | 2854 | 1s | 6 |
+| FS_Bug_ReleaseFirst | TypeOK NoDoubleSign Authentic | VIOLATED: NoDoubleSign | 104 | 0s | 4 |
+| FS_Bug_Restore | Authentic | VIOLATED: Authentic | 383 | 1s | 5 |
+| FS_Bug_ReuseOld_NoRange | Authentic | VIOLATED: Authentic | 337 | 0s | 5 |
+| FS_Bug_RotKeepsOld | Authentic | VIOLATED: Authentic | 93164 | 3s | 10 |
+| FS_Bug_TwoChains_SeparateStores | NoDoubleSign Authentic | VIOLATED: NoDoubleSign | 32 | 0s | 3 |
+| FS_Bug_UnconsumeOnReorg | NoDoubleSign | VIOLATED: NoDoubleSign | 282 | 0s | 5 |
+| FS_Bug_UnconsumeOnReorg_Mono | ConsumedMonotone | VIOLATED: ConsumedMonotone | 74 | 1s | 4 |
+| FS_Live_K1_FeeFairness | Progress | holds | 34 | 1s |  |
+| FS_Live_K2_NoFeeFairness | Progress | holds | 166 | 0s |  |
+| FS_Live_NoFeeFairness | Progress | VIOLATED: Progress | 34 | 0s | 3 |
 | FS_Live_NoRot | Progress | VIOLATED: Progress | 22 | 1s | 4 |
-| FS_Live_Rot | Progress | holds | 166 | 1s |  |
-| FS_ReuseOld_Range_NoReorg | Authentic | holds | 1778798 | 331s |  |
-| FS_ReuseOld_Range_Reorg | Authentic | VIOLATED: Authentic | 1171 | 1s | 6 |
-| FS_Safe_A | TypeOK NoDoubleSign Authentic ConsumedMonotone | holds | 8978458 | 814s |  |
-| FS_Safe_B | TypeOK NoDoubleSign Authentic ConsumedMonotone | holds | 18430626 | 2705s |  |
-| FS_TwoChains_SharedStore | TypeOK NoDoubleSign Authentic | holds | 2832898 | 428s |  |
+| FS_Live_Rot | Progress | holds | 166 | 0s |  |
+| FS_ReuseOld_Range_NoReorg | Authentic | holds | 1778798 | 89s |  |
+| FS_ReuseOld_Range_Reorg | Authentic | VIOLATED: Authentic | 1934 | 0s | 6 |
+| FS_Safe_A | TypeOK NoDoubleSign Authentic ConsumedMonotone | holds | 8978458 | 660s |  |
+| FS_Safe_B | TypeOK NoDoubleSign Authentic ConsumedMonotone | holds | 18430626 | 1379s |  |
+| FS_TwoChains_SharedStore | TypeOK NoDoubleSign Authentic | holds | 2832898 | 256s |  |
 | KSF_AMONO | TypeOK P1 P1Bound CrashWaste InWindow HandedOnce MonoNext | incomplete | 121,069,018 | 1803s |  |
 | KSF_AMONO_Small | TypeOK P1 P1Bound CrashWaste InWindow HandedOnce MonoNext | holds | 39528539 | 656s |  |
 | KSF_Bug_LowerNext | TypeOK P1 P1Bound InWindow HandedOnce MonoNext | VIOLATED: MonoNext | 51 | 0s | 3 |
@@ -78,7 +78,7 @@ All results are [MC]: bounded model checking, not proofs.
 | KS_ROT_INV | TypeOK P1 P1Bound CrashWaste NoSyncJump TailForRotate TailOnChain MonoNext | holds | 11891087 | 160s |  |
 | KS_ROT_INV_TAIL | TypeOK TailOnChain | VIOLATED: TailOnChain | 97247 | 1s | 15 |
 | KS_ROT_NOTAIL | TypeOK TailForRotate | VIOLATED: TailForRotate | 24280 | 1s | 12 |
-| KS_SINGLE | TypeOK P1 | VIOLATED: P1 | 54717 | 2s | 18 |
+| KS_SINGLE | TypeOK P1 | VIOLATED: P1 | 54820 | 1s | 18 |
 | MC_Bug_ConsumeOnSuccess_P2 | P2 | VIOLATED: P2 | 186 | 1s | 3 |
 | MC_Bug_ConsumeOnSuccess_P3 | P3 | VIOLATED: P3 | 190 | 0s | 3 |
 | MC_Bug_ConsumeOnSuccess_P8 | P8 | VIOLATED: P8 | 19 | 1s | 2 |

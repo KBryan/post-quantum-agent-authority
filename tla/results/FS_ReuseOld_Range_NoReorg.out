@@ -1,11 +1,11 @@
-TLC2 Version 2026.12.01.201816 (rev: faafd17)
-Running breadth-first search Model-Checking with fp 72 and seed -7219701456706645063 with 2 workers on 15 cores with 2731MB heap and 64MB offheap memory [pid: 47683] (Mac OS X 26.6.2 aarch64, Homebrew 17.0.21.1 64bit, MSBDiskFPSet, DiskStateQueue).
+TLC2 Version 2026.12.06.191047 (rev: 5073dc5)
+Running breadth-first search Model-Checking with fp 115 and seed -7533400043434197102 with 2 workers on 15 cores with 2731MB heap and 64MB offheap memory [pid: 73366] (Mac OS X 26.6.2 aarch64, Homebrew 17.0.21.1 64bit, MSBDiskFPSet, DiskStateQueue).
 Parsing file /Users/archimedes/Documents/GitHub/post-quantum-agent-authority/tla/FrameSigner.tla
-Parsing file /private/var/folders/j2/1d889q1n46x2bn9n3htbj15m0000gn/T/tlc-12417282158623320661/Integers.tla (jar:file:/Users/archimedes/Documents/GitHub/post-quantum-agent-authority/tla/tla2tools.jar!/tla2sany/StandardModules/Integers.tla)
-Parsing file /private/var/folders/j2/1d889q1n46x2bn9n3htbj15m0000gn/T/tlc-12417282158623320661/FiniteSets.tla (jar:file:/Users/archimedes/Documents/GitHub/post-quantum-agent-authority/tla/tla2tools.jar!/tla2sany/StandardModules/FiniteSets.tla)
-Parsing file /private/var/folders/j2/1d889q1n46x2bn9n3htbj15m0000gn/T/tlc-12417282158623320661/Sequences.tla (jar:file:/Users/archimedes/Documents/GitHub/post-quantum-agent-authority/tla/tla2tools.jar!/tla2sany/StandardModules/Sequences.tla)
-Parsing file /private/var/folders/j2/1d889q1n46x2bn9n3htbj15m0000gn/T/tlc-12417282158623320661/TLC.tla (jar:file:/Users/archimedes/Documents/GitHub/post-quantum-agent-authority/tla/tla2tools.jar!/tla2sany/StandardModules/TLC.tla)
-Parsing file /private/var/folders/j2/1d889q1n46x2bn9n3htbj15m0000gn/T/tlc-12417282158623320661/Naturals.tla (jar:file:/Users/archimedes/Documents/GitHub/post-quantum-agent-authority/tla/tla2tools.jar!/tla2sany/StandardModules/Naturals.tla)
+Parsing file /private/var/folders/j2/1d889q1n46x2bn9n3htbj15m0000gn/T/tlc-18168415879369835529/Integers.tla (jar:file:/Users/archimedes/Documents/GitHub/post-quantum-agent-authority/tla/tla2tools.jar!/tla2sany/StandardModules/Integers.tla)
+Parsing file /private/var/folders/j2/1d889q1n46x2bn9n3htbj15m0000gn/T/tlc-18168415879369835529/FiniteSets.tla (jar:file:/Users/archimedes/Documents/GitHub/post-quantum-agent-authority/tla/tla2tools.jar!/tla2sany/StandardModules/FiniteSets.tla)
+Parsing file /private/var/folders/j2/1d889q1n46x2bn9n3htbj15m0000gn/T/tlc-18168415879369835529/Sequences.tla (jar:file:/Users/archimedes/Documents/GitHub/post-quantum-agent-authority/tla/tla2tools.jar!/tla2sany/StandardModules/Sequences.tla)
+Parsing file /private/var/folders/j2/1d889q1n46x2bn9n3htbj15m0000gn/T/tlc-18168415879369835529/TLC.tla (jar:file:/Users/archimedes/Documents/GitHub/post-quantum-agent-authority/tla/tla2tools.jar!/tla2sany/StandardModules/TLC.tla)
+Parsing file /private/var/folders/j2/1d889q1n46x2bn9n3htbj15m0000gn/T/tlc-18168415879369835529/Naturals.tla (jar:file:/Users/archimedes/Documents/GitHub/post-quantum-agent-authority/tla/tla2tools.jar!/tla2sany/StandardModules/Naturals.tla)
 Semantic processing of module Naturals
 Semantic processing of module Integers
 Semantic processing of module Sequences
@@ -13,22 +13,18 @@ Semantic processing of module FiniteSets
 Semantic processing of module TLC
 Semantic processing of module FrameSigner
 Linting of module FrameSigner
-Starting... (2026-12-04 19:38:40)
+Starting... (2026-12-06 14:16:14)
 Computing initial states...
-Finished computing initial states: 2 distinct states generated at 2026-12-04 19:38:40.
-Progress(8) at 2026-12-04 19:38:43: 79,721 states generated (79,721 s/min), 49,048 distinct states found (49,048 ds/min), 35,554 states left on queue.
-Progress(11) at 2026-12-04 19:39:43: 1,115,424 states generated (1,035,703 s/min), 653,588 distinct states found (604,540 ds/min), 324,248 states left on queue.
-Progress(12) at 2026-12-04 19:40:43: 1,468,054 states generated (352,630 s/min), 843,374 distinct states found (189,786 ds/min), 370,493 states left on queue.
-Progress(12) at 2026-12-04 19:41:43: 1,747,389 states generated (279,335 s/min), 1,000,586 distinct states found (157,212 ds/min), 415,049 states left on queue.
-Progress(12) at 2026-12-04 19:42:43: 2,056,568 states generated (309,179 s/min), 1,167,897 distinct states found (167,311 ds/min), 431,583 states left on queue.
-Progress(13) at 2026-12-04 19:43:43: 2,522,183 states generated (465,615 s/min), 1,408,841 distinct states found (240,944 ds/min), 427,222 states left on queue.
+Finished computing initial states: 2 distinct states generated at 2026-12-06 14:16:14.
+Progress(9) at 2026-12-06 14:16:17: 155,166 states generated (155,166 s/min), 97,047 distinct states found (97,047 ds/min), 68,435 states left on queue.
+Progress(13) at 2026-12-06 14:17:17: 2,935,015 states generated (2,779,849 s/min), 1,602,374 distinct states found (1,505,327 ds/min), 352,408 states left on queue.
 Model checking completed. No error has been found.
   Estimates of the probability that TLC did not check all reachable states
   because two distinct states had the same fingerprint:
   calculated (optimistic):  val = 1.7E-7
-  based on the actual fingerprints:  val = 2.1E-7
+  based on the actual fingerprints:  val = 4.5E-6
 3589594 states generated, 1778798 distinct states found, 0 states left on queue.
 The depth of the complete state graph search is 14.
 The average outdegree of the complete state graph is 1 (minimum is 0, the maximum 18 and the 95th percentile is 3).
-Finished in 05min 30s at (2026-12-04 19:44:10)
-exit=0 wall=331s
+Finished in 01min 29s at (2026-12-06 14:17:43)
+exit=0 wall=89s
