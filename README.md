@@ -6,7 +6,7 @@ without modifying either.
 
 | Path | Contents |
 |---|---|
-| `docs/feedback-brief.md` | **Start here**: a ten-minute brief for reviewers (see below) |
+| `docs/feedback-brief.md` | **Start here**: a fifteen-minute brief, written for the EIP-8141 authors (see below) |
 | `docs/protocol-spec.md` | Normative protocol of the v0.1 ERC-1271 account |
 | `docs/` | Standards analysis, threat model, scheme evaluation, assurance ledger, ERC recommendation |
 | `contracts/` | Foundry project: RFC 8554 LMS verifier, `PQAuthorityAccount`, ERC-8001 integration, gas benchmarks |
@@ -17,9 +17,9 @@ without modifying either.
 
 ## For reviewers
 
-Start with [`docs/feedback-brief.md`](docs/feedback-brief.md). It covers what this is, the
-central claim, how much to trust each result, the known gaps, and the questions we would like
-answered. It points to everything else. The documents it relies on most:
+Start with [`docs/feedback-brief.md`](docs/feedback-brief.md). It covers what this is, which
+EIP-8141 revision it tested, how it relates to leanSPHINCS, the central claim, how much to
+trust each result, the known gaps, and the questions we would like answered. It points to everything else. The documents it relies on most:
 
 | Document | What it holds |
 |---|---|
