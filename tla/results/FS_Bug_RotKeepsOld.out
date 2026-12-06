@@ -1,11 +1,11 @@
-TLC2 Version 2026.12.01.201816 (rev: faafd17)
-Running breadth-first search Model-Checking with fp 18 and seed 5995683179314171158 with 2 workers on 15 cores with 2731MB heap and 64MB offheap memory [pid: 47558] (Mac OS X 26.6.2 aarch64, Homebrew 17.0.21.1 64bit, MSBDiskFPSet, DiskStateQueue).
+TLC2 Version 2026.12.06.191047 (rev: 5073dc5)
+Running breadth-first search Model-Checking with fp 76 and seed -850915273765978844 with 2 workers on 15 cores with 2731MB heap and 64MB offheap memory [pid: 73829] (Mac OS X 26.6.2 aarch64, Homebrew 17.0.21.1 64bit, MSBDiskFPSet, DiskStateQueue).
 Parsing file /Users/archimedes/Documents/GitHub/post-quantum-agent-authority/tla/FrameSigner.tla
-Parsing file /private/var/folders/j2/1d889q1n46x2bn9n3htbj15m0000gn/T/tlc-5499110101361885756/Integers.tla (jar:file:/Users/archimedes/Documents/GitHub/post-quantum-agent-authority/tla/tla2tools.jar!/tla2sany/StandardModules/Integers.tla)
-Parsing file /private/var/folders/j2/1d889q1n46x2bn9n3htbj15m0000gn/T/tlc-5499110101361885756/FiniteSets.tla (jar:file:/Users/archimedes/Documents/GitHub/post-quantum-agent-authority/tla/tla2tools.jar!/tla2sany/StandardModules/FiniteSets.tla)
-Parsing file /private/var/folders/j2/1d889q1n46x2bn9n3htbj15m0000gn/T/tlc-5499110101361885756/Sequences.tla (jar:file:/Users/archimedes/Documents/GitHub/post-quantum-agent-authority/tla/tla2tools.jar!/tla2sany/StandardModules/Sequences.tla)
-Parsing file /private/var/folders/j2/1d889q1n46x2bn9n3htbj15m0000gn/T/tlc-5499110101361885756/TLC.tla (jar:file:/Users/archimedes/Documents/GitHub/post-quantum-agent-authority/tla/tla2tools.jar!/tla2sany/StandardModules/TLC.tla)
-Parsing file /private/var/folders/j2/1d889q1n46x2bn9n3htbj15m0000gn/T/tlc-5499110101361885756/Naturals.tla (jar:file:/Users/archimedes/Documents/GitHub/post-quantum-agent-authority/tla/tla2tools.jar!/tla2sany/StandardModules/Naturals.tla)
+Parsing file /private/var/folders/j2/1d889q1n46x2bn9n3htbj15m0000gn/T/tlc-1198265662031856562/Integers.tla (jar:file:/Users/archimedes/Documents/GitHub/post-quantum-agent-authority/tla/tla2tools.jar!/tla2sany/StandardModules/Integers.tla)
+Parsing file /private/var/folders/j2/1d889q1n46x2bn9n3htbj15m0000gn/T/tlc-1198265662031856562/FiniteSets.tla (jar:file:/Users/archimedes/Documents/GitHub/post-quantum-agent-authority/tla/tla2tools.jar!/tla2sany/StandardModules/FiniteSets.tla)
+Parsing file /private/var/folders/j2/1d889q1n46x2bn9n3htbj15m0000gn/T/tlc-1198265662031856562/Sequences.tla (jar:file:/Users/archimedes/Documents/GitHub/post-quantum-agent-authority/tla/tla2tools.jar!/tla2sany/StandardModules/Sequences.tla)
+Parsing file /private/var/folders/j2/1d889q1n46x2bn9n3htbj15m0000gn/T/tlc-1198265662031856562/TLC.tla (jar:file:/Users/archimedes/Documents/GitHub/post-quantum-agent-authority/tla/tla2tools.jar!/tla2sany/StandardModules/TLC.tla)
+Parsing file /private/var/folders/j2/1d889q1n46x2bn9n3htbj15m0000gn/T/tlc-1198265662031856562/Naturals.tla (jar:file:/Users/archimedes/Documents/GitHub/post-quantum-agent-authority/tla/tla2tools.jar!/tla2sany/StandardModules/Naturals.tla)
 Semantic processing of module Naturals
 Semantic processing of module Integers
 Semantic processing of module Sequences
@@ -13,10 +13,9 @@ Semantic processing of module FiniteSets
 Semantic processing of module TLC
 Semantic processing of module FrameSigner
 Linting of module FrameSigner
-Starting... (2026-12-04 19:38:37)
+Starting... (2026-12-06 14:17:45)
 Computing initial states...
-Finished computing initial states: 2 distinct states generated at 2026-12-04 19:38:37.
-Progress(9) at 2026-12-04 19:38:40: 54,277 states generated (54,277 s/min), 29,397 distinct states found (29,397 ds/min), 18,487 states left on queue.
+Finished computing initial states: 2 distinct states generated at 2026-12-06 14:17:45.
 Error: Invariant Authentic is violated.
 Error: The behavior up to this point is:
 State 1: <Initial predicate>
@@ -248,6 +247,14 @@ State 9: <Reorg("A") line 212, col 5 to line 223, col 38 of module FrameSigner>
            t |-> 0,
            fr |-> "rot",
            fee |-> 2,
+           cap |-> 0 ],
+         [ d |-> "A",
+           rot |-> FALSE,
+           n |-> 1,
+           q |-> 0,
+           t |-> 1,
+           fr |-> "f1",
+           fee |-> 2,
            cap |-> 0 ] >> ]
 /\ released = { [q |-> 0, t |-> 1, m |-> <<"A", 1, "f1", 2>>],
   [q |-> 2, t |-> 1, m |-> <<"A", 2, "f1", 2>>] }
@@ -277,6 +284,14 @@ State 10: <Include("A") line 144, col 5 to line 148, col 46 of module FrameSigne
            rot |-> FALSE,
            n |-> 1,
            q |-> 0,
+           t |-> 1,
+           fr |-> "f1",
+           fee |-> 2,
+           cap |-> 0 ],
+         [ d |-> "A",
+           rot |-> FALSE,
+           n |-> 2,
+           q |-> 2,
            t |-> 0,
            fr |-> "f2",
            fee |-> 2,
@@ -289,7 +304,7 @@ State 10: <Include("A") line 144, col 5 to line 148, col 46 of module FrameSigne
 /\ rotAuth = {[d |-> "A", n |-> 0]}
 /\ backups = {{}}
 
-165736 states generated, 86836 distinct states found, 52238 states left on queue.
+177679 states generated, 93164 distinct states found, 55682 states left on queue.
 The depth of the complete state graph search is 10.
-Finished in 14s at (2026-12-04 19:38:51)
-exit=12 wall=15s
+Finished in 03s at (2026-12-06 14:17:48)
+exit=12 wall=3s

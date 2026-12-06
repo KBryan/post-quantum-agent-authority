@@ -1,19 +1,19 @@
-TLC2 Version 2026.12.01.201816 (rev: faafd17)
-Running breadth-first search Model-Checking with fp 3 and seed -4272150301137564493 with 2 workers on 15 cores with 2731MB heap and 64MB offheap memory [pid: 28243] (Mac OS X 26.6.2 aarch64, Homebrew 17.0.21.1 64bit, MSBDiskFPSet, DiskStateQueue).
-Parsing file /private/tmp/claude-501/s/905248828318/scratchpad/p0b/tla/KeyStore.tla
-Parsing file /private/var/folders/j2/1d889q1n46x2bn9n3htbj15m0000gn/T/tlc-18043051875774389687/Naturals.tla (jar:file:/Users/archimedes/Documents/GitHub/post-quantum-agent-authority/tla/tla2tools.jar!/tla2sany/StandardModules/Naturals.tla)
-Parsing file /private/var/folders/j2/1d889q1n46x2bn9n3htbj15m0000gn/T/tlc-18043051875774389687/FiniteSets.tla (jar:file:/Users/archimedes/Documents/GitHub/post-quantum-agent-authority/tla/tla2tools.jar!/tla2sany/StandardModules/FiniteSets.tla)
-Parsing file /private/var/folders/j2/1d889q1n46x2bn9n3htbj15m0000gn/T/tlc-18043051875774389687/TLC.tla (jar:file:/Users/archimedes/Documents/GitHub/post-quantum-agent-authority/tla/tla2tools.jar!/tla2sany/StandardModules/TLC.tla)
-Parsing file /private/var/folders/j2/1d889q1n46x2bn9n3htbj15m0000gn/T/tlc-18043051875774389687/Sequences.tla (jar:file:/Users/archimedes/Documents/GitHub/post-quantum-agent-authority/tla/tla2tools.jar!/tla2sany/StandardModules/Sequences.tla)
+TLC2 Version 2026.12.06.191047 (rev: 5073dc5)
+Running breadth-first search Model-Checking with fp 112 and seed -3486623077622106011 with 2 workers on 15 cores with 2731MB heap and 64MB offheap memory [pid: 74094] (Mac OS X 26.6.2 aarch64, Homebrew 17.0.21.1 64bit, MSBDiskFPSet, DiskStateQueue).
+Parsing file /Users/archimedes/Documents/GitHub/post-quantum-agent-authority/tla/KeyStore.tla
+Parsing file /private/var/folders/j2/1d889q1n46x2bn9n3htbj15m0000gn/T/tlc-9923115924373053104/Naturals.tla (jar:file:/Users/archimedes/Documents/GitHub/post-quantum-agent-authority/tla/tla2tools.jar!/tla2sany/StandardModules/Naturals.tla)
+Parsing file /private/var/folders/j2/1d889q1n46x2bn9n3htbj15m0000gn/T/tlc-9923115924373053104/FiniteSets.tla (jar:file:/Users/archimedes/Documents/GitHub/post-quantum-agent-authority/tla/tla2tools.jar!/tla2sany/StandardModules/FiniteSets.tla)
+Parsing file /private/var/folders/j2/1d889q1n46x2bn9n3htbj15m0000gn/T/tlc-9923115924373053104/TLC.tla (jar:file:/Users/archimedes/Documents/GitHub/post-quantum-agent-authority/tla/tla2tools.jar!/tla2sany/StandardModules/TLC.tla)
+Parsing file /private/var/folders/j2/1d889q1n46x2bn9n3htbj15m0000gn/T/tlc-9923115924373053104/Sequences.tla (jar:file:/Users/archimedes/Documents/GitHub/post-quantum-agent-authority/tla/tla2tools.jar!/tla2sany/StandardModules/Sequences.tla)
 Semantic processing of module Naturals
 Semantic processing of module Sequences
 Semantic processing of module FiniteSets
 Semantic processing of module TLC
 Semantic processing of module KeyStore
 Linting of module KeyStore
-Starting... (2026-12-05 08:56:22)
+Starting... (2026-12-06 14:17:52)
 Computing initial states...
-Finished computing initial states: 1 distinct state generated at 2026-12-05 08:56:23.
+Finished computing initial states: 1 distinct state generated at 2026-12-06 14:17:52.
 Error: Invariant P1 is violated.
 Error: The behavior up to this point is:
 State 1: <Initial predicate>
@@ -793,7 +793,7 @@ State 18: <Sign(o2) line 229, col 5 to line 233, col 94 of module KeyStore>
 /\ mem = [next |-> 1, floor |-> 0, bound |-> (0 :> o2 @@ 1 :> NoOp @@ 2 :> NoOp)]
 /\ outages = 0
 
-131848 states generated, 54717 distinct states found, 12038 states left on queue.
+131996 states generated, 54820 distinct states found, 12098 states left on queue.
 The depth of the complete state graph search is 18.
-Finished in 01s at (2026-12-05 08:56:24)
-exit=12 wall=2s
+Finished in 01s at (2026-12-06 14:17:53)
+exit=12 wall=1s

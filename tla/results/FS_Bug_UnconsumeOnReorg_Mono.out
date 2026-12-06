@@ -1,11 +1,11 @@
-TLC2 Version 2026.12.01.201816 (rev: faafd17)
-Running breadth-first search Model-Checking with fp 114 and seed 8661010674087945872 with 2 workers on 15 cores with 2731MB heap and 64MB offheap memory [pid: 47600] (Mac OS X 26.6.2 aarch64, Homebrew 17.0.21.1 64bit, MSBDiskFPSet, DiskStateQueue).
+TLC2 Version 2026.12.06.191047 (rev: 5073dc5)
+Running breadth-first search Model-Checking with fp 44 and seed -4008253096653991036 with 2 workers on 15 cores with 2731MB heap and 64MB offheap memory [pid: 73985] (Mac OS X 26.6.2 aarch64, Homebrew 17.0.21.1 64bit, MSBDiskFPSet, DiskStateQueue).
 Parsing file /Users/archimedes/Documents/GitHub/post-quantum-agent-authority/tla/FrameSigner.tla
-Parsing file /private/var/folders/j2/1d889q1n46x2bn9n3htbj15m0000gn/T/tlc-8054952148211933859/Integers.tla (jar:file:/Users/archimedes/Documents/GitHub/post-quantum-agent-authority/tla/tla2tools.jar!/tla2sany/StandardModules/Integers.tla)
-Parsing file /private/var/folders/j2/1d889q1n46x2bn9n3htbj15m0000gn/T/tlc-8054952148211933859/FiniteSets.tla (jar:file:/Users/archimedes/Documents/GitHub/post-quantum-agent-authority/tla/tla2tools.jar!/tla2sany/StandardModules/FiniteSets.tla)
-Parsing file /private/var/folders/j2/1d889q1n46x2bn9n3htbj15m0000gn/T/tlc-8054952148211933859/Sequences.tla (jar:file:/Users/archimedes/Documents/GitHub/post-quantum-agent-authority/tla/tla2tools.jar!/tla2sany/StandardModules/Sequences.tla)
-Parsing file /private/var/folders/j2/1d889q1n46x2bn9n3htbj15m0000gn/T/tlc-8054952148211933859/TLC.tla (jar:file:/Users/archimedes/Documents/GitHub/post-quantum-agent-authority/tla/tla2tools.jar!/tla2sany/StandardModules/TLC.tla)
-Parsing file /private/var/folders/j2/1d889q1n46x2bn9n3htbj15m0000gn/T/tlc-8054952148211933859/Naturals.tla (jar:file:/Users/archimedes/Documents/GitHub/post-quantum-agent-authority/tla/tla2tools.jar!/tla2sany/StandardModules/Naturals.tla)
+Parsing file /private/var/folders/j2/1d889q1n46x2bn9n3htbj15m0000gn/T/tlc-16021689381907441032/Integers.tla (jar:file:/Users/archimedes/Documents/GitHub/post-quantum-agent-authority/tla/tla2tools.jar!/tla2sany/StandardModules/Integers.tla)
+Parsing file /private/var/folders/j2/1d889q1n46x2bn9n3htbj15m0000gn/T/tlc-16021689381907441032/FiniteSets.tla (jar:file:/Users/archimedes/Documents/GitHub/post-quantum-agent-authority/tla/tla2tools.jar!/tla2sany/StandardModules/FiniteSets.tla)
+Parsing file /private/var/folders/j2/1d889q1n46x2bn9n3htbj15m0000gn/T/tlc-16021689381907441032/Sequences.tla (jar:file:/Users/archimedes/Documents/GitHub/post-quantum-agent-authority/tla/tla2tools.jar!/tla2sany/StandardModules/Sequences.tla)
+Parsing file /private/var/folders/j2/1d889q1n46x2bn9n3htbj15m0000gn/T/tlc-16021689381907441032/TLC.tla (jar:file:/Users/archimedes/Documents/GitHub/post-quantum-agent-authority/tla/tla2tools.jar!/tla2sany/StandardModules/TLC.tla)
+Parsing file /private/var/folders/j2/1d889q1n46x2bn9n3htbj15m0000gn/T/tlc-16021689381907441032/Naturals.tla (jar:file:/Users/archimedes/Documents/GitHub/post-quantum-agent-authority/tla/tla2tools.jar!/tla2sany/StandardModules/Naturals.tla)
 Semantic processing of module Naturals
 Semantic processing of module Integers
 Semantic processing of module Sequences
@@ -13,9 +13,9 @@ Semantic processing of module FiniteSets
 Semantic processing of module TLC
 Semantic processing of module FrameSigner
 Linting of module FrameSigner
-Starting... (2026-12-04 19:38:38)
+Starting... (2026-12-06 14:17:50)
 Computing initial states...
-Finished computing initial states: 2 distinct states generated at 2026-12-04 19:38:38.
+Finished computing initial states: 2 distinct states generated at 2026-12-06 14:17:50.
 Error: Action property ConsumedMonotone is violated.
 Error: The behavior up to this point is:
 State 1: <Initial predicate>
@@ -27,7 +27,7 @@ State 1: <Initial predicate>
 /\ chain = [A |-> <<>>]
 /\ released = {}
 /\ crashes = 0
-/\ base = 1
+/\ base = 2
 /\ reorgs = 0
 /\ rotAuth = {}
 /\ backups = {{}}
@@ -36,12 +36,12 @@ State 2: <Sign("A") line 156, col 8 to line 168, col 88 of module FrameSigner>
 /\ U = {<<"*", 0, 0>>}
 /\ vol = {}
 /\ restores = 0
-/\ intents = {[d |-> "A", n |-> 0, fr |-> "f1", bound |-> 1]}
+/\ intents = {[d |-> "A", n |-> 0, fr |-> "f1", bound |-> 2]}
 /\ leaked = {}
 /\ chain = [A |-> <<>>]
-/\ released = {[q |-> 0, t |-> 0, m |-> <<"A", 0, "f1", 1>>]}
+/\ released = {[q |-> 0, t |-> 0, m |-> <<"A", 0, "f1", 2>>]}
 /\ crashes = 0
-/\ base = 1
+/\ base = 2
 /\ reorgs = 0
 /\ rotAuth = {}
 /\ backups = {{}}
@@ -50,7 +50,7 @@ State 3: <Include("A") line 144, col 5 to line 148, col 46 of module FrameSigner
 /\ U = {<<"*", 0, 0>>}
 /\ vol = {}
 /\ restores = 0
-/\ intents = {[d |-> "A", n |-> 0, fr |-> "f1", bound |-> 1]}
+/\ intents = {[d |-> "A", n |-> 0, fr |-> "f1", bound |-> 2]}
 /\ leaked = {}
 /\ chain = [ A |->
       << [ d |-> "A",
@@ -59,11 +59,11 @@ State 3: <Include("A") line 144, col 5 to line 148, col 46 of module FrameSigner
            q |-> 0,
            t |-> 0,
            fr |-> "f1",
-           fee |-> 1,
+           fee |-> 2,
            cap |-> 0 ] >> ]
-/\ released = {[q |-> 0, t |-> 0, m |-> <<"A", 0, "f1", 1>>]}
+/\ released = {[q |-> 0, t |-> 0, m |-> <<"A", 0, "f1", 2>>]}
 /\ crashes = 0
-/\ base = 1
+/\ base = 2
 /\ reorgs = 0
 /\ rotAuth = {}
 /\ backups = {{}}
@@ -72,17 +72,17 @@ State 4: <Reorg("A") line 212, col 5 to line 223, col 38 of module FrameSigner>
 /\ U = {}
 /\ vol = {}
 /\ restores = 0
-/\ intents = {[d |-> "A", n |-> 0, fr |-> "f1", bound |-> 1]}
+/\ intents = {[d |-> "A", n |-> 0, fr |-> "f1", bound |-> 2]}
 /\ leaked = {}
 /\ chain = [A |-> <<>>]
-/\ released = {[q |-> 0, t |-> 0, m |-> <<"A", 0, "f1", 1>>]}
+/\ released = {[q |-> 0, t |-> 0, m |-> <<"A", 0, "f1", 2>>]}
 /\ crashes = 0
-/\ base = 1
+/\ base = 2
 /\ reorgs = 1
 /\ rotAuth = {}
 /\ backups = {{}}
 
-115 states generated, 80 distinct states found, 55 states left on queue.
+108 states generated, 74 distinct states found, 50 states left on queue.
 The depth of the complete state graph search is 4.
-Finished in 00s at (2026-12-04 19:38:38)
+Finished in 00s at (2026-12-06 14:17:50)
 exit=13 wall=1s
