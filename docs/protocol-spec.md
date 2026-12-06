@@ -306,9 +306,17 @@ changed computation is refused even if its identifier was not changed.
   wiped replica is that replica rolled back to nothing, and next to a rolled-back primary it
   would let the store continue from a stale `next`. Keygen makes its new directories durable
   (§7.2) and writes the state files before `key.json`, so a crash cannot leave one missing. The
-  operator MAY repair it explicitly (copy the state from the other replicas), after checking
-  that no replica was rolled back or when adding a new witness. The repair names each replica
-  it may rewrite, applies to that one open, and SHOULD NOT be part of a call that signs.
+  operator MAY repair it explicitly (copy the state from the other replicas). The repair names
+  each replica it may rewrite, applies to that one open, and SHOULD NOT be part of a call that
+  signs. A replica the state files record (one that was written to) MUST be repaired only if a
+  recorded witness that was never recorded as the primary still has its state file; if only the primary does, the store MUST refuse
+  (`NoSurvivingWitness`) and no option overrides it. Nothing local can show that the primary
+  was not rolled back, and the on-chain nonce does not show a signature that was released but
+  not included (a fee variant, a signature held by a relayer, a lost race). The key must then
+  not sign again: an operational key is rotated, and a recovery key is lost. A replica the
+  state files do not record (a witness just added) MAY be initialised from the replicas
+  present. Reconfiguring the replica set is governed by AP1-reconfig
+  (`docs/authority-properties.md` §2).
 - **Unreachable replica:** the operation fails. The store never writes to fewer replicas than
   the set fixed at key generation.
 - **Recorded replica set:** every state write also records the set of replicas it went to. Each
@@ -316,11 +324,24 @@ changed computation is refused even if its identifier was not changed.
   replica is not in the configured set. So once a replica has been written it stays required, and
   a configuration change (a witness deleted from the key's configuration, or one added for a
   single call and then left off) cannot quietly remove the replica that was not rolled back. The
-  operator MAY retire a replica that is really gone, explicitly and for one open, after checking
-  that no remaining replica was rolled back. This cannot help if every reachable replica was rolled
-  back to before the dropped replica was added (A-MONO). Since a recorded replica is identified by
+  operator MAY retire a replica that is really gone, explicitly and for one open. A retire MUST
+  be refused (`NoSurvivingWitness`) unless a recorded witness that stays configured has its
+  state file, whatever other options are given (AP1-reconfig). A retired replica that still
+  exists MUST have its state merged and then be overwritten with a retirement tombstone,
+  durably and before the new replica set is written, and a retire that cannot do so MUST fail;
+  every operation MUST refuse a configured replica holding the tombstone (`ReplicaRetired`).
+  Before any tombstone is written, the merged state MUST be written to every configured
+  replica, still recording the replicas being retired, so a crash after a tombstone loses none
+  of their state. State files record every replica ever recorded as the primary, and an open
+  MUST write back every such replica any file records (a file without roles erases none);
+  such a replica MUST NOT count
+  as the surviving witness of a repair or retire, and while any present file records no roles
+  (format v1 or v2), no replica counts. A replica that cannot be reached when it is retired is
+  not marked and MUST NOT be configured again. This cannot help if every reachable replica was
+  rolled back to before the dropped replica was added (A-MONO). Since a recorded replica is identified by
   its location, a copy of a key's directory also refuses to open: it would be a second store for
-  the same seed (§7.4).
+  the same seed (§7.4). Retiring the original from such a copy marks the original, which then
+  refuses.
 - **Chain sync (optional):** `next := max(next, maxUsedNonceOnChain + 1)`. Leaves skipped by the
   jump, and `Reserved` leaves `≤ maxUsedNonceOnChain`, become burnt and can never be bound.
 - **Invalidation:** `targetNonces` SHOULD be leaves the store has already issued (`< next`).
@@ -331,8 +352,12 @@ changed computation is refused even if its identifier was not changed.
   with the last reserved leaf SHOULD use `deadline = 2^64 − 1`, so a relayer that withholds it until
   its deadline passes cannot lock the account; alternatively reserve `R ≥ 2`.
 
-**Assumption A-MONO.** At least one replica is never rolled back, ever. Restoring one replica and
-later the other counts as rolling back every replica, even if the two restores are far apart and from
+**Assumption A-MONO.** Every witness is never rolled back, ever; a witness may be lost. A
+directory that was ever configured as a witness of the key (written to or not) stays covered after it is retired: it is never
+restored from a backup (Phase 8 second review A1). A lost
+witness is a detected fault (its state file is missing, `ReplicaStateMissing` or
+`NoSurvivingWitness`), not an undetected rollback. The primary may be rolled back. (Before
+Phase 8 this read "at least one replica is never rolled back".) Restoring one replica and later the other counts as rolling back every replica, even if the two restores are far apart and from
 different snapshots (TLC finds a P1 violation, and `RollbackDetected` does not fire). If every replica is
 restored from the same old snapshot, local state cannot detect it. Chain sync then closes
 the gap only for leaves that were already consumed on-chain. This assumption is stated in

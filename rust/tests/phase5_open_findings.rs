@@ -1,7 +1,7 @@
-//! Open Phase 5 findings (docs/phase5-review-findings.md, G1-G4), as found by the recovery and
-//! governance review. Each test reproduces a finding and asserts the CURRENT, UNSAFE or unwanted
-//! behaviour, so that it passes today. When a finding is fixed, its test fails: invert it into the
-//! regression test the findings document names.
+//! Phase 5 findings (docs/phase5-review-findings.md, G1-G4), as found by the recovery and
+//! governance review. Each test of an open finding reproduces it and asserts the CURRENT, UNSAFE
+//! or unwanted behaviour, so that it passes today. When a finding is fixed, its test fails and is
+//! inverted into a regression test, as G2's and G3's were (Phase 8, R2 and R3a).
 
 use pqaa_signer::eip712::keccak256;
 use pqaa_signer::keystore::{Error, KeyStore, KeygenOptions, OpenOptions};
@@ -60,12 +60,16 @@ fn g1_recovery_equivocation_disables_recovery_for_good() {
     assert!(matches!(r, Err(Error::Equivocation { .. })), "{r:?}");
 }
 
-/// G3: a copied key directory plus a copied witness, with the witness list edited (ADV-OP)
-/// and the originals retired while they still exist, yields two live stores of one seed.
-/// Both hand out the same leaf for different digests. `--retire-replica` does not check
-/// that the retired replica is gone.
+/// G3 (fixed in Phase 8 by R2 and R3a; regression test): a copied key directory plus a copied
+/// witness, with the witness list edited (ADV-OP) and the originals retired while they still
+/// exist, used to yield two live stores of one seed. Now:
+/// * retiring both originals from the copy is refused: no recorded witness would remain
+///   (`NoSurvivingWitness`), since the copied witness is not recorded;
+/// * keeping the original witness for one call lets the copy retire the original primary, and
+///   that retirement marks it: the original is then refused (`ReplicaRetired`), so the two
+///   stores never both sign.
 #[test]
-fn g3_copy_and_retire_forks_the_store() {
+fn g3_copy_and_retire_is_refused() {
     let t = tempfile::tempdir().unwrap();
     let (p, w) = (t.path().join("p"), t.path().join("w"));
     let ks = KeyStore::create_dir(&p, &rec(&w)).unwrap();
@@ -75,27 +79,33 @@ fn g3_copy_and_retire_forks_the_store() {
     copy_dir(&p, &p2);
     copy_dir(&w, &w2);
     let kj = p2.join("key.json");
-    let s = std::fs::read_to_string(&kj).unwrap();
+    let orig = std::fs::read_to_string(&kj).unwrap();
     let wc = std::fs::canonicalize(&w).unwrap();
     let w2c = std::fs::canonicalize(&w2).unwrap();
-    std::fs::write(&kj, s.replace(wc.to_str().unwrap(), w2c.to_str().unwrap())).unwrap();
+    std::fs::write(&kj, orig.replace(wc.to_str().unwrap(), w2c.to_str().unwrap())).unwrap();
     assert!(matches!(KeyStore::open_dir(&p2, &[]), Err(Error::ReplicaDropped { .. })));
     let opts = OpenOptions { retire_replicas: vec![p.clone(), w.clone()], ..Default::default() };
-    let b = KeyStore::open_dir_with(&p2, &[], &opts).expect("retire of live replicas accepted");
-    let a = KeyStore::open_dir(&p, &[]).expect("original still opens");
-    let (la, sa, _) = a.recovery_sign(0, &dg(10)).unwrap();
+    let r = KeyStore::open_dir_with(&p2, &[], &opts);
+    assert!(matches!(r, Err(Error::NoSurvivingWitness { .. })), "{:?}", r.err());
+
+    // The copy keeps the original witness for one call and retires only the original primary.
+    std::fs::write(&kj, &orig).unwrap();
+    let opts = OpenOptions { retire_replicas: vec![p.clone()], ..Default::default() };
+    let b = KeyStore::open_dir_with(&p2, &[], &opts).expect("retire with a surviving witness");
+    let r = KeyStore::open_dir(&p, &[]);
+    assert!(matches!(r, Err(Error::ReplicaRetired { .. })), "{:?}", r.err());
     let (lb, sb, _) = b.recovery_sign(0, &dg(20)).unwrap();
-    assert_eq!((leaf(&a, &dg(10), &sa), leaf(&b, &dg(20), &sb)), (1, 1));
-    assert_eq!((la, lb), (1, 1), "leaf 1 signed for two digests");
+    assert_eq!((lb, leaf(&b, &dg(20), &sb)), (1, 1), "the copy continues after leaf 0");
 }
 
-/// G2: "Missing state files" procedure for a recovery key. Leaves 0..3 were published in
-/// four lost races (floor stays 0 on chain). The primary is restored from a backup taken
-/// before them and the witness is wiped. The error's `next` (0) equals what the chain shows
-/// (floor 0), so the documented comparison passes; after the repair, leaf 0 signs a second
-/// digest.
+/// G2 (fixed in Phase 8, R2; regression test): "Missing state files" procedure for a recovery
+/// key. Leaves 0..3 were published in four lost races (floor stays 0 on chain). The primary is
+/// restored from a backup taken before them and the witness is wiped. The error's `next` (0)
+/// equals what the chain shows (floor 0), which the old documented comparison accepted, and the
+/// repair then let leaf 0 sign a second digest. Now no recorded witness survives, so the open is
+/// refused with or without the repair option, and nothing is written.
 #[test]
-fn g2_missing_state_check_cannot_see_lost_race_leaves() {
+fn g2_repair_from_a_rolled_back_primary_is_refused() {
     let t = tempfile::tempdir().unwrap();
     let (p, w) = (t.path().join("p"), t.path().join("w"));
     let ks = KeyStore::create_dir(&p, &rec(&w)).unwrap();
@@ -108,15 +118,17 @@ fn g2_missing_state_check_cannot_see_lost_race_leaves() {
     drop(ks);
     std::fs::write(&pp, &backup0).unwrap();
     std::fs::remove_file(&wp).unwrap();
-    let e = KeyStore::open_dir(&p, &[]).err().unwrap();
-    assert!(matches!(e, Error::ReplicaStateMissing { .. }), "{e:?}");
-    let chain_floor = 0u32; // slot 5: no rotation succeeded
     let opts = OpenOptions { repair_missing_replicas: vec![w.clone()], ..Default::default() };
-    let ks = KeyStore::open_dir_with(&p, &[], &opts).unwrap();
-    assert!(ks.status().unwrap().next >= chain_floor, "documented check passes");
-    ks.recovery_sync(chain_floor).unwrap();
-    let (l, s, reused) = ks.recovery_sign(chain_floor, &dg(99)).unwrap();
-    assert_eq!((l, reused, leaf(&ks, &dg(99), &s)), (0, false, 0), "leaf 0 reused");
+    for o in [OpenOptions::default(), opts] {
+        match KeyStore::open_dir_with(&p, &[], &o) {
+            Err(Error::NoSurvivingWitness { present, .. }) => {
+                assert_eq!(present.iter().map(|x| x.1).collect::<Vec<_>>(), [0]);
+            }
+            other => panic!("expected NoSurvivingWitness, got {:?}", other.err()),
+        }
+    }
+    assert_eq!(std::fs::read(&pp).unwrap(), backup0, "primary untouched");
+    assert!(!wp.exists(), "witness not rewritten");
 }
 
 /// G4: the rotation lands one nonce later than planned (lost race, re-signed with the same new

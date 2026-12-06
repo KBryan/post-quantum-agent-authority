@@ -3,8 +3,7 @@
 //!
 //! * A copy of the key directory that keeps the original witness (an honest copy instead of a
 //!   move) is fenced by that shared witness: whichever store is used, the other fails closed,
-//!   even after `--retire-replica` names the original. G3's fork needs the witness copied too
-//!   and the copy's `key.json` edited.
+//!   even after `--retire-replica` names the original (which marks it retired, Phase 8 R3a).
 //! * A clone of the primary and the witness at the same paths (a whole-host clone) cannot be
 //!   told apart from the original by anything the store reads. Run in turn at the same paths,
 //!   original and clone each open without a warning and sign the same leaf for different
@@ -68,9 +67,9 @@ fn restore(dirs: &[&PathBuf], snap: &BTreeMap<PathBuf, Vec<u8>>) {
 }
 
 /// The primary directory is copied, not moved; both copies keep the original witness `w`. The
-/// copy is refused until the original is retired from it. After that retirement, the original
-/// is refused (the shared witness records the copy), and the copy continues from the witness's
-/// `next`: no leaf is handed out twice.
+/// copy is refused until the original is retired from it. That retirement marks the original,
+/// which is then refused, and the copy continues from the witness's `next`: no leaf is handed
+/// out twice.
 #[test]
 fn copy_instead_of_move_with_shared_witness_fails_closed() {
     let t = tempfile::tempdir().unwrap();
@@ -96,9 +95,9 @@ fn copy_instead_of_move_with_shared_witness_fails_closed() {
     assert_eq!((lb, leaf(&b, &dg(3), &sb)), (2, 2), "the copy continues after the witness");
     drop(b);
 
-    // The original now meets the shared witness, which records the copy: refused.
+    // The retirement marked the original (R3a): refused, for good.
     let e = KeyStore::open_dir(&p, &[]).err().unwrap();
-    assert!(matches!(e, Error::ReplicaDropped { .. }), "{e:?}");
+    assert!(matches!(e, Error::ReplicaRetired { .. }), "{e:?}");
 }
 
 /// A whole-host clone: the primary and the witness are copied, then the original and the clone

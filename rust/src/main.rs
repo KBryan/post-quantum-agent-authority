@@ -50,9 +50,11 @@ usage:
                   [--repair-missing-replica R]...
   pqaa frame-rotate-data --dir D [--witness W]...   (the rotate() call installing key D)
   (--repair-missing-replica R: rewrite replica R from the others if it has no state file,
-   e.g. a new witness; only after checking that no replica was rolled back)
+   e.g. a new witness. A recorded replica is repaired only if a recorded witness that was
+   never the primary still has its state file; otherwise the key is refused for good)
   (--retire-replica R: drop R, a replica recorded in the state files but no longer configured,
-   e.g. a lost witness; only after checking that no remaining replica was rolled back)
+   e.g. a lost witness. Needs the same surviving witness; a retired R that still exists is
+   overwritten with a tombstone and can never be used again)
   (--insecure-no-witness: keygen, and every command that opens a key, refuse a replica set
    with no witness (spec §7.2: a lone replica can be rolled back and sign a used leaf again).
    This flag accepts that risk for one call; it is never stored, and each use warns on stderr)

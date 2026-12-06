@@ -131,15 +131,63 @@ the canonical paths of the replicas it was written to (spec §7.3, "Recorded rep
 If a replica recorded by any reachable replica is not configured, because it was deleted
 from `key.json` or a witness added with `--witness` was left off, every operation fails with
 `ReplicaDropped` and writes nothing. Pass the replica again, or add it to `key.json`'s
-`witnesses`. If it is really gone (or has moved), check that no remaining replica was
-rolled back and run `pqaa status --retire-replica DIR` (`OpenOptions::retire_replicas`)
-once; like the repair flag it applies to that open only and is not taken by the commands
-that hand out leaves or signatures. A copied key directory refuses to open for the same
-reason (it records the original primary). This does not keep one seed in one store if the
-operator also copies the witness, edits the copy's witness list and retires the originals while
-they still exist: both stores then sign the same leaf (Phase 5 review G3,
-`tests/phase5_open_findings.rs`). Retire only replicas that are really gone. Moving a key
-directory needs `--retire-replica OLD_DIR` once.
+`witnesses`. If it is really gone (or has moved), run `pqaa status --retire-replica DIR`
+(`OpenOptions::retire_replicas`) once; like the repair flag it applies to that open only and
+is not taken by the commands that hand out leaves or signatures. A copied key directory
+refuses to open for the same reason (it records the original primary).
+
+Two rules make retiring safe (Phase 8, R2 and R3a):
+
+- **A recorded witness must survive.** Retiring shrinks the set of replicas the store reads,
+  so, as for a repair, a recorded witness that stays configured must still have its state
+  file. Otherwise the open fails with `NoSurvivingWitness`, even with
+  `--insecure-no-witness`: retiring the last witness next to a primary that may have been
+  rolled back is G2 again (`review_f1_*` in `tests/phase8_g2_generalisation.rs`). With one
+  witness, a witness whose disk died therefore cannot be retired, and the key is lost.
+- **A retired replica that still exists is destroyed as a replica.** The retiring open
+  merges what it held, writes that merge to every configured replica (still recording the
+  replicas being retired, so a crash after the next step loses nothing:
+  `crash_during_retirement_keeps_the_retired_evidence`), then overwrites the retired
+  replica's state file with a tombstone (`PQAARTRD ‖ keyId`), durably and under its lock,
+  and only then writes the smaller replica set; if it cannot, the
+  retire fails. Every operation refuses a configured replica holding the tombstone
+  (`ReplicaRetired`). Deleting the tombstone only leaves a lost replica, which vouches for
+  nothing. So a retired witness can never vouch for a later repair (`review_f2_*`,
+  `review3_deleting_a_tombstone_*`), and an original store retired from a copy stops at its
+  next operation (Phase 5 G3, now `g3_copy_and_retire_is_refused`).
+- **A former primary is never a witness.** State files (format v3) record every replica ever
+  recorded as the primary. Such a replica never counts as the surviving witness, whatever it
+  is configured as now: it was not covered by A-MONO when it was the primary
+  (`review3_former_primary_*`). Every open writes back every former primary that any file
+  records; a file without roles (a pre-v3 backup) erases none (`review4_*`). Files of format v1 or v2 record no roles; while any is present,
+  no witness counts, so a repair or retire is refused until an ordinary open (nothing missing)
+  has rewritten every file as v3 (`review3_v2_files_count_no_witness_until_rewritten`).
+
+A replica being retired that still exists is also read: its state is merged before it is
+dropped, so retiring an intact witness never loses what it holds (`review2_a2_*`). Its lock is
+taken in the same sorted pass as the configured replicas, so two keys that share directories
+cannot deadlock (`review2_a4_*`). A store whose state files are all v1 (no recorded replica
+set) never counts a witness as surviving, so it can neither repair a lost replica nor retire
+one (`review2_a3_*`).
+
+**Residuals.**
+- A replica that does not exist when it is retired (another host, an unmounted disk) cannot be
+  marked. If it comes back, it must never be configured again: destroy it.
+- A former witness whose directory is restored from a backup taken while it was a witness
+  has no tombstone. Configured again next to a rolled-back primary whose witness is lost, it
+  vouches for a repair, and a leaf is signed twice (`review2_a1_residual_*`, which pins this).
+  This violates A-MONO, which covers a witness directory even after it is retired: never
+  restore one from a backup.
+- Roles are recorded from format v3 on. When a store's files are first rewritten as v3, only
+  the current primary is recorded; a directory that was the primary before that is unknown,
+  and if it is configured as a witness after being rolled back it could vouch. Do not reuse a
+  former primary directory as a witness.
+- On Linux, a retired path that is a bind mount of a configured replica shares its lock file;
+  the retiring open then blocks on its own lock or marks a live replica (both fail closed). Not
+  tested (macOS has no bind mounts).
+A whole-host clone of every replica is not detectable locally
+(`whole_host_clone_is_indistinguishable_locally`). Moving a key directory needs
+`--retire-replica OLD_DIR` once, which overwrites the old directory's state with a tombstone.
 
 ### State machine
 
@@ -341,25 +389,44 @@ new value) but is not implemented.
 ### Missing state files
 
 A reachable replica without a state file, next to replicas that have one, is either a wiped
-replica or a witness that was just added. A wiped witness next to a primary restored from an
-old backup is an A-MONO violation that the store could not otherwise notice: it would
-continue from the stale `next` and reuse leaves (test
-`rolled_back_primary_with_wiped_witness_is_refused`). So the store refuses
-(`ReplicaStateMissing`) on every operation, on an open handle as well as on open. The
-error lists the missing replicas and the `next` of each replica that still has a state
-file, so the operator can compare it with the on-chain nonce. **Not for a recovery key**: the
-chain shows only its floor, and recovery leaves spent in lost races never reach it, so a
-rolled-back recovery store passes this comparison and can sign a recovery leaf twice (Phase 5
-review G2, `tests/phase5_open_findings.rs`). Do not repair a recovery store from the floor.
+replica or a witness that was just added. The store refuses (`ReplicaStateMissing`) on every
+operation, on an open handle as well as on open, until an open names it for repair.
 
-To repair, check that no replica was rolled back, then open once naming each missing
-replica: `OpenOptions { repair_missing_replicas: vec![dir] }` (`KeyStore::open_with`), or
+**What can be repaired (Phase 8, R2).** A replica the state files record (it was written to
+and has lost its state file since) is repaired only if a recorded **witness** still has its
+state file. Witnesses are never rolled back (A-MONO), so the merge then holds every
+acknowledged consumption. If only the primary has a state file, the store refuses with
+`NoSurvivingWitness`, with or without the repair option. Nothing local can show that the
+primary was not rolled back, and comparing its `next` with the chain does not help: the chain
+shows only signatures that were included, not a frame fee variant for a nonce that has not
+advanced, an ERC-1271 signature a relayer still holds, or a recovery leaf spent in a lost race.
+Until R2 the repair accepted that comparison, and every one of those cases signed a leaf twice
+(Phase 5 G2 and Phase 8 G2b; the regression tests are in `tests/phase5_open_findings.rs` and
+`tests/phase8_g2_generalisation.rs`). A witness just added is not recorded yet, so it is
+initialised from the replicas present, as before (`a_single_replica_key_can_be_given_a_witness`).
+
+**After `NoSurvivingWitness`, the key must not sign again.** Keep the directories as evidence.
+Move an operational key's account to a new key: a frame account rotates with its recovery key
+(`frame/ROTATION.md`). A **recovery** key in this state is lost: the recovery tree cannot be
+replaced on chain (the same consequence as Phase 5 G1). With one witness, losing it costs the
+key. Give recovery keys at least two witnesses on independent failure domains: then one may be
+lost and is repaired from the other.
+
+To repair, open once naming each missing replica:
+`OpenOptions { repair_missing_replicas: vec![dir] }` (`KeyStore::open_with`), or
 `pqaa status --repair-missing-replica DIR` (or `sync`, which also raises `next` to the
-on-chain nonce). That open rewrites the named replicas from the others and reports
+on-chain nonce). That open rewrites the named replicas from the merge and reports
 `RollbackDetected`. The option lasts for that open only. A missing replica that is not
 named is still refused, so adding a witness (`--witness W2 --repair-missing-replica W2`)
 cannot also repair a wiped one. `pubkey`, `reserve` and `sign` do not take the flag, so a
-repair is never in the same call that hands out a leaf or a signature.
+repair is never in the same call that hands out a leaf or a signature. A crash during the
+repair loses nothing: the open is repeated (`crash_during_repair_of_a_missing_replica`).
+
+**Residual.** A key that was given its first witness after keygen (`--witness W
+--repair-missing-replica W`) records that witness from then on. A backup of the primary taken
+*before* that migration does not record it, so if that backup is restored and the witness is
+lost, the witness looks newly added and the repair is allowed. Before the migration the key had
+no witness, so A-MONO never covered it; delete such backups after migrating.
 
 Repair-before-acting (step 5) is required, not cosmetic. Without it, `sign` could release
 a signature whose binding reached only the primary because a crash interrupted the
@@ -368,7 +435,7 @@ The crash test catches this (see "Sabotage checks" below).
 
 ## Threat model and assumptions
 
-- **A-MONO [ASSUMPTION]: at least one replica is never rolled back.** If every replica is
+- **A-MONO [ASSUMPTION]: every witness is never rolled back; a witness may be lost; a directory that was ever configured as a witness (written to or not) is never restored from a backup, even after it is retired** (amended in Phase 8; it read "at least one replica"). If every replica is
   restored from the same old snapshot, nothing local can detect it. The test
   `amono_all_replicas_rolled_back` demonstrates both halves:
   - Without chain sync, the store hands leaf 2 out again and binds it to a new digest.
@@ -393,7 +460,7 @@ The crash test catches this (see "Sabotage checks" below).
 
 ## What is tested vs assumed
 
-`cargo test --release` runs 110 tests in about 35 s. Six of them reproduce open findings and assert today's unsafe behaviour: G1–G4 (`tests/phase5_open_findings.rs`) and G2b (`tests/phase8_g2_generalisation.rs`). Two bound G3 (`tests/phase8_g3_bounds.rs`): a copy that keeps the original witness fails closed, and a whole-host clone cannot be detected locally. Each property test counts
+`cargo test --release` runs 132 tests in about 35 s. Two reproduce open findings and assert today's unwanted behaviour: G1 and G4 (`tests/phase5_open_findings.rs`). G2, G2b and G3 (for reachable originals) are fixed (Phase 8, R2 and R3a): their tests are regression tests (`g3_copy_and_retire_is_refused`, and the review's `review_f1_*`/`review_f2_*`) (`g2_repair_from_a_rolled_back_primary_is_refused`, `tests/phase8_g2_generalisation.rs`, `tests/phase8_review2.rs`, `tests/phase8_review3.rs`, `tests/phase8_review4.rs`), and `residual_backup_from_before_the_first_witness_is_not_detected` and `review2_a1_residual_restored_former_witness_vouches_for_a_repair` pin the documented residuals. Two bound G3 (`tests/phase8_g3_bounds.rs`): a copy that keeps the original witness fails closed, and a whole-host clone cannot be detected locally. Each property test counts
 once. The real-process kill test needs a test-only feature and adds 3:
 `cargo test --release --features crash-points --target-dir target/crash-points --test kill_boundaries` (its own target directory, so that the
 pausing build never replaces `target/release/pqaa`).
@@ -459,6 +526,18 @@ Phase 4 mutations, each made by hand in `rust/`, run, then reverted:
 | `window_sign` generates (`sign_hss` on `max(next, lo)`) before its binding transaction | the kill test command | `frame_sign_…` and `recovery_sign_…` fail: "killed generating: binding not durable"; `sign_…` passes (not on that path) |
 | `C` mixed with the process id (`randomiser`: `c[0] ^= std::process::id() as u8`) | the kill test command | all kill tests fail: "re-request differs" |
 | `D_RAND = 0xFFFC` with the labels unchanged, binary built after a key was made and signed with the unmodified one | `pqaa sign` on that key with the new binary | refused: `unsupported signing context` (the known answer differs) |
+| Phase 8 R2: the surviving-witness condition removed (`if false && !lost.is_empty() …` in `transact_inner`) | `cargo test --release --no-fail-fast` | 9 fail: the 4 changed `keystore.rs` tests, `crash_during_repair_of_a_missing_replica`, `g2_repair_from_a_rolled_back_primary_is_refused`, `an_open_handle_refuses_once_the_witness_is_lost` and both `h_g2b_*` |
+| Phase 8 review F1: the retire guard removed (`if false && !retire.is_empty() …`) | `cargo test --release --no-fail-fast` | 5 fail: `cli_retires_a_dropped_replica`, `retiring_the_only_witness_is_refused_even_with_the_opt_in`, `g3_copy_and_retire_is_refused`, both `review_f1_*` |
+| Phase 8 R3a: retired replicas never marked (tombstone not written) | `cargo test --release --no-fail-fast` | 6 fail: `a_witness_can_be_retired_while_another_survives`, `cli_retires_a_dropped_replica`, `crash_during_retirement_of_a_witness`, `g3_copy_and_retire_is_refused`, `review_f2_*`, `copy_instead_of_move_with_shared_witness_fails_closed` |
+| Second review A2: a retired replica's state not merged | `cargo test --release --no-fail-fast --test phase8_review2` | `review2_a2_*` fails |
+| Second review A3: v1-only stores count a present witness as surviving | same | `review2_a3_*` fails |
+| Second review A4: the retired directory locked after the sorted pass | same | `review2_a4_*` fails (timeout: deadlock) |
+| Fourth review: retire writes tombstones before persisting the merge | `cargo test --release --no-fail-fast` | `crash_during_retirement_keeps_the_retired_evidence` fails |
+| Fourth review: a file without roles erases the recorded primaries | same | both `review4_pre_v3_*` and `review4_former_primary_*` fail |
+| Third review: a former primary counts as a surviving witness | `cargo test --release --no-fail-fast` | both `review3_former_primary_*` fail |
+| Third review: roles not required (v2 files count a witness) | same | `review3_v2_files_count_no_witness_until_rewritten` fails |
+| Third review: no tombstone written on retire | same | 8 fail, including `review3_deleting_a_tombstone_*`, `review_f2_*`, `g3_copy_and_retire_is_refused`, `crash_during_retirement_of_a_witness` |
+| Phase 8 R2: every missing replica counted as recorded (`lost = missing.clone()`), so a witness just added cannot be initialised | `cargo test --release --no-fail-fast` | 3 fail: `adding_a_witness_does_not_repair_a_wiped_one`, `a_single_replica_key_can_be_given_a_witness`, `cli_status_reports_the_opt_in` |
 | `sign` without the `leaf_matches` check | `cargo test --release --test keystore foreign_seed` | fails |
 | `FrameParams::window`: capacity bound `+ 1`; `lo` offset by `nonce >> 63`; `hi = lo + min(K, 3)` | `cargo test --release --test frame_window` | each fails |
 | `FrameParams::window` admits `n = n0 − 1` | as above | passes: equivalent in a release build (the subtraction wraps out of the tree) |

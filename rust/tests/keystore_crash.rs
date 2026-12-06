@@ -10,7 +10,7 @@
 //! * `reserve` never hands out a leaf twice, across all crashes;
 //! * no leaf is ever released with two different digests (P1).
 
-use pqaa_signer::keystore::{Error, KeyStore, KeygenOptions, LeafState};
+use pqaa_signer::keystore::{Error, KeyStore, KeygenOptions, LeafState, OpenOptions};
 use pqaa_signer::lms::{LmsType, OtsType};
 use pqaa_signer::vfs::{CrashPolicy, SimFs, Vfs};
 use std::collections::BTreeMap;
@@ -315,6 +315,166 @@ fn exhaustion_reserve() {
     assert!(matches!(ks.reserve_for_rotation(), Err(Error::Exhausted { .. })));
 }
 
+/// Repair of a missing replica (Phase 8 R2), interrupted at every fault point of the
+/// repairing open under every power-loss model. The script runs to the end; then one of:
+///
+/// * the primary loses its state file (both witnesses survive);
+/// * witness 1 loses its state file (the primary and witness 2 survive);
+/// * the primary is restored to a backup taken mid-script and witness 1 loses its state
+///   file; witness 2 survives and holds everything the client was told.
+///
+/// Last, with both witnesses lost next to the rolled-back primary, the open is refused.
+///
+/// The operator opens naming the missing replica for repair; after a crash, it reopens the
+/// same way. Every reopen must succeed (a surviving witness is never lost by a crash) and
+/// `check` must hold: nothing acknowledged is lost, no leaf is free again, every released
+/// signature re-signs identically and no released leaf can be bound to another digest.
+#[test]
+fn crash_during_repair_of_a_missing_replica() {
+    let base = fresh();
+    let fs = Arc::new(base.clone());
+    let ks = open(&fs).unwrap();
+    let kid = hex::encode(ks.key_id());
+    let state = |dir: &str| PathBuf::from(dir).join(format!("state-{kid}.bin"));
+    let mut m = Model::default();
+    let mut snapshot = None;
+    for (i, &s) in SCRIPT.iter().enumerate() {
+        assert!(run_step(&ks, &fs, &mut m, s));
+        if i == 6 {
+            snapshot = fs.read(&state(PRIMARY)).unwrap();
+        }
+    }
+    drop(ks);
+    let done = SimFs::clone(&fs);
+    // (name, primary restored to the mid-script backup?, replica that loses its state file)
+    let cases = [
+        ("primary lost", false, PRIMARY),
+        ("witness 1 lost", false, W1),
+        ("primary rolled back, witness 1 lost", true, W1),
+    ];
+    let mut runs = 0;
+    for (name, roll_back, target) in cases {
+        let damaged = done.clone();
+        if roll_back {
+            damaged.restore(&state(PRIMARY), snapshot.clone());
+        }
+        damaged.restore(&state(target), None);
+        let opts = OpenOptions {
+            repair_missing_replicas: vec![PathBuf::from(target)],
+            ..OpenOptions::default()
+        };
+        let reopen = |f: &Arc<SimFs>| {
+            KeyStore::open_with(f.clone() as Arc<dyn Vfs>, Path::new(PRIMARY), &[], &opts)
+        };
+        let probe = Arc::new(damaged.clone());
+        let start = probe.ops();
+        assert!(matches!(open(&probe), Err(Error::ReplicaStateMissing { .. })), "{name}");
+        reopen(&probe).unwrap_or_else(|e| panic!("{name}: {e}"));
+        let k_total = probe.ops() - start;
+        for k in 1..=k_total + 1 {
+            for p in POLICIES {
+                let f = Arc::new(damaged.clone());
+                f.fail_at(Some(f.ops() + k));
+                if reopen(&f).is_err() {
+                    assert!(f.has_crashed(), "{name}: fault {k} {p:?}: error without a crash");
+                }
+                f.fail_at(None);
+                f.crash(p);
+                let ks = reopen(&f)
+                    .unwrap_or_else(|e| panic!("{name}: fault {k} {p:?}: reopen failed: {e}"));
+                check(&ks, &m);
+                runs += 1;
+            }
+        }
+    }
+    // Both witnesses lost next to a rolled-back primary: refused, nothing written.
+    let lost = Arc::new(done.clone());
+    lost.restore(&state(PRIMARY), snapshot.clone());
+    lost.restore(&state(W1), None);
+    lost.restore(&state(W2), None);
+    let opts = OpenOptions {
+        repair_missing_replicas: vec![PathBuf::from(W1), PathBuf::from(W2)],
+        ..OpenOptions::default()
+    };
+    let r = KeyStore::open_with(lost.clone() as Arc<dyn Vfs>, Path::new(PRIMARY), &[], &opts);
+    assert!(matches!(r, Err(Error::NoSurvivingWitness { .. })), "{:?}", r.err());
+    assert_eq!(lost.read(&state(PRIMARY)).unwrap(), snapshot, "primary untouched");
+    assert_eq!(lost.read(&state(W1)).unwrap(), None);
+    eprintln!("repair fault runs: {runs}");
+}
+
+/// Retirement of a witness (Phase 8 R3a), interrupted at every fault point of the retiring
+/// open under every power-loss model. Witness 2 is left off the configuration and retired;
+/// witness 1 survives. After a crash the operator repeats the open; once the retirement is
+/// durable the store no longer records witness 2, the option is then rejected, and the plain
+/// open is used. Whatever the crash, `check` holds, and witness 2 is never usable again once
+/// the retirement is acknowledged.
+#[test]
+fn crash_during_retirement_of_a_witness() {
+    let fs = Arc::new(fresh());
+    let ks = open(&fs).unwrap();
+    let mut m = Model::default();
+    for &s in SCRIPT {
+        assert!(run_step(&ks, &fs, &mut m, s));
+    }
+    drop(ks);
+    let done = SimFs::clone(&fs);
+    let only_w1 = |f: &Arc<SimFs>, opts: &OpenOptions| {
+        KeyStore::open_with(f.clone() as Arc<dyn Vfs>, Path::new(PRIMARY), &[], opts)
+    };
+    let retire = OpenOptions { retire_replicas: vec![PathBuf::from(W2)], ..OpenOptions::default() };
+    // The base store configures both witnesses in key.json; leave witness 2 off by
+    // configuring witness 1 only through a key.json rewrite on the simulated disk.
+    let meta_path = Path::new(PRIMARY).join("key.json");
+    let meta: serde_json::Value =
+        serde_json::from_slice(&done.read(&meta_path).unwrap().unwrap()).unwrap();
+    let mut meta1 = meta.clone();
+    meta1["witnesses"] = serde_json::json!([W1]);
+    done.restore(&meta_path, Some(serde_json::to_vec_pretty(&meta1).unwrap()));
+    let probe = Arc::new(done.clone());
+    assert!(matches!(only_w1(&probe, &OpenOptions::default()), Err(Error::ReplicaDropped { .. })));
+    let start = probe.ops();
+    only_w1(&probe, &retire).unwrap();
+    let k_total = probe.ops() - start;
+    let mut runs = 0;
+    for k in 1..=k_total + 1 {
+        for p in POLICIES {
+            let f = Arc::new(done.clone());
+            f.fail_at(Some(f.ops() + k));
+            let acked = match only_w1(&f, &retire) {
+                Ok(_) => true,
+                Err(e) => {
+                    assert!(f.has_crashed(), "fault {k} {p:?}: error without a crash: {e}");
+                    false
+                }
+            };
+            f.fail_at(None);
+            f.crash(p);
+            let ks = match only_w1(&f, &retire) {
+                Err(Error::InvalidArgument(_)) => only_w1(&f, &OpenOptions::default()),
+                other => other,
+            }
+            .unwrap_or_else(|e| panic!("fault {k} {p:?}: reopen failed: {e}"));
+            check(&ks, &m);
+            drop(ks);
+            if acked {
+                let both = KeyStore::open(
+                    f.clone() as Arc<dyn Vfs>,
+                    Path::new(PRIMARY),
+                    &[PathBuf::from(W2)],
+                );
+                assert!(
+                    matches!(both, Err(Error::ReplicaRetired { .. })),
+                    "fault {k} {p:?}: retired witness usable: {:?}",
+                    both.err()
+                );
+            }
+            runs += 1;
+        }
+    }
+    eprintln!("retire fault runs: {runs}");
+}
+
 /// Keygen interrupted at every fault point, or completed and then followed by power loss,
 /// under every power-loss model, into directories that do not exist yet. Afterwards either
 /// `key.json` is gone (the key never existed) or the store opens with every replica
@@ -362,4 +522,70 @@ fn crash_during_keygen() {
         "keygen fault runs: {runs} ({k_total} fault points + completion x {} policies)",
         POLICIES.len()
     );
+}
+
+/// Fourth review: retiring an intact witness merges its state (second review A2), and that
+/// evidence must survive a crash at any point of the retire, including right after the retired
+/// replica's tombstone is durable. Setup (an A-MONO violation, so this is defence in depth):
+/// witness 2 is retired, leaf 0 is signed with the primary and witness 1, then witness 2 and
+/// the primary are restored to their state from before the signature. Witness 1, the only
+/// replica holding leaf 0, is retired with witness 2 configured, under a crash at every fault
+/// point and every power-loss model; the operator then repeats the retire. Leaf 0 is never
+/// handed out again.
+#[test]
+fn crash_during_retirement_keeps_the_retired_evidence() {
+    let fs = Arc::new(fresh());
+    let ks = open(&fs).unwrap();
+    let kid = hex::encode(ks.key_id());
+    drop(ks);
+    let state = |dir: &str| Path::new(dir).join(format!("state-{kid}.bin"));
+    let meta_path = Path::new(PRIMARY).join("key.json");
+    let meta: serde_json::Value =
+        serde_json::from_slice(&fs.read(&meta_path).unwrap().unwrap()).unwrap();
+    let set_witnesses = |f: &SimFs, ws: &[&str]| {
+        let mut m = meta.clone();
+        m["witnesses"] = serde_json::json!(ws);
+        f.restore(&meta_path, Some(serde_json::to_vec_pretty(&m).unwrap()));
+    };
+    let backup_p = fs.read(&state(PRIMARY)).unwrap();
+    let backup_w2 = fs.read(&state(W2)).unwrap();
+    let with = |f: &Arc<SimFs>, opts: &OpenOptions| {
+        KeyStore::open_with(f.clone() as Arc<dyn Vfs>, Path::new(PRIMARY), &[], opts)
+    };
+    let retire =
+        |r: &str| OpenOptions { retire_replicas: vec![PathBuf::from(r)], ..OpenOptions::default() };
+
+    set_witnesses(&fs, &[W1]);
+    let ks = with(&fs, &retire(W2)).unwrap();
+    assert_eq!(ks.reserve().unwrap(), 0);
+    ks.bind_and_sign(0, &d(1)).unwrap();
+    drop(ks);
+    fs.restore(&state(W2), backup_w2);
+    fs.restore(&state(PRIMARY), backup_p);
+    set_witnesses(&fs, &[W2]);
+    let done = SimFs::clone(&fs);
+
+    let probe = Arc::new(done.clone());
+    let start = probe.ops();
+    with(&probe, &retire(W1)).unwrap();
+    let k_total = probe.ops() - start;
+    let mut runs = 0;
+    for k in 1..=k_total + 1 {
+        for p in POLICIES {
+            let f = Arc::new(done.clone());
+            f.fail_at(Some(f.ops() + k));
+            let _ = with(&f, &retire(W1));
+            f.fail_at(None);
+            f.crash(p);
+            let ks = match with(&f, &retire(W1)) {
+                Err(Error::InvalidArgument(_)) => with(&f, &OpenOptions::default()),
+                other => other,
+            }
+            .unwrap_or_else(|e| panic!("fault {k} {p:?}: reopen failed: {e}"));
+            assert_ne!(ks.leaf_state(0).unwrap(), LeafState::Free, "fault {k} {p:?}: leaf 0 free");
+            assert_ne!(ks.reserve().unwrap(), 0, "fault {k} {p:?}: leaf 0 handed out again");
+            runs += 1;
+        }
+    }
+    eprintln!("retire-evidence fault runs: {runs}");
 }

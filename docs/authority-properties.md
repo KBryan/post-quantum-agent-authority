@@ -87,6 +87,58 @@ The quorums therefore always intersect. AP1 needs only that the intersection, an
 
 **Availability cost.** Losing any replica stops signing. This is fail-closed, by design.
 
+**AP1-reconfig (Phase 8 amendment, approved).** The argument above fixes the replica set. A
+transition that changes the read set (repair of a replica that lost its state file, retirement,
+adding a witness, migration) is permitted only if the new read set contains a replica that
+(a) was in the previous write quorum and (b) is covered by A-MONO. Then the intersection
+argument still holds across the change. Two cases need stating:
+
+- *Adding a replica* keeps the whole previous quorum, so it satisfies the rule whenever the key
+  already had a witness.
+- *Giving a single-replica key (opt-in `insecure_no_witness`) its first witness* has no A-MONO
+  replica in the previous quorum. The key had no AP1 before; the migration establishes it from
+  then on and does not cover earlier history. A backup of the primary from before the
+  migration can still be restored undetected (`residual_backup_from_before_the_first_witness_is_not_detected`).
+
+G2 was this rule broken: the previous quorum `{p, w}`, the new read set `{p}`, and `p` is the
+replica that was rolled back. The store now refuses a repair whose present replicas hold no
+recorded witness (`NoSurvivingWitness`, spec §7.3; R2). Evidence: [TEST] the inverted G2/G2b tests and
+`crash_during_repair_of_a_missing_replica` (every fault point of the repairing open); [MC]
+`KeyStoreRepair.tla` (`tla/README.md` §12): `KSR_AMONO`, `KSR_AMONO_3` and
+`KSR_Adopt_Small_AP2` hold, and `KSR_Bug_RepairFromPrimary(_AP2, _P1)` violate `AP1BindR`, `AP2`
+and `P1`. The model's replica set is fixed, so only the repair case of AP1-reconfig is [MC].
+
+The Phase 8 independent review found the rule enforced for repair only: retiring the lost
+witness while adding a new one (F1), or a witness retired earlier whose old state file was left
+behind (F2), still reached G2. Both are now closed and [TEST] only: a retire needs the same
+surviving recorded witness, and a retired replica that still exists is marked and refused from
+then on (R3a; `review_f1_*`, `review_f2_*`, `crash_during_retirement_of_a_witness`). G3 breaks
+the rule with an empty intersection (copies of `p` and `w`, originals retired): retiring both
+originals is now refused, and retiring a reachable original marks it
+(`g3_copy_and_retire_is_refused`). A second independent review then found three more
+(A1-A3) and a lock-order deadlock (A4). A2 (retiring an intact witness never read it), A3 (v1
+state files let any directory count as a recorded witness) and A4 are fixed [TEST]
+(`rust/tests/phase8_review2.rs`). Not closed: a retired replica that could not be reached when
+it was retired, if it ever returns; a former witness restored from a backup taken while it was
+a witness (A1, pinned as a residual: it has no tombstone, and every present replica is stale); and a
+whole-host clone (R3b, design only). A third review found that the former primary, configured
+as a witness of a copy, counted as the surviving witness although A-MONO never covered it.
+State files now record every replica ever recorded as the primary (format v3), which never
+counts; files without roles count no witness (`rust/tests/phase8_review3.rs`). A fourth review
+found that a pre-v3 backup of the primary erased the recorded primaries (now kept: every file's
+recorded primaries are written back), and that a crash right after a retirement tombstone lost
+the retired replica's merged state (now persisted to the configured replicas first)
+(`rust/tests/phase8_review4.rs`, `crash_during_retirement_keeps_the_retired_evidence`). A1 is excluded by A-MONO as widened (a former witness is
+never restored from a backup); its test pins what happens when that assumption fails.
+
+**A-MONO, amended (Phase 8).** *Every witness is never rolled back; a witness may be lost. A
+directory that was ever configured as a witness of the key (written to or not) stays covered after it is retired: it is never
+restored from a backup.* The last sentence was added after the second review's A1. Loss
+is a detected fault (a missing state file), not an undetected rollback. It used to read "at
+least one replica is never rolled back"; the model's `AMONO` mode already fixed the designated
+witness, so the change states what was checked. With several witnesses, any surviving one is
+a replica of (a) and (b) above.
+
 **Boundary (impossibility; PAPER, sketch).** Suppose every replica in the recorded set can be restored, at once or at different times, to contents it held at an earlier time τ₁. Then any recovery function that reads only replica contents violates AP1.
 
 1. Take an execution in which, after τ₁, a leaf `n` is acknowledged.
@@ -137,6 +189,15 @@ Rolling the replicas back one at a time is the same case. `protocol-spec.md` §7
 
 - the store binds `q` to at most one digest;
 - at most one distinct signature value for `(t, q)` is ever **generated**.
+
+**AP2-scope (Phase 8 amendment, approved).** The quantification is over every store that
+holds `SEED_t`, for the whole lifetime of `t`, not only the modelled store. A-ONESTORE
+excludes a second store made by a permitted procedure only where the store can refuse it: a
+copied key directory that keeps the original witness is refused (`copy_instead_of_move_with_shared_witness_fails_closed`).
+It cannot exclude a whole-host clone of every replica, which no local check can tell apart
+(`whole_host_clone_is_indistinguishable_locally`), nor a copy whose originals could not be
+reached when they were retired (they hold no tombstone). A copy whose originals were reachable
+when retired is closed by the tombstone (G3, Phase 8 R3a).
 
 Generation includes values that are never released. Stating the property over generation rather than observation makes it independent of the observation boundary: logs, crash dumps, temporary storage. What a compromised process sees cannot then be a second value.
 

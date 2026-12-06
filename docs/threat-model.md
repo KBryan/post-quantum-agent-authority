@@ -38,7 +38,7 @@ The current status of each property is in [assurance-ledger.md](assurance-ledger
 | ADV-R | Compromised relayer / bundler / builder | Sees every submitted signature, withholds, reorders, replays, re-submits with any gas limit, front-runs, and builds arbitrary calldata around signed requests | Cannot forge LMS signatures |
 | ADV-A | Adversarial agent (a legitimate delegate turned hostile) | Holds a delegate key. Tries to exceed scope, budget, uses, or time; tries to sub-delegate wider authority, revoke ancestors, or reuse leaves to equivocate | Has no master key |
 | ADV-C | Chain-level | Reorgs of bounded depth that drop included transactions back to the mempool, and transaction failures | No finality reversion beyond the reorg bound |
-| ADV-S | Key-store faults and attacks | Crashes at any instruction, concurrent signing requests, restore from backup or snapshot (rollback). §5 lists each fault class and how it is handled | Under A-MONO: at least one replica is never rolled back. Under A-ONESTORE: the key is not copied into a second store |
+| ADV-S | Key-store faults and attacks | Crashes at any instruction, concurrent signing requests, restore from backup or snapshot (rollback). §5 lists each fault class and how it is handled | Under A-MONO: no witness is ever rolled back (one may be lost). Under A-ONESTORE: the key is not copied into a second store |
 | ADV-B | Frame-transaction builder, mempool or sponsor | Everything ADV-R can do, for frame transactions. Includes any consensus-valid transaction a mempool would refuse, and keeps every signature it ever saw, including those from dropped transactions and orphaned blocks | Cannot forge LMS signatures. Mempool policy is never relied on for safety |
 | ADV-OP | Operator error | Edits `key.json` (for example `K` or the witness list), runs a different signer version, or adds and drops replicas between calls | Does not hold the seed outside the store (A-ONESTORE) |
 | ADV-X | Hostile counterparty contract | A target or verifying contract that behaves maliciously (reentrancy, return bombs, lying about domains) | — |
@@ -49,7 +49,7 @@ The current status of each property is in [assurance-ledger.md](assurance-ledger
 |---|---|---|
 | A-HASH | SHA-256 is second-preimage and multi-target resistant at the RFC 8554 security level (≈128-bit post-quantum for M=N=32) | LMS forgeries |
 | A-KECCAK | Keccak-256 is collision resistant (EIP-712 digests, keyId, Merkle scope) | Message substitution |
-| A-MONO | At least one key-store replica is never rolled back (spec §7.3) | Local leaf reuse, which enables forgery **until** the first use of that leaf lands on-chain in that account. A key registered in several accounts stays exposed in every account where the leaf is unused (spec §7.4) |
+| A-MONO | Every key-store witness is never rolled back; a witness may be lost, which the store detects and refuses (spec §7.3, amended in Phase 8). A directory that was ever configured as a witness of the key (written to or not) stays covered after it is retired: it is never restored from a backup. The primary may be rolled back | Local leaf reuse, which enables forgery **until** the first use of that leaf lands on-chain in that account. A key registered in several accounts stays exposed in every account where the leaf is unused (spec §7.4) |
 | A-RNG | Seeds come from a CSPRNG | Key recovery |
 | A-ADDR | No adversary finds a secp256k1 key for a given contract address (160-bit preimage, ≈2^80 Grover) | ECDSA-first checks (ERC-8107) accept a forged controller signature |
 | A-REORG | Reorg depth ≤ the deadline/expiry slack chosen by operators | A revocation could be reorged out after the operator acted on it |
@@ -217,9 +217,12 @@ No claim is [PROOF]. Details are in [assurance-ledger.md](assurance-ledger.md).
 - *Phase 4* [TEST]: the merge rule burns a leaf the replicas disagree on. A restore to a backup
   that agrees with every other replica on that leaf still ends in Equivocation (fail closed);
   see §5.
-- *Phase 5 review*, open (`docs/phase5-review-findings.md`): operator procedures can defeat the
-  replica checks. G2: after a rollback, the "Missing state files" procedure passes and a recovery
-  leaf is signed twice. G3: `--retire-replica` accepts replicas that still exist, so a copied key
+- *Phase 5 review* (`docs/phase5-review-findings.md`): operator procedures can defeat the
+  replica checks. G2 (fixed in Phase 8, R2): after a rollback, the "Missing state files"
+  procedure passed and a leaf of any key kind was signed twice (G2b); a recorded replica is now
+  repaired only from a surviving recorded witness (`NoSurvivingWitness` otherwise) [TEST, MC
+  `KSR_*`]; a retire needs the same surviving witness (review F1). G3 (fixed for reachable originals
+  by R3a: a retired replica that still exists is marked and refused, `ReplicaRetired`): `--retire-replica` accepts replicas that still exist, so a copied key
   and witness become two live stores of one seed (A-ONESTORE broken by the operator).
 
 ### T11. Regenerated signatures (ADV-S, ADV-B) [AP2]
@@ -290,7 +293,7 @@ No claim is [PROOF]. Details are in [assurance-ledger.md](assurance-ledger.md).
 - *Phase 5 review* (`docs/phase5-review-findings.md`), open:
   - G5: an attacker with more operational nonces than the recovery tree has leaves can exhaust recovery by racing.
   - G1: Equivocation in a recovery store loses recovery for good.
-  - G2: a rolled-back recovery store passes the "Missing state files" check and can sign a recovery leaf twice.
+  - G2 (fixed in Phase 8, R2): a rolled-back recovery store passed the "Missing state files" check and could sign a recovery leaf twice. The fix turns this into a liveness cost: a recovery store whose only witness is lost next to the primary is refused for good, so recovery is lost (as in G1). Recovery keys SHOULD have at least two witnesses on independent failure domains.
 - *Phase 6* [TEST, EELS]: a rotation costs about 0.59 Mgas the first time and about 0.4 Mgas
   after, and adds one account storage slot that is never freed. The recovery tree bounds both:
   at most `2^h_R` rotations (32 at H5).
@@ -317,7 +320,7 @@ The fault classes of the mandate's §5, and how each is handled at B, with the c
 | Process termination, crash at any instruction | Bind before sign; open recovers from the replicas. A retried request after a kill returns the same leaf and bytes; an abandoned one costs at most one more leaf (Phase 6) | [MC] `KS_*`; [TEST] crash injection at every fault point; real-process kill at every boundary (`kill_boundaries.rs`, Phase 4); leaf cost per kill point (`results/2026-12-05-3b34ada/rust/crash-cost.csv`) | A-FSYNC |
 | Power failure | Durable write = temporary file, `fsync`, rename, directory `fsync`, on every replica | [TEST] six power-loss models in `SimFs` | A-FSYNC, and the `SimFs` model is faithful |
 | Partial (torn) writes | Rename makes each replica write atomic | [ASSUMED]: torn files are not modelled | A-FSYNC |
-| Filesystem failure of one replica | Unreachable or missing replica means the operation fails | [MC] outages; [TEST] `ReplicaStateMissing` | — |
+| Filesystem failure of one replica | Unreachable or missing replica means the operation fails. A missing recorded replica is repaired only from a surviving recorded witness; with only the primary left the key is refused for good (`NoSurvivingWitness`) | [MC] outages, `KSR_*`; [TEST] `ReplicaStateMissing`, `NoSurvivingWitness`, `crash_during_repair_of_a_missing_replica` | A-MONO |
 | Stale replica | Open takes the maximum and repairs the others before any further operation; `RollbackDetected` | [MC], [TEST] | A-MONO |
 | Snapshot restore of some replicas | As for a stale replica | [MC] `KS_AMONO*` | A-MONO, A-INDEP |
 | Snapshot restore of the primary after a crash, with a kept reservation taken up for another digest | **Handled when the rollback is visible (Phase 4).** A leaf that one replica has `Reserved` and another `Free` or `Burnt` is burnt, so no other digest can be bound to it, and the restored binding later meets no conflict. **Residual:** a restore to a backup whose state for that leaf matches every other replica (both `Reserved`) is not visible, and can still end in Equivocation with the witness never rolled back: fail closed, nothing generated for the first digest, the store refuses every operation. Writing witnesses before the primary would close it when a witness is the monotone replica; not implemented. `rust/README.md` "Equivocation" gives the operator steps; no tool resolves it | [MC] `KSS_AMONO_Adopt` (the trace, before the change; the rule is not modelled); [TEST] `ambiguous_reservation_is_burnt_after_a_rollback`, `half_written_reservation_is_burnt`, `rollback_to_an_agreeing_backup_still_equivocates` | A-MONO; an availability cost |

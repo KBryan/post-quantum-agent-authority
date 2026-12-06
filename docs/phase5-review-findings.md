@@ -125,7 +125,7 @@ refused only because of the paymaster cap left by an earlier row.
 Reproductions: `rust/tests/phase5_open_findings.rs`. Each test asserts the current behaviour, and fails once the
 finding is fixed.
 
-### G2 (high, open): a rolled-back recovery store passes the "Missing state files" check
+### G2 (high, fixed in Phase 8 by R2): a rolled-back recovery store passes the "Missing state files" check
 
 **Finding.** `rust/README.md` "Missing state files" tells the operator to compare the store's `next` with the on-chain
 nonce before repairing. For a recovery key the chain shows only the floor. Leaves spent in lost races or on fee
@@ -143,16 +143,26 @@ LM-OTS key break that key, and a forged rotation would hand over the account. No
 operator passes a forward burn to the highest recovery leaf ever published (for example from an append-only send
 log).
 
-**Regression test.** `g2_missing_state_check_cannot_see_lost_race_leaves`, inverted: no repair re-signs a leaf the
-earlier state had bound.
+The forward burn was not adopted: a local send log can be restored with everything else, and an operator-supplied
+number is the same attestation that G2 shows to be unsafe.
+
+**Fix (Phase 8, R2).** A replica the state files record, and that has lost its state file, is repaired only if a
+recorded witness still has its state file; otherwise the open fails with `NoSurvivingWitness`, whatever the options
+say (`rust/src/keystore.rs` `transact_inner`; spec §7.3; AP1-reconfig in `docs/authority-properties.md` §2). Under
+the amended A-MONO no witness is rolled back, so the merge from a surviving witness holds every acknowledged
+consumption. Cost: with one witness, losing it next to the primary loses the key; for a recovery key, recovery.
+
+**Regression test.** `g2_repair_from_a_rolled_back_primary_is_refused` (inverted from
+`g2_missing_state_check_cannot_see_lost_race_leaves`): the open is refused with and without the repair option, and
+nothing is written.
 
 **Generalisation (G2b, reproduced after Phase 7).** The same procedure is unsafe for every key kind, not only
 recovery keys, because the chain shows only signatures that were included. A frame key's fee variant for a nonce
 that has not advanced, and an ERC-1271 signature handed to a relayer and not yet executed, are invisible to the
 nonce comparison. After the documented repair and sync, the same leaf signs a second digest
 (`rust/tests/phase8_g2_generalisation.rs`: `h_g2b_frame_fee_variant_is_invisible_to_the_nonce_check`,
-`h_g2b_erc1271_unexecuted_signature_is_invisible_to_the_nonce_check`). The README's warning, which names recovery
-keys only, is therefore too narrow.
+`h_g2b_erc1271_unexecuted_signature_is_invisible_to_the_nonce_check`). The README's warning, which named recovery
+keys only, was therefore too narrow. Both tests are inverted by R2 (refused, nothing written).
 
 ### G1 (medium, open): Equivocation in a recovery store loses recovery for good
 
@@ -166,7 +176,7 @@ else. Write the recovery-key case into the procedure.
 **Regression test.** `g1_recovery_equivocation_disables_recovery_for_good`, inverted: after the repair, `recovery_sign`
 returns a leaf above the equivocating one and never re-signs it.
 
-### G3 (medium, open): copying a key and witness, then retiring the originals while they exist, forks the store
+### G3 (medium, fixed for reachable originals in Phase 8 by R2 and R3a): copying a key and witness, then retiring the originals while they exist, forks the store
 
 **Finding.** The operator copies the primary and witness, edits the copy's `key.json` witness list (ADV-OP), and
 opens it with `--retire-replica` naming the originals. `retire_replicas` checks only that the path is not configured,
@@ -176,13 +186,26 @@ said a copied directory "keeps one seed in one store": corrected.
 **Remediation.** Refuse to retire a replica whose directory still holds this key's state file, unless the operator
 attests that it is destroyed.
 
-**Regression test.** `g3_copy_and_retire_forks_the_store`, inverted: the open with `retire_replicas` fails.
+**Fix (Phase 8).** Not the attestation suggested above (an operator attestation is what G2 showed to be unsafe).
+Instead: a retire needs a recorded witness that stays configured and has its state file (R2, AP1-reconfig), so
+retiring both originals from the copy is refused; and a retired replica that still exists has its state merged and
+overwritten with a tombstone, durably and before the new replica set is written, and is refused from then on (R3a). Retiring the
+original primary from a copy that keeps the original witness therefore stops the original at its next operation.
+Not closed: originals that cannot be reached when they are retired (they are not marked) and a whole-host clone.
+
+**Regression test.** `g3_copy_and_retire_is_refused` (inverted from `g3_copy_and_retire_forks_the_store`).
+
+**Phase 8 independent review.** It found two more ways to reach G2 through retire, which the R2 commit alone left
+open: F1, retiring the lost witness and adding a new one in one open, and F2, a witness retired earlier whose old
+state file vouches for a repair. Both are closed by the same two rules (`review_f1_*`, `review_f2_*` in
+`rust/tests/phase8_g2_generalisation.rs`). A second review found A1-A4 and a third review found that a former primary
+configured as a witness could vouch; see `docs/authority-properties.md` §2 and `rust/tests/phase8_review2.rs`,
+`phase8_review3.rs`.
 
 **Bounds of G3 (reproduced after Phase 7, `rust/tests/phase8_g3_bounds.rs`).**
 - A copy of the key directory that keeps the original witness is fenced by that witness. The copy is refused
-  until the original is retired from it. After that the original is refused, and no leaf is handed out twice
-  (`copy_instead_of_move_with_shared_witness_fails_closed`). G3's fork needs the witness copied as well, and the
-  copy's `key.json` edited.
+  until the original is retired from it. After that the original is refused (since R3a by its retirement tombstone),
+  and no leaf is handed out twice (`copy_instead_of_move_with_shared_witness_fails_closed`).
 - A clone of the primary and the witness at the same paths (a whole-host clone) cannot be told apart locally.
   Original and clone each open without a warning and sign the same leaf for different digests
   (`whole_host_clone_is_indistinguishable_locally`). This is AP1's boundary reached by copying. No fix that reads
