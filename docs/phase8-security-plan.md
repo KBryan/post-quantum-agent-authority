@@ -1,0 +1,227 @@
+# Phase 8: security closure plan
+
+Status: **investigation stage 1**. G2 and G3 are reproduced and root-caused. No implementation, model or
+reference-result file has changed. Two decisions need approval before remediation starts: the property
+amendment in §2, and the G2/G3 designs in §4 and §5.
+
+## 1. Baseline
+
+| Item | Value |
+|---|---|
+| Phase 7 head (PR #30) | `85e57e4`, docs-only on `336241e` (`main`) |
+| Phase 7 corrections | `3393225` (docs only: AP8 evidence scope, AP5 ledger controls, stale `RustXCheck` path) |
+| Provisional Phase 8 baseline | Tree of `85e57e4`. Re-pin to the merge commit once PR #30 is merged: the corrections touch no code, so every result below carries over |
+| Pinned results | `results/2026-12-05-phase8-85e57e4/` (`env.txt`, one log per test binary, `full-suite.log`) |
+
+**Phase 7 merge-gate checks** (all at `85e57e4`):
+
+- Head is `85e57e4`. [INSP]
+- `git diff 336241e 85e57e4` touches only Markdown: no implementation, model or reference-result files. [INSP]
+- The AP3 ledger row already says **Not met in full**. The PR description and final summary must say the same. They could not be read from this session.
+- The AP8 ledger row said "Met for the two clients run". `3393225` reworded it as agreement between the EELS executable specification and one independent execution client (Nethermind `master-71667a0`).
+- The AP5 row is consistent with its acceptance text, with two omissions now corrected in `3393225`:
+  - the acceptance controls `FS_Bug_RotKeepsOld` and `FS_Bug_LeakBeforeFinal` were missing from the teeth list;
+  - the acceptance text names `FS_Safe_A`/`FS_Safe_B`, whose `.cfg` files do not check `AP5F1`. The results come from the `FSA_` variants, which have the same specification and state counts.
+  - The row now also records that `AP5F1` holds by the admission rule, and that only `FSF_Safe_A` checks the history form.
+- Documentation checks: the repo has no CI or doc lint. A link and reference check over every changed file (every relative link, every cited `.cfg`, test function and path) found one real defect, the stale `xcheck/RustXCheck.t.sol` path, which predates Phase 7 and is fixed in `3393225`. The remaining hits resolve to EELS case names or to Workstream B documents that are deliberately absent.
+- "Both clients" wording remains outside AP8 (AP5, AP6 and Phase 5 sections). It is out of scope for the merge and is listed in §9.
+
+**Full Rust suite at baseline:** 110 passed, 0 failed [TEST]. `frame_keystore::processes_frame_sign_under_kills`
+is environment-dependent. On a 2-core host, 7 of 10 runs stopped on its precondition
+`killed > 0` ("no process was killed mid-flight"); no safety assertion fired in any run. The test fails rather
+than passing vacuously, but it is weaker evidence on fast hosts. See §9.
+
+## 2. Governing invariant and AP1/AP2
+
+**Invariant (Phase 8 §1).** No permitted operational, administrative, maintenance or recovery procedure causes a
+one-time key to sign two distinct messages.
+
+**Finding.** AP1 and AP2 do not express this invariant across the replica-lifecycle transitions.
+
+- AP1's argument rests on quorum intersection over a **fixed** recorded replica set: every write reaches every
+  replica and every open reads every replica, so they meet in a replica that A-MONO covers.
+  `KeyStore.tla` and `KeyStoreSig.tla` declare `Replicas` as a `CONSTANT`. The model has no transition that wipes a
+  state file, repairs a missing replica, retires a replica or copies a key directory. [INSP]
+- AP2 quantifies over `gen`, every generation event for `(t, q)`. That is the right shape, but in the model `gen`
+  only comes from the one modelled store. A second store holding the same seed lies outside the model and is
+  excluded only by A-ONESTORE.
+
+So G2 and G3 do not contradict any [MC] result: they occur in transitions the models do not contain.
+
+**Proposed amendment (needs approval; it strengthens and does not weaken):**
+
+1. **AP2-scope.** State AP2 over every store that holds `SEED_t`, for the whole lifetime of `t`. Make explicit which
+   permitted procedures A-ONESTORE excludes, and which it cannot.
+2. **AP1-reconfig (new).** Any transition that changes the read set (repair of a missing replica, retirement,
+   adding a witness, migration) is permitted only if the new read set contains a replica that (a) belonged to the
+   previous write quorum and (b) is covered by A-MONO.
+3. **A-MONO wording.** A-MONO today says "at least one replica is never rolled back", and the model's `AMONO` mode
+   fixes one designated witness. Proposed: *every witness is never rolled back; a witness may be lost.* Loss is then a
+   detected fault, `ReplicaStateMissing`, and not an undetected rollback. The model's `AMONO` mode already behaves
+   this way with one witness, so the change only states it.
+4. **Model.** Make the replica set a variable, with `Wipe(r)`, `RepairMissing(r)`, `Retire(r)` and a bounded
+   `CopyStore` transition. Each gets a negative control (§6).
+
+Under AP1-reconfig, both findings are the same violation:
+
+| Finding | Previous write quorum | New read set | Intersection covered by A-MONO? |
+|---|---|---|---|
+| G2 | {p, w} | {p} (w wiped, repaired from p) | No: p is the replica that was rolled back |
+| G3 | {p, w} | {p2, w2} (copies; p and w retired) | No: the intersection is empty |
+
+## 3. Findings register
+
+| ID | Status | Violated property | Required capability | Reproduction (all pass at baseline: the unsafe behaviour occurs) |
+|---|---|---|---|---|
+| G2 | **Confirmed** | AP2 (and AP1 via reconfiguration); AP6 | OP-ERR: restore the primary from a backup + lose the witness + follow the documented repair | `phase5_open_findings::g2_missing_state_check_cannot_see_lost_race_leaves` |
+| G2b | **Confirmed, new** | AP2 | Same as G2, for **any** key kind | `phase8_g2_generalisation::h_g2b_frame_fee_variant_is_invisible_to_the_nonce_check`, `::h_g2b_erc1271_unexecuted_signature_is_invisible_to_the_nonce_check` |
+| G3 | **Confirmed** | AP2; A-ONESTORE | ADV-OP on one host: copy the key and the witness, edit `key.json`, retire the originals while they exist | `phase5_open_findings::g3_copy_and_retire_forks_the_store` |
+| G3-bound | **Confirmed** | — (bounds G3) | An honest copy-instead-of-move with a shared witness fails closed. A whole-host clone needs no procedure at all | `phase8_g3_bounds::*` |
+| G1, G4 | Reproduced (Phase 5 tests pass) | AP6 (liveness) | See `docs/phase5-review-findings.md` | `phase5_open_findings::g1_*`, `::g4_*` |
+| G5 | **Hypothesis**: no counterexample yet | AP6 | Public-mempool attacker holding the operational key | Required before any remediation (Phase 8 §4) |
+| S1 | Not yet investigated | AP7 | — | — |
+
+## 4. G2: repair of a missing replica
+
+**Root cause.** `transact_inner` (`rust/src/keystore.rs`) does two things with `repair_missing_replicas`:
+
+- It lets an open proceed when every replica it names lacks a state file.
+- It rewrites those replicas from whatever replicas are still present.
+
+Nothing checks that the present set holds a replica covered by A-MONO. The documented guard ("compare `next` with
+the on-chain nonce") sees only signatures that were **included**. It misses:
+
+- recovery leaves lost in races (G2);
+- frame fee variants for a nonce that has not advanced (G2b, frame keys);
+- ERC-1271 signatures handed to a relayer and not yet executed (G2b, ERC-1271 keys).
+
+The README warns against this procedure for recovery keys only. The code permits it for every key, and G2b shows
+the warning is too narrow.
+
+**Previous remediation is insufficient.** The Phase 5 suggestion was a "forward burn to the highest recovery leaf
+ever published, for example from an append-only send log". A local send log can be restored together with
+everything else, and a hash chain does not establish freshness (Phase 8 §6). Under this proposal it would be at
+most an *additional* source, never a sufficient one.
+
+**Proposed remediation (R2):**
+
+- `repair_missing_replicas` is accepted only if at least one **present** replica is a witness. Under the amended
+  A-MONO, witnesses are never rolled back.
+- A present set made only of the primary fails closed with a distinct error. The existing `ReplicaStateMissing` is
+  kept, and the error explains why no local repair exists.
+- The merge from a present witness keeps every binding, so byte-identical retries survive wherever such a witness
+  exists.
+- No operator-supplied number can override the refusal. A forward burn supplied by the operator is the same
+  attestation that G2 shows to be unsafe.
+
+**Liveness impact.** With one witness, a rolled-back primary plus a lost witness is now permanent loss of that key.
+
+- For operational keys, recovery is rotation by the recovery tree.
+- For a **recovery** key it is permanent loss of recovery (the same consequence as G1), because the recovery tree
+  cannot be replaced on chain.
+- Recommend at least two witnesses on independent failure domains for recovery keys. Whether keygen should enforce
+  that is a question for Workstream B (G1).
+
+**Evidence plan.**
+
+- Invert `g2_*` and both `h_g2b_*` tests (the repair is refused).
+- New test: a repair from a present witness keeps every binding, and a retry is byte-identical.
+- Add the repair to the crash suite at every fault point.
+- Add `RepairMissing` to the model, with control `KSS_Bug_RepairFromPrimary` (repair allowed with no witness
+  present ⇒ `AP1Bind` violated).
+- Sabotage check: removing the witness-present condition must make the inverted tests fail.
+
+## 5. G3: replica retirement
+
+**Root cause.** `retire_replicas` checks only that the path is not configured and that some state file recorded
+it. It does not check whether the replica still exists, and it leaves nothing behind that would stop the retired
+replica from opening again. On one host, a fork needs all of the following (ADV-OP):
+
+- copy the witness;
+- edit the copy's `key.json` witness list;
+- retire the originals.
+
+A shared witness fences an honest copy-instead-of-move: `copy_instead_of_move_with_shared_witness_fails_closed`.
+
+**Impossibility (local state alone).** A clone of the primary and the witnesses at the same paths on another host
+cannot be told apart from the original by any local check (`whole_host_clone_is_indistinguishable_locally`; this is
+the same construction as AP1's boundary). So **replica retirement cannot retire copies of the seed**, and deleting a
+path proves nothing about copies.
+
+**Distinction to model:**
+
+- *Replica retirement* removes a storage location from a live authority. It must never create a second authority.
+- *Authority retirement* makes `SEED_t` useless wherever copies of it live: an on-chain rotation, final under F
+  (AP5). It exists for operational trees. It does **not** exist for recovery trees, which cannot be rotated.
+
+**Proposed remediation (R3), in layers:**
+
+- **R3a (local).** Retirement fences instead of forgetting. While the retiring open holds every lock, it writes a
+  tombstone (key id, retiring replica set, a monotonic epoch) into each reachable replica being retired, and it
+  refuses a reachable replica that it cannot tombstone. A store that later reads a tombstone for its key fails
+  closed. Retiring an *unreachable* replica stays possible but is recorded as resting on [ASSUMED] A-ONESTORE.
+  This closes the single-host G3 path. It does not close the cross-host clone.
+- **R3b (authority boundary, design only).** A designated fencing witness that holds a monotonic epoch. Every store
+  for the key must advance the epoch through it before it signs. Changing the fence becomes an authority-level
+  operation, not a replica operation. A-ONESTORE becomes a single checkable statement: every copy of the seed
+  consults the fence. This is still an assumption, but a narrower one.
+- **R3c (operational keys).** Recommend authority retirement (rotation) after any migration whose source cannot be
+  shown to be destroyed. For recovery keys there is no on-chain equivalent; record this as a protocol-level gap and
+  bring it to Workstream B / G1.
+
+**Evidence plan.**
+
+- Invert `g3_*`: the original fails closed after retirement.
+- New tests: retiring a reachable replica that cannot be tombstoned is refused; the tombstone survives a crash at
+  every fault point; two processes retiring concurrently.
+- Add `Retire` and a bounded `CopyStore` to the model, with control `KSS_Bug_RetireNoFence` (`AP2` violated).
+- Sabotage: skipping the tombstone write must fail the inverted test.
+
+## 6. Formal-model alignment (Workstream C), ordered
+
+1. Make the replica set a variable, and add `Wipe`, `RepairMissing`, `Retire` and `CopyStore`. Every control must
+   violate before the fix.
+2. Replace the model's post-Equivocation `Repair`, which has no Rust counterpart, with the Phase 4 merge rule
+   (burn on disagreement). Re-run `KSS_AMONO_Adopt`.
+3. Evaluate witness-first persistence as a variant, with no assumption that it is sufficient.
+4. AP3: off-by-one and wrapping-subtraction controls. AP4: the two-namespace `KeyStoreFrame` and a cross-allocator
+   control, aiming at a positive `AP4Key`.
+5. Stay within the existing 30-minute TLC budget until a separate approval.
+
+## 7. Bounded signer state (Workstream D)
+
+Design assessment only. It is deferred until R2/R3 settle the replica-lifecycle semantics, because every candidate
+has to preserve AP1-reconfig.
+
+## 8. Independent review
+
+Not yet run. Planned once there are R2/R3 diffs to review. Each of the five perspectives (Phase 8 §8) receives:
+
+- the pinned commit;
+- §2 of this plan (the properties);
+- the tests in §3;
+
+and none of the reasoning above.
+
+## 9. Open items and approvals requested
+
+| # | Item | Needs |
+|---|---|---|
+| 1 | Merge PR #30 with `3393225`, and fix the PR text (AP3 = Not met in full; AP8 = EELS spec + one independent client) | Owner |
+| 2 | Adopt the §2 amendment (AP2-scope, AP1-reconfig, A-MONO wording) | **Approval** |
+| 3 | R2 and R3a implementation, as separate PRs; R3b stays design only | **Approval of the design** |
+| 4 | G2b: raise the severity of the "Missing state files" procedure for every key kind, not only recovery keys | Ledger update after approval |
+| 5 | `processes_frame_sign_under_kills`: make the kill window adaptive (kill at a signalled boundary, not after a sleep), so the test does not depend on the host | Small test-only PR |
+| 6 | Correct the "both clients" wording outside AP8 | Docs PR |
+| 7 | G5 counterexample (EELS, more operational nonces than recovery leaves) | Next investigation step |
+
+## Reproduction
+
+```sh
+git checkout 85e57e4   # or the PR #30 merge commit
+cd rust
+cargo test --release --test phase5_open_findings -- --test-threads=1
+cargo test --release --test phase8_g2_generalisation -- --test-threads=1   # this branch
+cargo test --release --test phase8_g3_bounds -- --test-threads=1           # this branch
+cargo test --release --no-fail-fast
+```
