@@ -290,6 +290,7 @@ eels/.venv/bin/python frame/nethermind_engine.py SCENARIO --run-dir RUN   # writ
 eels/.venv/bin/python frame/eels_phase5_review.py   # 18 adversarial cases of the Phase 5 review (docs/phase5-review-findings.md)
 eels/.venv/bin/python frame/eels_window.py     # AP3: the Yul range check against W; writes frame/results/eels-window.csv (committed at EELS 52ca492: run it in a disposable worktree)
 eels/.venv/bin/python frame/rust_signer_e2e.py   # writes frame/results/rust-signer-e2e.json
+eels/.venv/bin/python frame/eels_measure.py --results DIR   # eight rotations in a row: gas and storage (docs/phase6-measurements.md §3.4)
 
 git clone https://github.com/NethermindEth/nethermind   # @ 71667a0, for Chains/spaceneth.json
 eels/.venv/bin/python frame/nethermind_run.py chainspec --spaceneth nethermind/src/Nethermind/Chains/spaceneth.json
