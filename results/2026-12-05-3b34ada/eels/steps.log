@@ -3,6 +3,21 @@ eels_run: exit=0 wall=7s
 eels_rotation: exit=0 wall=4s
 eels_measure: exit=0 wall=6s
 eels-frames.csv: identical to the reference
+eels-negative.csv: identical to the reference
 eels-rotation-gas.csv: identical to the reference
 eels-rotation.csv: identical to the reference
-done Sat Dec  5 20:02:35 EST 2026
+eels-txs/h10w1-g1.rlp: identical to the reference
+eels-txs/h10w1-g256.rlp: identical to the reference
+eels-txs/h10w2-g1.rlp: identical to the reference
+eels-txs/h10w2-g256.rlp: identical to the reference
+eels-txs/h10w4-g1.rlp: identical to the reference
+eels-txs/h10w4-g256.rlp: identical to the reference
+eels-txs/h5w1-g1.rlp: identical to the reference
+eels-txs/h5w1-g256.rlp: identical to the reference
+eels-txs/h5w2-g1.rlp: identical to the reference
+eels-txs/h5w2-g256.rlp: identical to the reference
+eels-txs/h5w4-g1.rlp: identical to the reference
+eels-txs/h5w4-g256.rlp: identical to the reference
+eels-txs/h5w8-g1.rlp: identical to the reference
+eels-txs/h5w8-g256.rlp: identical to the reference
+done Sat Dec  5 20:09:32 EST 2026

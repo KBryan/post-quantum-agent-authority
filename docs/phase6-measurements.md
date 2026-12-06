@@ -14,7 +14,8 @@ signer, contract or model code. It adds two measurement harnesses: `rust/example
 **Hardware.** The machine is an Apple M5 Pro (15 cores, 24 GB, internal SSD, APFS). Every replica is on that
 one volume. Rust's `File::sync_all` on macOS issues `F_FULLFSYNC`, so a durable write costs far more here than
 on the Linux sandbox behind `rust/README.md`'s "Performance" table. Compare latencies with each other, not
-with that table. No network-attached witness was measured.
+with that table. No network-attached witness was measured. Each timing table reports the mean and the slowest
+sample. With 20 or 100 samples, the harness's "p99" column in the raw logs is the slowest sample.
 
 ## 1. Signer cost per signature
 
@@ -36,8 +37,10 @@ Raw logs: `rust/bench-*.log`.
 `sign` (lock, reload, check, generate, self-verify) costs more at H because of `leaf_matches`. That check
 recomputes the leaf's LM-OTS public key from SEED before signing, so it about doubles the chain hashing. The
 added time grows with `W`: +1.8 ms at W8. The end-to-end request is dominated by the two durable transitions,
-`reserve` and `bind`, each written to two replicas. There, the difference is within the run-to-run spread,
-except at W8 (+1.7 ms, 5%).
+`reserve` and `bind`, each written to two replicas. There, the difference is small against the 32 ms total:
++0.1–0.7 ms at W1–W4, at most about one run-to-run spread, and +1.7 ms (5%) at W8. `bench.rs` measures this
+generic (ERC-1271) path, which has two durable writes. `frame_sign` has one, about 17 ms with two replicas
+(§1.3).
 
 Keygen and open did not change: H20/W4 keygen takes 11.0 s on 15 threads at both commits, and open takes 0.24 s.
 
@@ -58,7 +61,7 @@ cache. The `key.json` context check, a single known-answer computation, is not v
 
 In-process `frame_sign` at H10/W4, 100 signatures each (`rust/replicas-H10W4.log`):
 
-| Witnesses | Replicas | Mean | p99 |
+| Witnesses | Replicas | Mean | Max |
 |---|---|---|---|
 | 0 (`--insecure-no-witness`) | 1 | 8.7 ms | 13.2 ms |
 | 1 | 2 | 17.4 ms | 26.8 ms |
@@ -74,10 +77,16 @@ signature on this machine.
 The state file keeps every binding (`leaf ‖ digest`, 36 bytes) for the life of the key. Every transition
 reads, decodes, merges and rewrites the whole file on every replica. A `frame_sign` does two such passes: the
 bind and the check inside `sign`, which reads but does not write. The harness gives a test key a synthetic
-history: leaves `0..n` bound, `next = n`. That is the state the key reaches after `n` signatures, and the
-store's own decoder accepts it on open. Then it measures 20 signatures (`rust/history-*.log`):
+history: leaves `0..n` bound, `next = n`. That is the state a **K = 1** key reaches after `n` signatures, and
+the store's own decoder accepts it on open. Then it measures 20 signatures (`rust/history-*.log`).
 
-| H20/W4, one witness | State file (each replica) | Open | `frame_sign` mean | p99 |
+The cost depends on the number of stored bindings, which is one per signature. Leaves that are skipped or burnt
+are not stored. So the table applies to any key by its signature count:
+- K = 1 frame keys, recovery keys and ERC-1271 keys can reach N = 2^h bindings;
+- a K = 4 account key binds one leaf per nonce and its window's other leaves are burnt, so it stops at
+  2^h / 4 bindings, 262,144 at H20.
+
+| H20/W4, one witness, K = 1 | State file (each replica) | Open | `frame_sign` mean | Max |
 |---|---|---|---|---|
 | n = 0 | 233 B | 244 ms | 16.2 ms | 17.3 ms |
 | n = 1,000 | 36 KB | 247 ms | 17.1 ms | 19.8 ms |
@@ -90,12 +99,19 @@ n = 0 (`rust/cli.csv`).
 
 - **Per-signature cost grows linearly with history:** about 0.84 µs per bound leaf here, on top of the fixed
   16 ms (INSP: a fit through the rows above).
-- **Total write volume grows quadratically over the key's life:** about 36·N²/2 bytes per replica (INSP).
-  - H10: 19 MB.
-  - H15: 19 GB.
-  - H20: about 20 TB per replica, and about 130 h of cumulative signing time on this machine.
-  - H25 was not measured. By the same formula it would write about 20 PB per replica, which rules out H25
-    with this state format.
+- **Total write volume grows quadratically over the key's life:** about 36·N²/2 bytes per replica, where N
+  is the number of signatures (INSP).
+
+| Key | N (signatures) | Last signature | Written per replica over the key's life | Cumulative signing time |
+|---|---|---|---|---|
+| H10, K = 1 | 1,024 | about 17 ms | 19 MB | seconds |
+| H15, K = 1 | 32,768 | about 44 ms | 19 GB | about 16 min |
+| H20, K = 1 (and recovery, ERC-1271) | 1,048,576 | about 0.9 s (measured) | about 20 TB | about 130 h |
+| H20, K = 4 (the accounts) | 262,144 | about 0.24 s | about 1.2 TB | about 9 h |
+| H25, K = 1 | 33,554,432 | not measured | about 20 PB | — |
+
+The figures without "measured" are INSP, from the fit above. H25 was not measured; by the formula, a K = 1
+key at H25 is impractical with this state format, and so is a K = 4 key (about 1.3 PB).
 - **This is a cost finding, not a safety finding.** Every result above was correct, but the cost limits the
   usable height. Pruning bindings that can no longer be requested would bound the file: windows below the
   account's nonce, or leaves below the recovery floor. That changes the AP1/AP2 argument, which relies on
@@ -144,10 +160,14 @@ refused once a later nonce has signed (`rust/order-*.log`):
 | 4 | 16 | 3.35 | 12.65 | 61 | 57.65 |
 | 1 | 4 | 2.22 | 1.78 | 4 | 1.78 |
 
-The number signed matches the number of left-to-right maxima of a random order, H_n: 3.38 for n = 16 and
-2.08 for n = 4 (INSP). Concurrency therefore costs liveness, with roughly 80% of 16 concurrent requests
-refused, and it burns K leaves per skipped nonce. Signers for one account must serialise by nonce. This
-measures the liveness limit the Phase 5 process test already reported.
+The number signed is the number of left-to-right maxima of a random order, whose mean is H_n: 3.38 for
+n = 16 and 2.08 for n = 4 (INSP). The measured means are within sampling error (n = 4 is 2.4 standard errors
+high over 200 trials). A replay of the harness's seeded shuffle over 200,000 trials gives 3.382 and 2.081.
+
+Concurrency therefore costs liveness: about 80% of 16 concurrent requests were refused. At K = 4, the burnt
+leaves have two parts. Each refused nonce loses its whole window: 4 × 12.655 = 50.6. Each signed nonce before
+the last leaves 3 unused leaves in its window, as in-order signing also does: 3 × 2.345 = 7.0. Signers for one
+account must serialise by nonce. This measures the liveness limit the Phase 5 process test already reported.
 
 ### 3.4 On chain: rotation gas and storage (TEST, EELS)
 
@@ -162,14 +182,14 @@ operational transaction. Per-transaction values are in `eels/eels-rotation-seque
 | `rotate` frame: execution, state gas | 63,776; 293,760 the first time, then 97,920 | the same |
 | Account storage after 8 rotations | 14 non-zero slots: 6 fixed and 8 retired-tree records | the same |
 
-- **Per-rotation cost is constant after the first:** about 0.4 Mgas.
+- **Per-rotation cost after the first is about 0.4 Mgas.** At H5/W2 it is constant: the calldata floor binds the VERIFY part. At H10/W4 it varies by ±3% with the digest's chain-hash count.
 - **Storage grows by one slot per rotation and is never freed.** The recovery tree bounds that growth: at
   most 2^h_R rotations, so 32 at H5 and 1,024 at H10.
-- **Operational gas does not depend on how many rotations came before.**
+- **Operational gas shows no trend with the number of rotations before it.** At H10/W4 it varies by about 18% between transactions, with the digest; at H5/W2 the calldata floor fixes it.
 
 The reference CSVs were rerun at H with `eels_run.py` and `eels_rotation.py`. `eels-frames.csv`,
 `eels-negative.csv`, `eels-rotation.csv`, `eels-rotation-gas.csv` and `eels-txs/` are byte-identical to
-`frame/results/` (`eels/steps.log`). The gas in `frame/README.md` therefore stands at H.
+`frame/results/` (`eels/steps.log`, which compares each file). The gas in `frame/README.md` therefore stands at H.
 
 ## 4. Storage
 
@@ -200,7 +220,7 @@ Measured losses reduce these numbers:
 - K leaves per nonce skipped by out-of-order signing (§3.3);
 - on rollback, a burn of every leaf the replicas disagree on (Phase 4 merge rule, not measured here).
 
-The practical limit at H20 is cost, not leaves: about 0.9 s per signature at the end of the key's life (§2).
+The practical limit at H20 is cost, not leaves. At the end of the key's life a signature takes about 0.9 s for a K = 1, recovery or ERC-1271 key, and about 0.24 s for a K = 4 account key (§2).
 
 ## 6. Not measured
 
@@ -215,3 +235,21 @@ The practical limit at H20 is cost, not leaves: about 0.9 s per signature at the
 - **Foundry `GasBench` (ERC-1271 path): NOT RUN.** It is outside A → C → D, and its matrix test runs out of gas
   (backlog, `docs/research-baseline.md` §10).
 - **Cost of the Phase 4 merge-rule burn after a rollback: NOT MEASURED.**
+
+## 7. Independent review (§10)
+
+One reproducibility reviewer (§10) received commit `36fcdf2` and this repository, and not the reasoning behind
+it. The reviewer:
+- reran `measure history`, `replicas` and `order`, `frame/eels_measure.py` and the crash script;
+- got the gas, crash-cost and order outputs byte-identical, and timings within noise;
+- checked every figure in this document against the raw files.
+
+Findings, all fixed in this document:
+- **M1 (medium):** §2's history applied to K = 1 keys only; the account figures (K = 4) are now added.
+- **L1:** the byte-identical claim for `eels-negative.csv` and `eels-txs/` was not in `steps.log`. The script
+  now compares every file, and `steps.log` was regenerated.
+- **L2:** "matches H_n" is now stated with its sampling error.
+- **L3:** the K = 4 burn is split into its two parts.
+- **L4:** the "p99" columns were the slowest sample and are now labelled "Max".
+- **L5:** the end-to-end and gas-constancy wording was overstated and has been qualified.
+- **L6:** §1.1 now says that `bench.rs` measures the ERC-1271 path.

@@ -12,7 +12,7 @@ echo "eels head: $(git -C $S/eels rev-parse HEAD)" >> $R/steps.log
 step eels_run $P frame/eels_run.py --results $R/rerun
 step eels_rotation $P frame/eels_rotation.py --results $R/rerun
 step eels_measure $P frame/eels_measure.py --results $R --rotations 8
-for f in eels-frames.csv eels-rotation-gas.csv eels-rotation.csv; do
+for f in eels-frames.csv eels-negative.csv eels-rotation-gas.csv eels-rotation.csv $(cd frame/results && ls eels-txs/*); do
   if cmp -s frame/results/$f $R/rerun/$f; then echo "$f: identical to the reference" >> $R/steps.log
   else echo "$f: DIFFERS from the reference" >> $R/steps.log; fi
 done
