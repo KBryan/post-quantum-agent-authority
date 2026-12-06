@@ -146,6 +146,14 @@ log).
 **Regression test.** `g2_missing_state_check_cannot_see_lost_race_leaves`, inverted: no repair re-signs a leaf the
 earlier state had bound.
 
+**Generalisation (G2b, reproduced after Phase 7).** The same procedure is unsafe for every key kind, not only
+recovery keys, because the chain shows only signatures that were included. A frame key's fee variant for a nonce
+that has not advanced, and an ERC-1271 signature handed to a relayer and not yet executed, are invisible to the
+nonce comparison. After the documented repair and sync, the same leaf signs a second digest
+(`rust/tests/phase8_g2_generalisation.rs`: `h_g2b_frame_fee_variant_is_invisible_to_the_nonce_check`,
+`h_g2b_erc1271_unexecuted_signature_is_invisible_to_the_nonce_check`). The README's warning, which names recovery
+keys only, is therefore too narrow.
+
 ### G1 (medium, open): Equivocation in a recovery store loses recovery for good
 
 **Finding.** The Phase 4 residual (`rust/README.md` "Equivocation") halts the store for good. Its step 3 says to
@@ -169,6 +177,16 @@ said a copied directory "keeps one seed in one store": corrected.
 attests that it is destroyed.
 
 **Regression test.** `g3_copy_and_retire_forks_the_store`, inverted: the open with `retire_replicas` fails.
+
+**Bounds of G3 (reproduced after Phase 7, `rust/tests/phase8_g3_bounds.rs`).**
+- A copy of the key directory that keeps the original witness is fenced by that witness. The copy is refused
+  until the original is retired from it. After that the original is refused, and no leaf is handed out twice
+  (`copy_instead_of_move_with_shared_witness_fails_closed`). G3's fork needs the witness copied as well, and the
+  copy's `key.json` edited.
+- A clone of the primary and the witness at the same paths (a whole-host clone) cannot be told apart locally.
+  Original and clone each open without a warning and sign the same leaf for different digests
+  (`whole_host_clone_is_indistinguishable_locally`). This is AP1's boundary reached by copying. No fix that reads
+  only local replicas can close it.
 
 ### G5 (medium, open): racing can exhaust a recovery tree
 

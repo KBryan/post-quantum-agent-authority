@@ -393,7 +393,7 @@ The crash test catches this (see "Sabotage checks" below).
 
 ## What is tested vs assumed
 
-`cargo test --release` runs 106 tests in about 35 s (4 of them reproduce open Phase 5 findings, `tests/phase5_open_findings.rs`). Each property test counts
+`cargo test --release` runs 110 tests in about 35 s. Six of them reproduce open findings and assert today's unsafe behaviour: G1–G4 (`tests/phase5_open_findings.rs`) and G2b (`tests/phase8_g2_generalisation.rs`). Two bound G3 (`tests/phase8_g3_bounds.rs`): a copy that keeps the original witness fails closed, and a whole-host clone cannot be detected locally. Each property test counts
 once. The real-process kill test needs a test-only feature and adds 3:
 `cargo test --release --features crash-points --target-dir target/crash-points --test kill_boundaries` (its own target directory, so that the
 pausing build never replaces `target/release/pqaa`).
