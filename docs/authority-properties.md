@@ -115,8 +115,14 @@ surviving recorded witness, and a retired replica that still exists is marked an
 then on (R3a; `review_f1_*`, `review_f2_*`, `crash_during_retirement_of_a_witness`). G3 breaks
 the rule with an empty intersection (copies of `p` and `w`, originals retired): retiring both
 originals is now refused, and retiring a reachable original marks it
-(`g3_copy_and_retire_is_refused`). Not closed: a retired replica that could not be reached
-when it was retired, if it ever returns, and a whole-host clone (R3b, design only).
+(`g3_copy_and_retire_is_refused`). A second independent review then found three more
+(A1-A3) and a lock-order deadlock (A4). A2 (retiring an intact witness never read it), A3 (v1
+state files let any directory count as a recorded witness) and A4 are fixed [TEST]
+(`rust/tests/phase8_review2.rs`). Not closed: a retired replica that could not be reached when
+it was retired, if it ever returns; a former witness restored from a backup taken while it was
+a witness (A1, pinned as a residual: it has no marker, and every present replica is stale); and a
+whole-host clone (R3b, design only). A1 is outside A-MONO as amended only because the
+directory had stopped being a witness when it was restored.
 
 **A-MONO, amended (Phase 8).** *Every witness is never rolled back; a witness may be lost.* Loss
 is a detected fault (a missing state file), not an undetected rollback. It used to read "at

@@ -1415,9 +1415,29 @@ impl KeyStore {
         retire: &BTreeSet<String>,
     ) -> Result<R, Error> {
         let mut warnings = self.inner.lock().unwrap_or_else(|e| e.into_inner());
-        let _locks = lock_all(self.fs.as_ref(), &self.replicas)?;
+        // Replicas being retired that still exist: locked in the same sorted pass as the
+        // configured ones (no lock-order deadlock between keys sharing directories, Phase 8
+        // second review A4), read, and merged below.
+        let retiring: Vec<PathBuf> =
+            retire.iter().map(PathBuf::from).filter(|d| self.fs.canonicalize(d).is_ok()).collect();
+        let mut to_lock = self.replicas.clone();
+        to_lock.extend(retiring.iter().cloned());
+        let _locks = lock_all(self.fs.as_ref(), &to_lock)?;
         let loaded = self.load_replicas()?;
-        let mut st = merge(&loaded)?;
+        // A replica being retired is still evidence of what it was written: its state is
+        // merged (more burnt, never less; a conflict is Equivocation), so retiring an intact
+        // witness can never lose its bindings (second review A2).
+        let mut evidence = loaded.clone();
+        for d in &retiring {
+            let p = state_file(d, &self.key_id);
+            let bytes = self.fs.read(&p).map_err(io(format!("reading {}", p.display())))?;
+            let s = bytes
+                .map(|b| State::decode(&b, &self.key_id, self.capacity()))
+                .transpose()
+                .map_err(|reason| Error::Corrupt { path: p.clone(), reason })?;
+            evidence.push(s);
+        }
+        let mut st = merge(&evidence)?;
         let missing: Vec<PathBuf> = self
             .replicas
             .iter()
@@ -1442,8 +1462,10 @@ impl KeyStore {
         // is a witness (A-MONO: never rolled back) that was in the write set. The primary
         // is replicas[0].
         let lost: Vec<PathBuf> = missing.iter().filter(|p| recorded(p)).cloned().collect();
-        let witness_survives =
-            self.replicas.iter().zip(&loaded).skip(1).any(|(p, s)| s.is_some() && recorded(p));
+        // With only v1 files nothing records the replica set, so no witness can be shown to
+        // have been written to: none counts as surviving (second review A3).
+        let witness_survives = !st.replicas.is_empty()
+            && self.replicas.iter().zip(&loaded).skip(1).any(|(p, s)| s.is_some() && recorded(p));
         if !lost.is_empty() && !witness_survives {
             return Err(Error::NoSurvivingWitness { lost, present: present() });
         }
@@ -1476,16 +1498,9 @@ impl KeyStore {
         // R3a: mark every retired replica that still exists, before the replica set that
         // drops it is written, so it can never count as a replica again (Phase 8 review F2;
         // G3 when the originals are reachable). A retire that cannot mark fails closed.
-        for r in retire {
-            let dir = PathBuf::from(r);
-            if self.fs.canonicalize(&dir).is_err() {
-                continue; // gone: nothing to mark
-            }
-            let _lock = self
-                .fs
-                .lock(&dir.join(LOCK_FILE))
-                .map_err(io(format!("locking {} (to retire)", dir.display())))?;
-            let m = retired_marker(&dir, &self.key_id);
+        // Replicas that no longer exist are not in `retiring`: nothing to mark.
+        for dir in &retiring {
+            let m = retired_marker(dir, &self.key_id);
             durable_write(self.fs.as_ref(), &m, b"PQAA retired replica\n", 0o600)
                 .map_err(io(format!("marking {} as retired", m.display())))?;
         }
