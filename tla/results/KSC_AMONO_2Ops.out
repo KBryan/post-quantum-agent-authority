@@ -1,0 +1,40 @@
+TLC2 Version 2026.12.03.193208 (rev: 5073dc5)
+Running breadth-first search Model-Checking with fp 34 and seed -2979953750112341040 with 2 workers on 15 cores with 2731MB heap and 64MB offheap memory [pid: 27129] (Mac OS X 26.6.2 aarch64, Homebrew 17.0.21.1 64bit, MSBDiskFPSet, DiskStateQueue).
+Parsing file <repo>/tla/KeyStoreReconfig.tla
+Parsing file <repo>/tla/KeyStoreRepair.tla
+Parsing file <repo>/tla/KeyStoreSig.tla
+Parsing file <repo>/tla/KeyStore.tla
+Parsing file <tmp>/tlc-5513433902304930228/Naturals.tla (jar:file:<tools>/tla2tools.jar!/tla2sany/StandardModules/Naturals.tla)
+Parsing file <tmp>/tlc-5513433902304930228/FiniteSets.tla (jar:file:<tools>/tla2tools.jar!/tla2sany/StandardModules/FiniteSets.tla)
+Parsing file <tmp>/tlc-5513433902304930228/TLC.tla (jar:file:<tools>/tla2tools.jar!/tla2sany/StandardModules/TLC.tla)
+Parsing file <tmp>/tlc-5513433902304930228/Sequences.tla (jar:file:<tools>/tla2tools.jar!/tla2sany/StandardModules/Sequences.tla)
+Semantic processing of module Naturals
+Semantic processing of module Sequences
+Semantic processing of module FiniteSets
+Semantic processing of module TLC
+Semantic processing of module KeyStore
+Semantic processing of module KeyStoreSig
+Semantic processing of module KeyStoreRepair
+Semantic processing of module KeyStoreReconfig
+Linting of module KeyStore
+Linting of module KeyStoreSig
+Linting of module KeyStoreRepair
+Linting of module KeyStoreReconfig
+Starting... (2026-12-06 00:39:45)
+Computing initial states...
+Finished computing initial states: 1 distinct state generated at 2026-12-06 00:39:45.
+Progress(14) at 2026-12-06 00:39:49: 534,100 states generated (534,100 s/min), 239,448 distinct states found (239,448 ds/min), 101,442 states left on queue.
+Progress(23) at 2026-12-06 00:40:49: 11,098,454 states generated (10,564,354 s/min), 4,754,206 distinct states found (4,514,758 ds/min), 915,768 states left on queue.
+Progress(26) at 2026-12-06 00:41:49: 20,932,729 states generated (9,834,275 s/min), 8,608,253 distinct states found (3,854,047 ds/min), 1,200,413 states left on queue.
+Progress(29) at 2026-12-06 00:42:49: 30,599,976 states generated (9,667,247 s/min), 12,142,660 distinct states found (3,534,407 ds/min), 1,097,784 states left on queue.
+Progress(33) at 2026-12-06 00:43:49: 40,012,261 states generated (9,412,285 s/min), 15,414,905 distinct states found (3,272,245 ds/min), 617,454 states left on queue.
+Model checking completed. No error has been found.
+  Estimates of the probability that TLC did not check all reachable states
+  because two distinct states had the same fingerprint:
+  calculated (optimistic):  val = 2.5E-5
+  based on the actual fingerprints:  val = 1.0E-5
+44472042 states generated, 16898566 distinct states found, 0 states left on queue.
+The depth of the complete state graph search is 44.
+The average outdegree of the complete state graph is 1 (minimum is 0, the maximum 15 and the 95th percentile is 4).
+Finished in 04min 34s at (2026-12-06 00:44:20)
+exit=0 wall=275s

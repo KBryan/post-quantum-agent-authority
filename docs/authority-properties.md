@@ -106,7 +106,11 @@ recorded witness (`NoSurvivingWitness`, spec §7.3; R2). Evidence: [TEST] the in
 `crash_during_repair_of_a_missing_replica` (every fault point of the repairing open); [MC]
 `KeyStoreRepair.tla` (`tla/README.md` §12): `KSR_AMONO`, `KSR_AMONO_3` and
 `KSR_Adopt_Small_AP2` hold, and `KSR_Bug_RepairFromPrimary(_AP2, _P1)` violate `AP1BindR`, `AP2`
-and `P1`. The model's replica set is fixed, so only the repair case of AP1-reconfig is [MC].
+and `P1`. `KeyStoreReconfig.tla` (`tla/README.md` §13) makes the replica set a variable, so
+AP1-reconfig is [MC] for repair, retire, add and copy at small bounds. `KSC_AMONO`, `_2W`,
+`_2Ops` and `_L` hold `AP1C` and `AP2`. The controls `KSC_Bug_RetireNoGuard` (F1),
+`_NoTombstone` (F2), `_FormerPrimaryCounts` (the third review) and `_NarrowAMONO` (A-MONO before
+widening) each violate `AP1C`.
 
 The Phase 8 independent review found the rule enforced for repair only: retiring the lost
 witness while adding a new one (F1), or a witness retired earlier whose old state file was left

@@ -685,9 +685,8 @@ Not modelled: a replica set that changes (adding or retiring a replica, copying 
 and R3), and the Rust rule that a replica the state files do not record yet (a witness just
 added) may be initialised from any present replica. Every replica here is recorded. The
 Phase 8 independent review found two G2 paths in exactly that gap (F1: retire the lost
-witness and add a new one; F2: a retired witness vouches for a repair). Their fixes (a retire
-needs a surviving recorded witness; a retired replica is marked) are [TEST] only. Making the
-replica set a variable (plan §6.1) is outstanding.
+witness and add a new one; F2: a retired witness vouches for a repair). `KeyStoreReconfig.tla`
+(§13) makes the replica set a variable and model-checks those rules.
 
 All configurations: `N = 2`, two operations, at most two crashes, one restore, one backup, no
 outages, no chain sync, `MaxUpgrades = 0`. Run with `./run.sh KeyStoreRepair <config>`.
@@ -702,3 +701,72 @@ outages, no chain sync, `MaxUpgrades = 0`. Run with `./run.sh KeyStoreRepair <co
 | `KSR_Bug_RepairFromPrimary` | `BugRepairFromPrimary` | `AP1BindR` violated | violated, 10,369 distinct states, trace 12 |
 | `KSR_Bug_RepairFromPrimary_AP2` | `BugRepairFromPrimary` | `AP2` violated | violated, 680,061 distinct states, trace 24: the primary is restored to the genesis backup, the witness is wiped, `OpenRepair` merges the primary alone (`next` 0 with leaf 0 acknowledged) and leaf 0 is generated for a second op |
 | `KSR_Bug_RepairFromPrimary_P1` | `BugRepairFromPrimary` | `P1` violated | violated, 913,857 distinct states, trace 26 |
+
+## 13. KeyStoreReconfig.tla (a replica set that changes; Phase 8 plan §6.1)
+
+`KeyStoreReconfig.tla` extends `KeyStoreRepair.tla`; `KeyStore.tla`, `KeyStoreSig.tla` and
+`KeyStoreRepair.tla` are unchanged. It replaces the actions that read or write "every
+replica" with ones over a configured set that changes.
+
+- `Replicas` is the set of directories that may ever hold the key's state. The configured
+  primary `cfgP` and witnesses `cfgW` (`key.json`) are variables. `Reconfig` edits them while
+  the process is down: any primary that holds the seed, any non-empty witness set.
+  `CopyStore(s, d)` copies a seeded directory, so the copy can be configured as the primary.
+- Every state file records what the Rust format v3 records (`dmeta`): the replica set it was
+  written to, every replica ever recorded as the primary, and whether it is a retirement
+  tombstone. `WipeC` loses a state file, a tombstone included. `BackupC` and `RestoreC` carry
+  that record with the leaf state.
+- `OpenC` is the Rust open (`transact_inner`), with the repair option always offered and any
+  retire set `Ret`. It merges the configured replicas that are present and the retired ones
+  that hold state. It is enabled only if:
+  - no configured replica is a tombstone (`ReplicaRetired`);
+  - `Ret` is recorded (`InvalidArgument`);
+  - nothing recorded is neither configured nor retired (`ReplicaDropped`);
+  - when a recorded configured replica is missing, or `Ret` is not empty, a recorded witness
+    that was never recorded as the primary is present (`NoSurvivingWitness`: R2, review F1,
+    the third review).
+
+  The merge is written to every configured replica while still recording `Ret`. Then each
+  retired directory becomes a tombstone (`TombC`). Then the configured replicas are
+  rewritten with the smaller set.
+- A-MONO, widened: `RestoreC` never restores a directory ever configured as a witness
+  (`everW`), and `CopyStore` never overwrites one.
+- **`AP1C`** and **`AP1BindC`** are AP1 at the point of use: once an open has finished and the
+  store signs, the process holds every acknowledged consumption and binding, whatever the
+  replica set has become. `P1`, `P1Bound`, `CrashWaste`, `AP2` and `AP2Gen` are as before.
+
+Not modelled:
+- state files of format v1 or v2;
+- retiring a directory that cannot be reached;
+- a whole-host clone (two processes);
+- torn files;
+- the fourth review's ordering: a crash between a tombstone and the merge mattered only under
+  an A-MONO violation; it is [TEST] `crash_during_retirement_keeps_the_retired_evidence`;
+- Rust's burning of a leaf that is reserved on one replica and free on another. Like
+  `KeyStoreRepair.tla`, the merge keeps it reserved.
+
+As in §12, opens check the replicas once, while the process is down.
+
+The constants match §12, except that `Replicas = {a, b, c}` and the primary is `a`. One
+operation, at most two crashes, one reconfig, one copy, one wipe, one restore and one backup,
+unless the table says otherwise. Run with `./run.sh KeyStoreReconfig <config>`. Every run
+fits the 30-minute budget (plan §6.1 item 5).
+
+| Config | Setting | Expected | Result (TLC 2026.12.03.193208, 2 workers) |
+|---|---|---|---|
+| `KSC_AMONO` | witness `{b}` | `P1`, `P1Bound`, `CrashWaste`, `AP1C`, `AP1BindC`, `AP2`, `AP2Gen` hold | **holds** [MC]: 1,874,651 distinct states, depth 40, 26 s |
+| `KSC_AMONO_2W` | witnesses `{b, c}`, two reconfigs, no copy | as `KSC_AMONO` | **holds** [MC]: 817,302 distinct states, depth 44, 11 s |
+| `KSC_AMONO_2Ops` | two operations, one crash | as `KSC_AMONO` | **holds** [MC]: 16,898,566 distinct states, depth 44, 4 min 34 s |
+| `KSC_AMONO_L` | three crashes, two reconfigs, two wipes | as `KSC_AMONO` | **holds** [MC]: 51,964,407 distinct states, depth 54, 12 min 39 s |
+| `KSC_Can_Retired` | canary | `Can_Retired` violated (a retire completes) | violated, 27,355 distinct states, trace 10 |
+| `KSC_Can_Moved` | canary | `Can_Moved` violated (a copy becomes the primary and serves) | violated, 38,557 distinct states, trace 12 |
+| `KSC_Can_Repaired` | canary | `Can_RepairedC` violated (a wiped replica is repaired) | violated, 9,886 distinct states, trace 10 |
+| `KSC_Bug_RepairFromPrimary` | `BugRepairFromPrimary` (before R2) | `AP1C` violated | violated, 25,548 distinct states, trace 11. G2: the primary is restored to the genesis backup, the witness is wiped, and the repair merges the primary alone |
+| `KSC_Bug_RetireNoGuard` | `BugRetireNoGuard` (review F1) | `AP1C` violated | violated, 198,244 distinct states, trace 15. The witness `b` is wiped and retired while a new witness `c` is added, next to the restored primary |
+| `KSC_Bug_NoTombstone` | `BugNoTombstone` (review F2); witnesses `{b, c}`, two reconfigs | `AP1C` violated | violated, 147,726 distinct states, trace 17. `c` is retired with no tombstone, leaf 0 is acknowledged without it, and `c` is configured again. Stale, it vouches for a retire of the wiped `b` next to the restored primary |
+| `KSC_Bug_FormerPrimaryCounts` | `BugFormerPrimaryCounts` (third review) | `AP1C` violated | violated, 116,756 distinct states, trace 14. `a` is copied to `c`, rolled back, and configured as a witness of `c`. With `b` wiped, it vouches for the repair |
+| `KSC_Bug_NarrowAMONO` | `NarrowAMONO`: A-MONO before it was widened; witnesses `{b, c}`, two reconfigs | `AP1C` violated (an assumption control, not a code bug) | violated, 92,969 distinct states, trace 15. `c` is dropped from `key.json`, restored to the genesis backup while unconfigured, configured again, and with `b` wiped it vouches for the repair. Second review A1, without the retire |
+
+Each control differs from `KSC_AMONO` (or `KSC_AMONO_2W`) only in its flag. Each is
+violated by the path of the finding it names, as read from its trace.
+
