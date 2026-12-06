@@ -20,7 +20,7 @@
 (* Cryptographic assumptions (abstracted, not proved):                     *)
 (*  C1  A one-time leaf that signed one message cannot be used to sign     *)
 (*      another.  If a leaf signed two different messages, the adversary   *)
-(*      can sign ANY message on it (Forgeable; idealised, RFC 8554 §5.2    *)
+(*      can sign ANY message on it (Forgeable; idealised, RFC 8554 §5.4.1  *)
 (*      says "could potentially").                                         *)
 (*  C2  Signatures on different trees are independent (distinct I values).*)
 (*  C3  The recovery key is safe: rotation authorisations are never forged.*)
