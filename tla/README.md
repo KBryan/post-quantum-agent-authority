@@ -27,14 +27,19 @@ Running a check: `TLA2TOOLS=/path/tla2tools.jar ./run.sh KeyStore KS_AMONO` or
 - 132 results: `Version 2026.12.03.193208 (rev: 5073dc5)`, the `tla2tools.jar` asset of the TLA+
   v1.8.0 release as of 2026-12-03;
 - 22 results, every `FS_*` configuration of `FrameSigner.tla` and `KS_SINGLE`:
-  `Version 2026.12.06.191047 (rev: 5073dc5)`, the source build below. These were first produced
+  `Version 2026.12.06.191047 (rev: 5073dc5)`, the source build below, kept in the `tlc-5073dc5` release. These were first produced
   with an earlier build, `2026.12.01.201816 (rev: faafd17)`, and re-run on 2026-12-06. Every one
   reproduced its earlier result: the same verdict and exit code; for the seven that hold, the same
   distinct states and depth; for the fifteen violations, the same property and trace length.
 
-v1.8.0 is a rolling pre-release: its jar is replaced as TLA+ changes, and neither the 2026-12-03
-nor the 2026-12-01 build can still be downloaded (on 2026-12-06 it was `2026.12.06.053005`, rev `ee917f6`). To reproduce with
-the source of the main build, build TLC at `5073dc5`:
+**Getting the jar.** Download the `2026.12.06.191047 (rev: 5073dc5)` build used for the re-run
+from this repository's [`tlc-5073dc5` release](https://github.com/KBryan/post-quantum-agent-authority/releases/tag/tlc-5073dc5)
+(SHA-256 `2889a6576c1e90dbd53916051b03a5dfd2d6e0ef6a0de85976d2f8d97ae1c77c`), and save it as
+`tla/tla2tools.jar`, which git ignores.
+
+TLA+ itself publishes v1.8.0 as a rolling pre-release: its jar is replaced as TLA+ changes, and
+neither the 2026-12-03 nor the 2026-12-01 build can still be downloaded (on 2026-12-06 it was
+`2026.12.06.053005`, rev `ee917f6`). To build the same source yourself, build TLC at `5073dc5`:
 
 ```sh
 git clone https://github.com/tlaplus/tlaplus && cd tlaplus && git checkout 5073dc5
