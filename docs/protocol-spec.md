@@ -345,7 +345,9 @@ changed computation is refused even if its identifier was not changed.
   with the last reserved leaf SHOULD use `deadline = 2^64 − 1`, so a relayer that withholds it until
   its deadline passes cannot lock the account; alternatively reserve `R ≥ 2`.
 
-**Assumption A-MONO.** Every witness is never rolled back, ever; a witness may be lost. A lost
+**Assumption A-MONO.** Every witness is never rolled back, ever; a witness may be lost. A
+directory that was ever a witness of the key stays covered after it is retired: it is never
+restored from a backup (Phase 8 second review A1). A lost
 witness is a detected fault (its state file is missing, `ReplicaStateMissing` or
 `NoSurvivingWitness`), not an undetected rollback. The primary may be rolled back. (Before
 Phase 8 this read "at least one replica is never rolled back".) Restoring one replica and later the other counts as rolling back every replica, even if the two restores are far apart and from

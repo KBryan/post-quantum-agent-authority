@@ -72,11 +72,13 @@ fn review2_a2_retiring_an_intact_witness_merges_its_state() {
     assert_eq!(ks.reserve().unwrap(), 1);
 }
 
-/// A1 (RESIDUAL, pinned; asserts today's UNSAFE behaviour): as A2, but w loses its state file,
+/// A1 (A-MONO violation, pinned; asserts today's UNSAFE behaviour): A-MONO as widened in Phase 8
+/// says a former witness's directory is never restored from a backup; this test shows what
+/// happens if it is. as A2, but w loses its state file,
 /// and the restored former witness w2 vouches for the repair of w from the stale primary. Leaf 0
 /// is handed out again. Every replica present is stale, and the former witness's directory was
 /// restored from a backup taken while it was a witness, so nothing local can tell. See
-/// rust/README.md "Missing state files" (residuals).
+/// rust/README.md (residuals) and protocol-spec.md §7.3 "Assumption A-MONO".
 #[test]
 fn review2_a1_residual_restored_former_witness_vouches_for_a_repair() {
     let t = tempfile::tempdir().unwrap();

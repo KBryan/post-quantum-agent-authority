@@ -164,7 +164,8 @@ one (`review2_a3_*`).
 - A former witness whose directory is restored from a backup taken while it was a witness
   has no marker. Configured again next to a rolled-back primary whose witness is lost, it
   vouches for a repair, and a leaf is signed twice (`review2_a1_residual_*`, which pins this).
-  Never restore a witness directory from a backup, even after it has been retired.
+  This violates A-MONO, which covers a witness directory even after it is retired: never
+  restore one from a backup.
 - On Linux, a retired path that is a bind mount of a configured replica shares its lock file;
   the retiring open then blocks on its own lock or marks a live replica (both fail closed). Not
   tested (macOS has no bind mounts).
@@ -418,7 +419,7 @@ The crash test catches this (see "Sabotage checks" below).
 
 ## Threat model and assumptions
 
-- **A-MONO [ASSUMPTION]: every witness is never rolled back; a witness may be lost** (amended in Phase 8; it read "at least one replica"). If every replica is
+- **A-MONO [ASSUMPTION]: every witness is never rolled back; a witness may be lost; a directory that was ever a witness is never restored from a backup, even after it is retired** (amended in Phase 8; it read "at least one replica"). If every replica is
   restored from the same old snapshot, nothing local can detect it. The test
   `amono_all_replicas_rolled_back` demonstrates both halves:
   - Without chain sync, the store hands leaf 2 out again and binds it to a new digest.

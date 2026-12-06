@@ -49,7 +49,7 @@ The current status of each property is in [assurance-ledger.md](assurance-ledger
 |---|---|---|
 | A-HASH | SHA-256 is second-preimage and multi-target resistant at the RFC 8554 security level (≈128-bit post-quantum for M=N=32) | LMS forgeries |
 | A-KECCAK | Keccak-256 is collision resistant (EIP-712 digests, keyId, Merkle scope) | Message substitution |
-| A-MONO | Every key-store witness is never rolled back; a witness may be lost, which the store detects and refuses (spec §7.3, amended in Phase 8). The primary may be rolled back | Local leaf reuse, which enables forgery **until** the first use of that leaf lands on-chain in that account. A key registered in several accounts stays exposed in every account where the leaf is unused (spec §7.4) |
+| A-MONO | Every key-store witness is never rolled back; a witness may be lost, which the store detects and refuses (spec §7.3, amended in Phase 8). A directory that was ever a witness of the key stays covered after it is retired: it is never restored from a backup. The primary may be rolled back | Local leaf reuse, which enables forgery **until** the first use of that leaf lands on-chain in that account. A key registered in several accounts stays exposed in every account where the leaf is unused (spec §7.4) |
 | A-RNG | Seeds come from a CSPRNG | Key recovery |
 | A-ADDR | No adversary finds a secp256k1 key for a given contract address (160-bit preimage, ≈2^80 Grover) | ECDSA-first checks (ERC-8107) accept a forged controller signature |
 | A-REORG | Reorg depth ≤ the deadline/expiry slack chosen by operators | A revocation could be reorged out after the operator acted on it |

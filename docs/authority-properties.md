@@ -121,10 +121,12 @@ state files let any directory count as a recorded witness) and A4 are fixed [TES
 (`rust/tests/phase8_review2.rs`). Not closed: a retired replica that could not be reached when
 it was retired, if it ever returns; a former witness restored from a backup taken while it was
 a witness (A1, pinned as a residual: it has no marker, and every present replica is stale); and a
-whole-host clone (R3b, design only). A1 is outside A-MONO as amended only because the
-directory had stopped being a witness when it was restored.
+whole-host clone (R3b, design only). A1 is excluded by A-MONO as widened (a former witness is
+never restored from a backup); its test pins what happens when that assumption fails.
 
-**A-MONO, amended (Phase 8).** *Every witness is never rolled back; a witness may be lost.* Loss
+**A-MONO, amended (Phase 8).** *Every witness is never rolled back; a witness may be lost. A
+directory that was ever a witness of the key stays covered after it is retired: it is never
+restored from a backup.* The last sentence was added after the second review's A1. Loss
 is a detected fault (a missing state file), not an undetected rollback. It used to read "at
 least one replica is never rolled back"; the model's `AMONO` mode already fixed the designated
 witness, so the change states what was checked. With several witnesses, any surviving one is

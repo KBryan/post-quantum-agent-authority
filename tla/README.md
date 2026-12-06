@@ -668,7 +668,8 @@ The `FSF_*` configurations run with `./run.sh FrameSignerFin <Config>`.
 `KeyStoreRepair.tla` extends `KeyStoreSig.tla`, which is unchanged, with lost state files and
 their repair: the transition behind Phase 5 G2 and Phase 8 G2b, which no earlier model had.
 
-- `Witnesses`: the replicas the amended A-MONO covers ("every witness is never rolled back; a
+- `Witnesses`: the replicas the amended A-MONO covers (former witnesses are not modelled, as the
+  replica set is fixed; "every witness is never rolled back; a
   witness may be lost"). Under `RollbackMode = "AMONO"` restores exclude every witness.
 - `Wipe(r)`: replica `r` loses its state file while the process is down (bounded by
   `MaxWipes`). A running Rust store refuses at its next transaction, so this loses no step
