@@ -40,6 +40,20 @@ is a v0.1 draft that predates the current evidence labels: read its "[PROOF]" as
 `results/` (raw output of each phase), and `AGENTS.md`, `CLAUDE.md` and `.claude/` (rules for
 contributors and coding agents).
 
+## Testnet deployment
+
+The v0.1 ERC-1271 account is deployed on **Sepolia** (chain 11155111). Testnet only; not audited.
+
+| Contract | Address |
+|---|---|
+| `PQAuthorityAccount` | [`0x08a28FDF1308B7510708F1DA8Ad1bC5FdBa997CF`](https://sepolia.etherscan.io/address/0x08a28FDF1308B7510708F1DA8Ad1bC5FdBa997CF) |
+
+Its master key is an H10/W4 LMS key. The source is verified on Etherscan and Sourcify. One
+LMS-signed `execute` and a rejected replay have run against it. The record is in
+[`results/2026-12-06-sepolia-2884c03/`](results/2026-12-06-sepolia-2884c03/README.md), and the
+steps are in [`scripts/sepolia/README.md`](scripts/sepolia/README.md). The EIP-8141 frame
+accounts in `frame/` are not deployed: they need a chain that runs EIP-8141.
+
 ## Build and test
 
 ```
