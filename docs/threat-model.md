@@ -187,15 +187,15 @@ No claim is [PROOF]. Details are in [assurance-ledger.md](assurance-ledger.md).
 ### T9. Key exhaustion and signer cost (liveness)
 - The key store holds back `reserved_tail` leaves of the master for `Rotate`
   [TEST rust, MC]. Agent keys are replaced by issuing a new `Grant`.
-- *Phase 6* [TEST] ([phase6-measurements.md](phase6-measurements.md)):
-  - A frame key with `K` leaves per nonce serves `2^h / K` nonces (H20, K = 4: 262,144).
+- *Phase 6* ([phase6-measurements.md](phase6-measurements.md); measurements [TEST], derived figures [INSP]):
+  - A frame key with `K` leaves per nonce serves `2^h / K` nonces (H20, K = 4: 262,144) [INSP].
   - Leaves are lost to crashes (at most one per abandoned request, none if retried) and to
     out-of-order signing (`K` per refused nonce, T12).
   - **Cost, not leaves, limits large keys.** The state file keeps every binding and every
-    signature rewrites it on every replica, so signing slows linearly with use: an H20 key ends
-    at about 0.9 s per signature (K = 1, recovery and ERC-1271 keys) or 0.24 s (K = 4), with
-    quadratic total writes (about 20 TB per replica over an H20 K = 1 key's life). H25 is
-    impractical with this format. A signer that falls behind cannot keep up with an account's
+    signature rewrites it on every replica, so signing slows linearly with use: an H20 key with a
+    full K = 1 history takes about 0.9 s per signature [TEST]. Derived [INSP]: about 0.24 s at
+    the end of a K = 4 key, quadratic total writes (about 20 TB per replica over an H20 K = 1
+    key's life), and H25 impractical with this format. A signer that falls behind cannot keep up with an account's
     nonce rate near the end of a large key's life. Bounding the file is a design change (it
     touches the immutable-binding argument of AP1/AP2) and is not done.
 

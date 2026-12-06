@@ -48,7 +48,7 @@ not overwrite them.
 | TLC model checking (`tla/run.sh <Module> <Config>`, JDK 17, TLA+ v1.8.0 jar) | [`tla/README.md`](tla/README.md); results in `tla/results/SUMMARY.md` | 10–90 min per configuration |
 | Rust signer: tests, crash injection, real-process kill test, sabotage checks | above, and [`rust/README.md`](rust/README.md) | 60 min |
 | EELS (`eips/bogota/eip-8141` @ `52ca492`) and Nethermind (`master-71667a0`), including direct block validation through the Engine API | [`frame/README.md`](frame/README.md) "Reproduce" | 60 min EELS, 90 min Nethermind |
-| Gas benchmarks (ERC-1271 path) | [`bench/README.md`](bench/README.md) | — |
+| Gas benchmarks (ERC-1271 path) | [`bench/README.md`](bench/README.md) | 30 min (Foundry); the matrix test currently runs out of gas (`docs/research-baseline.md` §10) |
 | Phase measurements (signer cost, history, crash cost, rotation gas) | `results/2026-12-05-3b34ada/commands/`, summarised in [`docs/phase6-measurements.md`](docs/phase6-measurements.md) | 60 min Rust, 60 min EELS |
 
 The raw output of each phase records its commit, hardware and tool versions:
