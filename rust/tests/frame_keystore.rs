@@ -451,21 +451,36 @@ fn processes_frame_sign_under_kills() {
     for round in 0..8u64 {
         let jobs: Vec<(u64, [u8; 32])> =
             (0..12u32).map(|i| (3 * round + (i % 3) as u64, dg(1000 * round as u32 + i))).collect();
-        let children: Vec<_> = jobs.iter().map(|(n, d)| sign(*n, d)).collect();
-        let mut again = Vec::new();
-        for (i, (mut c, job)) in children.into_iter().zip(&jobs).enumerate() {
-            if i % 3 == 0 {
-                std::thread::sleep(std::time::Duration::from_millis(
-                    ((i * 7 + round as usize) % 16) as u64,
-                ));
-                if c.try_wait().unwrap().is_none() {
-                    c.kill().unwrap(); // SIGKILL
-                    killed += 1;
-                }
-                let _ = c.wait();
-                again.push(*job);
+        // Each target is killed by its own thread, at its delay counted from its own spawn.
+        // Killing from this thread after the round was spawned let a fast host finish the
+        // targets first, so no kill landed.
+        let (mut kills, mut waits) = (Vec::new(), Vec::new());
+        for (i, job) in jobs.iter().enumerate() {
+            let mut c = sign(job.0, &job.1);
+            if i % 3 != 0 {
+                waits.push((*job, c));
                 continue;
             }
+            let at = std::time::Duration::from_millis(((i * 7 + round as usize) % 16) as u64);
+            kills.push((
+                *job,
+                std::thread::spawn(move || {
+                    std::thread::sleep(at);
+                    let running = c.try_wait().unwrap().is_none();
+                    if running {
+                        c.kill().unwrap(); // SIGKILL
+                    }
+                    let _ = c.wait();
+                    running
+                }),
+            ));
+        }
+        let mut again = Vec::new();
+        for (job, k) in kills {
+            killed += u32::from(k.join().unwrap());
+            again.push(job);
+        }
+        for (job, c) in waits {
             let out = c.wait_with_output().unwrap();
             record(job.0, job.1, &out, &mut refused);
         }
