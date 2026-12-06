@@ -330,7 +330,11 @@ changed computation is refused even if its identifier was not changed.
   exists MUST have its state merged and then be overwritten with a retirement tombstone,
   durably and before the new replica set is written, and a retire that cannot do so MUST fail;
   every operation MUST refuse a configured replica holding the tombstone (`ReplicaRetired`).
-  State files record every replica ever recorded as the primary; such a replica MUST NOT count
+  Before any tombstone is written, the merged state MUST be written to every configured
+  replica, still recording the replicas being retired, so a crash after a tombstone loses none
+  of their state. State files record every replica ever recorded as the primary, and an open
+  MUST write back every such replica any file records (a file without roles erases none);
+  such a replica MUST NOT count
   as the surviving witness of a repair or retire, and while any present file records no roles
   (format v1 or v2), no replica counts. A replica that cannot be reached when it is retired is
   not marked and MUST NOT be configured again. This cannot help if every reachable replica was
@@ -349,7 +353,7 @@ changed computation is refused even if its identifier was not changed.
   its deadline passes cannot lock the account; alternatively reserve `R ≥ 2`.
 
 **Assumption A-MONO.** Every witness is never rolled back, ever; a witness may be lost. A
-directory that was ever a witness of the key stays covered after it is retired: it is never
+directory that was ever configured as a witness of the key (written to or not) stays covered after it is retired: it is never
 restored from a backup (Phase 8 second review A1). A lost
 witness is a detected fault (its state file is missing, `ReplicaStateMissing` or
 `NoSurvivingWitness`), not an undetected rollback. The primary may be rolled back. (Before

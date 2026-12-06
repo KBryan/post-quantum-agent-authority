@@ -124,11 +124,15 @@ a witness (A1, pinned as a residual: it has no tombstone, and every present repl
 whole-host clone (R3b, design only). A third review found that the former primary, configured
 as a witness of a copy, counted as the surviving witness although A-MONO never covered it.
 State files now record every replica ever recorded as the primary (format v3), which never
-counts; files without roles count no witness (`rust/tests/phase8_review3.rs`). A1 is excluded by A-MONO as widened (a former witness is
+counts; files without roles count no witness (`rust/tests/phase8_review3.rs`). A fourth review
+found that a pre-v3 backup of the primary erased the recorded primaries (now kept: every file's
+recorded primaries are written back), and that a crash right after a retirement tombstone lost
+the retired replica's merged state (now persisted to the configured replicas first)
+(`rust/tests/phase8_review4.rs`, `crash_during_retirement_keeps_the_retired_evidence`). A1 is excluded by A-MONO as widened (a former witness is
 never restored from a backup); its test pins what happens when that assumption fails.
 
 **A-MONO, amended (Phase 8).** *Every witness is never rolled back; a witness may be lost. A
-directory that was ever a witness of the key stays covered after it is retired: it is never
+directory that was ever configured as a witness of the key (written to or not) stays covered after it is retired: it is never
 restored from a backup.* The last sentence was added after the second review's A1. Loss
 is a detected fault (a missing state file), not an undetected rollback. It used to read "at
 least one replica is never rolled back"; the model's `AMONO` mode already fixed the designated

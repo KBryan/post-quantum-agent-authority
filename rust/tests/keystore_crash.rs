@@ -523,3 +523,69 @@ fn crash_during_keygen() {
         POLICIES.len()
     );
 }
+
+/// Fourth review: retiring an intact witness merges its state (second review A2), and that
+/// evidence must survive a crash at any point of the retire, including right after the retired
+/// replica's tombstone is durable. Setup (an A-MONO violation, so this is defence in depth):
+/// witness 2 is retired, leaf 0 is signed with the primary and witness 1, then witness 2 and
+/// the primary are restored to their state from before the signature. Witness 1, the only
+/// replica holding leaf 0, is retired with witness 2 configured, under a crash at every fault
+/// point and every power-loss model; the operator then repeats the retire. Leaf 0 is never
+/// handed out again.
+#[test]
+fn crash_during_retirement_keeps_the_retired_evidence() {
+    let fs = Arc::new(fresh());
+    let ks = open(&fs).unwrap();
+    let kid = hex::encode(ks.key_id());
+    drop(ks);
+    let state = |dir: &str| Path::new(dir).join(format!("state-{kid}.bin"));
+    let meta_path = Path::new(PRIMARY).join("key.json");
+    let meta: serde_json::Value =
+        serde_json::from_slice(&fs.read(&meta_path).unwrap().unwrap()).unwrap();
+    let set_witnesses = |f: &SimFs, ws: &[&str]| {
+        let mut m = meta.clone();
+        m["witnesses"] = serde_json::json!(ws);
+        f.restore(&meta_path, Some(serde_json::to_vec_pretty(&m).unwrap()));
+    };
+    let backup_p = fs.read(&state(PRIMARY)).unwrap();
+    let backup_w2 = fs.read(&state(W2)).unwrap();
+    let with = |f: &Arc<SimFs>, opts: &OpenOptions| {
+        KeyStore::open_with(f.clone() as Arc<dyn Vfs>, Path::new(PRIMARY), &[], opts)
+    };
+    let retire =
+        |r: &str| OpenOptions { retire_replicas: vec![PathBuf::from(r)], ..OpenOptions::default() };
+
+    set_witnesses(&fs, &[W1]);
+    let ks = with(&fs, &retire(W2)).unwrap();
+    assert_eq!(ks.reserve().unwrap(), 0);
+    ks.bind_and_sign(0, &d(1)).unwrap();
+    drop(ks);
+    fs.restore(&state(W2), backup_w2);
+    fs.restore(&state(PRIMARY), backup_p);
+    set_witnesses(&fs, &[W2]);
+    let done = SimFs::clone(&fs);
+
+    let probe = Arc::new(done.clone());
+    let start = probe.ops();
+    with(&probe, &retire(W1)).unwrap();
+    let k_total = probe.ops() - start;
+    let mut runs = 0;
+    for k in 1..=k_total + 1 {
+        for p in POLICIES {
+            let f = Arc::new(done.clone());
+            f.fail_at(Some(f.ops() + k));
+            let _ = with(&f, &retire(W1));
+            f.fail_at(None);
+            f.crash(p);
+            let ks = match with(&f, &retire(W1)) {
+                Err(Error::InvalidArgument(_)) => with(&f, &OpenOptions::default()),
+                other => other,
+            }
+            .unwrap_or_else(|e| panic!("fault {k} {p:?}: reopen failed: {e}"));
+            assert_ne!(ks.leaf_state(0).unwrap(), LeafState::Free, "fault {k} {p:?}: leaf 0 free");
+            assert_ne!(ks.reserve().unwrap(), 0, "fault {k} {p:?}: leaf 0 handed out again");
+            runs += 1;
+        }
+    }
+    eprintln!("retire-evidence fault runs: {runs}");
+}

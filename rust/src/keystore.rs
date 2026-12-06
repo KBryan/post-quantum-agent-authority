@@ -1471,6 +1471,16 @@ impl KeyStore {
             evidence.push(self.load_dir(d)?.unwrap_or(None));
         }
         let mut st = merge(&evidence)?;
+        // Every replica any file records as a former primary. `st.primaries` is `None` if a
+        // file records no roles (so no witness counts), but what the other files recorded is
+        // kept and written back, never erased (fourth review).
+        let known_primaries: BTreeSet<String> = evidence
+            .iter()
+            .flatten()
+            .filter_map(|s| s.primaries.as_ref())
+            .flatten()
+            .cloned()
+            .collect();
         let missing: Vec<PathBuf> = self
             .replicas
             .iter()
@@ -1546,6 +1556,18 @@ impl KeyStore {
         // drops it is written, so it can never count as a replica again (Phase 8 review F2;
         // G3 when the originals are reachable). A retire that cannot mark fails closed.
         // Replicas that no longer exist are not in `retiring`: nothing to mark.
+        let mut primaries = known_primaries;
+        primaries.insert(self.primary_name()?);
+        // Before any tombstone: persist the merge, which includes the retiring replicas'
+        // state, to every configured replica, still recording the retiring replicas. A crash
+        // after a tombstone then loses nothing, and the retry still finds them recorded
+        // (fourth review).
+        if !retiring.is_empty() {
+            let mut keep = st.clone();
+            keep.replicas.extend(self.replica_names.iter().cloned());
+            keep.primaries = Some(primaries.clone());
+            self.write_all(&keep)?;
+        }
         for dir in &retiring {
             let m = state_file(dir, &self.key_id);
             let mut tomb = RETIRED_MAGIC.to_vec();
@@ -1554,7 +1576,7 @@ impl KeyStore {
                 .map_err(io(format!("marking {} as retired", m.display())))?;
         }
         st.replicas = self.replica_names.clone();
-        st.primaries.get_or_insert_with(BTreeSet::new).insert(self.primary_name()?);
+        st.primaries = Some(primaries);
         let diverged = |s: &Option<State>| s.as_ref().map(State::leaves) != Some(st.leaves());
         if loaded.iter().any(diverged) {
             if loaded.iter().any(|s| s.as_ref().map(|s| s.next) != Some(st.next)) {

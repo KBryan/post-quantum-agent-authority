@@ -145,8 +145,11 @@ Two rules make retiring safe (Phase 8, R2 and R3a):
   rolled back is G2 again (`review_f1_*` in `tests/phase8_g2_generalisation.rs`). With one
   witness, a witness whose disk died therefore cannot be retired, and the key is lost.
 - **A retired replica that still exists is destroyed as a replica.** The retiring open
-  overwrites its state file with a tombstone (`PQAARTRD ‖ keyId`), durably and under its lock,
-  after merging what it held and before writing the smaller replica set; if it cannot, the
+  merges what it held, writes that merge to every configured replica (still recording the
+  replicas being retired, so a crash after the next step loses nothing:
+  `crash_during_retirement_keeps_the_retired_evidence`), then overwrites the retired
+  replica's state file with a tombstone (`PQAARTRD ‖ keyId`), durably and under its lock,
+  and only then writes the smaller replica set; if it cannot, the
   retire fails. Every operation refuses a configured replica holding the tombstone
   (`ReplicaRetired`). Deleting the tombstone only leaves a lost replica, which vouches for
   nothing. So a retired witness can never vouch for a later repair (`review_f2_*`,
@@ -155,7 +158,8 @@ Two rules make retiring safe (Phase 8, R2 and R3a):
 - **A former primary is never a witness.** State files (format v3) record every replica ever
   recorded as the primary. Such a replica never counts as the surviving witness, whatever it
   is configured as now: it was not covered by A-MONO when it was the primary
-  (`review3_former_primary_*`). Files of format v1 or v2 record no roles; while any is present,
+  (`review3_former_primary_*`). Every open writes back every former primary that any file
+  records; a file without roles (a pre-v3 backup) erases none (`review4_*`). Files of format v1 or v2 record no roles; while any is present,
   no witness counts, so a repair or retire is refused until an ordinary open (nothing missing)
   has rewritten every file as v3 (`review3_v2_files_count_no_witness_until_rewritten`).
 
@@ -431,7 +435,7 @@ The crash test catches this (see "Sabotage checks" below).
 
 ## Threat model and assumptions
 
-- **A-MONO [ASSUMPTION]: every witness is never rolled back; a witness may be lost; a directory that was ever a witness is never restored from a backup, even after it is retired** (amended in Phase 8; it read "at least one replica"). If every replica is
+- **A-MONO [ASSUMPTION]: every witness is never rolled back; a witness may be lost; a directory that was ever configured as a witness (written to or not) is never restored from a backup, even after it is retired** (amended in Phase 8; it read "at least one replica"). If every replica is
   restored from the same old snapshot, nothing local can detect it. The test
   `amono_all_replicas_rolled_back` demonstrates both halves:
   - Without chain sync, the store hands leaf 2 out again and binds it to a new digest.
@@ -456,7 +460,7 @@ The crash test catches this (see "Sabotage checks" below).
 
 ## What is tested vs assumed
 
-`cargo test --release` runs 128 tests in about 35 s. Two reproduce open findings and assert today's unwanted behaviour: G1 and G4 (`tests/phase5_open_findings.rs`). G2, G2b and G3 (for reachable originals) are fixed (Phase 8, R2 and R3a): their tests are regression tests (`g3_copy_and_retire_is_refused`, and the review's `review_f1_*`/`review_f2_*`) (`g2_repair_from_a_rolled_back_primary_is_refused`, `tests/phase8_g2_generalisation.rs`, `tests/phase8_review2.rs`, `tests/phase8_review3.rs`), and `residual_backup_from_before_the_first_witness_is_not_detected` and `review2_a1_residual_restored_former_witness_vouches_for_a_repair` pin the documented residuals. Two bound G3 (`tests/phase8_g3_bounds.rs`): a copy that keeps the original witness fails closed, and a whole-host clone cannot be detected locally. Each property test counts
+`cargo test --release` runs 132 tests in about 35 s. Two reproduce open findings and assert today's unwanted behaviour: G1 and G4 (`tests/phase5_open_findings.rs`). G2, G2b and G3 (for reachable originals) are fixed (Phase 8, R2 and R3a): their tests are regression tests (`g3_copy_and_retire_is_refused`, and the review's `review_f1_*`/`review_f2_*`) (`g2_repair_from_a_rolled_back_primary_is_refused`, `tests/phase8_g2_generalisation.rs`, `tests/phase8_review2.rs`, `tests/phase8_review3.rs`, `tests/phase8_review4.rs`), and `residual_backup_from_before_the_first_witness_is_not_detected` and `review2_a1_residual_restored_former_witness_vouches_for_a_repair` pin the documented residuals. Two bound G3 (`tests/phase8_g3_bounds.rs`): a copy that keeps the original witness fails closed, and a whole-host clone cannot be detected locally. Each property test counts
 once. The real-process kill test needs a test-only feature and adds 3:
 `cargo test --release --features crash-points --target-dir target/crash-points --test kill_boundaries` (its own target directory, so that the
 pausing build never replaces `target/release/pqaa`).
@@ -528,6 +532,8 @@ Phase 4 mutations, each made by hand in `rust/`, run, then reverted:
 | Second review A2: a retired replica's state not merged | `cargo test --release --no-fail-fast --test phase8_review2` | `review2_a2_*` fails |
 | Second review A3: v1-only stores count a present witness as surviving | same | `review2_a3_*` fails |
 | Second review A4: the retired directory locked after the sorted pass | same | `review2_a4_*` fails (timeout: deadlock) |
+| Fourth review: retire writes tombstones before persisting the merge | `cargo test --release --no-fail-fast` | `crash_during_retirement_keeps_the_retired_evidence` fails |
+| Fourth review: a file without roles erases the recorded primaries | same | both `review4_pre_v3_*` and `review4_former_primary_*` fail |
 | Third review: a former primary counts as a surviving witness | `cargo test --release --no-fail-fast` | both `review3_former_primary_*` fail |
 | Third review: roles not required (v2 files count a witness) | same | `review3_v2_files_count_no_witness_until_rewritten` fails |
 | Third review: no tombstone written on retire | same | 8 fail, including `review3_deleting_a_tombstone_*`, `review_f2_*`, `g3_copy_and_retire_is_refused`, `crash_during_retirement_of_a_witness` |
