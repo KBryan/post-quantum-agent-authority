@@ -95,3 +95,9 @@ The raw output of each phase records its commit, hardware and tool versions:
   **[ASSUMED]** unverified; **[PROOF]** machine-checked proof (no claim here is [PROOF]; see the
   ledger for what it would require).
 - Do not invent cryptography: LMS is RFC 8554 / NIST SP 800-208 and is checked against the RFC test vectors.
+
+## License
+
+MIT; see [LICENSE](LICENSE). The vendored ERC-8001 and ERC-8107 sources under
+`contracts/external/` and `contracts/errata/erc8001/` keep their upstream CC0-1.0 licence, as
+their SPDX headers state. Git submodules under `contracts/lib/` keep their own licences.
