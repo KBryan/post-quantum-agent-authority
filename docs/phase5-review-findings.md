@@ -188,8 +188,8 @@ attests that it is destroyed.
 
 **Fix (Phase 8).** Not the attestation suggested above (an operator attestation is what G2 showed to be unsafe).
 Instead: a retire needs a recorded witness that stays configured and has its state file (R2, AP1-reconfig), so
-retiring both originals from the copy is refused; and a retired replica that still exists is marked
-`retired-<keyId>`, durably and before the new replica set is written, and refused from then on (R3a). Retiring the
+retiring both originals from the copy is refused; and a retired replica that still exists has its state merged and
+overwritten with a tombstone, durably and before the new replica set is written, and is refused from then on (R3a). Retiring the
 original primary from a copy that keeps the original witness therefore stops the original at its next operation.
 Not closed: originals that cannot be reached when they are retired (they are not marked) and a whole-host clone.
 
@@ -198,11 +198,13 @@ Not closed: originals that cannot be reached when they are retired (they are not
 **Phase 8 independent review.** It found two more ways to reach G2 through retire, which the R2 commit alone left
 open: F1, retiring the lost witness and adding a new one in one open, and F2, a witness retired earlier whose old
 state file vouches for a repair. Both are closed by the same two rules (`review_f1_*`, `review_f2_*` in
-`rust/tests/phase8_g2_generalisation.rs`).
+`rust/tests/phase8_g2_generalisation.rs`). A second review found A1-A4 and a third review found that a former primary
+configured as a witness could vouch; see `docs/authority-properties.md` §2 and `rust/tests/phase8_review2.rs`,
+`phase8_review3.rs`.
 
 **Bounds of G3 (reproduced after Phase 7, `rust/tests/phase8_g3_bounds.rs`).**
 - A copy of the key directory that keeps the original witness is fenced by that witness. The copy is refused
-  until the original is retired from it. After that the original is refused (since R3a by its retirement marker),
+  until the original is retired from it. After that the original is refused (since R3a by its retirement tombstone),
   and no leaf is handed out twice (`copy_instead_of_move_with_shared_witness_fails_closed`).
 - A clone of the primary and the witness at the same paths (a whole-host clone) cannot be told apart locally.
   Original and clone each open without a warning and sign the same leaf for different digests

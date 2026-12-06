@@ -309,7 +309,7 @@ changed computation is refused even if its identifier was not changed.
   operator MAY repair it explicitly (copy the state from the other replicas). The repair names
   each replica it may rewrite, applies to that one open, and SHOULD NOT be part of a call that
   signs. A replica the state files record (one that was written to) MUST be repaired only if a
-  recorded witness still has its state file; if only the primary does, the store MUST refuse
+  recorded witness that was never recorded as the primary still has its state file; if only the primary does, the store MUST refuse
   (`NoSurvivingWitness`) and no option overrides it. Nothing local can show that the primary
   was not rolled back, and the on-chain nonce does not show a signature that was released but
   not included (a fee variant, a signature held by a relayer, a lost race). The key must then
@@ -327,9 +327,12 @@ changed computation is refused even if its identifier was not changed.
   operator MAY retire a replica that is really gone, explicitly and for one open. A retire MUST
   be refused (`NoSurvivingWitness`) unless a recorded witness that stays configured has its
   state file, whatever other options are given (AP1-reconfig). A retired replica that still
-  exists MUST be marked as retired, durably and before the new replica set is written, and a
-  retire that cannot mark it MUST fail; every operation MUST refuse a configured replica that
-  carries the mark (`ReplicaRetired`). A replica that cannot be reached when it is retired is
+  exists MUST have its state merged and then be overwritten with a retirement tombstone,
+  durably and before the new replica set is written, and a retire that cannot do so MUST fail;
+  every operation MUST refuse a configured replica holding the tombstone (`ReplicaRetired`).
+  State files record every replica ever recorded as the primary; such a replica MUST NOT count
+  as the surviving witness of a repair or retire, and while any present file records no roles
+  (format v1 or v2), no replica counts. A replica that cannot be reached when it is retired is
   not marked and MUST NOT be configured again. This cannot help if every reachable replica was
   rolled back to before the dropped replica was added (A-MONO). Since a recorded replica is identified by
   its location, a copy of a key's directory also refuses to open: it would be a second store for

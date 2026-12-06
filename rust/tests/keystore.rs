@@ -550,10 +550,12 @@ fn a_witness_can_be_retired_while_another_survives() {
     let ks = KeyStore::open_dir_with(&env.primary, &[], &retire(&[&env.witness])).unwrap();
     assert_eq!(ks.reserve().unwrap(), 0);
     drop(ks);
-    let marker = std::fs::read_dir(&env.witness)
+    let wp = std::fs::read_dir(&env.witness)
         .unwrap()
-        .any(|e| e.unwrap().file_name().to_str().unwrap().starts_with("retired-"));
-    assert!(marker, "the retired witness is marked");
+        .map(|e| e.unwrap().path())
+        .find(|p| p.file_name().unwrap().to_str().unwrap().starts_with("state-"))
+        .unwrap();
+    assert_eq!(&std::fs::read(wp).unwrap()[..8], b"PQAARTRD", "the retired witness is marked");
     let r = KeyStore::open_dir(&env.primary, std::slice::from_ref(&env.witness));
     assert!(matches!(r, Err(Error::ReplicaRetired { .. })), "{r:?}");
 
@@ -602,7 +604,7 @@ fn copied_key_directory_is_refused() {
 }
 
 /// State files written before the replica set was recorded (v1) still open, without a
-/// warning, and are rewritten as v2.
+/// warning, and are rewritten as v3 (replica set and recorded primaries).
 #[test]
 fn v1_state_files_are_upgraded() {
     use sha2::{Digest, Sha256};
@@ -611,13 +613,18 @@ fn v1_state_files_are_upgraded() {
     ks.bind_and_sign(n, &d(1)).unwrap();
     let paths = [state_path(&env.primary, &ks), state_path(&env.witness, &ks)];
     drop(ks);
-    let section: usize = 4 + [&env.primary, &env.witness]
-        .iter()
-        .map(|p| 4 + canon(p).to_str().unwrap().len())
-        .sum::<usize>();
+    // The replica section, then the primaries section (the primary only).
+    let section: usize = 4
+        + [&env.primary, &env.witness]
+            .iter()
+            .map(|p| 4 + canon(p).to_str().unwrap().len())
+            .sum::<usize>()
+        + 4
+        + 4
+        + canon(&env.primary).to_str().unwrap().len();
     for p in &paths {
         let b = std::fs::read(p).unwrap();
-        assert_eq!(&b[..8], b"PQAAST02");
+        assert_eq!(&b[..8], b"PQAAST03");
         let mut v1 = b[..b.len() - 32 - section].to_vec();
         v1[..8].copy_from_slice(b"PQAAST01");
         let sum: [u8; 32] = Sha256::digest(&v1).into();
@@ -627,7 +634,7 @@ fn v1_state_files_are_upgraded() {
     let ks = reopen(&env);
     assert!(ks.take_warnings().is_empty());
     for p in &paths {
-        assert_eq!(&std::fs::read(p).unwrap()[..8], b"PQAAST02", "{}", p.display());
+        assert_eq!(&std::fs::read(p).unwrap()[..8], b"PQAAST03", "{}", p.display());
     }
     assert_eq!(ks.leaf_state(0).unwrap(), LeafState::Bound(d(1)));
     assert_eq!(ks.reserve().unwrap(), 1);

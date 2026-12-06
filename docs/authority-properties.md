@@ -120,8 +120,11 @@ originals is now refused, and retiring a reachable original marks it
 state files let any directory count as a recorded witness) and A4 are fixed [TEST]
 (`rust/tests/phase8_review2.rs`). Not closed: a retired replica that could not be reached when
 it was retired, if it ever returns; a former witness restored from a backup taken while it was
-a witness (A1, pinned as a residual: it has no marker, and every present replica is stale); and a
-whole-host clone (R3b, design only). A1 is excluded by A-MONO as widened (a former witness is
+a witness (A1, pinned as a residual: it has no tombstone, and every present replica is stale); and a
+whole-host clone (R3b, design only). A third review found that the former primary, configured
+as a witness of a copy, counted as the surviving witness although A-MONO never covered it.
+State files now record every replica ever recorded as the primary (format v3), which never
+counts; files without roles count no witness (`rust/tests/phase8_review3.rs`). A1 is excluded by A-MONO as widened (a former witness is
 never restored from a backup); its test pins what happens when that assumption fails.
 
 **A-MONO, amended (Phase 8).** *Every witness is never rolled back; a witness may be lost. A
@@ -189,8 +192,8 @@ excludes a second store made by a permitted procedure only where the store can r
 copied key directory that keeps the original witness is refused (`copy_instead_of_move_with_shared_witness_fails_closed`).
 It cannot exclude a whole-host clone of every replica, which no local check can tell apart
 (`whole_host_clone_is_indistinguishable_locally`), nor a copy whose originals could not be
-reached when they were retired (they are not marked). A copy whose originals were reachable
-when retired is closed by the marker (G3, Phase 8 R3a).
+reached when they were retired (they hold no tombstone). A copy whose originals were reachable
+when retired is closed by the tombstone (G3, Phase 8 R3a).
 
 Generation includes values that are never released. Stating the property over generation rather than observation makes it independent of the observation boundary: logs, crash dumps, temporary storage. What a compromised process sees cannot then be a second value.
 
