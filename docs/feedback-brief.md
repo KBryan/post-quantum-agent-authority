@@ -10,7 +10,8 @@ built on LMS (RFC 8554), a stateful hash-based signature scheme. It has three pa
 
 - **A key store** (`rust/`, `pqaa`). It signs with LMS one-time keys and is built so that no
   one-time key signs two different messages, through crashes, restores from backup, concurrent
-  requests and operator procedures. This is the part with the most evidence, and it does not
+  requests and operator procedures, provided no witness replica is ever rolled back (A-MONO,
+  §5.1). This is the part with the most evidence, and it does not
   depend on EIP-8141.
 - **EIP-8141 frame accounts** (`frame/`). They verify an LMS signature in a `VERIFY` frame,
   and run on EELS (`eips/bogota/eip-8141` @ `52ca492`) and on Nethermind (`master-71667a0`).
@@ -79,7 +80,7 @@ Two points from this work may still be useful to you:
   - For leanSPHINCS, the EIP says each further signature from a reused FORS instance weakens
     it.
   - For LMS, one reused one-time key can be enough: two signatures on one LM-OTS key let an
-    attacker "potentially generate a forged signature of a third message" (RFC 8554 §5.2).
+    attacker "potentially generate a forged signature of a third message" (RFC 8554 §5.4.1).
 
   The evidence in §5.1 is about keeping that state correct.
 - **Stateful schemes as contract verifiers.** Our LMS verifier hashes only through the SHA-256
@@ -97,8 +98,11 @@ From `docs/stateful-signer-security.md` §1:
 
 The protocol and the account can bind each signature to one `(chain, sender, nonce, frames,
 fees)` and consume each nonce once per chain history [SPEC]. A verifier that admits only leaves
-in a range derived from the nonce makes a double-signed leaf harmless once its nonce is final
-[MC]. Nothing on chain stops a signer from signing twice, or a reorg from un-consuming a nonce.
+in a range derived from the nonce confines each leaf to one nonce. Once that nonce is consumed
+on every fork the adversary can still produce (in practice, once it is final), a double-signed
+leaf authorises no further transaction, even if its two signatures let an attacker forge more
+[MC]. This holds within one `(chain, sender)` key namespace (requirement 2). Nothing on chain
+stops a signer from signing twice, or a reorg from un-consuming a nonce.
 
 Five requirements follow (same document, §1). For each, the document shows a counterexample
 or a failed test when it is missing:
@@ -229,8 +233,10 @@ From `docs/assurance-ledger.md` §6, §7 and §9:
 
 ## 7. Questions
 
-1. **Signer responsibility.** Is it right that nothing in the protocol can record that a
-   one-time key was used, so that reuse protection lives entirely in the signer (§4)? Is
+1. **Signer responsibility.** Two kinds of reuse differ here. The protocol prevents repeated
+   on-chain authorisation: each nonce is consumed once, and the range check confines a leaf to
+   its nonce (§4). Is it right that nothing in the protocol can prevent cryptographic reuse, a
+   one-time key signing two messages, so that this protection lives entirely in the signer? Is
    there a mechanism we missed? Would a sentence on stateful schemes, next to "leanSPHINCS
    Signature Limit", be useful in Security Considerations?
 2. **The range check under proof frames.** With the signature list, our account reads the leaf
