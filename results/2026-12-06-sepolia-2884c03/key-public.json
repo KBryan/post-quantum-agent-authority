@@ -1,0 +1,10 @@
+{
+  "keyId": "0x972eff6aac08db3db75d7f1e3533706835f0cb27858143d1107e1da9ce547bcb",
+  "publicKey": "0x0000000100000006000000038902cb65f030051fa17e39ce86a05781d7f43942051c95079dd370e1b0ffc0177bae91ff476fd8eb8b29f358d8662442",
+  "lmsType": "LMS_SHA256_M32_H10",
+  "otsType": "LMOTS_SHA256_N32_W4",
+  "h": 10,
+  "w": 4,
+  "signatureLength": 2512,
+  "reservedTail": 1
+}

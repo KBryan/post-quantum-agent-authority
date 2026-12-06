@@ -26,8 +26,9 @@ What it does not cover:
 ## Steps
 
 Needs Foundry v1.8.5, Rust 1.89 or later, `jq`, a Sepolia RPC URL (`SEPOLIA_RPC_URL`), and
-Sepolia ETH in the deployer account. The rehearsal below used 3,487,396 gas for the deployment
-and 259k–276k gas per smoke `execute`.
+Sepolia ETH in the deployer account. On Sepolia (2026-12-06) the deployment used 24,695,132 gas
+and the smoke `execute` 349,889. The local rehearsal below used far less, because anvil applies
+Osaka pricing (step 4).
 
 1. **Deployer key, into Foundry's encrypted keystore** (it asks for the key and a password):
 
@@ -55,17 +56,25 @@ and 259k–276k gas per smoke `execute`.
    ```
    cd contracts
    PQAA_MASTER_KEY_ID=<keyId> forge script script/DeploySepolia.s.sol \
-     --rpc-url "$SEPOLIA_RPC_URL" --account pqaa-sepolia --broadcast
+     --rpc-url "$SEPOLIA_RPC_URL" --account pqaa-sepolia --broadcast --skip-simulation
    ```
+
+   `--skip-simulation` makes the Sepolia node estimate the gas. Without it, forge sets the gas
+   limit from a local simulation under Osaka rules (`evm_version = "osaka"`). Sepolia charges
+   far more for contract creation (a fork after Osaka), so that limit runs out: forge estimated
+   4.5M gas, but the deployment needs about 24.7M (`results/2026-12-06-sepolia-2884c03/`).
 
    It prints the account's address. Forge keeps the transaction record in
    `contracts/broadcast/DeploySepolia.s.sol/11155111/run-latest.json`, which git ignores.
 
-5. **Verify the source** (optional; Sourcify needs no API key). This step was not rehearsed:
+5. **Verify the source.** Sourcify needs no API key; Etherscan needs `ETHERSCAN_API_KEY`:
 
    ```
    forge verify-contract <address> src/PQAuthorityAccount.sol:PQAuthorityAccount \
      --chain sepolia --verifier sourcify \
+     --constructor-args $(cast abi-encode "f(bytes32)" <keyId>)
+   forge verify-contract <address> src/PQAuthorityAccount.sol:PQAuthorityAccount \
+     --chain sepolia --verifier etherscan --watch \
      --constructor-args $(cast abi-encode "f(bytes32)" <keyId>)
    ```
 
@@ -89,6 +98,14 @@ and 259k–276k gas per smoke `execute`.
 
    Contract addresses, transaction hashes and the deployer's address are public on chain.
    Nothing else in these files is secret, but read them before committing.
+
+## Sepolia deployment (2026-12-06)
+
+The account is at [`0x08a28FDF1308B7510708F1DA8Ad1bC5FdBa997CF`](https://sepolia.etherscan.io/address/0x08a28FDF1308B7510708F1DA8Ad1bC5FdBa997CF).
+Its source is verified on Etherscan and Sourcify, and the smoke test passed. The record is in
+[`results/2026-12-06-sepolia-2884c03/`](../../results/2026-12-06-sepolia-2884c03/README.md). It
+also covers the first attempt, which ran out of gas before `--skip-simulation` was added, and one
+deviation: the witness was on the same disk as the primary.
 
 ## Rehearsal (2026-12-06, local)
 
