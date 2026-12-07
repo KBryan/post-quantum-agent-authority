@@ -352,6 +352,11 @@ key, or with a `rotate` gas limit below what `rotate` uses.
    the retiring and the recovery key, and a minimum gas limit. It cannot see the retired set. Advisory only.
 3. **Document it.** `frame/ROTATION.md` says it already: sign only rotations whose `rotate` will succeed.
 
+**Owner decision (2026-12-06).** Option 1. Design, for approval: `docs/phase8-g5r-design.md`. The recovery VERIFY
+applies `rotate`'s key checks through one shared function, and requires the `rotate` frame's execution and state gas
+limits to cover `rotate`. [MC] `tla/RecoveryReplay.tla` (`tla/README.md` §19): with all five prechecks no signed
+rotation is included twice; without any one of them, one is (`RV_Bug_*`). Not built yet.
+
 ### G4 (low, fixed in Phase 8 by G4-a): a rotation that lands at another nonce leaves the new key unusable
 
 **Finding.** The rotation signer does not check that the transaction's nonce + 1 equals the new key's `startNonce`.
