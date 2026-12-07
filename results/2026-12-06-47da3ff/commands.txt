@@ -1,0 +1,7 @@
+git worktree add --detach <scratch>/wt-s1b-neg 07e5da3; git checkout 6c0acce -- frame/eels_phase8_s1.py
+eels/.venv/bin/python frame/eels_phase8_s1.py                      # negative-control/
+git worktree add --detach <scratch>/wt-s1b-run 47da3ff; (cd rust && cargo build --release)
+eels/.venv/bin/python frame/{eels_run,eels_strategy_b,eels_rotation,eels_rotation_b,eels_phase5_review,eels_phase8_s1,rust_signer_e2e}.py
+eels/.venv/bin/python frame/nethermind_run.py chainspec --spaceneth spaceneth.json
+docker run --rm -d --name pqaa-s1b -p 127.0.0.1:8546:8545 -v <worktree>/frame/results/nethermind:/pqaa nethermindeth/nethermind:master-71667a0 --config spaceneth --Init.ChainSpecPath /pqaa/chainspec.json --JsonRpc.Host 0.0.0.0 --JsonRpc.EnabledModules Eth,Net,Web3,TxPool,Debug,Trace
+eels/.venv/bin/python frame/nethermind_run.py send --rpc http://127.0.0.1:8546   # then compare, negatives, rotation, rotation --strategy b, sponsor-sig

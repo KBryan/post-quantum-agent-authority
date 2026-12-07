@@ -31,7 +31,7 @@ in this repository, where the reproduction column says so.
 | G1 | medium | AP6 | Equivocation in a recovery store loses recovery for good | **fixed in Phase 8** (G1-a, opt-in burn) |
 | G3 | medium | one-time use | Copying a key and witness, then retiring the originals while they exist, forks the store | documented; open |
 | G5 | medium | AP6 | An attacker can exhaust a recovery tree smaller than the operational tree's nonce count | documented; open |
-| S1 | low | AP7 | Extra empty-`msg` ARBITRARY entries are not committed and can be rewritten by anyone | documented; open |
+| S1 | low | AP7 | Extra empty-`msg` ARBITRARY entries are not committed and can be rewritten by anyone | **fixed in Phase 8**, with S1b (explicit `msg`, strategy B and RB) |
 | G4 | low | AP6 (liveness) | A rotation that lands at another nonce leaves the new key unusable; the documented fix was circular | **fixed in Phase 8** (G4-a, n0 bound at the first signature) |
 | S2 | info | — | The retired-tree slot formula was written ambiguously | documented |
 | G6 | info | AP6 | The sponsor-griefing cost was overstated | documented |
@@ -269,7 +269,7 @@ bytes is free (`reused`). A new leaf is spent only when the digest changes. Corr
 
 Cases: `frame/eels_phase5_review.py` (18 cases, all as expected on EELS @ `52ca4927`).
 
-### S1 (low, open): extra signature entries can be rewritten by anyone
+### S1 (low, fixed in Phase 8, with S1b): extra signature entries can be rewritten by anyone
 
 **Finding.** The accounts check only signature entry 0 (strategy B commits only scheme, `msg` and length of the
 others), and none refuses additional entries. EELS's canonical hash replaces the bytes of every empty-`msg` entry by
@@ -285,6 +285,25 @@ can be fed attacker bytes, and wallets that track transactions by hash can be co
 sponsor entries keep working.
 
 **Regression test.** A1 rejected, with the EOA-sponsor and SigSponsor controls still included.
+
+**Fixed (Phase 8).** All four frame accounts (`PqaaFrameAccount`, `B`, `R` and `RB`, which postdates this
+remediation text) revert when an entry after entry 0 is ARBITRARY with an empty `msg` (`frame/yul/unbound_entries.yul`).
+`SIGPARAM` `msg` is 0 exactly when the `msg` is empty: an explicit all-zero `msg` is invalid [SPEC: EELS `52ca492`
+`validate_signature`]. secp256k1 and P256 entries pass. [TEST] `frame/eels_phase8_s1.py`: the rewrite is now rejected on
+every account and on the recovery path of R and RB, while an unused secp256k1 entry, and an explicit-`msg` entry under
+the canonical hash, stay included. The same assertions fail on the earlier bytecode in exactly those 13 cases (negative
+control). A1 and R6 of `eels_phase5_review.py` now assert rejection. The EELS frame, negative, strategy B, rotation and
+rotation-B suites, the Rust signer end to end, and Nethermind `master-71667a0` (`send`, `compare`, `negatives`,
+`rotation`, `rotation --strategy b`, `sponsor-sig`) agree; Nethermind did not run the new S1 cases (no harness). Gas:
++59 per VERIFY frame with one signature entry. Raw output: `results/2026-12-06-07e5da3/`.
+
+**S1b (found in Phase 8, fixed).** Under strategy B and on RB's operational path, the LMS signature covers `D`, which
+commits an entry's scheme, `msg` and length, not its bytes. An ARBITRARY entry with an *explicit* `msg` could therefore
+also be rewritten by a third party. Under the canonical hash those bytes are committed. Owner decision: B and RB refuse
+every ARBITRARY entry after entry 0, whatever its `msg`; A and R keep the S1 rule. [TEST] `B_S1b_*` and `RB_S1b_*` in
+`eels_phase8_s1.py` assert rejection; on the S1-only bytecode the same assertions fail in exactly those 4 cases.
+Explicit-`msg` ARBITRARY entries are no longer usable on B and RB (none was used). Same gas (+59). Raw output:
+`results/2026-12-06-47da3ff/`.
 
 ### S2 (info, documented)
 

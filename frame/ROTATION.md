@@ -211,6 +211,8 @@ The cases are in `eels_rotation.py` (`results/eels-rotation.csv`).
 
 ## Cost
 
+**Since the S1 fix (Phase 8)** every VERIFY frame costs **59 gas more** than the figures below, which were measured before it and are kept as the reference output. With one signature entry the check is one `TXPARAM` and an empty loop; each further entry adds two `SIGPARAM`s. Measured: `results/2026-12-06-07e5da3/`.
+
 EELS, `results/eels-rotation-gas.csv`:
 
 | | H5/W2 | H10/W4 |
@@ -332,8 +334,9 @@ includes it with that frame failing (found while testing).
     one-time-key reuse.
   - A tree must back one account only. `D` binds the sender, so a signature is never accepted
     by another account, but the accounts' windows would overlap in the signer.
-  - Others can set what `D` leaves out: the priority fee up to the cap, other `ARBITRARY`
-    entries' bytes, and an empty versus an explicit sender target (`STRATEGY_B.md`).
+  - Others can set what `D` leaves out: the priority fee up to the cap, and an empty versus an
+    explicit sender target (`STRATEGY_B.md`). `ARBITRARY` entries after entry 0, whose bytes
+    `D` also leaves out, are refused on the operational path (Phase 8, S1 and S1b).
   - Large frame data raises the operational VERIFY's gas: `D` hashes every frame's data
     inside VERIFY. The VERIFY gas limit is in `D`, so the signer must budget for it.
 

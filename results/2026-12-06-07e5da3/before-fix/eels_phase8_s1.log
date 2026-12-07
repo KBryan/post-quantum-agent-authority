@@ -1,0 +1,25 @@
+WARNING:T8N:Transaction 0 failed: FrameTransactionExecutionError('VERIFY frame failed')
+WARNING:T8N:Transaction 0 failed: FrameTransactionExecutionError('VERIFY frame failed')
+ok  A_S1_original_empty_msg_entry got ('included', 'aaaaaaaa') expected ('included', 'aaaaaaaa')
+ok  A_S1_empty_msg_entry_rewritten_by_third_party got ('included', 'bbbbbbbb') expected ('included', 'bbbbbbbb')
+ok  A_explicit_msg_entry_original_control got ('included', 'aaaaaaaa') expected ('included', 'aaaaaaaa')
+ok  A_explicit_msg_entry_rewritten_is_rejected_control got ('rejected', None) expected ('rejected', None)
+ok  A_secp256k1_entry_control got included expected included
+ok  R_S1_original_empty_msg_entry got ('included', 'aaaaaaaa') expected ('included', 'aaaaaaaa')
+ok  R_S1_empty_msg_entry_rewritten_by_third_party got ('included', 'bbbbbbbb') expected ('included', 'bbbbbbbb')
+ok  R_explicit_msg_entry_original_control got ('included', 'aaaaaaaa') expected ('included', 'aaaaaaaa')
+ok  R_explicit_msg_entry_rewritten_is_rejected_control got ('rejected', None) expected ('rejected', None)
+ok  R_secp256k1_entry_control got included expected included
+ok  B_S1_original_empty_msg_entry got ('included', 'aaaaaaaa') expected ('included', 'aaaaaaaa')
+ok  B_S1_empty_msg_entry_rewritten_by_third_party got ('included', 'bbbbbbbb') expected ('included', 'bbbbbbbb')
+ok  B_explicit_msg_entry_original_control got ('included', 'aaaaaaaa') expected ('included', 'aaaaaaaa')
+ok  B_S1b_explicit_msg_entry_rewritten_by_third_party got ('included', 'bbbbbbbb') expected ('included', 'bbbbbbbb')
+ok  B_secp256k1_entry_control got included expected included
+ok  RB_S1_original_empty_msg_entry got ('included', 'aaaaaaaa') expected ('included', 'aaaaaaaa')
+ok  RB_S1_empty_msg_entry_rewritten_by_third_party got ('included', 'bbbbbbbb') expected ('included', 'bbbbbbbb')
+ok  RB_explicit_msg_entry_original_control got ('included', 'aaaaaaaa') expected ('included', 'aaaaaaaa')
+ok  RB_S1b_explicit_msg_entry_rewritten_by_third_party got ('included', 'bbbbbbbb') expected ('included', 'bbbbbbbb')
+ok  RB_secp256k1_entry_control got included expected included
+ok  R_S1_rotation_empty_msg_entry_rewritten_by_third_party got ('included', 'included') expected ('included', 'included')
+ok  RB_S1_rotation_empty_msg_entry_rewritten_by_third_party got ('included', 'included') expected ('included', 'included')
+22/22 as expected

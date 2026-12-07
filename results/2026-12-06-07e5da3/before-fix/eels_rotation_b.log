@@ -1,0 +1,64 @@
+WARNING:T8N:Transaction 3 failed: FrameTransactionExecutionError('VERIFY frame failed')
+WARNING:T8N:Transaction 4 failed: FrameTransactionExecutionError('VERIFY frame failed')
+WARNING:T8N:Transaction 0 failed: FrameTransactionExecutionError('VERIFY frame failed')
+WARNING:T8N:Transaction 0 failed: FrameTransactionExecutionError('VERIFY frame failed')
+WARNING:T8N:Transaction 0 failed: FrameTransactionExecutionError('VERIFY frame failed')
+WARNING:T8N:Transaction 0 failed: FrameTransactionExecutionError('VERIFY frame failed')
+WARNING:T8N:Transaction 0 failed: FrameTransactionExecutionError('VERIFY frame failed')
+WARNING:T8N:Transaction 0 failed: FrameTransactionExecutionError('VERIFY frame failed')
+WARNING:T8N:Transaction 1 failed: FrameTransactionExecutionError('VERIFY frame failed')
+WARNING:T8N:Transaction 0 failed: FrameTransactionExecutionError('VERIFY frame failed')
+WARNING:T8N:Transaction 0 failed: FrameTransactionExecutionError('VERIFY frame failed')
+WARNING:T8N:Transaction 0 failed: FrameTransactionExecutionError('VERIFY frame failed')
+WARNING:T8N:Transaction 0 failed: FrameTransactionExecutionError('VERIFY frame failed')
+WARNING:T8N:Transaction 0 failed: FrameTransactionExecutionError('VERIFY frame failed')
+WARNING:T8N:Transaction 0 failed: FrameTransactionExecutionError('VERIFY frame failed')
+WARNING:T8N:Transaction 0 failed: FrameTransactionExecutionError('VERIFY frame failed')
+WARNING:T8N:Transaction 0 failed: WrongChainIdError('expected chain_id `1` but got `2`')
+ok  lifecycle_b [[1, 1], [1, 1], [1, 1], 'rejected', 'rejected', [1, 1], [1, 1], [1, 1]] {2: 6, 5: 2}
+ok  fee_variant_max_fee_at_cap [[1, 1]] {2: 0, 5: 0}
+ok  fee_variant_half_cap [[1, 1]] {2: 0, 5: 0}
+ok  fee_variant_other_priority_fee [[1, 1]] {2: 0, 5: 0}
+ok  fee_over_cap ['rejected'] {2: 0, 5: 0}
+ok  fee_variants_after_rotation_share_a_leaf [[1, 1], [1, 1]] {2: 2, 5: 1}
+ok  canonical_hash_on_operational_path ['rejected'] {2: 0, 5: 0}
+ok  digest_d_on_recovery_path ['rejected'] {2: 0, 5: 0}
+ok  operational_data_empty ['rejected'] {2: 0, 5: 0}
+ok  cap_equal_to_recovery_tag ['rejected'] {2: 0, 5: 0}
+ok  rotate_authorised_by_operational_key [[1, 0]] {2: 0, 5: 0}
+ok  recovery_then_payment ['rejected'] {2: 0, 5: 0}
+ok  recovery_leaf_reused_after_rotation [[1, 1], 'rejected'] {2: 2, 5: 1}
+ok  rotate_back_to_retired_tree [[1, 1], [1, 0]] {2: 2, 5: 1}
+ok  new_tree_nonce_below_n0 ['rejected'] {2: 4, 5: 1}
+ok  drained_eoa_sponsored_rotation_then_contract_sponsored_b [[1, 1, 1], [1, 1, 1]] {2: 2, 5: 1}
+ok  drained_sig_sponsored_rotation [[1, 1, 1]] {2: 2, 5: 1}
+ok  drained_eoa_sponsored_rotation_then_eoa_sponsored_b [[1, 1, 1], [1, 1, 1]] {2: 2, 5: 1}
+ok  rb_drained_eoa_sponsored_operational [[1, 1, 1]] {2: 0, 5: 0}
+ok  rb_drained_eoa_sponsored_operational_fee_variant [[1, 1, 1]] {2: 0, 5: 0}
+ok  rb_drained_sig_sponsored_operational [[1, 1, 1]] {2: 0, 5: 0}
+ok  rb_drained_sig_sponsored_operational_fee_variant [[1, 1, 1]] {2: 0, 5: 0}
+ok  rb_drained_p256_sponsored_operational [[1, 1, 1]] {2: 0, 5: 0}
+ok  rb_drained_p256_sponsored_operational_fee_variant [[1, 1, 1]] {2: 0, 5: 0}
+ok  rb_unused_secp_entry_signer_swapped ['rejected'] {2: 0, 5: 0}
+ok  rb_unused_secp_entry_control [[1, 1, 1]] {2: 0, 5: 0}
+ok  rb_unused_p256_entry_signer_swapped ['rejected'] {2: 0, 5: 0}
+ok  rb_unused_p256_entry_control [[1, 1, 1]] {2: 0, 5: 0}
+ok  b_drained_eoa_sponsored_operational [[1, 1, 1]] {2: 0, 5: 0}
+ok  b_drained_eoa_sponsored_operational_fee_variant [[1, 1, 1]] {2: 0, 5: 0}
+ok  b_drained_sig_sponsored_operational [[1, 1, 1]] {2: 0, 5: 0}
+ok  b_drained_sig_sponsored_operational_fee_variant [[1, 1, 1]] {2: 0, 5: 0}
+ok  b_drained_p256_sponsored_operational [[1, 1, 1]] {2: 0, 5: 0}
+ok  b_drained_p256_sponsored_operational_fee_variant [[1, 1, 1]] {2: 0, 5: 0}
+ok  b_unused_secp_entry_signer_swapped ['rejected'] {2: 0, 5: 0}
+ok  b_unused_secp_entry_control [[1, 1, 1]] {2: 0, 5: 0}
+ok  b_unused_p256_entry_signer_swapped ['rejected'] {2: 0, 5: 0}
+ok  b_unused_p256_entry_control [[1, 1, 1]] {2: 0, 5: 0}
+ok  p256_sponsor_other_p256_key ['rejected'] {2: 0, 5: 0}
+ok  p256_sponsor_secp256k1_entry ['rejected'] {2: 0, 5: 0}
+ok  drained_p256_sponsored_rotation [[1, 1, 1]] {2: 2, 5: 1}
+ok  cross_chain_b ['rejected'] {2: 0, 5: 0}
+wrote <scratch>/wt-s1-pre/frame/results/eels-rotation-b.csv
+{'h': 5, 'w': 2, 'account_b_verify': 93785, 'account_rb_operational_verify': 96094, 'overhead': 2309}
+{'h': 10, 'w': 4, 'account_b_verify': 179386, 'account_rb_operational_verify': 181695, 'overhead': 2309}
+wrote <scratch>/wt-s1-pre/frame/results/eels-rotation-b-gas.csv
+42 cases, 42 ok

@@ -22,7 +22,11 @@ the following:
 2. Requires `TXPARAM(0x02)` (the transaction's sender) to be the account itself. It approves
    only its own transactions, never as a payer for another sender, whose nonce would select
    its leaves (`docs/stateful-signer-security.md`, M1).
-3. Requires signature entry 0 to be `ARBITRARY` over the canonical signature hash.
+3. Requires signature entry 0 to be `ARBITRARY` over the canonical signature hash, and refuses any
+   later entry that is `ARBITRARY` with an empty `msg`: nothing commits its bytes, so anyone could
+   rewrite them (Phase 5 S1, fixed in Phase 8; `yul/unbound_entries.yul`, in all four accounts).
+   `PqaaFrameAccountB` and `RB` refuse every later `ARBITRARY` entry, since `D` does not commit
+   an explicit `msg`'s bytes either (S1b).
 4. Copies the signature into memory with `SIGDATACOPY`.
 5. Loads the LMS public key from storage (two cold `SLOAD`s).
 6. Verifies the signature over `TXPARAM(0x08)`.
@@ -54,6 +58,8 @@ include transactions it signed (see "Rust signer end to end" below).
 ## Results
 
 ### Gas per VERIFY frame (EELS)
+
+**Since the S1 fix (Phase 8)** every VERIFY frame costs **59 gas more** than the figures below, which were measured before it and are kept as the reference output. With one signature entry the check is one `TXPARAM` and an empty loop; each further entry adds two `SIGPARAM`s. Measured: `results/2026-12-06-07e5da3/`.
 
 7–8 signatures per row, from `results/eels-frames.csv`.
 
@@ -297,6 +303,7 @@ eels/.venv/bin/python frame/nethermind_engine.py chainspec --run-dir RUN   # nee
 eels/.venv/bin/python frame/nethermind_engine.py SCENARIO --run-dir RUN   # writes frame/results/nethermind-engine/SCENARIO.json
 # rust-signer needs unused pqaa stores: for a second run, delete RUN/rust and run chainspec again
 eels/.venv/bin/python frame/eels_phase5_review.py   # 18 adversarial cases of the Phase 5 review (docs/phase5-review-findings.md)
+eels/.venv/bin/python frame/eels_phase8_s1.py   # S1 on all four accounts and S1b on B and RB (both fixed)
 eels/.venv/bin/python frame/eels_window.py     # AP3: the Yul range check against W; writes frame/results/eels-window.csv (committed at EELS 52ca492: run it in a disposable worktree)
 eels/.venv/bin/python frame/eels_rotation_b.py   # PqaaFrameAccountRB; writes frame/results/eels-rotation-b*.csv
 eels/.venv/bin/python frame/rust_signer_e2e.py   # writes frame/results/rust-signer-e2e.json
