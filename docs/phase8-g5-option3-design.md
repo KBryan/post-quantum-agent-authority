@@ -214,9 +214,12 @@ epoch it names. TLC `2026.12.06.191047` (rev `5073dc5`), run with `tla/run.sh` u
 | `RD_NonceFree_L` | 1 leaf, 6 attacker nonces, 3 bids per nonce | **holds**; 78 distinct states, depth 18 |
 | `RD_NonceFree_TwoSigs` | the owner signs two different rotations; one lands | **holds**, including `NoStaleRotation`; 87 distinct states, depth 15 |
 | `RD_Can_LateRotation` | canary | **violated as intended**, trace 10: the attacker takes nonces 0 to 2, and the rotation signed once with leaf 0 lands at nonce 3 |
-| `RD_Bug_NoEpoch` | control: `Drec` without `retiring` | **`NoStaleRotation` violated**, trace 7: rotations with leaves 0 and 1 are signed; leaf 0 lands (floor 1), then leaf 1 lands at the next nonce and rotates again |
+| `RD_Bug_NoEpoch` | control: `Drec` without `retiring` | **`NoStaleRotation` violated**, trace 8: the attacker takes nonce 0; rotations with leaves 0 and 1 are signed; leaf 0 lands (floor 1), then leaf 1 lands at the next nonce and rotates again |
 | `RD_Canonical` | control: today's message, 1 leaf | **`RecoveryUsable` violated**, trace 4: the owner signs nonce 0 with its only leaf, and the attacker outbids it (G5) |
 | `RD_Canonical_Rebid` | control: today's message, 4 leaves > 3 attacker nonces, 2 bids per nonce | **`RecoveryUsable` violated**, trace 7: fee re-bids spend the leaves (as `RR_Rebid`) |
+
+Raw output and commands: `results/2026-12-06-111b8d7/`. Violation traces can differ between runs with two workers;
+`tla/README.md` §18 records the difference seen.
 
 `OneRecoveryLeaf` (`recNext ≤ MaxSigs`) is enforced by the model's honest signer for `Drec`, which signs only when it
 holds no usable rotation. The evidence for it is therefore that `RecoveryUsable` and `Progress` hold with **one** leaf

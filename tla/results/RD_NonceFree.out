@@ -1,21 +1,21 @@
 TLC2 Version 2026.12.06.191047 (rev: 5073dc5)
-Running breadth-first search Model-Checking with fp 82 and seed -2154449823560029501 with 2 workers on 15 cores with 2731MB heap and 64MB offheap memory [pid: 82051] (Mac OS X 26.6.2 aarch64, Homebrew 17.0.21.1 64bit, MSBDiskFPSet, DiskStateQueue).
-Parsing file /private/tmp/claude-501/s/415278468496/scratchpad/wt-g5d/tla/RecoveryDrec.tla
-Parsing file /private/var/folders/j2/1d889q1n46x2bn9n3htbj15m0000gn/T/tlc-15518155969112751701/Naturals.tla (jar:file:/Users/archimedes/Documents/GitHub/post-quantum-agent-authority/tla/tla2tools.jar!/tla2sany/StandardModules/Naturals.tla)
-Parsing file /private/var/folders/j2/1d889q1n46x2bn9n3htbj15m0000gn/T/tlc-15518155969112751701/FiniteSets.tla (jar:file:/Users/archimedes/Documents/GitHub/post-quantum-agent-authority/tla/tla2tools.jar!/tla2sany/StandardModules/FiniteSets.tla)
-Parsing file /private/var/folders/j2/1d889q1n46x2bn9n3htbj15m0000gn/T/tlc-15518155969112751701/Sequences.tla (jar:file:/Users/archimedes/Documents/GitHub/post-quantum-agent-authority/tla/tla2tools.jar!/tla2sany/StandardModules/Sequences.tla)
+Running breadth-first search Model-Checking with fp 27 and seed 6792523721843237322 with 2 workers on 15 cores with 2731MB heap and 64MB offheap memory [pid: 82826] (Mac OS X 26.6.2 aarch64, Homebrew 17.0.21.1 64bit, MSBDiskFPSet, DiskStateQueue).
+Parsing file /private/tmp/claude-501/s/415278468496/scratchpad/wt-rd-run/tla/RecoveryDrec.tla
+Parsing file /private/var/folders/j2/1d889q1n46x2bn9n3htbj15m0000gn/T/tlc-3463462280031194980/Naturals.tla (jar:file:/Users/archimedes/Documents/GitHub/post-quantum-agent-authority/tla/tla2tools.jar!/tla2sany/StandardModules/Naturals.tla)
+Parsing file /private/var/folders/j2/1d889q1n46x2bn9n3htbj15m0000gn/T/tlc-3463462280031194980/FiniteSets.tla (jar:file:/Users/archimedes/Documents/GitHub/post-quantum-agent-authority/tla/tla2tools.jar!/tla2sany/StandardModules/FiniteSets.tla)
+Parsing file /private/var/folders/j2/1d889q1n46x2bn9n3htbj15m0000gn/T/tlc-3463462280031194980/Sequences.tla (jar:file:/Users/archimedes/Documents/GitHub/post-quantum-agent-authority/tla/tla2tools.jar!/tla2sany/StandardModules/Sequences.tla)
 Semantic processing of module Naturals
 Semantic processing of module Sequences
 Semantic processing of module FiniteSets
 Semantic processing of module RecoveryDrec
 Linting of module RecoveryDrec
-Starting... (2026-12-06 22:44:34)
+Starting... (2026-12-06 22:46:54)
 Implied-temporal checking--satisfiability problem has 1 branches.
 Computing initial states...
-Finished computing initial states: 1 distinct state generated at 2026-12-06 22:44:34.
-Progress(12) at 2026-12-06 22:44:34: 57 states generated, 36 distinct states found, 0 states left on queue.
-Checking temporal properties for the complete state space with 36 total distinct states at (2026-12-06 22:44:34)
-Finished checking temporal properties in 00s at 2026-12-06 22:44:34
+Finished computing initial states: 1 distinct state generated at 2026-12-06 22:46:54.
+Progress(12) at 2026-12-06 22:46:54: 57 states generated, 36 distinct states found, 0 states left on queue.
+Checking temporal properties for the complete state space with 36 total distinct states at (2026-12-06 22:46:54)
+Finished checking temporal properties in 00s at 2026-12-06 22:46:55
 Model checking completed. No error has been found.
   Estimates of the probability that TLC did not check all reachable states
   because two distinct states had the same fingerprint:
@@ -23,5 +23,5 @@ Model checking completed. No error has been found.
 57 states generated, 36 distinct states found, 0 states left on queue.
 The depth of the complete state graph search is 12.
 The average outdegree of the complete state graph is 1 (minimum is 0, the maximum 2 and the 95th percentile is 2).
-Finished in 00s at (2026-12-06 22:44:34)
-exit=0 wall=0s
+Finished in 00s at (2026-12-06 22:46:55)
+exit=0 wall=1s

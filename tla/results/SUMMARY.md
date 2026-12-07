@@ -158,11 +158,11 @@ All results are [MC]: bounded model checking, not proofs.
 | MC_P5Literal | P5Literal | VIOLATED: P5Literal | 2199 | 1s | 5 |
 | MC_Safety | P2 P3 P4 P5 P6 P7 P8 Authentic Forged | holds | 11235344 | 2175s |  |
 | MC_Safety3 | P2 P3 P4 P5 P6 P7 P8 Authentic Forged | holds | 2733920 | 525s |  |
-| RD_Bug_NoEpoch | NoStaleRotation | VIOLATED: NoStaleRotation | 61 | 0s | 7 |
+| RD_Bug_NoEpoch | NoStaleRotation | VIOLATED: NoStaleRotation | 61 | 0s | 8 |
 | RD_Can_LateRotation | Can_LateOneLeafRotation | VIOLATED: Can_LateOneLeafRotation | 34 | 1s | 10 |
 | RD_Canonical | TypeOK RecoveryUsable Progress | VIOLATED: RecoveryUsable | 8 | 0s | 4 |
-| RD_Canonical_Rebid | TypeOK RecoveryUsable Progress | VIOLATED: RecoveryUsable | 63 | 1s | 7 |
-| RD_NonceFree | TypeOK RecoveryUsable OneRecoveryLeaf NoStaleRotation Progress | holds | 36 | 0s |  |
+| RD_Canonical_Rebid | TypeOK RecoveryUsable Progress | VIOLATED: RecoveryUsable | 62 | 1s | 7 |
+| RD_NonceFree | TypeOK RecoveryUsable OneRecoveryLeaf NoStaleRotation Progress | holds | 36 | 1s |  |
 | RD_NonceFree_L | TypeOK RecoveryUsable OneRecoveryLeaf NoStaleRotation Progress | holds | 78 | 0s |  |
 | RD_NonceFree_TwoSigs | TypeOK RecoveryUsable OneRecoveryLeaf NoStaleRotation Progress | holds | 87 | 0s |  |
 | RR_Bound | TypeOK RecoveryUsable Progress | holds | 15 | 0s |  |

@@ -986,9 +986,14 @@ by `gen_rd.py`. Run with `./run.sh RecoveryDrec <config>`.
 | `RD_NonceFree_L` | `Drec`; 6, 1, 3 | holds | **holds** [MC]: 78 distinct states, depth 18 |
 | `RD_NonceFree_TwoSigs` | `Drec`; two rotations signed in epoch 0 (`MaxSigs` 2, `RecLeaves` 2) | holds | **holds** [MC], including `NoStaleRotation`: 87 distinct states, depth 15 |
 | `RD_Can_LateRotation` | canary: a one-leaf rotation lands after the attacker's last nonce | reachable | violated as intended, trace 10: nonces 0–2 taken by the attacker, leaf 0 lands at nonce 3 |
-| `RD_Bug_NoEpoch` | `Drec` without the retired tree | `NoStaleRotation` violated | violated, trace 7: leaf 0 lands, then the owner's second rotation (leaf 1, still above the floor) lands at the next nonce |
+| `RD_Bug_NoEpoch` | `Drec` without the retired tree | `NoStaleRotation` violated | violated, trace 8: the attacker takes nonce 0, leaf 0 lands, then the owner's second rotation (leaf 1, still above the floor) lands at the next nonce |
 | `RD_Canonical` | today's message, 1 leaf | `RecoveryUsable` violated | violated, trace 4: the only leaf signs nonce 0 and is outbid (G5) |
 | `RD_Canonical_Rebid` | today's message; 3, 4, 2 | `RecoveryUsable` violated | violated, trace 7: re-bids spend the leaves (as `RR_Rebid`) |
+
+Results are from a detached worktree at `111b8d7` (`results/2026-12-06-111b8d7/`). With two workers TLC may stop at a
+different counterexample: an earlier run of the same model gave `RD_Bug_NoEpoch` a trace of 7 (the same scenario
+without the attacker's first step) and `RD_Canonical_Rebid` 63 distinct states, with the same verdicts. The positive
+runs and the canary gave identical counts.
 
 **What it shows, at these bounds.** With `Drec`, one recovery leaf is enough against any number of attacker nonces
 and bids up to the cap, and naming the retired tree is necessary: without it, a second signed rotation lands after the
