@@ -1,0 +1,76 @@
+WARNING:T8N:Transaction 0 failed: FrameTransactionExecutionError('VERIFY frame failed')
+WARNING:T8N:Transaction 0 failed: FrameTransactionExecutionError('VERIFY frame failed')
+WARNING:T8N:Transaction 0 failed: FrameTransactionExecutionError('VERIFY frame failed')
+WARNING:T8N:Transaction 0 failed: FrameTransactionExecutionError('VERIFY frame failed')
+WARNING:T8N:Transaction 0 failed: FrameTransactionExecutionError('VERIFY frame failed')
+WARNING:T8N:Transaction 0 failed: FrameTransactionExecutionError('VERIFY frame failed')
+WARNING:T8N:Transaction 0 failed: FrameTransactionExecutionError('VERIFY frame failed')
+WARNING:T8N:Transaction 0 failed: FrameTransactionExecutionError('VERIFY frame failed')
+WARNING:T8N:Transaction 0 failed: FrameTransactionExecutionError('VERIFY frame failed')
+WARNING:T8N:Transaction 0 failed: FrameTransactionExecutionError('VERIFY frame failed')
+WARNING:T8N:Transaction 0 failed: FrameTransactionExecutionError('VERIFY frame failed')
+WARNING:T8N:Transaction 0 failed: FrameTransactionExecutionError('VERIFY frame failed')
+WARNING:T8N:Transaction 0 failed: FrameTransactionExecutionError('VERIFY frame failed')
+WARNING:T8N:Transaction 0 failed: FrameTransactionExecutionError('VERIFY frame failed')
+WARNING:T8N:Transaction 0 failed: FrameTransactionExecutionError('VERIFY frame failed')
+WARNING:T8N:Transaction 0 failed: FrameTransactionExecutionError('VERIFY frame failed')
+WARNING:T8N:Transaction 0 failed: FrameTransactionExecutionError('VERIFY frame failed')
+WARNING:T8N:Transaction 0 failed: FrameTransactionExecutionError('VERIFY frame failed')
+WARNING:T8N:Transaction 0 failed: FrameTransactionExecutionError('VERIFY frame failed')
+WARNING:T8N:Transaction 0 failed: FrameTransactionExecutionError('VERIFY frame failed')
+WARNING:T8N:Transaction 0 failed: FrameTransactionExecutionError('VERIFY frame failed')
+WARNING:T8N:Transaction 0 failed: FrameTransactionExecutionError('VERIFY frame failed')
+WARNING:T8N:Transaction 0 failed: FrameTransactionExecutionError('VERIFY frame failed')
+WARNING:T8N:Transaction 0 failed: FrameTransactionExecutionError('VERIFY frame failed')
+WARNING:T8N:Transaction 0 failed: FrameTransactionExecutionError('VERIFY frame failed')
+WARNING:T8N:Transaction 0 failed: FrameTransactionExecutionError('VERIFY frame failed')
+WARNING:T8N:Transaction 0 failed: FrameTransactionExecutionError('VERIFY frame failed')
+WARNING:T8N:Transaction 0 failed: FrameTransactionExecutionError('VERIFY frame failed')
+WARNING:T8N:Transaction 0 failed: FrameTransactionExecutionError('no frame approved gas payment')
+WARNING:T8N:Transaction 0 failed: FrameTransactionExecutionError('no frame approved gas payment')
+WARNING:T8N:Transaction 0 failed: FrameTransactionExecutionError('VERIFY frame failed')
+WARNING:T8N:Transaction 0 failed: FrameTransactionExecutionError('VERIFY frame failed')
+WARNING:T8N:Transaction 0 failed: InvalidFrameError('atomic batches cannot contain verify frames')
+WARNING:T8N:Transaction 0 failed: InvalidFrameError('atomic batches cannot contain verify frames')
+WARNING:T8N:Transaction 0 failed: FrameTransactionExecutionError('VERIFY frame failed')
+WARNING:T8N:Transaction 0 failed: FrameTransactionExecutionError('VERIFY frame failed')
+WARNING:T8N:Transaction 0 failed: InvalidFrameError('last frame cannot have atomic flag')
+WARNING:T8N:Transaction 0 failed: InvalidFrameError('last frame cannot have atomic flag')
+WARNING:T8N:Transaction 0 failed: FrameTransactionExecutionError('VERIFY frame failed')
+WARNING:T8N:Transaction 0 failed: FrameTransactionExecutionError('VERIFY frame failed')
+WARNING:T8N:Transaction 0 failed: FrameTransactionExecutionError('VERIFY frame failed')
+WARNING:T8N:Transaction 0 failed: FrameTransactionExecutionError('VERIFY frame failed')
+WARNING:T8N:Transaction 0 failed: FrameTransactionExecutionError('VERIFY frame failed')
+WARNING:T8N:Transaction 0 failed: FrameTransactionExecutionError('VERIFY frame failed')
+WARNING:T8N:Transaction 0 failed: FrameTransactionExecutionError('VERIFY frame failed')
+WARNING:T8N:Transaction 0 failed: FrameTransactionExecutionError('VERIFY frame failed')
+control                              accept    R=rotated                RB=rotated
+control_sponsored                    accept    R=rotated                RB=rotated
+control_later                        accept    R=rotated                RB=rotated
+later_exact_state_gas_one_slot       stricter  R=rotated                RB=rotated
+control_exact_exec_gas               accept    R=rotated                RB=rotated
+control_exact_state_gas_first        accept    R=rotated                RB=rotated
+new_key_is_retiring_key              reject    R=rejected               RB=rejected
+new_key_is_recovery_key              reject    R=rejected               RB=rejected
+new_key_lms_type_4                   reject    R=rejected               RB=rejected
+new_key_lms_type_10                  reject    R=rejected               RB=rejected
+new_key_ots_type_0                   reject    R=rejected               RB=rejected
+new_key_ots_type_5                   reject    R=rejected               RB=rejected
+new_key_low_bytes_nonzero            reject    R=rejected               RB=rejected
+new_key_zero_root                    reject    R=rejected               RB=rejected
+rotate_exec_gas_57999                reject    R=rejected               RB=rejected
+rotate_state_gas_first_short         reject    R=rejected               RB=rejected
+rotate_state_gas_later_short         reject    R=rejected               RB=rejected
+rotate_state_gas_0                   reject    R=rejected               RB=rejected
+frame0_flags_0                       reject    R=rejected               RB=rejected
+frame0_flags_1                       reject    R=rejected               RB=rejected
+frame0_flags_2_no_sponsor            reject    R=rejected               RB=rejected
+frame0_flags_3_and_sponsor           reject    R=rejected               RB=rejected
+frame0_flags_7_atomic_batch          reject    R=rejected               RB=rejected
+sponsor_flags_0                      reject    R=rejected               RB=rejected
+rotate_frame_atomic_batch            reject    R=rejected               RB=rejected
+retiring_key_zero                    reject    R=rejected               RB=rejected
+retiring_key_lms_type_1              reject    R=rejected               RB=rejected
+new_key_retired                      residual  R=rejected               RB=rejected
+retiring_key_wellformed_but_wrong    residual  R=rejected               RB=rejected
+committed JSON matches: True
