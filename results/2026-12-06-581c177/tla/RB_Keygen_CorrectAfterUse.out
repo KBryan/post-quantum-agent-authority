@@ -1,0 +1,167 @@
+TLC2 Version 2026.12.06.191047 (rev: 5073dc5)
+Running breadth-first search Model-Checking with fp 123 and seed -3654739924258704903 with 2 workers on 15 cores with 2731MB heap and 64MB offheap memory [pid: 56489] (Mac OS X 26.6.2 aarch64, Homebrew 17.0.21.1 64bit, MSBDiskFPSet, DiskStateQueue).
+Parsing file /private/tmp/claude-501/s/415278468496/scratchpad/wt-g14/tla/RotationBind.tla
+Parsing file /private/var/folders/j2/1d889q1n46x2bn9n3htbj15m0000gn/T/tlc-12514942852426252173/Naturals.tla (jar:file:/Users/archimedes/Documents/GitHub/post-quantum-agent-authority/tla/tla2tools.jar!/tla2sany/StandardModules/Naturals.tla)
+Parsing file /private/var/folders/j2/1d889q1n46x2bn9n3htbj15m0000gn/T/tlc-12514942852426252173/FiniteSets.tla (jar:file:/Users/archimedes/Documents/GitHub/post-quantum-agent-authority/tla/tla2tools.jar!/tla2sany/StandardModules/FiniteSets.tla)
+Parsing file /private/var/folders/j2/1d889q1n46x2bn9n3htbj15m0000gn/T/tlc-12514942852426252173/Sequences.tla (jar:file:/Users/archimedes/Documents/GitHub/post-quantum-agent-authority/tla/tla2tools.jar!/tla2sany/StandardModules/Sequences.tla)
+Semantic processing of module Naturals
+Semantic processing of module Sequences
+Semantic processing of module FiniteSets
+Semantic processing of module RotationBind
+Linting of module RotationBind
+Starting... (2026-12-06 21:51:02)
+Implied-temporal checking--satisfiability problem has 1 branches.
+Computing initial states...
+Finished computing initial states: 1 distinct state generated at 2026-12-06 21:51:02.
+Progress(16) at 2026-12-06 21:51:02: 377 states generated, 319 distinct states found, 0 states left on queue.
+Checking temporal properties for the complete state space with 319 total distinct states at (2026-12-06 21:51:02)
+Error: Temporal property Usable was violated.
+
+Error: The following behavior constitutes a counter-example:
+
+State 1: <Initial predicate>
+/\ pending = {}
+/\ n0 = 0
+/\ recAt = {}
+/\ drops = 0
+/\ recAny = FALSE
+/\ next = 0
+/\ recUsed = 0
+/\ sigs = {}
+/\ landed = FALSE
+/\ bound = TRUE
+/\ start = 1
+/\ nonce = 0
+
+State 2: <AttackerTakes line 92, col 5 to line 94, col 97 of module RotationBind>
+/\ pending = {}
+/\ n0 = 0
+/\ recAt = {}
+/\ drops = 0
+/\ recAny = FALSE
+/\ next = 0
+/\ recUsed = 0
+/\ sigs = {}
+/\ landed = FALSE
+/\ bound = TRUE
+/\ start = 1
+/\ nonce = 1
+
+State 3: <AttackerTakes line 92, col 5 to line 94, col 97 of module RotationBind>
+/\ pending = {}
+/\ n0 = 0
+/\ recAt = {}
+/\ drops = 0
+/\ recAny = FALSE
+/\ next = 0
+/\ recUsed = 0
+/\ sigs = {}
+/\ landed = FALSE
+/\ bound = TRUE
+/\ start = 1
+/\ nonce = 2
+
+State 4: <SignRecovery line 83, col 5 to line 88, col 80 of module RotationBind>
+/\ pending = {}
+/\ n0 = 0
+/\ recAt = {2}
+/\ drops = 0
+/\ recAny = FALSE
+/\ next = 0
+/\ recUsed = 1
+/\ sigs = {}
+/\ landed = FALSE
+/\ bound = TRUE
+/\ start = 1
+/\ nonce = 2
+
+State 5: <AttackerTakes line 92, col 5 to line 94, col 97 of module RotationBind>
+/\ pending = {}
+/\ n0 = 0
+/\ recAt = {2}
+/\ drops = 0
+/\ recAny = FALSE
+/\ next = 0
+/\ recUsed = 1
+/\ sigs = {}
+/\ landed = FALSE
+/\ bound = TRUE
+/\ start = 1
+/\ nonce = 3
+
+State 6: <SignRecovery line 83, col 5 to line 88, col 80 of module RotationBind>
+/\ pending = {}
+/\ n0 = 0
+/\ recAt = {3}
+/\ drops = 0
+/\ recAny = FALSE
+/\ next = 0
+/\ recUsed = 2
+/\ sigs = {}
+/\ landed = FALSE
+/\ bound = TRUE
+/\ start = 1
+/\ nonce = 3
+
+State 7: <Land line 97, col 5 to line 99, col 85 of module RotationBind>
+/\ pending = {}
+/\ n0 = 4
+/\ recAt = {3}
+/\ drops = 0
+/\ recAny = FALSE
+/\ next = 0
+/\ recUsed = 2
+/\ sigs = {}
+/\ landed = TRUE
+/\ bound = TRUE
+/\ start = 1
+/\ nonce = 4
+
+State 8: <SignOp line 116, col 5 to line 123, col 83 of module RotationBind>
+/\ pending = {<<6, 4>>}
+/\ n0 = 4
+/\ recAt = {3}
+/\ drops = 0
+/\ recAny = FALSE
+/\ next = 7
+/\ recUsed = 2
+/\ sigs = {<<6, 0>>}
+/\ landed = TRUE
+/\ bound = TRUE
+/\ start = 1
+/\ nonce = 4
+
+State 9: <Drop line 140, col 5 to line 142, col 88 of module RotationBind>
+/\ pending = {}
+/\ n0 = 4
+/\ recAt = {3}
+/\ drops = 1
+/\ recAny = FALSE
+/\ next = 7
+/\ recUsed = 2
+/\ sigs = {<<6, 0>>}
+/\ landed = TRUE
+/\ bound = TRUE
+/\ start = 1
+/\ nonce = 4
+
+State 10: <BindStart line 106, col 5 to line 111, col 84 of module RotationBind>
+/\ pending = {}
+/\ n0 = 4
+/\ recAt = {3}
+/\ drops = 1
+/\ recAny = FALSE
+/\ next = 7
+/\ recUsed = 2
+/\ sigs = {<<6, 0>>}
+/\ landed = TRUE
+/\ bound = TRUE
+/\ start = 4
+/\ nonce = 4
+
+State 11: Stuttering
+Finished checking temporal properties in 00s at 2026-12-06 21:51:02
+377 states generated, 319 distinct states found, 0 states left on queue.
+The depth of the complete state graph search is 16.
+Finished in 00s at (2026-12-06 21:51:02)
+exit=13 wall=0s
