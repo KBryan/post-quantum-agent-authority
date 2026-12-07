@@ -62,7 +62,7 @@ def to_tx(j, sig: bytes, key, eoas=()) -> Transaction:
     _last_signers.clear()
     for s in j["signatures"]:
         if s["scheme"] in (1, 2):
-            (eoa,) = [e for e in (*eoas, UNUSED_EOA) if str(e).lower() == s["signer"].lower()]
+            eoa = next(e for e in (*eoas, UNUSED_EOA) if str(e).lower() == s["signer"].lower())
             assert int(eoa.signature_scheme) == s["scheme"], (eoa, s)
             assert s["msg"] == "0x" and s["signatureLength"] == eoa.signature_length
             sigs.append(eoa)
