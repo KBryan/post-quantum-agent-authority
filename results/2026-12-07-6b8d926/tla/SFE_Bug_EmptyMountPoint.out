@@ -1,0 +1,251 @@
+TLC2 Version 2026.12.06.191047 (rev: 5073dc5)
+Running breadth-first search Model-Checking with fp 58 and seed 1786069819528600056 with 2 workers on 15 cores with 2731MB heap and 64MB offheap memory [pid: 48101] (Mac OS X 26.6.2 aarch64, Homebrew 17.0.21.1 64bit, MSBDiskFPSet, DiskStateQueue).
+Parsing file <worktree>/tla/StoreForkEvidence.tla
+Parsing file /private<tmp> (jar:file:<tools>/tla2tools.jar!/tla2sany/StandardModules/Naturals.tla)
+Parsing file /private<tmp> (jar:file:<tools>/tla2tools.jar!/tla2sany/StandardModules/FiniteSets.tla)
+Parsing file /private<tmp> (jar:file:<tools>/tla2tools.jar!/tla2sany/StandardModules/Sequences.tla)
+Semantic processing of module Naturals
+Semantic processing of module Sequences
+Semantic processing of module FiniteSets
+Semantic processing of module StoreForkEvidence
+Linting of module StoreForkEvidence
+Starting... (2026-12-07 01:26:58)
+Computing initial states...
+Finished computing initial states: 1 distinct state generated at 2026-12-07 01:26:58.
+Progress(8) at 2026-12-07 01:27:01: 105,634 states generated (105,634 s/min), 21,560 distinct states found (21,560 ds/min), 15,388 states left on queue.
+Progress(11) at 2026-12-07 01:28:01: 4,991,110 states generated (4,885,476 s/min), 592,159 distinct states found (570,599 ds/min), 313,214 states left on queue.
+Progress(12) at 2026-12-07 01:29:01: 10,704,486 states generated (5,713,376 s/min), 1,173,019 distinct states found (580,860 ds/min), 578,350 states left on queue.
+Progress(13) at 2026-12-07 01:30:01: 16,244,642 states generated (5,540,156 s/min), 1,736,781 distinct states found (563,762 ds/min), 835,516 states left on queue.
+Progress(13) at 2026-12-07 01:31:01: 21,697,880 states generated (5,453,238 s/min), 2,190,566 distinct states found (453,785 ds/min), 991,936 states left on queue.
+Progress(14) at 2026-12-07 01:32:01: 27,539,194 states generated (5,841,314 s/min), 2,755,445 distinct states found (564,879 ds/min), 1,233,536 states left on queue.
+Progress(14) at 2026-12-07 01:33:01: 32,811,714 states generated (5,272,520 s/min), 3,218,981 distinct states found (463,536 ds/min), 1,410,909 states left on queue.
+Error: Invariant NoFork is violated.
+Error: The behavior up to this point is:
+State 1: <Initial predicate>
+/\ alt = [ p |-> [k |-> "none"],
+  w |-> [k |-> "none"],
+  p2 |-> [k |-> "none"],
+  w2 |-> [k |-> "none"] ]
+/\ orig = [ p |-> [k |-> "state", next |-> 0, rec |-> {"p", "w"}],
+  w |-> [k |-> "state", next |-> 0, rec |-> {"p", "w"}],
+  p2 |-> [k |-> "none"],
+  w2 |-> [k |-> "none"] ]
+/\ prim = <<"p", "p2">>
+/\ ops = 0
+/\ vis = [p |-> "orig", w |-> "orig", p2 |-> "none", w2 |-> "none"]
+/\ wit = <<{"w"}, {}>>
+/\ copied = FALSE
+/\ issued = (0 :> 0 @@ 1 :> 0 @@ 2 :> 0)
+
+State 2: <Copy line 69, col 9 to line 74, col 47 of module StoreForkEvidence>
+/\ alt = [ p |-> [k |-> "none"],
+  w |-> [k |-> "none"],
+  p2 |-> [k |-> "none"],
+  w2 |-> [k |-> "none"] ]
+/\ orig = [ p |-> [k |-> "state", next |-> 0, rec |-> {"p", "w"}],
+  w |-> [k |-> "state", next |-> 0, rec |-> {"p", "w"}],
+  p2 |-> [k |-> "state", next |-> 0, rec |-> {"p", "w"}],
+  w2 |-> [k |-> "state", next |-> 0, rec |-> {"p", "w"}] ]
+/\ prim = <<"p", "p2">>
+/\ ops = 0
+/\ vis = [p |-> "orig", w |-> "orig", p2 |-> "orig", w2 |-> "orig"]
+/\ wit = <<{"w"}, {"w"}>>
+/\ copied = TRUE
+/\ issued = (0 :> 0 @@ 1 :> 0 @@ 2 :> 0)
+
+State 3: <Reconfig(1,{"w", "w2"}) line 84, col 19 to line 86, col 71 of module StoreForkEvidence>
+/\ alt = [ p |-> [k |-> "none"],
+  w |-> [k |-> "none"],
+  p2 |-> [k |-> "none"],
+  w2 |-> [k |-> "none"] ]
+/\ orig = [ p |-> [k |-> "state", next |-> 0, rec |-> {"p", "w"}],
+  w |-> [k |-> "state", next |-> 0, rec |-> {"p", "w"}],
+  p2 |-> [k |-> "state", next |-> 0, rec |-> {"p", "w"}],
+  w2 |-> [k |-> "state", next |-> 0, rec |-> {"p", "w"}] ]
+/\ prim = <<"p", "p2">>
+/\ ops = 1
+/\ vis = [p |-> "orig", w |-> "orig", p2 |-> "orig", w2 |-> "orig"]
+/\ wit = <<{"w", "w2"}, {"w"}>>
+/\ copied = TRUE
+/\ issued = (0 :> 0 @@ 1 :> 0 @@ 2 :> 0)
+
+State 4: <Sign(1,{},{}) line 94, col 8 to line 110, col 51 of module StoreForkEvidence>
+/\ alt = [ p |-> [k |-> "none"],
+  w |-> [k |-> "none"],
+  p2 |-> [k |-> "none"],
+  w2 |-> [k |-> "none"] ]
+/\ orig = [ p |-> [k |-> "state", next |-> 1, rec |-> {"p", "w", "w2"}],
+  w |-> [k |-> "state", next |-> 1, rec |-> {"p", "w", "w2"}],
+  p2 |-> [k |-> "state", next |-> 0, rec |-> {"p", "w"}],
+  w2 |-> [k |-> "state", next |-> 1, rec |-> {"p", "w", "w2"}] ]
+/\ prim = <<"p", "p2">>
+/\ ops = 1
+/\ vis = [p |-> "orig", w |-> "orig", p2 |-> "orig", w2 |-> "orig"]
+/\ wit = <<{"w", "w2"}, {"w"}>>
+/\ copied = TRUE
+/\ issued = (0 :> 1 @@ 1 :> 0 @@ 2 :> 0)
+
+State 5: <Detach("w") line 76, col 14 to line 77, col 66 of module StoreForkEvidence>
+/\ alt = [ p |-> [k |-> "none"],
+  w |-> [k |-> "none"],
+  p2 |-> [k |-> "none"],
+  w2 |-> [k |-> "none"] ]
+/\ orig = [ p |-> [k |-> "state", next |-> 1, rec |-> {"p", "w", "w2"}],
+  w |-> [k |-> "state", next |-> 1, rec |-> {"p", "w", "w2"}],
+  p2 |-> [k |-> "state", next |-> 0, rec |-> {"p", "w"}],
+  w2 |-> [k |-> "state", next |-> 1, rec |-> {"p", "w", "w2"}] ]
+/\ prim = <<"p", "p2">>
+/\ ops = 2
+/\ vis = [p |-> "orig", w |-> "none", p2 |-> "orig", w2 |-> "orig"]
+/\ wit = <<{"w", "w2"}, {"w"}>>
+/\ copied = TRUE
+/\ issued = (0 :> 1 @@ 1 :> 0 @@ 2 :> 0)
+
+State 6: <RecreateDir("w") line 81, col 19 to line 83, col 66 of module StoreForkEvidence>
+/\ alt = [ p |-> [k |-> "none"],
+  w |-> [k |-> "none"],
+  p2 |-> [k |-> "none"],
+  w2 |-> [k |-> "none"] ]
+/\ orig = [ p |-> [k |-> "state", next |-> 1, rec |-> {"p", "w", "w2"}],
+  w |-> [k |-> "state", next |-> 1, rec |-> {"p", "w", "w2"}],
+  p2 |-> [k |-> "state", next |-> 0, rec |-> {"p", "w"}],
+  w2 |-> [k |-> "state", next |-> 1, rec |-> {"p", "w", "w2"}] ]
+/\ prim = <<"p", "p2">>
+/\ ops = 3
+/\ vis = [p |-> "orig", w |-> "alt", p2 |-> "orig", w2 |-> "orig"]
+/\ wit = <<{"w", "w2"}, {"w"}>>
+/\ copied = TRUE
+/\ issued = (0 :> 1 @@ 1 :> 0 @@ 2 :> 0)
+
+State 7: <Reconfig(1,{"w2"}) line 84, col 19 to line 86, col 71 of module StoreForkEvidence>
+/\ alt = [ p |-> [k |-> "none"],
+  w |-> [k |-> "none"],
+  p2 |-> [k |-> "none"],
+  w2 |-> [k |-> "none"] ]
+/\ orig = [ p |-> [k |-> "state", next |-> 1, rec |-> {"p", "w", "w2"}],
+  w |-> [k |-> "state", next |-> 1, rec |-> {"p", "w", "w2"}],
+  p2 |-> [k |-> "state", next |-> 0, rec |-> {"p", "w"}],
+  w2 |-> [k |-> "state", next |-> 1, rec |-> {"p", "w", "w2"}] ]
+/\ prim = <<"p", "p2">>
+/\ ops = 4
+/\ vis = [p |-> "orig", w |-> "alt", p2 |-> "orig", w2 |-> "orig"]
+/\ wit = <<{"w2"}, {"w"}>>
+/\ copied = TRUE
+/\ issued = (0 :> 1 @@ 1 :> 0 @@ 2 :> 0)
+
+State 8: <Sign(1,{"w"},{}) line 94, col 8 to line 110, col 51 of module StoreForkEvidence>
+/\ alt = [ p |-> [k |-> "none"],
+  w |-> [k |-> "tomb"],
+  p2 |-> [k |-> "none"],
+  w2 |-> [k |-> "none"] ]
+/\ orig = [ p |-> [k |-> "state", next |-> 2, rec |-> {"p", "w2"}],
+  w |-> [k |-> "state", next |-> 1, rec |-> {"p", "w", "w2"}],
+  p2 |-> [k |-> "state", next |-> 0, rec |-> {"p", "w"}],
+  w2 |-> [k |-> "state", next |-> 2, rec |-> {"p", "w2"}] ]
+/\ prim = <<"p", "p2">>
+/\ ops = 4
+/\ vis = [p |-> "orig", w |-> "alt", p2 |-> "orig", w2 |-> "orig"]
+/\ wit = <<{"w2"}, {"w"}>>
+/\ copied = TRUE
+/\ issued = (0 :> 1 @@ 1 :> 1 @@ 2 :> 0)
+
+State 9: <Detach("p") line 76, col 14 to line 77, col 66 of module StoreForkEvidence>
+/\ alt = [ p |-> [k |-> "none"],
+  w |-> [k |-> "tomb"],
+  p2 |-> [k |-> "none"],
+  w2 |-> [k |-> "none"] ]
+/\ orig = [ p |-> [k |-> "state", next |-> 2, rec |-> {"p", "w2"}],
+  w |-> [k |-> "state", next |-> 1, rec |-> {"p", "w", "w2"}],
+  p2 |-> [k |-> "state", next |-> 0, rec |-> {"p", "w"}],
+  w2 |-> [k |-> "state", next |-> 2, rec |-> {"p", "w2"}] ]
+/\ prim = <<"p", "p2">>
+/\ ops = 5
+/\ vis = [p |-> "none", w |-> "alt", p2 |-> "orig", w2 |-> "orig"]
+/\ wit = <<{"w2"}, {"w"}>>
+/\ copied = TRUE
+/\ issued = (0 :> 1 @@ 1 :> 1 @@ 2 :> 0)
+
+State 10: <RecreateDir("p") line 81, col 19 to line 83, col 66 of module StoreForkEvidence>
+/\ alt = [ p |-> [k |-> "none"],
+  w |-> [k |-> "tomb"],
+  p2 |-> [k |-> "none"],
+  w2 |-> [k |-> "none"] ]
+/\ orig = [ p |-> [k |-> "state", next |-> 2, rec |-> {"p", "w2"}],
+  w |-> [k |-> "state", next |-> 1, rec |-> {"p", "w", "w2"}],
+  p2 |-> [k |-> "state", next |-> 0, rec |-> {"p", "w"}],
+  w2 |-> [k |-> "state", next |-> 2, rec |-> {"p", "w2"}] ]
+/\ prim = <<"p", "p2">>
+/\ ops = 6
+/\ vis = [p |-> "alt", w |-> "alt", p2 |-> "orig", w2 |-> "orig"]
+/\ wit = <<{"w2"}, {"w"}>>
+/\ copied = TRUE
+/\ issued = (0 :> 1 @@ 1 :> 1 @@ 2 :> 0)
+
+State 11: <Attach("w") line 78, col 14 to line 80, col 66 of module StoreForkEvidence>
+/\ alt = [ p |-> [k |-> "none"],
+  w |-> [k |-> "tomb"],
+  p2 |-> [k |-> "none"],
+  w2 |-> [k |-> "none"] ]
+/\ orig = [ p |-> [k |-> "state", next |-> 2, rec |-> {"p", "w2"}],
+  w |-> [k |-> "state", next |-> 1, rec |-> {"p", "w", "w2"}],
+  p2 |-> [k |-> "state", next |-> 0, rec |-> {"p", "w"}],
+  w2 |-> [k |-> "state", next |-> 2, rec |-> {"p", "w2"}] ]
+/\ prim = <<"p", "p2">>
+/\ ops = 7
+/\ vis = [p |-> "alt", w |-> "orig", p2 |-> "orig", w2 |-> "orig"]
+/\ wit = <<{"w2"}, {"w"}>>
+/\ copied = TRUE
+/\ issued = (0 :> 1 @@ 1 :> 1 @@ 2 :> 0)
+
+State 12: <Detach("w2") line 76, col 14 to line 77, col 66 of module StoreForkEvidence>
+/\ alt = [ p |-> [k |-> "none"],
+  w |-> [k |-> "tomb"],
+  p2 |-> [k |-> "none"],
+  w2 |-> [k |-> "none"] ]
+/\ orig = [ p |-> [k |-> "state", next |-> 2, rec |-> {"p", "w2"}],
+  w |-> [k |-> "state", next |-> 1, rec |-> {"p", "w", "w2"}],
+  p2 |-> [k |-> "state", next |-> 0, rec |-> {"p", "w"}],
+  w2 |-> [k |-> "state", next |-> 2, rec |-> {"p", "w2"}] ]
+/\ prim = <<"p", "p2">>
+/\ ops = 8
+/\ vis = [p |-> "alt", w |-> "orig", p2 |-> "orig", w2 |-> "none"]
+/\ wit = <<{"w2"}, {"w"}>>
+/\ copied = TRUE
+/\ issued = (0 :> 1 @@ 1 :> 1 @@ 2 :> 0)
+
+State 13: <RecreateDir("w2") line 81, col 19 to line 83, col 66 of module StoreForkEvidence>
+/\ alt = [ p |-> [k |-> "none"],
+  w |-> [k |-> "tomb"],
+  p2 |-> [k |-> "none"],
+  w2 |-> [k |-> "none"] ]
+/\ orig = [ p |-> [k |-> "state", next |-> 2, rec |-> {"p", "w2"}],
+  w |-> [k |-> "state", next |-> 1, rec |-> {"p", "w", "w2"}],
+  p2 |-> [k |-> "state", next |-> 0, rec |-> {"p", "w"}],
+  w2 |-> [k |-> "state", next |-> 2, rec |-> {"p", "w2"}] ]
+/\ prim = <<"p", "p2">>
+/\ ops = 9
+/\ vis = [p |-> "alt", w |-> "orig", p2 |-> "orig", w2 |-> "alt"]
+/\ wit = <<{"w2"}, {"w"}>>
+/\ copied = TRUE
+/\ issued = (0 :> 1 @@ 1 :> 1 @@ 2 :> 0)
+
+State 14: <Sign(2,{"p", "w2"},{}) line 94, col 8 to line 110, col 51 of module StoreForkEvidence>
+/\ alt = [ p |-> [k |-> "tomb"],
+  w |-> [k |-> "tomb"],
+  p2 |-> [k |-> "none"],
+  w2 |-> [k |-> "tomb"] ]
+/\ orig = [ p |-> [k |-> "state", next |-> 2, rec |-> {"p", "w2"}],
+  w |-> [k |-> "state", next |-> 2, rec |-> {"w", "p2"}],
+  p2 |-> [k |-> "state", next |-> 2, rec |-> {"w", "p2"}],
+  w2 |-> [k |-> "state", next |-> 2, rec |-> {"p", "w2"}] ]
+/\ prim = <<"p", "p2">>
+/\ ops = 9
+/\ vis = [p |-> "alt", w |-> "orig", p2 |-> "orig", w2 |-> "alt"]
+/\ wit = <<{"w2"}, {"w"}>>
+/\ copied = TRUE
+/\ issued = (0 :> 1 @@ 1 :> 2 @@ 2 :> 0)
+
+37054396 states generated, 3567516 distinct states found, 1528255 states left on queue.
+The depth of the complete state graph search is 14.
+Finished in 06min 45s at (2026-12-07 01:33:43)
+exit=12 wall=406s

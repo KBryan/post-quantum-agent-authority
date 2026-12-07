@@ -1,0 +1,8 @@
+SFE_Bug_EmptyMountPoint  NoFork violated, 3,567,516 distinct states, trace 14, exit 12, 406 s
+SFE_RuleB                holds, 4,407,836 distinct states, depth 19, exit 0, 785 s
+SFE_RuleB_Destroyed      NoFork violated, 3,577,050 distinct states, trace 14, exit 12, 413 s
+SFE_Can_Moved            Can_Moved violated (canary reached), 3,467 distinct states, trace 6, exit 12, 1 s
+r2_retiring_an_empty_mount_point_forks_the_store   ok (the fork is reproduced)
+cargo fmt --check        exit 0
+cargo clippy -D warnings exit 0
+cargo test --release     exit 0, 144 passed, 0 failed

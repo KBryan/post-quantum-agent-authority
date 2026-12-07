@@ -1,0 +1,9 @@
+# All in a detached worktree of 6b8d926 (<worktree>); JDK 17; TLA2TOOLS=<tools>/tla2tools.jar.
+cd <worktree>/tla
+./run.sh StoreForkEvidence SFE_RuleB                     # in parallel with the next line
+for c in SFE_Bug_EmptyMountPoint SFE_RuleB_Destroyed SFE_Can_Moved; do ./run.sh StoreForkEvidence $c; done
+cd <worktree>/rust
+cargo test --release --test phase8_r2_mount_point        # > rust-test-phase8_r2_mount_point.log
+cargo fmt --check                                         # > rust-fmt---check.log
+cargo clippy --locked --all-targets -- -D warnings        # > rust-clippy---locked.log
+cargo test --release                                      # > rust-test-release.log

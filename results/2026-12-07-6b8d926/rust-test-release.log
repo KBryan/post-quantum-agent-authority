@@ -1,0 +1,290 @@
+   Compiling pqaa-signer v0.1.0 (<worktree>/rust)
+    Finished `release` profile [optimized] target(s) in 2.37s
+     Running unittests src/lib.rs (target/release/deps/pqaa_signer-a1313486ddb3e5cf)
+
+running 23 tests
+test eip712::tests::keccak_empty ... ok
+test frame::tests::fee_agnostic_tag ... ok
+test frame::tests::recovery_digest_tag ... ok
+test eip712::tests::parse_numbers ... ok
+test frame::tests::window_bounds ... ok
+test frame::tests::elision_must_match_msg ... ok
+test frame::tests::rlp_basics ... ok
+test eip712::tests::eip712_mail_example ... ok
+test frame::tests::rotation_constants ... ok
+test keystore::tests::v5_start_nonce_roundtrip_and_merge ... ok
+test frame::tests::window_by_defaults_to_nonce ... ok
+test lms::tests::digits_checksum_w8_and_w1 ... ok
+test keystore::tests::encode_decode_roundtrip_and_strictness ... ok
+test keystore::tests::merge_burns_equivocating_leaves_only_when_asked_and_the_mark_is_sticky ... ok
+test keystore::tests::merge_rules ... ok
+test keystore::tests::v4_burnt_set_roundtrip_and_strictness ... ok
+test keystore::tests::merge_unites_replica_sets ... ok
+test lms::tests::index_formatting ... ok
+test keystore::tests::replica_set_roundtrip_and_v1_compat ... ok
+test lms::tests::sha256_55_matches_reference ... ok
+test vfs::tests::sim_durable_write_survives_and_partial_write_does_not ... ok
+test vfs::tests::sim_new_directory_needs_a_parent_sync ... ok
+test lms::tests::sign_verify_roundtrip_small ... ok
+
+test result: ok. 23 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.04s
+
+     Running unittests src/main.rs (target/release/deps/pqaa-48d324d08dad77fe)
+
+running 0 tests
+
+test result: ok. 0 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+     Running tests/differential.rs (target/release/deps/differential-69d63e29f3949450)
+
+running 3 tests
+test ours_verify_under_hbs_lms ... ok
+test verifiers_agree_on_rfc_vectors_and_corruptions ... ok
+test hbs_lms_verify_under_ours ... ok
+
+test result: ok. 3 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 6.22s
+
+     Running tests/frame_keystore.rs (target/release/deps/frame_keystore-f9c538438d2a6b9e)
+
+running 11 tests
+test frame_params_survive_reopen ... ok
+test real_fs_smoke ... ok
+test skipping_ahead_never_reuses ... ok
+test start_nonce_and_range ... ok
+test rollback_of_primary_is_detected ... ok
+test window_allocation_and_exhaustion ... ok
+test sync_burns_dead_windows_only ... ok
+test one_purpose_per_key ... ok
+test tampered_params_never_reuse ... ok
+test concurrent_signers_never_share_a_leaf ... ok
+test crash_at_every_fault_point ... ok
+
+test result: ok. 11 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.75s
+
+     Running tests/frame_recovery_digest.rs (target/release/deps/frame_recovery_digest-e3c6ed60dd55b27f)
+
+running 5 tests
+test rotation_refusals ... ok
+test drec_has_no_nonce_or_fee_and_names_the_retiring_key ... ok
+test drec_matches_reference ... ok
+test cli_refusals_use_no_leaf ... ok
+test cli_rotation_resent_at_other_nonces_and_fees_reuses_leaf_0 ... ok
+
+test result: ok. 5 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.38s
+
+     Running tests/frame_rotation.rs (target/release/deps/frame_rotation-9e35564531ac20f1)
+
+running 6 tests
+test rotation_shape ... ok
+test recovery_purpose_survives_reopen ... ok
+test rotate_data_layout ... ok
+test one_purpose_per_key ... ok
+test recovery_leaves_from_the_floor ... ok
+test tampered_purpose_never_reuses ... ok
+
+test result: ok. 6 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.74s
+
+     Running tests/frame_sighash.rs (target/release/deps/frame_sighash-2d98c002432191de)
+
+running 2 tests
+test every_field_is_committed ... ok
+test sig_hash_matches_eels ... ok
+
+test result: ok. 2 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+     Running tests/frame_strategy_b.rs (target/release/deps/frame_strategy_b-e82ddb72b24c6e48)
+
+running 5 tests
+test fee_cap_is_the_verify_frame_data ... ok
+test invalid_entries_are_refused ... ok
+test protocol_validated_entry_commits_signer_not_bytes ... ok
+test digest_matches_reference ... ok
+test fees_out_everything_else_in ... ok
+
+test result: ok. 5 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+     Running tests/frame_window.rs (target/release/deps/frame_window-d62552e4b8443c46)
+
+running 3 tests
+test degenerate_k ... ok
+test window_matches_w_on_the_boundary_set ... ok
+test window_matches_w ... ok
+
+test result: ok. 3 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.01s
+
+     Running tests/keystore.rs (target/release/deps/keystore-361a25bfe7ce8e11)
+
+running 31 tests
+test configured_witness_must_be_reachable ... ok
+test cli_refuses_an_unsupported_context ... ok
+test foreign_seed_is_refused_before_signing ... ok
+test copied_key_directory_is_refused ... ok
+test adding_a_witness_does_not_repair_a_wiped_one ... ok
+test cli_refuses_missing_replica_without_the_flag ... ok
+test half_written_reservation_is_burnt ... ok
+test equivocation_refuses_to_sign ... ok
+test cli_retires_a_dropped_replica ... ok
+test repair_of_a_non_replica_is_rejected ... ok
+test retire_must_name_a_recorded_unconfigured_replica ... ok
+test missing_primary_state_is_refused_until_repaired ... ok
+test retiring_the_only_witness_is_refused_even_with_the_opt_in ... ok
+test ambiguous_reservation_is_burnt_after_a_rollback ... ok
+test added_witness_stays_required_until_retired ... ok
+test new_witness_needs_the_repair_option_once ... ok
+test rolled_back_primary_with_wiped_witness_is_refused ... ok
+test a_witness_can_be_retired_while_another_survives ... ok
+test rollback_to_an_agreeing_backup_still_equivocates ... ok
+test wiped_witness_next_to_the_primary_alone_is_refused_for_good ... ok
+test tree_cache_is_checked_and_rebuilt ... ok
+test rollback_of_witness_is_detected ... ok
+test amono_all_replicas_rolled_back ... ok
+test signing_context_is_recorded_and_checked ... ok
+test v1_state_files_are_upgraded ... ok
+test witness_dropped_from_key_json_is_refused ... ok
+test rollback_of_primary_is_detected_and_no_leaf_is_reused ... ok
+test state_machine ... ok
+test independent_handles_in_threads ... ok
+test processes_reserve_unique_leaves ... ok
+test threads_reserve_unique_leaves ... ok
+
+test result: ok. 31 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 6.14s
+
+     Running tests/keystore_crash.rs (target/release/deps/keystore_crash-398a688d5bd16f63)
+
+running 7 tests
+test exhaustion_reserve ... ok
+test crash_during_retirement_keeps_the_retired_evidence ... ok
+test crash_during_keygen ... ok
+test crash_during_retirement_of_a_witness ... ok
+test crash_during_repair_of_a_missing_replica ... ok
+test crash_at_every_fault_point ... ok
+test crash_during_recovery ... ok
+
+test result: ok. 7 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 14.03s
+
+     Running tests/phase5_open_findings.rs (target/release/deps/phase5_open_findings-c36d2356f471078f)
+
+running 4 tests
+test g2_repair_from_a_rolled_back_primary_is_refused ... ok
+test g3_copy_and_retire_is_refused ... ok
+test g1_recovery_equivocation_repaired_by_burning_the_leaf ... ok
+test g4_rotation_key_binds_n0_at_its_first_signature ... ok
+
+test result: ok. 4 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.39s
+
+     Running tests/phase8_g2_generalisation.rs (target/release/deps/phase8_g2_generalisation-c93ed7940a4524d9)
+
+running 9 tests
+test review_f1_retire_a_deleted_witness_and_add_one_is_refused ... ok
+test review_f1_retire_and_replace_the_lost_witness_is_refused ... ok
+test an_open_handle_refuses_once_the_witness_is_lost ... ok
+test h_g2b_frame_fee_variant_is_invisible_to_the_nonce_check ... ok
+test h_g2b_erc1271_unexecuted_signature_is_invisible_to_the_nonce_check ... ok
+test review_f2_a_retired_witness_cannot_vouch_for_a_repair ... ok
+test residual_backup_from_before_the_first_witness_is_not_detected ... ok
+test repair_from_a_surviving_witness_keeps_frame_bindings ... ok
+test repair_from_a_surviving_witness_keeps_erc1271_bindings ... ok
+
+test result: ok. 9 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.64s
+
+     Running tests/phase8_g3_bounds.rs (target/release/deps/phase8_g3_bounds-86966d544a710b46)
+
+running 2 tests
+test whole_host_clone_is_indistinguishable_locally ... ok
+test copy_instead_of_move_with_shared_witness_fails_closed ... ok
+
+test result: ok. 2 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.22s
+
+     Running tests/phase8_g3_unreachable.rs (target/release/deps/phase8_g3_unreachable-3d981bd9f121b379)
+
+running 2 tests
+test g3u_retiring_unreachable_originals_is_refused ... ok
+test g3u_recreated_path_is_the_documented_limit ... ok
+
+test result: ok. 2 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.36s
+
+     Running tests/phase8_r2_mount_point.rs (target/release/deps/phase8_r2_mount_point-8911a08129704499)
+
+running 1 test
+test r2_retiring_an_empty_mount_point_forks_the_store ... ok
+
+test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.24s
+
+     Running tests/phase8_review2.rs (target/release/deps/phase8_review2-8d1a897610f1d8f1)
+
+running 4 tests
+test review2_a3_v1_files_never_count_a_witness_as_surviving ... ok
+test review2_a1_residual_restored_former_witness_vouches_for_a_repair ... ok
+test review2_a2_retiring_an_intact_witness_merges_its_state ... ok
+test review2_a4_retire_takes_locks_in_sorted_order ... ok
+
+test result: ok. 4 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 8.09s
+
+     Running tests/phase8_review3.rs (target/release/deps/phase8_review3-863d892d9c3f5f6d)
+
+running 4 tests
+test review3_former_primary_cannot_vouch_for_a_repair ... ok
+test review3_former_primary_cannot_vouch_for_a_retire ... ok
+test review3_v2_files_count_no_witness_until_rewritten ... ok
+test review3_deleting_a_tombstone_leaves_a_lost_replica ... ok
+
+test result: ok. 4 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.31s
+
+     Running tests/phase8_review4.rs (target/release/deps/phase8_review4-9a5362fae17360e3)
+
+running 3 tests
+test review4_pre_v3_primary_backup_keeps_recorded_primaries ... ok
+test review4_control_v3_backup_keeps_q_as_primary ... ok
+test review4_former_primary_stays_recorded_through_a_pre_v3_backup ... ok
+
+test result: ok. 3 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.42s
+
+     Running tests/proptest_lms.rs (target/release/deps/proptest_lms-e8c67d4d5ea06a15)
+
+running 1 test
+test sign_verify_and_bit_flips ... ok
+
+test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.10s
+
+     Running tests/rfc8554.rs (target/release/deps/rfc8554-80d338d42ab1665b)
+
+running 6 tests
+test test_case_2_verifies ... ok
+test test_case_1_verifies ... ok
+test structural_rejections ... ok
+test test_case_2_keygen_from_seed ... ok
+test mutations_fail_case_2 ... ok
+test mutations_fail_case_1 ... ok
+
+test result: ok. 6 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 1.90s
+
+     Running tests/vectors_cli.rs (target/release/deps/vectors_cli-eab1c7a4614fd1f3)
+
+running 4 tests
+test cli_end_to_end_and_errors ... ok
+test vectors_verify_under_both_implementations ... ok
+test committed_vectors_are_up_to_date ... ok
+test cli_digests_match_kats ... ok
+
+test result: ok. 4 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.36s
+
+     Running tests/witness_required.rs (target/release/deps/witness_required-eab448674a2fd207)
+
+running 8 tests
+test keygen_without_a_witness_is_refused ... ok
+test cli_keygen_without_a_witness_is_refused ... ok
+test every_library_open_refuses_a_witnessless_store ... ok
+test a_store_with_a_witness_is_not_insecure ... ok
+test the_opt_in_opens_for_that_call_only_and_is_not_stored ... ok
+test cli_status_reports_the_opt_in ... ok
+test a_single_replica_key_can_be_given_a_witness ... ok
+test cli_every_opening_command_refuses_then_accepts_the_opt_in ... ok
+
+test result: ok. 8 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.35s
+
+   Doc-tests pqaa_signer
+
+running 0 tests
+
+test result: ok. 0 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+

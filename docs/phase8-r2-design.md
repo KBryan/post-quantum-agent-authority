@@ -90,12 +90,16 @@ Configurations (`gen_sfe.py`): `Leaves` 3, `MaxOps` 14, `RuleA` and `Recreate` o
 
 | Config | Setting | Expected | Result (TLC 2026.12.06.191047, 2 workers) |
 |---|---|---|---|
-| `SFE_Bug_EmptyMountPoint` | option A as built (`RuleB` off) | `NoFork` violated | RESULT_BUG |
-| `SFE_RuleB` | option B | holds | RESULT_RULEB |
-| `SFE_RuleB_Destroyed` | option B, and the destroyed flag is used | `NoFork` violated (the boundary) | RESULT_DEST |
-| `SFE_Can_Moved` | option B; canary | reachable | RESULT_CAN |
+| `SFE_Bug_EmptyMountPoint` | option A as built (`RuleB` off) | `NoFork` violated | violated, 3,567,516 distinct states, trace 14: the copy and the original each retire the other's replicas through empty directories at their detached paths; leaf 1 is handed out twice |
+| `SFE_RuleB` | option B | holds | **holds** [MC]: 4,407,836 distinct states, depth 19 |
+| `SFE_RuleB_Destroyed` | option B, and the destroyed flag is used | `NoFork` violated (the boundary) | violated, 3,577,050 distinct states, trace 14: the same steps, each retire of an empty directory made as destroyed |
+| `SFE_Can_Moved` | option B; canary | reachable | violated as intended, trace 6: both originals marked, the copy has signed twice |
 
-RESULTS_NOTE
+Results come from a detached worktree at `6b8d926` (`results/2026-12-07-6b8d926/`). With option B, an empty
+directory that appears at a retired path cannot be retired by a plain retire, and no leaf is handed out twice at
+these bounds. The fork is still reachable when the operator states that a surviving medium is destroyed: that is the
+boundary, now an explicit statement rather than any empty directory. Not modelled: more than two stores or four
+paths, more leaves, and copying a state file into a directory by hand (A-ONESTORE).
 
 ## 6. Implementation plan (after approval)
 

@@ -188,3 +188,19 @@ All results are [MC]: bounded model checking, not proofs.
 | RR_G5 | TypeOK RecoveryUsable Progress | VIOLATED: RecoveryUsable | 11 | 1s | 9 |
 | RR_Rebid | TypeOK RecoveryUsable Progress | VIOLATED: RecoveryUsable | 28 | 0s | 10 |
 | RR_Rebid_Bound | TypeOK RecoveryUsable Progress | holds | 51 | 0s |  |
+| RV_Bug_NoPrecheck | NoReplay | VIOLATED: NoReplay | 395 | 1s | 4 |
+| RV_Bug_No_current | NoReplay | VIOLATED: NoReplay | 1477 | 0s | 4 |
+| RV_Bug_No_format | NoReplay | VIOLATED: NoReplay | 2650 | 0s | 4 |
+| RV_Bug_No_gas | NoReplay | VIOLATED: NoReplay | 574 | 0s | 4 |
+| RV_Bug_No_recovery | NoReplay | VIOLATED: NoReplay | 2511 | 1s | 4 |
+| RV_Bug_No_retired | NoReplay | VIOLATED: NoReplay | 35362 | 0s | 6 |
+| RV_Can_RetiredKeySigned | Can_TwoRotationsAndARetiredKeySigned | VIOLATED: Can_TwoRotationsAndARetiredKeySigned | 35167 | 0s | 6 |
+| RV_Fixed | TypeOK NoReplay NoFailedRotation SoundKey | holds | 185384 | 2s |  |
+| SFE_Bug_EmptyMountPoint | TypeOK NoFork | VIOLATED: NoFork | 3567516 | 406s | 14 |
+| SFE_Can_Moved | Can_Moved | VIOLATED: Can_Moved | 3467 | 1s | 6 |
+| SFE_RuleB | TypeOK NoFork | holds | 4407836 | 785s |  |
+| SFE_RuleB_Destroyed | TypeOK NoFork | VIOLATED: NoFork | 3577050 | 413s | 14 |
+| SF_Bug_RetireUnreachable | TypeOK NoFork | VIOLATED: NoFork | 375128 | 7s | 11 |
+| SF_Can_Moved | Can_Moved | VIOLATED: Can_Moved | 2833 | 1s | 6 |
+| SF_RuleA | TypeOK NoFork | holds | 815936 | 21s |  |
+| SF_RuleA_Recreate | TypeOK NoFork | VIOLATED: NoFork | 3577077 | 61s | 14 |
