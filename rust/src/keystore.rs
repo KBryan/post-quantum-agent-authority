@@ -388,8 +388,8 @@ impl fmt::Display for Error {
             ),
             Self::StartNonceUnbound => write!(
                 f,
-                "this key binds n0 at its first signature: give the account's n0 (storage slot 2, \
-                 or the Rotated event of the rotation that installed it), once it is final"
+                "this key binds n0 at its first signature: give --rotated-log FILE, the Rotated \
+                 log (or the receipt) of the rotation that installed it, once it is final"
             ),
             Self::StartNonceMismatch { bound, given } => write!(
                 f,

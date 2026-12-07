@@ -50,7 +50,7 @@ pqaa status  --dir D            pqaa sync --dir D --max-used-nonce N            
 pqaa vectors --out FILE
 pqaa digest execute|approve|grant|revoke|rotate --chain-id N --account 0x.. --grant-id N --nonce N --deadline N <op fields>
 pqaa frame-hash --tx FILE [--strategy a|b]                                        -> {sigHash,strategy}
-pqaa frame-sign --dir D (--tx FILE [--strategy a|b] | --nonce N --sig-hash 0x..) [--n0 N] [--witness W]...
+pqaa frame-sign --dir D (--tx FILE [--strategy a|b] | --nonce N --sig-hash 0x..) [--n0 N | --rotated-log FILE] [--witness W]...
                                                                                   -> {nonce,n0,sigHash,leaf,reused,signature}
 pqaa frame-sign --dir D --recovery-floor F --retiring-key 0x.. --tx FILE [--witness W]...  (recovery key)
                                                                                   -> {recoveryFloor,retiringKey,nonce,recoveryDigest,leaf,reused,signature}
@@ -314,8 +314,14 @@ as written before recovery keys existed.
 - `frame-rotate-data --dir NEW` prints the `rotate(bytes32,bytes32)` call that installs the
   operational key `NEW`. Generate `NEW` with `--frame-n0-at-first-signature`: the rotation can
   land at another nonce than planned (a lost race, a reorg, and under G5 option 3 any nonce),
-  so `n₀` is bound by `NEW`'s first `frame-sign --n0`, given the account's slot 2 once the
-  rotation is final (G4, fixed in Phase 8 by G4-a; `frame/ROTATION.md`).
+  so `n₀` is bound by `NEW`'s first `frame-sign --tx T --rotated-log FILE` (G4, fixed in
+  Phase 8 by G4-a; `frame/ROTATION.md`). `FILE` is the rotation's `Rotated` log, or its receipt
+  as `eth_getTransactionReceipt` returns it, from a final block. Before any leaf is used, the
+  signer requires exactly one `Rotated` log naming `NEW`'s key word and root, from `T`'s
+  sender, and binds `n₀` to its `n0` topic (review finding R3, `docs/phase8-r3-design.md`). A
+  bare `--n0` never binds: on an unbound key it is refused; on a bound key it, like
+  `--rotated-log`, is checked against `n₀`. The signer cannot tell a fabricated log, or one from
+  a block later reorganised out, from a real one. Tests: `tests/phase8_r3_wrong_n0.rs`.
 
 Editing `windowBy` or `K` in `key.json` cannot reuse a leaf, for the same reason as an edited
 `K` or `n₀`: `next` only grows.
@@ -525,7 +531,7 @@ The crash test catches this (see "Sabotage checks" below).
 
 ## What is tested vs assumed
 
-`cargo test --release` runs 152 tests. G1 and G4 are fixed (Phase 8, G1-a and G4-a): their tests are regression tests (`g1_recovery_equivocation_repaired_by_burning_the_leaf`, `g4_rotation_key_binds_n0_at_its_first_signature`, `tests/phase5_open_findings.rs`). G2, G2b and G3 (for reachable originals) are fixed (Phase 8, R2 and R3a): their tests are regression tests (`g3_copy_and_retire_is_refused`, and the review's `review_f1_*`/`review_f2_*`) (`g2_repair_from_a_rolled_back_primary_is_refused`, `tests/phase8_g2_generalisation.rs`, `tests/phase8_review2.rs`, `tests/phase8_review3.rs`, `tests/phase8_review4.rs`), and `residual_backup_from_before_the_first_witness_is_not_detected` and `review2_a1_residual_restored_former_witness_vouches_for_a_repair` pin the documented residuals. Two bound G3 (`tests/phase8_g3_bounds.rs`): a copy that keeps the original witness fails closed, and a whole-host clone cannot be detected locally. Each property test counts
+`cargo test --release` runs 155 tests. G1 and G4 are fixed (Phase 8, G1-a and G4-a): their tests are regression tests (`g1_recovery_equivocation_repaired_by_burning_the_leaf`, `g4_rotation_key_binds_n0_at_its_first_signature`, `tests/phase5_open_findings.rs`). G2, G2b and G3 (for reachable originals) are fixed (Phase 8, R2 and R3a): their tests are regression tests (`g3_copy_and_retire_is_refused`, and the review's `review_f1_*`/`review_f2_*`) (`g2_repair_from_a_rolled_back_primary_is_refused`, `tests/phase8_g2_generalisation.rs`, `tests/phase8_review2.rs`, `tests/phase8_review3.rs`, `tests/phase8_review4.rs`), and `residual_backup_from_before_the_first_witness_is_not_detected` and `review2_a1_residual_restored_former_witness_vouches_for_a_repair` pin the documented residuals. Two bound G3 (`tests/phase8_g3_bounds.rs`): a copy that keeps the original witness fails closed, and a whole-host clone cannot be detected locally. Each property test counts
 once. The real-process kill tests need a test-only feature and add 4:
 `cargo test --release --features crash-points --target-dir target/crash-points --test kill_boundaries` (its own target directory, so that the
 pausing build never replaces `target/release/pqaa`).

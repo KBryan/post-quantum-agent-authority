@@ -1,21 +1,20 @@
-"""Review finding R3 (Phase 8 stage 2 independent review; docs/phase8-r3-design.md): a wrong
-`--n0` on the first signature of a `--frame-n0-at-first-signature` key binds it for good.
+"""Review finding R3 (Phase 8 stage 2 independent review; docs/phase8-r3-design.md, option A).
+Before the fix, a wrong `--n0` on the first signature of a `--frame-n0-at-first-signature` key
+bound it for good. Now the key's n0 comes from the `Rotated` log of the rotation that installed it.
 
 End to end, with keys held by `pqaa` (rust/target/release/pqaa) and EELS (52ca492) running
-PqaaFrameAccountR, in one block:
+PqaaFrameAccountR:
 
-  1. the recovery key rotates the account from T0 to T1 at nonce 1, so the chain's n0 is 2;
-  2. T1's first signature is given the rotation's own nonce, `--n0 1` (the easy off-by-one), for
-     the transaction at nonce 2: the store binds n0 = 1 and signs leaf 4; the account wants a leaf
-     in [0, 4) and rejects it;
-  3. the corrected `--n0 2` is refused (StartNonceMismatch), and signing nonce 2 again without
-     `--n0` takes leaf 5, also outside [0, 4): T1 is unusable until another rotation.
+  1. the recovery key rotates the account from T0 to T1 at nonce 1, so the chain's n0 is 2; the
+     run reads the rotation's `Rotated` log from EELS;
+  2. T1's first signature, for nonce 2, is refused with `--n0 1` (the rotation's own nonce, the
+     review's off-by-one) and with `--n0 2`: `--n0` never binds. Nothing is signed;
+  3. the log for another account is refused;
+  4. the EELS log binds n0 = 2: T1 signs nonce 2 at leaf 0; at nonce 3, the receipt form (as a
+     check) signs leaf 4;
+  5. one block with the rotation and both T1 transactions: all included.
 
-A control store (T1 generated the same way, given `--n0 2`) signs leaf 0, which is included.
-The rotation's `Rotated` log is printed: its n0 topic and its key and root data are what the
-recommended fix binds from.
-
-Asserts today's UNSAFE behaviour. Writes nothing under frame/results/; prints one JSON object.
+Writes nothing under frame/results/; prints one JSON object and "R3 fixed: True".
 
 Run: PQAA=<pqaa> <eels>/.venv/bin/python frame/phase8_r3_wrong_n0.py
 """
@@ -35,7 +34,6 @@ import rust_signer_e2e as e2e  # noqa: E402
 if os.environ.get("PQAA"):
     e2e.PQAA = pathlib.Path(os.environ["PQAA"])
 pqaa = e2e.pqaa
-ROTATED_TOPIC = int.from_bytes(erot.ROTATED_TOPIC, "big")
 
 
 def word0(k):
@@ -83,60 +81,54 @@ def main():
     assert rc == 0, rot_out
     rot_tx = eb.to_tx(rot_j, bytes.fromhex(rot_out["signature"][2:]), rk)
 
-    # 2. The off-by-one: the rotation's nonce (1) as n0, for the transaction at nonce 2.
-    op_j = tx(t1, 2, op_frames)
-    rc, wrong = sign(t1_dirs, op_j, "--n0", 1)
-    assert rc == 0, wrong
-    wrong_tx = eb.to_tx(op_j, bytes.fromhex(wrong["signature"][2:]), t1)
-    # 3. The correction is refused; without --n0 the next signature is outside the window too.
-    rc_fix, fix = sign(t1_dirs, op_j, "--n0", 2)
-    op_j2 = dict(op_j, maxPriorityFeePerGas=hex(2))  # another digest for nonce 2
-    rc_again, again = sign(t1_dirs, op_j2)
-    again_tx = eb.to_tx(op_j2, bytes.fromhex(again["signature"][2:]), t1) if rc_again == 0 else None
+    rot_only, _, _ = erot.run_block([rot_tx], st, account_nonce=1, account=account)
+    lg = [x for x in rot_only[0]["logs"] if bytes(x.topics[0]) == erot.ROTATED_TOPIC][0]
+    log = {"address": "0x" + bytes(lg.address).hex(), "topics": ["0x" + bytes(t).hex() for t in lg.topics],
+           "data": "0x" + bytes(lg.data).hex(), "removed": False}
 
-    res, post, nonce = erot.run_block([rot_tx, wrong_tx] + ([again_tx] if again_tx else []), st,
-                                      account_nonce=1, account=account)
-    logs = res[0].get("logs") or []
-    rotated = [lg for lg in logs if int.from_bytes(bytes(lg.topics[0]), "big") == ROTATED_TOPIC]
-    lg = rotated[0]
+    def file(name, v):
+        p = work / name
+        p.write_text(json.dumps(v))
+        return str(p)
+
+    op2 = tx(t1, 2, op_frames)
+    rc_wrong, wrong = sign(t1_dirs, op2, "--n0", 1)
+    rc_right, right = sign(t1_dirs, op2, "--n0", 2)
+    rc_acct, acct = sign(t1_dirs, op2, "--rotated-log",
+                         file("other.json", dict(log, address="0x" + "00" * 19 + "b4")))
+    rc2, out2 = sign(t1_dirs, op2, "--rotated-log", file("log.json", log))
+    assert rc2 == 0, out2
+    op3 = tx(t1, 3, op_frames)
+    rc3, out3 = sign(t1_dirs, op3, "--rotated-log", file("receipt.json", {"status": "0x1", "logs": [log]}))
+    assert rc3 == 0, out3
+    t1_txs = [eb.to_tx(op2, bytes.fromhex(out2["signature"][2:]), t1),
+              eb.to_tx(op3, bytes.fromhex(out3["signature"][2:]), t1)]
+    res, post, nonce = erot.run_block([rot_tx] + t1_txs, st, account_nonce=1, account=account)
     data = bytes(lg.data)
-
-    # Control: the same steps with the chain's n0.
-    c_dirs, c1 = keygen("t1-control", "--frame-k", erot.K, "--frame-n0-at-first-signature")
-    rc, crot = pqaa("frame-rotate-data", "--dir", c_dirs[0], "--witness", c_dirs[1])
-    crot_frames = [rot_frames[0], dict(rot_frames[1], data=crot["data"])]
-    r2_dirs, rk2 = r_dirs, rk
-    crot_j = tx(rk2, 1, crot_frames)
-    rc, crot_out = sign(r2_dirs, crot_j, "--recovery-floor", 0, "--retiring-key", retiring)
-    assert rc == 0, crot_out
-    cop_j = tx(c1, 2, op_frames)
-    rc, cop = sign(c_dirs, cop_j, "--n0", 2)
-    assert rc == 0, cop
-    cres, cpost, _ = erot.run_block([eb.to_tx(crot_j, bytes.fromhex(crot_out["signature"][2:]), rk2),
-                                     eb.to_tx(cop_j, bytes.fromhex(cop["signature"][2:]), c1)],
-                                    st, account_nonce=1, account=account)
 
     out = {
         "rotation": {"outcome": res[0]["outcome"], "frames": res[0].get("frames"), "n0OnChain": post[2],
                      "opKeyIsT1": post[0] == word0(t1)},
         "rotatedLog": {"n0Topic": int.from_bytes(bytes(lg.topics[1]), "big"),
                        "floorTopic": int.from_bytes(bytes(lg.topics[2]), "big"),
-                       "keyIsT1": int.from_bytes(data[:32], "big") == word0(t1),
-                       "rootIsT1": data[32:64] == t1.root},
-        "wrongN0": {"boundN0": wrong["n0"], "leaf": wrong["leaf"], "outcome": res[1]["outcome"]},
-        "correctionRefused": {"rc": rc_fix, "error": fix.get("error")},
-        "nextWithoutN0": {"rc": rc_again, "leaf": again.get("leaf"),
-                          "outcome": res[2]["outcome"] if again_tx else None},
-        "control": {"leaf": cop["leaf"], "n0": cop["n0"], "outcome": cres[1]["outcome"], "frames": cres[1].get("frames")},
+                       "keyIsT1": int.from_bytes(data[:32], "big") == word0(t1), "rootIsT1": data[32:64] == t1.root},
+        "n0RotationNonce": {"rc": rc_wrong, "error": wrong.get("error")},
+        "n0Right": {"rc": rc_right, "error": right.get("error")},
+        "logOtherAccount": {"rc": rc_acct, "error": acct.get("error")},
+        "boundFromLog": {"n0": out2["n0"], "leaf": out2["leaf"], "outcome": res[1]["outcome"], "frames": res[1].get("frames")},
+        "receiptCheck": {"n0": out3["n0"], "leaf": out3["leaf"], "outcome": res[2]["outcome"], "frames": res[2].get("frames")},
+        "accountNonceAfter": nonce,
     }
     print(json.dumps(out, indent=1))
-    unsafe = (out["rotation"]["n0OnChain"] == 2 and out["wrongN0"]["boundN0"] == 1
-              and out["wrongN0"]["leaf"] == 4 and out["wrongN0"]["outcome"] == "rejected"
-              and rc_fix != 0 and again.get("leaf") == 5 and out["nextWithoutN0"]["outcome"] == "rejected"
-              and out["control"]["leaf"] == 0 and out["control"]["outcome"] == "included"
-              and out["rotatedLog"]["n0Topic"] == 2 and out["rotatedLog"]["keyIsT1"] and out["rotatedLog"]["rootIsT1"])
-    print("UNSAFE (R3, open) reproduced:", unsafe)
-    sys.exit(0 if unsafe else 1)
+    fixed = (out["rotation"]["n0OnChain"] == 2 and out["rotatedLog"]["n0Topic"] == 2
+             and out["rotatedLog"]["keyIsT1"] and out["rotatedLog"]["rootIsT1"]
+             and rc_wrong == 1 and "--n0 does not bind" in (wrong.get("error") or "")
+             and rc_right == 1 and "--n0 does not bind" in (right.get("error") or "")
+             and rc_acct == 1 and "not the transaction's sender" in (acct.get("error") or "")
+             and (out2["n0"], out2["leaf"], out3["n0"], out3["leaf"]) == (2, 0, 2, 4)
+             and all(r["outcome"] == "included" and all(r["frames"]) for r in res) and nonce == 4)
+    print("R3 fixed:", fixed)
+    sys.exit(0 if fixed else 1)
 
 
 if __name__ == "__main__":

@@ -300,8 +300,8 @@ pqaa frame-rotate-data --dir OP1                                    # the rotate
 pqaa frame-sign --dir REC --recovery-floor F --retiring-key K0 --tx rotation.json
                                                   # F = the account's slot 5, K0 = its slot 0
 pqaa frame-sync --dir REC --recovery-floor F'                       # F' = slot 5 once final
-# once the rotation is final: n0 = slot 2 (or the Rotated event's n0)
-pqaa frame-sign --dir OP1 --n0 N0 --tx next.json                    # binds OP1's n0 to N0
+# once the rotation is final: its receipt (or its Rotated log), e.g. cast receipt --json
+pqaa frame-sign --dir OP1 --rotated-log receipt.json --tx next.json # binds OP1's n0 from the log
 ```
 
 `frame-sign --recovery-floor` signs the rotation's `Drec` and refuses, before using a leaf, a
@@ -324,11 +324,15 @@ lands. The owner can withdraw it only by landing a different rotation, which end
 **Where the rotation lands (Phase 5 review G4, fixed in Phase 8 by G4-a).** The new key is
 inside the signed rotation, so it is generated before anyone knows the nonce the rotation lands
 at, and with a lost race or a reorg that nonce changes. Generate it with
-`--frame-n0-at-first-signature`: its `n₀` is then unbound. Once the rotation is final, read the
-account's `n₀` (storage slot 2, or the `Rotated` event) and pass it to the new key's first
-`frame-sign --n0`. That signature binds `n₀`, durably and in the same write as its leaf, and the
-key refuses any other value from then on. A key generated with `--frame-n0 N` (bound at keygen)
-checks `--n0` against `N` and refuses a mismatch before using a leaf. Binding before the rotation
+`--frame-n0-at-first-signature`: its `n₀` is then unbound. Once the rotation is final, pass its
+`Rotated` log, or its receipt, to the new key's first `frame-sign --tx T --rotated-log FILE`. The
+signer requires exactly one `Rotated` log that names the key's word and root and comes from `T`'s
+sender, and takes `n₀` from its `n0` topic (review finding R3, `docs/phase8-r3-design.md`: a bare
+number bound before, and the easy off-by-one, the rotation's own nonce, lost the key). That
+signature binds `n₀`, durably and in the same write as its leaf, and the key refuses any other
+value from then on. `--n0` never binds: an unbound key refuses it, and a bound key, like one
+generated with `--frame-n0 N` (bound at keygen), checks it, or `--rotated-log`, against its `n₀`
+and refuses a mismatch before using a leaf. Binding before the rotation
 is final risks a reorg that moves it, after which the key is in today's G4 state: its signatures
 fall outside the account's window and are rejected (no leaf is reused) and the way out is another
 rotation (`frame/results/nethermind-engine/rust-signer.json`, C4). Design and model:

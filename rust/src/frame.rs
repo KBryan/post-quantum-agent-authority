@@ -548,6 +548,103 @@ pub fn rotate_data(pk: &crate::lms::LmsPublicKey) -> Vec<u8> {
     d
 }
 
+/// `keccak256("Rotated(uint256,uint256,bytes32,bytes32)")`: topic 0 of the event `rotate` emits
+/// in `PqaaFrameAccountR` and `RB`. Topics 1 and 2 are `n0` and `recoveryFloor`; the data is the
+/// installed key's word (`lmsType ‖ otsType ‖ I ‖ 0⁸`) and its root.
+pub fn rotated_topic() -> [u8; 32] {
+    keccak256(b"Rotated(uint256,uint256,bytes32,bytes32)")
+}
+
+fn json_hex(v: &serde_json::Value, field: &str) -> Result<Vec<u8>, String> {
+    let s = v
+        .get(field)
+        .and_then(|x| x.as_str())
+        .ok_or_else(|| format!("a log has no {field:?} hex string"))?;
+    let h = s.strip_prefix("0x").or_else(|| s.strip_prefix("0X")).unwrap_or(s);
+    hex::decode(h).map_err(|e| format!("a log's {field:?} is not hex: {e}"))
+}
+
+/// Review finding R3 (`docs/phase8-r3-design.md`, option A): the `n0` of the rotation that
+/// installed `pk` on `account`, read from its `Rotated` log. `v` is one log (`address`, `topics`,
+/// `data`) or a transaction receipt with a `logs` array, as `eth_getTransactionReceipt` returns
+/// them. Exactly one `Rotated` log must name `pk`'s word and root, and it must come from
+/// `account`. The account refuses to install a current or retired `I` (G5-R), so at most one
+/// such log exists per account; the log must come from a final block, which the signer cannot
+/// see.
+pub fn rotated_n0(
+    v: &serde_json::Value,
+    account: &Address,
+    pk: &crate::lms::LmsPublicKey,
+) -> Result<u64, String> {
+    let logs: Vec<&serde_json::Value> = if let Some(logs) = v.get("logs") {
+        if let Some(st) = v.get("status").and_then(|x| x.as_str()) {
+            if matches!(st, "0x0" | "0x00" | "0") {
+                return Err("the receipt's status is 0: the rotation failed".into());
+            }
+        }
+        logs.as_array().ok_or("the receipt's \"logs\" is not an array")?.iter().collect()
+    } else if v.get("topics").is_some() {
+        vec![v]
+    } else {
+        return Err("not a log (address, topics, data) or a receipt with \"logs\"".into());
+    };
+    let word = &rotate_data(pk)[4..36];
+    let topic = rotated_topic();
+    let (mut here, mut elsewhere) = (Vec::new(), Vec::new());
+    for log in logs {
+        let topics = log
+            .get("topics")
+            .and_then(|t| t.as_array())
+            .ok_or("a log has no \"topics\" array")?
+            .iter()
+            .map(|t| {
+                let s = t.as_str().ok_or("a topic is not a string")?;
+                let b = hex::decode(s.trim_start_matches("0x"))
+                    .map_err(|e| format!("a topic is not hex: {e}"))?;
+                <[u8; 32]>::try_from(b.as_slice())
+                    .map_err(|_| "a topic is not 32 bytes".to_string())
+            })
+            .collect::<Result<Vec<_>, String>>()?;
+        if topics.first() != Some(&topic) {
+            continue;
+        }
+        let data = json_hex(log, "data")?;
+        if topics.len() != 3 || data.len() != 64 {
+            return Err("a Rotated log does not have 3 topics and 64 bytes of data".into());
+        }
+        if data[..32] != *word || data[32..] != pk.root {
+            continue;
+        }
+        if log.get("removed").and_then(|x| x.as_bool()) == Some(true) {
+            return Err("the Rotated log for this key is marked removed (reorganised out)".into());
+        }
+        let addr = json_hex(log, "address")?;
+        if addr.len() != 20 {
+            return Err("a log's address is not 20 bytes".into());
+        }
+        if addr == account {
+            here.push(topics[1]);
+        } else {
+            elsewhere.push(addr);
+        }
+    }
+    match here.as_slice() {
+        [n0] => {
+            if n0[..24].iter().any(|&b| b != 0) {
+                return Err("the Rotated log's n0 does not fit in 64 bits".into());
+            }
+            Ok(u64::from_be_bytes(n0[24..].try_into().unwrap()))
+        }
+        [] if !elsewhere.is_empty() => Err(format!(
+            "the Rotated log for this key is from 0x{}, not the transaction's sender 0x{}",
+            hex::encode(&elsewhere[0]),
+            hex::encode(account)
+        )),
+        [] => Err("no Rotated log names this key (its word and root)".into()),
+        _ => Err("more than one Rotated log names this key on this account".into()),
+    }
+}
+
 /// `rotate_exec_min()` of `PqaaFrameAccountR` and `RB`: the rotate frame's minimum execution
 /// gas limit (G5-R; assumption A-GAS). `tests/data/phase8_r1_rotations.json` (from EELS) ties it
 /// to the accounts' bytecode.
