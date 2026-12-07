@@ -1,0 +1,61 @@
+TLC2 Version 2026.12.06.191047 (rev: 5073dc5)
+Running breadth-first search Model-Checking with fp 24 and seed -3694353596099534866 with 2 workers on 15 cores with 2731MB heap and 64MB offheap memory [pid: 83001] (Mac OS X 26.6.2 aarch64, Homebrew 17.0.21.1 64bit, MSBDiskFPSet, DiskStateQueue).
+Parsing file /private/tmp/claude-501/s/415278468496/scratchpad/wt-rd-run/tla/RecoveryDrec.tla
+Parsing file /private/var/folders/j2/1d889q1n46x2bn9n3htbj15m0000gn/T/tlc-16112570949068273149/Naturals.tla (jar:file:/Users/archimedes/Documents/GitHub/post-quantum-agent-authority/tla/tla2tools.jar!/tla2sany/StandardModules/Naturals.tla)
+Parsing file /private/var/folders/j2/1d889q1n46x2bn9n3htbj15m0000gn/T/tlc-16112570949068273149/FiniteSets.tla (jar:file:/Users/archimedes/Documents/GitHub/post-quantum-agent-authority/tla/tla2tools.jar!/tla2sany/StandardModules/FiniteSets.tla)
+Parsing file /private/var/folders/j2/1d889q1n46x2bn9n3htbj15m0000gn/T/tlc-16112570949068273149/Sequences.tla (jar:file:/Users/archimedes/Documents/GitHub/post-quantum-agent-authority/tla/tla2tools.jar!/tla2sany/StandardModules/Sequences.tla)
+Semantic processing of module Naturals
+Semantic processing of module Sequences
+Semantic processing of module FiniteSets
+Semantic processing of module RecoveryDrec
+Linting of module RecoveryDrec
+Starting... (2026-12-06 22:46:56)
+Implied-temporal checking--satisfiability problem has 1 branches.
+Computing initial states...
+Finished computing initial states: 1 distinct state generated at 2026-12-06 22:46:56.
+Error: Invariant RecoveryUsable is violated.
+Error: The behavior up to this point is:
+State 1: <Initial predicate>
+/\ epoch = 0
+/\ top = [kind |-> "none", s |-> [q |-> 0, ep |-> 0, nn |-> {}, fee |-> 0]]
+/\ recNext = 0
+/\ floor = 0
+/\ bids = 0
+/\ n = 0
+/\ sigs = {}
+/\ stale = FALSE
+
+State 2: <OwnerSign line 76, col 5 to line 83, col 54 of module RecoveryDrec>
+/\ epoch = 0
+/\ top = [kind |-> "none", s |-> [q |-> 0, ep |-> 0, nn |-> {}, fee |-> 0]]
+/\ recNext = 1
+/\ floor = 0
+/\ bids = 0
+/\ n = 0
+/\ sigs = {[q |-> 0, ep |-> 0, nn |-> {0}, fee |-> 0]}
+/\ stale = FALSE
+
+State 3: <Next line 124, col 43 to line 124, col 64 of module RecoveryDrec>
+/\ epoch = 0
+/\ top = [kind |-> "rot", s |-> [q |-> 0, ep |-> 0, nn |-> {0}, fee |-> 0]]
+/\ recNext = 1
+/\ floor = 0
+/\ bids = 1
+/\ n = 0
+/\ sigs = {[q |-> 0, ep |-> 0, nn |-> {0}, fee |-> 0]}
+/\ stale = FALSE
+
+State 4: <AttackerBid line 104, col 5 to line 106, col 64 of module RecoveryDrec>
+/\ epoch = 0
+/\ top = [kind |-> "op", s |-> [q |-> 0, ep |-> 0, nn |-> {}, fee |-> 0]]
+/\ recNext = 1
+/\ floor = 0
+/\ bids = 1
+/\ n = 0
+/\ sigs = {[q |-> 0, ep |-> 0, nn |-> {0}, fee |-> 0]}
+/\ stale = FALSE
+
+10 states generated, 8 distinct states found, 1 states left on queue.
+The depth of the complete state graph search is 4.
+Finished in 00s at (2026-12-06 22:46:56)
+exit=12 wall=0s

@@ -1,0 +1,87 @@
+TLC2 Version 2026.12.06.191047 (rev: 5073dc5)
+Running breadth-first search Model-Checking with fp 103 and seed -1260428310682689037 with 2 workers on 15 cores with 2731MB heap and 64MB offheap memory [pid: 46516] (Mac OS X 26.6.2 aarch64, Homebrew 17.0.21.1 64bit, MSBDiskFPSet, DiskStateQueue).
+Parsing file /private/tmp/claude-501/s/415278468496/scratchpad/wt-g5/tla/RecoveryRace.tla
+Parsing file /private/var/folders/j2/1d889q1n46x2bn9n3htbj15m0000gn/T/tlc-5397250699112539320/Naturals.tla (jar:file:/Users/archimedes/Documents/GitHub/post-quantum-agent-authority/tla/tla2tools.jar!/tla2sany/StandardModules/Naturals.tla)
+Semantic processing of module Naturals
+Semantic processing of module RecoveryRace
+Linting of module RecoveryRace
+Starting... (2026-12-06 21:14:20)
+Implied-temporal checking--satisfiability problem has 1 branches.
+Computing initial states...
+Finished computing initial states: 1 distinct state generated at 2026-12-06 21:14:20.
+Error: Invariant RecoveryUsable is violated.
+Error: The behavior up to this point is:
+State 1: <Initial predicate>
+/\ top = "none"
+/\ recUsed = 0
+/\ bids = 0
+/\ n = 0
+/\ rotated = FALSE
+
+State 2: <OwnerBid line 47, col 5 to line 50, col 31 of module RecoveryRace>
+/\ top = "rot"
+/\ recUsed = 1
+/\ bids = 1
+/\ n = 0
+/\ rotated = FALSE
+
+State 3: <AttackerBid line 55, col 5 to line 57, col 46 of module RecoveryRace>
+/\ top = "op"
+/\ recUsed = 1
+/\ bids = 1
+/\ n = 0
+/\ rotated = FALSE
+
+State 4: <OwnerBid line 47, col 5 to line 50, col 31 of module RecoveryRace>
+/\ top = "rot"
+/\ recUsed = 2
+/\ bids = 2
+/\ n = 0
+/\ rotated = FALSE
+
+State 5: <AttackerBid line 55, col 5 to line 57, col 46 of module RecoveryRace>
+/\ top = "op"
+/\ recUsed = 2
+/\ bids = 2
+/\ n = 0
+/\ rotated = FALSE
+
+State 6: <IncludeTop line 61, col 5 to line 64, col 24 of module RecoveryRace>
+/\ top = "none"
+/\ recUsed = 2
+/\ bids = 0
+/\ n = 1
+/\ rotated = FALSE
+
+State 7: <OwnerBid line 47, col 5 to line 50, col 31 of module RecoveryRace>
+/\ top = "rot"
+/\ recUsed = 3
+/\ bids = 1
+/\ n = 1
+/\ rotated = FALSE
+
+State 8: <AttackerBid line 55, col 5 to line 57, col 46 of module RecoveryRace>
+/\ top = "op"
+/\ recUsed = 3
+/\ bids = 1
+/\ n = 1
+/\ rotated = FALSE
+
+State 9: <OwnerBid line 47, col 5 to line 50, col 31 of module RecoveryRace>
+/\ top = "rot"
+/\ recUsed = 4
+/\ bids = 2
+/\ n = 1
+/\ rotated = FALSE
+
+State 10: <AttackerBid line 55, col 5 to line 57, col 46 of module RecoveryRace>
+/\ top = "op"
+/\ recUsed = 4
+/\ bids = 2
+/\ n = 1
+/\ rotated = FALSE
+
+30 states generated, 28 distinct states found, 2 states left on queue.
+The depth of the complete state graph search is 11.
+Finished in 00s at (2026-12-06 21:14:20)
+exit=12 wall=0s

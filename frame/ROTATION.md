@@ -163,9 +163,19 @@ privately to a builder. Between the floor and the end of the recovery tree, `2^h
 leaves remain: 1,024 at H10.
 
 An attacker with more operational nonces than the recovery tree has leaves can win every race and
-exhaust recovery (Phase 5 review, G5): keygen accepts an H10 operational tree with K = 1 (1,024
-nonces) next to an H5 recovery tree (32 leaves). Deploy only with `2^h_R − floor > 2^h_op / K`.
-Nothing enforces this yet.
+exhaust recovery (Phase 5 review, G5). This account fixes `K = 4`, so an H10 operational tree
+serves 256 nonces; next to an H5 recovery tree (32 leaves), 32 lost races leave recovery with no
+leaf and the attacker with 222 nonces [TEST] EELS and Nethermind (`eels_phase8_g5.py`,
+`nethermind_g5.py cases`). `pqaa keygen --frame-k 1` is accepted, but a K = 1 key signs outside
+this account's windows (case `K1_key_leaf_outside_the_K4_window`).
+
+Re-bidding makes it worse. The canonical hash covers the fees, so every fee bump of a pending
+rotation is a new message and needs a new recovery leaf, while the attacker re-bids with the
+leaf it already used. On Nethermind's pool, each higher bid replaces the pending one, both ways
+[TEST] (`nethermind_g5.py race`). The sizing rule `2^h_R − floor > 2^h_op / K` therefore holds
+only if the owner never re-bids; with up to `B` bids per nonce it becomes
+`2^h_R − floor > B · 2^h_op / K` ([MC] at small bounds, `tla/RecoveryRace.tla`). Nothing
+enforces either yet.
 
 A rotation whose `rotate` frame fails (an invalid or retired key, out of gas) is still included:
 the payment approval in a VERIFY frame takes the nonce and the fee. The floor does not move, so
@@ -199,7 +209,7 @@ floor before signing (`frame-sign --recovery-floor F`), and burns them with `fra
 | The recovery path authorises a rotation and nothing else | [TEST] EELS: value on the `rotate` frame, a payment frame after `rotate`, a second `rotate`, a payment instead of `rotate`, the recovery VERIFY as the last frame or after a DEFAULT frame, a payment or a VERIFY on the account itself between the recovery VERIFY and `rotate`, two sponsor frames, `rotate` data of 67 or 69 bytes, a wrong selector, wrong or 1-byte VERIFY data: all rejected (VERIFY reverts, so the transaction is invalid) |
 | A drained account can still recover | [TEST] EELS, balance 0: the unsponsored rotation rejected; the sponsored rotation included and installs T1; T1's unsponsored transaction rejected and its sponsored one included. End to end: `pqaa` signs a sponsored rotation T1 → T2 for the drained account, and EELS includes it |
 | Recovery leaves: any leaf at or above the floor; a rotation raises the floor past its leaf | [TEST] EELS: leaf 20 at floor 0 (floor becomes 21), leaf 5 at floor 5 included; leaf 4 at floor 5 rejected; leaf 0 reused after the rotation that used it rejected |
-| A compromised operational key cannot lock recovery out | [TEST] EELS `rotation_after_four_lost_races`: four times, an operational transaction takes the nonce of a pending rotation signed with recovery leaves 0–3; the fifth rotation, with leaf 4, is included |
+| A compromised operational key cannot lock recovery out **while recovery leaves remain**. With more operational nonces than recovery leaves, it can (G5) | [TEST] EELS `rotation_after_four_lost_races`: four times, an operational transaction takes the nonce of a pending rotation signed with recovery leaves 0–3; the fifth rotation, with leaf 4, is included. G5: `eels_phase8_g5.py` and `nethermind_g5.py` (above) |
 | `rotate` accepts only valid, fresh keys | [TEST] EELS: the recovery tree, the current tree, a retired tree (T0 → T1 → T0), `lmsType` 4 and 10, `otsType` 5, low bytes set, zero root: the frame fails and nothing changes |
 | The new tree's windows start at `n₀`; `n ≥ n₀` | [TEST] EELS: the new tree before its rotation and above its first window rejected; `n < n₀` (tampered storage) rejected |
 | Cross-client | [TEST] Nethermind `master-71667a0`: all 43 cases (66 transactions, 31 included), each from its own account. Every transaction's outcome, every frame's status, execution gas and state gas, the `Rotated` events, and the account's storage and nonce afterwards equal EELS (`nethermind_run.py rotation`) |

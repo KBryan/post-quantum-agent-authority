@@ -30,7 +30,7 @@ in this repository, where the reproduction column says so.
 | G2 | high | AP6, one-time use | A rolled-back recovery store passes the "Missing state files" check and signs a recovery leaf twice | documented; open |
 | G1 | medium | AP6 | Equivocation in a recovery store loses recovery for good | **fixed in Phase 8** (G1-a, opt-in burn) |
 | G3 | medium | one-time use | Copying a key and witness, then retiring the originals while they exist, forks the store | documented; open |
-| G5 | medium | AP6 | An attacker can exhaust a recovery tree smaller than the operational tree's nonce count | documented; open |
+| G5 | medium | AP6 | An attacker can exhaust a recovery tree smaller than the operational tree's nonce count | reproduced (Phase 8, EELS and Nethermind); open |
 | S1 | low | AP7 | Extra empty-`msg` ARBITRARY entries are not committed and can be rewritten by anyone | **fixed in Phase 8**, with S1b (explicit `msg`, strategy B and RB) |
 | G4 | low | AP6 (liveness) | A rotation that lands at another nonce leaves the new key unusable; the documented fix was circular | **fixed in Phase 8** (G4-a, n0 bound at the first signature) |
 | S2 | info | — | The retired-tree slot formula was written ambiguously | documented |
@@ -230,10 +230,66 @@ EELS `rotation_after_four_lost_races` shows the cost per race. An operational tr
 tree has leaves lets a public-mempool attacker exhaust recovery and keep the account. keygen accepts H10 with K = 1
 (1,024 nonces) next to an H5 recovery tree (32 leaves).
 
-**Remediation.** Require `2^h_R − floor > 2^h_op / K` at keygen or deployment, or state it as a deployment rule.
-Recommend private submission of rotations.
+**Correction (Phase 8).** `PqaaFrameAccountR` fixes `K = 4` (`frame/yul/PqaaFrameAccountR.yul`), so an H10 operational
+tree serves 256 nonces on this account, not 1,024. A K = 1 key signs outside the account's windows and is refused from
+its second nonce on (`K1_key_leaf_outside_the_K4_window`). 256 nonces against 32 leaves still exhausts recovery.
 
-**Regression test.** An EELS case with more operational nonces than recovery leaves, showing recovery exhausted.
+**Reproduced (Phase 8).** [TEST] `frame/eels_phase8_g5.py`, EELS `52ca492`, H10/W2 operational and H5/W2 recovery:
+32 lost races spend every recovery leaf; the operational tree stays active, `n0` and the floor stay 0, and the attacker
+keeps operating with 222 of its 256 nonces left (`G5_recovery_tree_exhausted_by_32_lost_races`). A 33rd rotation
+needs leaf 32, which is rejected (`G5_q32_no_recovery_leaf_left`). The account would still admit leaf 31 signed again
+for a new nonce (`G5_reuse_boundary_leaf_31_signed_again_is_admitted`): on chain only the floor separates spent from
+unspent leaves, so the only way out is a second message on a one-time key, which the key store refuses. Control: an
+H5 operational tree (8 nonces) against the same recovery tree runs out after 7 races, and the 8th rotation lands
+(`CTRL_recovery_wins_when_leaves_exceed_attacker_nonces`). [TEST] Nethermind `master-71667a0`
+(`frame/nethermind_g5.py cases`): every transaction, frame, gas figure and final state agrees with EELS.
+
+**Re-bids (new).** [TEST] On a Nethermind node that does not produce blocks (`frame/nethermind_g5.py race`), a pending
+rotation is replaced by the attacker's higher-fee operational transaction at the same nonce; the owner's higher re-bid
+replaces that, and needs a new recovery leaf (the canonical hash covers the fees); the attacker's next re-bid reuses its
+leaf and replaces the rotation again. So a fee war at one nonce costs the owner one leaf per bid and the attacker
+nothing. [MC] `tla/RecoveryRace.tla` (`tla/README.md` §16): with `B` owner bids per nonce, recovery survives at small
+bounds when `2^h_R − floor > B · 2^h_op / K` and is exhausted otherwise (`RR_Rebid`, `RR_Rebid_Bound`).
+
+**Remediation.** Phase 5 proposed: require `2^h_R − floor > 2^h_op / K` at keygen or deployment, or state it as a
+deployment rule, and recommend private submission of rotations. The re-bid result shows that the rule needs the owner's
+bids per nonce as a factor.
+
+**Owner decision (2026-12-06).** Option 3 is the remediation direction, designed together with G4 (Phase 8 stage 2,
+Step 3). Option 1 is the interim measure. Neither is built yet.
+
+**Option 3 design (Phase 8, for approval).** `docs/phase8-g5-option3-design.md`: the recovery path verifies `Drec`,
+strategy B's digest with the nonce replaced by the operational key being retired (slot 0) and its own tag, and the
+recovery frame carries a signed fee cap. One recovery signature is then valid at every nonce and fee up to the cap in
+one epoch, and the first rotation to land ends the epoch. [MC] `tla/RecoveryDrec.tla` (`tla/README.md` §18): one leaf
+suffices against more attacker nonces and re-bids (`RD_NonceFree*`); without the retired tree a second signed rotation
+lands later (`RD_Bug_NoEpoch`); today's message exhausts recovery at the same bounds (`RD_Canonical*`).
+
+**Options (Phase 8, design only).** Costs other than gas are [INSP]; gas figures are [ASSUMED]
+until measured.
+1. **Signer-side sizing and a bid cap.** `pqaa` refuses to prepare an operational key whose nonces times `B` reach the
+   recovery leaves left, and `frame-sign --recovery-floor` signs at most `B` bids per nonce. Cost: CLI changes and tests;
+   no gas. Limits: advisory only (nothing on chain), the deployer must use it for the first tree, and it caps the
+   operational tree (with an H5 recovery tree and `B = 1`, fewer than 32 nonces: an H5 operational tree, not H10).
+2. **An on-chain bound in `rotate`.** Refuse a new operational tree unless `B · 2^h_new / K < 2^h_R − floor`, with `B`
+   a code constant. Cost: a few arithmetic operations in `rotate`, a rebuilt account, re-run EELS and Nethermind
+   suites, review. Limits: the first tree is still unchecked (nothing checks the initial state today), it cannot stop
+   the owner bidding more than `B` times, and smaller trees mean more rotations (about 0.4 Mgas each).
+3. **A recovery message without nonce or fees (removes the cause).** The recovery path verifies a digest over the tag,
+   chain id, sender, the operational tree being retired, the `rotate` data, the sponsor, a fee cap and the gas limits,
+   instead of the canonical hash. A lost race then costs no leaf: the same signature is valid at the next nonce and at
+   any fee up to the cap. The floor still rises past the leaf, and naming the retired tree makes every other pending
+   rotation invalid once one lands. Against an attacker with finitely many nonces, recovery needs one leaf. Cost: a
+   new recovery path in Yul (like strategy B's `D`), a new signed message in the Rust signer, the EELS and Nethermind
+   suites, a model variant and independent review. Interaction: the new tree's `n0` is unknown when the rotation is
+   signed, so G4's correction becomes the normal path and must be designed with it.
+4. **Rate limits on chain.** Not feasible: limiting the operational path needs a state write in `VERIFY` (forbidden,
+   AP8) or `NUMBER`/`TIMESTAMP`, which Nethermind's pool bans in the validation prefix (`frame/ROTATION.md`). The
+   owner-side bid cap is option 1.
+5. **Private submission to a builder.** Operational advice; no guarantee if the attacker builds or bribes the builder.
+   This is the feedback brief's question 5.
+
+**Regression test.** `frame/eels_phase8_g5.py` asserts today's behaviour; a fix flips its G5 cases.
 
 ### G4 (low, fixed in Phase 8 by G4-a): a rotation that lands at another nonce leaves the new key unusable
 

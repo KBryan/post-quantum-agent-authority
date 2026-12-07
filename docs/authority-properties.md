@@ -487,6 +487,7 @@ The recovery tree is finite and cannot itself be rotated. That is Workstream B, 
 | `FS_Live_NoRot` | `Progress` violated | Yes |
 | `FS_Live_NoFeeFairness` | `Progress` violated | Yes |
 | `FSA_Live_NoMoreTrees`: no further tree can be installed (`MaxTrees` reached) | `Progress` violated. That is the boundary, not an AP6 violation: with no usable recovery, `AP6Live`'s antecedent is false. The model has no budget of recovery-key leaves, so exhaustion of the recovery tree itself is not modelled | Phase 3 |
+| `RR_G5` (`RecoveryRace.tla`, finding G5): an attacker with more operational nonces than the owner has recovery leaves wins every race | `RecoveryUsable` violated: recovery exhausted before any rotation | Phase 8 (`RR_Bound`, `RR_Rebid_Bound` hold; `tla/README.md` §16) |
 
 **Acceptance:**
 
