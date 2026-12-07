@@ -22,7 +22,11 @@ the following:
 2. Requires `TXPARAM(0x02)` (the transaction's sender) to be the account itself. It approves
    only its own transactions, never as a payer for another sender, whose nonce would select
    its leaves (`docs/stateful-signer-security.md`, M1).
-3. Requires signature entry 0 to be `ARBITRARY` over the canonical signature hash.
+3. Requires signature entry 0 to be `ARBITRARY` over the canonical signature hash, and refuses any
+   later entry that is `ARBITRARY` with an empty `msg`: nothing commits its bytes, so anyone could
+   rewrite them (Phase 5 S1, fixed in Phase 8; `yul/unbound_entries.yul`, in all four accounts).
+   `PqaaFrameAccountB` and `RB` refuse every later `ARBITRARY` entry, since `D` does not commit
+   an explicit `msg`'s bytes either (S1b).
 4. Copies the signature into memory with `SIGDATACOPY`.
 5. Loads the LMS public key from storage (two cold `SLOAD`s).
 6. Verifies the signature over `TXPARAM(0x08)`.
@@ -54,6 +58,8 @@ include transactions it signed (see "Rust signer end to end" below).
 ## Results
 
 ### Gas per VERIFY frame (EELS)
+
+**Since the S1 fix (Phase 8)** every VERIFY frame costs **59 gas more** than the figures below, which were measured before it and are kept as the reference output. With one signature entry the check is one `TXPARAM` and an empty loop; each further entry adds two `SIGPARAM`s. Measured: `results/2026-12-06-07e5da3/`.
 
 7–8 signatures per row, from `results/eels-frames.csv`.
 
@@ -198,21 +204,24 @@ The specification, the reason for each rule and the evidence are in
   frame in between (so a drained account can still recover). `rotate` checks frame 0,
   refuses a retired, current or recovery tree, installs the new tree from the
   next nonce, and raises the floor past the recovery leaf used.
-- **EELS.** `eels_rotation.py` runs 43 cases, several transactions each in one block
+- **EELS.** `eels_rotation.py` runs 45 cases, several transactions each in one block
   (`results/eels-rotation.csv`). They cover a full lifecycle (operate, rotate, refuse the old
   tree, rotate again), who can rotate, that recovery authorises a rotation and nothing else,
-  the recovery floor, an operational key racing four rotations, a drained account recovering
+  the recovery floor, an operational key racing four rotations (one recovery leaf since G5
+  option 3), the 64-byte recovery frame and the old 32-byte one refused, a drained account recovering
   through a sponsor, what `rotate` accepts, and the operational window after a rotation.
-- **Nethermind.** `nethermind_run.py rotation` sends the same 43 cases, 66 transactions. Every
+- **Nethermind.** `nethermind_run.py rotation` sends the same 45 cases, 68 transactions. Every
   outcome, frame status, execution and state gas, `Rotated` event, and the account's storage
   and nonce afterwards equal EELS (`results/nethermind/rotation.json`).
 - **Strategy B.** `yul/PqaaFrameAccountRB.yul` puts strategy B on the operational path
-  (VERIFY data = the fee cap, signature over `D`) and keeps the recovery path on the canonical
-  hash. With `D` v2 it takes EOA, `SigSponsor` and `P256Sponsor` sponsorship on both paths.
-  `eels_rotation_b.py`: 42 cases; Nethermind (`rotation --strategy b`): the same 42, 54
-  transactions, identical. +2,309 gas over `PqaaFrameAccountB` per operational VERIFY.
-- **Cost.** The operational VERIFY costs **2,214 gas** more than `PqaaFrameAccount` (reading
-  `n₀`). A rotation's SENDER frame uses 63,776 execution gas, plus 293,760 state gas the first
+  (VERIFY data = the fee cap, signature over `D`) and R's recovery path (VERIFY data =
+  `RECOVERY_TAG ‖ cap`, signature over `Drec`, G5 option 3). With `D` v2 it takes EOA,
+  `SigSponsor` and `P256Sponsor` sponsorship on both paths.
+  `eels_rotation_b.py`: 43 cases; Nethermind (`rotation --strategy b`): the same 43, 55
+  transactions, identical. +2,230 gas over `PqaaFrameAccountB` per operational VERIFY.
+- **Cost.** The operational VERIFY costs **2,240 gas** more than `PqaaFrameAccount` (reading
+  `n₀`). A rotation's SENDER frame uses 57,926 execution gas (the slots it reads are already
+  warm: the recovery VERIFY read them for `Drec` and the G5-R prechecks), plus 293,760 state gas the first
   time (three new slots) and 97,920 after (`results/eels-rotation-gas.csv`).
 
 ### Negative cases (EELS)
@@ -263,14 +272,14 @@ asks the signer for, and has EELS execute the result. The rows in
 | strategy B key: nonce 1, four fee variants (cap … cap − 3·10¹⁵) | 4, `reused` ×3, identical bytes | each included |
 | strategy B: `maxFee` = cap + 1 | none | refused by the signer |
 | strategy B: nonce 2 | 8 | included |
-| rotation: T0 nonce 1, recovery key `--recovery-floor 0` rotation at nonce 2, T1 (`--frame-n0 3`) nonce 3, one block | 4, 0, 0 | each included; the account ends with T1, `n₀ = 3`, recovery floor 1 |
-| rotation: the recovery key without `--recovery-floor`, the operational key with it, the recovery key on a payment or on a rotation followed by another frame | none | refused by the signer |
-| rotation: a fee variant, then a retry of the first | 1, then 0 (`reused`) | |
-| `frame-sync --recovery-floor 5` on the recovery key | `next = 5`, 3 burnt | |
+| rotation: T0 nonce 1, recovery key `--recovery-floor 0 --retiring-key <T0>` rotation at nonce 2 (`Drec` = `frame/recovery_digest.py`), T1 (`--frame-n0 3`) nonce 3, one block | 4, 0, 0 | each included; the account ends with T1, `n₀ = 3`, recovery floor 1 |
+| rotation: the recovery key without `--recovery-floor`, the operational key with it, the recovery key on a payment, on a rotation followed by another frame, on the old 32-byte recovery frame, or with `maxFee` above the cap | none | refused by the signer |
+| rotation: a fee variant, the same rotation at nonce 7, then a retry of the first (G5 option 3) | 0, 0, 0 (`reused`, identical bytes) | |
+| `frame-sync --recovery-floor 5` on the recovery key | `next = 5`, 4 burnt | |
 | rotation: the account drained (balance 0), a sponsored rotation T1 → T2 at nonce 4 (`--recovery-floor 1`) | 5 | included, frames `[1, 1, 1]`; the account ends with T2, `n₀ = 5`, recovery floor 6 |
-| `PqaaFrameAccountRB`: T0 `--strategy b` nonce 1, recovery rotation nonce 2, T1 `--strategy b` nonce 3, one block | 4, 0, 0 | each included; `sigHash` = `D` (operational) or the canonical hash (rotation) |
+| `PqaaFrameAccountRB`: T0 `--strategy b` nonce 1, recovery rotation nonce 2, T1 `--strategy b` nonce 3, one block | 4, 0, 0 | each included; `sigHash` = `D` (operational), `recoveryDigest` = `Drec` (rotation) |
 | `PqaaFrameAccountRB`: a fee variant of T0's nonce 1 (half the cap, another priority fee) | 4 (`reused`, identical bytes) | |
-| `PqaaFrameAccountRB`: a cap equal to the recovery tag | none | refused by the signer |
+| `PqaaFrameAccountRB`: a cap equal to the recovery tag (an ordinary 32-byte cap since G5 option 3) | 8 | signed |
 | rotation: an EOA sponsor (no code, secp256k1 entry 1 signed in Python) pays for the rotation T2 → T3 at nonce 5 (`--recovery-floor 6`) and T3's first transaction at nonce 6, one block; `pqaa frame-hash` = EELS for both | 6, 0 | each included; the account ends with T3, `n₀ = 6`, recovery floor 7, three retired trees |
 
 The rust tests check the signature hash against EELS directly (`frame/sighash_vectors.py` writes
@@ -297,7 +306,11 @@ eels/.venv/bin/python frame/nethermind_engine.py chainspec --run-dir RUN   # nee
 eels/.venv/bin/python frame/nethermind_engine.py SCENARIO --run-dir RUN   # writes frame/results/nethermind-engine/SCENARIO.json
 # rust-signer needs unused pqaa stores: for a second run, delete RUN/rust and run chainspec again
 eels/.venv/bin/python frame/eels_phase5_review.py   # 18 adversarial cases of the Phase 5 review (docs/phase5-review-findings.md)
-eels/.venv/bin/python frame/eels_phase8_g5.py   # G5: 32 lost races exhaust an H5 recovery tree (asserts the unsafe behaviour)
+eels/.venv/bin/python frame/eels_phase8_s1.py   # S1 on all four accounts and S1b on B and RB (both fixed)
+eels/.venv/bin/python frame/eels_phase8_g5.py   # G5 (fixed, option 3: Drec): 32 lost races cost one recovery leaf; negative cases with controls
+eels/.venv/bin/python frame/eels_phase8_g5_replay.py   # G5-R reproduction (fixed): a failing rotation refused at every nonce
+eels/.venv/bin/python frame/eels_phase8_g5r.py   # G5-R fix: each recovery-VERIFY precheck at its boundary, R and RB, with controls
+eels/.venv/bin/python frame/recovery_digest_vectors.py   # Drec vectors for rust/tests (frame/recovery_digest.py)
 eels/.venv/bin/python frame/nethermind_g5.py chainspec --spaceneth SPACENETH --out DIR   # then cases, and race on a node without mining; writes only to DIR
 eels/.venv/bin/python frame/eels_window.py     # AP3: the Yul range check against W; writes frame/results/eels-window.csv (committed at EELS 52ca492: run it in a disposable worktree)
 eels/.venv/bin/python frame/eels_rotation_b.py   # PqaaFrameAccountRB; writes frame/results/eels-rotation-b*.csv

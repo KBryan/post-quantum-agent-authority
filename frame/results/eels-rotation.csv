@@ -5,7 +5,7 @@ recovery_tag_signed_by_operational_tree,True,['rejected'],['rejected'],1,0,0,0,T
 recovery_tag_signed_by_unrelated_tree,True,['rejected'],['rejected'],1,0,0,0,T0,[TransactionException.TYPE_6_INVALID_FRAME_EXECUTION] Failed transaction: FrameTransaction
 operational_path_signed_by_recovery_tree,True,['rejected'],['rejected'],1,0,0,0,T0,[TransactionException.TYPE_6_INVALID_FRAME_EXECUTION] Failed transaction: FrameTransaction
 default_mode_frame_calling_rotate,True,"[[1, 0]]","[[1, 0]]",2,0,0,0,T0,
-rotate_back_to_retired_tree,True,"[[1, 1], [1, 0]]","[[1, 1], [1, 0]]",3,2,1,1,T1,
+rotate_back_to_retired_tree,True,"[[1, 1], 'rejected']","[[1, 1], 'rejected']",2,2,1,1,T1,[TransactionException.TYPE_6_INVALID_FRAME_EXECUTION] Failed transaction: FrameTransaction
 rotate_twice_to_fresh_trees,True,"[[1, 1], [1, 1]]","[[1, 1], [1, 1]]",3,3,2,2,T2,
 recovery_then_rotate_then_payment,True,['rejected'],['rejected'],1,0,0,0,T0,[TransactionException.TYPE_6_INVALID_FRAME_EXECUTION] Failed transaction: FrameTransaction
 recovery_then_rotate_twice,True,['rejected'],['rejected'],1,0,0,0,T0,[TransactionException.TYPE_6_INVALID_FRAME_EXECUTION] Failed transaction: FrameTransaction
@@ -16,6 +16,8 @@ recovery_rotate_data_one_byte_long,True,['rejected'],['rejected'],1,0,0,0,T0,[Tr
 recovery_rotate_with_value,True,['rejected'],['rejected'],1,0,0,0,T0,[TransactionException.TYPE_6_INVALID_FRAME_EXECUTION] Failed transaction: FrameTransaction
 recovery_wrong_selector,True,['rejected'],['rejected'],1,0,0,0,T0,[TransactionException.TYPE_6_INVALID_FRAME_EXECUTION] Failed transaction: FrameTransaction
 verify_data_32_bytes_not_the_tag,True,['rejected'],['rejected'],1,0,0,0,T0,[TransactionException.TYPE_6_INVALID_FRAME_EXECUTION] Failed transaction: FrameTransaction
+verify_data_64_bytes_not_the_tag,True,['rejected'],['rejected'],1,0,0,0,T0,[TransactionException.TYPE_6_INVALID_FRAME_EXECUTION] Failed transaction: FrameTransaction
+recovery_frame_32_bytes_refused,True,['rejected'],['rejected'],1,0,0,0,T0,[TransactionException.TYPE_6_INVALID_FRAME_EXECUTION] Failed transaction: FrameTransaction
 verify_data_one_byte,True,['rejected'],['rejected'],1,0,0,0,T0,[TransactionException.TYPE_6_INVALID_FRAME_EXECUTION] Failed transaction: FrameTransaction
 recovery_not_frame_0,True,['rejected'],['rejected'],1,0,0,0,T0,[TransactionException.TYPE_6_INVALID_FRAME_EXECUTION] Failed transaction: FrameTransaction
 recovery_middle_frame_is_a_payment,True,['rejected'],['rejected'],1,0,0,0,T0,[TransactionException.TYPE_6_INVALID_FRAME_EXECUTION] Failed transaction: FrameTransaction
@@ -30,14 +32,18 @@ recovery_leaf_far_above_floor,True,"[[1, 1]]","[[1, 1]]",2,2,21,1,T1,
 recovery_leaf_at_floor,True,"[[1, 1]]","[[1, 1]]",4,4,6,1,T2,
 recovery_leaf_below_floor,True,['rejected'],['rejected'],3,3,5,0,T1,[TransactionException.TYPE_6_INVALID_FRAME_EXECUTION] Failed transaction: FrameTransaction
 recovery_leaf_reused_after_rotation,True,"[[1, 1], 'rejected']","[[1, 1], 'rejected']",2,2,1,1,T1,[TransactionException.TYPE_6_INVALID_FRAME_EXECUTION] Failed transaction: FrameTransaction
-rotation_after_four_lost_races,True,"[[1, 1], 'rejected', [1, 1], 'rejected', [1, 1], 'rejected', [1, 1], 'rejected', [1, 1]]","[[1, 1], 'rejected', [1, 1], 'rejected', [1, 1], 'rejected', [1, 1], 'rejected', [1, 1]]",6,6,5,1,T1,[TransactionException.NONCE_MISMATCH_TOO_LOW] Failed transaction: NonceMismatchError('nonc; [TransactionException.NONCE_MISMATCH_TOO_LOW] Failed transaction: NonceMismatchError('nonc; [TransactionException.NONCE_MISMATCH_TOO_LOW] Failed transaction: NonceMismatchError('nonc; [TransactionException.NONCE_MISMATCH_TOO_LOW] Failed transaction: NonceMismatchError('nonc
-rotate_to_recovery_tree,True,"[[1, 0]]","[[1, 0]]",2,0,0,0,T0,
-rotate_to_current_tree,True,"[[1, 0]]","[[1, 0]]",2,0,0,0,T0,
-rotate_lms_type_4,True,"[[1, 0]]","[[1, 0]]",2,0,0,0,T0,
-rotate_lms_type_10,True,"[[1, 0]]","[[1, 0]]",2,0,0,0,T0,
-rotate_ots_type_5,True,"[[1, 0]]","[[1, 0]]",2,0,0,0,T0,
-rotate_low_bytes_set,True,"[[1, 0]]","[[1, 0]]",2,0,0,0,T0,
-rotate_zero_root,True,"[[1, 0]]","[[1, 0]]",2,0,0,0,T0,
+rotation_after_four_lost_races,True,"[[1, 1], 'rejected', [1, 1], 'rejected', [1, 1], 'rejected', [1, 1], 'rejected', [1, 1]]","[[1, 1], 'rejected', [1, 1], 'rejected', [1, 1], 'rejected', [1, 1], 'rejected', [1, 1]]",6,6,1,1,T1,[TransactionException.NONCE_MISMATCH_TOO_LOW] Failed transaction: NonceMismatchError('nonc; [TransactionException.NONCE_MISMATCH_TOO_LOW] Failed transaction: NonceMismatchError('nonc; [TransactionException.NONCE_MISMATCH_TOO_LOW] Failed transaction: NonceMismatchError('nonc; [TransactionException.NONCE_MISMATCH_TOO_LOW] Failed transaction: NonceMismatchError('nonc
+rotate_to_recovery_tree,True,['rejected'],['rejected'],1,0,0,0,T0,[TransactionException.TYPE_6_INVALID_FRAME_EXECUTION] Failed transaction: FrameTransaction
+rotate_to_current_tree,True,['rejected'],['rejected'],1,0,0,0,T0,[TransactionException.TYPE_6_INVALID_FRAME_EXECUTION] Failed transaction: FrameTransaction
+rotate_lms_type_4,True,['rejected'],['rejected'],1,0,0,0,T0,[TransactionException.TYPE_6_INVALID_FRAME_EXECUTION] Failed transaction: FrameTransaction
+rotate_lms_type_10,True,['rejected'],['rejected'],1,0,0,0,T0,[TransactionException.TYPE_6_INVALID_FRAME_EXECUTION] Failed transaction: FrameTransaction
+rotate_ots_type_5,True,['rejected'],['rejected'],1,0,0,0,T0,[TransactionException.TYPE_6_INVALID_FRAME_EXECUTION] Failed transaction: FrameTransaction
+rotate_low_bytes_set,True,['rejected'],['rejected'],1,0,0,0,T0,[TransactionException.TYPE_6_INVALID_FRAME_EXECUTION] Failed transaction: FrameTransaction
+rotate_zero_root,True,['rejected'],['rejected'],1,0,0,0,T0,[TransactionException.TYPE_6_INVALID_FRAME_EXECUTION] Failed transaction: FrameTransaction
+rotate_frame_at_exact_limits,True,"[[1, 1]]","[[1, 1]]",2,2,1,1,T1,
+rotate_frame_execution_gas_one_below,True,['rejected'],['rejected'],1,0,0,0,T0,[TransactionException.TYPE_6_INVALID_FRAME_EXECUTION] Failed transaction: FrameTransaction
+rotate_frame_state_gas_one_below,True,['rejected'],['rejected'],1,0,0,0,T0,[TransactionException.TYPE_6_INVALID_FRAME_EXECUTION] Failed transaction: FrameTransaction
+later_rotation_at_exact_limits,True,"[[1, 1], [1, 1]]","[[1, 1], [1, 1]]",3,3,2,2,T2,
 new_tree_before_rotation,True,['rejected'],['rejected'],1,0,0,0,T0,[TransactionException.TYPE_6_INVALID_FRAME_EXECUTION] Failed transaction: FrameTransaction
 new_tree_q_above_window_at_n0,True,['rejected'],['rejected'],3,3,1,0,T1,[TransactionException.TYPE_6_INVALID_FRAME_EXECUTION] Failed transaction: FrameTransaction
 nonce_below_n0_tampered_storage,True,['rejected'],['rejected'],3,4,1,0,T1,[TransactionException.TYPE_6_INVALID_FRAME_EXECUTION] Failed transaction: FrameTransaction

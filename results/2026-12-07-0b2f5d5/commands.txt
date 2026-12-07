@@ -1,0 +1,13 @@
+$ (cd tla && ./run.sh StoreFork SF_Bug_RetireUnreachable)   # via tlc_cap.py, 30-minute cap
+$ (cd tla && ./run.sh StoreFork SF_RuleA)   # via tlc_cap.py, 30-minute cap
+$ (cd tla && ./run.sh StoreFork SF_RuleA_Recreate)   # via tlc_cap.py, 30-minute cap
+$ (cd tla && ./run.sh StoreFork SF_Can_Moved)   # via tlc_cap.py, 30-minute cap
+$ (cd rust && cargo fmt --check)
+$ (cd rust && cargo clippy --locked --all-targets -- -D warnings)
+$ (cd rust && cargo test --locked --release --no-fail-fast)
+$ (cd rust && cargo test --locked --release --features crash-points --target-dir target/crash-points --test kill_boundaries)
+$ (cd rust && cargo fmt --check)   # at a6a76e5
+$ (cd rust && cargo clippy --locked --all-targets -- -D warnings)   # at a6a76e5
+$ (cd rust && cargo test --locked --release --no-fail-fast)   # at a6a76e5
+$ (cd rust && cargo test --locked --release --features crash-points --target-dir target/crash-points --test kill_boundaries)   # at a6a76e5
+$ (cd rust && cargo test --locked --release --no-fail-fast)   # at a6a76e5, log rust-test-release.log (re-run: the first log was overwritten by the kill-boundary run)

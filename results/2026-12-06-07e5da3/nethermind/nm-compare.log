@@ -1,0 +1,15 @@
+{"label": "h5w1-g1", "tx_hash_equal": true, "nethermind_frames": [99027, 3000], "eels_frames": [99027, 3000], "nethermind_tx_gas": 575082, "eels_tx_gas": 575082, "block": 1, "chain_hashes": 129, "equal": true}
+{"label": "h5w1-g256", "tx_hash_equal": true, "nethermind_frames": [94221, 3000], "eels_frames": [94221, 3000], "nethermind_tx_gas": 575082, "eels_tx_gas": 575082, "block": 2, "chain_hashes": 111, "equal": true}
+{"label": "h5w2-g1", "tx_hash_equal": true, "nethermind_frames": [88502, 3000], "eels_frames": [88502, 3000], "nethermind_tx_gas": 304746, "eels_tx_gas": 304746, "block": 3, "chain_hashes": 192, "equal": true}
+{"label": "h5w2-g256", "tx_hash_equal": true, "nethermind_frames": [82895, 3000], "eels_frames": [82895, 3000], "nethermind_tx_gas": 304746, "eels_tx_gas": 304746, "block": 4, "chain_hashes": 171, "equal": true}
+{"label": "h5w4-g1", "tx_hash_equal": true, "nethermind_frames": [159775, 3000], "eels_frames": [159775, 3000], "nethermind_tx_gas": 219457, "eels_tx_gas": 219457, "block": 5, "chain_hashes": 510, "equal": true}
+{"label": "h5w4-g256", "tx_hash_equal": true, "nethermind_frames": [139750, 3000], "eels_frames": [139750, 3000], "nethermind_tx_gas": 199432, "eels_tx_gas": 199432, "block": 6, "chain_hashes": 435, "equal": true}
+{"label": "h10w2-g1", "tx_hash_equal": true, "nethermind_frames": [94021, 3000], "eels_frames": [94021, 3000], "nethermind_tx_gas": 314986, "eels_tx_gas": 314986, "block": 7, "chain_hashes": 204, "equal": true}
+{"label": "h10w2-g256", "tx_hash_equal": true, "nethermind_frames": [82807, 3000], "eels_frames": [82807, 3000], "nethermind_tx_gas": 314986, "eels_tx_gas": 314986, "block": 8, "chain_hashes": 162, "equal": true}
+{"label": "h10w4-g1", "tx_hash_equal": true, "nethermind_frames": [150073, 3000], "eels_frames": [150073, 3000], "nethermind_tx_gas": 212315, "eels_tx_gas": 212315, "block": 9, "chain_hashes": 465, "equal": true}
+{"label": "h10w4-g256", "tx_hash_equal": true, "nethermind_frames": [142063, 3000], "eels_frames": [142063, 3000], "nethermind_tx_gas": 204305, "eels_tx_gas": 204305, "block": 10, "chain_hashes": 435, "equal": true}
+{"label": "h5w2-b-n1", "tx_hash_equal": true, "nethermind_frames": [97048, 3000], "eels_frames": [97048, 3000], "nethermind_tx_gas": 306794, "eels_tx_gas": 306794, "block": 11, "chain_hashes": 219, "equal": true}
+{"label": "h5w2-b-n2-half-cap", "tx_hash_equal": true, "nethermind_frames": [95446, 3000], "eels_frames": [95446, 3000], "nethermind_tx_gas": 306794, "eels_tx_gas": 306794, "block": 12, "chain_hashes": 213, "equal": true}
+{"label": "h10w4-b-n1", "tx_hash_equal": true, "nethermind_frames": [155415, 3000], "eels_frames": [155415, 3000], "nethermind_tx_gas": 217857, "eels_tx_gas": 217857, "block": 13, "chain_hashes": 480, "equal": true}
+{"label": "h10w4-b-n2-half-cap", "tx_hash_equal": true, "nethermind_frames": [139395, 3000], "eels_frames": [139395, 3000], "nethermind_tx_gas": 201837, "eels_tx_gas": 201837, "block": 14, "chain_hashes": 420, "equal": true}
+all equal: True (14 transactions)

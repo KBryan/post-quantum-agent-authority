@@ -3,8 +3,9 @@
 Run with the EELS virtualenv (see frame/README.md):
     <eels>/.venv/bin/python frame/eels_phase5_review.py
 
-A1 shows finding S1 (an extra empty-msg ARBITRARY entry is not committed and can be rewritten by
-anyone; the account does not read it). The others pin behaviour the existing cases did not cover.
+A1 showed finding S1 (an extra empty-msg ARBITRARY entry is not committed and can be rewritten by
+anyone). Since the Phase 8 fix every account refuses such an entry, so A1 and R6 assert rejection;
+frame/eels_phase8_s1.py covers all four accounts. The others pin behaviour the existing cases did not cover.
 Exits non-zero if any case differs from its expectation.
 """
 import hashlib
@@ -76,8 +77,9 @@ t2 = mk_tx(A, NONCE, [vf(), logf], [FrameSignature(scheme=ARB, signer=er.LmsSign
 assert bytes(t2.signatures[0].signature) == sig0
 r1, r2 = run_a(t1), run_a(t2)
 log_of = lambda r: bytes(r["logs"][0].data).hex()[:8] if r["outcome"] == "included" else None  # noqa: E731
-report("A1_original_entry1", (r1["outcome"], log_of(r1)), ("included", "aaaaaaaa"))
-report("A1_entry1_swapped_by_third_party_same_lms_sig", (r2["outcome"], log_of(r2)), ("included", "bbbbbbbb"),
+# Before the S1 fix: ("included", "aaaaaaaa") and ("included", "bbbbbbbb").
+report("A1_original_entry1", (r1["outcome"], log_of(r1)), ("rejected", None))
+report("A1_entry1_swapped_by_third_party_same_lms_sig", (r2["outcome"], log_of(r2)), ("rejected", None),
        f"tx hashes differ: {t1.hash != t2.hash}")
 
 # A2. Entry 0 with an explicit msg (LMS over that digest) -> rejected
@@ -129,45 +131,46 @@ def key_word(lms_type, ots_type, I):
 
 rot = rt.rot_tx
 
-# R1. Retired record survives several rotations: T0 -> T1 -> T2 -> T0 (third rotate frame fails)
-got, post = run_r([rot(R, 0, 1, rt.rotate_data(T1)), rot(R, 1, 2, rt.rotate_data(T2)),
-                   rot(R, 2, 3, rt.rotate_data(T0))])
+# R1. Retired record survives several rotations: T0 -> T1 -> T2 -> T0 (the third refused at VERIFY, G5-R)
+got, post = run_r([rot(R, 0, 1, rt.rotate_data(T1)), rot(R, 1, 2, rt.rotate_data(T2), retiring=rt.word0(T1)),
+                   rot(R, 2, 3, rt.rotate_data(T0), retiring=rt.word0(T2))])
 report("R1_T0_T1_T2_back_to_T0", (got, post[0] == rt.word0(T2), len(post["retired"])),
-       ([[OK, OK], [OK, OK], [OK, FAIL]], True, 2))
+       ([[OK, OK], [OK, OK], "rejected"], True, 2))
 
-# R2. Same I as a retired tree, different lmsType and root -> rotate fails
+# R2. Same I as a retired tree, different lmsType and root -> refused at VERIFY (G5-R)
 T0h6 = LmsKey(T0.seed if hasattr(T0, "seed") else hashlib.sha256(b"x").digest(), T0.I, 6, 2)
 got, post = run_r([rot(R, 0, 1, rt.rotate_data(T1)),
-                   rot(R, 1, 2, rt.rotate_data(key_word=key_word(6, 2, T0.I), root_word=rt.root(T0h6)))])
-report("R2_retired_I_other_params", got, [[OK, OK], [OK, FAIL]])
+                   rot(R, 1, 2, rt.rotate_data(key_word=key_word(6, 2, T0.I), root_word=rt.root(T0h6)),
+                       retiring=rt.word0(T1))])
+report("R2_retired_I_other_params", got, [[OK, OK], "rejected"])
 
-# R3. Same I as the recovery tree, other params -> rotate fails
+# R3. Same I as the recovery tree, other params -> refused at VERIFY (G5-R)
 got, post = run_r([rot(R, 0, 1, rt.rotate_data(key_word=key_word(6, 3, R.I), root_word=12345))])
-report("R3_recovery_I_other_params", got, [[OK, FAIL]])
+report("R3_recovery_I_other_params", got, ["rejected"])
 
 # R4. The "sponsor" slot holds a VERIFY frame that approves nothing (frame 0 pays) -> included, rotates
-f0 = rt.verify_frame(rt.RECOVERY_TAG, flags=3, gas=rt.SPONSORED_VERIFY_GAS)
+f0 = rt.verify_frame(rt.REC, flags=3, gas=rt.SPONSORED_VERIFY_GAS)
 t = rt.tx(er.LmsSigner(R, 0), 1, [f0, Frame(mode=1, flags=0, target=NOOP, gas_limit=10_000, state_gas_limit=0),
                                    rt.self_frame(rt.rotate_data(T1))])
 got, post = run_r([t])
 report("R4_middle_verify_noop", (got, post[0] == rt.word0(T1)), ([[OK, OK, OK]], True))
 
 # R5. rotate frame (SENDER) carrying approval flags -> harmless
-t = rt.tx(er.LmsSigner(R, 0), 1, [rt.verify_frame(rt.RECOVERY_TAG),
+t = rt.tx(er.LmsSigner(R, 0), 1, [rt.verify_frame(rt.REC),
                                    Frame(mode=2, flags=3, target=None, gas_limit=rt.ROTATE_GAS,
                                          state_gas_limit=rt.ROTATE_STATE_GAS, data=rt.rotate_data(T1))])
 got, post = run_r([t])
 report("R5_rotate_frame_with_flags3", (got, post[0] == rt.word0(T1)), ([[OK, OK]], True))
 
-# R6. Extra ARBITRARY entry on a rotation (not read by the account) -> included; bytes malleable
-t = rt.tx(er.LmsSigner(R, 0), 1, [rt.verify_frame(rt.RECOVERY_TAG), rt.self_frame(rt.rotate_data(T1))],
+# R6. Extra empty-msg ARBITRARY entry on a rotation -> rejected since the S1 fix (was included, malleable)
+t = rt.tx(er.LmsSigner(R, 0), 1, [rt.verify_frame(rt.REC), rt.self_frame(rt.rotate_data(T1))],
           extra_sigs=[FrameSignature(scheme=ARB, signature=b"\x01" * 8)])
 got, post = run_r([t])
-report("R6_extra_arbitrary_entry", got, [[OK, OK]])
+report("R6_extra_arbitrary_entry", got, ["rejected"])
 
 # R7. Recovery leaf from entry 0 explicit msg -> rejected
 d = b"\x24" * 32
-t = mk_tx(rt.ACCOUNT, 1, [rt.verify_frame(rt.RECOVERY_TAG), rt.self_frame(rt.rotate_data(T1))],
+t = mk_tx(rt.ACCOUNT, 1, [rt.verify_frame(rt.REC), rt.self_frame(rt.rotate_data(T1))],
           [FrameSignature(scheme=ARB, msg=d, signature=R.sign(0, d, R.randomiser(0)))])
 got, _ = run_r([t])
 report("R7_recovery_entry0_explicit_msg", got, ["rejected"])
@@ -182,7 +185,7 @@ got, _ = run_r([rot(R, 0, 1, rt.rotate_data(T1)), rt.op_tx(T0, 0, 2)])
 report("R9_old_tree_in_new_window", got, [[OK, OK], "rejected"])
 
 # R10. Recovery shape whose last frame targets the account by explicit address (not null) -> included
-t = rt.tx(er.LmsSigner(R, 0), 1, [rt.verify_frame(rt.RECOVERY_TAG),
+t = rt.tx(er.LmsSigner(R, 0), 1, [rt.verify_frame(rt.REC),
                                    Frame(mode=2, flags=0, target=rt.ACCOUNT, gas_limit=rt.ROTATE_GAS,
                                          state_gas_limit=rt.ROTATE_STATE_GAS, data=rt.rotate_data(T1))])
 got, post = run_r([t])

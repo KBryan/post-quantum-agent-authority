@@ -27,12 +27,13 @@ in this repository, where the reproduction column says so.
 | C3 | low | AP7, AP8 (T15) | `mempool-refused` pool results depended on run order | fixed |
 | C4 | info | — | A wrong README sentence; Nethermind does not check `slotNumber`; the reorg head was not asserted | fixed |
 | C5 | info | AP5, AP8 | Same-block rotation attacks and more `VERIFY` side effects were not covered | fixed (scenarios added) |
-| G2 | high | AP6, one-time use | A rolled-back recovery store passes the "Missing state files" check and signs a recovery leaf twice | documented; open |
-| G1 | medium | AP6 | Equivocation in a recovery store loses recovery for good | documented; open |
-| G3 | medium | one-time use | Copying a key and witness, then retiring the originals while they exist, forks the store | documented; open |
-| G5 | medium | AP6 | An attacker can exhaust a recovery tree smaller than the operational tree's nonce count | reproduced (Phase 8, EELS and Nethermind); open |
-| S1 | low | AP7 | Extra empty-`msg` ARBITRARY entries are not committed and can be rewritten by anyone | documented; open |
-| G4 | low | AP6 (liveness) | A rotation that lands at another nonce leaves the new key unusable; the documented fix was circular | documented; open |
+| G2 | high | AP6, one-time use | A rolled-back recovery store passes the "Missing state files" check and signs a recovery leaf twice | **fixed in Phase 8** (R2: a lost replica is repaired only from a surviving witness, else `NoSurvivingWitness`; with G2b, every key kind). Cost: a lost only witness loses the key |
+| G1 | medium | AP6 | Equivocation in a recovery store loses recovery for good | **fixed in Phase 8** (G1-a, opt-in burn) |
+| G3 | medium | one-time use | Copying a key and witness, then retiring the originals while they exist, forks the store | **fixed in Phase 8** (R2 + R3a; unreachable originals by option A: a retire must mark every retired replica). Not closable locally: a whole-host clone, or a path recreated while its original survives (A-ONESTORE) |
+| G5 | medium | AP6 | An attacker can exhaust a recovery tree smaller than the operational tree's nonce count | **fixed in Phase 8** (option 3: the recovery path verifies `Drec`, no nonce or fees); see G5-R |
+| G5-R | low | AP6 (liveness), fees | Under option 3, a rotation whose `rotate` frame fails does not end its epoch, so anyone can replay it at later nonces | **fixed in Phase 8** (option 1: the recovery VERIFY refuses a rotation whose `rotate` would fail); found while fixing G5; reproduction flipped (EELS) |
+| S1 | low | AP7 | Extra empty-`msg` ARBITRARY entries are not committed and can be rewritten by anyone | **fixed in Phase 8**, with S1b (explicit `msg`, strategy B and RB) |
+| G4 | low | AP6 (liveness) | A rotation that lands at another nonce leaves the new key unusable; the documented fix was circular | **fixed in Phase 8** (G4-a, n0 bound at the first signature) |
 | S2 | info | — | The retired-tree slot formula was written ambiguously | documented |
 | G6 | info | AP6 | The sponsor-griefing cost was overstated | documented |
 | S3 | info | AP3, AP5, AP7 | 18 adversarial EELS cases not in the existing sets | added (`frame/eels_phase5_review.py`) |
@@ -112,7 +113,8 @@ refused only because of the paymaster cap left by an earlier row.
 ### C5 (info, fixed): coverage
 
 - `same-block`: the retired tree used in the block of its rotation, two rotations in one block (equal and
-  increasing recovery leaves), and a rotation back to a retired tree (included, its rotate frame fails). 9 steps, all
+  increasing recovery leaves), and a rotation back to a retired tree (included, its rotate frame fails; since the G5-R
+  fix, refused at VERIFY, with a control). 9 steps, all
   agreeing.
 - `verify-effects` now also covers `CREATE`, `CREATE2` and `SELFDESTRUCT` in `VERIFY` (each invalid). It also covers
   a value-free `CALL` and a `DELEGATECALL` into a storage writer: valid, the inner call fails under the static
@@ -164,7 +166,7 @@ nonce comparison. After the documented repair and sync, the same leaf signs a se
 `h_g2b_erc1271_unexecuted_signature_is_invisible_to_the_nonce_check`). The README's warning, which named recovery
 keys only, was therefore too narrow. Both tests are inverted by R2 (refused, nothing written).
 
-### G1 (medium, open): Equivocation in a recovery store loses recovery for good
+### G1 (medium, fixed in Phase 8 by G1-a): Equivocation in a recovery store loses recovery for good
 
 **Finding.** The Phase 4 residual (`rust/README.md` "Equivocation") halts the store for good. Its step 3 says to
 rotate with the recovery key. When the equivocating store *is* the recovery key, there is nothing to rotate with: the
@@ -176,7 +178,19 @@ else. Write the recovery-key case into the procedure.
 **Regression test.** `g1_recovery_equivocation_disables_recovery_for_good`, inverted: after the repair, `recovery_sign`
 returns a leaf above the equivocating one and never re-signs it.
 
-### G3 (medium, fixed for reachable originals in Phase 8 by R2 and R3a): copying a key and witness, then retiring the originals while they exist, forks the store
+**Fixed (Phase 8, G1-a; design in `docs/phase8-g1-g4-design.md`, PR #58).** An opt-in open
+(`--burn-equivocating-leaves`, `OpenOptions::burn_equivocating_leaves`) burns every leaf two replicas bind to different
+digests, on every replica, before anything else, and reports each with both digests. The burn is recorded (state
+format v4) and wins over a binding on any replica in every later merge. It needs the same surviving witness as a
+repair. [TEST] `g1_recovery_equivocation_repaired_by_burning_the_leaf` (inverted): a plain open still refuses; the burn
+open succeeds; leaf 0 is burnt on every replica; the store signs at leaf 1; when the backup binding leaf 0 comes back,
+leaf 0 stays burnt and its digest takes leaf 2. Negative controls (mutations, `results/2026-12-06-37be510/`): ignoring
+the option fails the test at the burn open; letting a digest win over the burnt mark fails it at the returned backup.
+The old test cannot run against the fix's API and vice versa. [MC] `tla/KeyStoreG1.tla` (PR #58). Residual: if both
+digests were signed before the repair, that leaf's key was used twice; for a recovery key the next rotation raises the
+floor past it (`rust/README.md` "Equivocation").
+
+### G3 (medium, fixed in Phase 8 by R2, R3a and option A; A-ONESTORE boundary remains): copying a key and witness, then retiring the originals while they exist, forks the store
 
 **Finding.** The operator copies the primary and witness, edits the copy's `key.json` witness list (ADV-OP), and
 opens it with `--retire-replica` naming the originals. `retire_replicas` checks only that the path is not configured,
@@ -191,9 +205,23 @@ Instead: a retire needs a recorded witness that stays configured and has its sta
 retiring both originals from the copy is refused; and a retired replica that still exists has its state merged and
 overwritten with a tombstone, durably and before the new replica set is written, and is refused from then on (R3a). Retiring the
 original primary from a copy that keeps the original witness therefore stops the original at its next operation.
-Not closed: originals that cannot be reached when they are retired (they are not marked) and a whole-host clone.
+Not closed by R2 and R3a: originals that cannot be reached when they are retired (they are not marked) and a whole-host clone.
 
 **Regression test.** `g3_copy_and_retire_is_refused` (inverted from `g3_copy_and_retire_forks_the_store`).
+
+**The unreachable case reproduced (Phase 8 stage 2, G3-u).** [TEST] `rust/tests/phase8_g3_unreachable.rs`: a key
+and its witness are copied. The copy retires each original while that original cannot be reached, and the originals
+later retire the copies the same way. Every open passes R2 and R3a, and both stores hand out leaf 1. [MC]
+`tla/StoreFork.tla` `SF_Bug_RetireUnreachable`. Design: `docs/phase8-g3-design.md` (option A: retire
+only what the open can mark).
+
+**Fixed (option A, approved 2026-12-07).** `--retire-replica DIR` is refused with `RetireUnreachable`, before anything
+is read or written, unless `DIR` exists; the open then marks it. [TEST] The reproduction flips
+(`g3u_retiring_unreachable_originals_is_refused`: refused, nothing written; with the original reachable the move
+completes and the original is refused); run against the code before the fix it fails (negative control, `results/`).
+[MC] `SF_RuleA` holds. A destroyed medium is retired through an empty directory made at its path; if the original
+survives anyway, the store forks (`g3u_recreated_path_is_the_documented_limit`, [MC] `SF_RuleA_Recreate`): with the
+whole-host clone, that is A-ONESTORE's boundary, which no local rule can cross.
 
 **Phase 8 independent review.** It found two more ways to reach G2 through retire, which the R2 commit alone left
 open: F1, retiring the lost witness and adding a new one in one open, and F2, a witness retired earlier whose old
@@ -211,7 +239,7 @@ configured as a witness could vouch; see `docs/authority-properties.md` §2 and 
   (`whole_host_clone_is_indistinguishable_locally`). This is AP1's boundary reached by copying. No fix that reads
   only local replicas can close it.
 
-### G5 (medium, open): racing can exhaust a recovery tree
+### G5 (medium, fixed in Phase 8 by option 3): racing can exhaust a recovery tree
 
 **Finding.** Each lost race costs the recovery holder one recovery leaf and costs the attacker one operational nonce.
 EELS `rotation_after_four_lost_races` shows the cost per race. An operational tree with more nonces than the recovery
@@ -246,6 +274,13 @@ bids per nonce as a factor.
 **Owner decision (2026-12-06).** Option 3 is the remediation direction, designed together with G4 (Phase 8 stage 2,
 Step 3). Option 1 is the interim measure. Neither is built yet.
 
+**Option 3 design (Phase 8, for approval).** `docs/phase8-g5-option3-design.md`: the recovery path verifies `Drec`,
+strategy B's digest with the nonce replaced by the operational key being retired (slot 0) and its own tag, and the
+recovery frame carries a signed fee cap. One recovery signature is then valid at every nonce and fee up to the cap in
+one epoch, and the first rotation to land ends the epoch. [MC] `tla/RecoveryDrec.tla` (`tla/README.md` §18): one leaf
+suffices against more attacker nonces and re-bids (`RD_NonceFree*`); without the retired tree a second signed rotation
+lands later (`RD_Bug_NoEpoch`); today's message exhausts recovery at the same bounds (`RD_Canonical*`).
+
 **Options (Phase 8, design only).** Costs other than gas are [INSP]; gas figures are [ASSUMED]
 until measured.
 1. **Signer-side sizing and a bid cap.** `pqaa` refuses to prepare an operational key whose nonces times `B` reach the
@@ -270,9 +305,82 @@ until measured.
 5. **Private submission to a builder.** Operational advice; no guarantee if the attacker builds or bribes the builder.
    This is the feedback brief's question 5.
 
-**Regression test.** `frame/eels_phase8_g5.py` asserts today's behaviour; a fix flips its G5 cases.
+**Fix (Phase 8, option 3; design approved 2026-12-06, option 1 skipped).** `PqaaFrameAccountR` and
+`PqaaFrameAccountRB` were changed in place:
+- the recovery frame's data is `RECOVERY_TAG ‖ cap` (64 bytes), with `max_fee ≤ cap`;
+- the recovery signature is over `Drec` (`frame/recovery_digest.py`, `frame/yul/recovery_digest.yul`);
+- the old 32-byte frame is refused;
+- R's recovery path refuses every `ARBITRARY` entry after entry 0 (S1b), since `Drec` does not commit its bytes.
 
-### G4 (low, open): a rotation that lands at another nonce leaves the new key unusable
+`pqaa frame-sign --recovery-floor F --retiring-key K --tx FILE` signs `Drec` (`FrameTx::recovery_digest`), and the
+`--sig-hash` form is gone for recovery keys. [TEST] `frame/eels_phase8_g5.py` (flipped, 17 cases):
+- 32 lost races cost one recovery leaf, and the rotation lands at nonce 33 with leaf 0
+  (`G5_32_lost_races_cost_one_recovery_leaf`); the same holds on RB.
+- A re-bid keeps the leaf and the bytes.
+- Negative cases, each with a re-signed control:
+  - a stale rotation from the previous epoch;
+  - `max_fee` above the cap;
+  - the new key, the cap, the rotate gas limit or the sponsor changed after signing.
+
+Mutation controls ([TEST], `results/2026-12-06-37af144/`), each making a named case fail:
+- recovery over the canonical hash;
+- `Drec` without slot 0;
+- no cap check;
+- R's recovery path with S1's check only.
+
+The accounts as they were before the fix fail 11 of the 17 cases. In Rust, `tests/frame_recovery_digest.rs` checks
+`Drec` against the Python vectors, and checks that the CLI re-signs leaf 0 at 32 further nonces; four mutants each
+fail it. Nethermind `master-71667a0` (`frame/nethermind_g5.py`): see `results/2026-12-06-37af144/`.
+
+**Regression test.** `frame/eels_phase8_g5.py` asserted the unsafe behaviour until this fix (PR #56); its G5 cases
+are flipped, and the accounts from before the fix fail them.
+
+### G5-R (low, fixed in Phase 8 by option 1; found while fixing G5): a failed rotation can be replayed under `Drec`
+
+**Finding.** `docs/phase8-g5-option3-design.md` §2.4 says the first rotation that lands ends its epoch, because it
+changes slot 0 and raises the floor. That holds only when the `rotate` frame succeeds. A rotation whose `rotate` frame
+fails (a retired or malformed new key, or too little gas) is still included: the recovery VERIFY approved payment, so
+it takes the nonce and the fee, but slot 0 and the floor do not change. `Drec` has no nonce, so the same signed
+rotation is valid again at the next nonce, and the one after. Anyone who saw it can submit it again. Each copy is
+included and fails the same way (the signed frames and the epoch's state decide the failure), takes a nonce and costs
+the payer up to gas × cap. Before option 3 the canonical hash bound the signature to its nonce, so a failed rotation
+could not be replayed. A sponsored failed rotation needs the sponsor's entry again at each nonce, so only the sponsor
+or the owner can replay it.
+
+**Reproduced.** [TEST] `frame/eels_phase8_g5_replay.py`, EELS `52ca492`:
+- T0 → T1 lands; a rotation back to T0, a retired tree, is included at nonce 2 with its `rotate` frame failing;
+- the same bytes are included again at nonces 3, 4 and 5, each failing, and the account ends at nonce 6 with T1 and
+  floor 1 (`G5R_failed_rotation_replayed_at_three_later_nonces`);
+- control: a rotation that lands cannot be replayed (`CTRL_landed_rotation_not_replayable`).
+
+**Impact.** [INSP] It burns account nonces and the payer's balance. Each burnt nonce is `K` leaves of the operational
+window. The replays stop once the account cannot pay or the owner lands a different rotation, which costs one more
+recovery leaf. It needs an owner error: a rotation signed for a new key that is malformed, retired or the current
+key, or with a `rotate` gas limit below what `rotate` uses.
+
+**Options (not built; for the owner to choose).**
+1. **The account refuses, in the recovery VERIFY, a rotation whose `rotate` would fail.** VERIFY may read storage, so
+   it can apply `rotate`'s checks to the new key: the format; not the current, the recovery or a retired `I`. It can
+   also require the `rotate` frame's gas limit to be at least a code constant. Such a rotation is then never
+   included: no nonce and no fee. Cost: Yul in both accounts, a model change, the suites and review.
+2. **The signer refuses rotations that would fail.** `pqaa` can check the new key's format, that its `I` differs from
+   the retiring and the recovery key, and a minimum gas limit. It cannot see the retired set. Advisory only.
+3. **Document it.** `frame/ROTATION.md` says it already: sign only rotations whose `rotate` will succeed.
+
+**Owner decision (2026-12-06).** Option 1. Design, for approval: `docs/phase8-g5r-design.md`. The recovery VERIFY
+applies `rotate`'s key checks through one shared function, and requires the `rotate` frame's execution and state gas
+limits to cover `rotate`. [MC] `tla/RecoveryReplay.tla` (`tla/README.md` §19): with all five prechecks no signed
+rotation is included twice; without any one of them, one is (`RV_Bug_*`).
+
+**Fixed** (option 1, as designed; the exact state-gas need was chosen). R and RB's recovery VERIFY calls
+`check_new_key` on the last frame's data and requires execution gas ≥ 58,000 and state gas ≥ 97,920 × (1 + [n₀ = 0] +
+[floor = 0]). [TEST] EELS `52ca492`: the reproduction flips (`G5R_failing_rotation_refused_at_every_nonce`: every copy
+refused, account nonce 2); `frame/eels_phase8_g5r.py` 38/38 (each refusal at its boundary, with controls, R and RB);
+13 EELS cases and one Nethermind scenario move from "included, `rotate` fails" to "rejected". Mutation controls (each
+precheck dropped in turn, and the minimum lowered) fail their named cases. Residual: assumption A-GAS
+(`frame/ROTATION.md`).
+
+### G4 (low, fixed in Phase 8 by G4-a): a rotation that lands at another nonce leaves the new key unusable
 
 **Finding.** The rotation signer does not check that the transaction's nonce + 1 equals the new key's `startNonce`.
 After the first signature, correcting `startNonce` in `key.json` does not help: the store then refuses the nonce
@@ -285,6 +393,18 @@ that run). Liveness only: the fix is another rotation.
 
 **Regression test.** `g4_wrong_n0_cannot_be_corrected_after_first_signature`, plus the CLI cross-check.
 
+**Fixed (Phase 8, G4-a; design in `docs/phase8-g1-g4-design.md` §2, PR #58).** The remediation above was replaced:
+under G5 option 3 the nonce is not known when the rotation is signed. A key made with `keygen
+--frame-n0-at-first-signature` has no `n0` until its first `frame-sign --n0 N`, which binds it in the same durable
+write as its leaf; any other value is refused after that (`StartNonceMismatch`), and without `--n0` an unbound key
+refuses (`StartNonceUnbound`). A key bound at keygen checks `--n0` and refuses a mismatch before using a leaf. The
+bound `n0` is in the state file (format v5); a bound value wins over none in the merge, and two values are refused.
+[TEST] `g4_rotation_key_binds_n0_at_its_first_signature` (inverted): the keygen-bound key refuses n0 = 7 with no leaf
+used; the first-signature key signs leaf 0 for nonce 7 (the chain's window), then leaf 4 for nonce 8, refuses n0 = 6,
+and keeps n0 = 7 after its primary is rolled back to before the first signature. Negative controls (mutations,
+`results/2026-12-06-3f7b612/`): without the mismatch check the test fails at the first refusal; with the primary's n0
+winning the merge it fails after the rollback. [MC] `tla/RotationBind.tla` (PR #58).
+
 ### G6 (info, documented)
 
 `frame/ROTATION.md` said every refused sponsored rotation broadcast spends a recovery leaf. Re-broadcasting the same
@@ -294,7 +414,7 @@ bytes is free (`reused`). A new leaf is spent only when the digest changes. Corr
 
 Cases: `frame/eels_phase5_review.py` (18 cases, all as expected on EELS @ `52ca4927`).
 
-### S1 (low, open): extra signature entries can be rewritten by anyone
+### S1 (low, fixed in Phase 8, with S1b): extra signature entries can be rewritten by anyone
 
 **Finding.** The accounts check only signature entry 0 (strategy B commits only scheme, `msg` and length of the
 others), and none refuses additional entries. EELS's canonical hash replaces the bytes of every empty-`msg` entry by
@@ -310,6 +430,25 @@ can be fed attacker bytes, and wallets that track transactions by hash can be co
 sponsor entries keep working.
 
 **Regression test.** A1 rejected, with the EOA-sponsor and SigSponsor controls still included.
+
+**Fixed (Phase 8).** All four frame accounts (`PqaaFrameAccount`, `B`, `R` and `RB`, which postdates this
+remediation text) revert when an entry after entry 0 is ARBITRARY with an empty `msg` (`frame/yul/unbound_entries.yul`).
+`SIGPARAM` `msg` is 0 exactly when the `msg` is empty: an explicit all-zero `msg` is invalid [SPEC: EELS `52ca492`
+`validate_signature`]. secp256k1 and P256 entries pass. [TEST] `frame/eels_phase8_s1.py`: the rewrite is now rejected on
+every account and on the recovery path of R and RB, while an unused secp256k1 entry, and an explicit-`msg` entry under
+the canonical hash, stay included. The same assertions fail on the earlier bytecode in exactly those 13 cases (negative
+control). A1 and R6 of `eels_phase5_review.py` now assert rejection. The EELS frame, negative, strategy B, rotation and
+rotation-B suites, the Rust signer end to end, and Nethermind `master-71667a0` (`send`, `compare`, `negatives`,
+`rotation`, `rotation --strategy b`, `sponsor-sig`) agree; Nethermind did not run the new S1 cases (no harness). Gas:
++59 per VERIFY frame with one signature entry. Raw output: `results/2026-12-06-07e5da3/`.
+
+**S1b (found in Phase 8, fixed).** Under strategy B and on RB's operational path, the LMS signature covers `D`, which
+commits an entry's scheme, `msg` and length, not its bytes. An ARBITRARY entry with an *explicit* `msg` could therefore
+also be rewritten by a third party. Under the canonical hash those bytes are committed. Owner decision: B and RB refuse
+every ARBITRARY entry after entry 0, whatever its `msg`; A and R keep the S1 rule. [TEST] `B_S1b_*` and `RB_S1b_*` in
+`eels_phase8_s1.py` assert rejection; on the S1-only bytecode the same assertions fail in exactly those 4 cases.
+Explicit-`msg` ARBITRARY entries are no longer usable on B and RB (none was used). Same gas (+59). Raw output:
+`results/2026-12-06-47da3ff/`.
 
 ### S2 (info, documented)
 

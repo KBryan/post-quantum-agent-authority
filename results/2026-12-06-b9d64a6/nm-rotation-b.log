@@ -1,0 +1,61 @@
+WARNING:T8N:Transaction 3 failed: FrameTransactionExecutionError('VERIFY frame failed')
+WARNING:T8N:Transaction 4 failed: FrameTransactionExecutionError('VERIFY frame failed')
+WARNING:T8N:Transaction 0 failed: FrameTransactionExecutionError('VERIFY frame failed')
+WARNING:T8N:Transaction 0 failed: FrameTransactionExecutionError('VERIFY frame failed')
+WARNING:T8N:Transaction 0 failed: FrameTransactionExecutionError('VERIFY frame failed')
+WARNING:T8N:Transaction 0 failed: FrameTransactionExecutionError('VERIFY frame failed')
+WARNING:T8N:Transaction 0 failed: FrameTransactionExecutionError('VERIFY frame failed')
+WARNING:T8N:Transaction 0 failed: FrameTransactionExecutionError('VERIFY frame failed')
+WARNING:T8N:Transaction 1 failed: FrameTransactionExecutionError('VERIFY frame failed')
+WARNING:T8N:Transaction 0 failed: FrameTransactionExecutionError('VERIFY frame failed')
+WARNING:T8N:Transaction 0 failed: FrameTransactionExecutionError('VERIFY frame failed')
+WARNING:T8N:Transaction 0 failed: FrameTransactionExecutionError('VERIFY frame failed')
+WARNING:T8N:Transaction 0 failed: FrameTransactionExecutionError('VERIFY frame failed')
+WARNING:T8N:Transaction 0 failed: FrameTransactionExecutionError('VERIFY frame failed')
+WARNING:T8N:Transaction 0 failed: FrameTransactionExecutionError('VERIFY frame failed')
+WARNING:T8N:Transaction 0 failed: FrameTransactionExecutionError('VERIFY frame failed')
+WARNING:T8N:Transaction 0 failed: WrongChainIdError('expected chain_id `99` but got `100`')
+{"case": "lifecycle_b", "nethermind": [[1, 1], [1, 1], [1, 1], "rejected", "rejected", [1, 1], [1, 1], [1, 1]], "steps_same": true, "state_same": true, "agree": true}
+{"case": "fee_variant_max_fee_at_cap", "nethermind": [[1, 1]], "steps_same": true, "state_same": true, "agree": true}
+{"case": "fee_variant_half_cap", "nethermind": [[1, 1]], "steps_same": true, "state_same": true, "agree": true}
+{"case": "fee_variant_other_priority_fee", "nethermind": [[1, 1]], "steps_same": true, "state_same": true, "agree": true}
+{"case": "fee_over_cap", "nethermind": ["rejected"], "steps_same": true, "state_same": true, "agree": true}
+{"case": "fee_variants_after_rotation_share_a_leaf", "nethermind": [[1, 1], [1, 1]], "steps_same": true, "state_same": true, "agree": true}
+{"case": "canonical_hash_on_operational_path", "nethermind": ["rejected"], "steps_same": true, "state_same": true, "agree": true}
+{"case": "digest_d_on_recovery_path", "nethermind": ["rejected"], "steps_same": true, "state_same": true, "agree": true}
+{"case": "operational_data_empty", "nethermind": ["rejected"], "steps_same": true, "state_same": true, "agree": true}
+{"case": "cap_equal_to_recovery_tag_is_an_ordinary_cap", "nethermind": [[1, 1]], "steps_same": true, "state_same": true, "agree": true}
+{"case": "recovery_frame_32_bytes_refused", "nethermind": ["rejected"], "steps_same": true, "state_same": true, "agree": true}
+{"case": "rotate_authorised_by_operational_key", "nethermind": [[1, 0]], "steps_same": true, "state_same": true, "agree": true}
+{"case": "recovery_then_payment", "nethermind": ["rejected"], "steps_same": true, "state_same": true, "agree": true}
+{"case": "recovery_leaf_reused_after_rotation", "nethermind": [[1, 1], "rejected"], "steps_same": true, "state_same": true, "agree": true}
+{"case": "rotate_back_to_retired_tree", "nethermind": [[1, 1], [1, 0]], "steps_same": true, "state_same": true, "agree": true}
+{"case": "new_tree_nonce_below_n0", "nethermind": ["rejected"], "steps_same": true, "state_same": true, "agree": true}
+{"case": "drained_eoa_sponsored_rotation_then_contract_sponsored_b", "nethermind": [[1, 1, 1], [1, 1, 1]], "steps_same": true, "state_same": true, "agree": true}
+{"case": "drained_sig_sponsored_rotation", "nethermind": [[1, 1, 1]], "steps_same": true, "state_same": true, "agree": true}
+{"case": "drained_eoa_sponsored_rotation_then_eoa_sponsored_b", "nethermind": [[1, 1, 1], [1, 1, 1]], "steps_same": true, "state_same": true, "agree": true}
+{"case": "rb_drained_eoa_sponsored_operational", "nethermind": [[1, 1, 1]], "steps_same": true, "state_same": true, "agree": true}
+{"case": "rb_drained_eoa_sponsored_operational_fee_variant", "nethermind": [[1, 1, 1]], "steps_same": true, "state_same": true, "agree": true}
+{"case": "rb_drained_sig_sponsored_operational", "nethermind": [[1, 1, 1]], "steps_same": true, "state_same": true, "agree": true}
+{"case": "rb_drained_sig_sponsored_operational_fee_variant", "nethermind": [[1, 1, 1]], "steps_same": true, "state_same": true, "agree": true}
+{"case": "rb_drained_p256_sponsored_operational", "nethermind": [[1, 1, 1]], "steps_same": true, "state_same": true, "agree": true}
+{"case": "rb_drained_p256_sponsored_operational_fee_variant", "nethermind": [[1, 1, 1]], "steps_same": true, "state_same": true, "agree": true}
+{"case": "rb_unused_secp_entry_signer_swapped", "nethermind": ["rejected"], "steps_same": true, "state_same": true, "agree": true}
+{"case": "rb_unused_secp_entry_control", "nethermind": [[1, 1, 1]], "steps_same": true, "state_same": true, "agree": true}
+{"case": "rb_unused_p256_entry_signer_swapped", "nethermind": ["rejected"], "steps_same": true, "state_same": true, "agree": true}
+{"case": "rb_unused_p256_entry_control", "nethermind": [[1, 1, 1]], "steps_same": true, "state_same": true, "agree": true}
+{"case": "b_drained_eoa_sponsored_operational", "nethermind": [[1, 1, 1]], "steps_same": true, "state_same": true, "agree": true}
+{"case": "b_drained_eoa_sponsored_operational_fee_variant", "nethermind": [[1, 1, 1]], "steps_same": true, "state_same": true, "agree": true}
+{"case": "b_drained_sig_sponsored_operational", "nethermind": [[1, 1, 1]], "steps_same": true, "state_same": true, "agree": true}
+{"case": "b_drained_sig_sponsored_operational_fee_variant", "nethermind": [[1, 1, 1]], "steps_same": true, "state_same": true, "agree": true}
+{"case": "b_drained_p256_sponsored_operational", "nethermind": [[1, 1, 1]], "steps_same": true, "state_same": true, "agree": true}
+{"case": "b_drained_p256_sponsored_operational_fee_variant", "nethermind": [[1, 1, 1]], "steps_same": true, "state_same": true, "agree": true}
+{"case": "b_unused_secp_entry_signer_swapped", "nethermind": ["rejected"], "steps_same": true, "state_same": true, "agree": true}
+{"case": "b_unused_secp_entry_control", "nethermind": [[1, 1, 1]], "steps_same": true, "state_same": true, "agree": true}
+{"case": "b_unused_p256_entry_signer_swapped", "nethermind": ["rejected"], "steps_same": true, "state_same": true, "agree": true}
+{"case": "b_unused_p256_entry_control", "nethermind": [[1, 1, 1]], "steps_same": true, "state_same": true, "agree": true}
+{"case": "p256_sponsor_other_p256_key", "nethermind": ["rejected"], "steps_same": true, "state_same": true, "agree": true}
+{"case": "p256_sponsor_secp256k1_entry", "nethermind": ["rejected"], "steps_same": true, "state_same": true, "agree": true}
+{"case": "drained_p256_sponsored_rotation", "nethermind": [[1, 1, 1]], "steps_same": true, "state_same": true, "agree": true}
+{"case": "cross_chain_b", "nethermind": ["rejected"], "steps_same": true, "state_same": true, "agree": true}
+43 cases, 55 transactions (38 included); disagreements: none

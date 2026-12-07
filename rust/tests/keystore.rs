@@ -526,12 +526,29 @@ fn retiring_the_only_witness_is_refused_even_with_the_opt_in() {
         "{r:?}"
     );
     let before = std::fs::read(&pp).unwrap();
+    // G3 option A: the deleted witness cannot be marked, so the retire is refused first.
+    let r = KeyStore::open_dir_with(&env.primary, &[], &insecure(retire(&[&canon_w])));
+    assert!(
+        matches!(&r, Err(Error::RetireUnreachable { replica }) if *replica == canon_w),
+        "{r:?}"
+    );
+    assert_eq!(std::fs::read(&pp).unwrap(), before, "nothing written");
+    // Its medium destroyed: an empty directory at its path. R2 still refuses the retire.
+    std::fs::create_dir(&canon_w).unwrap();
     let r = KeyStore::open_dir_with(&env.primary, &[], &insecure(retire(&[&canon_w])));
     assert!(
         matches!(&r, Err(Error::NoSurvivingWitness { lost, .. }) if *lost == [canon_w.clone()]),
         "{r:?}"
     );
     assert_eq!(std::fs::read(&pp).unwrap(), before, "nothing written");
+    assert_eq!(
+        std::fs::read_dir(&canon_w)
+            .unwrap()
+            .filter(|e| e.as_ref().unwrap().file_name().to_str().unwrap().starts_with("state-"))
+            .count(),
+        0,
+        "no state file or tombstone written"
+    );
 }
 
 /// A deleted witness is retired (matched by the path as given) when another recorded witness
@@ -559,7 +576,8 @@ fn a_witness_can_be_retired_while_another_survives() {
     let r = KeyStore::open_dir(&env.primary, std::slice::from_ref(&env.witness));
     assert!(matches!(r, Err(Error::ReplicaRetired { .. })), "{r:?}");
 
-    // A deleted witness is matched by the path as given.
+    // A deleted witness cannot be marked, so its retire is refused (G3 option A). Its medium
+    // destroyed, an empty directory at its recorded path is retired and marked.
     let w3 = env.primary.parent().unwrap().join("witness3");
     std::fs::create_dir(&w3).unwrap();
     drop(
@@ -568,8 +586,25 @@ fn a_witness_can_be_retired_while_another_survives() {
     let canon_w2 = canon(&w2);
     std::fs::remove_dir_all(&w2).unwrap();
     set_witnesses_in_key_json(&env.primary, &[&w3]);
+    let r = KeyStore::open_dir_with(&env.primary, &[], &retire(&[&canon_w2]));
+    assert!(
+        matches!(&r, Err(Error::RetireUnreachable { replica }) if *replica == canon_w2),
+        "{r:?}"
+    );
+    std::fs::create_dir(&canon_w2).unwrap();
     let ks = KeyStore::open_dir_with(&env.primary, &[], &retire(&[&canon_w2])).unwrap();
     assert_eq!(ks.reserve().unwrap(), 1);
+    let marked = std::fs::read_dir(&canon_w2)
+        .unwrap()
+        .map(|e| e.unwrap().path())
+        .filter(|p| p.file_name().unwrap().to_str().unwrap().starts_with("state-"))
+        .collect::<Vec<_>>();
+    assert_eq!(marked.len(), 1);
+    assert_eq!(
+        &std::fs::read(&marked[0]).unwrap()[..8],
+        b"PQAARTRD",
+        "the recreated directory is marked"
+    );
 }
 
 /// Retiring is only for a recorded replica that is no longer configured.
@@ -604,7 +639,8 @@ fn copied_key_directory_is_refused() {
 }
 
 /// State files written before the replica set was recorded (v1) still open, without a
-/// warning, and are rewritten as v3 (replica set and recorded primaries).
+/// warning, and are rewritten as v5 (replica set, recorded primaries, the G1 burnt set and the
+/// G4 n0).
 #[test]
 fn v1_state_files_are_upgraded() {
     use sha2::{Digest, Sha256};
@@ -613,8 +649,11 @@ fn v1_state_files_are_upgraded() {
     ks.bind_and_sign(n, &d(1)).unwrap();
     let paths = [state_path(&env.primary, &ks), state_path(&env.witness, &ks)];
     drop(ks);
-    // The replica section, then the primaries section (the primary only).
-    let section: usize = 4
+    // The replica section, the primaries section (the primary only), the empty burnt set (v4)
+    // and the unbound n0 (v5, one byte).
+    let section: usize = 1
+        + 4
+        + 4
         + [&env.primary, &env.witness]
             .iter()
             .map(|p| 4 + canon(p).to_str().unwrap().len())
@@ -624,7 +663,7 @@ fn v1_state_files_are_upgraded() {
         + canon(&env.primary).to_str().unwrap().len();
     for p in &paths {
         let b = std::fs::read(p).unwrap();
-        assert_eq!(&b[..8], b"PQAAST03");
+        assert_eq!(&b[..8], b"PQAAST05");
         let mut v1 = b[..b.len() - 32 - section].to_vec();
         v1[..8].copy_from_slice(b"PQAAST01");
         let sum: [u8; 32] = Sha256::digest(&v1).into();
@@ -634,7 +673,7 @@ fn v1_state_files_are_upgraded() {
     let ks = reopen(&env);
     assert!(ks.take_warnings().is_empty());
     for p in &paths {
-        assert_eq!(&std::fs::read(p).unwrap()[..8], b"PQAAST03", "{}", p.display());
+        assert_eq!(&std::fs::read(p).unwrap()[..8], b"PQAAST05", "{}", p.display());
     }
     assert_eq!(ks.leaf_state(0).unwrap(), LeafState::Bound(d(1)));
     assert_eq!(ks.reserve().unwrap(), 1);

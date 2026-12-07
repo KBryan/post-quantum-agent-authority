@@ -1,0 +1,16 @@
+# In rust/ at 37be510 (the CI steps):
+cargo fmt --check
+cargo clippy --locked --all-targets -- -D warnings                                   # clippy.log (empty: no findings)
+cargo test --locked --release --no-fail-fast                                         # test.log
+cargo test --locked --release --features crash-points --target-dir target/crash-points --test kill_boundaries   # kill.log
+cargo build --locked --release && (cd ../contracts && PQAA_FFI=true forge test --profile ffi --match-test Ffi)   # ffi.log
+
+# Negative controls (mutations of 37be510, reverted after each run with git checkout -- src):
+#  M1: in merge, `if !burn_equivocating_leaves {` -> `if true || !burn_equivocating_leaves {`
+#  M2: in merge, `if burnt.contains(&n) { continue; }` -> `if burnt.contains(&n) { burnt.remove(&n); }`
+cargo test --release --test phase5_open_findings g1_                                # mutation-M1-*.log, mutation-M2-*.log
+
+# CLI check (cli-check.log): keygen --recovery --lms H5 --ots W2 with one witness; the G1 sequence
+# (sign D1 at leaf 0, lose the witness write, restore the primary to backup0, sign D2, bring the D1 backup back);
+# then `status` (Equivocation), `status --burn-equivocating-leaves`, `frame-sign --recovery-floor 0` (leaf 1),
+# and the D1 backup restored again, plain `status` (leaf 0 stays burnt).

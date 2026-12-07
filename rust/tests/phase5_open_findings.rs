@@ -1,10 +1,10 @@
 //! Phase 5 findings (docs/phase5-review-findings.md, G1-G4), as found by the recovery and
 //! governance review. Each test of an open finding reproduces it and asserts the CURRENT, UNSAFE
 //! or unwanted behaviour, so that it passes today. When a finding is fixed, its test fails and is
-//! inverted into a regression test, as G2's and G3's were (Phase 8, R2 and R3a).
+//! inverted into a regression test, as G1's to G4's were (Phase 8: G1-a, R2, R3a and G4-a).
 
 use pqaa_signer::eip712::keccak256;
-use pqaa_signer::keystore::{Error, KeyStore, KeygenOptions, OpenOptions};
+use pqaa_signer::keystore::{Error, KeyStore, KeygenOptions, LeafState, OpenOptions, Warning};
 use pqaa_signer::lms::{self, LmsType, OtsType};
 use std::path::{Path, PathBuf};
 
@@ -32,11 +32,18 @@ fn copy_dir(a: &Path, b: &Path) {
     }
 }
 
-/// G1: equivocation in a RECOVERY store (witness never rolled back) refuses every operation,
-/// including signing at a floor above the equivocating leaf and syncing past it. The
-/// recovery tree cannot be replaced on chain, so the account loses recovery permanently.
+/// G1 (fixed in Phase 8 by G1-a; regression test, inverted from
+/// `g1_recovery_equivocation_disables_recovery_for_good`): equivocation in a RECOVERY store
+/// (witness never rolled back) used to refuse every operation for good, and the recovery
+/// tree cannot be replaced on chain. Now:
+/// * a plain open still refuses (the burn is opt-in);
+/// * an open with `burn_equivocating_leaves` burns leaf 0 on every replica, reports both
+///   digests, and the store signs again at leaf 1;
+/// * the burn is sticky: when the primary backup that binds leaf 0 to the first digest comes
+///   back again, a plain open works, leaf 0 stays burnt, and that digest gets a new leaf
+///   (`tla/KeyStoreG1.tla` `G1_Bug_BurnNotSticky_C3` is this sequence without the rule).
 #[test]
-fn g1_recovery_equivocation_disables_recovery_for_good() {
+fn g1_recovery_equivocation_repaired_by_burning_the_leaf() {
     let t = tempfile::tempdir().unwrap();
     let (p, w) = (t.path().join("p"), t.path().join("w"));
     let ks = KeyStore::create_dir(&p, &rec(&w)).unwrap();
@@ -55,9 +62,38 @@ fn g1_recovery_equivocation_disables_recovery_for_good() {
     drop(ks);
     std::fs::write(&pp, &with_d1).unwrap(); // later backup comes back
     assert!(matches!(KeyStore::open_dir(&p, &[]), Err(Error::Equivocation { leaf: 0, .. })));
-    // no operator path out: retire/repair options do not help, nothing signs at floor 5
     let r = KeyStore::open_dir_with(&p, &[], &OpenOptions::default());
-    assert!(matches!(r, Err(Error::Equivocation { .. })), "{r:?}");
+    assert!(matches!(r, Err(Error::Equivocation { .. })), "opt-in only: {r:?}");
+
+    let burn = OpenOptions { burn_equivocating_leaves: true, ..OpenOptions::default() };
+    let ks = KeyStore::open_dir_with(&p, &[], &burn).unwrap();
+    let w = ks.take_warnings();
+    assert!(
+        w.iter().any(|w| matches!(w, Warning::EquivocatingLeavesBurnt { leaves }
+            if leaves.len() == 1 && leaves[0].0 == 0
+                && [leaves[0].1, leaves[0].2].contains(&dg(1))
+                && [leaves[0].1, leaves[0].2].contains(&dg(2)))),
+        "{w:?}"
+    );
+    assert_eq!(ks.leaf_state(0).unwrap(), LeafState::Burnt);
+    for (r, st) in ks.replica_states().unwrap() {
+        let st = st.unwrap();
+        assert_eq!(st.burnt, vec![0], "{}", r.display());
+        assert!(!st.bound.contains_key(&0), "{}", r.display());
+    }
+    // Neither digest gets leaf 0 again: the second one, retried, takes a new leaf.
+    let (l, sig, _) = ks.recovery_sign(0, &dg(2)).unwrap();
+    assert_eq!(l, 1);
+    assert_eq!(leaf(&ks, &dg(2), &sig), 1);
+    drop(ks);
+
+    // Rule 2: the backup binding leaf 0 to dg(1) comes back once more.
+    std::fs::write(&pp, &with_d1).unwrap();
+    let ks = KeyStore::open_dir(&p, &[]).unwrap();
+    assert_eq!(ks.leaf_state(0).unwrap(), LeafState::Burnt);
+    let (l, sig, _) = ks.recovery_sign(0, &dg(1)).unwrap();
+    assert_eq!(l, 2, "dg(1) is never signed with leaf 0");
+    assert_eq!(leaf(&ks, &dg(1), &sig), 2);
 }
 
 /// G3 (fixed in Phase 8 by R2 and R3a; regression test): a copied key directory plus a copied
@@ -131,26 +167,51 @@ fn g2_repair_from_a_rolled_back_primary_is_refused() {
     assert!(!wp.exists(), "witness not rewritten");
 }
 
-/// G4: the rotation lands one nonce later than planned (lost race, re-signed with the same new
-/// key). The new key's window for the chain's current nonce is then permanently unavailable,
-/// even after correcting n0 in key.json once a leaf was used.
+/// G4 (fixed in Phase 8 by G4-a; regression test, inverted from
+/// `g4_wrong_n0_cannot_be_corrected_after_first_signature`): the rotation lands one nonce later
+/// than planned (nonce 6, so the chain's n0 is 7). Before, the signer used leaf 4 (its window
+/// for n0 = 6), which the chain rejects, and correcting startNonce afterwards found the window
+/// used up. Now:
+/// * given the chain's n0, a key bound at keygen refuses the mismatch before using any leaf;
+/// * a key whose n0 is bound at its first signature signs leaf 0, which the chain accepts, keeps
+///   n0 = 7 from then on, and refuses another value;
+/// * a primary rolled back to before that signature does not unbind it (the witness's n0 wins).
 #[test]
-fn g4_wrong_n0_cannot_be_corrected_after_first_signature() {
+fn g4_rotation_key_binds_n0_at_its_first_signature() {
     let t = tempfile::tempdir().unwrap();
     let (p, w) = (t.path().join("p"), t.path().join("w"));
     let mut o = KeygenOptions::frame(LmsType::H5, OtsType::W2, 4, 6); // planned rotation nonce 5
     o.witnesses = vec![w.clone()];
     let ks = KeyStore::create_dir(&p, &o).unwrap();
-    // rotation actually landed at nonce 6: chain n0 = 7, chain window for nonce 7 is [0,4)
-    let (l, ..) = ks.frame_sign(7, &dg(1)).unwrap();
-    assert_eq!(l, 4, "store window [4,8) is rejected on chain");
+    let r = ks.frame_sign_with_n0(7, Some(7), &dg(1));
+    assert!(matches!(r, Err(Error::StartNonceMismatch { bound: 6, given: 7 })), "{r:?}");
+    assert_eq!(ks.status().unwrap().next, 0, "no leaf used");
     drop(ks);
-    let kj = p.join("key.json");
-    let s = std::fs::read_to_string(&kj).unwrap();
-    let mut v: serde_json::Value = serde_json::from_str(&s).unwrap();
-    v["frame"]["startNonce"] = serde_json::json!(7);
-    std::fs::write(&kj, v.to_string()).unwrap();
-    let ks = KeyStore::open_dir(&p, &[]).unwrap();
-    let r = ks.frame_sign(7, &dg(2));
-    assert!(matches!(r, Err(Error::NonceWindowExhausted { .. })), "{r:?}");
+
+    let (p2, w2) = (t.path().join("p2"), t.path().join("w2"));
+    let mut o = KeygenOptions::frame_n0_at_first_signature(LmsType::H5, OtsType::W2, 4);
+    o.witnesses = vec![w2.clone()];
+    let ks = KeyStore::create_dir(&p2, &o).unwrap();
+    assert_eq!(ks.frame_start_nonce().unwrap(), None);
+    assert!(matches!(ks.frame_sign(7, &dg(1)), Err(Error::StartNonceUnbound)));
+    assert_eq!(ks.status().unwrap().next, 0, "no leaf used");
+    let before_first = std::fs::read(sp(&p2, &ks)).unwrap();
+    let (l, sig, _) = ks.frame_sign_with_n0(7, Some(7), &dg(1)).unwrap();
+    assert_eq!(l, 0, "the chain's window for nonce 7 with n0 = 7 is [0, 4)");
+    assert_eq!(leaf(&ks, &dg(1), &sig), 0);
+    assert_eq!(ks.frame_start_nonce().unwrap(), Some(7));
+    let (l, ..) = ks.frame_sign(8, &dg(2)).unwrap();
+    assert_eq!(l, 4, "later signatures use the bound n0");
+    let r = ks.frame_sign_with_n0(9, Some(6), &dg(3));
+    assert!(matches!(r, Err(Error::StartNonceMismatch { bound: 7, given: 6 })), "{r:?}");
+    let pp2 = sp(&p2, &ks);
+    drop(ks);
+
+    std::fs::write(&pp2, &before_first).unwrap(); // primary rolled back to an unbound state
+    let ks = KeyStore::open_dir(&p2, &[]).unwrap();
+    assert_eq!(ks.frame_start_nonce().unwrap(), Some(7), "the witness's n0 wins");
+    let r = ks.frame_sign_with_n0(9, Some(8), &dg(3));
+    assert!(matches!(r, Err(Error::StartNonceMismatch { bound: 7, given: 8 })), "{r:?}");
+    let (l, ..) = ks.frame_sign(9, &dg(3)).unwrap();
+    assert_eq!(l, 8);
 }

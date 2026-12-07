@@ -1,0 +1,6 @@
+built PqaaFrameAccountR mutant -> <out>/controls/R-M1-canonical.hex
+built PqaaFrameAccountRB mutant -> <out>/controls/RB-M1-canonical.hex
+built PqaaFrameAccountR mutant -> <out>/controls/R-M2-no-retiring.hex
+built PqaaFrameAccountRB mutant -> <out>/controls/RB-M2-no-retiring.hex
+built PqaaFrameAccountR mutant -> <out>/controls/R-M3-no-cap.hex
+built PqaaFrameAccountR mutant -> <out>/controls/R-M4-s1-only.hex

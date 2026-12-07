@@ -1,0 +1,78 @@
+$ (cd <worktree> && python3 frame/build.py)   # budget 300s, log frame-build.log
+$ (cd <worktree> && git diff --exit-code --stat frame/out contracts/test/vectors)   # budget 60s, log frame-out-unchanged.log
+$ (cd rust && cargo fmt --check)   # budget 900s, log rust-fmt.log
+$ (cd rust && cargo clippy --locked --all-targets -- -D warnings)   # budget 900s, log rust-clippy.log
+$ (cd rust && cargo test --locked --release --no-fail-fast)   # budget 3600s, log rust-test-release.log
+$ (cd rust && cargo test --locked --release --features crash-points --target-dir target/crash-points --test kill_boundaries)   # budget 1800s, log rust-kill-boundaries.log
+$ (cd rust && cargo build --locked --release)   # budget 900s, log rust-build-release.log
+$ (cd contracts && forge fmt --check)   # budget 300s, log forge-fmt.log
+$ (cd contracts && forge test --no-match-contract GasBench)   # budget 1800s, log forge-test.log
+$ (cd contracts && forge test --match-contract GasBench --gas-limit 9223372036854775807)   # budget 1800s, log forge-gasbench.log
+$ (cd contracts && env PQAA_FFI=true forge test --profile ffi --match-test Ffi)   # budget 900s, log forge-ffi.log
+$ (cd frame && <eels>/.venv/bin/python sighash_vectors.py)   # budget 600s, log vectors-sighash.log
+$ (cd frame && <eels>/.venv/bin/python strategy_b_vectors.py)   # budget 300s, log vectors-strategy-b.log
+$ (cd frame && <eels>/.venv/bin/python recovery_digest_vectors.py)   # budget 300s, log vectors-recovery.log
+$ (cd <worktree> && git diff --exit-code --stat rust/tests/data)   # budget 60s, log vectors-unchanged.log
+$ (cd frame && <eels>/.venv/bin/python eels_run.py)   # budget 1800s, log eels-run.log
+$ (cd frame && <eels>/.venv/bin/python eels_strategy_b.py)   # budget 1800s, log eels-strategy-b.log
+$ (cd frame && <eels>/.venv/bin/python eels_rotation.py)   # budget 1800s, log eels-rotation.log
+$ (cd frame && <eels>/.venv/bin/python eels_rotation_b.py)   # budget 1800s, log eels-rotation-b.log
+$ (cd frame && <eels>/.venv/bin/python eels_window.py)   # budget 1800s, log eels-window.log
+$ (cd frame && <eels>/.venv/bin/python eels_phase5_review.py)   # budget 900s, log eels-phase5-review.log
+$ (cd frame && <eels>/.venv/bin/python eels_phase8_s1.py)   # budget 900s, log eels-phase8-s1.log
+$ (cd frame && <eels>/.venv/bin/python eels_phase8_g5.py)   # budget 900s, log eels-phase8-g5.log
+$ (cd frame && <eels>/.venv/bin/python eels_measure.py --results <out>/eels)   # budget 1800s, log eels-measure.log
+$ (cd frame && <eels>/.venv/bin/python eels_phase8_g5_replay.py)   # budget 900s, log eels-phase8-g5-replay.log
+$ (cd frame && <eels>/.venv/bin/python eels_phase8_g5r.py)   # budget 900s, log eels-phase8-g5r.log
+$ (cd frame && <eels>/.venv/bin/python rust_signer_e2e.py)   # budget 1800s, log rust-signer-e2e.log
+$ (cd frame && <eels>/.venv/bin/python nethermind_run.py chainspec --spaceneth <nethermind>/spaceneth.json)   # budget 300s, log nm-chainspec.log
+$ docker run --rm -d --name pqaa-g5r-nm -p 127.0.0.1:8546:8545 -v <out>/nethermind/node:/pqaa nethermindeth/nethermind:master-71667a0 --config spaceneth --Init.ChainSpecPath /pqaa/chainspec.json --JsonRpc.Host 0.0.0.0 --JsonRpc.EnabledModules Eth,Net,Web3,TxPool,Debug,Trace
+$ (cd frame && <eels>/.venv/bin/python nethermind_run.py send --rpc http://127.0.0.1:8546)   # budget 1800s, log nm-send.log
+$ (cd frame && <eels>/.venv/bin/python nethermind_run.py compare)   # budget 1800s, log nm-compare.log
+$ (cd frame && <eels>/.venv/bin/python nethermind_run.py negatives --rpc http://127.0.0.1:8546)   # budget 1800s, log nm-negatives.log
+$ (cd frame && <eels>/.venv/bin/python nethermind_run.py rotation --rpc http://127.0.0.1:8546)   # budget 1800s, log nm-rotation.log
+$ (cd frame && <eels>/.venv/bin/python nethermind_run.py sponsor-state --rpc http://127.0.0.1:8546)   # budget 1800s, log nm-sponsor-state.log
+$ (cd frame && <eels>/.venv/bin/python nethermind_run.py sponsor-sig --rpc http://127.0.0.1:8546)   # budget 1800s, log nm-sponsor-sig.log
+$ (cd frame && <eels>/.venv/bin/python nethermind_run.py rotation --strategy b --rpc http://127.0.0.1:8546)   # budget 1800s, log nm-rotation-b.log
+$ docker run --rm -d --name pqaa-g5r-nm -p 127.0.0.1:8546:8545 -v <out>/nethermind/node:/pqaa nethermindeth/nethermind:master-71667a0 --config spaceneth --Init.ChainSpecPath /pqaa/chainspec.json --JsonRpc.Host 0.0.0.0 --JsonRpc.EnabledModules Eth,Net,Web3,TxPool,Debug,Trace --Mining.Enabled false
+$ (cd frame && <eels>/.venv/bin/python nethermind_run.py sponsor-cap --rpc http://127.0.0.1:8546)   # budget 1800s, log nm-sponsor-cap.log
+$ (cd frame && <eels>/.venv/bin/python nethermind_engine.py chainspec --run-dir <out>/nethermind-engine/run)   # budget 300s, log ne-chainspec.log
+$ docker run --rm -d --name pqaa-g5r-engine -p 127.0.0.1:8546:8545 -p 127.0.0.1:8552:8551 -v <out>/nethermind-engine/run:/pqaa nethermindeth/nethermind:master-71667a0 --config spaceneth --Init.ChainSpecPath /pqaa/chainspec.json --JsonRpc.Host 0.0.0.0 --JsonRpc.EnabledModules Eth,Net,Web3,TxPool,Debug,Trace --Merge.Enabled true --JsonRpc.EngineHost 0.0.0.0 --JsonRpc.EnginePort 8551 --JsonRpc.JwtSecretFile /pqaa/jwt.hex --Mining.Enabled false
+$ (cd frame && <eels>/.venv/bin/python nethermind_engine.py selftest --run-dir <out>/nethermind-engine/run)   # budget 1800s, log ne-selftest.log
+$ docker run --rm -d --name pqaa-g5r-engine -p 127.0.0.1:8546:8545 -p 127.0.0.1:8552:8551 -v <out>/nethermind-engine/run:/pqaa nethermindeth/nethermind:master-71667a0 --config spaceneth --Init.ChainSpecPath /pqaa/chainspec.json --JsonRpc.Host 0.0.0.0 --JsonRpc.EnabledModules Eth,Net,Web3,TxPool,Debug,Trace --Merge.Enabled true --JsonRpc.EngineHost 0.0.0.0 --JsonRpc.EnginePort 8551 --JsonRpc.JwtSecretFile /pqaa/jwt.hex --Mining.Enabled false
+$ (cd frame && <eels>/.venv/bin/python nethermind_engine.py negatives --run-dir <out>/nethermind-engine/run)   # budget 1800s, log ne-negatives.log
+$ docker run --rm -d --name pqaa-g5r-engine -p 127.0.0.1:8546:8545 -p 127.0.0.1:8552:8551 -v <out>/nethermind-engine/run:/pqaa nethermindeth/nethermind:master-71667a0 --config spaceneth --Init.ChainSpecPath /pqaa/chainspec.json --JsonRpc.Host 0.0.0.0 --JsonRpc.EnabledModules Eth,Net,Web3,TxPool,Debug,Trace --Merge.Enabled true --JsonRpc.EngineHost 0.0.0.0 --JsonRpc.EnginePort 8551 --JsonRpc.JwtSecretFile /pqaa/jwt.hex --Mining.Enabled false
+$ (cd frame && <eels>/.venv/bin/python nethermind_engine.py rotation --run-dir <out>/nethermind-engine/run)   # budget 1800s, log ne-rotation.log
+$ docker run --rm -d --name pqaa-g5r-engine -p 127.0.0.1:8546:8545 -p 127.0.0.1:8552:8551 -v <out>/nethermind-engine/run:/pqaa nethermindeth/nethermind:master-71667a0 --config spaceneth --Init.ChainSpecPath /pqaa/chainspec.json --JsonRpc.Host 0.0.0.0 --JsonRpc.EnabledModules Eth,Net,Web3,TxPool,Debug,Trace --Merge.Enabled true --JsonRpc.EngineHost 0.0.0.0 --JsonRpc.EnginePort 8551 --JsonRpc.JwtSecretFile /pqaa/jwt.hex --Mining.Enabled false
+$ (cd frame && <eels>/.venv/bin/python nethermind_engine.py mempool-refused --run-dir <out>/nethermind-engine/run)   # budget 1800s, log ne-mempool-refused.log
+$ docker run --rm -d --name pqaa-g5r-engine -p 127.0.0.1:8546:8545 -p 127.0.0.1:8552:8551 -v <out>/nethermind-engine/run:/pqaa nethermindeth/nethermind:master-71667a0 --config spaceneth --Init.ChainSpecPath /pqaa/chainspec.json --JsonRpc.Host 0.0.0.0 --JsonRpc.EnabledModules Eth,Net,Web3,TxPool,Debug,Trace --Merge.Enabled true --JsonRpc.EngineHost 0.0.0.0 --JsonRpc.EnginePort 8551 --JsonRpc.JwtSecretFile /pqaa/jwt.hex --Mining.Enabled false
+$ (cd frame && <eels>/.venv/bin/python nethermind_engine.py verify-effects --run-dir <out>/nethermind-engine/run)   # budget 1800s, log ne-verify-effects.log
+$ docker run --rm -d --name pqaa-g5r-engine -p 127.0.0.1:8546:8545 -p 127.0.0.1:8552:8551 -v <out>/nethermind-engine/run:/pqaa nethermindeth/nethermind:master-71667a0 --config spaceneth --Init.ChainSpecPath /pqaa/chainspec.json --JsonRpc.Host 0.0.0.0 --JsonRpc.EnabledModules Eth,Net,Web3,TxPool,Debug,Trace --Merge.Enabled true --JsonRpc.EngineHost 0.0.0.0 --JsonRpc.EnginePort 8551 --JsonRpc.JwtSecretFile /pqaa/jwt.hex --Mining.Enabled false
+$ (cd frame && <eels>/.venv/bin/python nethermind_engine.py same-block --run-dir <out>/nethermind-engine/run)   # budget 1800s, log ne-same-block.log
+$ docker run --rm -d --name pqaa-g5r-engine -p 127.0.0.1:8546:8545 -p 127.0.0.1:8552:8551 -v <out>/nethermind-engine/run:/pqaa nethermindeth/nethermind:master-71667a0 --config spaceneth --Init.ChainSpecPath /pqaa/chainspec.json --JsonRpc.Host 0.0.0.0 --JsonRpc.EnabledModules Eth,Net,Web3,TxPool,Debug,Trace --Merge.Enabled true --JsonRpc.EngineHost 0.0.0.0 --JsonRpc.EnginePort 8551 --JsonRpc.JwtSecretFile /pqaa/jwt.hex --Mining.Enabled false
+$ (cd frame && <eels>/.venv/bin/python nethermind_engine.py reorg --run-dir <out>/nethermind-engine/run)   # budget 1800s, log ne-reorg.log
+$ docker run --rm -d --name pqaa-g5r-engine -p 127.0.0.1:8546:8545 -p 127.0.0.1:8552:8551 -v <out>/nethermind-engine/run:/pqaa nethermindeth/nethermind:master-71667a0 --config spaceneth --Init.ChainSpecPath /pqaa/chainspec.json --JsonRpc.Host 0.0.0.0 --JsonRpc.EnabledModules Eth,Net,Web3,TxPool,Debug,Trace --Merge.Enabled true --JsonRpc.EngineHost 0.0.0.0 --JsonRpc.EnginePort 8551 --JsonRpc.JwtSecretFile /pqaa/jwt.hex --Mining.Enabled false
+$ (cd frame && <eels>/.venv/bin/python nethermind_engine.py exhaustion --run-dir <out>/nethermind-engine/run)   # budget 1800s, log ne-exhaustion.log
+$ docker run --rm -d --name pqaa-g5r-engine -p 127.0.0.1:8546:8545 -p 127.0.0.1:8552:8551 -v <out>/nethermind-engine/run:/pqaa nethermindeth/nethermind:master-71667a0 --config spaceneth --Init.ChainSpecPath /pqaa/chainspec.json --JsonRpc.Host 0.0.0.0 --JsonRpc.EnabledModules Eth,Net,Web3,TxPool,Debug,Trace --Merge.Enabled true --JsonRpc.EngineHost 0.0.0.0 --JsonRpc.EnginePort 8551 --JsonRpc.JwtSecretFile /pqaa/jwt.hex --Mining.Enabled false
+$ (cd frame && <eels>/.venv/bin/python nethermind_engine.py replacement --run-dir <out>/nethermind-engine/run)   # budget 1800s, log ne-replacement.log
+$ docker run --rm -d --name pqaa-g5r-engine -p 127.0.0.1:8546:8545 -p 127.0.0.1:8552:8551 -v <out>/nethermind-engine/run:/pqaa nethermindeth/nethermind:master-71667a0 --config spaceneth --Init.ChainSpecPath /pqaa/chainspec.json --JsonRpc.Host 0.0.0.0 --JsonRpc.EnabledModules Eth,Net,Web3,TxPool,Debug,Trace --Merge.Enabled true --JsonRpc.EngineHost 0.0.0.0 --JsonRpc.EnginePort 8551 --JsonRpc.JwtSecretFile /pqaa/jwt.hex --Mining.Enabled false
+$ (cd frame && <eels>/.venv/bin/python nethermind_engine.py rust-signer --run-dir <out>/nethermind-engine/run)   # budget 1800s, log ne-rust-signer.log
+$ (cd frame && <eels>/.venv/bin/python nethermind_g5.py chainspec --spaceneth <nethermind>/spaceneth.json --out <out>/nethermind-g5)   # budget 300s, log g5-chainspec.log
+$ docker run --rm -d --name pqaa-g5r-g5 -p 127.0.0.1:8546:8545 -v <out>/nethermind-g5:/pqaa nethermindeth/nethermind:master-71667a0 --config spaceneth --Init.ChainSpecPath /pqaa/chainspec.json --JsonRpc.Host 0.0.0.0 --JsonRpc.EnabledModules Eth,Net,Web3,TxPool,Debug,Trace
+$ (cd frame && <eels>/.venv/bin/python nethermind_g5.py cases --out <out>/nethermind-g5)   # budget 1800s, log g5-cases.log
+$ docker run --rm -d --name pqaa-g5r-g5 -p 127.0.0.1:8546:8545 -v <out>/nethermind-g5:/pqaa nethermindeth/nethermind:master-71667a0 --config spaceneth --Init.ChainSpecPath /pqaa/chainspec.json --JsonRpc.Host 0.0.0.0 --JsonRpc.EnabledModules Eth,Net,Web3,TxPool,Debug,Trace --Mining.Enabled false
+$ (cd frame && <eels>/.venv/bin/python nethermind_g5.py race --out <out>/nethermind-g5)   # budget 900s, log g5-race.log
+$ git show b9d64a6:frame/out/PqaaFrameAccount{R,RB}.hex
+$ python3 g5r_mutants.py <worktree> <out>/controls
+$ (cd frame && <eels>/.venv/bin/python eels_phase8_g5_replay.py --code-r <out>/controls/R-before.hex)   # budget 900s, log ctrl-replay-before-fix.log
+$ (cd frame && <eels>/.venv/bin/python eels_phase8_g5r.py --code-r <out>/controls/R-before.hex --code-rb <out>/controls/RB-before.hex)   # budget 900s, log ctrl-g5r-before.log
+$ (cd frame && <eels>/.venv/bin/python eels_phase8_g5r.py --code-r <out>/controls/R-no-key-check.hex --code-rb <out>/controls/RB-no-key-check.hex)   # budget 900s, log ctrl-g5r-no-key-check.log
+$ (cd frame && <eels>/.venv/bin/python eels_phase8_g5r.py --code-r <out>/controls/R-no-format.hex --code-rb <out>/controls/RB-no-format.hex)   # budget 900s, log ctrl-g5r-no-format.log
+$ (cd frame && <eels>/.venv/bin/python eels_phase8_g5r.py --code-r <out>/controls/R-no-current.hex --code-rb <out>/controls/RB-no-current.hex)   # budget 900s, log ctrl-g5r-no-current.log
+$ (cd frame && <eels>/.venv/bin/python eels_phase8_g5r.py --code-r <out>/controls/R-no-recovery.hex --code-rb <out>/controls/RB-no-recovery.hex)   # budget 900s, log ctrl-g5r-no-recovery.log
+$ (cd frame && <eels>/.venv/bin/python eels_phase8_g5r.py --code-r <out>/controls/R-no-retired.hex --code-rb <out>/controls/RB-no-retired.hex)   # budget 900s, log ctrl-g5r-no-retired.log
+$ (cd frame && <eels>/.venv/bin/python eels_phase8_g5r.py --code-r <out>/controls/R-inline-all.hex --code-rb <out>/controls/RB-inline-all.hex)   # budget 900s, log ctrl-g5r-inline-all.log
+$ (cd frame && <eels>/.venv/bin/python eels_phase8_g5r.py --code-r <out>/controls/R-no-exec-gas.hex --code-rb <out>/controls/RB-no-exec-gas.hex)   # budget 900s, log ctrl-g5r-no-exec-gas.log
+$ (cd frame && <eels>/.venv/bin/python eels_phase8_g5r.py --code-r <out>/controls/R-exec-min-57000.hex --code-rb <out>/controls/RB-exec-min-57000.hex)   # budget 900s, log ctrl-g5r-exec-min-57000.log
+$ (cd frame && <eels>/.venv/bin/python eels_phase8_g5r.py --code-r <out>/controls/R-no-state-gas.hex --code-rb <out>/controls/RB-no-state-gas.hex)   # budget 900s, log ctrl-g5r-no-state-gas.log
+$ (cd frame && <eels>/.venv/bin/python eels_phase8_g5r.py --code-r <out>/controls/R-state-one-slot.hex --code-rb <out>/controls/RB-state-one-slot.hex)   # budget 900s, log ctrl-g5r-state-one-slot.log

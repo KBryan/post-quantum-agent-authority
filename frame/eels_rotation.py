@@ -21,6 +21,7 @@ import sys
 ROOT = pathlib.Path(__file__).resolve().parent
 sys.path.insert(0, str(ROOT))
 import eels_run as er  # noqa: E402
+import recovery_digest as rd  # noqa: E402
 from execution_testing import (  # noqa: E402
     EOA, Account, Address, Alloc, Environment, Frame, FrameSignature, Hash, P256Signer, Transaction)
 from execution_testing.base_types.signer_types import FrameSignatureScheme  # noqa: E402
@@ -34,6 +35,10 @@ CODE_R = bytes.fromhex((ROOT / "out" / "PqaaFrameAccountR.hex").read_text().stri
 ACCOUNT = Address(0x9A9A0000000000000000000000000000000000A1)
 RECOVERY_TAG = keccak256(b"PQAA frame account: recovery approval, v1")
 assert RECOVERY_TAG.hex() == "fd6397c73cdc4ab602922da23a7cca58c8a754a8943f31271c8da756a354ab98"
+# G5 option 3 (docs/phase8-g5-option3-design.md): the recovery VERIFY frame's data is
+# RECOVERY_TAG || cap, and the recovery tree signs Drec, which leaves out the nonce and the fees.
+REC_CAP = 10**17  # = tx()'s max_fee
+REC = rd.recovery_data(REC_CAP)
 ROTATE_SELECTOR = keccak256(b"rotate(bytes32,bytes32)")[:4]
 ROTATED_TOPIC = keccak256(b"Rotated(uint256,uint256,bytes32,bytes32)")
 K = 4
@@ -64,17 +69,52 @@ def rotate_data(new: LmsKey = None, key_word=None, root_word=None) -> bytes:
     return ROTATE_SELECTOR + kw.to_bytes(32, "big") + rw.to_bytes(32, "big")
 
 
-def tx(signer, nonce, frames, chain_id=er.CHAIN_ID, sender=ACCOUNT, extra_sigs=()) -> Transaction:
-    """`extra_sigs`: further signature entries, e.g. an EOA sponsor's secp256k1 entry at index 1."""
+def tx_json(t: Transaction) -> dict:
+    """`t` (not yet signed) in the `pqaa frame-hash` JSON form that strategy_b.py and
+    recovery_digest.py read."""
+    sigs = []
+    for e in t.signatures:
+        s = {"scheme": int(e.scheme), "signer": "0x" + bytes(e.signer).hex(), "msg": "0x" + bytes(e.msg).hex()}
+        if bytes(e.msg):
+            s["signature"] = "0x" + bytes(e.signature).hex()
+        else:
+            s["signatureLength"] = e.signature_length
+        sigs.append(s)
+    return {
+        "chainId": int(t.chain_id), "nonce": int(t.nonce), "sender": str(t.sender),
+        "frames": [{"mode": int(f.mode), "flags": int(f.flags), "target": str(f.target) if f.target else None,
+                    "executionGas": int(f.gas_limit), "stateGas": int(f.state_gas_limit),
+                    "value": hex(int(f.value)), "data": "0x" + bytes(f.data).hex()} for f in t.frames],
+        "signatures": sigs,
+        "maxFee": hex(int(t.max_fee)), "maxPriorityFeePerGas": hex(int(t.max_priority_fee_per_gas)),
+        "blobVersionedHashes": [str(h) for h in (t.blob_versioned_hashes or [])],
+    }
+
+
+def is_recovery_frame(data) -> bool:
+    d = bytes(data)
+    return len(d) == 64 and d[:32] == RECOVERY_TAG
+
+
+def tx(signer, nonce, frames, chain_id=er.CHAIN_ID, sender=ACCOUNT, extra_sigs=(), retiring=None,
+       max_fee=10**17, prio=1) -> Transaction:
+    """`extra_sigs`: further signature entries, e.g. an EOA sponsor's secp256k1 entry at index 1.
+
+    When frame 0 is the recovery frame (RECOVERY_TAG || cap), entry 0's LMS signer signs Drec
+    instead of the canonical hash, for an account whose slot 0 is `retiring` (default: T0's key
+    word, every case's initial operational tree). Otherwise it signs the canonical hash."""
     t = Transaction(
         chain_id=chain_id,
         sender=EOA(sender, key=None),
         nonce=nonce,
         frames=frames,
         signatures=[FrameSignature(scheme=FrameSignatureScheme.ARBITRARY, signer=signer), *extra_sigs],
-        max_fee=10**17,
-        max_priority_fee_per_gas=1,
+        max_fee=max_fee,
+        max_priority_fee_per_gas=prio,
     )
+    if frames and is_recovery_frame(frames[0].data) and isinstance(signer, er.LmsSigner) and signer.fixed is None:
+        r = word0(T0) if retiring is None else retiring
+        signer.digest = rd.recovery_digest(tx_json(t), r.to_bytes(32, "big"))
     t.sign()
     return t
 
@@ -131,7 +171,7 @@ def sponsor_frame(target=SPONSOR, gas=10_000):
     return Frame(mode=1, flags=1, target=target, gas_limit=gas, state_gas_limit=0)
 
 
-def rot_tx(rec, q, nonce, data, verify_data=RECOVERY_TAG, extra=(), **kw):
+def rot_tx(rec, q, nonce, data, verify_data=REC, extra=(), **kw):
     """A rotation: VERIFY on the recovery path, then a SENDER frame calling rotate()."""
     return tx(er.LmsSigner(rec, q), nonce, [verify_frame(verify_data), self_frame(data), *extra], **kw)
 
@@ -195,8 +235,8 @@ def cases(sender=ACCOUNT, chain_id=er.CHAIN_ID) -> list:
     def rot(rec, q, nonce, data, **x):
         return rot_tx(rec, q, nonce, data, **{**kw, **x})
 
-    def raw(key, q, nonce, frames, extra_sigs=()):
-        return tx(er.LmsSigner(key, q), nonce, frames, extra_sigs=extra_sigs, **kw)
+    def raw(key, q, nonce, frames, extra_sigs=(), **x):
+        return tx(er.LmsSigner(key, q), nonce, frames, extra_sigs=extra_sigs, **{**kw, **x})
 
     out = []
 
@@ -215,7 +255,7 @@ def cases(sender=ACCOUNT, chain_id=er.CHAIN_ID) -> list:
         op(T0, 4, 4),                   # the retired tree in the new tree's window for nonce 4
         rot1,                           # the rotation replayed
         op(T1, 7, 4),                   # nonce 4, T1, window [4, 8), upper boundary
-        rot(R, 1, 5, rotate_data(T2)),  # nonce 5, recovery leaf 1: T1 -> T2, n0 = 6, floor 2
+        rot(R, 1, 5, rotate_data(T2), retiring=word0(T1)),  # nonce 5, recovery leaf 1: T1 -> T2, n0 = 6, floor 2
         op(T1, 12, 6),                  # T1 retired too, at its own window for nonce 6
         op(T2, 0, 6),                   # nonce 6, T2
     ], [[OK, OK], [OK, OK], [OK, OK], "rejected", "rejected", "rejected", [OK, OK], [OK, OK], "rejected", [OK, OK]],
@@ -230,10 +270,10 @@ def cases(sender=ACCOUNT, chain_id=er.CHAIN_ID) -> list:
     case("default_mode_frame_calling_rotate",  # caller is the entry point, mode DEFAULT: refused
          [raw(T0, 4, 1, [verify_frame(), self_frame(rotate_data(T1), mode=0)])], [[OK, FAIL]],
          post={0: word0(T0), 5: 0})
-    case("rotate_back_to_retired_tree",  # T0 -> T1, then T1 -> T0: the second rotate frame fails
-         [rot(R, 0, 1, rotate_data(T1)), rot(R, 1, 2, rotate_data(T0))], [[OK, OK], [OK, FAIL]],
+    case("rotate_back_to_retired_tree",  # T0 -> T1, then T1 -> T0: refused at VERIFY (G5-R)
+         [rot(R, 0, 1, rotate_data(T1)), rot(R, 1, 2, rotate_data(T0), retiring=word0(T1))], [[OK, OK], "rejected"],
          post={0: word0(T1), 2: 2, 5: 1, "retired": 1})
-    case("rotate_twice_to_fresh_trees", [rot(R, 0, 1, rotate_data(T1)), rot(R, 1, 2, rotate_data(T2))],
+    case("rotate_twice_to_fresh_trees", [rot(R, 0, 1, rotate_data(T1)), rot(R, 1, 2, rotate_data(T2), retiring=word0(T1))],
          [[OK, OK], [OK, OK]], post={0: word0(T2), 2: 3, 5: 2, "retired": 2})
 
     # 3. The recovery path authorises a rotation and nothing else: the rotate frame must be the
@@ -241,22 +281,27 @@ def cases(sender=ACCOUNT, chain_id=er.CHAIN_ID) -> list:
     case("recovery_then_rotate_then_payment", [rot(R, 0, 1, rotate_data(T1), extra=[pay_frame()])], ["rejected"])
     case("recovery_then_rotate_twice", [rot(R, 0, 1, rotate_data(T1), extra=[self_frame(rotate_data(T2))])],
          ["rejected"])
-    case("recovery_then_payment", [raw(R, 0, 1, [verify_frame(RECOVERY_TAG), pay_frame()])], ["rejected"])
-    case("recovery_verify_as_last_frame", [raw(R, 0, 1, [pay_frame(), verify_frame(RECOVERY_TAG)])], ["rejected"])
+    case("recovery_then_payment", [raw(R, 0, 1, [verify_frame(REC), pay_frame()])], ["rejected"])
+    case("recovery_verify_as_last_frame", [raw(R, 0, 1, [pay_frame(), verify_frame(REC)])], ["rejected"])
     case("recovery_rotate_data_one_byte_short", [rot(R, 0, 1, rotate_data(T1)[:-1])], ["rejected"])
     case("recovery_rotate_data_one_byte_long", [rot(R, 0, 1, rotate_data(T1) + b"\x00")], ["rejected"])
     case("recovery_rotate_with_value",
-         [raw(R, 0, 1, [verify_frame(RECOVERY_TAG), Frame(mode=2, flags=0, target=None, gas_limit=ROTATE_GAS,
+         [raw(R, 0, 1, [verify_frame(REC), Frame(mode=2, flags=0, target=None, gas_limit=ROTATE_GAS,
                                                           state_gas_limit=ROTATE_STATE_GAS, data=rotate_data(T1),
                                                           value=1)])], ["rejected"])
     case("recovery_wrong_selector", [rot(R, 0, 1, b"\x00\x00\x00\x00" + rotate_data(T1)[4:])], ["rejected"])
     case("verify_data_32_bytes_not_the_tag", [rot(R, 0, 1, rotate_data(T1), verify_data=bytes(32))], ["rejected"])
+    case("verify_data_64_bytes_not_the_tag", [rot(R, 0, 1, rotate_data(T1), verify_data=bytes(32) + REC[32:])],
+         ["rejected"])
+    # G5 option 3: the 32-byte recovery frame of before is refused (its signature covers the
+    # canonical hash, and the account no longer has such a path).
+    case("recovery_frame_32_bytes_refused", [rot(R, 0, 1, rotate_data(T1), verify_data=RECOVERY_TAG)], ["rejected"])
     case("verify_data_one_byte", [raw(T0, 4, 1, [verify_frame(b"\x00"), pay_frame()])], ["rejected"])
-    rec_exec = verify_frame(RECOVERY_TAG, flags=2, gas=SPONSORED_VERIFY_GAS)  # execution only; a sponsor pays
+    rec_exec = verify_frame(REC, flags=2, gas=SPONSORED_VERIFY_GAS)  # execution only; a sponsor pays
     case("recovery_not_frame_0", [raw(R, 0, 1, [Frame(mode=0, flags=0, target=er.RECIPIENT, gas_limit=30_000,
-                                                      state_gas_limit=0), verify_frame(RECOVERY_TAG),
+                                                      state_gas_limit=0), verify_frame(REC),
                                                 self_frame(rotate_data(T1))])], ["rejected"])
-    case("recovery_middle_frame_is_a_payment", [raw(R, 0, 1, [verify_frame(RECOVERY_TAG), pay_frame(),
+    case("recovery_middle_frame_is_a_payment", [raw(R, 0, 1, [verify_frame(REC), pay_frame(),
                                                                 self_frame(rotate_data(T1))])], ["rejected"])
     case("recovery_middle_frame_verify_on_this_account",
          [raw(R, 0, 1, [rec_exec, verify_frame(flags=1), self_frame(rotate_data(T1))])], ["rejected"])
@@ -290,23 +335,25 @@ def cases(sender=ACCOUNT, chain_id=er.CHAIN_ID) -> list:
     #    leaf it used.
     case("recovery_leaf_far_above_floor", [rot(R, 20, 1, rotate_data(T1))], [[OK, OK]],
          post={0: word0(T1), 2: 2, 5: 21})
-    case("recovery_leaf_at_floor", [rot(R, 5, 3, rotate_data(T2))], [[OK, OK]],
+    case("recovery_leaf_at_floor", [rot(R, 5, 3, rotate_data(T2), retiring=word0(T1))], [[OK, OK]],
          st=storage(T1, R, n0=3, floor=5), account_nonce=3, post={0: word0(T2), 5: 6})
-    case("recovery_leaf_below_floor", [rot(R, 4, 3, rotate_data(T2))], ["rejected"],
+    case("recovery_leaf_below_floor", [rot(R, 4, 3, rotate_data(T2), retiring=word0(T1))], ["rejected"],
          st=storage(T1, R, n0=3, floor=5), account_nonce=3)
     case("recovery_leaf_reused_after_rotation",  # leaf 0 rotated once; signed again for a later rotation
-         [rot(R, 0, 1, rotate_data(T1)), rot(R, 0, 2, rotate_data(T2))], [[OK, OK], "rejected"],
+         [rot(R, 0, 1, rotate_data(T1)), rot(R, 0, 2, rotate_data(T2), retiring=word0(T1))], [[OK, OK], "rejected"],
          post={0: word0(T1), 5: 1})
     # The race a compromised operational key can run: it takes the nonce of each pending
-    # rotation. Every lost race costs one recovery leaf; recovery is never locked out.
+    # rotation. With Drec (G5 option 3) a lost race costs no recovery leaf: the owner sends the
+    # same signature (leaf 0) at the next nonce. frame/eels_phase8_g5.py runs it at scale.
     races = []
     for i in range(4):
-        races += [op(T0, 4 * (1 + i), 1 + i), rot(R, i, 1 + i, rotate_data(T1))]
-    case("rotation_after_four_lost_races", races + [rot(R, 4, 5, rotate_data(T1))],
-         [[OK, OK], "rejected"] * 4 + [[OK, OK]], post={0: word0(T1), 2: 6, 5: 5})
+        races += [op(T0, 4 * (1 + i), 1 + i), rot(R, 0, 1 + i, rotate_data(T1))]
+    case("rotation_after_four_lost_races", races + [rot(R, 0, 5, rotate_data(T1))],
+         [[OK, OK], "rejected"] * 4 + [[OK, OK]], post={0: word0(T1), 2: 6, 5: 1})
 
-    # 5. What rotate accepts. Each is signed by the recovery tree, so VERIFY passes and the
-    #    transaction is included; the rotate frame fails and nothing changes.
+    # 5. What rotate accepts. Each is signed by the recovery tree. The recovery VERIFY makes rotate's
+    #    key checks too (G5-R, docs/phase8-g5r-design.md), so the transaction is not included: it
+    #    takes no nonce, and its signature cannot be replayed. frame/eels_phase8_g5r.py has the rest.
     low = (1 << 224) - 1
     bad = [
         ("rotate_to_recovery_tree", rotate_data(R)),
@@ -318,7 +365,26 @@ def cases(sender=ACCOUNT, chain_id=er.CHAIN_ID) -> list:
         ("rotate_zero_root", rotate_data(T1, root_word=0)),
     ]
     for name, data in bad:
-        case(name, [rot(R, 0, 1, data)], [[OK, FAIL]], post={0: word0(T0), 1: root(T0), 2: 0, 5: 0, "retired": 0})
+        case(name, [rot(R, 0, 1, data)], ["rejected"], post={0: word0(T0), 1: root(T0), 2: 0, 5: 0, "retired": 0})
+
+    # 5b. The rotate frame's limits (G5-R): exactly the minimums rotates, one below is refused. Sent
+    #     to Nethermind too (nethermind_run.py rotation): rotate fits 58,000 only because the
+    #     recovery VERIFY warmed the slots it reads, so both clients must carry that across frames.
+    def lim(gas, state):
+        return Frame(mode=2, flags=0, target=None, gas_limit=gas, state_gas_limit=state, data=rotate_data(T1))
+
+    def lim2(gas, state):
+        return Frame(mode=2, flags=0, target=None, gas_limit=gas, state_gas_limit=state, data=rotate_data(T2))
+    case("rotate_frame_at_exact_limits", [raw(R, 0, 1, [verify_frame(REC), lim(58_000, 3 * 97_920)])], [[OK, OK]],
+         post={0: word0(T1), 2: 2, 5: 1, "retired": 1})
+    case("rotate_frame_execution_gas_one_below", [raw(R, 0, 1, [verify_frame(REC), lim(57_999, 3 * 97_920)])],
+         ["rejected"], post={0: word0(T0), 2: 0, 5: 0, "retired": 0})
+    case("rotate_frame_state_gas_one_below", [raw(R, 0, 1, [verify_frame(REC), lim(58_000, 3 * 97_920 - 1)])],
+         ["rejected"], post={0: word0(T0), 2: 0, 5: 0, "retired": 0})
+    case("later_rotation_at_exact_limits",
+         [raw(R, 0, 1, [verify_frame(REC), lim(58_000, 3 * 97_920)]),
+          raw(R, 1, 2, [verify_frame(REC), lim2(58_000, 97_920)], retiring=word0(T1))], [[OK, OK], [OK, OK]],
+         post={0: word0(T2), 2: 3, 5: 2, "retired": 2})
 
     # 6. The operational window after a rotation, and n >= n0.
     S1 = storage(T1, R, n0=3, floor=1)
@@ -364,8 +430,8 @@ def main() -> None:
         st = storage(op, rec)
         a_steps, _, _ = run_block([op_tx(op, 4, 1)], er.account_storage(op), code=er.ACCOUNT_CODE)
         new2 = tree("op2", lms_type, ots_type)
-        r_steps, _, _ = run_block([op_tx(op, 4, 1), rot_tx(rec, 0, 2, rotate_data(new)), op_tx(new, 0, 3),
-                                   rot_tx(rec, 4, 4, rotate_data(new2))], st)
+        r_steps, _, _ = run_block([op_tx(op, 4, 1), rot_tx(rec, 0, 2, rotate_data(new), retiring=word0(op)),
+                                   op_tx(new, 0, 3), rot_tx(rec, 4, 4, rotate_data(new2), retiring=word0(new))], st)
         assert all(s["outcome"] == "included" and all(s["frames"]) for s in a_steps + r_steps), (a_steps, r_steps)
         gas.append(dict(h=op.h, w=op.w, account_a_verify=a_steps[0]["frame_gas"][0],
                         account_r_operational_verify=r_steps[0]["frame_gas"][0],

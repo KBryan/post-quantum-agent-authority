@@ -1,0 +1,77 @@
+WARNING:T8N:Transaction 1 failed: NonceMismatchError('nonce too low')
+WARNING:T8N:Transaction 3 failed: NonceMismatchError('nonce too low')
+WARNING:T8N:Transaction 5 failed: NonceMismatchError('nonce too low')
+WARNING:T8N:Transaction 7 failed: NonceMismatchError('nonce too low')
+WARNING:T8N:Transaction 9 failed: NonceMismatchError('nonce too low')
+WARNING:T8N:Transaction 11 failed: NonceMismatchError('nonce too low')
+WARNING:T8N:Transaction 13 failed: NonceMismatchError('nonce too low')
+WARNING:T8N:Transaction 15 failed: NonceMismatchError('nonce too low')
+WARNING:T8N:Transaction 17 failed: NonceMismatchError('nonce too low')
+WARNING:T8N:Transaction 19 failed: NonceMismatchError('nonce too low')
+WARNING:T8N:Transaction 21 failed: NonceMismatchError('nonce too low')
+WARNING:T8N:Transaction 23 failed: NonceMismatchError('nonce too low')
+WARNING:T8N:Transaction 25 failed: NonceMismatchError('nonce too low')
+WARNING:T8N:Transaction 27 failed: NonceMismatchError('nonce too low')
+WARNING:T8N:Transaction 29 failed: NonceMismatchError('nonce too low')
+WARNING:T8N:Transaction 31 failed: NonceMismatchError('nonce too low')
+WARNING:T8N:Transaction 33 failed: NonceMismatchError('nonce too low')
+WARNING:T8N:Transaction 35 failed: NonceMismatchError('nonce too low')
+WARNING:T8N:Transaction 37 failed: NonceMismatchError('nonce too low')
+WARNING:T8N:Transaction 39 failed: NonceMismatchError('nonce too low')
+WARNING:T8N:Transaction 41 failed: NonceMismatchError('nonce too low')
+WARNING:T8N:Transaction 43 failed: NonceMismatchError('nonce too low')
+WARNING:T8N:Transaction 45 failed: NonceMismatchError('nonce too low')
+WARNING:T8N:Transaction 47 failed: NonceMismatchError('nonce too low')
+WARNING:T8N:Transaction 49 failed: NonceMismatchError('nonce too low')
+WARNING:T8N:Transaction 51 failed: NonceMismatchError('nonce too low')
+WARNING:T8N:Transaction 53 failed: NonceMismatchError('nonce too low')
+WARNING:T8N:Transaction 55 failed: NonceMismatchError('nonce too low')
+WARNING:T8N:Transaction 57 failed: NonceMismatchError('nonce too low')
+WARNING:T8N:Transaction 59 failed: NonceMismatchError('nonce too low')
+WARNING:T8N:Transaction 61 failed: NonceMismatchError('nonce too low')
+WARNING:T8N:Transaction 63 failed: NonceMismatchError('nonce too low')
+WARNING:T8N:Transaction 64 failed: FrameTransactionExecutionError('VERIFY frame failed')
+WARNING:T8N:Transaction 0 failed: FrameTransactionExecutionError('VERIFY frame failed')
+WARNING:T8N:Transaction 0 failed: FrameTransactionExecutionError('VERIFY frame failed')
+WARNING:T8N:Transaction 1 failed: FrameTransactionExecutionError('VERIFY frame failed')
+WARNING:T8N:Transaction 1 failed: NonceMismatchError('nonce too low')
+WARNING:T8N:Transaction 3 failed: NonceMismatchError('nonce too low')
+WARNING:T8N:Transaction 5 failed: NonceMismatchError('nonce too low')
+WARNING:T8N:Transaction 7 failed: NonceMismatchError('nonce too low')
+WARNING:T8N:Transaction 9 failed: NonceMismatchError('nonce too low')
+WARNING:T8N:Transaction 11 failed: NonceMismatchError('nonce too low')
+WARNING:T8N:Transaction 13 failed: NonceMismatchError('nonce too low')
+WARNING:T8N:Transaction 14 failed: FrameTransactionExecutionError('VERIFY frame failed')
+WARNING:T8N:Transaction 0 failed: FrameTransactionExecutionError('VERIFY frame failed')
+WARNING:T8N:Transaction 1 failed: NonceMismatchError('nonce too high')
+WARNING:T8N:Transaction 0 failed: FrameTransactionExecutionError('VERIFY frame failed')
+WARNING:T8N:Transaction 1 failed: NonceMismatchError('nonce too high')
+WARNING:T8N:Transaction 0 failed: FrameTransactionExecutionError('VERIFY frame failed')
+WARNING:T8N:Transaction 0 failed: FrameTransactionExecutionError('VERIFY frame failed')
+WARNING:T8N:Transaction 0 failed: FrameTransactionExecutionError('VERIFY frame failed')
+WARNING:T8N:Transaction 0 failed: FrameTransactionExecutionError('VERIFY frame failed')
+WARNING:T8N:Transaction 0 failed: FrameTransactionExecutionError('VERIFY frame failed')
+WARNING:T8N:Transaction 0 failed: FrameTransactionExecutionError('VERIFY frame failed')
+WARNING:T8N:Transaction 0 failed: FrameTransactionExecutionError('VERIFY frame failed')
+WARNING:T8N:Transaction 0 failed: FrameTransactionExecutionError('VERIFY frame failed')
+WARNING:T8N:Transaction 0 failed: FrameTransactionExecutionError('VERIFY frame failed')
+WARNING:T8N:Transaction 0 failed: FrameTransactionExecutionError('VERIFY frame failed')
+WARNING:T8N:Transaction 0 failed: FrameTransactionExecutionError('VERIFY frame failed')
+BAD G5_32_lost_races_cost_one_recovery_leaf {'included': 32, 'rejected': 33, 'last': 'rejected', 'op_key': 'OP_H10', 'n0': 0, 'floor': 0, 'nonce': 33, 'recovery_signatures': 1} ['[TransactionException.NONCE_MISMATCH_TOO_LOW] Failed transaction: Nonc', '[TransactionException.TYPE_6_INVALID_FRAME_EXECUTION] Failed transacti']
+BAD G5_rebid_other_fees_same_leaf_included {'included': 0, 'rejected': 1, 'last': 'rejected', 'op_key': 'OP_H10', 'n0': 0, 'floor': 0, 'nonce': 1, 'recovery_signatures': None} ['[TransactionException.TYPE_6_INVALID_FRAME_EXECUTION] Failed transacti']
+BAD G5_rebid_signature_bytes_equal_control {'included': 0, 'rejected': 2, 'last': 'rejected', 'op_key': 'OP_H10', 'n0': 0, 'floor': 0, 'nonce': 1, 'recovery_signatures': 1} ['[TransactionException.TYPE_6_INVALID_FRAME_EXECUTION] Failed transacti']
+BAD RB_G5_7_lost_races_cost_one_recovery_leaf {'included': 7, 'rejected': 8, 'last': 'rejected', 'op_key': 'T0', 'n0': 0, 'floor': 0, 'nonce': 8, 'recovery_signatures': 1} ['[TransactionException.NONCE_MISMATCH_TOO_LOW] Failed transaction: Nonc', '[TransactionException.TYPE_6_INVALID_FRAME_EXECUTION] Failed transacti']
+BAD NEG_stale_rotation_names_the_retired_tree {'included': 0, 'rejected': 2, 'last': 'rejected', 'op_key': 'OP_H10', 'n0': 0, 'floor': 0, 'nonce': 1, 'recovery_signatures': None} ['[TransactionException.NONCE_MISMATCH_TOO_HIGH] Failed transaction: Non', '[TransactionException.TYPE_6_INVALID_FRAME_EXECUTION] Failed transacti']
+BAD CTRL_stale_rotation_resigned_for_the_new_tree {'included': 0, 'rejected': 2, 'last': 'rejected', 'op_key': 'OP_H10', 'n0': 0, 'floor': 0, 'nonce': 1, 'recovery_signatures': None} ['[TransactionException.NONCE_MISMATCH_TOO_HIGH] Failed transaction: Non', '[TransactionException.TYPE_6_INVALID_FRAME_EXECUTION] Failed transacti']
+ok  NEG_max_fee_over_the_cap {'included': 0, 'rejected': 1, 'last': 'rejected', 'op_key': 'OP_H10', 'n0': 0, 'floor': 0, 'nonce': 1, 'recovery_signatures': None} ['[TransactionException.TYPE_6_INVALID_FRAME_EXECUTION] Failed transacti']
+BAD CTRL_max_fee_at_the_cap {'included': 0, 'rejected': 1, 'last': 'rejected', 'op_key': 'OP_H10', 'n0': 0, 'floor': 0, 'nonce': 1, 'recovery_signatures': None} ['[TransactionException.TYPE_6_INVALID_FRAME_EXECUTION] Failed transacti']
+ok  NEG_field_changed_after_signing_new_key {'included': 0, 'rejected': 1, 'last': 'rejected', 'op_key': 'OP_H10', 'n0': 0, 'floor': 0, 'nonce': 1, 'recovery_signatures': None} ['[TransactionException.TYPE_6_INVALID_FRAME_EXECUTION] Failed transacti']
+BAD CTRL_field_changed_and_resigned_new_key {'included': 0, 'rejected': 1, 'last': 'rejected', 'op_key': 'OP_H10', 'n0': 0, 'floor': 0, 'nonce': 1, 'recovery_signatures': None} ['[TransactionException.TYPE_6_INVALID_FRAME_EXECUTION] Failed transacti']
+ok  NEG_field_changed_after_signing_cap {'included': 0, 'rejected': 1, 'last': 'rejected', 'op_key': 'OP_H10', 'n0': 0, 'floor': 0, 'nonce': 1, 'recovery_signatures': None} ['[TransactionException.TYPE_6_INVALID_FRAME_EXECUTION] Failed transacti']
+BAD CTRL_field_changed_and_resigned_cap {'included': 0, 'rejected': 1, 'last': 'rejected', 'op_key': 'OP_H10', 'n0': 0, 'floor': 0, 'nonce': 1, 'recovery_signatures': None} ['[TransactionException.TYPE_6_INVALID_FRAME_EXECUTION] Failed transacti']
+ok  NEG_field_changed_after_signing_rotate_gas_limit {'included': 0, 'rejected': 1, 'last': 'rejected', 'op_key': 'OP_H10', 'n0': 0, 'floor': 0, 'nonce': 1, 'recovery_signatures': None} ['[TransactionException.TYPE_6_INVALID_FRAME_EXECUTION] Failed transacti']
+BAD CTRL_field_changed_and_resigned_rotate_gas_limit {'included': 0, 'rejected': 1, 'last': 'rejected', 'op_key': 'OP_H10', 'n0': 0, 'floor': 0, 'nonce': 1, 'recovery_signatures': None} ['[TransactionException.TYPE_6_INVALID_FRAME_EXECUTION] Failed transacti']
+ok  NEG_field_changed_after_signing_sponsor {'included': 0, 'rejected': 1, 'last': 'rejected', 'op_key': 'OP_H10', 'n0': 0, 'floor': 0, 'nonce': 1, 'recovery_signatures': None} ['[TransactionException.TYPE_6_INVALID_FRAME_EXECUTION] Failed transacti']
+BAD CTRL_field_changed_and_resigned_sponsor {'included': 0, 'rejected': 1, 'last': 'rejected', 'op_key': 'OP_H10', 'n0': 0, 'floor': 0, 'nonce': 1, 'recovery_signatures': None} ['[TransactionException.TYPE_6_INVALID_FRAME_EXECUTION] Failed transacti']
+ok  K1_key_leaf_outside_the_K4_window {'included': 0, 'rejected': 1, 'last': 'rejected', 'op_key': 'OP_H10', 'n0': 0, 'floor': 0, 'nonce': 1, 'recovery_signatures': None} ['[TransactionException.TYPE_6_INVALID_FRAME_EXECUTION] Failed transacti']
+6/17 as expected

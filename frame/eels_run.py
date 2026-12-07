@@ -66,6 +66,9 @@ class LmsSigner:
         # fixed: release these signature bytes whatever the message (replay cases).
         self.key, self.q, self.grind, self.corrupt = key, q, grind, corrupt
         self.extra, self.fixed = extra, fixed
+        # digest: sign this instead of the message the framework passes (the canonical hash): the
+        # recovery digest Drec (frame/recovery_digest.py), set by eels_rotation.tx.
+        self.digest = None
         self.last_hashes = None
         self.last_attempt = None
 
@@ -77,7 +80,7 @@ class LmsSigner:
         return b""
 
     def sign_message(self, message) -> Bytes:
-        msg = bytes(message)
+        msg = bytes(message) if self.digest is None else self.digest
         self.last_message = msg
         if self.fixed is not None:
             return Bytes(self.fixed)

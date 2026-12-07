@@ -1,0 +1,65 @@
+WARNING:T8N:Transaction 1 failed: NonceMismatchError('nonce too low')
+WARNING:T8N:Transaction 3 failed: NonceMismatchError('nonce too low')
+WARNING:T8N:Transaction 5 failed: NonceMismatchError('nonce too low')
+WARNING:T8N:Transaction 7 failed: NonceMismatchError('nonce too low')
+WARNING:T8N:Transaction 9 failed: NonceMismatchError('nonce too low')
+WARNING:T8N:Transaction 11 failed: NonceMismatchError('nonce too low')
+WARNING:T8N:Transaction 13 failed: NonceMismatchError('nonce too low')
+WARNING:T8N:Transaction 15 failed: NonceMismatchError('nonce too low')
+WARNING:T8N:Transaction 17 failed: NonceMismatchError('nonce too low')
+WARNING:T8N:Transaction 19 failed: NonceMismatchError('nonce too low')
+WARNING:T8N:Transaction 21 failed: NonceMismatchError('nonce too low')
+WARNING:T8N:Transaction 23 failed: NonceMismatchError('nonce too low')
+WARNING:T8N:Transaction 25 failed: NonceMismatchError('nonce too low')
+WARNING:T8N:Transaction 27 failed: NonceMismatchError('nonce too low')
+WARNING:T8N:Transaction 29 failed: NonceMismatchError('nonce too low')
+WARNING:T8N:Transaction 31 failed: NonceMismatchError('nonce too low')
+WARNING:T8N:Transaction 33 failed: NonceMismatchError('nonce too low')
+WARNING:T8N:Transaction 35 failed: NonceMismatchError('nonce too low')
+WARNING:T8N:Transaction 37 failed: NonceMismatchError('nonce too low')
+WARNING:T8N:Transaction 39 failed: NonceMismatchError('nonce too low')
+WARNING:T8N:Transaction 41 failed: NonceMismatchError('nonce too low')
+WARNING:T8N:Transaction 43 failed: NonceMismatchError('nonce too low')
+WARNING:T8N:Transaction 45 failed: NonceMismatchError('nonce too low')
+WARNING:T8N:Transaction 47 failed: NonceMismatchError('nonce too low')
+WARNING:T8N:Transaction 49 failed: NonceMismatchError('nonce too low')
+WARNING:T8N:Transaction 51 failed: NonceMismatchError('nonce too low')
+WARNING:T8N:Transaction 53 failed: NonceMismatchError('nonce too low')
+WARNING:T8N:Transaction 55 failed: NonceMismatchError('nonce too low')
+WARNING:T8N:Transaction 57 failed: NonceMismatchError('nonce too low')
+WARNING:T8N:Transaction 59 failed: NonceMismatchError('nonce too low')
+WARNING:T8N:Transaction 61 failed: NonceMismatchError('nonce too low')
+WARNING:T8N:Transaction 63 failed: NonceMismatchError('nonce too low')
+WARNING:T8N:Transaction 1 failed: NonceMismatchError('nonce too low')
+WARNING:T8N:Transaction 1 failed: NonceMismatchError('nonce too low')
+WARNING:T8N:Transaction 3 failed: NonceMismatchError('nonce too low')
+WARNING:T8N:Transaction 5 failed: NonceMismatchError('nonce too low')
+WARNING:T8N:Transaction 7 failed: NonceMismatchError('nonce too low')
+WARNING:T8N:Transaction 9 failed: NonceMismatchError('nonce too low')
+WARNING:T8N:Transaction 11 failed: NonceMismatchError('nonce too low')
+WARNING:T8N:Transaction 13 failed: NonceMismatchError('nonce too low')
+WARNING:T8N:Transaction 1 failed: FrameTransactionExecutionError('VERIFY frame failed')
+WARNING:T8N:Transaction 0 failed: FrameTransactionExecutionError('VERIFY frame failed')
+WARNING:T8N:Transaction 0 failed: FrameTransactionExecutionError('VERIFY frame failed')
+WARNING:T8N:Transaction 0 failed: FrameTransactionExecutionError('VERIFY frame failed')
+WARNING:T8N:Transaction 0 failed: FrameTransactionExecutionError('VERIFY frame failed')
+WARNING:T8N:Transaction 0 failed: FrameTransactionExecutionError('VERIFY frame failed')
+WARNING:T8N:Transaction 0 failed: FrameTransactionExecutionError('VERIFY frame failed')
+{"case": "G5_32_lost_races_cost_one_recovery_leaf", "nethermind": [[1, 1], "rejected", [1, 1], "rejected", [1, 1], "rejected", [1, 1], "rejected", [1, 1], "rejected", [1, 1], "rejected", [1, 1], "rejected", [1, 1], "rejected", [1, 1], "rejected", [1, 1], "rejected", [1, 1], "rejected", [1, 1], "rejected", [1, 1], "rejected", [1, 1], "rejected", [1, 1], "rejected", [1, 1], "rejected", [1, 1], "rejected", [1, 1], "rejected", [1, 1], "rejected", [1, 1], "rejected", [1, 1], "rejected", [1, 1], "rejected", [1, 1], "rejected", [1, 1], "rejected", [1, 1], "rejected", [1, 1], "rejected", [1, 1], "rejected", [1, 1], "rejected", [1, 1], "rejected", [1, 1], "rejected", [1, 1], "rejected", [1, 1], "rejected", [1, 1]], "steps_same": true, "state_same": true, "agree": true}
+{"case": "G5_rebid_other_fees_same_leaf_included", "nethermind": [[1, 1]], "steps_same": true, "state_same": true, "agree": true}
+{"case": "G5_rebid_signature_bytes_equal_control", "nethermind": [[1, 1], "rejected"], "steps_same": true, "state_same": true, "agree": true}
+{"case": "RB_G5_7_lost_races_cost_one_recovery_leaf", "nethermind": [[1, 1], "rejected", [1, 1], "rejected", [1, 1], "rejected", [1, 1], "rejected", [1, 1], "rejected", [1, 1], "rejected", [1, 1], "rejected", [1, 1]], "steps_same": true, "state_same": true, "agree": true}
+{"case": "NEG_stale_rotation_names_the_retired_tree", "nethermind": [[1, 1], "rejected"], "steps_same": true, "state_same": true, "agree": true}
+{"case": "CTRL_stale_rotation_resigned_for_the_new_tree", "nethermind": [[1, 1], [1, 1]], "steps_same": true, "state_same": true, "agree": true}
+{"case": "NEG_max_fee_over_the_cap", "nethermind": ["rejected"], "steps_same": true, "state_same": true, "agree": true}
+{"case": "CTRL_max_fee_at_the_cap", "nethermind": [[1, 1]], "steps_same": true, "state_same": true, "agree": true}
+{"case": "NEG_field_changed_after_signing_new_key", "nethermind": ["rejected"], "steps_same": true, "state_same": true, "agree": true}
+{"case": "CTRL_field_changed_and_resigned_new_key", "nethermind": [[1, 1]], "steps_same": true, "state_same": true, "agree": true}
+{"case": "NEG_field_changed_after_signing_cap", "nethermind": ["rejected"], "steps_same": true, "state_same": true, "agree": true}
+{"case": "CTRL_field_changed_and_resigned_cap", "nethermind": [[1, 1]], "steps_same": true, "state_same": true, "agree": true}
+{"case": "NEG_field_changed_after_signing_rotate_gas_limit", "nethermind": ["rejected"], "steps_same": true, "state_same": true, "agree": true}
+{"case": "CTRL_field_changed_and_resigned_rotate_gas_limit", "nethermind": [[1, 1]], "steps_same": true, "state_same": true, "agree": true}
+{"case": "NEG_field_changed_after_signing_sponsor", "nethermind": ["rejected"], "steps_same": true, "state_same": true, "agree": true}
+{"case": "CTRL_field_changed_and_resigned_sponsor", "nethermind": [[1, 1, 1]], "steps_same": true, "state_same": true, "agree": true}
+{"case": "K1_key_leaf_outside_the_K4_window", "nethermind": ["rejected"], "steps_same": true, "state_same": true, "agree": true}
+17 cases, 98 transactions (51 included); disagreements: none

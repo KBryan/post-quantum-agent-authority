@@ -1,7 +1,7 @@
 [
   {
     "case": "genesis: empty block 1",
-    "block": "0x8556bdfbba675c83d53a23ce3a651efbba6f625b504d86760ddd771464c5da1c",
+    "block": "0x171127dfd0bcbf76a0e0183d2fa574dfd499dc66ae8ebed1e13def07917bc1b8",
     "nethermind": "VALID",
     "nethermind_error": "",
     "verdict": "valid",
@@ -14,7 +14,7 @@
   {
     "step": "block A1: T0 nonce 1",
     "number": 1,
-    "hash": "0x8584082d5d8e156a53aec0e14e0f32ba4adb787b3ff86b2bef6ab4600116bc5e",
+    "hash": "0xcd9f4b1c99219ed431b8433088e697639df6f76f2f7f50c07d64dd0560803a5d",
     "expect": "valid",
     "ok": true,
     "nethermind": "VALID",
@@ -29,7 +29,7 @@
   {
     "step": "block A2: rotation T0 -> T1 (nonce 2)",
     "number": 2,
-    "hash": "0xff44c7ee294a58f34e98f17c2b92239d71a4355a2c52a0663d279b1cf7a36fe7",
+    "hash": "0x520842913d670ea4542590e09d57b6c2e6415a1fc8b7a8ecdf8f7f9b7d7c04f3",
     "expect": "valid",
     "ok": true,
     "nethermind": "VALID",
@@ -44,7 +44,7 @@
   {
     "step": "block A3: T1 nonce 3",
     "number": 3,
-    "hash": "0xd3a80e47929e316e5e812a51ba9f4769620f7ef5a4f4bb7b86593d5bf13bb449",
+    "hash": "0x0a1a42607f04b588b231b3855578dafbf51580b9af25f97dbaaa8851fafca292",
     "expect": "valid",
     "ok": true,
     "nethermind": "VALID",
@@ -58,8 +58,8 @@
   },
   {
     "step": "head -> A3",
-    "head": "0xd3a80e47929e316e5e812a51ba9f4769620f7ef5a4f4bb7b86593d5bf13bb449",
-    "finalized": "0x4b76b7881dbebf480f3d33e5bbae1db06a0a4cb5d4c56eb06db0b03e07679f33",
+    "head": "0x0a1a42607f04b588b231b3855578dafbf51580b9af25f97dbaaa8851fafca292",
+    "finalized": "0x6e60c1f99fd5f8aa5fbb124df95ea26d1ef44251445ca8e269d20622ca9fad8b",
     "forkchoice": "VALID",
     "forkchoice_error": null,
     "ok": true,
@@ -83,7 +83,7 @@
   {
     "step": "block B2: T0 nonce 2",
     "number": 2,
-    "hash": "0x0dc5d9c9738d54d59d64376f341338de682fd356bce16f69edff2486751c5d7c",
+    "hash": "0x483ea1151f69e53992af49ff540b363f87d9de5adecfce9a84a9fc6e39107224",
     "expect": "valid",
     "ok": true,
     "nethermind": "VALID",
@@ -98,7 +98,7 @@
   {
     "step": "block B3: empty",
     "number": 3,
-    "hash": "0x26bc7106944c4bae1032f9a62b802f1fedca9723cffb683ee2834c8fc36f507f",
+    "hash": "0xd05b537b26c83247355a6330f4ea4d3742215e8dc567b000e0c6741c926cb943",
     "expect": "valid",
     "ok": true,
     "nethermind": "VALID",
@@ -113,7 +113,7 @@
   {
     "step": "block B4: empty",
     "number": 4,
-    "hash": "0x19699b3f740a365fedf42d855f02b84755b2acc9f54e6d67ecf9bddc7ae7f892",
+    "hash": "0xf6848a8febe6dfd0e0247c0dc42fbcfa483f897a3c20e91668d712d93a1ee293",
     "expect": "valid",
     "ok": true,
     "nethermind": "VALID",
@@ -127,8 +127,8 @@
   },
   {
     "step": "head -> B4 (reorg: A2, A3 orphaned; the rotation is undone, T0 active again)",
-    "head": "0x19699b3f740a365fedf42d855f02b84755b2acc9f54e6d67ecf9bddc7ae7f892",
-    "finalized": "0x4b76b7881dbebf480f3d33e5bbae1db06a0a4cb5d4c56eb06db0b03e07679f33",
+    "head": "0xf6848a8febe6dfd0e0247c0dc42fbcfa483f897a3c20e91668d712d93a1ee293",
+    "finalized": "0x6e60c1f99fd5f8aa5fbb124df95ea26d1ef44251445ca8e269d20622ca9fad8b",
     "forkchoice": "VALID",
     "forkchoice_error": null,
     "ok": true,
@@ -152,11 +152,11 @@
   {
     "step": "block B5: A2's rotation bytes (nonce 2, used on B)",
     "number": 5,
-    "hash": "0x591c55f216106aa85be6f1f7fd2744c58717322bd1f4059b54497f8f50a50d91",
+    "hash": "0x6e8c6ffe0b063b10c4c4f3cf11eab1afcdda1728a9fc15c5aa960c94a3428f8d",
     "expect": "invalid",
     "ok": true,
     "nethermind": "INVALID",
-    "nethermind_error": "Transaction 0x9c53e37faa7f2618b5b518252b2e7a8939592b37717b0c5c632af26590199904 at index 0 failed with error frame transaction nonce too low",
+    "nethermind_error": "Transaction 0x7565a76b69a1e571ff4efaa22bb1868e9aee3bf5049bee5103fb05768f2485aa at index 0 failed with error frame transaction nonce too low",
     "verdict": "tx-invalid",
     "nethermind_named_index": 0,
     "eels": "tx-rejected",
@@ -164,12 +164,12 @@
     "eels_error": "[TransactionException.NONCE_MISMATCH_TOO_LOW] Failed transaction: NonceMismatchError('nonce too low')",
     "agree": true,
     "control": "valid",
-    "control_block": "0xa700f07ef325cebce9bc7af11304edf7b9b8cb69c31c9663f71ba225a183f7bf"
+    "control_block": "0xc6c330e685cfa39a48aa5b20ddbf2e9b426b20704459503741988f7a4f68a7c5"
   },
   {
     "step": "block B5: A3's T1 signature (T1 not installed on B)",
     "number": 5,
-    "hash": "0x8581c40ff39fd0391d14ae66bba89ab44ff154bd3a0f3ff215cace30ef668a0c",
+    "hash": "0x621192cb661fc0028b8ad10c94b0c9a2fcea81383821fbcc63dab8a75470a0fe",
     "expect": "invalid",
     "ok": true,
     "nethermind": "INVALID",
@@ -181,12 +181,12 @@
     "eels_error": "[TransactionException.TYPE_6_INVALID_FRAME_EXECUTION] Failed transaction: FrameTransactionExecutionError('VERIFY frame failed')",
     "agree": true,
     "control": "valid",
-    "control_block": "0xa700f07ef325cebce9bc7af11304edf7b9b8cb69c31c9663f71ba225a183f7bf"
+    "control_block": "0xc6c330e685cfa39a48aa5b20ddbf2e9b426b20704459503741988f7a4f68a7c5"
   },
   {
     "step": "block B5: T0 nonce 3 (nonce restored to 3 on B)",
     "number": 5,
-    "hash": "0x0688be2caa7163bfc6064d750191fdd08c726b1596d0a280bfe37dea35d51838",
+    "hash": "0xa7b05e095b2bd226ed877f2b6aa06043f5b5cf713dd0ba90cf6e0a287c2b5eeb",
     "expect": "valid",
     "ok": true,
     "nethermind": "VALID",
@@ -200,8 +200,8 @@
   },
   {
     "step": "head -> B5",
-    "head": "0x0688be2caa7163bfc6064d750191fdd08c726b1596d0a280bfe37dea35d51838",
-    "finalized": "0x4b76b7881dbebf480f3d33e5bbae1db06a0a4cb5d4c56eb06db0b03e07679f33",
+    "head": "0xa7b05e095b2bd226ed877f2b6aa06043f5b5cf713dd0ba90cf6e0a287c2b5eeb",
+    "finalized": "0x6e60c1f99fd5f8aa5fbb124df95ea26d1ef44251445ca8e269d20622ca9fad8b",
     "forkchoice": "VALID",
     "forkchoice_error": null,
     "ok": true,
@@ -225,7 +225,7 @@
   {
     "step": "block C2: empty",
     "number": 2,
-    "hash": "0x37081d92c30ef24e4dec74477ee39b04f072064f6645f17a9ef009b35a3bcb8e",
+    "hash": "0x558685d01ea2e21f790bfa728dbc4f518ec5be776a26d861e36c51d7c087303e",
     "expect": "valid",
     "ok": true,
     "nethermind": "VALID",
@@ -239,8 +239,8 @@
   },
   {
     "step": "head -> A3 again",
-    "head": "0xd3a80e47929e316e5e812a51ba9f4769620f7ef5a4f4bb7b86593d5bf13bb449",
-    "finalized": "0x4b76b7881dbebf480f3d33e5bbae1db06a0a4cb5d4c56eb06db0b03e07679f33",
+    "head": "0x0a1a42607f04b588b231b3855578dafbf51580b9af25f97dbaaa8851fafca292",
+    "finalized": "0x6e60c1f99fd5f8aa5fbb124df95ea26d1ef44251445ca8e269d20622ca9fad8b",
     "forkchoice": "VALID",
     "forkchoice_error": null,
     "ok": true,
@@ -263,8 +263,8 @@
   },
   {
     "step": "head -> C2 (A2 and A3 orphaned, both still valid here)",
-    "head": "0x37081d92c30ef24e4dec74477ee39b04f072064f6645f17a9ef009b35a3bcb8e",
-    "finalized": "0x4b76b7881dbebf480f3d33e5bbae1db06a0a4cb5d4c56eb06db0b03e07679f33",
+    "head": "0x558685d01ea2e21f790bfa728dbc4f518ec5be776a26d861e36c51d7c087303e",
+    "finalized": "0x6e60c1f99fd5f8aa5fbb124df95ea26d1ef44251445ca8e269d20622ca9fad8b",
     "forkchoice": "VALID",
     "forkchoice_error": null,
     "ok": true,
@@ -288,7 +288,7 @@
   {
     "step": "txpool after A3 -> C2: the node re-adds orphaned transactions still valid on C2",
     "pending": [
-      "0x9c53e37faa7f2618b5b518252b2e7a8939592b37717b0c5c632af26590199904"
+      "0x7565a76b69a1e571ff4efaa22bb1868e9aee3bf5049bee5103fb05768f2485aa"
     ],
     "a2_rotation_readded": true,
     "a3_t1_readded": false,
@@ -297,7 +297,7 @@
   {
     "step": "block C3: A2's rotation bytes, re-included",
     "number": 3,
-    "hash": "0x49db338dbc6937e8a234f89ed25eb461a39f769b54a343d53ed6099ca6ede249",
+    "hash": "0xb7897ad5d0c9b59c270bf192d2ca12d533abc7ba2b27475ccf57b306f4f07f10",
     "expect": "valid",
     "ok": true,
     "nethermind": "VALID",
@@ -312,7 +312,7 @@
   {
     "step": "block C4: A3's T1 bytes (nonce 3, T1 installed by C3)",
     "number": 4,
-    "hash": "0xc1d3d3afe1bd59ec61eb369b4a817b3e58f3b28da622904e168da5e7ef6e1f0a",
+    "hash": "0x319c7c84fbd41ad007334e08391ebba6daf6c9b8c888354d30e7e47b7c6a0ecb",
     "expect": "valid",
     "ok": true,
     "nethermind": "VALID",
@@ -326,8 +326,8 @@
   },
   {
     "step": "head -> C4 (orphaned rotation and T1 signature re-included)",
-    "head": "0xc1d3d3afe1bd59ec61eb369b4a817b3e58f3b28da622904e168da5e7ef6e1f0a",
-    "finalized": "0x4b76b7881dbebf480f3d33e5bbae1db06a0a4cb5d4c56eb06db0b03e07679f33",
+    "head": "0x319c7c84fbd41ad007334e08391ebba6daf6c9b8c888354d30e7e47b7c6a0ecb",
+    "finalized": "0x6e60c1f99fd5f8aa5fbb124df95ea26d1ef44251445ca8e269d20622ca9fad8b",
     "forkchoice": "VALID",
     "forkchoice_error": null,
     "ok": true,
@@ -350,8 +350,8 @@
   },
   {
     "step": "head -> A3, A2 finalized",
-    "head": "0xd3a80e47929e316e5e812a51ba9f4769620f7ef5a4f4bb7b86593d5bf13bb449",
-    "finalized": "0xff44c7ee294a58f34e98f17c2b92239d71a4355a2c52a0663d279b1cf7a36fe7",
+    "head": "0x0a1a42607f04b588b231b3855578dafbf51580b9af25f97dbaaa8851fafca292",
+    "finalized": "0x520842913d670ea4542590e09d57b6c2e6415a1fc8b7a8ecdf8f7f9b7d7c04f3",
     "forkchoice": "VALID",
     "forkchoice_error": null,
     "ok": true,
@@ -374,19 +374,19 @@
   },
   {
     "step": "head -> B5 with A2 still finalized (conflicts with finality)",
-    "head": "0x0688be2caa7163bfc6064d750191fdd08c726b1596d0a280bfe37dea35d51838",
-    "finalized": "0xff44c7ee294a58f34e98f17c2b92239d71a4355a2c52a0663d279b1cf7a36fe7",
+    "head": "0xa7b05e095b2bd226ed877f2b6aa06043f5b5cf713dd0ba90cf6e0a287c2b5eeb",
+    "finalized": "0x520842913d670ea4542590e09d57b6c2e6415a1fc8b7a8ecdf8f7f9b7d7c04f3",
     "forkchoice": "ERROR",
     "forkchoice_error": {
       "code": -38002,
-      "message": "Inconsistent ForkChoiceState - finalized block hash. Request: ForkChoice: 5 (0x0688be...d51838), Safe: 5 (0x0688be...d51838), Finalized: 2 (0xff44c7...a36fe7)"
+      "message": "Inconsistent ForkChoiceState - finalized block hash. Request: ForkChoice: 5 (0xa7b05e...2b5eeb), Safe: 5 (0xa7b05e...2b5eeb), Finalized: 2 (0x520842...7c04f3)"
     },
     "ok": true
   },
   {
     "step": "head -> B5 with genesis as finalized (finality moved backwards)",
-    "head": "0x0688be2caa7163bfc6064d750191fdd08c726b1596d0a280bfe37dea35d51838",
-    "finalized": "0x4b76b7881dbebf480f3d33e5bbae1db06a0a4cb5d4c56eb06db0b03e07679f33",
+    "head": "0xa7b05e095b2bd226ed877f2b6aa06043f5b5cf713dd0ba90cf6e0a287c2b5eeb",
+    "finalized": "0x6e60c1f99fd5f8aa5fbb124df95ea26d1ef44251445ca8e269d20622ca9fad8b",
     "forkchoice": "VALID",
     "forkchoice_error": null,
     "ok": true,

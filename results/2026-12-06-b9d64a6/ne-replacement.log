@@ -1,0 +1,9 @@
+WARNING:T8N:Transaction 1 failed: NonceMismatchError('nonce too low')
+WARNING:T8N:Transaction 0 failed: NonceMismatchError('nonce too low')
+{"step": "mempool: v1, then v2 (higher fee), then v3 (+1 wei)", "ok": true} ['accepted', 'accepted', 'refused'] True
+{"step": "one block with v1 and v2 (same nonce)", "expect": "invalid", "verdict": "tx-invalid", "ok": true} Transaction 0x3ba67cdda695acd041388f1636f50246b11fdc45d09b5a9be4afcfc23d0ceb87 a
+{"step": "v1 alone", "expect": "valid", "verdict": "valid", "ok": true} 
+{"step": "v2 after v1 is included (nonce used)", "expect": "invalid", "verdict": "tx-invalid", "ok": true} Transaction 0x3ba67cdda695acd041388f1636f50246b11fdc45d09b5a9be4afcfc23d0ceb87 a
+{"step": "v2 alone (any one variant is valid)", "expect": "valid", "verdict": "valid", "ok": true} 
+wrote <worktree>/frame/results/nethermind-engine/replacement.json
+5 steps; failures: none

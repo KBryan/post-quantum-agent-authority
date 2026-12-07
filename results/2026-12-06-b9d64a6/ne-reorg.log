@@ -1,0 +1,26 @@
+WARNING:T8N:Transaction 0 failed: NonceMismatchError('nonce too low')
+WARNING:T8N:Transaction 0 failed: FrameTransactionExecutionError('VERIFY frame failed')
+{"step": "block A1: T0 nonce 1", "expect": "valid", "verdict": "valid", "ok": true} 
+{"step": "block A2: rotation T0 -> T1 (nonce 2)", "expect": "valid", "verdict": "valid", "ok": true} 
+{"step": "block A3: T1 nonce 3", "expect": "valid", "verdict": "valid", "ok": true} 
+{"step": "head -> A3", "forkchoice": "VALID", "ok": true} {'op_key': 'T1', 'n0': 3, 'floor': 1, 'nonce': 4}
+{"step": "block B2: T0 nonce 2", "expect": "valid", "verdict": "valid", "ok": true} 
+{"step": "block B3: empty", "expect": "valid", "verdict": "valid", "ok": true} 
+{"step": "block B4: empty", "expect": "valid", "verdict": "valid", "ok": true} 
+{"step": "head -> B4 (reorg: A2, A3 orphaned; the rotation is undone, T0 active again)", "forkchoice": "VALID", "ok": true} {'op_key': 'T0', 'n0': 0, 'floor': 0, 'nonce': 3}
+{"step": "block B5: A2's rotation bytes (nonce 2, used on B)", "expect": "invalid", "verdict": "tx-invalid", "ok": true} Transaction 0x7565a76b69a1e571ff4efaa22bb1868e9aee3bf5049bee5103fb05768f2485aa a
+{"step": "block B5: A3's T1 signature (T1 not installed on B)", "expect": "invalid", "verdict": "tx-invalid", "ok": true} Transaction 0xa143bbcdaacaf7c38ba0123010137e1c38aadb6b41dccc2a3e2d23f34079ca59 a
+{"step": "block B5: T0 nonce 3 (nonce restored to 3 on B)", "expect": "valid", "verdict": "valid", "ok": true} 
+{"step": "head -> B5", "forkchoice": "VALID", "ok": true} {'op_key': 'T0', 'n0': 0, 'floor': 0, 'nonce': 4}
+{"step": "block C2: empty", "expect": "valid", "verdict": "valid", "ok": true} 
+{"step": "head -> A3 again", "forkchoice": "VALID", "ok": true} {'op_key': 'T1', 'n0': 3, 'floor': 1, 'nonce': 4}
+{"step": "head -> C2 (A2 and A3 orphaned, both still valid here)", "forkchoice": "VALID", "ok": true} {'op_key': 'T0', 'n0': 0, 'floor': 0, 'nonce': 2}
+{"step": "txpool after A3 -> C2: the node re-adds orphaned transactions still valid on C2", "pending": ["0x7565a76b69a1e571ff4efaa22bb1868e9aee3bf5049bee5103fb05768f2485aa"], "a2_rotation_readded": true, "a3_t1_readded": false, "ok": true}
+{"step": "block C3: A2's rotation bytes, re-included", "expect": "valid", "verdict": "valid", "ok": true} 
+{"step": "block C4: A3's T1 bytes (nonce 3, T1 installed by C3)", "expect": "valid", "verdict": "valid", "ok": true} 
+{"step": "head -> C4 (orphaned rotation and T1 signature re-included)", "forkchoice": "VALID", "ok": true} {'op_key': 'T1', 'n0': 3, 'floor': 1, 'nonce': 4}
+{"step": "head -> A3, A2 finalized", "forkchoice": "VALID", "ok": true} {'op_key': 'T1', 'n0': 3, 'floor': 1, 'nonce': 4}
+{"step": "head -> B5 with A2 still finalized (conflicts with finality)", "forkchoice": "ERROR", "ok": true} None
+{"step": "head -> B5 with genesis as finalized (finality moved backwards)", "forkchoice": "VALID", "ok": true} {'op_key': 'T0', 'n0': 0, 'floor': 0, 'nonce': 4}
+wrote <worktree>/frame/results/nethermind-engine/reorg.json
+23 steps; failures: none

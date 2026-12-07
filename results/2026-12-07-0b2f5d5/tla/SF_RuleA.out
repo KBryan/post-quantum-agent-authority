@@ -1,0 +1,25 @@
+TLC2 Version 2026.12.06.191047 (rev: 5073dc5)
+Running breadth-first search Model-Checking with fp 78 and seed -526038961183502680 with 2 workers on 15 cores with 2731MB heap and 64MB offheap memory [pid: 16603] (Mac OS X 26.6.2 aarch64, Homebrew 17.0.21.1 64bit, MSBDiskFPSet, DiskStateQueue).
+Parsing file <worktree>/tla/StoreFork.tla
+Parsing file /private<tmp> (jar:file:<tools>/tla2tools.jar!/tla2sany/StandardModules/Naturals.tla)
+Parsing file /private<tmp> (jar:file:<tools>/tla2tools.jar!/tla2sany/StandardModules/FiniteSets.tla)
+Parsing file /private<tmp> (jar:file:<tools>/tla2tools.jar!/tla2sany/StandardModules/Sequences.tla)
+Semantic processing of module Naturals
+Semantic processing of module Sequences
+Semantic processing of module FiniteSets
+Semantic processing of module StoreFork
+Linting of module StoreFork
+Starting... (2026-12-07 00:09:11)
+Computing initial states...
+Finished computing initial states: 1 distinct state generated at 2026-12-07 00:09:11.
+Progress(11) at 2026-12-07 00:09:14: 1,378,632 states generated (1,378,632 s/min), 154,061 distinct states found (154,061 ds/min), 69,503 states left on queue.
+Model checking completed. No error has been found.
+  Estimates of the probability that TLC did not check all reachable states
+  because two distinct states had the same fingerprint:
+  calculated (optimistic):  val = 5.0E-7
+  based on the actual fingerprints:  val = 2.2E-8
+12038538 states generated, 815936 distinct states found, 0 states left on queue.
+The depth of the complete state graph search is 19.
+The average outdegree of the complete state graph is 1 (minimum is 0, the maximum 18 and the 95th percentile is 7).
+Finished in 20s at (2026-12-07 00:09:32)
+exit=0 wall=21s

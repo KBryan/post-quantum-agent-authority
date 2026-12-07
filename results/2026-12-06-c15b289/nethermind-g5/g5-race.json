@@ -1,0 +1,59 @@
+{
+  "steps": [
+    {
+      "step": "1 owner: rotation, recovery leaf 0",
+      "tx_hash": "0x87506ca225d6318d7176c9c1262dca2583a9bb09b7e685ee7e9db35ade19f67c",
+      "eels_alone": "included",
+      "pool": "accepted",
+      "pool_error": null,
+      "pending_after": [
+        "1 owner: rotation, recovery leaf 0"
+      ]
+    },
+    {
+      "step": "2 attacker: operational leaf 4, higher fees",
+      "tx_hash": "0x8705b2fef8785e97a7340de8cb1483ff9169375b1245e2b223524bf8ddd1964f",
+      "eels_alone": "included",
+      "pool": "accepted",
+      "pool_error": null,
+      "pending_after": [
+        "2 attacker: operational leaf 4, higher fees"
+      ]
+    },
+    {
+      "step": "3 owner: rotation re-bid, recovery leaf 0 again",
+      "tx_hash": "0xa0da6356b8fc78b11125ea2fff84a71ebcc9317ee161368620c8ca33275a7b18",
+      "eels_alone": "included",
+      "pool": "accepted",
+      "pool_error": null,
+      "pending_after": [
+        "3 owner: rotation re-bid, recovery leaf 0 again"
+      ]
+    },
+    {
+      "step": "4 attacker: re-bid, operational leaf 4 again",
+      "tx_hash": "0x4981a01587a17fba89af1716f4dd675473263125c00aec21283e0dfe57b08f08",
+      "eels_alone": "included",
+      "pool": "accepted",
+      "pool_error": null,
+      "pending_after": [
+        "4 attacker: re-bid, operational leaf 4 again"
+      ]
+    },
+    {
+      "step": "5 owner: rotation re-bid, recovery leaf 0 again",
+      "tx_hash": "0x9adcae7358ae6a82bd9071995e3c15c8aa7e786d99631c57976b30498d99b657",
+      "eels_alone": "included",
+      "pool": "accepted",
+      "pool_error": null,
+      "pending_after": [
+        "5 owner: rotation re-bid, recovery leaf 0 again"
+      ]
+    }
+  ],
+  "txpool_status": {
+    "pending": "0x1",
+    "queued": "0x0"
+  },
+  "owner_bids_same_signature_bytes": true
+}
