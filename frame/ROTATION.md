@@ -326,9 +326,9 @@ includes it with that frame failing (found while testing).
     one-time-key reuse.
   - A tree must back one account only. `D` binds the sender, so a signature is never accepted
     by another account, but the accounts' windows would overlap in the signer.
-  - Others can set what `D` leaves out: the priority fee up to the cap, the bytes of an
-    explicit-`msg` `ARBITRARY` entry (S1b, open; empty-`msg` ones are refused since the S1 fix),
-    and an empty versus an explicit sender target (`STRATEGY_B.md`).
+  - Others can set what `D` leaves out: the priority fee up to the cap, and an empty versus an
+    explicit sender target (`STRATEGY_B.md`). `ARBITRARY` entries after entry 0, whose bytes
+    `D` also leaves out, are refused on the operational path (Phase 8, S1 and S1b).
   - Large frame data raises the operational VERIFY's gas: `D` hashes every frame's data
     inside VERIFY. The VERIFY gas limit is in `D`, so the signer must budget for it.
 

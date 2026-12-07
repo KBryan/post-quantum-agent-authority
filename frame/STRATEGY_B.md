@@ -42,10 +42,10 @@ per-gas price, so this single comparison bounds what the payer can be charged. T
   which fixes what the payer is charged for them. The canonical hash leaves out the bytes of
   empty-`msg` entries in the same way. Entry 0 is the account's own signature and cannot commit
   to itself. For a protocol-validated entry, see below.
-  Since the Phase 8 S1 fix the accounts refuse an empty-`msg` `ARBITRARY` entry after entry 0.
-  An explicit-`msg` `ARBITRARY` entry is still accepted, and under `D` its bytes are not
-  committed, so anyone can rewrite them (S1b, open; `eels_phase8_s1.py`). Under the canonical
-  hash (strategy A, the recovery path) they are committed.
+  Because `D` leaves out every `ARBITRARY` entry's bytes, B and RB refuse any `ARBITRARY`
+  entry after entry 0, with or without a `msg` (Phase 8, S1 and S1b; `eels_phase8_s1.py`).
+  The canonical hash (strategy A, R's recovery path) commits an explicit `msg`'s bytes, so
+  there only empty-`msg` ones are refused.
 
 **Resolved values.** `D` holds the resolved target: an empty target is the sender. On chain the
 empty form and the explicit form are the same frame, and no opcode can tell them apart. The

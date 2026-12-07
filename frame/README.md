@@ -25,6 +25,8 @@ the following:
 3. Requires signature entry 0 to be `ARBITRARY` over the canonical signature hash, and refuses any
    later entry that is `ARBITRARY` with an empty `msg`: nothing commits its bytes, so anyone could
    rewrite them (Phase 5 S1, fixed in Phase 8; `yul/unbound_entries.yul`, in all four accounts).
+   `PqaaFrameAccountB` and `RB` refuse every later `ARBITRARY` entry, since `D` does not commit
+   an explicit `msg`'s bytes either (S1b).
 4. Copies the signature into memory with `SIGDATACOPY`.
 5. Loads the LMS public key from storage (two cold `SLOAD`s).
 6. Verifies the signature over `TXPARAM(0x08)`.
@@ -301,7 +303,7 @@ eels/.venv/bin/python frame/nethermind_engine.py chainspec --run-dir RUN   # nee
 eels/.venv/bin/python frame/nethermind_engine.py SCENARIO --run-dir RUN   # writes frame/results/nethermind-engine/SCENARIO.json
 # rust-signer needs unused pqaa stores: for a second run, delete RUN/rust and run chainspec again
 eels/.venv/bin/python frame/eels_phase5_review.py   # 18 adversarial cases of the Phase 5 review (docs/phase5-review-findings.md)
-eels/.venv/bin/python frame/eels_phase8_s1.py   # S1 on all four accounts (fixed) and S1b on B and RB (open)
+eels/.venv/bin/python frame/eels_phase8_s1.py   # S1 on all four accounts and S1b on B and RB (both fixed)
 eels/.venv/bin/python frame/eels_window.py     # AP3: the Yul range check against W; writes frame/results/eels-window.csv (committed at EELS 52ca492: run it in a disposable worktree)
 eels/.venv/bin/python frame/eels_rotation_b.py   # PqaaFrameAccountRB; writes frame/results/eels-rotation-b*.csv
 eels/.venv/bin/python frame/rust_signer_e2e.py   # writes frame/results/rust-signer-e2e.json

@@ -503,7 +503,7 @@ The recovery tree is finite and cannot itself be rotated. That is Workstream B, 
 
 **Limit (Phase 5 review, S1).** Under strategy A and on the rotation account, the bytes of an extra signature entry with an empty `msg` are not committed (the canonical hash replaces them by their length), yet execution can read them (`SIGDATACOPY`). A third party can rewrite them, which also changes the transaction hash. The accounts never read those entries, so their authority is unaffected. A frame that trusts such data is not covered by this claim (`frame/eels_phase5_review.py` A1).
 
-**Phase 8.** Every frame account now refuses an empty-`msg` `ARBITRARY` entry after entry 0, which closes S1 (`frame/eels_phase8_s1.py`). Open, S1b: under strategy B and on RB's operational path, `D` commits an explicit-`msg` `ARBITRARY` entry's length but not its bytes, so a third party can rewrite them. The limit above therefore still applies to explicit-`msg` entries on B and RB.
+**Phase 8.** Every frame account now refuses an empty-`msg` `ARBITRARY` entry after entry 0, which closes S1 (`frame/eels_phase8_s1.py`). S1b, found in Phase 8: under strategy B and on RB's operational path, `D` commits an explicit-`msg` `ARBITRARY` entry's length but not its bytes. B and RB therefore refuse every `ARBITRARY` entry after entry 0, whatever its `msg`. Under the canonical hash (A, R) an explicit-`msg` entry's bytes are committed and it stays allowed. The limit above no longer applies to any account.
 
 ```tla
 AP7_S == \A d : \A i \in 1 .. Len(chain[d]) : LET tx == chain[d][i] IN
