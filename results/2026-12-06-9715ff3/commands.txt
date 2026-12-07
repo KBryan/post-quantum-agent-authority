@@ -1,0 +1,15 @@
+# EELS (budget: 60 min total including checkout; used about 10 min)
+git clone -b eips/bogota/eip-8141 https://github.com/ethereum/execution-specs eels && (cd eels && git checkout 52ca492 && uvx uv@latest sync)
+eels/.venv/bin/python frame/eels_phase8_g5.py                      > eels_phase8_g5.log   (T8N warnings dropped)
+
+# Nethermind (budget: 90 min total; used about 2 min, image already present)
+eels/.venv/bin/python frame/nethermind_g5.py chainspec --spaceneth spaceneth.json --out OUT
+docker run --rm -d --name pqaa-g5 -p 127.0.0.1:8546:8545 -v OUT:/pqaa nethermindeth/nethermind:master-71667a0 --config spaceneth --Init.ChainSpecPath /pqaa/chainspec.json --JsonRpc.Host 0.0.0.0 --JsonRpc.EnabledModules Eth,Net,Web3,TxPool,Debug,Trace
+eels/.venv/bin/python frame/nethermind_g5.py cases --out OUT       > nethermind-cases.log, nethermind/g5-cases.json
+docker stop pqaa-g5   # then a fresh node, the same command with --Mining.Enabled false
+eels/.venv/bin/python frame/nethermind_g5.py race --out OUT        > nethermind-race.log, nethermind/g5-race.json
+
+# TLC (budget: 30 min per run; each took under 2 s). In the branch worktree; new configurations, so
+# their .out files are new reference outputs, committed under tla/results/ and copied to tla/ here.
+TLA2TOOLS=<tla2tools.jar> ./run.sh RecoveryRace RR_G5            # and RR_Rebid, RR_Bound, RR_Rebid_Bound
+python3 summarize.py                                              # in the worktree: adds the four RR_ rows only
