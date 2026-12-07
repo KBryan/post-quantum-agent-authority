@@ -1,7 +1,7 @@
 # Review findings R1, R5, R6, R7: the signer refuses what the account refuses (design)
 
-Design only, for approval. Nothing in `rust/src/` changes in this PR. Order of work: this design and its
-reproduction; then the implementation, after approval.
+**Approved 2026-12-07 (option A with A1); implemented** (`rust/src/frame.rs`, `rust/src/main.rs`,
+`rust/tests/phase8_r1_signer_gap.rs`). Below is the design as approved, with what the implementation found in §7.
 
 ## 1. Findings
 
@@ -119,3 +119,18 @@ numeric limit.
    Each must fail the flipped test.
 5. Docs: `rust/README.md` (recovery signing), `frame/ROTATION.md`, `docs/phase5-review-findings.md` (a review section
    for R1, R5–R7), the ledger and the threat model.
+
+## 7. Implementation notes
+
+- **R7 is narrower than §4's table says.** "Data that starts with `RECOVERY_TAG`" would refuse an ordinary RB
+  strategy-B transaction whose 32-byte fee cap equals the tag (`frame/rust_signer_e2e.py`
+  `rb-cap-equal-to-recovery-tag-is-an-ordinary-cap`, which the first implementation failed). RB routes by length
+  (32 operational, 64 recovery), so the signer refuses only 64-byte data that starts with the tag.
+- **Fixtures with a malformed retiring key.** R5 refuses an all-zero or otherwise malformed `--retiring-key`, so three
+  tests that used one as an arbitrary 32-byte value now build a well-formed key: `kill_boundaries.rs` (`retiring`: an
+  H5/W2 word whose `I` is the request's first 16 bytes), `frame_recovery_digest.rs`'s CLI test (a second epoch changes
+  a digit of `I`, not of the low bytes), and the Drec vector `rotation_zero_retiring_key`, which stays a `Drec` vector
+  and is now refused for signing.
+- `rotation_tx` in `frame_rotation.rs` gets the state gas of a first rotation, and its sponsored variant frame 0's
+  flags 2.
+

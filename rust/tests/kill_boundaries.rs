@@ -36,8 +36,8 @@ const OTHER: [u8; 32] = [0xa5; 32];
 
 /// The three signing commands: `sign` (ERC-1271 key), `frame-sign --nonce` (operational frame
 /// key) and `frame-sign --recovery-floor` (recovery key). A recovery request has no raw-hash
-/// form (G5 option 3): it signs `Drec` of a fixed rotation, with the request's 32 bytes as the
-/// retiring key, so two requests are two digests (see [`bound`]).
+/// form (G5 option 3): it signs `Drec` of a fixed rotation, with a retiring key made from the
+/// request's 32 bytes, so two requests are two digests (see [`retiring`] and [`bound`]).
 #[derive(Clone, Copy, PartialEq, Eq, Debug)]
 enum Mode {
     Sign,
@@ -72,11 +72,22 @@ fn rotation() -> pqaa_signer::frame::FrameTx {
     pqaa_signer::frame::FrameTx::from_json(&rotation_json()).unwrap()
 }
 
+/// The retiring key a recovery request for `d` names: a well-formed slot-0 word (H5/W2) whose
+/// `I` is `d`'s first 16 bytes, so two requests are two epochs (the signer refuses a malformed
+/// retiring key, review finding R5).
+fn retiring(d: &[u8; 32]) -> [u8; 32] {
+    let mut k = [0u8; 32];
+    k[3] = 5;
+    k[7] = 2;
+    k[8..24].copy_from_slice(&d[..16]);
+    k
+}
+
 /// The digest a request for `d` binds: `d` itself, or for a recovery key `Drec` of
-/// [`rotation`] with `d` as the retiring key.
+/// [`rotation`] with [`retiring`]`(d)` as the retiring key.
 fn bound(mode: Mode, d: &[u8; 32]) -> [u8; 32] {
     match mode {
-        Mode::Recovery => rotation().recovery_digest(d).unwrap(),
+        Mode::Recovery => rotation().recovery_digest(&retiring(d)).unwrap(),
         _ => *d,
     }
 }
@@ -104,6 +115,7 @@ enum Outcome {
 /// then SIGKILLs.
 fn run(primary: &Path, mode: Mode, digest: &[u8; 32], pause: Option<(&str, &str)>) -> Outcome {
     let hex = format!("0x{}", hex::encode(digest));
+    let retiring_hex = format!("0x{}", hex::encode(retiring(digest)));
     let p = primary.to_str().unwrap();
     let tx_file = primary.parent().unwrap().join("rotation.json").to_str().unwrap().to_string();
     if mode == Mode::Recovery {
@@ -119,7 +131,7 @@ fn run(primary: &Path, mode: Mode, digest: &[u8; 32], pause: Option<(&str, &str)
             "--recovery-floor",
             "0",
             "--retiring-key",
-            &hex,
+            &retiring_hex,
             "--tx",
             &tx_file,
         ],

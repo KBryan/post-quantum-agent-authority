@@ -118,7 +118,8 @@ its assertion. G5 had none until Phase 8, which added `frame/eels_phase8_g5.py` 
 None was fixed at the Phase 5 head. **Phase 8:** G2 (with its generalisation G2b to every key kind) is fixed by R2; its
 reproductions are now regression tests, and its row stays below for the record. G3 is fixed where the originals are
 reachable (R3a), and the independent review's F1/F2 (G2 through retire) are closed by the same rules. Stage 2 fixed
-G1 (G1-a), G4 (G4-a), G5 (option 3), G5-R (option 1) and S1 with S1b. G3 is closed up to A-ONESTORE by option A and review finding R2 (option B).
+G1 (G1-a), G4 (G4-a), G5 (option 3), G5-R (option 1), S1 with S1b, and the independent review's R1 with R5–R7
+(option A). G3 is closed up to A-ONESTORE by option A and review finding R2 (option B).
 
 | Finding | Severity | Property | Summary |
 |---|---|---|---|
@@ -129,6 +130,7 @@ G1 (G1-a), G4 (G4-a), G5 (option 3), G5-R (option 1) and S1 with S1b. G3 is clos
 | G5-R | low, **fixed** in Phase 8 (option 1) | AP6 (liveness), fees | Under `Drec`, a rotation whose `rotate` frame fails (retired or malformed key, too little gas) is included without ending its epoch, so anyone can replay it at later nonces; each copy burns a nonce and up to gas × cap [TEST `eels_phase8_g5_replay.py`]. Needs an owner error; before option 3 the canonical hash bound the nonce (`phase5-review-findings.md` G5-R) Fixed: the recovery VERIFY refuses a rotation whose `rotate` would fail [TEST `eels_phase8_g5r.py` 38/38, reproduction flipped; MC `RecoveryReplay.tla`]; residual A-GAS |
 | S1 | low, **fixed in Phase 8** | AP7 | Extra empty-`msg` ARBITRARY entries were not committed and could be rewritten by anyone. All four frame accounts now refuse them (+59 gas per VERIFY) [TEST]. S1b, the same for an explicit-`msg` entry under strategy B and RB (whose `D` commits its length only), is fixed too: B and RB refuse every ARBITRARY entry after entry 0 [TEST] |
 | G4 | low, **fixed in Phase 8** | AP6 (liveness) | A rotation that landed at another nonce left the new key's `n0` wrong. Now a rotation key binds `n0` at its first signature (`frame-sign --n0`, state format v5), and a mismatch is refused before any leaf is used [TEST `g4_rotation_key_binds_n0_at_its_first_signature`; MC `RotationBind.tla`, PR #58]. Residual: binding before the rotation is final, then a reorg |
+| R1 (+R5–R7) | medium, **fixed in Phase 8** | AP6 (liveness) | The signer spent leaves on transactions the account always rejects: rotations failing the recovery VERIFY's G5-R or approval checks, a malformed `--retiring-key`, `--n0` on recovery, and rotation-shaped transactions under an operational key. Now refused before any leaf is used [TEST `phase8_r1_signer_gap.rs`, 29 rotations run on EELS against R and RB]. Residual: what the signer cannot see (retired trees, a well-formed wrong retiring key, sponsor and account balances, R4) |
 
 ## 8. Cost and capacity (Phase 6)
 

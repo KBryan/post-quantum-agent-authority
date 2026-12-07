@@ -307,7 +307,11 @@ pqaa frame-sign --dir OP1 --n0 N0 --tx next.json                    # binds OP1'
 `frame-sign --recovery-floor` signs the rotation's `Drec` and refuses, before using a leaf, a
 transaction that is not one of the two rotation shapes above, a recovery frame that is not
 `RECOVERY_TAG ‖ cap` (so the 32-byte form of before), `maxFee` above the cap, and an `ARBITRARY`
-entry after entry 0. The same rotation sent again at another nonce or fee, after a lost race or
+entry after entry 0. Since review finding R1 (`docs/phase8-r1-design.md`) it also refuses what
+the recovery VERIFY refuses and the signer can see: a new key `check_new_key` rejects or whose
+`I` is the retiring or the recovery key's, a rotate frame below 58,000 execution gas or below
+97,920 × (2 + [F = 0]) state gas (the account may need one slot less: the signer cannot see
+n0), approval flags no payer can satisfy, a malformed `--retiring-key`, and `--n0`. The same rotation sent again at another nonce or fee, after a lost race or
 for a re-bid, is the same `Drec`: the store returns the same leaf and bytes (`reused`). There
 is no `--sig-hash` form for a recovery key: a raw hash cannot be checked against the shape. A
 recovery key refuses `frame-sign` without `--recovery-floor`, and an operational key refuses

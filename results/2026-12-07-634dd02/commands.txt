@@ -1,0 +1,12 @@
+# Detached worktree of 634dd02 (<worktree>); EELS 52ca492 at <eels>.
+cd <worktree>/rust
+cargo fmt --check                                         # > rust-fmt---check.log
+cargo clippy --locked --all-targets -- -D warnings        # > rust-clippy---locked.log
+cargo test --release                                      # > rust-test-release.log
+cargo test --release --features crash-points --target-dir target/crash-points --test kill_boundaries   # > rust-kill-boundaries.log
+cargo build --release
+cd <worktree>/frame
+<eels>/.venv/bin/python phase8_r1_cases.py --check                              # > eels-phase8_r1_cases--check.log
+PQAA=<worktree>/rust/target/release/pqaa <eels>/.venv/bin/python rust_signer_e2e.py   # > frame-rust_signer_e2e.log; writes frame/results/rust-signer-e2e.json (committed as the new reference)
+# Negative controls, each in a fresh detached worktree of 634dd02 (<mutant>):
+python3 controls/<mutant-script>.py <mutant> ; cd <mutant>/rust && cargo test --release --no-fail-fast   # > controls/<mutant-script>.log

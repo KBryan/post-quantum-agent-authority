@@ -2,7 +2,7 @@
 //! print `{"error": "..."}` on stderr and exit with status 1 (2 for usage errors).
 
 use pqaa_signer::eip712::{self, parse_u256, parse_uint, Domain, Op};
-use pqaa_signer::frame::FrameTx;
+use pqaa_signer::frame::{FrameTx, RotationContext};
 use pqaa_signer::keystore::{KeyStore, KeygenOptions, OpenOptions, Warning, DEFAULT_RESERVED_TAIL};
 use pqaa_signer::lms::{self, LmsType, OtsType};
 use pqaa_signer::vectors;
@@ -432,6 +432,15 @@ fn run(argv: &[String]) -> Result<Value, Fail> {
                         return Err(usage("--nonce comes from the transaction with --tx"));
                     }
                     let tx = read_tx(&a)?;
+                    if tx.has_recovery_verify_data() {
+                        // R and RB send it to the recovery path: an operational signature can
+                        // never verify there (review finding R7).
+                        return Err(Fail::Run(
+                            "a VERIFY frame on the sender carries RECOVERY_TAG data: that is a \
+                             recovery rotation; sign it with the recovery key (--recovery-floor)"
+                                .into(),
+                        ));
+                    }
                     let lens: Vec<usize> = tx
                         .signatures
                         .iter()
@@ -579,16 +588,25 @@ fn run(argv: &[String]) -> Result<Value, Fail> {
 /// and the store returns the leaf it already bound (`reused`). There is no `--sig-hash` form:
 /// a raw hash cannot be checked against the rotation's shape, its cap or its entries.
 fn recovery_sign(a: &Args) -> Result<Value, Fail> {
-    if a.get("strategy").is_some() || a.get("nonce").is_some() || a.get("sig-hash").is_some() {
+    if a.get("strategy").is_some()
+        || a.get("nonce").is_some()
+        || a.get("sig-hash").is_some()
+        || a.get("n0").is_some()
+    {
         return Err(usage(
-            "--recovery-floor signs the rotation's Drec from --tx; no --strategy, --nonce or \
-             --sig-hash",
+            "--recovery-floor signs the rotation's Drec from --tx; no --strategy, --nonce, \
+             --sig-hash or --n0",
         ));
     }
     let floor = a.uint("recovery-floor", 32)? as u32;
     let retiring = a.hex_n::<32>("retiring-key")?;
     let tx = read_tx(a)?;
-    tx.check_rotation().map_err(|e| Fail::Run(format!("not a rotation: {e}")))?;
+    let ks = open(a)?;
+    let pk = ks.lms_public_key();
+    let ctx = RotationContext { retiring_key: retiring, recovery_floor: floor, recovery_id: pk.id };
+    // Everything the account would refuse that the signer can see, before any leaf is used.
+    tx.check_rotation(&ctx)
+        .map_err(|e| Fail::Run(format!("not a rotation the account accepts: {e}")))?;
     let lens: Vec<usize> = tx
         .signatures
         .iter()
@@ -598,8 +616,6 @@ fn recovery_sign(a: &Args) -> Result<Value, Fail> {
         })
         .collect();
     let digest = tx.recovery_digest(&retiring).map_err(|e| usage(e.to_string()))?;
-    let ks = open(a)?;
-    let pk = ks.lms_public_key();
     let want = lms::hss1_sig_len(pk.lms, pk.ots);
     if !lens.contains(&want) {
         return Err(Fail::Run(format!(

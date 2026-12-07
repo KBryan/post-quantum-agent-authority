@@ -11,10 +11,15 @@
 //!   recovery frame's (`RECOVERY_TAG || cap`), which R and RB send to the recovery path.
 //!
 //! The rotations are `tests/data/phase8_r1_rotations.json`, written by
-//! `frame/phase8_r1_cases.py` with each one's verdict on EELS (52ca492) against R and RB. Every
-//! test here asserts today's UNSAFE behaviour; the fix must flip each.
+//! `frame/phase8_r1_cases.py` with each one's verdict on EELS (52ca492) against R and RB.
+//!
+//! Fixed by option A (A1) of the design: `check_rotation` takes what the signer knows
+//! (`RotationContext`) and runs every check of the account it can see; `--n0` is refused on the
+//! recovery path; `RECOVERY_TAG` VERIFY data is refused under an operational key. Each test was
+//! first committed asserting the unsafe behaviour (`results/2026-12-07-5260c7c/`) and now asserts
+//! the fix; each refusal uses no leaf.
 
-use pqaa_signer::frame::FrameTx;
+use pqaa_signer::frame::{FrameTx, RotationContext};
 use serde_json::Value;
 
 fn cases() -> Vec<Value> {
@@ -23,6 +28,20 @@ fn cases() -> Vec<Value> {
 }
 fn case(name: &str) -> Value {
     cases().into_iter().find(|c| c["name"] == name).unwrap()
+}
+
+fn word(v: &Value) -> [u8; 32] {
+    hex::decode(v.as_str().unwrap().trim_start_matches("0x")).unwrap().try_into().unwrap()
+}
+/// The signer's context for a fixture case: its --retiring-key, --recovery-floor and the
+/// recovery key's I (slot 3's).
+fn ctx(c: &Value) -> RotationContext {
+    let rec = word(&c["recoveryKey"]);
+    RotationContext {
+        retiring_key: word(&c["retiringKey"]),
+        recovery_floor: c["recoveryFloor"].as_u64().unwrap() as u32,
+        recovery_id: rec[8..24].try_into().unwrap(),
+    }
 }
 
 fn pqaa(args: &[&str]) -> std::process::Output {
@@ -89,82 +108,91 @@ fn r1_fixture_verdicts_match_categories() {
     }
 }
 
-/// R1: `check_rotation` accepts every rotation the account rejects for a reason in the
-/// transaction itself (the new key, the rotate frame's gas, frame 0's approval scope).
+/// R1 and R5: `check_rotation` refuses every rotation the account rejects for a reason the
+/// signer can see, signs every one it accepts, and refuses the one "stricter" case (one slot's
+/// state gas after a rotation: the signer cannot see slot 2, design option A1) with the state
+/// gas named. The two "residual" cases (the retired-tree set; a well-formed but wrong retiring
+/// key) are accepted: the signer cannot see them (documented).
 #[test]
-fn r1_check_rotation_accepts_rotations_the_account_rejects() {
-    let mut accepted_but_rejected_on_chain = Vec::new();
-    let mut tx_level = 0;
+fn r1_check_rotation_refuses_what_the_account_rejects() {
+    let mut counts = std::collections::BTreeMap::<String, u32>::new();
     for c in cases() {
         let name = c["name"].as_str().unwrap();
+        let cat = c["category"].as_str().unwrap();
         let tx = FrameTx::from_json(&c["tx"].to_string()).unwrap();
-        let r = tx.check_rotation();
-        match c["category"].as_str().unwrap() {
-            "accept" | "stricter" => assert!(r.is_ok(), "{name}: {r:?}"),
-            // The retiring-key cases are R5's (the check does not see --retiring-key).
-            "reject" if !name.starts_with("retiring_key") => {
-                tx_level += 1;
-                if r.is_ok() {
-                    accepted_but_rejected_on_chain.push(name.to_string());
-                }
+        let r = tx.check_rotation(&ctx(&c));
+        match cat {
+            "accept" | "residual" => assert_eq!(r, Ok(()), "{name}"),
+            "reject" => assert!(r.is_err(), "{name}: refused"),
+            "stricter" => {
+                let e = r.expect_err(name);
+                assert!(e.contains("state gas"), "{name}: {e}");
             }
-            _ => {}
+            other => panic!("{other}"),
         }
+        *counts.entry(cat.to_string()).or_insert(0) += 1;
     }
-    assert!(tx_level >= 16);
-    assert_eq!(
-        accepted_but_rejected_on_chain.len(),
-        tx_level,
-        "UNSAFE (R1, open): check_rotation accepts every one: {accepted_but_rejected_on_chain:?}"
-    );
+    assert_eq!(counts["reject"], 21);
+    assert_eq!(counts["accept"], 5);
 }
 
-/// R1 through the CLI: each such rotation takes a recovery leaf.
+/// R1 through the CLI: the rotations are refused, and no leaf is used; a rotation the account
+/// accepts is then signed at leaf 0.
 #[test]
-fn r1_cli_spends_recovery_leaves_on_rotations_the_account_rejects() {
+fn r1_cli_refuses_rotations_the_account_rejects_without_using_a_leaf() {
     let k = Key::new(&["--recovery"]);
-    for (i, name) in
-        ["rotate_exec_gas_57999", "new_key_lms_type_4", "frame0_flags_1"].iter().enumerate()
-    {
+    for name in ["rotate_exec_gas_57999", "new_key_lms_type_4", "frame0_flags_1"] {
         let c = case(name);
         let r = k.sign(
             &c["tx"],
             &["--recovery-floor", "0", "--retiring-key", c["retiringKey"].as_str().unwrap()],
         );
-        let v = r.unwrap_or_else(|e| panic!("{name}: {e}"));
-        assert_eq!(v["leaf"], i as u64, "UNSAFE (R1, open): {name} signed at a new leaf");
+        let e = r.expect_err(name);
+        assert!(e.contains("not a rotation the account accepts"), "{name}: {e}");
     }
-    assert_eq!(k.next_leaf(), 3);
+    assert_eq!(k.next_leaf(), 0, "no leaf used");
+    let c = case("control");
+    let v = k.sign(
+        &c["tx"],
+        &["--recovery-floor", "0", "--retiring-key", c["retiringKey"].as_str().unwrap()],
+    );
+    assert_eq!(v.unwrap()["leaf"], 0);
 }
 
-/// R5: an all-zero `--retiring-key` (never an account's slot 0) is signed.
+/// R5: an all-zero `--retiring-key` (never an account's slot 0) is refused; no leaf is used.
 #[test]
-fn r5_cli_signs_for_a_malformed_retiring_key() {
+fn r5_cli_refuses_a_malformed_retiring_key() {
     let k = Key::new(&["--recovery"]);
     let c = case("retiring_key_zero");
     let zero = format!("0x{}", "00".repeat(32));
     assert_eq!(c["retiringKey"], zero);
-    let v = k.sign(&c["tx"], &["--recovery-floor", "0", "--retiring-key", &zero]).unwrap();
-    assert_eq!(v["leaf"], 0, "UNSAFE (R5, open): signed for an all-zero retiring key");
+    let e = k.sign(&c["tx"], &["--recovery-floor", "0", "--retiring-key", &zero]).unwrap_err();
+    assert!(e.contains("--retiring-key"), "{e}");
+    assert_eq!(k.next_leaf(), 0);
 }
 
-/// R6: `--n0` is accepted on the recovery path, where it means nothing.
+/// R6: `--n0` is refused on the recovery path; no leaf is used.
 #[test]
-fn r6_cli_ignores_n0_on_the_recovery_path() {
+fn r6_cli_refuses_n0_on_the_recovery_path() {
     let k = Key::new(&["--recovery"]);
     let c = case("control");
     let r = c["retiringKey"].as_str().unwrap();
-    let v = k.sign(&c["tx"], &["--recovery-floor", "0", "--retiring-key", r, "--n0", "12345"]);
-    assert!(v.is_ok(), "UNSAFE (R6, open): --n0 is accepted and ignored: {v:?}");
+    let e = k
+        .sign(&c["tx"], &["--recovery-floor", "0", "--retiring-key", r, "--n0", "12345"])
+        .unwrap_err();
+    assert!(e.contains("--n0"), "{e}");
+    assert_eq!(k.next_leaf(), 0);
 }
 
-/// R7: an operational key signs (strategy a) a transaction whose VERIFY data is
-/// `RECOVERY_TAG || cap`. R and RB send 64-byte VERIFY data to the recovery path, which verifies
-/// under the recovery key, so the signature can never verify there.
+/// R7: an operational key refuses a transaction whose VERIFY data is `RECOVERY_TAG || cap`. R and
+/// RB send 64-byte VERIFY data to the recovery path, which verifies under the recovery key, so the
+/// signature could never verify there. No leaf is used.
 #[test]
-fn r7_cli_operational_key_signs_a_rotation_shaped_transaction() {
+fn r7_cli_operational_key_refuses_a_rotation_shaped_transaction() {
     let k = Key::new(&["--frame-k", "4", "--frame-n0", "0"]);
+    let before = k.next_leaf();
     let c = case("control");
-    let v = k.sign(&c["tx"], &["--strategy", "a"]).unwrap();
-    assert_eq!(v["leaf"], 4, "UNSAFE (R7, open): signed at nonce 1's first leaf");
+    let e = k.sign(&c["tx"], &["--strategy", "a"]).unwrap_err();
+    assert!(e.contains("RECOVERY_TAG"), "{e}");
+    assert_eq!(k.next_leaf(), before);
 }

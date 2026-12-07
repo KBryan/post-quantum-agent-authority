@@ -34,6 +34,7 @@ in this repository, where the reproduction column says so.
 | G5-R | low | AP6 (liveness), fees | Under option 3, a rotation whose `rotate` frame fails does not end its epoch, so anyone can replay it at later nonces | **fixed in Phase 8** (option 1: the recovery VERIFY refuses a rotation whose `rotate` would fail); found while fixing G5; reproduction flipped (EELS) |
 | S1 | low | AP7 | Extra empty-`msg` ARBITRARY entries are not committed and can be rewritten by anyone | **fixed in Phase 8**, with S1b (explicit `msg`, strategy B and RB) |
 | G4 | low | AP6 (liveness) | A rotation that lands at another nonce leaves the new key unusable; the documented fix was circular | **fixed in Phase 8** (G4-a, n0 bound at the first signature) |
+| R1 (+R5–R7) | medium | AP6 (liveness) | The signer spent recovery and operational leaves on transactions the account always rejects (independent review) | **fixed in Phase 8** (option A, A1: the signer refuses what the account refuses and it can see) |
 | S2 | info | — | The retired-tree slot formula was written ambiguously | documented |
 | G6 | info | AP6 | The sponsor-griefing cost was overstated | documented |
 | S3 | info | AP3, AP5, AP7 | 18 adversarial EELS cases not in the existing sets | added (`frame/eels_phase5_review.py`) |
@@ -420,6 +421,24 @@ winning the merge it fails after the rollback. [MC] `tla/RotationBind.tla` (PR #
 
 `frame/ROTATION.md` said every refused sponsored rotation broadcast spends a recovery leaf. Re-broadcasting the same
 bytes is free (`reused`). A new leaf is spent only when the digest changes. Corrected.
+
+### R1, R5, R6, R7 (Phase 8 stage 2 independent review; fixed, `docs/phase8-r1-design.md`, option A with A1): the signer spent leaves on transactions the account always rejects
+
+- **R1 (medium).** `check_rotation` did not run the recovery VERIFY's G5-R checks (`check_new_key`, the rotate frame's
+  gas) or the protocol's approval rules, so a recovery leaf was spent on rotations R and RB reject.
+- **R5 (low).** `--retiring-key` was checked only for its length.
+- **R6 (low).** `--n0` was accepted, and ignored, on the recovery path.
+- **R7 (low).** An operational key signed a transaction whose VERIFY data is `RECOVERY_TAG ‖ cap`.
+
+**Fixed.** `check_rotation` takes a `RotationContext` (`--retiring-key`, `--recovery-floor`, the recovery key's `I`)
+and refuses everything in the design's table, before any leaf is used; the state gas rule is conservative (A1:
+97,920 × (2 + [F = 0]); unused state gas is refunded). `--n0` is refused on the recovery path, and an operational key
+refuses 64-byte `RECOVERY_TAG` VERIFY data. [TEST] `tests/phase8_r1_signer_gap.rs` (flipped): over 29 rotations run
+on EELS against R and RB (`frame/phase8_r1_cases.py`, `tests/data/phase8_r1_rotations.json`), every rotation the
+account rejects for a reason the signer can see is refused, every one it accepts is signed, and the one it accepts
+with one slot's state gas after a rotation is refused (A1); through the CLI, no leaf is used. Negative controls
+(mutations, `results/`). Residual: the account's retired trees, a well-formed but wrong `--retiring-key`, the
+sponsor's code and balance, the account's balance, and R4 (EIP-7702 delegation).
 
 ## Smart contract security
 
