@@ -1,0 +1,4 @@
+# M2: the merge takes the primary's n0 (a rolled-back primary unbinds the key)
+test g4_rotation_key_binds_n0_at_its_first_signature ... FAILED
+thread 'g4_rotation_key_binds_n0_at_its_first_signature' (114952137) panicked at tests/phase5_open_findings.rs:212:5:
+test result: FAILED. 0 passed; 1 failed; 0 ignored; 0 measured; 3 filtered out; finished in 0.15s

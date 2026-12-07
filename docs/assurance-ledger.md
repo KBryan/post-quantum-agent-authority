@@ -124,7 +124,7 @@ the independent review's F1/F2 (G2 through retire) are closed by the same rules.
 | G3 | medium, **fixed in Phase 8 for reachable originals (R2 + R3a)** | one-time use (AP2); A-ONESTORE | `--retire-replica` accepts replicas that still exist; a copied key and witness become two live stores of one seed. Now a retire needs a surviving recorded witness and marks a retired replica that still exists (`ReplicaRetired`) [TEST]. Open: originals unreachable when retired; whole-host clone |
 | G5 | medium | AP6 | An attacker can exhaust a recovery tree smaller than the operational tree's nonce count: each lost race costs one recovery leaf (keygen accepts H10 with K = 1 next to an H5 recovery tree) |
 | S1 | low | AP7 | Extra empty-`msg` ARBITRARY entries are not committed and can be rewritten by anyone |
-| G4 | low | AP6 (liveness) | A rotation that lands at another nonce leaves the new key's `n0` wrong |
+| G4 | low, **fixed in Phase 8** | AP6 (liveness) | A rotation that landed at another nonce left the new key's `n0` wrong. Now a rotation key binds `n0` at its first signature (`frame-sign --n0`, state format v5), and a mismatch is refused before any leaf is used [TEST `g4_rotation_key_binds_n0_at_its_first_signature`; MC `RotationBind.tla`, PR #58]. Residual: binding before the rotation is final, then a reorg |
 
 ## 8. Cost and capacity (Phase 6)
 

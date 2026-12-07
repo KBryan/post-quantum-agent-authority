@@ -1,0 +1,12 @@
+--- keygen --frame-k 4 --frame-n0-at-first-signature
+{'keysPerNonce': 4, 'n0AtFirstSignature': True, 'startNonce': None, 'windowBy': 'nonce'}
+--- frame-sign --nonce 7 (no --n0)
+{"error":"this key binds n0 at its first signature: give the account's n0 (storage slot 2, or the Rotated event of the rotation that installed it), once it is final"}
+--- frame-sign --nonce 7 --n0 7
+{'leaf': 0, 'n0': 7, 'nonce': 7, 'reused': False, 'sigHash': '0xabababababababababababababababababababababababababababababababab'}
+--- frame-sign --nonce 8 --n0 6
+{"error":"n0 mismatch: this key's n0 is 7, the chain's is 6; nothing was signed (a rotation that landed elsewhere needs another rotation, Phase 5 review G4)"}
+--- pubkey
+{'keysPerNonce': 4, 'n0AtFirstSignature': True, 'startNonce': 7, 'windowBy': 'nonce'}
+--- frame-rotate-data
+{'n0AtFirstSignature': True, 'startNonce': 7}

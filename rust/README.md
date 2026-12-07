@@ -40,7 +40,7 @@ is 1 (2 for usage errors).
 
 ```
 pqaa keygen  --dir D --witness W [--witness W]... [--lms H10] [--ots W4] [--reserved-tail N]  -> {publicKey,keyId,h,w,...}
-             [--frame-k K [--frame-n0 N]]                                         (EIP-8141 frame key, below)
+             [--frame-k K [--frame-n0 N | --frame-n0-at-first-signature]]         (EIP-8141 frame key, below)
              [--recovery]                                                         (recovery key, below)
 pqaa pubkey  --dir D                                                              -> {publicKey,keyId,h,w,...}
 pqaa reserve --dir D [--witness W]... [--for-rotation]                            -> {leaf}
@@ -50,12 +50,12 @@ pqaa status  --dir D            pqaa sync --dir D --max-used-nonce N            
 pqaa vectors --out FILE
 pqaa digest execute|approve|grant|revoke|rotate --chain-id N --account 0x.. --grant-id N --nonce N --deadline N <op fields>
 pqaa frame-hash --tx FILE [--strategy a|b]                                        -> {sigHash,strategy}
-pqaa frame-sign --dir D (--tx FILE [--strategy a|b] | --nonce N --sig-hash 0x..) [--witness W]...
-                                                                                  -> {nonce,sigHash,leaf,reused,signature}
+pqaa frame-sign --dir D (--tx FILE [--strategy a|b] | --nonce N --sig-hash 0x..) [--n0 N] [--witness W]...
+                                                                                  -> {nonce,n0,sigHash,leaf,reused,signature}
 pqaa frame-sign --dir D --recovery-floor F (--tx FILE | --sig-hash 0x..) [--witness W]...  (recovery key)
                                                                                   -> {recoveryFloor,nonce,sigHash,leaf,reused,signature}
 pqaa frame-sync --dir D (--account-nonce N | --recovery-floor F) [--witness W]...  -> {next,burnt}
-pqaa frame-rotate-data --dir D [--witness W]...                                   -> {data,startNonce}
+pqaa frame-rotate-data --dir D [--witness W]...                                   -> {data,startNonce,n0AtFirstSignature}
 ```
 
 `status` and `sync` also take `--repair-missing-replica DIR` (repeatable), for a replica
@@ -113,9 +113,9 @@ decimal string because for L > 1 it can reach 200 bits.
 | Where | File | Contents | Mode |
 |---|---|---|---|
 | primary | `seed.bin` | `"PQAASD01" ‖ u32 lms ‖ u32 ots ‖ I ‖ SEED` | 0600 |
-| primary | `key.json` | `version` (2), the signing `context`, params, publicKey, keyId, reservedTail, witness paths, and for a frame key `frame: {keysPerNonce, startNonce}`. Written **last** at keygen | 0644 |
+| primary | `key.json` | `version` (2), the signing `context`, params, publicKey, keyId, reservedTail, witness paths, and for a frame key `frame: {keysPerNonce, startNonce[, windowBy][, n0AtFirstSignature]}`. Written **last** at keygen | 0644 |
 | primary | `tree.cache` | `"PQAATR01" ‖ u32 lms ‖ I ‖ nodes[1..2^(h+1))` | 0600 |
-| every replica | `state-<keyId>.bin` | `"PQAAST04" ‖ keyId ‖ u32 next ‖ reserved set ‖ bound map ‖ replica set ‖ recorded primaries ‖ burnt set ‖ SHA-256 checksum` (v4, Phase 8 G1). v1 (`"PQAAST01"`, no replica set), v2 (`"PQAAST02"`, no recorded primaries) and v3 (`"PQAAST03"`, no burnt set) are still read and rewritten as v4 | 0600 |
+| every replica | `state-<keyId>.bin` | `"PQAAST05" ‖ keyId ‖ u32 next ‖ reserved set ‖ bound map ‖ replica set ‖ recorded primaries ‖ burnt set ‖ u8 has_n0 ‖ (u64 n0)? ‖ SHA-256 checksum` (v5, Phase 8 G4: the `n₀` a first-signature frame key bound). v1 (`"PQAAST01"`, no replica set), v2 (`"PQAAST02"`, no recorded primaries), v3 (`"PQAAST03"`, no burnt set) and v4 (`"PQAAST04"`, no `n₀`) are still read and rewritten as v5. In the merge a recorded `n₀` wins over none, and two different values are refused (`StartNonceConflict`) | 0600 |
 | every replica | `.pqaa.lock` | `flock` target | |
 
 Witness directories are recorded in `key.json` at keygen, and every later open uses
@@ -203,12 +203,13 @@ neither reserved nor bound: lost to a crash, skipped by chain sync, or given up 
 | `sign(n, D)` | `n` is `Bound(D)` in the merged and repaired state | deterministic signature. No state change. Self-verified before release |
 | `sync_with_chain(m)` | `m < capacity` | `next := max(next, m+1)`; reserved leaves `≤ m` become Burnt |
 | `burn_reserved()` | none | every Reserved leaf becomes Burnt |
+| `frame_sign_with_n0(n, n₀?, D)` | frame key. A given `n₀` must equal the key's (`StartNonceMismatch`); a first-signature key without one is refused until bound (`StartNonceUnbound`), and its first signature records `n₀` in the same durable write as the leaf. Then as `frame_sign` | as `frame_sign` |
 | `frame_sign(n, D)` | frame key; `n`'s window `[lo, hi)` inside the tree | a leaf of `[lo, hi)` already `Bound(D)` is signed again (no state change). Otherwise `next := max(next, lo)`, then if `next < hi`: `Bound(D)` on `next`, `next += 1`, in one durable write, then sign. Else `NonceWindowExhausted` |
 | `frame_sync(a)` | frame key | `next := max(next, min(K·(a − n₀), capacity))`; reserved leaves below become Burnt |
 
 ### Frame-transaction keys (EIP-8141)
 
-`keygen --frame-k K [--frame-n0 N₀]` makes a key for **one** `(chainId, sender)` whose
+`keygen --frame-k K [--frame-n0 N₀ | --frame-n0-at-first-signature]` makes a key for **one** `(chainId, sender)` whose
 account checks `K·(n − n₀) ≤ q < K·(n − n₀ + 1)` for the transaction nonce `n`
 (`frame/PqaaFrameAccount.yul`). Such a key has no rotation reserve and is used only through
 `frame-sign` and `frame-sync`. `reserve`, `sign` and `sync` refuse it, and the frame commands
@@ -263,8 +264,10 @@ as written before recovery keys existed.
   --account-nonce`, `reserve`, `sign` and `sync`. An operational frame key refuses
   `--recovery-floor` (`WrongPurpose`).
 - `frame-rotate-data --dir NEW` prints the `rotate(bytes32,bytes32)` call that installs the
-  operational key `NEW`, and its `n₀`. Generate `NEW` with `--frame-n0` = the rotation's nonce
-  + 1.
+  operational key `NEW`. Generate `NEW` with `--frame-n0-at-first-signature`: the rotation can
+  land at another nonce than planned (a lost race, a reorg, and under G5 option 3 any nonce),
+  so `n₀` is bound by `NEW`'s first `frame-sign --n0`, given the account's slot 2 once the
+  rotation is final (G4, fixed in Phase 8 by G4-a; `frame/ROTATION.md`).
 
 Editing `windowBy` or `K` in `key.json` cannot reuse a leaf, for the same reason as an edited
 `K` or `n₀`: `next` only grows.
@@ -474,7 +477,7 @@ The crash test catches this (see "Sabotage checks" below).
 
 ## What is tested vs assumed
 
-`cargo test --release` runs 132 tests in about 35 s. Two reproduce open findings and assert today's unwanted behaviour: G1 and G4 (`tests/phase5_open_findings.rs`). G2, G2b and G3 (for reachable originals) are fixed (Phase 8, R2 and R3a): their tests are regression tests (`g3_copy_and_retire_is_refused`, and the review's `review_f1_*`/`review_f2_*`) (`g2_repair_from_a_rolled_back_primary_is_refused`, `tests/phase8_g2_generalisation.rs`, `tests/phase8_review2.rs`, `tests/phase8_review3.rs`, `tests/phase8_review4.rs`), and `residual_backup_from_before_the_first_witness_is_not_detected` and `review2_a1_residual_restored_former_witness_vouches_for_a_repair` pin the documented residuals. Two bound G3 (`tests/phase8_g3_bounds.rs`): a copy that keeps the original witness fails closed, and a whole-host clone cannot be detected locally. Each property test counts
+`cargo test --release` runs 136 tests. G1 and G4 are fixed (Phase 8, G1-a and G4-a): their tests are regression tests (`g1_recovery_equivocation_repaired_by_burning_the_leaf`, `g4_rotation_key_binds_n0_at_its_first_signature`, `tests/phase5_open_findings.rs`). G2, G2b and G3 (for reachable originals) are fixed (Phase 8, R2 and R3a): their tests are regression tests (`g3_copy_and_retire_is_refused`, and the review's `review_f1_*`/`review_f2_*`) (`g2_repair_from_a_rolled_back_primary_is_refused`, `tests/phase8_g2_generalisation.rs`, `tests/phase8_review2.rs`, `tests/phase8_review3.rs`, `tests/phase8_review4.rs`), and `residual_backup_from_before_the_first_witness_is_not_detected` and `review2_a1_residual_restored_former_witness_vouches_for_a_repair` pin the documented residuals. Two bound G3 (`tests/phase8_g3_bounds.rs`): a copy that keeps the original witness fails closed, and a whole-host clone cannot be detected locally. Each property test counts
 once. The real-process kill test needs a test-only feature and adds 3:
 `cargo test --release --features crash-points --target-dir target/crash-points --test kill_boundaries` (its own target directory, so that the
 pausing build never replaces `target/release/pqaa`).

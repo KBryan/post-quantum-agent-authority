@@ -32,7 +32,7 @@ in this repository, where the reproduction column says so.
 | G3 | medium | one-time use | Copying a key and witness, then retiring the originals while they exist, forks the store | documented; open |
 | G5 | medium | AP6 | An attacker can exhaust a recovery tree smaller than the operational tree's nonce count | documented; open |
 | S1 | low | AP7 | Extra empty-`msg` ARBITRARY entries are not committed and can be rewritten by anyone | documented; open |
-| G4 | low | AP6 (liveness) | A rotation that lands at another nonce leaves the new key unusable; the documented fix was circular | documented; open |
+| G4 | low | AP6 (liveness) | A rotation that lands at another nonce leaves the new key unusable; the documented fix was circular | **fixed in Phase 8** (G4-a, n0 bound at the first signature) |
 | S2 | info | — | The retired-tree slot formula was written ambiguously | documented |
 | G6 | info | AP6 | The sponsor-griefing cost was overstated | documented |
 | S3 | info | AP3, AP5, AP7 | 18 adversarial EELS cases not in the existing sets | added (`frame/eels_phase5_review.py`) |
@@ -235,7 +235,7 @@ Recommend private submission of rotations.
 
 **Regression test.** An EELS case with more operational nonces than recovery leaves, showing recovery exhausted.
 
-### G4 (low, open): a rotation that lands at another nonce leaves the new key unusable
+### G4 (low, fixed in Phase 8 by G4-a): a rotation that lands at another nonce leaves the new key unusable
 
 **Finding.** The rotation signer does not check that the transaction's nonce + 1 equals the new key's `startNonce`.
 After the first signature, correcting `startNonce` in `key.json` does not help: the store then refuses the nonce
@@ -247,6 +247,18 @@ that run). Liveness only: the fix is another rotation.
 `n0` do not match the transaction. A command sets `n0` while no leaf of the key has been used.
 
 **Regression test.** `g4_wrong_n0_cannot_be_corrected_after_first_signature`, plus the CLI cross-check.
+
+**Fixed (Phase 8, G4-a; design in `docs/phase8-g1-g4-design.md` §2, PR #58).** The remediation above was replaced:
+under G5 option 3 the nonce is not known when the rotation is signed. A key made with `keygen
+--frame-n0-at-first-signature` has no `n0` until its first `frame-sign --n0 N`, which binds it in the same durable
+write as its leaf; any other value is refused after that (`StartNonceMismatch`), and without `--n0` an unbound key
+refuses (`StartNonceUnbound`). A key bound at keygen checks `--n0` and refuses a mismatch before using a leaf. The
+bound `n0` is in the state file (format v5); a bound value wins over none in the merge, and two values are refused.
+[TEST] `g4_rotation_key_binds_n0_at_its_first_signature` (inverted): the keygen-bound key refuses n0 = 7 with no leaf
+used; the first-signature key signs leaf 0 for nonce 7 (the chain's window), then leaf 4 for nonce 8, refuses n0 = 6,
+and keeps n0 = 7 after its primary is rolled back to before the first signature. Negative controls (mutations,
+`results/2026-12-06-3f7b612/`): without the mismatch check the test fails at the first refusal; with the primary's n0
+winning the merge it fails after the rollback. [MC] `tla/RotationBind.tla` (PR #58).
 
 ### G6 (info, documented)
 

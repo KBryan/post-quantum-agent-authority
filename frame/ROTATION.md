@@ -239,22 +239,30 @@ alone for that.
 pqaa keygen --dir OP0 --lms H5 --ots W2 --frame-k 4                 # operational, n0 = 0
 pqaa keygen --dir REC --lms H10 --ots W4 --recovery                 # recovery
 # … operate with OP0 (frame-sign --tx) …
-pqaa keygen --dir OP1 --lms H5 --ots W2 --frame-k 4 --frame-n0 N+1  # the rotation will be nonce N
+pqaa keygen --dir OP1 --lms H5 --ots W2 --frame-k 4 --frame-n0-at-first-signature  # n0 not known yet
 pqaa frame-rotate-data --dir OP1                                    # the rotate() call data
 pqaa frame-sign --dir REC --recovery-floor F --tx rotation.json     # F = the account's slot 5
 pqaa frame-sync --dir REC --recovery-floor F'                       # F' = slot 5 once final
+# once the rotation is final: n0 = slot 2 (or the Rotated event's n0)
+pqaa frame-sign --dir OP1 --n0 N0 --tx next.json                    # binds OP1's n0 to N0
 ```
 
 `frame-sign --recovery-floor` refuses a transaction that is not one of the two rotation shapes
 above. A recovery key refuses `frame-sign`
 without `--recovery-floor`, and an operational key refuses `--recovery-floor`.
 
-If the rotation is included at another nonce than `N` (for example after it is re-signed later,
-or after a reorg), the new tree's `n₀` in `key.json` is wrong. Its signatures then fall outside the
-account's window and are rejected, which wastes leaves but never reuses one. After the first
-signature, correcting `n₀` in `key.json` does not help (the store refuses the nonce), and the new key
-cannot be generated after the nonce is known, because the rotation carries it. The way out is
-another rotation (Phase 5 review, G4; `frame/results/nethermind-engine/rust-signer.json`, C4).
+**Where the rotation lands (Phase 5 review G4, fixed in Phase 8 by G4-a).** The new key is
+inside the signed rotation, so it is generated before anyone knows the nonce the rotation lands
+at, and with a lost race or a reorg that nonce changes. Generate it with
+`--frame-n0-at-first-signature`: its `n₀` is then unbound. Once the rotation is final, read the
+account's `n₀` (storage slot 2, or the `Rotated` event) and pass it to the new key's first
+`frame-sign --n0`. That signature binds `n₀`, durably and in the same write as its leaf, and the
+key refuses any other value from then on. A key generated with `--frame-n0 N` (bound at keygen)
+checks `--n0` against `N` and refuses a mismatch before using a leaf. Binding before the rotation
+is final risks a reorg that moves it, after which the key is in today's G4 state: its signatures
+fall outside the account's window and are rejected (no leaf is reused) and the way out is another
+rotation (`frame/results/nethermind-engine/rust-signer.json`, C4). Design and model:
+`docs/phase8-g1-g4-design.md` §2, `tla/RotationBind.tla` (PR #58).
 
 ## Strategy B: `PqaaFrameAccountRB`
 
