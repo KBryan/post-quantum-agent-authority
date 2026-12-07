@@ -1,0 +1,31 @@
+WARNING:T8N:Transaction 0 failed: NonceMismatchError('nonce too low')
+WARNING:T8N:Transaction 0 failed: FrameTransactionExecutionError('VERIFY frame failed')
+WARNING:T8N:Transaction 1 failed: NonceMismatchError('nonce too low')
+  pqaa {"key": "T0", "nonce": 1, "priority": 1, "leaf": 4, "reused": false, "signature_sha256": "7082933b95f0c18deb812baffd6ac75d3b9f96f3e4dedf203224c74d51c62e69"}
+{"step": "A1: T0 nonce 1 (pqaa leaf 4)", "expect": "valid", "verdict": "valid", "ok": true} 
+  pqaa {"key": "R", "nonce": 2, "priority": 1, "leaf": 0, "reused": false, "signature_sha256": "1ad106f5ee83bd18bb9a9dcc850b9f13a663419c82680f19b1e6bab3da14d1f3"}
+{"step": "A2: rotation to T1 at nonce 2 (pqaa recovery leaf 0)", "expect": "valid", "verdict": "valid", "ok": true} 
+  pqaa {"key": "T1", "nonce": 3, "priority": 1, "leaf": 0, "reused": false, "signature_sha256": "620adba5ba4723e60d0c2d2616fcbc51b1b16c898aec19f459714ed50ce4e3ac"}
+{"step": "A3: T1 nonce 3 (pqaa leaf 0)", "expect": "valid", "verdict": "valid", "ok": true} 
+{"step": "B2: empty", "expect": "valid", "verdict": "valid", "ok": true} 
+{"step": "B3: empty", "expect": "valid", "verdict": "valid", "ok": true} 
+  pqaa {"key": "R", "nonce": 2, "priority": 1, "leaf": 0, "reused": true, "signature_sha256": "1ad106f5ee83bd18bb9a9dcc850b9f13a663419c82680f19b1e6bab3da14d1f3"}
+{"step": "B4: the rotation's bytes re-included", "expect": "valid", "verdict": "valid", "ok": true} 
+{"step": "B5: T1's nonce 3 bytes from A3 re-included", "expect": "valid", "verdict": "valid", "ok": true} 
+  pqaa {"key": "T0", "nonce": 2, "priority": 1, "leaf": 8, "reused": false, "signature_sha256": "c5261aa37bb8b1e8300a699acdfe4106700f0619de1b3f31055e212f04ab9286"}
+{"step": "C2: T0 nonce 2 (pqaa leaf 8)", "expect": "valid", "verdict": "valid", "ok": true} 
+{"step": "C3: the nonce 2 rotation on C (nonce used)", "expect": "invalid", "verdict": "tx-invalid", "ok": true} Transaction 0x355bef60d5ec634ee0517587cadddfa692f91e0973569b1e7232cdd4cb8c8003 a
+  pqaa {"key": "R", "nonce": 3, "priority": 1, "leaf": 0, "reused": true, "signature_sha256": "1ad106f5ee83bd18bb9a9dcc850b9f13a663419c82680f19b1e6bab3da14d1f3"}
+{"step": "C3: the same rotation to T1 at nonce 3 (pqaa recovery leaf 0, A2's bytes)", "expect": "valid", "verdict": "valid", "ok": true} 
+  pqaa {"key": "T1", "nonce": 4, "priority": 1, "leaf": 4, "reused": false, "signature_sha256": "fbd16745bdb630c94ac8790f2366d24ebccdad09da01a4f64032f9d40fd1c016"}
+{"step": "C4: T1 nonce 4; pqaa uses n0 = 3 from key.json, the account has n0 = 4 after C3", "expect": "invalid", "verdict": "tx-invalid", "ok": true} Transaction 0xcbb90ddee6690f4a39e72e4352d292378ad3f0cfb89bef36cc85e631dccfe740 a
+  pqaa {"key": "R", "nonce": 3, "priority": 1, "leaf": 1, "reused": false, "signature_sha256": "1a3e0ad8babe93be6a3cb331db5e0e058d62bf56f2cbd173ba1f24fb93e63e96"}
+{"step": "D3: rotation to T1b at nonce 3 (another Drec: pqaa recovery leaf 1)", "expect": "valid", "verdict": "valid", "ok": true} 
+  pqaa {"key": "T1b", "nonce": 4, "priority": 1, "leaf": 0, "reused": false, "signature_sha256": "f7c79d551f976221c18161a29b5c22b1f43af9238d5d2a05a455b23150422c20"}
+{"step": "D4: T1b nonce 4 (pqaa leaf 0)", "expect": "valid", "verdict": "valid", "ok": true} 
+  pqaa {"key": "T1b", "nonce": 5, "priority": 1, "leaf": 4, "reused": false, "signature_sha256": "eeadf2ed2e1385a20840cbee040a89879e39f160139ed463eee8e39b35b82c8f"}
+  pqaa {"key": "T1b", "nonce": 5, "priority": 2, "leaf": 5, "reused": false, "signature_sha256": "5466f73a76d1ca52795d05197da58a104510568b9d8dc45923c0cf68b554598c"}
+{"step": "D5: both fee variants of nonce 5", "expect": "invalid", "verdict": "tx-invalid", "ok": true} Transaction 0xaf5af79959291f67ba5c76c1f0795a6f6b0685c1741fbd87d3f8509987a1dd20 a
+{"step": "D5: one variant", "expect": "valid", "verdict": "valid", "ok": true} 
+wrote <worktree>/frame/results/nethermind-engine/rust-signer.json
+22 steps; failures: none

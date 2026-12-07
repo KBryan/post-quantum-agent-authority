@@ -1,0 +1,5 @@
+{"step": "1 owner: rotation, recovery leaf 0", "tx_hash": "0x467a8e3560f4bcb7358f6ea6c7db77b33bcf390fbf902ee090531950e2cd76d4", "eels_alone": "included", "pool": "accepted", "pool_error": null, "pending_after": ["1 owner: rotation, recovery leaf 0"]}
+{"step": "2 attacker: operational leaf 4, higher fees", "tx_hash": "0x8705b2fef8785e97a7340de8cb1483ff9169375b1245e2b223524bf8ddd1964f", "eels_alone": "included", "pool": "accepted", "pool_error": null, "pending_after": ["2 attacker: operational leaf 4, higher fees"]}
+{"step": "3 owner: rotation re-bid, recovery leaf 1", "tx_hash": "0x33df92c252ecd51ac64455642f30158b02a22002775a6483e5247afb9536cfa8", "eels_alone": "included", "pool": "accepted", "pool_error": null, "pending_after": ["3 owner: rotation re-bid, recovery leaf 1"]}
+{"step": "4 attacker: re-bid, operational leaf 4 again", "tx_hash": "0x4981a01587a17fba89af1716f4dd675473263125c00aec21283e0dfe57b08f08", "eels_alone": "included", "pool": "accepted", "pool_error": null, "pending_after": ["4 attacker: re-bid, operational leaf 4 again"]}
+txpool_status {'pending': '0x1', 'queued': '0x0'}

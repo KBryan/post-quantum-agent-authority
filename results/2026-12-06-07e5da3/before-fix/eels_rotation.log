@@ -1,0 +1,83 @@
+WARNING:T8N:Transaction 3 failed: FrameTransactionExecutionError('VERIFY frame failed')
+WARNING:T8N:Transaction 4 failed: FrameTransactionExecutionError('VERIFY frame failed')
+WARNING:T8N:Transaction 5 failed: NonceMismatchError('nonce too low')
+WARNING:T8N:Transaction 8 failed: FrameTransactionExecutionError('VERIFY frame failed')
+WARNING:T8N:Transaction 0 failed: FrameTransactionExecutionError('VERIFY frame failed')
+WARNING:T8N:Transaction 0 failed: FrameTransactionExecutionError('VERIFY frame failed')
+WARNING:T8N:Transaction 0 failed: FrameTransactionExecutionError('VERIFY frame failed')
+WARNING:T8N:Transaction 0 failed: FrameTransactionExecutionError('VERIFY frame failed')
+WARNING:T8N:Transaction 0 failed: FrameTransactionExecutionError('VERIFY frame failed')
+WARNING:T8N:Transaction 0 failed: FrameTransactionExecutionError('VERIFY frame failed')
+WARNING:T8N:Transaction 0 failed: FrameTransactionExecutionError('SENDER frame before execution approval')
+WARNING:T8N:Transaction 0 failed: FrameTransactionExecutionError('VERIFY frame failed')
+WARNING:T8N:Transaction 0 failed: FrameTransactionExecutionError('VERIFY frame failed')
+WARNING:T8N:Transaction 0 failed: FrameTransactionExecutionError('VERIFY frame failed')
+WARNING:T8N:Transaction 0 failed: FrameTransactionExecutionError('VERIFY frame failed')
+WARNING:T8N:Transaction 0 failed: FrameTransactionExecutionError('VERIFY frame failed')
+WARNING:T8N:Transaction 0 failed: FrameTransactionExecutionError('VERIFY frame failed')
+WARNING:T8N:Transaction 0 failed: FrameTransactionExecutionError('VERIFY frame failed')
+WARNING:T8N:Transaction 0 failed: FrameTransactionExecutionError('VERIFY frame failed')
+WARNING:T8N:Transaction 0 failed: FrameTransactionExecutionError('VERIFY frame failed')
+WARNING:T8N:Transaction 0 failed: FrameTransactionExecutionError('VERIFY frame failed')
+WARNING:T8N:Transaction 0 failed: FrameTransactionExecutionError('VERIFY frame failed')
+WARNING:T8N:Transaction 1 failed: FrameTransactionExecutionError('VERIFY frame failed')
+WARNING:T8N:Transaction 0 failed: FrameTransactionExecutionError('VERIFY frame failed')
+WARNING:T8N:Transaction 0 failed: FrameTransactionExecutionError('VERIFY frame failed')
+WARNING:T8N:Transaction 0 failed: FrameTransactionExecutionError('VERIFY frame failed')
+WARNING:T8N:Transaction 1 failed: FrameTransactionExecutionError('VERIFY frame failed')
+WARNING:T8N:Transaction 1 failed: NonceMismatchError('nonce too low')
+WARNING:T8N:Transaction 3 failed: NonceMismatchError('nonce too low')
+WARNING:T8N:Transaction 5 failed: NonceMismatchError('nonce too low')
+WARNING:T8N:Transaction 7 failed: NonceMismatchError('nonce too low')
+WARNING:T8N:Transaction 0 failed: FrameTransactionExecutionError('VERIFY frame failed')
+WARNING:T8N:Transaction 0 failed: FrameTransactionExecutionError('VERIFY frame failed')
+WARNING:T8N:Transaction 0 failed: FrameTransactionExecutionError('VERIFY frame failed')
+WARNING:T8N:Transaction 0 failed: WrongChainIdError('expected chain_id `1` but got `2`')
+ok  lifecycle [[1, 1], [1, 1], [1, 1], 'rejected', 'rejected', 'rejected', [1, 1], [1, 1], 'rejected', [1, 1]] {2: 6, 5: 2}
+ok  rotate_authorised_by_operational_key [[1, 0]] {2: 0, 5: 0}
+ok  recovery_tag_signed_by_operational_tree ['rejected'] {2: 0, 5: 0}
+ok  recovery_tag_signed_by_unrelated_tree ['rejected'] {2: 0, 5: 0}
+ok  operational_path_signed_by_recovery_tree ['rejected'] {2: 0, 5: 0}
+ok  default_mode_frame_calling_rotate [[1, 0]] {2: 0, 5: 0}
+ok  rotate_back_to_retired_tree [[1, 1], [1, 0]] {2: 2, 5: 1}
+ok  rotate_twice_to_fresh_trees [[1, 1], [1, 1]] {2: 3, 5: 2}
+ok  recovery_then_rotate_then_payment ['rejected'] {2: 0, 5: 0}
+ok  recovery_then_rotate_twice ['rejected'] {2: 0, 5: 0}
+ok  recovery_then_payment ['rejected'] {2: 0, 5: 0}
+ok  recovery_verify_as_last_frame ['rejected'] {2: 0, 5: 0}
+ok  recovery_rotate_data_one_byte_short ['rejected'] {2: 0, 5: 0}
+ok  recovery_rotate_data_one_byte_long ['rejected'] {2: 0, 5: 0}
+ok  recovery_rotate_with_value ['rejected'] {2: 0, 5: 0}
+ok  recovery_wrong_selector ['rejected'] {2: 0, 5: 0}
+ok  verify_data_32_bytes_not_the_tag ['rejected'] {2: 0, 5: 0}
+ok  verify_data_one_byte ['rejected'] {2: 0, 5: 0}
+ok  recovery_not_frame_0 ['rejected'] {2: 0, 5: 0}
+ok  recovery_middle_frame_is_a_payment ['rejected'] {2: 0, 5: 0}
+ok  recovery_middle_frame_verify_on_this_account ['rejected'] {2: 0, 5: 0}
+ok  recovery_two_sponsor_frames ['rejected'] {2: 0, 5: 0}
+ok  drained_rotation_unsponsored ['rejected'] {2: 0, 5: 0}
+ok  drained_rotation_sponsored [[1, 1, 1], 'rejected', [1, 1]] {2: 2, 5: 1}
+ok  drained_rotation_eoa_sponsored [[1, 1, 1], [1, 1]] {2: 2, 5: 1}
+ok  eoa_sponsor_entry_signed_by_another_key ['rejected'] {2: 0, 5: 0}
+ok  eoa_sponsor_without_its_entry ['rejected'] {2: 0, 5: 0}
+ok  recovery_leaf_far_above_floor [[1, 1]] {2: 2, 5: 21}
+ok  recovery_leaf_at_floor [[1, 1]] {2: 4, 5: 6}
+ok  recovery_leaf_below_floor ['rejected'] {2: 3, 5: 5}
+ok  recovery_leaf_reused_after_rotation [[1, 1], 'rejected'] {2: 2, 5: 1}
+ok  rotation_after_four_lost_races [[1, 1], 'rejected', [1, 1], 'rejected', [1, 1], 'rejected', [1, 1], 'rejected', [1, 1]] {2: 6, 5: 5}
+ok  rotate_to_recovery_tree [[1, 0]] {2: 0, 5: 0}
+ok  rotate_to_current_tree [[1, 0]] {2: 0, 5: 0}
+ok  rotate_lms_type_4 [[1, 0]] {2: 0, 5: 0}
+ok  rotate_lms_type_10 [[1, 0]] {2: 0, 5: 0}
+ok  rotate_ots_type_5 [[1, 0]] {2: 0, 5: 0}
+ok  rotate_low_bytes_set [[1, 0]] {2: 0, 5: 0}
+ok  rotate_zero_root [[1, 0]] {2: 0, 5: 0}
+ok  new_tree_before_rotation ['rejected'] {2: 0, 5: 0}
+ok  new_tree_q_above_window_at_n0 ['rejected'] {2: 3, 5: 1}
+ok  nonce_below_n0_tampered_storage ['rejected'] {2: 4, 5: 1}
+ok  cross_chain_rotation ['rejected'] {2: 0, 5: 0}
+wrote <scratch>/wt-s1-pre/frame/results/eels-rotation.csv
+{'h': 5, 'w': 2, 'account_a_verify': 87642, 'account_r_operational_verify': 89856, 'operational_overhead': 2214, 'recovery_verify': 90859, 'rotate_frame': 63776, 'rotate_frame_state_gas': 293760, 'second_rotate_frame': 63776, 'second_rotate_frame_state_gas': 97920, 'after_rotation_verify': 95448}
+{'h': 10, 'w': 4, 'account_a_verify': 150014, 'account_r_operational_verify': 152228, 'operational_overhead': 2214, 'recovery_verify': 180465, 'rotate_frame': 63776, 'rotate_frame_state_gas': 293760, 'second_rotate_frame': 63776, 'second_rotate_frame_state_gas': 97920, 'after_rotation_verify': 168233}
+wrote <scratch>/wt-s1-pre/frame/results/eels-rotation-gas.csv
+43 cases, 43 ok

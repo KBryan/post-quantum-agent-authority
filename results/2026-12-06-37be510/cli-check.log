@@ -1,0 +1,13 @@
+keygen exit=0
+{"leaf":0,"nonce":null,"recoveryFloor":0,"reused":false,"sigHash":"0x111111111111111111111111111111111111111111111111111
+{'leaf': 0, 'nonce': None, 'recoveryFloor': 0, 'reused': False, 'sigHash': '0x2222222222222222222222222222222222222222222222222222222222222222'}
+--- status (plain)
+{"error":"EQUIVOCATION: replicas bind leaf 0 to different digests 0x1111111111111111111111111111111111111111111111111111111111111111 and 0x2222222222222222222222222222222222222222222222222222222222222222; refusing to sign"}
+--- status --burn-equivocating-leaves
+['ReplicasRepaired: rewrote 2 diverged replica(s)', 'EquivocatingLeavesBurnt: leaf 0 (0x1111111111111111111111111111111111111111111111111111111111111111 / 0x2222222222222222222222222222222222222222222222222222222222222222); burnt on every replica, never signed again']
+next 1 burnt 1
+--- sign D3
+{'leaf': 1, 'nonce': None, 'recoveryFloor': 0, 'reused': False, 'sigHash': '0x3333333333333333333333333333333333333333333333333333333333333333'}
+--- backup back, plain status
+['RollbackDetected: replicas disagree on next (<scratch>/g1cli.uSwN/p=1, <scratch>/g1cli.uSwN/w=2); continuing from next=2']
+next 2 burnt 1

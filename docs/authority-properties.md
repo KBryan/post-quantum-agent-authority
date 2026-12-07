@@ -390,7 +390,7 @@ A PQAA account acting as payer for *other* senders would need a per-sender names
 
 **Why message-domain separation is not enough.** Two signatures on one leaf over different messages enable forgery, whatever their domains. The signature hash keeps messages apart, but it does not keep leaves apart. `FS_Bug_TwoChains_SeparateStores` shows this.
 
-**Assumption.** Allocation for a key happens in exactly one store (**A-ONESTORE**). The store refuses a copied key directory, but that refusal cannot detect a whole-machine clone (§2 boundary).
+**Assumption.** Allocation for a key happens in exactly one store (**A-ONESTORE**). The store refuses a copied key directory, and a retire must mark every retired replica (G3 option A), but no local check can detect a whole-machine clone, or an empty directory made at a retired replica's path while the original survives elsewhere (§2 boundary; `g3u_recreated_path_is_the_documented_limit`).
 
 **Negative controls:**
 
@@ -487,6 +487,7 @@ The recovery tree is finite and cannot itself be rotated. That is Workstream B, 
 | `FS_Live_NoRot` | `Progress` violated | Yes |
 | `FS_Live_NoFeeFairness` | `Progress` violated | Yes |
 | `FSA_Live_NoMoreTrees`: no further tree can be installed (`MaxTrees` reached) | `Progress` violated. That is the boundary, not an AP6 violation: with no usable recovery, `AP6Live`'s antecedent is false. The model has no budget of recovery-key leaves, so exhaustion of the recovery tree itself is not modelled | Phase 3 |
+| `RR_G5` (`RecoveryRace.tla`, finding G5): an attacker with more operational nonces than the owner has recovery leaves wins every race | `RecoveryUsable` violated: recovery exhausted before any rotation | Phase 8 (`RR_Bound`, `RR_Rebid_Bound` hold; `tla/README.md` §16) |
 
 **Acceptance:**
 
@@ -502,6 +503,8 @@ The recovery tree is finite and cannot itself be rotated. That is Workstream B, 
 **Claim.** No party can change an execution-relevant field of an included transaction beyond what the signer committed to.
 
 **Limit (Phase 5 review, S1).** Under strategy A and on the rotation account, the bytes of an extra signature entry with an empty `msg` are not committed (the canonical hash replaces them by their length), yet execution can read them (`SIGDATACOPY`). A third party can rewrite them, which also changes the transaction hash. The accounts never read those entries, so their authority is unaffected. A frame that trusts such data is not covered by this claim (`frame/eels_phase5_review.py` A1).
+
+**Phase 8.** Every frame account now refuses an empty-`msg` `ARBITRARY` entry after entry 0, which closes S1 (`frame/eels_phase8_s1.py`). S1b, found in Phase 8: under strategy B and on RB's operational path, `D` commits an explicit-`msg` `ARBITRARY` entry's length but not its bytes. B and RB therefore refuse every `ARBITRARY` entry after entry 0, whatever its `msg`. Under the canonical hash (A, R) an explicit-`msg` entry's bytes are committed and it stays allowed. The limit above no longer applies to any account.
 
 ```tla
 AP7_S == \A d : \A i \in 1 .. Len(chain[d]) : LET tx == chain[d][i] IN

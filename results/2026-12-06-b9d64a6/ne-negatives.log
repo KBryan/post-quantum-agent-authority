@@ -1,0 +1,82 @@
+WARNING:T8N:Transaction 0 failed: FrameTransactionExecutionError('VERIFY frame failed')
+WARNING:T8N:Transaction 0 failed: FrameTransactionExecutionError('VERIFY frame failed')
+WARNING:T8N:Transaction 0 failed: NonceMismatchError('nonce too low')
+WARNING:T8N:Transaction 0 failed: FrameTransactionExecutionError('VERIFY frame failed')
+WARNING:T8N:Transaction 0 failed: FrameTransactionExecutionError('VERIFY frame failed')
+WARNING:T8N:Transaction 0 failed: FrameTransactionExecutionError('VERIFY frame failed')
+WARNING:T8N:Transaction 0 failed: FrameTransactionExecutionError('VERIFY frame failed')
+WARNING:T8N:Transaction 0 failed: FrameTransactionExecutionError('VERIFY frame failed')
+WARNING:T8N:Transaction 0 failed: FrameTransactionExecutionError('VERIFY frame failed')
+WARNING:T8N:Transaction 0 failed: FrameTransactionExecutionError('VERIFY frame failed')
+WARNING:T8N:Transaction 0 failed: WrongChainIdError('expected chain_id `99` but got `100`')
+WARNING:T8N:Transaction 0 failed: FrameTransactionExecutionError('VERIFY frame failed')
+WARNING:T8N:Transaction 0 failed: FrameTransactionExecutionError('VERIFY frame failed')
+WARNING:T8N:Transaction 0 failed: FrameTransactionExecutionError('VERIFY frame failed')
+WARNING:T8N:Transaction 0 failed: FrameTransactionExecutionError('VERIFY frame failed')
+WARNING:T8N:Transaction 0 failed: FrameTransactionExecutionError('VERIFY frame failed')
+WARNING:T8N:Transaction 0 failed: FrameTransactionExecutionError('VERIFY frame failed')
+WARNING:T8N:Transaction 0 failed: FrameTransactionExecutionError('VERIFY frame failed')
+WARNING:T8N:Transaction 0 failed: FrameTransactionExecutionError('VERIFY frame failed')
+WARNING:T8N:Transaction 0 failed: FrameTransactionExecutionError('VERIFY frame failed')
+WARNING:T8N:Transaction 0 failed: FrameTransactionExecutionError('VERIFY frame failed')
+WARNING:T8N:Transaction 0 failed: FrameTransactionExecutionError('VERIFY frame failed')
+WARNING:T8N:Transaction 0 failed: FrameTransactionExecutionError('VERIFY frame failed')
+WARNING:T8N:Transaction 0 failed: FrameTransactionExecutionError('VERIFY frame failed')
+WARNING:T8N:Transaction 0 failed: FrameTransactionExecutionError('VERIFY frame failed')
+WARNING:T8N:Transaction 0 failed: FrameTransactionExecutionError('VERIFY frame failed')
+{"case": "a/control_lower_boundary_q8", "expect": "included", "verdict": "valid", "eels": "valid", "pool": "included", "agree": true} 
+{"case": "a/upper_boundary_q11", "expect": "included", "verdict": "valid", "eels": "valid", "pool": "included", "agree": true} 
+{"case": "a/q_below_nonce_range_q7", "expect": "rejected", "verdict": "tx-invalid", "eels": "tx-rejected", "pool": "rejected", "agree": true} Transaction 0x92cab0cae001dec6de384f27acb3e4d83f0468f7693efd763fdc18ec3dae3d61 at index 0 
+{"case": "a/q_above_nonce_range_q12", "expect": "rejected", "verdict": "tx-invalid", "eels": "tx-rejected", "pool": "rejected", "agree": true} Transaction 0xd42b6478117d035c8603212c4a88f2459d2efead98700a0143a7aaae01cb6ac3 at index 0 
+{"case": "a/replay_against_advanced_nonce", "expect": "rejected", "verdict": "tx-invalid", "eels": "tx-rejected", "pool": "rejected", "agree": true} Transaction 0x5de010dcc36c8366cc56dd86e80747847260becc57a938067f96db3b2662921f at index 0 
+{"case": "a/flipped_chain_value", "expect": "rejected", "verdict": "tx-invalid", "eels": "tx-rejected", "pool": "rejected", "agree": true} Transaction 0x0de3b9aa09977aafdc9b0217b0c959367bae27ded828fff36b275c19839b5ac1 at index 0 
+{"case": "a/flipped_randomiser", "expect": "rejected", "verdict": "tx-invalid", "eels": "tx-rejected", "pool": "rejected", "agree": true} Transaction 0x5cea3e86af91fdc005eef69810a36ba1c6c86d739a514609fa70d7986229648e at index 0 
+{"case": "a/flipped_auth_path", "expect": "rejected", "verdict": "tx-invalid", "eels": "tx-rejected", "pool": "rejected", "agree": true} Transaction 0xc264228e1ff00c5450e5905c259d4e50a8cd53cb61ff6902ae00205720623980 at index 0 
+{"case": "a/trailing_byte_committed_length", "expect": "rejected", "verdict": "tx-invalid", "eels": "tx-rejected", "pool": "rejected", "agree": true} Transaction 0x46d4f8eac9e81f3f87420c25818e9d544230d383b196a23131e0a9281987984d at index 0 
+{"case": "a/truncated_byte_committed_length", "expect": "rejected", "verdict": "tx-invalid", "eels": "tx-rejected", "pool": "rejected", "agree": true} Transaction 0xc726f5c24abd395dbf004ed737b358aaf84d20cc04256da18d599a258357b10a at index 0 
+{"case": "a/wrong_tree_root", "expect": "rejected", "verdict": "tx-invalid", "eels": "tx-rejected", "pool": "rejected", "agree": true} Transaction 0x8284576613c78d44c7ac18d2b51732a97d003a80ceeffed46a21caf55c7adda4 at index 0 
+{"case": "a/other_tree_same_parameters", "expect": "rejected", "verdict": "tx-invalid", "eels": "tx-rejected", "pool": "rejected", "agree": true} Transaction 0x477d4d1bd6a41303ce4a44e5a8af75dd3f4aaf6f11605b76463231c412f7253d at index 0 
+{"case": "a/cross_chain_replay", "expect": "rejected", "verdict": "tx-invalid", "eels": "tx-rejected", "pool": "rejected", "agree": true} InvalidTxChainId: Expected 99, got 100.
+{"case": "a/cross_account_replay_same_key", "expect": "rejected", "verdict": "tx-invalid", "eels": "tx-rejected", "pool": "rejected", "agree": true} Transaction 0x3bda432c5cebf36a5854bd17c6154f88dc372ed1e0f4f8a2f23343a34b217036 at index 0 
+{"case": "a/verify_gas_limit_too_low", "expect": "rejected", "verdict": "tx-invalid", "eels": "tx-rejected", "pool": "rejected", "agree": true} Transaction 0x8df649606920c94855d30fc587484895af01075269a704814a9f10749fb711ef at index 0 
+{"case": "a/payer_for_another_sender", "expect": "rejected", "verdict": "tx-invalid", "eels": "tx-rejected", "pool": "rejected", "agree": true} Transaction 0xb587376be4b3adb28bf23195826f7efb830647277c89e13ce7ac35b6c412ac8b at index 0 
+{"case": "b/b_base_max_fee_eq_cap", "expect": "included", "verdict": "valid", "eels": "valid", "pool": "included", "agree": true} 
+{"case": "b/b_same_sig_max_fee_half_cap", "expect": "included", "verdict": "valid", "eels": "valid", "pool": "included", "agree": true} 
+{"case": "b/b_same_sig_priority_fee_changed", "expect": "included", "verdict": "valid", "eels": "valid", "pool": "included", "agree": true} 
+{"case": "b/b_upper_boundary_q11", "expect": "included", "verdict": "valid", "eels": "valid", "pool": "included", "agree": true} 
+{"case": "b/b_max_fee_above_cap", "expect": "rejected", "verdict": "tx-invalid", "eels": "tx-rejected", "pool": "rejected", "agree": true} Transaction 0x41b494f4db5cdf02ca15b42744c624e85b7213a5003e9df16dd987f895b69087 at index 0 
+{"case": "b/b_cap_raised_after_signing", "expect": "rejected", "verdict": "tx-invalid", "eels": "tx-rejected", "pool": "rejected", "agree": true} Transaction 0x1e4d73429174c2391cea6b5c9e78d95363dc62e757a3bf943006efcfb7cfeaa6 at index 0 
+{"case": "b/b_cap_raised_after_signing__control_resigned", "expect": "included", "verdict": "valid", "eels": "valid", "pool": "included", "agree": true} 
+{"case": "b/b_cap_data_31_bytes", "expect": "rejected", "verdict": "tx-invalid", "eels": "tx-rejected", "pool": "rejected", "agree": true} Transaction 0x2e5f65ba3b3e31df43be29946365d132fcb0c8eda11245f2c433457e560cf3bf at index 0 
+{"case": "b/b_sender_frame_value", "expect": "rejected", "verdict": "tx-invalid", "eels": "tx-rejected", "pool": "rejected", "agree": true} Transaction 0xddf63dbe41bf5f3d92ded788411fe15c29ed977faa7c88c4f2c3e4918d994d52 at index 0 
+{"case": "b/b_sender_frame_value__control_resigned", "expect": "included", "verdict": "valid", "eels": "valid", "pool": "included", "agree": true} 
+{"case": "b/b_sender_frame_target", "expect": "rejected", "verdict": "tx-invalid", "eels": "tx-rejected", "pool": "rejected", "agree": true} Transaction 0xfa26b384a5e8c5b757384c589a10b42101d7c0ed838da2a46542a8394d66939d at index 0 
+{"case": "b/b_sender_frame_target__control_resigned", "expect": "included", "verdict": "valid", "eels": "valid", "pool": "included", "agree": true} 
+{"case": "b/b_sender_frame_execution_gas", "expect": "rejected", "verdict": "tx-invalid", "eels": "tx-rejected", "pool": "rejected", "agree": true} Transaction 0x2cfdca095e7e712daccbf47e9031989c304db9cb23b39f52ed9302b290a69072 at index 0 
+{"case": "b/b_sender_frame_execution_gas__control_resigned", "expect": "included", "verdict": "valid", "eels": "valid", "pool": "included", "agree": true} 
+{"case": "b/b_sender_frame_state_gas", "expect": "rejected", "verdict": "tx-invalid", "eels": "tx-rejected", "pool": "rejected", "agree": true} Transaction 0x690f968f021e71f5b5efd09594d4edd2772710c9bbef520cd28dbd97707ed876 at index 0 
+{"case": "b/b_sender_frame_state_gas__control_resigned", "expect": "included", "verdict": "valid", "eels": "valid", "pool": "included", "agree": true} 
+{"case": "b/b_sender_frame_data", "expect": "rejected", "verdict": "tx-invalid", "eels": "tx-rejected", "pool": "rejected", "agree": true} Transaction 0x34b3fd47be3c146e9f0243b82f5f6d1b3cf6d6d19fb6c013ba2978173e7b5f49 at index 0 
+{"case": "b/b_sender_frame_data__control_resigned", "expect": "included", "verdict": "valid", "eels": "valid", "pool": "included", "agree": true} 
+{"case": "b/b_verify_frame_execution_gas", "expect": "rejected", "verdict": "tx-invalid", "eels": "tx-rejected", "pool": "rejected", "agree": true} Transaction 0x2b2590d99fed86e21f1639bd7349640388b50a89278a2b0d41171496c610d634 at index 0 
+{"case": "b/b_verify_frame_execution_gas__control_resigned", "expect": "included", "verdict": "valid", "eels": "valid", "pool": "included", "agree": true} 
+{"case": "b/b_frame_appended", "expect": "rejected", "verdict": "tx-invalid", "eels": "tx-rejected", "pool": "rejected", "agree": true} Transaction 0xffc7c0115174b16be4c8cf08b9724756251e44ba0520c2cbf04f8ef67f872476 at index 0 
+{"case": "b/b_frame_appended__control_resigned", "expect": "included", "verdict": "valid", "eels": "valid", "pool": "included", "agree": true} 
+{"case": "b/b_frame_removed", "expect": "rejected", "verdict": "tx-invalid", "eels": "tx-rejected", "pool": "rejected", "agree": true} Transaction 0x2be74986335b70efb5cb4e5422f9a50b31221ad6adeadacefed29bc16e71911e at index 0 
+{"case": "b/b_frame_removed__control_resigned", "expect": "included", "verdict": "valid", "eels": "valid", "pool": "included", "agree": true} 
+{"case": "b/b_signature_entry_appended", "expect": "rejected", "verdict": "tx-invalid", "eels": "tx-rejected", "pool": "rejected", "agree": true} Transaction 0x2c981472ed62743c79ddaee46310e60995c72667a934b1585fc2de084351d3a1 at index 0 
+{"case": "b/b_signature_entry_appended__control_resigned", "expect": "included", "verdict": "valid", "eels": "valid", "pool": "included", "agree": true}WARNING:T8N:Transaction 0 failed: FrameTransactionExecutionError('VERIFY frame failed')
+WARNING:T8N:Transaction 0 failed: FrameTransactionExecutionError('VERIFY frame failed')
+WARNING:T8N:Transaction 0 failed: FrameTransactionExecutionError('VERIFY frame failed')
+WARNING:T8N:Transaction 0 failed: FrameTransactionExecutionError('VERIFY frame failed')
+WARNING:T8N:Transaction 0 failed: FrameTransactionExecutionError('VERIFY frame failed')
+ 
+{"case": "b/b_q_below_range_q7", "expect": "rejected", "verdict": "tx-invalid", "eels": "tx-rejected", "pool": "rejected", "agree": true} Transaction 0x8ec2031e8feb56ad0987fd35e7959b31ff9ee30529acc7d22b886a5303aab263 at index 0 
+{"case": "b/b_q_above_range_q12", "expect": "rejected", "verdict": "tx-invalid", "eels": "tx-rejected", "pool": "rejected", "agree": true} Transaction 0xe1353a875e18b4b4afa0cc80ed06e79d4dee90db475d9d2287b9cbb5bb251585 at index 0 
+{"case": "b/a_signature_on_b_account", "expect": "rejected", "verdict": "tx-invalid", "eels": "tx-rejected", "pool": "rejected", "agree": true} Transaction 0x06860a1469b327b7f1dd676d0b4a40b57b54904c95f34a35aa4bf0f91dc51cd1 at index 0 
+{"case": "b/b_signature_on_a_account", "expect": "rejected", "verdict": "tx-invalid", "eels": "tx-rejected", "pool": "rejected", "agree": true} Transaction 0x5833b3eaae1fecfdc30e7b1416a829fa7584c936213a4a62595bbf2d7b0aff39 at index 0 
+{"case": "b/a_signature_on_a_account_control", "expect": "included", "verdict": "valid", "eels": "valid", "pool": "included", "agree": true} 
+{"case": "b/b_cross_account_same_key", "expect": "rejected", "verdict": "tx-invalid", "eels": "tx-rejected", "pool": "rejected", "agree": true} Transaction 0x5153ff84e0eda68a413eb62948f3e4d8f00eb64e0d9b73f3eca7ec01db5971bd at index 0 
+{"case": "b/b_cross_account_same_key__control_resigned", "expect": "included", "verdict": "valid", "eels": "valid", "pool": "included", "agree": true} 
+wrote <worktree>/frame/results/nethermind-engine/negatives.json
+50 blocks; disagreements: none

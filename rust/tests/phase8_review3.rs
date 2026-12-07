@@ -74,7 +74,13 @@ fn review3_former_primary_cannot_vouch_for_a_retire() {
     let wc = std::fs::canonicalize(&w).unwrap();
     std::fs::remove_dir_all(&w).unwrap();
     set_witnesses(&p2, &[&p]);
-    let o = OpenOptions { retire_replicas: vec![wc], ..Default::default() };
+    let o = OpenOptions { retire_replicas: vec![wc.clone()], ..Default::default() };
+    // G3 option A: the deleted witness cannot be marked, so the retire is refused first.
+    let r = KeyStore::open_dir_with(&p2, &[], &o);
+    assert!(matches!(&r, Err(Error::RetireUnreachable { .. })), "{:?}", r.err());
+    // An empty directory at its path (its medium destroyed): the former primary still cannot
+    // vouch (the third review).
+    std::fs::create_dir(&wc).unwrap();
     expect_no_witness(KeyStore::open_dir_with(&p2, &[], &o));
 }
 
@@ -122,10 +128,11 @@ fn review3_v2_files_count_no_witness_until_rewritten() {
     let ks = KeyStore::create_dir(&p, &o).unwrap();
     let paths = [sp(&p, &ks), sp(&w1, &ks), sp(&w2, &ks)];
     drop(ks);
-    let primaries = 4 + 4 + std::fs::canonicalize(&p).unwrap().to_str().unwrap().len();
+    // The primaries section, the empty burnt set (v4) and the unbound n0 (v5, one byte).
+    let primaries = 4 + 4 + std::fs::canonicalize(&p).unwrap().to_str().unwrap().len() + 4 + 1;
     let to_v2 = |f: &Path| {
         let b = std::fs::read(f).unwrap();
-        assert_eq!(&b[..8], b"PQAAST03");
+        assert_eq!(&b[..8], b"PQAAST05");
         let mut v2 = b[..b.len() - 32 - primaries].to_vec();
         v2[..8].copy_from_slice(b"PQAAST02");
         let sum: [u8; 32] = Sha256::digest(&v2).into();
@@ -137,10 +144,10 @@ fn review3_v2_files_count_no_witness_until_rewritten() {
     let o = OpenOptions { repair_missing_replicas: vec![w1.clone()], ..Default::default() };
     expect_no_witness(KeyStore::open_dir_with(&p, &[], &o));
 
-    // Rewritten as v3 by an open with nothing missing, the same loss is repairable.
+    // Rewritten as v5 by an open with nothing missing, the same loss is repairable.
     std::fs::copy(&paths[2], &paths[1]).unwrap();
     drop(KeyStore::open_dir(&p, &[]).unwrap());
-    assert_eq!(&std::fs::read(&paths[2]).unwrap()[..8], b"PQAAST03");
+    assert_eq!(&std::fs::read(&paths[2]).unwrap()[..8], b"PQAAST05");
     std::fs::remove_file(&paths[1]).unwrap();
     KeyStore::open_dir_with(&p, &[], &o).unwrap();
 }

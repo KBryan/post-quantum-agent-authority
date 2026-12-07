@@ -174,8 +174,26 @@ fn cli_keygen_without_a_witness_is_refused() {
     }
 }
 
+/// A rotation (frame/recovery_digest_vectors.py, case "rotation") for `frame-sign
+/// --recovery-floor`, written to `dir`; its entry 0 commits an H5/W2 signature's length.
+fn rotation_file(dir: &Path) -> String {
+    let v: Value =
+        serde_json::from_str(include_str!("data/frame_recovery_digest.json")).expect("vectors");
+    let c = v["cases"].as_array().unwrap().iter().find(|c| c["name"] == "rotation").unwrap();
+    let p = dir.join("rotation.json");
+    std::fs::write(&p, c["tx"].to_string()).unwrap();
+    p.to_str().unwrap().to_string()
+}
+
+const RETIRING: &str = "0x0000000500000002010101010101010101010101010101010000000000000000";
+
 /// Every subcommand that opens a key, with the arguments it needs to reach the open.
-fn opening_commands<'a>(plain: &'a str, frame: &'a str, rec: &'a str) -> Vec<Vec<&'a str>> {
+fn opening_commands<'a>(
+    plain: &'a str,
+    frame: &'a str,
+    rec: &'a str,
+    rot: &'a str,
+) -> Vec<Vec<&'a str>> {
     vec![
         vec!["pubkey", "--dir", plain],
         vec!["status", "--dir", plain],
@@ -183,7 +201,17 @@ fn opening_commands<'a>(plain: &'a str, frame: &'a str, rec: &'a str) -> Vec<Vec
         vec!["sign", "--dir", plain, "--leaf", "0", "--digest", DIGEST],
         vec!["sync", "--dir", plain, "--max-used-nonce", "0"],
         vec!["frame-sign", "--dir", frame, "--nonce", "0", "--sig-hash", DIGEST],
-        vec!["frame-sign", "--dir", rec, "--recovery-floor", "0", "--sig-hash", DIGEST],
+        vec![
+            "frame-sign",
+            "--dir",
+            rec,
+            "--recovery-floor",
+            "0",
+            "--retiring-key",
+            RETIRING,
+            "--tx",
+            rot,
+        ],
         vec!["frame-sync", "--dir", frame, "--account-nonce", "1"],
         vec!["frame-rotate-data", "--dir", frame],
     ]
@@ -194,6 +222,7 @@ fn cli_every_opening_command_refuses_then_accepts_the_opt_in() {
     let tmp = tempfile::tempdir().unwrap();
     let (plain, frame, rec) = (tmp.path().join("p"), tmp.path().join("f"), tmp.path().join("r"));
     let (ps, fs, rs) = (plain.to_str().unwrap(), frame.to_str().unwrap(), rec.to_str().unwrap());
+    let rot = rotation_file(tmp.path());
     for (d, extra) in [(ps, &[][..]), (fs, &["--frame-k", "4"]), (rs, &["--recovery"])] {
         let mut args = vec!["keygen", "--dir", d, "--lms", "H5", "--ots", "W2"];
         args.extend_from_slice(extra);
@@ -205,7 +234,7 @@ fn cli_every_opening_command_refuses_then_accepts_the_opt_in() {
     // A reserved leaf, for `sign` below.
     assert!(pqaa(&["reserve", "--dir", ps, "--insecure-no-witness"]).status.success());
     let dirs = [&plain, &frame, &rec];
-    for cmd in opening_commands(ps, fs, rs) {
+    for cmd in opening_commands(ps, fs, rs, &rot) {
         let before: Vec<_> = dirs.iter().map(|d| snapshot(d)).collect();
         let out = pqaa(&cmd);
         assert_eq!(out.status.code(), Some(1), "{cmd:?}: {}", stderr(&out));
@@ -213,7 +242,7 @@ fn cli_every_opening_command_refuses_then_accepts_the_opt_in() {
         let after: Vec<_> = dirs.iter().map(|d| snapshot(d)).collect();
         assert_eq!(after, before, "{cmd:?} wrote nothing");
     }
-    for mut cmd in opening_commands(ps, fs, rs) {
+    for mut cmd in opening_commands(ps, fs, rs, &rot) {
         cmd.push("--insecure-no-witness");
         let out = pqaa(&cmd);
         assert!(out.status.success(), "{cmd:?}: {}", stderr(&out));

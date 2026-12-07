@@ -1,0 +1,37 @@
+{'h': 5, 'w': 2, 'sig_bytes': 4464, 'kind': 'operational', 'generation': 0, 'leaf': 4, 'verify_gas': 94747, 'second_frame_gas': 3000, 'second_frame_state_gas': 0, 'receipt_gas': 304746}
+{'h': 5, 'w': 2, 'sig_bytes': 4464, 'kind': 'rotation', 'generation': 1, 'leaf': 0, 'verify_gas': 93623, 'second_frame_gas': 61776, 'second_frame_state_gas': 293760, 'receipt_gas': 600954}
+{'h': 5, 'w': 2, 'sig_bytes': 4464, 'kind': 'operational', 'generation': 1, 'leaf': 0, 'verify_gas': 89926, 'second_frame_gas': 3000, 'second_frame_state_gas': 0, 'receipt_gas': 304746}
+{'h': 5, 'w': 2, 'sig_bytes': 4464, 'kind': 'rotation', 'generation': 2, 'leaf': 1, 'verify_gas': 98444, 'second_frame_gas': 61776, 'second_frame_state_gas': 97920, 'receipt_gas': 405114}
+{'h': 5, 'w': 2, 'sig_bytes': 4464, 'kind': 'operational', 'generation': 2, 'leaf': 0, 'verify_gas': 89125, 'second_frame_gas': 3000, 'second_frame_state_gas': 0, 'receipt_gas': 304746}
+{'h': 5, 'w': 2, 'sig_bytes': 4464, 'kind': 'rotation', 'generation': 3, 'leaf': 2, 'verify_gas': 102449, 'second_frame_gas': 61776, 'second_frame_state_gas': 97920, 'receipt_gas': 405114}
+{'h': 5, 'w': 2, 'sig_bytes': 4464, 'kind': 'operational', 'generation': 3, 'leaf': 0, 'verify_gas': 97936, 'second_frame_gas': 3000, 'second_frame_state_gas': 0, 'receipt_gas': 304746}
+{'h': 5, 'w': 2, 'sig_bytes': 4464, 'kind': 'rotation', 'generation': 4, 'leaf': 3, 'verify_gas': 98459, 'second_frame_gas': 61776, 'second_frame_state_gas': 97920, 'receipt_gas': 405114}
+{'h': 5, 'w': 2, 'sig_bytes': 4464, 'kind': 'operational', 'generation': 4, 'leaf': 0, 'verify_gas': 90727, 'second_frame_gas': 3000, 'second_frame_state_gas': 0, 'receipt_gas': 304746}
+{'h': 5, 'w': 2, 'sig_bytes': 4464, 'kind': 'rotation', 'generation': 5, 'leaf': 4, 'verify_gas': 94439, 'second_frame_gas': 61776, 'second_frame_state_gas': 97920, 'receipt_gas': 405114}
+{'h': 5, 'w': 2, 'sig_bytes': 4464, 'kind': 'operational', 'generation': 5, 'leaf': 0, 'verify_gas': 98737, 'second_frame_gas': 3000, 'second_frame_state_gas': 0, 'receipt_gas': 304746}
+{'h': 5, 'w': 2, 'sig_bytes': 4464, 'kind': 'rotation', 'generation': 6, 'leaf': 5, 'verify_gas': 95255, 'second_frame_gas': 61776, 'second_frame_state_gas': 97920, 'receipt_gas': 405114}
+{'h': 5, 'w': 2, 'sig_bytes': 4464, 'kind': 'operational', 'generation': 6, 'leaf': 0, 'verify_gas': 96334, 'second_frame_gas': 3000, 'second_frame_state_gas': 0, 'receipt_gas': 304746}
+{'h': 5, 'w': 2, 'sig_bytes': 4464, 'kind': 'rotation', 'generation': 7, 'leaf': 6, 'verify_gas': 103265, 'second_frame_gas': 61776, 'second_frame_state_gas': 97920, 'receipt_gas': 405114}
+{'h': 5, 'w': 2, 'sig_bytes': 4464, 'kind': 'operational', 'generation': 7, 'leaf': 0, 'verify_gas': 90727, 'second_frame_gas': 3000, 'second_frame_state_gas': 0, 'receipt_gas': 304746}
+{'h': 5, 'w': 2, 'sig_bytes': 4464, 'kind': 'rotation', 'generation': 8, 'leaf': 7, 'verify_gas': 95270, 'second_frame_gas': 61776, 'second_frame_state_gas': 97920, 'receipt_gas': 405114}
+{'h': 5, 'w': 2, 'sig_bytes': 4464, 'kind': 'operational', 'generation': 8, 'leaf': 0, 'verify_gas': 93931, 'second_frame_gas': 3000, 'second_frame_state_gas': 0, 'receipt_gas': 304746}
+{'h': 5, 'w': 2, 'kind': 'block', 'generation': 8, 'receipt_gas': 5200266, 'nonzero_slots': 14, 'slots_above_5': 8}
+{'h': 10, 'w': 4, 'sig_bytes': 2512, 'kind': 'operational', 'generation': 0, 'leaf': 4, 'verify_gas': 144303, 'second_frame_gas': 3000, 'second_frame_state_gas': 0, 'receipt_gas': 206545}
+{'h': 10, 'w': 4, 'sig_bytes': 2512, 'kind': 'rotation', 'generation': 1, 'leaf': 0, 'verify_gas': 172015, 'second_frame_gas': 61776, 'second_frame_state_gas': 293760, 'receipt_gas': 582425}
+{'h': 10, 'w': 4, 'sig_bytes': 2512, 'kind': 'operational', 'generation': 1, 'leaf': 0, 'verify_gas': 152298, 'second_frame_gas': 3000, 'second_frame_state_gas': 0, 'receipt_gas': 214540}
+{'h': 10, 'w': 4, 'sig_bytes': 2512, 'kind': 'rotation', 'generation': 2, 'leaf': 1, 'verify_gas': 160015, 'second_frame_gas': 61776, 'second_frame_state_gas': 97920, 'receipt_gas': 374585}
+{'h': 10, 'w': 4, 'sig_bytes': 2512, 'kind': 'operational', 'generation': 2, 'leaf': 0, 'verify_gas': 164313, 'second_frame_gas': 3000, 'second_frame_state_gas': 0, 'receipt_gas': 226555}
+{'h': 10, 'w': 4, 'sig_bytes': 2512, 'kind': 'rotation', 'generation': 3, 'leaf': 2, 'verify_gas': 164020, 'second_frame_gas': 61776, 'second_frame_state_gas': 97920, 'receipt_gas': 378590}
+{'h': 10, 'w': 4, 'sig_bytes': 2512, 'kind': 'operational', 'generation': 3, 'leaf': 0, 'verify_gas': 160308, 'second_frame_gas': 3000, 'second_frame_state_gas': 0, 'receipt_gas': 222550}
+{'h': 10, 'w': 4, 'sig_bytes': 2512, 'kind': 'rotation', 'generation': 4, 'leaf': 3, 'verify_gas': 148015, 'second_frame_gas': 61776, 'second_frame_state_gas': 97920, 'receipt_gas': 362585}
+{'h': 10, 'w': 4, 'sig_bytes': 2512, 'kind': 'operational', 'generation': 4, 'leaf': 0, 'verify_gas': 132273, 'second_frame_gas': 3000, 'second_frame_state_gas': 0, 'receipt_gas': 194515}
+{'h': 10, 'w': 4, 'sig_bytes': 2512, 'kind': 'rotation', 'generation': 5, 'leaf': 4, 'verify_gas': 180040, 'second_frame_gas': 61776, 'second_frame_state_gas': 97920, 'receipt_gas': 394610}
+{'h': 10, 'w': 4, 'sig_bytes': 2512, 'kind': 'operational', 'generation': 5, 'leaf': 0, 'verify_gas': 160308, 'second_frame_gas': 3000, 'second_frame_state_gas': 0, 'receipt_gas': 222550}
+{'h': 10, 'w': 4, 'sig_bytes': 2512, 'kind': 'rotation', 'generation': 6, 'leaf': 5, 'verify_gas': 184060, 'second_frame_gas': 61776, 'second_frame_state_gas': 97920, 'receipt_gas': 398630}
+{'h': 10, 'w': 4, 'sig_bytes': 2512, 'kind': 'operational', 'generation': 6, 'leaf': 0, 'verify_gas': 144288, 'second_frame_gas': 3000, 'second_frame_state_gas': 0, 'receipt_gas': 206530}
+{'h': 10, 'w': 4, 'sig_bytes': 2512, 'kind': 'rotation', 'generation': 7, 'leaf': 6, 'verify_gas': 180055, 'second_frame_gas': 61776, 'second_frame_state_gas': 97920, 'receipt_gas': 394625}
+{'h': 10, 'w': 4, 'sig_bytes': 2512, 'kind': 'operational', 'generation': 7, 'leaf': 0, 'verify_gas': 160308, 'second_frame_gas': 3000, 'second_frame_state_gas': 0, 'receipt_gas': 222550}
+{'h': 10, 'w': 4, 'sig_bytes': 2512, 'kind': 'rotation', 'generation': 8, 'leaf': 7, 'verify_gas': 172060, 'second_frame_gas': 61776, 'second_frame_state_gas': 97920, 'receipt_gas': 386630}
+{'h': 10, 'w': 4, 'sig_bytes': 2512, 'kind': 'operational', 'generation': 8, 'leaf': 0, 'verify_gas': 168318, 'second_frame_gas': 3000, 'second_frame_state_gas': 0, 'receipt_gas': 230560}
+{'h': 10, 'w': 4, 'kind': 'block', 'generation': 8, 'receipt_gas': 4240375, 'nonzero_slots': 14, 'slots_above_5': 8}
+wrote <out>/eels/eels-rotation-sequence.csv

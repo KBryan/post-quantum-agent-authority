@@ -1,0 +1,10 @@
+rust-fmt                     exit=0                        1s
+rust-clippy                  exit=0                        5s
+rust-test-release            exit=0                       53s
+rust-kill-boundaries         exit=0                       12s
+forge-fmt                    exit=0                        0s
+forge-test                   exit=0                       20s
+forge-gasbench               exit=0                        3s
+rust-build-release           exit=0                        5s
+forge-ffi                    exit=0                        2s
+done

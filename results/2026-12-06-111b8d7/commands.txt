@@ -1,0 +1,9 @@
+# Model at 111b8d7 (tla/RecoveryDrec.tla, configurations from tla/gen_rd.py), run in a detached worktree:
+git worktree add --detach <scratch>/wt-rd-run 111b8d7
+cd <scratch>/wt-rd-run/tla
+# Each configuration through tla/run.sh, capped at 30 minutes (mandate §2.5); TLA2TOOLS = TLC 2026.12.06.191047
+# (rev 5073dc5), JDK 17. The cap kills the process group at 1800 s; no run came near it (all under 2 s).
+for c in RD_NonceFree RD_NonceFree_L RD_NonceFree_TwoSigs RD_Can_LateRotation RD_Bug_NoEpoch RD_Canonical RD_Canonical_Rebid; do
+  python3 tlc_cap.py RecoveryDrec $c      # = ./run.sh RecoveryDrec $c with the cap
+done
+# The .out files were copied here and into tla/results/ of the PR branch; the worktree was removed.

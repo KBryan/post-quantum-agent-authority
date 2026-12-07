@@ -1,0 +1,13 @@
+WARNING:T8N:Transaction 0 failed: FrameTransactionExecutionError('VERIFY frame failed')
+WARNING:T8N:Transaction 1 failed: FrameTransactionExecutionError('VERIFY frame failed')
+{"case": "unchanged: the SSTORE-in-VERIFY transaction", "verdict": "tx-invalid", "control": "valid", "agree": true, "ok": true} Transaction 0x6cd4cfef689a900cd513ea92c6cfa6f5cb1a16c52083d01176956ef5
+{"case": "baseFeePerGas + 1, hash recomputed", "verdict": "other-invalid", "control": "other-invalid", "agree": false, "ok": true} InvalidBaseFeePerGas: Does not match calculated. Expected 875000000, g
+{"case": "timestamp + 1, hash recomputed", "verdict": "other-invalid", "control": "other-invalid", "agree": false, "ok": true} InvalidBlockLevelAccessList: Storage access for 0x000f3df6d732807ef131
+{"case": "gasLimit x 2, hash recomputed", "verdict": "other-invalid", "control": "other-invalid", "agree": false, "ok": true} InvalidGasLimit: Gas limit is not correct.
+{"case": "extraData 33 bytes, hash recomputed", "verdict": "other-invalid", "control": "other-invalid", "agree": false, "ok": true} InvalidExtraData: Extra data in header is not valid.
+{"case": "two transactions, EELS rejects index 1", "verdict": "tx-invalid", "control": "valid", "agree": true, "ok": true} Transaction 0x6cd4cfef689a900cd513ea92c6cfa6f5cb1a16c52083d01176956ef5
+{"case": "synthetic: names index 0", "verdict": "tx-invalid", "control": null, "agree": false, "ok": true} Transaction 0x28cfe0f8ced02779c4161bcc2412eefa649bfd45745ba081361c19dc
+{"case": "synthetic: index 1 with the other hash", "verdict": "tx-invalid-wrong-hash", "control": null, "agree": false, "ok": true} Transaction 0x28cfe0f8ced02779c4161bcc2412eefa649bfd45745ba081361c19dc
+{"case": "synthetic: a header error", "verdict": "other-invalid", "control": null, "agree": false, "ok": true} InvalidGasUsed: x
+wrote <worktree>/frame/results/nethermind-engine/selftest.json
+9 checks; failures: none

@@ -293,7 +293,10 @@ changed computation is refused even if its identifier was not changed.
   or burnt (`burn_reserved`). Either is safe, because binding happens before signing.
 - **Open/recovery:** load every replica and take `next = max(next_r)`. The bound-digest
   map is the union of all replicas. If two replicas record different digests for the
-  same leaf, the store MUST refuse to sign (`Equivocation`). A leaf stays `Reserved` only if
+  same leaf, the store MUST refuse to sign (`Equivocation`), until an operator-requested open
+  burns that leaf: it is then recorded as burnt on every replica before anything else
+  happens, and never bound or signed again. A leaf any replica records as burnt MUST stay
+  burnt in every merge, whatever another replica binds it to (Phase 8, G1). A leaf stays `Reserved` only if
   every replica records it as `Reserved`; a leaf that one replica has `Reserved` and another
   has `Free` or `Burnt` MUST be burnt, never reassigned. The disagreeing replica may have
   been rolled back past a binding that no other replica saw, and binding the leaf to another

@@ -1,0 +1,10 @@
+    Finished `release` profile [optimized] target(s) in 0.08s
+     Running tests/kill_boundaries.rs (target/crash-points/release/deps/kill_boundaries-8d9e622d85194228)
+
+running 3 tests
+test frame_sign_killed_at_every_boundary ... ok
+test recovery_sign_killed_at_every_boundary ... ok
+test sign_killed_at_every_boundary ... ok
+
+test result: ok. 3 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 5.12s
+

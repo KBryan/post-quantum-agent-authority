@@ -1,0 +1,4 @@
+WARNING:T8N:Transaction 1 failed: FrameTransactionExecutionError('VERIFY frame failed')
+BAD G5R_failing_rotation_refused_at_every_nonce got ([[1, 1], [1, 0], [1, 0], [1, 0], [1, 0]], True, 1, 6) expected ([[1, 1], 'rejected', 'rejected', 'rejected', 'rejected'], True, 1, 2)
+ok  CTRL_landed_rotation_not_replayable got ([[1, 1], 'rejected'], 2) expected ([[1, 1], 'rejected'], 2)
+1/2 as expected

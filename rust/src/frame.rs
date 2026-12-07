@@ -255,6 +255,15 @@ impl FrameTx {
         Ok(keccak256(&self.signing_payload()?))
     }
 
+    /// The fee cap of a recovery transaction: frame 0's data is `RECOVERY_TAG || cap`.
+    pub fn recovery_cap(&self) -> Option<U256> {
+        let d = &self.frames.first()?.data;
+        if d.len() != 64 || d[..32] != RECOVERY_TAG {
+            return None;
+        }
+        d[32..].try_into().ok()
+    }
+
     /// Strategy B: the fee-agnostic digest `D` that `frame/yul/PqaaFrameAccountB.yul` verifies
     /// (frame/STRATEGY_B.md). One 32-byte word per item:
     ///
@@ -272,6 +281,23 @@ impl FrameTx {
         if self.nonce == u64::MAX {
             return Err(FrameError::NonceTooHigh);
         }
+        let mut nonce = [0u8; 32];
+        nonce[24..].copy_from_slice(&self.nonce.to_be_bytes());
+        self.digest_with(&FEE_AGNOSTIC_TAG, &nonce)
+    }
+
+    /// The recovery digest `Drec` that `PqaaFrameAccountR` and `PqaaFrameAccountRB` verify on
+    /// their recovery path (G5 option 3, docs/phase8-g5-option3-design.md): `D` with tag
+    /// [`RECOVERY_DIGEST_TAG`] and, in place of the nonce, `retiring`, the account's slot 0 (the
+    /// operational key the rotation retires). The nonce and the fees are not in it, so the
+    /// same signature serves at any nonce and fee until a rotation changes slot 0; the fee
+    /// bound is the cap in frame 0's data (`RECOVERY_TAG || cap`), which `Drec` commits.
+    pub fn recovery_digest(&self, retiring: &[u8; 32]) -> Result<[u8; 32], FrameError> {
+        self.digest_with(&RECOVERY_DIGEST_TAG, retiring)
+    }
+
+    /// `D`'s words, with `tag` first and `word4` as the fourth word.
+    fn digest_with(&self, tag: &[u8; 32], word4: &[u8; 32]) -> Result<[u8; 32], FrameError> {
         let word_u64 = |v: u64| {
             let mut w = [0u8; 32];
             w[24..].copy_from_slice(&v.to_be_bytes());
@@ -283,10 +309,10 @@ impl FrameTx {
             w
         };
         let mut buf: Vec<u8> = Vec::new();
-        buf.extend_from_slice(&FEE_AGNOSTIC_TAG);
+        buf.extend_from_slice(tag);
         buf.extend_from_slice(&word_u64(self.chain_id));
         buf.extend_from_slice(&word_addr(&self.sender));
-        buf.extend_from_slice(&word_u64(self.nonce));
+        buf.extend_from_slice(word4);
         buf.extend_from_slice(&word_u64(self.frames.len() as u64));
         for fr in &self.frames {
             buf.extend_from_slice(&word_u64(fr.mode as u64));
@@ -353,6 +379,12 @@ impl FrameTx {
 pub const FEE_AGNOSTIC_TAG: [u8; 32] = [
     0x95, 0xca, 0xa9, 0x38, 0x1f, 0x0b, 0xc1, 0x28, 0xf5, 0x71, 0xb1, 0x4e, 0xa4, 0x95, 0x0d, 0xd3,
     0x43, 0x7e, 0x96, 0x49, 0xe2, 0xb8, 0x99, 0x0b, 0x0b, 0x50, 0xb7, 0xfd, 0x91, 0x29, 0x4d, 0x12,
+];
+
+/// `keccak256("PQAA frame transaction, recovery digest, v1")`: the tag of `Drec`.
+pub const RECOVERY_DIGEST_TAG: [u8; 32] = [
+    0x6d, 0xfd, 0x76, 0x5b, 0x92, 0x58, 0x05, 0xb8, 0x78, 0xd1, 0x3e, 0x1d, 0x90, 0x6f, 0xea, 0x08,
+    0x90, 0x6e, 0xb2, 0x8a, 0x4f, 0x45, 0x40, 0xb5, 0x97, 0x61, 0x18, 0x2b, 0x8c, 0x65, 0x5c, 0x07,
 ];
 
 // ---------------------------------------------------------------------------------------
@@ -491,8 +523,11 @@ impl FrameTx {
 // Rotation (PqaaFrameAccountR, frame/ROTATION.md)
 // ---------------------------------------------------------------------------------------
 
-/// `keccak256("PQAA frame account: recovery approval, v1")`: the data of a VERIFY frame that
-/// asks `PqaaFrameAccountR` for its recovery path.
+/// `keccak256("PQAA frame account: recovery approval, v1")`: the first word of the data of a
+/// VERIFY frame that asks `PqaaFrameAccountR` or `PqaaFrameAccountRB` for its recovery path.
+/// The data is `RECOVERY_TAG || cap` (64 bytes, G5 option 3); the account requires
+/// `maxFee <= cap` and verifies [`FrameTx::recovery_digest`]. The 32-byte form of before is
+/// refused.
 pub const RECOVERY_TAG: [u8; 32] = [
     0xfd, 0x63, 0x97, 0xc7, 0x3c, 0xdc, 0x4a, 0xb6, 0x02, 0x92, 0x2d, 0xa2, 0x3a, 0x7c, 0xca, 0x58,
     0xc8, 0xa7, 0x54, 0xa8, 0x94, 0x3f, 0x31, 0x27, 0x1c, 0x8d, 0xa7, 0x56, 0xa3, 0x54, 0xab, 0x98,
@@ -515,17 +550,29 @@ pub fn rotate_data(pk: &crate::lms::LmsPublicKey) -> Vec<u8> {
 
 impl FrameTx {
     /// `Ok` if this transaction has the shape `PqaaFrameAccountR` accepts from its recovery
-    /// key: frame 0 a VERIFY frame on the sender whose data is [`RECOVERY_TAG`]; optionally
-    /// frame 1 a VERIFY frame on another account (a sponsor paying for the rotation); and as
-    /// the last frame a SENDER frame on the sender calling `rotate` (68 bytes). The account
-    /// checks the same and more; a recovery signer refuses anything else rather than spend a
-    /// leaf on it.
+    /// key: frame 0 a VERIFY frame on the sender whose data is `RECOVERY_TAG || cap`, with
+    /// `maxFee <= cap`; optionally frame 1 a VERIFY frame on another account (a sponsor paying
+    /// for the rotation); as the last frame a SENDER frame on the sender calling `rotate` (68
+    /// bytes); and no ARBITRARY signature entry after entry 0, since `Drec` does not commit
+    /// such an entry's bytes (S1b). The account checks the same and more; a recovery signer
+    /// refuses anything else rather than spend a leaf on it.
     pub fn check_rotation(&self) -> Result<(), String> {
         let on_sender = |f: &Frame| f.target.is_none_or(|t| t == self.sender);
         let first = self.frames.first().ok_or("no frames")?;
-        if !(first.mode == 1 && on_sender(first) && first.data == RECOVERY_TAG) {
+        if !(first.mode == 1 && on_sender(first)) {
+            return Err("frame 0 is not a VERIFY frame on the sender".into());
+        }
+        let cap = self.recovery_cap().ok_or(
+            "frame 0's data is not RECOVERY_TAG || cap (64 bytes; the 32-byte recovery frame \
+             is no longer accepted)",
+        )?;
+        if self.max_fee > cap {
+            return Err("maxFee is above the cap in frame 0's data".into());
+        }
+        if self.signatures.iter().skip(1).any(|s| s.scheme == 0) {
             return Err(
-                "frame 0 is not a VERIFY frame on the sender carrying the recovery tag".into()
+                "an ARBITRARY signature entry after entry 0 (Drec does not commit its bytes)"
+                    .into(),
             );
         }
         match self.frames.len() {
@@ -585,6 +632,10 @@ impl WindowBy {
     }
 }
 
+fn is_false(b: &bool) -> bool {
+    !*b
+}
+
 /// Binding of a frame-transaction key: `K` leaves per nonce from nonce `n0` for an operational
 /// key. For a recovery key (`windowBy: recoveryFloor`) the window is the account's
 /// `[floor, capacity)`, and `K`, `n0` are unused (1 and 0). `key.json` written before recovery
@@ -593,9 +644,15 @@ impl WindowBy {
 #[serde(rename_all = "camelCase", deny_unknown_fields)]
 pub struct FrameParams {
     pub keys_per_nonce: u32,
+    /// `n0`. Unused (0) when `n0_at_first_signature` is set.
     pub start_nonce: u64,
     #[serde(default, skip_serializing_if = "WindowBy::is_nonce")]
     pub window_by: WindowBy,
+    /// G4 (Phase 8): `n0` is not known at keygen (a key installed by a rotation, which can land
+    /// at any nonce). The first signature binds it to the chain's `n0`, durably and in the same
+    /// write as its leaf, and it never changes after that (the state file holds it, v5).
+    #[serde(default, skip_serializing_if = "is_false")]
+    pub n0_at_first_signature: bool,
 }
 
 impl FrameParams {
@@ -619,6 +676,11 @@ impl FrameParams {
     pub fn nonce_of(&self, leaf: u32) -> u64 {
         self.start_nonce + (leaf / self.keys_per_nonce.max(1)) as u64
     }
+
+    /// These parameters with `n0` set (for a key that binds `n0` at its first signature).
+    pub fn with_start_nonce(self, n0: u64) -> Self {
+        Self { start_nonce: n0, ..self }
+    }
 }
 
 #[cfg(test)]
@@ -632,6 +694,14 @@ mod tests {
         assert_eq!(
             super::ROTATE_SELECTOR,
             crate::eip712::keccak256(b"rotate(bytes32,bytes32)")[..4]
+        );
+    }
+
+    #[test]
+    fn recovery_digest_tag() {
+        assert_eq!(
+            super::RECOVERY_DIGEST_TAG,
+            crate::eip712::keccak256(b"PQAA frame transaction, recovery digest, v1")
         );
     }
 
@@ -670,17 +740,32 @@ mod tests {
 
     #[test]
     fn window_bounds() {
-        let p = FrameParams { keys_per_nonce: 4, start_nonce: 0, window_by: WindowBy::Nonce };
+        let p = FrameParams {
+            keys_per_nonce: 4,
+            start_nonce: 0,
+            window_by: WindowBy::Nonce,
+            n0_at_first_signature: false,
+        };
         assert_eq!(p.window(0, 32), Some((0, 4)));
         assert_eq!(p.window(2, 32), Some((8, 12)));
         assert_eq!(p.window(7, 32), Some((28, 32)));
         assert_eq!(p.window(8, 32), None); // tree exhausted
         assert_eq!(p.window(u64::MAX, 1 << 25), None); // no overflow into range
-        let p = FrameParams { keys_per_nonce: 4, start_nonce: 10, window_by: WindowBy::Nonce };
+        let p = FrameParams {
+            keys_per_nonce: 4,
+            start_nonce: 10,
+            window_by: WindowBy::Nonce,
+            n0_at_first_signature: false,
+        };
         assert_eq!(p.window(9, 32), None); // before the tree was installed
         assert_eq!(p.window(10, 32), Some((0, 4)));
         assert_eq!(p.nonce_of(5), 11);
-        let p = FrameParams { keys_per_nonce: 0, start_nonce: 0, window_by: WindowBy::Nonce };
+        let p = FrameParams {
+            keys_per_nonce: 0,
+            start_nonce: 0,
+            window_by: WindowBy::Nonce,
+            n0_at_first_signature: false,
+        };
         assert_eq!(p.window(0, 32), None);
     }
 

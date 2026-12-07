@@ -40,7 +40,7 @@ is 1 (2 for usage errors).
 
 ```
 pqaa keygen  --dir D --witness W [--witness W]... [--lms H10] [--ots W4] [--reserved-tail N]  -> {publicKey,keyId,h,w,...}
-             [--frame-k K [--frame-n0 N]]                                         (EIP-8141 frame key, below)
+             [--frame-k K [--frame-n0 N | --frame-n0-at-first-signature]]         (EIP-8141 frame key, below)
              [--recovery]                                                         (recovery key, below)
 pqaa pubkey  --dir D                                                              -> {publicKey,keyId,h,w,...}
 pqaa reserve --dir D [--witness W]... [--for-rotation]                            -> {leaf}
@@ -50,12 +50,12 @@ pqaa status  --dir D            pqaa sync --dir D --max-used-nonce N            
 pqaa vectors --out FILE
 pqaa digest execute|approve|grant|revoke|rotate --chain-id N --account 0x.. --grant-id N --nonce N --deadline N <op fields>
 pqaa frame-hash --tx FILE [--strategy a|b]                                        -> {sigHash,strategy}
-pqaa frame-sign --dir D (--tx FILE [--strategy a|b] | --nonce N --sig-hash 0x..) [--witness W]...
-                                                                                  -> {nonce,sigHash,leaf,reused,signature}
-pqaa frame-sign --dir D --recovery-floor F (--tx FILE | --sig-hash 0x..) [--witness W]...  (recovery key)
-                                                                                  -> {recoveryFloor,nonce,sigHash,leaf,reused,signature}
+pqaa frame-sign --dir D (--tx FILE [--strategy a|b] | --nonce N --sig-hash 0x..) [--n0 N] [--witness W]...
+                                                                                  -> {nonce,n0,sigHash,leaf,reused,signature}
+pqaa frame-sign --dir D --recovery-floor F --retiring-key 0x.. --tx FILE [--witness W]...  (recovery key)
+                                                                                  -> {recoveryFloor,retiringKey,nonce,recoveryDigest,leaf,reused,signature}
 pqaa frame-sync --dir D (--account-nonce N | --recovery-floor F) [--witness W]...  -> {next,burnt}
-pqaa frame-rotate-data --dir D [--witness W]...                                   -> {data,startNonce}
+pqaa frame-rotate-data --dir D [--witness W]...                                   -> {data,startNonce,n0AtFirstSignature}
 ```
 
 `status` and `sync` also take `--repair-missing-replica DIR` (repeatable), for a replica
@@ -113,9 +113,9 @@ decimal string because for L > 1 it can reach 200 bits.
 | Where | File | Contents | Mode |
 |---|---|---|---|
 | primary | `seed.bin` | `"PQAASD01" ‖ u32 lms ‖ u32 ots ‖ I ‖ SEED` | 0600 |
-| primary | `key.json` | `version` (2), the signing `context`, params, publicKey, keyId, reservedTail, witness paths, and for a frame key `frame: {keysPerNonce, startNonce}`. Written **last** at keygen | 0644 |
+| primary | `key.json` | `version` (2), the signing `context`, params, publicKey, keyId, reservedTail, witness paths, and for a frame key `frame: {keysPerNonce, startNonce[, windowBy][, n0AtFirstSignature]}`. Written **last** at keygen | 0644 |
 | primary | `tree.cache` | `"PQAATR01" ‖ u32 lms ‖ I ‖ nodes[1..2^(h+1))` | 0600 |
-| every replica | `state-<keyId>.bin` | `"PQAAST02" ‖ keyId ‖ u32 next ‖ reserved set ‖ bound map ‖ replica set ‖ SHA-256 checksum` (v1, `"PQAAST01"` without the replica set, is still read and rewritten as v2) | 0600 |
+| every replica | `state-<keyId>.bin` | `"PQAAST05" ‖ keyId ‖ u32 next ‖ reserved set ‖ bound map ‖ replica set ‖ recorded primaries ‖ burnt set ‖ u8 has_n0 ‖ (u64 n0)? ‖ SHA-256 checksum` (v5, Phase 8 G4: the `n₀` a first-signature frame key bound). v1 (`"PQAAST01"`, no replica set), v2 (`"PQAAST02"`, no recorded primaries), v3 (`"PQAAST03"`, no burnt set) and v4 (`"PQAAST04"`, no `n₀`) are still read and rewritten as v5. In the merge a recorded `n₀` wins over none, and two different values are refused (`StartNonceConflict`) | 0600 |
 | every replica | `.pqaa.lock` | `flock` target | |
 
 Witness directories are recorded in `key.json` at keygen, and every later open uses
@@ -131,12 +131,13 @@ the canonical paths of the replicas it was written to (spec §7.3, "Recorded rep
 If a replica recorded by any reachable replica is not configured, because it was deleted
 from `key.json` or a witness added with `--witness` was left off, every operation fails with
 `ReplicaDropped` and writes nothing. Pass the replica again, or add it to `key.json`'s
-`witnesses`. If it is really gone (or has moved), run `pqaa status --retire-replica DIR`
+`witnesses`. If it is really gone (or has moved), run `pqaa status --retire-replica DIR`, with
+`DIR` reachable (below),
 (`OpenOptions::retire_replicas`) once; like the repair flag it applies to that open only and
 is not taken by the commands that hand out leaves or signatures. A copied key directory
 refuses to open for the same reason (it records the original primary).
 
-Two rules make retiring safe (Phase 8, R2 and R3a):
+Three rules make retiring safe (Phase 8, R2, R3a and G3 option A):
 
 - **A recorded witness must survive.** Retiring shrinks the set of replicas the store reads,
   so, as for a repair, a recorded witness that stays configured must still have its state
@@ -155,6 +156,16 @@ Two rules make retiring safe (Phase 8, R2 and R3a):
   nothing. So a retired witness can never vouch for a later repair (`review_f2_*`,
   `review3_deleting_a_tombstone_*`), and an original store retired from a copy stops at its
   next operation (Phase 5 G3, now `g3_copy_and_retire_is_refused`).
+- **Only a replica the open can mark is retired** (G3 option A, `docs/phase8-g3-design.md`).
+  `--retire-replica DIR` is refused with `RetireUnreachable`, before anything is read or
+  written, unless `DIR` exists. A replica that cannot be reached when it is retired (an
+  unmounted disk, another host) would get no tombstone, and if it came back it would be a
+  second store for the seed (`g3u_retiring_unreachable_originals_is_refused`). Make it
+  reachable and retry. **Only if its medium is destroyed**, create an empty directory at
+  exactly its recorded path (`pqaa status` lists it) and retire that; the open marks it. That
+  `mkdir` is your statement that no copy of the directory survives anywhere: if the original
+  comes back (another host, a disk mounted over the new directory), the key forks, and no
+  local check can see it (`g3u_recreated_path_is_the_documented_limit`; A-ONESTORE).
 - **A former primary is never a witness.** State files (format v3) record every replica ever
   recorded as the primary. Such a replica never counts as the surviving witness, whatever it
   is configured as now: it was not covered by A-MONO when it was the primary
@@ -171,8 +182,9 @@ set) never counts a witness as surviving, so it can neither repair a lost replic
 one (`review2_a3_*`).
 
 **Residuals.**
-- A replica that does not exist when it is retired (another host, an unmounted disk) cannot be
-  marked. If it comes back, it must never be configured again: destroy it.
+- A replica retired through a new empty directory at its path (its medium destroyed, above)
+  is marked only there. If the original medium survives, it must never be used again: destroy
+  it.
 - A former witness whose directory is restored from a backup taken while it was a witness
   has no tombstone. Configured again next to a rolled-back primary whose witness is lost, it
   vouches for a repair, and a leaf is signed twice (`review2_a1_residual_*`, which pins this).
@@ -187,7 +199,8 @@ one (`review2_a3_*`).
   tested (macOS has no bind mounts).
 A whole-host clone of every replica is not detectable locally
 (`whole_host_clone_is_indistinguishable_locally`). Moving a key directory needs
-`--retire-replica OLD_DIR` once, which overwrites the old directory's state with a tombstone.
+`--retire-replica OLD_DIR` once, with `OLD_DIR` still reachable: the open overwrites its state
+with a tombstone.
 
 ### State machine
 
@@ -203,12 +216,13 @@ neither reserved nor bound: lost to a crash, skipped by chain sync, or given up 
 | `sign(n, D)` | `n` is `Bound(D)` in the merged and repaired state | deterministic signature. No state change. Self-verified before release |
 | `sync_with_chain(m)` | `m < capacity` | `next := max(next, m+1)`; reserved leaves `≤ m` become Burnt |
 | `burn_reserved()` | none | every Reserved leaf becomes Burnt |
+| `frame_sign_with_n0(n, n₀?, D)` | frame key. A given `n₀` must equal the key's (`StartNonceMismatch`); a first-signature key without one is refused until bound (`StartNonceUnbound`), and its first signature records `n₀` in the same durable write as the leaf. Then as `frame_sign` | as `frame_sign` |
 | `frame_sign(n, D)` | frame key; `n`'s window `[lo, hi)` inside the tree | a leaf of `[lo, hi)` already `Bound(D)` is signed again (no state change). Otherwise `next := max(next, lo)`, then if `next < hi`: `Bound(D)` on `next`, `next += 1`, in one durable write, then sign. Else `NonceWindowExhausted` |
 | `frame_sync(a)` | frame key | `next := max(next, min(K·(a − n₀), capacity))`; reserved leaves below become Burnt |
 
 ### Frame-transaction keys (EIP-8141)
 
-`keygen --frame-k K [--frame-n0 N₀]` makes a key for **one** `(chainId, sender)` whose
+`keygen --frame-k K [--frame-n0 N₀ | --frame-n0-at-first-signature]` makes a key for **one** `(chainId, sender)` whose
 account checks `K·(n − n₀) ≤ q < K·(n − n₀ + 1)` for the transaction nonce `n`
 (`frame/PqaaFrameAccount.yul`). Such a key has no rotation reserve and is used only through
 `frame-sign` and `frame-sync`. `reserve`, `sign` and `sync` refuse it, and the frame commands
@@ -254,17 +268,27 @@ as written before recovery keys existed.
 - `frame-sign --recovery-floor F` signs with a recovery key (`recovery_sign`), with the same
   allocation as `frame_sign` over the window `[F, capacity)`: a durable bind before the
   signature, re-signing an identical digest bound at or above `F`, `next` raised to `F` first.
-  With `--tx` it computes the canonical hash and refuses, before using a leaf, a transaction
-  that is not a rotation: frame 0 a VERIFY frame on the sender carrying the recovery tag,
-  optionally a sponsor's VERIFY frame on another account, and as the last frame a SENDER frame
-  on the sender calling `rotate` with 68 bytes and value 0.
+  It signs the rotation's recovery digest `Drec` (`FrameTx::recovery_digest`, Phase 8 G5
+  option 3, `frame/ROTATION.md`), for the account's slot 0 given as `--retiring-key`. `Drec`
+  has no nonce or fees, so the same rotation sent again at another nonce or fee (a lost race,
+  a re-bid) is the same digest, and the store returns the leaf and bytes it already bound
+  (`reused`). It refuses, before using a leaf, a transaction that is not a rotation: frame 0 a
+  VERIFY frame on the sender whose data is `RECOVERY_TAG ‖ cap` (64 bytes; the 32-byte form of
+  before is refused) with `maxFee ≤ cap`, optionally a sponsor's VERIFY frame on another
+  account, as the last frame a SENDER frame on the sender calling `rotate` with 68 bytes and
+  value 0, and no `ARBITRARY` entry after entry 0 (`FrameTx::check_rotation`). There is no
+  `--sig-hash` form: a raw hash cannot be checked against the rotation. Tests:
+  `tests/frame_recovery_digest.rs` (`Drec` against `frame/recovery_digest.py`'s vectors, and
+  the CLI re-signing leaf 0 at 32 further nonces).
 - `frame-sync --recovery-floor F` burns the leaves below `F` (`recovery_sync`).
 - A recovery key refuses `frame-sign` without `--recovery-floor`, `frame-sync
   --account-nonce`, `reserve`, `sign` and `sync`. An operational frame key refuses
   `--recovery-floor` (`WrongPurpose`).
 - `frame-rotate-data --dir NEW` prints the `rotate(bytes32,bytes32)` call that installs the
-  operational key `NEW`, and its `n₀`. Generate `NEW` with `--frame-n0` = the rotation's nonce
-  + 1.
+  operational key `NEW`. Generate `NEW` with `--frame-n0-at-first-signature`: the rotation can
+  land at another nonce than planned (a lost race, a reorg, and under G5 option 3 any nonce),
+  so `n₀` is bound by `NEW`'s first `frame-sign --n0`, given the account's slot 2 once the
+  rotation is final (G4, fixed in Phase 8 by G4-a; `frame/ROTATION.md`).
 
 Editing `windowBy` or `K` in `key.json` cannot reuse a leaf, for the same reason as an edited
 `K` or `n₀`: `next` only grows.
@@ -286,8 +310,11 @@ state is cached between calls.
    store was opened naming each of them for repair (see "Missing state files" below).
 4. Merge (spec §7.3):
    - `next = max(next_r)`.
-   - `bound = ⋃ bound_r`. Two different digests for one leaf → `Equivocation`, and every
-     operation, including `sign`, is refused.
+   - `burnt = ⋃ burnt_r` (v4): a leaf any replica records as burnt by the G1 repair is
+     burnt, whatever another replica binds it to.
+   - `bound = ⋃ bound_r`, without burnt leaves. Two different digests for one leaf →
+     `Equivocation`, and every operation, including `sign`, is refused, unless the open
+     names `burn_equivocating_leaves` (`--burn-equivocating-leaves`): see "Equivocation".
    - A leaf is Reserved iff every replica reserves it and no replica binds it. A leaf one
      replica reserves and another has Free or Burnt is burnt: that replica may have been
      rolled back past a binding the others never saw, so binding the leaf to another
@@ -369,8 +396,8 @@ Nothing was generated for `D1`, so AP2 holds, but open now reports Equivocation 
 would close this case when a witness is the replica that is never rolled back. It is now
 modelled, with one witness and at small bounds (`tla/README.md` §15, `KeyStoreWF.tla`), but it
 is not implemented. Equivocation can also come from a rollback of
-every replica or an edited state file. The store refuses every operation, and **no tool
-resolves it**. Do not edit a state file to keep one of the digests:
+every replica or an edited state file. The store refuses every operation until an open
+burns the equivocating leaves (below). Do not edit a state file to keep one of the digests:
 if the other digest's signature was released, the kept one would make a second value for
 the leaf.
 
@@ -378,15 +405,24 @@ What to do:
 1. Stop using the key and keep every replica directory unchanged, as evidence.
 2. Find out which replica was restored or changed, and when. The error names the leaf and both
    digests.
-3. Treat the key as one whose consumption record can no longer be trusted, and move the
-   account to a new key. A frame account with a recovery key rotates with it
-   (`frame/ROTATION.md`). If the equivocating store **is** the recovery key, this is not
-   possible: the recovery tree cannot be replaced on chain, and the account keeps only its
-   operational tree (Phase 5 review G1). An ERC-1271 master key's `Rotate` is signed by this same store, so
-   it is not available while the store refuses. Recovering such an account is not covered here.
-
-A repair that burns the equivocating leaves and keeps everything else is safe (it releases no
-new value) but is not implemented.
+3. Burn the equivocating leaves: `pqaa status --dir D --burn-equivocating-leaves` (Rust:
+   `OpenOptions::burn_equivocating_leaves`). Every leaf two replicas bind to different digests
+   is burnt on every replica before the command returns, and the output names each with both
+   digests (`EquivocatingLeavesBurnt`). Nothing else changes, and nothing is signed. A burnt
+   leaf is recorded in the state file (v4) and stays burnt in every later merge, even if a
+   backup that binds it comes back (`tla/KeyStoreG1.tla` shows that without this a later
+   merge brings a digest back and the leaf is signed twice, `G1_Bug_BurnNotSticky_C3`). The
+   burn needs the same surviving witness as a repair (`NoSurvivingWitness`). It is opt-in:
+   without the flag the store keeps refusing.
+4. The burn releases no new value, but it cannot undo the past: if both digests of a leaf
+   were signed (a rollback of every replica, an edited file), that leaf's one-time key was
+   used twice and a forger may use it. For a **recovery key** (Phase 5 review G1), sign the
+   next rotation, which takes a leaf above the burnt ones; once it lands, the account's
+   recovery floor passes them. For an **operational key**, rotate with the recovery key
+   (`frame/ROTATION.md`). An ERC-1271 master key's `Rotate` is signed by this same store, and
+   is available again after the burn.
+5. Until the cause is known, treat the store's consumption record with suspicion: the burn
+   relies on the witness never having been rolled back (A-MONO).
 
 ### Missing state files
 
@@ -462,7 +498,7 @@ The crash test catches this (see "Sabotage checks" below).
 
 ## What is tested vs assumed
 
-`cargo test --release` runs 132 tests. Two reproduce open findings and assert today's unwanted behaviour: G1 and G4 (`tests/phase5_open_findings.rs`). G2, G2b and G3 (for reachable originals) are fixed (Phase 8, R2 and R3a): their tests are regression tests (`g3_copy_and_retire_is_refused`, and the review's `review_f1_*`/`review_f2_*`) (`g2_repair_from_a_rolled_back_primary_is_refused`, `tests/phase8_g2_generalisation.rs`, `tests/phase8_review2.rs`, `tests/phase8_review3.rs`, `tests/phase8_review4.rs`), and `residual_backup_from_before_the_first_witness_is_not_detected` and `review2_a1_residual_restored_former_witness_vouches_for_a_repair` pin the documented residuals. Two bound G3 (`tests/phase8_g3_bounds.rs`): a copy that keeps the original witness fails closed, and a whole-host clone cannot be detected locally. Each property test counts
+`cargo test --release` runs 143 tests. G1 and G4 are fixed (Phase 8, G1-a and G4-a): their tests are regression tests (`g1_recovery_equivocation_repaired_by_burning_the_leaf`, `g4_rotation_key_binds_n0_at_its_first_signature`, `tests/phase5_open_findings.rs`). G2, G2b and G3 (for reachable originals) are fixed (Phase 8, R2 and R3a): their tests are regression tests (`g3_copy_and_retire_is_refused`, and the review's `review_f1_*`/`review_f2_*`) (`g2_repair_from_a_rolled_back_primary_is_refused`, `tests/phase8_g2_generalisation.rs`, `tests/phase8_review2.rs`, `tests/phase8_review3.rs`, `tests/phase8_review4.rs`), and `residual_backup_from_before_the_first_witness_is_not_detected` and `review2_a1_residual_restored_former_witness_vouches_for_a_repair` pin the documented residuals. Two bound G3 (`tests/phase8_g3_bounds.rs`): a copy that keeps the original witness fails closed, and a whole-host clone cannot be detected locally. Each property test counts
 once. The real-process kill tests need a test-only feature and add 4:
 `cargo test --release --features crash-points --target-dir target/crash-points --test kill_boundaries` (its own target directory, so that the
 pausing build never replaces `target/release/pqaa`).

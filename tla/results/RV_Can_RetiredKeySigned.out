@@ -1,0 +1,98 @@
+TLC2 Version 2026.12.06.191047 (rev: 5073dc5)
+Running breadth-first search Model-Checking with fp 96 and seed -3985259737865818600 with 2 workers on 15 cores with 2731MB heap and 64MB offheap memory [pid: 5173] (Mac OS X 26.6.2 aarch64, Homebrew 17.0.21.1 64bit, MSBDiskFPSet, DiskStateQueue).
+Parsing file <worktree>/tla/RecoveryReplay.tla
+Parsing file /private/var/folders/j2/1d889q1n46x2bn9n3htbj15m0000gn/T/tlc-10640747032886943916/Naturals.tla (jar:file:<tools>/tla2tools.jar!/tla2sany/StandardModules/Naturals.tla)
+Parsing file /private/var/folders/j2/1d889q1n46x2bn9n3htbj15m0000gn/T/tlc-10640747032886943916/FiniteSets.tla (jar:file:<tools>/tla2tools.jar!/tla2sany/StandardModules/FiniteSets.tla)
+Parsing file /private/var/folders/j2/1d889q1n46x2bn9n3htbj15m0000gn/T/tlc-10640747032886943916/Sequences.tla (jar:file:<tools>/tla2tools.jar!/tla2sany/StandardModules/Sequences.tla)
+Semantic processing of module Naturals
+Semantic processing of module Sequences
+Semantic processing of module FiniteSets
+Semantic processing of module RecoveryReplay
+Linting of module RecoveryReplay
+Starting... (2026-12-06 23:35:39)
+Computing initial states...
+Finished computing initial states: 1 distinct state generated at 2026-12-06 23:35:39.
+Error: Invariant Can_TwoRotationsAndARetiredKeySigned is violated.
+Error: The behavior up to this point is:
+State 1: <Initial predicate>
+/\ retired = {}
+/\ epoch = 0
+/\ failures = 0
+/\ recNext = 0
+/\ floor = 0
+/\ n = 0
+/\ included = {}
+/\ sigs = {}
+/\ cur = 0
+/\ replayed = FALSE
+
+State 2: <OwnerSign line 75, col 5 to line 79, col 80 of module RecoveryReplay>
+/\ retired = {}
+/\ epoch = 0
+/\ failures = 0
+/\ recNext = 1
+/\ floor = 0
+/\ n = 0
+/\ included = {}
+/\ sigs = {[gas |-> TRUE, q |-> 0, ep |-> 0, k |-> 1]}
+/\ cur = 0
+/\ replayed = FALSE
+
+State 3: <Next line 99, col 23 to line 99, col 48 of module RecoveryReplay>
+/\ retired = {0}
+/\ epoch = 1
+/\ failures = 0
+/\ recNext = 1
+/\ floor = 1
+/\ n = 1
+/\ included = {[gas |-> TRUE, q |-> 0, ep |-> 0, k |-> 1]}
+/\ sigs = {[gas |-> TRUE, q |-> 0, ep |-> 0, k |-> 1]}
+/\ cur = 1
+/\ replayed = FALSE
+
+State 4: <OwnerSign line 75, col 5 to line 79, col 80 of module RecoveryReplay>
+/\ retired = {0}
+/\ epoch = 1
+/\ failures = 0
+/\ recNext = 2
+/\ floor = 1
+/\ n = 1
+/\ included = {[gas |-> TRUE, q |-> 0, ep |-> 0, k |-> 1]}
+/\ sigs = { [gas |-> TRUE, q |-> 0, ep |-> 0, k |-> 1],
+  [gas |-> TRUE, q |-> 1, ep |-> 1, k |-> 2] }
+/\ cur = 1
+/\ replayed = FALSE
+
+State 5: <Next line 99, col 23 to line 99, col 48 of module RecoveryReplay>
+/\ retired = {0, 1}
+/\ epoch = 2
+/\ failures = 0
+/\ recNext = 2
+/\ floor = 2
+/\ n = 2
+/\ included = { [gas |-> TRUE, q |-> 0, ep |-> 0, k |-> 1],
+  [gas |-> TRUE, q |-> 1, ep |-> 1, k |-> 2] }
+/\ sigs = { [gas |-> TRUE, q |-> 0, ep |-> 0, k |-> 1],
+  [gas |-> TRUE, q |-> 1, ep |-> 1, k |-> 2] }
+/\ cur = 2
+/\ replayed = FALSE
+
+State 6: <OwnerSign line 75, col 5 to line 79, col 80 of module RecoveryReplay>
+/\ retired = {0, 1}
+/\ epoch = 2
+/\ failures = 0
+/\ recNext = 3
+/\ floor = 2
+/\ n = 2
+/\ included = { [gas |-> TRUE, q |-> 0, ep |-> 0, k |-> 1],
+  [gas |-> TRUE, q |-> 1, ep |-> 1, k |-> 2] }
+/\ sigs = { [gas |-> FALSE, q |-> 2, ep |-> 2, k |-> 0],
+  [gas |-> TRUE, q |-> 0, ep |-> 0, k |-> 1],
+  [gas |-> TRUE, q |-> 1, ep |-> 1, k |-> 2] }
+/\ cur = 2
+/\ replayed = FALSE
+
+45342 states generated, 35167 distinct states found, 24939 states left on queue.
+The depth of the complete state graph search is 7.
+Finished in 00s at (2026-12-06 23:35:39)
+exit=12 wall=0s

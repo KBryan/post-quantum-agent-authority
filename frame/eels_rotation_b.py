@@ -80,7 +80,7 @@ def cases(sender=erot.ACCOUNT, chain_id=er.CHAIN_ID) -> list:
         out.append(dict(name=name, txs=txs, expect=expect, storage=st or storage(T0, R),
                         account_nonce=account_nonce, post=post or {}, balance=balance, code=code))
 
-    # 1. The whole life: operate under B, rotate (canonical hash), operate with the new tree
+    # 1. The whole life: operate under B, rotate (Drec), operate with the new tree
     #    under B, refuse the old tree, rotate again.
     case("lifecycle_b", [
         opb(T0, 4, 1),                                # nonce 1, T0, window [4, 8), over D
@@ -89,7 +89,7 @@ def cases(sender=erot.ACCOUNT, chain_id=er.CHAIN_ID) -> list:
         opb(T0, 16, 4),                               # retired tree, its own window for nonce 4
         opb(T0, 4, 4),                                # retired tree, the new tree's window
         opb(T1, 7, 4, max_fee=CAP // 2),              # nonce 4, T1, upper boundary, below the cap
-        rot(R, 1, 5, rotate_data(T2)),                # nonce 5: T1 -> T2, n0 = 6, floor 2
+        rot(R, 1, 5, rotate_data(T2), retiring=word0(T1)),  # nonce 5: T1 -> T2, n0 = 6, floor 2
         opb(T2, 0, 6),                                # nonce 6, T2
     ], [[OK, OK], [OK, OK], [OK, OK], "rejected", "rejected", [OK, OK], [OK, OK], [OK, OK]],
         post={0: word0(T2), 1: erot.root(T2), 2: 6, 5: 2, "retired": 2})
@@ -110,13 +110,16 @@ def cases(sender=erot.ACCOUNT, chain_id=er.CHAIN_ID) -> list:
     case("canonical_hash_on_operational_path", [a_sig], ["rejected"])
     rj = {**op_json(R, 1, sender, chain_id), "frames": [
         {"mode": 1, "flags": 3, "target": None, "executionGas": er.VERIFY_GAS_LIMIT, "stateGas": 0, "value": "0x0",
-         "data": "0x" + erot.RECOVERY_TAG.hex()},
+         "data": "0x" + erot.REC.hex()},
         {"mode": 2, "flags": 0, "target": None, "executionGas": erot.ROTATE_GAS, "stateGas": erot.ROTATE_STATE_GAS,
          "value": "0x0", "data": "0x" + rotate_data(T1).hex()}]}
     case("digest_d_on_recovery_path", [signed_b(R, 0, rj)], ["rejected"])
     case("operational_data_empty", [erot.op_tx(T0, 4, 1, **kw)], ["rejected"])  # strategy A's shape
-    case("cap_equal_to_recovery_tag",  # routed to recovery: not frame-0-plus-rotate, so refused
-         [opb(T0, 4, 1, cap=TAG_INT)], ["rejected"])
+    # Since G5 option 3 the paths are told apart by the data's size (32: cap, 64: RECOVERY_TAG ||
+    # cap), so a cap equal to RECOVERY_TAG is an ordinary cap (before, it was routed to recovery).
+    case("cap_equal_to_recovery_tag_is_an_ordinary_cap", [opb(T0, 4, 1, cap=TAG_INT)], [[OK, OK]])
+    case("recovery_frame_32_bytes_refused", [rot(R, 0, 1, rotate_data(T1), verify_data=erot.RECOVERY_TAG)],
+         ["rejected"])
 
     # 4. The recovery path is PqaaFrameAccountR's.
     case("rotate_authorised_by_operational_key",
@@ -125,19 +128,19 @@ def cases(sender=erot.ACCOUNT, chain_id=er.CHAIN_ID) -> list:
              {"mode": 2, "flags": 0, "target": None, "executionGas": erot.ROTATE_GAS,
               "stateGas": erot.ROTATE_STATE_GAS, "value": "0x0", "data": "0x" + rotate_data(T1).hex()}]})],
          [[OK, FAIL]], post={0: word0(T0), 2: 0, 5: 0})
-    case("recovery_then_payment", [erot.tx(er.LmsSigner(R, 0), 1, [erot.verify_frame(erot.RECOVERY_TAG),
+    case("recovery_then_payment", [erot.tx(er.LmsSigner(R, 0), 1, [erot.verify_frame(erot.REC),
                                                                     erot.pay_frame()], **kw)], ["rejected"])
     case("recovery_leaf_reused_after_rotation",
-         [rot(R, 0, 1, rotate_data(T1)), rot(R, 0, 2, rotate_data(T2))], [[OK, OK], "rejected"],
+         [rot(R, 0, 1, rotate_data(T1)), rot(R, 0, 2, rotate_data(T2), retiring=word0(T1))], [[OK, OK], "rejected"],
          post={0: word0(T1), 5: 1})
-    case("rotate_back_to_retired_tree", [rot(R, 0, 1, rotate_data(T1)), rot(R, 1, 2, rotate_data(T0))],
-         [[OK, OK], [OK, FAIL]], post={0: word0(T1), 2: 2, 5: 1, "retired": 1})
+    case("rotate_back_to_retired_tree", [rot(R, 0, 1, rotate_data(T1)), rot(R, 1, 2, rotate_data(T0), retiring=word0(T1))],
+         [[OK, OK], "rejected"], post={0: word0(T1), 2: 2, 5: 1, "retired": 1})  # refused at VERIFY (G5-R)
     case("new_tree_nonce_below_n0", [opb(T1, 0, 3)], ["rejected"], st=storage(T1, R, n0=4, floor=1),
          account_nonce=3)
 
-    # 5. A drained account. The rotation (canonical hash) and, with D v2, operational
+    # 5. A drained account. The rotation (Drec) and, with D v2, operational
     #    transactions take every sponsor, including those that need a secp256k1 entry.
-    rec_exec = erot.verify_frame(erot.RECOVERY_TAG, flags=2, gas=erot.SPONSORED_VERIFY_GAS)
+    rec_exec = erot.verify_frame(erot.REC, flags=2, gas=erot.SPONSORED_VERIFY_GAS)
     eoa_frame = erot.Frame(mode=1, flags=1, target=erot.EOA_SPONSOR, gas_limit=10_000, state_gas_limit=0)
     sig_frame = erot.Frame(mode=1, flags=1, target=erot.SIG_SPONSOR, gas_limit=10_000, state_gas_limit=0)
 

@@ -1,17 +1,34 @@
 # Phase 8: security closure plan
 
-Status: **investigation stage 1**. G2 and G3 are reproduced and root-caused. No implementation, model or
-reference-result file has changed. Two decisions need approval before remediation starts: the property
-amendment in §2, and the G2/G3 designs in §4 and §5.
+Status: **stage 1 landed; stage 2 started** at B = `b16c05d` (2026-12-06, after PR #54).
+
+- Stage 1 is on `main`:
+  - the §2 amendment and R2/R3a (PR #32, `ababf0d`);
+  - §6 model items 1–3 (PRs #33, #34, #35);
+  - the "both clients" wording (PR #36).
+- G2 and G2b are fixed by R2. G3 is fixed where the originals can still be reached (R3a). [TEST], with [MC] in
+  `KeyStoreRepair.tla` and `KeyStoreReconfig.tla`.
+- Stage 2 covers the remaining open findings, in order: G5 (§9 item 7), S1, then G1 and G4 (design and model only).
+- §2–§8 below are the stage 1 record, written before the fixes. Where they disagree with `main`, §1, §3 and §9
+  say what changed.
 
 ## 1. Baseline
+
+**Stage 2 (current).**
+
+| Item | Value |
+|---|---|
+| Baseline B | `b16c05d` (`main`, merge of PR #54, 2026-12-06) |
+| Regression baseline | `results/2026-12-06-b16c05d/`: every CI step passes. Rust: 133 passed, 0 failed; kill test: 3 of 3; Foundry: 114 passed, 2 skipped as documented; GasBench and FFI end to end pass [TEST]. Apple M5 Pro, 15 cores, 24 GB, Rust 1.98.0, forge 1.8.5 (`env.txt`) |
+
+**Stage 1 (record).** Kept as written in stage 1, apart from the two corrections in the next two rows.
 
 | Item | Value |
 |---|---|
 | Phase 7 head (PR #30) | `85e57e4`, docs-only on `336241e` (`main`) |
-| Phase 7 corrections | `3393225` (docs only: AP8 evidence scope, AP5 ledger controls, stale `RustXCheck` path) |
-| Provisional Phase 8 baseline | Tree of `85e57e4`. Re-pin to the merge commit once PR #30 is merged: the corrections touch no code, so every result below carries over |
-| Pinned results | `results/2026-12-05-phase8-85e57e4/` (`env.txt`, one log per test binary, `full-suite.log`) |
+| Phase 7 corrections | `3393225`: **NOT ON MAIN (not recoverable)**. Searched: `main`, the head of every pull request (54 refs), the GitHub API (no commit `3393225`). Of its three corrections, the AP8 wording reached `main` through PR #36 (`7a9f454`). The AP5 ledger-row additions did not (the row still lists neither `FS_Bug_RotKeepsOld` nor `FS_Bug_LeakBeforeFinal`). The stale path did not either: `rust/README.md` still names `xcheck/RustXCheck.t.sol`; the file is `contracts/test/RustXCheck.t.sol` [INSP] |
+| Provisional Phase 8 baseline | Tree of `85e57e4`. PR #30 merged as `216b743` |
+| Pinned results | `results/2026-12-05-phase8-85e57e4/`: **NOT ON MAIN (not recoverable)**. Searched the same refs; the path is in no commit. The stage 1 figures below that cite it (110 passed, the 2-core kill-test runs) have no committed raw output. The stage 2 baseline replaces them as evidence |
 
 **Phase 7 merge-gate checks** (all at `85e57e4`):
 
@@ -26,7 +43,7 @@ amendment in §2, and the G2/G3 designs in §4 and §5.
 - Documentation checks: the repo has no CI or doc lint. A link and reference check over every changed file (every relative link, every cited `.cfg`, test function and path) found one real defect, the stale `xcheck/RustXCheck.t.sol` path, which predates Phase 7 and is fixed in `3393225`. The remaining hits resolve to EELS case names or to Workstream B documents that are deliberately absent.
 - "Both clients" wording remains outside AP8 (AP5, AP6 and Phase 5 sections). It is out of scope for the merge and is listed in §9.
 
-**Full Rust suite at baseline:** 110 passed, 0 failed [TEST]. `frame_keystore::processes_frame_sign_under_kills`
+**Full Rust suite at `85e57e4` (stage 1; raw output not on `main`, see above):** 110 passed, 0 failed [TEST]. `frame_keystore::processes_frame_sign_under_kills`
 is environment-dependent. On a 2-core host, 7 of 10 runs stopped on its precondition
 `killed > 0` ("no process was killed mid-flight"); no safety assertion fired in any run. The test fails rather
 than passing vacuously, but it is weaker evidence on fast hosts. See §9.
@@ -71,15 +88,17 @@ Under AP1-reconfig, both findings are the same violation:
 
 ## 3. Findings register
 
-| ID | Status | Violated property | Required capability | Reproduction (all pass at baseline: the unsafe behaviour occurs) |
+At B = `b16c05d`. The reproductions of fixed findings were inverted in PR #32 and are now regression tests.
+
+| ID | Status | Violated property | Required capability | Reproduction or regression test |
 |---|---|---|---|---|
-| G2 | **Confirmed** | AP2 (and AP1 via reconfiguration); AP6 | OP-ERR: restore the primary from a backup + lose the witness + follow the documented repair | `phase5_open_findings::g2_missing_state_check_cannot_see_lost_race_leaves` |
-| G2b | **Confirmed, new** | AP2 | Same as G2, for **any** key kind | `phase8_g2_generalisation::h_g2b_frame_fee_variant_is_invisible_to_the_nonce_check`, `::h_g2b_erc1271_unexecuted_signature_is_invisible_to_the_nonce_check` |
-| G3 | **Confirmed** | AP2; A-ONESTORE | ADV-OP on one host: copy the key and the witness, edit `key.json`, retire the originals while they exist | `phase5_open_findings::g3_copy_and_retire_forks_the_store` |
+| G2 | **Fixed (R2, PR #32)** | AP2 (and AP1 via reconfiguration); AP6 | OP-ERR: restore the primary from a backup + lose the witness + follow the documented repair | `phase5_open_findings::g2_repair_from_a_rolled_back_primary_is_refused` (inverted from `g2_missing_state_check_cannot_see_lost_race_leaves`) |
+| G2b | **Fixed (R2, PR #32)** | AP2 | Same as G2, for **any** key kind | `phase8_g2_generalisation::h_g2b_frame_fee_variant_is_invisible_to_the_nonce_check`, `::h_g2b_erc1271_unexecuted_signature_is_invisible_to_the_nonce_check` (now assert the refusal) |
+| G3 | **Fixed for reachable originals (R2 + R3a, PR #32)**. Open: originals unreachable at retirement; whole-host clone | AP2; A-ONESTORE | ADV-OP on one host: copy the key and the witness, edit `key.json`, retire the originals while they exist | `phase5_open_findings::g3_copy_and_retire_is_refused` (inverted from `g3_copy_and_retire_forks_the_store`) |
 | G3-bound | **Confirmed** | — (bounds G3) | An honest copy-instead-of-move with a shared witness fails closed. A whole-host clone needs no procedure at all | `phase8_g3_bounds::*` |
-| G1, G4 | Reproduced (Phase 5 tests pass) | AP6 (liveness) | See `docs/phase5-review-findings.md` | `phase5_open_findings::g1_*`, `::g4_*` |
-| G5 | **Hypothesis**: no counterexample yet | AP6 | Public-mempool attacker holding the operational key | Required before any remediation (Phase 8 §4) |
-| S1 | Not yet investigated | AP7 | — | — |
+| G1, G4 | Reproduced (Phase 5 tests pass). Stage 2 Step 3: design and model only | AP6 (liveness) | See `docs/phase5-review-findings.md` | `phase5_open_findings::g1_recovery_equivocation_disables_recovery_for_good`, `::g4_wrong_n0_cannot_be_corrected_after_first_signature` |
+| G5 | **Hypothesis**: no counterexample yet. Stage 2 Step 1 | AP6 | Public-mempool attacker holding the operational key | None. Only the cost of one lost race is tested (`frame/eels_rotation.py` `rotation_after_four_lost_races`) |
+| S1 | Documented; remediation proposed, not built. Stage 2 Step 2 | AP7 | Anyone who sees the transaction | `frame/eels_phase5_review.py` case A1 |
 
 ## 4. G2: repair of a missing replica
 
@@ -195,7 +214,13 @@ has to preserve AP1-reconfig.
 
 ## 8. Independent review
 
-Not yet run. Planned once there are R2/R3 diffs to review. Each of the five perspectives (Phase 8 §8) receives:
+Planned in stage 1 as below. For R2/R3a, four rounds ran during PR #32. Each found real bypasses, which were
+closed in the same PR: F1/F2 (`phase8_g2_generalisation.rs` `review_f1_*`, `review_f2_*`), A1–A4
+(`phase8_review2.rs`), a former primary as a witness (`phase8_review3.rs`) and a fourth round
+(`phase8_review4.rs`). Details: `docs/phase5-review-findings.md` "Phase 8 independent review" and
+`docs/authority-properties.md` §2. Stage 2 fixes get the same treatment.
+
+The stage 1 plan: each of the five perspectives (Phase 8 §8) receives:
 
 - the pinned commit;
 - §2 of this plan (the properties);
@@ -205,23 +230,34 @@ and none of the reasoning above.
 
 ## 9. Open items and approvals requested
 
-| # | Item | Needs |
-|---|---|---|
-| 1 | Merge PR #30 with `3393225`, and fix the PR text (AP3 = Not met in full; AP8 = EELS spec + one independent client) | Owner |
-| 2 | Adopt the §2 amendment (AP2-scope, AP1-reconfig, A-MONO wording) | **Approval** |
-| 3 | R2 and R3a implementation, as separate PRs; R3b stays design only | **Approval of the design** |
-| 4 | G2b: raise the severity of the "Missing state files" procedure for every key kind, not only recovery keys | Ledger update after approval |
-| 5 | `processes_frame_sign_under_kills`: make the kill window adaptive (kill at a signalled boundary, not after a sleep), so the test does not depend on the host | Small test-only PR. **Done (Phase 8 stage 2):** targets pause at `crash-points` boundaries and are killed there; the test moved to `tests/kill_boundaries.rs` |
-| 6 | Correct the "both clients" wording outside AP8 | Docs PR |
-| 7 | G5 counterexample (EELS, more operational nonces than recovery leaves) | Next investigation step |
+Status at B = `b16c05d` [INSP].
+
+| # | Item | Needs | Status at `b16c05d` |
+|---|---|---|---|
+| 1 | Merge PR #30 with `3393225`, and fix the PR text (AP3 = Not met in full; AP8 = EELS spec + one independent client) | Owner | **Merged** (PR #30, `216b743`), without `3393225` (§1). The PR description still says "AP3 and AP8 are met as stated"; the ledger, not the PR text, is the record |
+| 2 | Adopt the §2 amendment (AP2-scope, AP1-reconfig, A-MONO wording) | **Approval** | **Done**: approved and adopted in PR #32 (`docs/authority-properties.md` §2; A-MONO later widened to former witness directories) |
+| 3 | R2 and R3a implementation, as separate PRs; R3b stays design only | **Approval of the design** | **Done for R2 and R3a**, in one PR (#32, `ababf0d`) rather than two. R3b stays design only. [MC]: `KeyStoreRepair.tla` (PR #32), `KeyStoreReconfig.tla` (PR #33) |
+| 4 | G2b: raise the severity of the "Missing state files" procedure for every key kind, not only recovery keys | Ledger update after approval | **Done** in PR #32: `rust/README.md` "Missing state files" now refuses for every key kind (`NoSurvivingWitness`), and the ledger's G2 row names G2b |
+| 5 | `processes_frame_sign_under_kills`: make the kill window adaptive (kill at a signalled boundary, not after a sleep), so the test does not depend on the host | Small test-only PR | **Done (Phase 8 stage 2, PR #61):** targets pause at `crash-points` boundaries and are killed there; the test moved to `tests/kill_boundaries.rs` |
+| 6 | Correct the "both clients" wording outside AP8 | Docs PR | **Done** (PR #36, `6ca1d42`) |
+| 7 | G5 counterexample (EELS, more operational nonces than recovery leaves) | Next investigation step | **Open**: stage 2 Step 1 |
+
+§6 items 1–3 are done (PRs #33, #34, #35). Items 4 (AP3/AP4 controls) and 5 (budget) are unchanged.
+
+Still on `main` from the lost `3393225` (§1), not fixed here:
+
+- the AP5 ledger row's two missing controls;
+- the stale `xcheck/RustXCheck.t.sol` path in `rust/README.md`.
 
 ## Reproduction
 
+Stage 2 regression baseline (the commands, with budgets, are in `results/2026-12-06-b16c05d/commands.txt`):
+
 ```sh
-git checkout 85e57e4   # or the PR #30 merge commit
+git checkout b16c05d
 cd rust
 cargo test --release --test phase5_open_findings -- --test-threads=1
-cargo test --release --test phase8_g2_generalisation -- --test-threads=1   # this branch
-cargo test --release --test phase8_g3_bounds -- --test-threads=1           # this branch
-cargo test --release --no-fail-fast
+cargo test --release --test phase8_g2_generalisation -- --test-threads=1
+cargo test --release --test phase8_g3_bounds -- --test-threads=1
+cargo test --locked --release --no-fail-fast
 ```

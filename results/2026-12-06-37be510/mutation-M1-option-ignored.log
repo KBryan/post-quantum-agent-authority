@@ -1,0 +1,4 @@
+# M1 at 37be510: merge ignores burn_equivocating_leaves (always Equivocation)
+test g1_recovery_equivocation_repaired_by_burning_the_leaf ... FAILED
+thread 'g1_recovery_equivocation_repaired_by_burning_the_leaf' (114920901) panicked at tests/phase5_open_findings.rs:69:54:
+test result: FAILED. 0 passed; 1 failed; 0 ignored; 0 measured; 3 filtered out; finished in 0.07s

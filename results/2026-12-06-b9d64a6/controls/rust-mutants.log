@@ -1,0 +1,28 @@
+# R-M5: frame-sign --recovery-floor signs the canonical hash, not Drec
+test rotation_refusals ... ok
+test drec_has_no_nonce_or_fee_and_names_the_retiring_key ... ok
+test drec_matches_reference ... ok
+test cli_rotation_resent_at_other_nonces_and_fees_reuses_leaf_0 ... FAILED
+test cli_refusals_use_no_leaf ... ok
+test result: FAILED. 4 passed; 1 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.34s
+# R-M6: check_rotation without the cap check
+test drec_has_no_nonce_or_fee_and_names_the_retiring_key ... ok
+test rotation_refusals ... FAILED
+test drec_matches_reference ... ok
+test cli_refusals_use_no_leaf ... FAILED
+test cli_rotation_resent_at_other_nonces_and_fees_reuses_leaf_0 ... ok
+test result: FAILED. 3 passed; 2 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.40s
+# R-M7: check_rotation without the ARBITRARY entry check
+test drec_has_no_nonce_or_fee_and_names_the_retiring_key ... ok
+test rotation_refusals ... FAILED
+test drec_matches_reference ... ok
+test cli_refusals_use_no_leaf ... FAILED
+test cli_rotation_resent_at_other_nonces_and_fees_reuses_leaf_0 ... ok
+test result: FAILED. 3 passed; 2 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.37s
+# R-M8: Drec with the nonce in place of the retiring key
+test rotation_refusals ... ok
+test drec_matches_reference ... FAILED
+test drec_has_no_nonce_or_fee_and_names_the_retiring_key ... FAILED
+test cli_rotation_resent_at_other_nonces_and_fees_reuses_leaf_0 ... FAILED
+test cli_refusals_use_no_leaf ... ok
+test result: FAILED. 2 passed; 3 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.29s

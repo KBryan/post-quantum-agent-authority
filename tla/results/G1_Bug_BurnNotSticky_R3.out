@@ -1,0 +1,39 @@
+TLC2 Version 2026.12.06.191047 (rev: 5073dc5)
+Running breadth-first search Model-Checking with fp 56 and seed -286146710634713927 with 2 workers on 15 cores with 2731MB heap and 64MB offheap memory [pid: 54713] (Mac OS X 26.6.2 aarch64, Homebrew 17.0.21.1 64bit, MSBDiskFPSet, DiskStateQueue).
+Parsing file /private/tmp/claude-501/s/415278468496/scratchpad/wt-g14/tla/KeyStoreG1.tla
+Parsing file /private/tmp/claude-501/s/415278468496/scratchpad/wt-g14/tla/KeyStoreMerge.tla
+Parsing file /private/tmp/claude-501/s/415278468496/scratchpad/wt-g14/tla/KeyStoreSig.tla
+Parsing file /private/tmp/claude-501/s/415278468496/scratchpad/wt-g14/tla/KeyStore.tla
+Parsing file /private/var/folders/j2/1d889q1n46x2bn9n3htbj15m0000gn/T/tlc-7796994612536495896/Naturals.tla (jar:file:/Users/archimedes/Documents/GitHub/post-quantum-agent-authority/tla/tla2tools.jar!/tla2sany/StandardModules/Naturals.tla)
+Parsing file /private/var/folders/j2/1d889q1n46x2bn9n3htbj15m0000gn/T/tlc-7796994612536495896/FiniteSets.tla (jar:file:/Users/archimedes/Documents/GitHub/post-quantum-agent-authority/tla/tla2tools.jar!/tla2sany/StandardModules/FiniteSets.tla)
+Parsing file /private/var/folders/j2/1d889q1n46x2bn9n3htbj15m0000gn/T/tlc-7796994612536495896/TLC.tla (jar:file:/Users/archimedes/Documents/GitHub/post-quantum-agent-authority/tla/tla2tools.jar!/tla2sany/StandardModules/TLC.tla)
+Parsing file /private/var/folders/j2/1d889q1n46x2bn9n3htbj15m0000gn/T/tlc-7796994612536495896/Sequences.tla (jar:file:/Users/archimedes/Documents/GitHub/post-quantum-agent-authority/tla/tla2tools.jar!/tla2sany/StandardModules/Sequences.tla)
+Semantic processing of module Naturals
+Semantic processing of module Sequences
+Semantic processing of module FiniteSets
+Semantic processing of module TLC
+Semantic processing of module KeyStore
+Semantic processing of module KeyStoreSig
+Semantic processing of module KeyStoreMerge
+Semantic processing of module KeyStoreG1
+Linting of module KeyStore
+Linting of module KeyStoreSig
+Linting of module KeyStoreMerge
+Linting of module KeyStoreG1
+Starting... (2026-12-06 21:44:32)
+Computing initial states...
+Finished computing initial states: 1 distinct state generated at 2026-12-06 21:44:32.
+Progress(16) at 2026-12-06 21:44:35: 711,649 states generated (711,649 s/min), 206,208 distinct states found (206,208 ds/min), 86,837 states left on queue.
+Progress(25) at 2026-12-06 21:45:35: 17,768,145 states generated (17,056,496 s/min), 4,522,820 distinct states found (4,316,612 ds/min), 921,284 states left on queue.
+Progress(29) at 2026-12-06 21:46:35: 35,100,725 states generated (17,332,580 s/min), 8,714,577 distinct states found (4,191,757 ds/min), 1,011,370 states left on queue.
+Progress(34) at 2026-12-06 21:47:35: 51,897,696 states generated (16,796,971 s/min), 12,620,719 distinct states found (3,906,142 ds/min), 508,609 states left on queue.
+Model checking completed. No error has been found.
+  Estimates of the probability that TLC did not check all reachable states
+  because two distinct states had the same fingerprint:
+  calculated (optimistic):  val = 3.3E-5
+  based on the actual fingerprints:  val = 5.6E-6
+57764972 states generated, 13895094 distinct states found, 0 states left on queue.
+The depth of the complete state graph search is 46.
+The average outdegree of the complete state graph is 1 (minimum is 0, the maximum 9 and the 95th percentile is 4).
+Finished in 03min 28s at (2026-12-06 21:48:00)
+exit=0 wall=208s
