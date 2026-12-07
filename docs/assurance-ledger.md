@@ -88,7 +88,7 @@ counterexample differ slightly between runs because of worker scheduling.
 
 ## 6. Authority properties AP1–AP8 (mandate scope A → C → D)
 
-Status at H = `336241e`. Statements, controls and acceptance criteria are in
+Status at H = `336241e`, plus the Phase 8 changes marked "Phase 8", which are on `main` at `b16c05d`. Statements, controls and acceptance criteria are in
 [authority-properties.md](authority-properties.md); the property-by-property detail behind each cell is there and in
 `tla/README.md` §10–§11. "Met" means every acceptance criterion of `authority-properties.md` has its evidence; anything
 less is stated.

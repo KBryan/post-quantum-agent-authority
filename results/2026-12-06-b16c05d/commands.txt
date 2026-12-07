@@ -1,0 +1,9 @@
+$ (cd rust && cargo fmt --check)   # budget 900s
+$ (cd rust && cargo clippy --locked --all-targets -- -D warnings)   # budget 900s
+$ (cd rust && cargo test --locked --release --no-fail-fast)   # budget 3600s
+$ (cd rust && cargo test --locked --release --features crash-points --target-dir target/crash-points --test kill_boundaries)   # budget 1800s
+$ (cd contracts && forge fmt --check)   # budget 300s
+$ (cd contracts && forge test --no-match-contract GasBench)   # budget 1800s
+$ (cd contracts && forge test --match-contract GasBench --gas-limit 9223372036854775807)   # budget 1800s
+$ (cd rust && cargo build --locked --release)   # budget 900s
+$ (cd contracts && env PQAA_FFI=true forge test --profile ffi --match-test Ffi)   # budget 900s
