@@ -217,7 +217,12 @@ the recovery leaf it was signed with. `frame/eels_phase8_g5r.py` (38 cases) has 
 its boundary with a control; `frame/eels_phase8_g5_replay.py` the G5-R reproduction, now
 refused at every nonce. **Assumption A-GAS:** the two constants match the fork's gas schedule.
 The accounts cannot be upgraded; a repricing that raised `rotate`'s cost above them would let
-VERIFY accept a rotation whose `rotate` then runs out of gas, and G5-R would reopen.
+VERIFY accept a rotation whose `rotate` then runs out of gas, and G5-R would reopen. The 58,000
+also relies on the transaction-wide warm set (EIP-2929): the recovery VERIFY reads slots 0, 2,
+3, 5 and the new key's retired-tree slot, so `rotate` finds them warm. [TEST] EELS: mutants that
+drop a precheck, and with it one of those reads, run `rotate` out of gas at 58,000; Nethermind
+must agree (`rotate_frame_at_exact_limits` and `later_rotation_at_exact_limits` are sent to it
+by `nethermind_run.py rotation`).
 
 Leaves below the floor are dead on chain, so the recovery key store raises its `next` to the
 floor before signing (`frame-sign --recovery-floor F`), and burns them with `frame-sync

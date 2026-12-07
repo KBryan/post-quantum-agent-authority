@@ -7,8 +7,8 @@ Run with the EELS virtualenv (see frame/README.md):
 For PqaaFrameAccountR and PqaaFrameAccountRB, each with a control that is included and rotates:
   - every key rotate refuses (format errors; the current, the recovery and a retired tree) is
     refused at VERIFY: the transaction is not included and takes no nonce;
-  - the rotate frame's execution gas limit: ROTATE_EXEC_MIN - 1 refused, ROTATE_EXEC_MIN included
-    and rotate succeeds within it;
+  - the rotate frame's execution gas limit: 57,000 (below what rotate uses) and ROTATE_EXEC_MIN - 1
+    refused, ROTATE_EXEC_MIN included and rotate succeeds within it;
   - its state gas limit: the exact need - 1 refused, the need included, for a first rotation (3 new
     slots), a later one (1) and an account deployed with n0 set (G1-a, 2);
   - a sponsored rotation at exactly the limits.
@@ -91,6 +91,9 @@ for acct in CODES:
     # 2. Execution gas.
     _, got, _, nonce = run(acct, [rot(0, 1, rt.rotate_data(T1), gas=ROTATE_EXEC_MIN - 1)], st0)
     report(f"{acct}_exec_gas_min_minus_1_refused", (got, nonce), (["rejected"], 1))
+    # Below what rotate uses (57,926): before the fix, included with rotate out of gas.
+    _, got, _, nonce = run(acct, [rot(0, 1, rt.rotate_data(T1), gas=57_000)], st0)
+    report(f"{acct}_exec_gas_57000_below_rotate_use_refused", (got, nonce), (["rejected"], 1))
     steps, got, post, nonce = run(acct, [rot(0, 1, rt.rotate_data(T1), gas=ROTATE_EXEC_MIN)], st0)
     used = steps[0].get("frame_gas", [0, 0])[1]
     report(f"{acct}_exec_gas_min_included_and_rotates", (got, nonce, post[0] == rt.word0(T1), used <= ROTATE_EXEC_MIN),

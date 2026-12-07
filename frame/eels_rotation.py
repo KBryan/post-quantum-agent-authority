@@ -367,6 +367,25 @@ def cases(sender=ACCOUNT, chain_id=er.CHAIN_ID) -> list:
     for name, data in bad:
         case(name, [rot(R, 0, 1, data)], ["rejected"], post={0: word0(T0), 1: root(T0), 2: 0, 5: 0, "retired": 0})
 
+    # 5b. The rotate frame's limits (G5-R): exactly the minimums rotates, one below is refused. Sent
+    #     to Nethermind too (nethermind_run.py rotation): rotate fits 58,000 only because the
+    #     recovery VERIFY warmed the slots it reads, so both clients must carry that across frames.
+    def lim(gas, state):
+        return Frame(mode=2, flags=0, target=None, gas_limit=gas, state_gas_limit=state, data=rotate_data(T1))
+
+    def lim2(gas, state):
+        return Frame(mode=2, flags=0, target=None, gas_limit=gas, state_gas_limit=state, data=rotate_data(T2))
+    case("rotate_frame_at_exact_limits", [raw(R, 0, 1, [verify_frame(REC), lim(58_000, 3 * 97_920)])], [[OK, OK]],
+         post={0: word0(T1), 2: 2, 5: 1, "retired": 1})
+    case("rotate_frame_execution_gas_one_below", [raw(R, 0, 1, [verify_frame(REC), lim(57_999, 3 * 97_920)])],
+         ["rejected"], post={0: word0(T0), 2: 0, 5: 0, "retired": 0})
+    case("rotate_frame_state_gas_one_below", [raw(R, 0, 1, [verify_frame(REC), lim(58_000, 3 * 97_920 - 1)])],
+         ["rejected"], post={0: word0(T0), 2: 0, 5: 0, "retired": 0})
+    case("later_rotation_at_exact_limits",
+         [raw(R, 0, 1, [verify_frame(REC), lim(58_000, 3 * 97_920)]),
+          raw(R, 1, 2, [verify_frame(REC), lim2(58_000, 97_920)], retiring=word0(T1))], [[OK, OK], [OK, OK]],
+         post={0: word0(T2), 2: 3, 5: 2, "retired": 2})
+
     # 6. The operational window after a rotation, and n >= n0.
     S1 = storage(T1, R, n0=3, floor=1)
     case("new_tree_before_rotation", [op(T1, 4, 1)], ["rejected"])
