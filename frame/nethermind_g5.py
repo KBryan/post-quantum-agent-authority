@@ -59,7 +59,7 @@ def plan() -> list:
 
 def chainspec(spaceneth: pathlib.Path, out: pathlib.Path) -> None:
     """spaceneth plus the forks nethermind_run.py enables, the EIP-8282 predeploys, the recipient,
-    one PqaaFrameAccountR per case, and the race account."""
+    the sponsors, one PqaaFrameAccountR (or RB) per case, and the race account."""
     spec = json.loads(spaceneth.read_text())
     spec["name"] = "PqaaFramesG5"
     for eip in nr.EXTRA_TIMESTAMP_EIPS:
@@ -74,6 +74,12 @@ def chainspec(spaceneth: pathlib.Path, out: pathlib.Path) -> None:
 
     for p in plan():
         accounts[str(p["account"])] = account(p["storage"], p["account_nonce"], p["balance"], p["code"])
+    # The sponsors eels_rotation.run_block puts in every EELS pre-state (the G5 cases since option 3
+    # include a sponsored rotation), as nethermind_run.py chainspec deploys them.
+    accounts[str(rt.SPONSOR)] = {"balance": hex(rt.SPONSOR_BALANCE), "code": "0x" + rt.SPONSOR_CODE.hex()}
+    accounts[str(rt.EOA_SPONSOR)] = {"balance": hex(rt.SPONSOR_BALANCE)}
+    accounts[str(rt.SIG_SPONSOR)] = {"balance": hex(rt.SPONSOR_BALANCE), "code": "0x" + rt.SIG_SPONSOR_CODE.hex()}
+    accounts[str(rt.P256_SPONSOR)] = {"balance": hex(rt.SPONSOR_BALANCE), "code": "0x" + rt.P256_SPONSOR_CODE.hex()}
     accounts[str(RACE_ACCOUNT)] = account(rt.storage(g5.OP_H10, g5.R), 1, RACE_BALANCE)
     out.mkdir(parents=True, exist_ok=True)
     (out / "chainspec.json").write_text(json.dumps(spec, indent=2) + "\n")
