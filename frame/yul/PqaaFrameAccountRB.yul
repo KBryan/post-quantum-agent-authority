@@ -1,8 +1,8 @@
 // PQAA frame account with rotation, strategy B on the operational path: PqaaFrameAccountR
 // (frame/ROTATION.md) whose operational signatures cover strategy B's fee-agnostic digest D and
 // a fee cap (frame/STRATEGY_B.md), so one leaf serves every fee variant of a nonce. The recovery
-// path is PqaaFrameAccountR's unchanged: the canonical signature hash, the recovery floor, and
-// the rotation shape. Rotations are rare, so a fee bump costing a recovery leaf matters little.
+// path is PqaaFrameAccountR's: Drec and its cap (G5 option 3), the recovery floor, and the
+// rotation shape.
 //
 // Research artifact, not audited. Opcode numbers follow EELS eips/bogota/eip-8141 @ 52ca492.
 //
@@ -10,10 +10,13 @@
 //
 // VERIFY frame (caller = entry point, mode VERIFY, this account is the sender), signature entry
 // 0 ARBITRARY with empty msg:
-//   - frame data = RECOVERY_TAG (32 bytes): the RECOVERY path, exactly as PqaaFrameAccountR.
-//   - any other 32 bytes: the OPERATIONAL path. The data is the fee cap: max_fee (TXPARAM 0x04,
-//     a total in wei) <= cap. The signature must verify under slots 0/1 over D, with q in
-//     [K(n - n0), K(n - n0) + K), n >= n0. A cap equal to RECOVERY_TAG is therefore unusable.
+//   - frame data = RECOVERY_TAG || cap (64 bytes): the RECOVERY path, exactly as
+//     PqaaFrameAccountR: max_fee <= cap, verified over Drec under slots 3/4, q >= the floor.
+//   - 32 bytes: the OPERATIONAL path. The data is the fee cap: max_fee (TXPARAM 0x04, a total in
+//     wei) <= cap. The signature must verify under slots 0/1 over D, with q in
+//     [K(n - n0), K(n - n0) + K), n >= n0.
+//   Every later signature entry must be protocol-validated (S1, S1b): neither D nor Drec commits
+//   an ARBITRARY entry's bytes.
 //   - anything else reverts. On success the frame APPROVEs its allowed scope.
 // SENDER frame calling this account: rotate, exactly as PqaaFrameAccountR.
 object "PqaaFrameAccountRB" {
@@ -57,9 +60,8 @@ object "PqaaFrameAccountRB" {
             let lo := 0
             let hi := 0
             let operational := 0
-            if iszero(eq(calldatasize(), 32)) { revert(0, 0) }
-            switch eq(calldataload(0), recovery_tag())
-            case 0 {
+            switch calldatasize()
+            case 32 {
                 // Operational, strategy B: the data is the fee cap.
                 if gt(txparam(0x04), calldataload(0)) { revert(0, 0) }
                 // The EVM's sub wraps, so n >= n0 is checked explicitly.
@@ -70,9 +72,11 @@ object "PqaaFrameAccountRB" {
                 hi := add(lo, K)
                 operational := 1
             }
-            default {
-                // Recovery: frame 0, only to authorise a rotation in the last frame, with at most
-                // a sponsor's VERIFY frame in between.
+            case 64 {
+                // Recovery, over Drec: frame 0, only to authorise a rotation in the last frame,
+                // with at most a sponsor's VERIFY frame in between.
+                if iszero(eq(calldataload(0), recovery_tag())) { revert(0, 0) }
+                if gt(txparam(0x04), calldataload(32)) { revert(0, 0) } // max_fee <= the signed cap
                 if frame { revert(0, 0) } // frame 0: nothing runs before it at the account's cost
                 let last := sub(txparam(0x09), 1) // at least 1: this frame exists
                 switch last
@@ -93,11 +97,12 @@ object "PqaaFrameAccountRB" {
                 lo := sload(5) // the recovery floor
                 hi := not(0)   // lms_verify bounds q by the tree
             }
+            default { revert(0, 0) }
 
             let sig := 0x80
             sigdatacopy(sig, 0, len, 0)
             let scr := add(sig, and(add(len, 63), not(31)))
-            let msg := txparam(0x08) // canonical signature hash
+            let msg := recovery_digest(scr)
             if operational { msg := fee_agnostic_digest(scr) }
             let k0 := sload(keySlot)
             let ok, q := lms_verify(
@@ -130,7 +135,7 @@ object "PqaaFrameAccountRB" {
             // makes the rotate frame the last frame, so this is that frame: there is one rotate.
             if iszero(eq(frameparam(0, 0x02), 1)) { revert(0, 0) } // VERIFY
             if iszero(eq(frameparam(0, 0x00), address())) { revert(0, 0) }
-            if iszero(eq(frameparam(0, 0x04), 32)) { revert(0, 0) }
+            if iszero(eq(frameparam(0, 0x04), 64)) { revert(0, 0) } // RECOVERY_TAG || cap
             if iszero(eq(framedataload(0, 0), recovery_tag())) { revert(0, 0) }
             if iszero(eq(add(frame, 1), txparam(0x09))) { revert(0, 0) } // the last frame
 
@@ -176,6 +181,8 @@ object "PqaaFrameAccountRB" {
         }
 
         //@include fee_agnostic_digest.yul
+
+        //@include recovery_digest.yul
 
         //@include unbound_entries.yul
         //@include lms_mem.yul

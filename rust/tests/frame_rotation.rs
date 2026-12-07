@@ -200,7 +200,11 @@ fn rotation_tx() -> FrameTx {
         chain_id: 1,
         nonce: 2,
         sender,
-        frames: vec![frame(1, None, RECOVERY_TAG.to_vec()), frame(2, None, new)],
+        // G5 option 3: RECOVERY_TAG || cap (here 1 wei; maxFee 0 is below it)
+        frames: vec![
+            frame(1, None, [&RECOVERY_TAG[..], &[0; 31], &[1]].concat()),
+            frame(2, None, new),
+        ],
         signatures: vec![FrameSignature {
             scheme: 0,
             signer: Vec::new(),
@@ -237,6 +241,7 @@ fn rotation_shape() {
     };
     refused(&|t| t.frames[0].data = Vec::new()); // the operational path
     refused(&|t| t.frames[0].data[31] ^= 1); // not the tag
+    refused(&|t| t.frames[0].data.truncate(32)); // the 32-byte recovery frame of before
     refused(&|t| t.frames[0].target = Some([7; 20])); // VERIFY on another account
     refused(&|t| t.frames[0].mode = 0);
     refused(&|t| {

@@ -1,7 +1,7 @@
 """Phase 8, finding S1 on EELS: signature entries the account does not authenticate can be rewritten.
 
 Run with the EELS virtualenv (see frame/README.md):
-    <eels>/.venv/bin/python frame/eels_phase8_s1.py
+    <eels>/.venv/bin/python frame/eels_phase8_s1.py [--code-r HEX]
 
 S1 (docs/phase5-review-findings.md): the accounts verify signature entry 0 only. EIP-8141 does not
 validate ARBITRARY entries, and the canonical signature hash replaces the bytes of every entry with
@@ -12,7 +12,9 @@ rewritten bytes (SIGDATACOPY); here a logger frame does.
 
 S1b (strategies B and RB): D, which the LMS signature covers there, commits an entry's scheme, msg
 and length, not its bytes (frame/STRATEGY_B.md). So on B and RB an ARBITRARY entry with an
-explicit msg can be rewritten too. Under A and R the canonical hash commits those bytes.
+explicit msg can be rewritten too. Under A and R the canonical hash commits those bytes. Since G5
+option 3 the recovery path of R and RB verifies Drec (frame/recovery_digest.py), which commits no
+ARBITRARY entry's bytes either: both refuse every ARBITRARY entry after entry 0 on a rotation.
 
 Every case runs on PqaaFrameAccount (A), PqaaFrameAccountB (B), PqaaFrameAccountR (R) and
 PqaaFrameAccountRB (RB). The S1 and S1b cases assert the fixes (they asserted "included" before
@@ -47,6 +49,10 @@ EXPECT = {
     "S1": "rejected",   # fixed: every account refuses an empty-msg ARBITRARY entry after entry 0
     "S1b": "rejected",  # fixed: B and RB refuse every ARBITRARY entry after entry 0
 }
+
+# --code-r HEX: run R's cases against another PqaaFrameAccountR bytecode (negative controls).
+if "--code-r" in sys.argv:
+    rt.CODE_R = bytes.fromhex(pathlib.Path(sys.argv[sys.argv.index("--code-r") + 1]).read_text().strip())
 
 ACCOUNTS = {
     # name: (code, signing key, storage, strategy)
@@ -101,11 +107,11 @@ def op_tx(acct, kind, data=AA, sig0=None):
     return t
 
 
-def rot_tx(acct, data=AA, sig0=None):
-    """A rotation (recovery path, canonical hash on R and RB) with an empty-msg ARBITRARY entry 1."""
+def rot_tx(acct, data=AA, sig0=None, kind="empty"):
+    """A rotation (recovery path: Drec on R and RB since G5 option 3) with an entry 1 of `kind`."""
     signer0 = er.LmsSigner(rt.R, 0) if sig0 is None else er.LmsSigner(rt.R, 0, fixed=sig0)
-    return rt.tx(signer0, NONCE, [rt.verify_frame(rt.RECOVERY_TAG), rt.self_frame(rt.rotate_data(rt.T1))],
-                 extra_sigs=[entry("empty", data)])
+    return rt.tx(signer0, NONCE, [rt.verify_frame(rt.REC), rt.self_frame(rt.rotate_data(rt.T1))],
+                 extra_sigs=[entry(kind, data)])
 
 
 def run(acct, t):
@@ -166,13 +172,22 @@ for acct in ACCOUNTS:
     o, _, _ = run(acct, op_tx(acct, "secp"))
     report(f"{acct}_secp256k1_entry_control", o, "included")
 
-# The recovery path of R and RB (canonical hash): the same rewrite on a rotation.
+# The recovery path of R and RB (Drec since G5 option 3): the same rewrite on a rotation. Drec,
+# like D, does not commit an ARBITRARY entry's bytes whatever its msg, so the recovery path of
+# both accounts refuses every ARBITRARY entry after entry 0 (S1b), and keeps protocol-validated ones.
 for acct in ("R", "RB"):
     t1 = rot_tx(acct, AA)
     t2 = rot_tx(acct, BB, sig0=bytes(t1.signatures[0].signature))
     o1, _, p1 = run(acct, t1)
     o2, _, p2 = run(acct, t2)
     report(f"{acct}_S1_rotation_empty_msg_entry_rewritten_by_third_party", (o1, o2), (EXPECT["S1"],) * 2)
+    t1 = rot_tx(acct, AA, kind="explicit")
+    t2 = rot_tx(acct, BB, sig0=bytes(t1.signatures[0].signature), kind="explicit")
+    o1, _, _ = run(acct, t1)
+    o2, _, _ = run(acct, t2)
+    report(f"{acct}_S1b_rotation_explicit_msg_entry_and_its_rewrite", (o1, o2), (EXPECT["S1b"],) * 2)
+    o, _, _ = run(acct, rot_tx(acct, kind="secp"))
+    report(f"{acct}_rotation_secp256k1_entry_control", o, "included")
 
 print(f"{sum(results)}/{len(results)} as expected")
 sys.exit(0 if all(results) else 1)

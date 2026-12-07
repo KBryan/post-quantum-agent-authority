@@ -49,9 +49,11 @@ usage:
                                       against the key's n0 before any leaf is used; the first
                                       signature of a --frame-n0-at-first-signature key binds it.
                                       Give it once the rotation that set it is final)
-  pqaa frame-sign --dir D --recovery-floor F (--tx FILE | --sig-hash 0x<32 bytes>)
-                  [--witness W]...   (a recovery key: F is the account's storage slot 5; the
-                                      transaction must be a rotation)
+  pqaa frame-sign --dir D --recovery-floor F --retiring-key 0x<32 bytes> --tx FILE
+                  [--witness W]...   (a recovery key: F is the account's storage slot 5 and
+                                      the retiring key its slot 0; the transaction must be a
+                                      rotation. Signs Drec, which has no nonce or fees: the
+                                      same rotation at another nonce or fee reuses the leaf)
   pqaa frame-sync --dir D (--account-nonce N | --recovery-floor F) [--witness W]...
                   [--repair-missing-replica R]...
   pqaa frame-rotate-data --dir D [--witness W]...   (the rotate() call installing key D)
@@ -404,11 +406,15 @@ fn run(argv: &[String]) -> Result<Value, Fail> {
                     "sig-hash",
                     "strategy",
                     "recovery-floor",
+                    "retiring-key",
                     "insecure-no-witness",
                 ],
             )?;
             if a.get("recovery-floor").is_some() {
                 return recovery_sign(&a);
+            }
+            if a.get("retiring-key").is_some() {
+                return Err(usage("--retiring-key applies to --recovery-floor"));
             }
             let (nonce, digest, committed) = match (a.get("tx"), a.get("sig-hash")) {
                 (Some(_), None) => {
@@ -437,14 +443,6 @@ fn run(argv: &[String]) -> Result<Value, Fail> {
                         if tx.max_fee > cap {
                             return Err(Fail::Run(
                                 "strategy b: maxFee is above the fee cap".into(),
-                            ));
-                        }
-                        // PqaaFrameAccountRB routes VERIFY data equal to the recovery tag to its
-                        // recovery path, so such a cap could never be used operationally.
-                        if cap == pqaa_signer::frame::RECOVERY_TAG {
-                            return Err(Fail::Run(
-                                "strategy b: a fee cap equal to the recovery tag is reserved"
-                                    .into(),
                             ));
                         }
                     }
@@ -564,47 +562,46 @@ fn run(argv: &[String]) -> Result<Value, Fail> {
     }
 }
 
-/// `frame-sign --recovery-floor F`: a recovery key signs a rotation at a leaf >= F, the
-/// account's recovery floor (storage slot 5).
+/// `frame-sign --recovery-floor F --retiring-key K --tx FILE`: a recovery key signs a
+/// rotation's `Drec` (G5 option 3) at a leaf >= F, the account's recovery floor (storage
+/// slot 5); K is the account's slot 0, the operational key the rotation retires. `Drec` has
+/// no nonce or fees, so the same rotation re-sent at another nonce or fee is the same digest
+/// and the store returns the leaf it already bound (`reused`). There is no `--sig-hash` form:
+/// a raw hash cannot be checked against the rotation's shape, its cap or its entries.
 fn recovery_sign(a: &Args) -> Result<Value, Fail> {
-    if a.get("strategy").is_some() || a.get("nonce").is_some() {
+    if a.get("strategy").is_some() || a.get("nonce").is_some() || a.get("sig-hash").is_some() {
         return Err(usage(
-            "--recovery-floor signs the canonical signature hash; no --strategy or --nonce",
+            "--recovery-floor signs the rotation's Drec from --tx; no --strategy, --nonce or \
+             --sig-hash",
         ));
     }
     let floor = a.uint("recovery-floor", 32)? as u32;
-    let (digest, nonce, committed) = match (a.get("tx"), a.get("sig-hash")) {
-        (Some(_), None) => {
-            let tx = read_tx(a)?;
-            tx.check_rotation().map_err(|e| Fail::Run(format!("not a rotation: {e}")))?;
-            let lens: Vec<usize> = tx
-                .signatures
-                .iter()
-                .filter_map(|s| match s.signature {
-                    pqaa_signer::frame::SignatureBytes::Elided { length } => Some(length),
-                    _ => None,
-                })
-                .collect();
-            (tx.sig_hash().map_err(|e| usage(e.to_string()))?, Some(tx.nonce), Some(lens))
-        }
-        (None, Some(_)) => (a.hex_n::<32>("sig-hash")?, None, None),
-        _ => return Err(usage("give --tx FILE or --sig-hash with --recovery-floor")),
-    };
+    let retiring = a.hex_n::<32>("retiring-key")?;
+    let tx = read_tx(a)?;
+    tx.check_rotation().map_err(|e| Fail::Run(format!("not a rotation: {e}")))?;
+    let lens: Vec<usize> = tx
+        .signatures
+        .iter()
+        .filter_map(|s| match s.signature {
+            pqaa_signer::frame::SignatureBytes::Elided { length } => Some(length),
+            _ => None,
+        })
+        .collect();
+    let digest = tx.recovery_digest(&retiring).map_err(|e| usage(e.to_string()))?;
     let ks = open(a)?;
-    if let Some(lens) = committed {
-        let pk = ks.lms_public_key();
-        let want = lms::hss1_sig_len(pk.lms, pk.ots);
-        if !lens.contains(&want) {
-            return Err(Fail::Run(format!(
-                "no empty-msg signature entry commits to this key's length {want} (entries: {lens:?})"
-            )));
-        }
+    let pk = ks.lms_public_key();
+    let want = lms::hss1_sig_len(pk.lms, pk.ots);
+    if !lens.contains(&want) {
+        return Err(Fail::Run(format!(
+            "no empty-msg signature entry commits to this key's length {want} (entries: {lens:?})"
+        )));
     }
     let (leaf, sig, reused) = ks.recovery_sign(floor, &digest)?;
     pause_point("generated");
     Ok(with_warnings(
-        json!({"recoveryFloor": floor, "nonce": nonce, "sigHash": hx(&digest), "leaf": leaf,
-               "reused": reused, "signature": hx(&sig)}),
+        json!({"recoveryFloor": floor, "retiringKey": hx(&retiring), "nonce": tx.nonce,
+               "recoveryDigest": hx(&digest), "leaf": leaf, "reused": reused,
+               "signature": hx(&sig)}),
         &ks,
     ))
 }
