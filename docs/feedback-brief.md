@@ -227,11 +227,11 @@ flipped and negative controls (`docs/assurance-ledger.md` §7):
 - **R1 (medium):** the signer spent recovery leaves on rotations the account always rejects.
   Now refused before a leaf is used [TEST, on EELS].
 
-Still open:
+Still open, or out of scope:
 - **G3 (boundary):** a clone of the whole host, or a replica wrongly stated as destroyed, gives
   two live stores of one seed. Nothing local can detect it (A-ONESTORE).
-- **R4:** an account delegated through EIP-7702 is not covered; whether it is in scope is
-  undecided.
+- **R4 (out of scope):** under EIP-7702 delegation, `rotate` needs 26 gas more than the
+  recovery check allows. The frame accounts are deployed as contracts only.
 - **Unfinished model runs:** several larger positive configurations reached the 30-minute
   budget with no violation. That is bounded evidence, not a completed check.
 - **Not built:** two planned AP3 controls (off-by-one window, wrapping subtraction), and for

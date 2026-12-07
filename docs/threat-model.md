@@ -68,6 +68,7 @@ The current status of each property is in [assurance-ledger.md](assurance-ledger
 A break of A-DET also gives a valid second value |
 | A-FFG | Casper FFG finality is not violated: no finalised checkpoint is reverted. Reverting one needs at least one third of stake to be slashable | AP5 under finality notion F2 fails |
 | A-FAIR | An admissible honest or recovery transaction at a fee at or above the base fee is eventually included (weak fairness), and fees eventually fall back. Nothing is censored forever | Liveness claims (AP6, P9) fail. Safety is unaffected |
+| A-GAS | The rotation accounts' constants match the fork's gas schedule (EELS `52ca492`): `rotate_exec_min()` = 58,000 execution gas, against 57,926 measured, and 97,920 state gas per new slot. The frame accounts are deployed as contracts, not as an EIP-7702 delegation target: a delegated account's calls cost 100 more gas, and `rotate` then needs 58,026 (review finding R4; out of scope) | The recovery VERIFY accepts a rotation whose `rotate` runs out of gas; the rotation is included without rotating, and anyone can include the same signature again at later nonces (G5-R reopens). Safety of the operational and recovery keys is unaffected |
 | A-REC | The recovery key is uncompromised (C3 in `tla/FrameSigner.tla`) and has leaves left | Recovery (AP6) is not guaranteed. The recovery tree is finite and cannot itself be rotated |
 
 ## 4. Threats, mitigations, evidence
@@ -366,3 +367,4 @@ Recorded under the owner's decision of 2026-12-05 to keep the seed-derived `C`
 - A compromised signer process with access to SEED. No property that relies on the signer's correct behaviour holds then.
 - The ERC-4337 adapter (designed in standards-analysis §1, not implemented). The EIP-8141 frame accounts exist as unaudited research artifacts (`frame/`).
 - A PQAA account acting as payer for other senders (it would need a per-sender namespace; refused by the sender check).
+- The frame accounts as the target of an EIP-7702 delegation (review finding R4, decided out of scope on 2026-12-07). They are deployed as contracts only (A-GAS).
