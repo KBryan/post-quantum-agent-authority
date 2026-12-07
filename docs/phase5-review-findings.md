@@ -28,7 +28,7 @@ in this repository, where the reproduction column says so.
 | C4 | info | — | A wrong README sentence; Nethermind does not check `slotNumber`; the reorg head was not asserted | fixed |
 | C5 | info | AP5, AP8 | Same-block rotation attacks and more `VERIFY` side effects were not covered | fixed (scenarios added) |
 | G2 | high | AP6, one-time use | A rolled-back recovery store passes the "Missing state files" check and signs a recovery leaf twice | documented; open |
-| G1 | medium | AP6 | Equivocation in a recovery store loses recovery for good | documented; open |
+| G1 | medium | AP6 | Equivocation in a recovery store loses recovery for good | **fixed in Phase 8** (G1-a, opt-in burn) |
 | G3 | medium | one-time use | Copying a key and witness, then retiring the originals while they exist, forks the store | documented; open |
 | G5 | medium | AP6 | An attacker can exhaust a recovery tree smaller than the operational tree's nonce count | documented; open |
 | S1 | low | AP7 | Extra empty-`msg` ARBITRARY entries are not committed and can be rewritten by anyone | documented; open |
@@ -164,7 +164,7 @@ nonce comparison. After the documented repair and sync, the same leaf signs a se
 `h_g2b_erc1271_unexecuted_signature_is_invisible_to_the_nonce_check`). The README's warning, which named recovery
 keys only, was therefore too narrow. Both tests are inverted by R2 (refused, nothing written).
 
-### G1 (medium, open): Equivocation in a recovery store loses recovery for good
+### G1 (medium, fixed in Phase 8 by G1-a): Equivocation in a recovery store loses recovery for good
 
 **Finding.** The Phase 4 residual (`rust/README.md` "Equivocation") halts the store for good. Its step 3 says to
 rotate with the recovery key. When the equivocating store *is* the recovery key, there is nothing to rotate with: the
@@ -175,6 +175,18 @@ else. Write the recovery-key case into the procedure.
 
 **Regression test.** `g1_recovery_equivocation_disables_recovery_for_good`, inverted: after the repair, `recovery_sign`
 returns a leaf above the equivocating one and never re-signs it.
+
+**Fixed (Phase 8, G1-a; design in `docs/phase8-g1-g4-design.md`, PR #58).** An opt-in open
+(`--burn-equivocating-leaves`, `OpenOptions::burn_equivocating_leaves`) burns every leaf two replicas bind to different
+digests, on every replica, before anything else, and reports each with both digests. The burn is recorded (state
+format v4) and wins over a binding on any replica in every later merge. It needs the same surviving witness as a
+repair. [TEST] `g1_recovery_equivocation_repaired_by_burning_the_leaf` (inverted): a plain open still refuses; the burn
+open succeeds; leaf 0 is burnt on every replica; the store signs at leaf 1; when the backup binding leaf 0 comes back,
+leaf 0 stays burnt and its digest takes leaf 2. Negative controls (mutations, `results/2026-12-06-<commit>/`): ignoring
+the option fails the test at the burn open; letting a digest win over the burnt mark fails it at the returned backup.
+The old test cannot run against the fix's API and vice versa. [MC] `tla/KeyStoreG1.tla` (PR #58). Residual: if both
+digests were signed before the repair, that leaf's key was used twice; for a recovery key the next rotation raises the
+floor past it (`rust/README.md` "Equivocation").
 
 ### G3 (medium, fixed for reachable originals in Phase 8 by R2 and R3a): copying a key and witness, then retiring the originals while they exist, forks the store
 

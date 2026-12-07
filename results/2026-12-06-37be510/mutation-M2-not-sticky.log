@@ -1,0 +1,4 @@
+# M2 at 37be510: a digest on another replica wins over the burnt mark (tla BugBurnNotSticky)
+test g1_recovery_equivocation_repaired_by_burning_the_leaf ... FAILED
+thread 'g1_recovery_equivocation_repaired_by_burning_the_leaf' (114921179) panicked at tests/phase5_open_findings.rs:93:5:
+test result: FAILED. 0 passed; 1 failed; 0 ignored; 0 measured; 3 filtered out; finished in 0.12s

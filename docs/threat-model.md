@@ -292,7 +292,7 @@ No claim is [PROOF]. Details are in [assurance-ledger.md](assurance-ledger.md).
   account on; after the recovery tree's last leaf no further rotation is admissible.
 - *Phase 5 review* (`docs/phase5-review-findings.md`), open:
   - G5: an attacker with more operational nonces than the recovery tree has leaves can exhaust recovery by racing.
-  - G1: Equivocation in a recovery store loses recovery for good.
+  - G1 (fixed in Phase 8, G1-a): Equivocation in a recovery store lost recovery for good. An opt-in open now burns the equivocating leaves, durably and sticky, and the store signs again; a leaf already signed for both digests stays exposed until the recovery floor passes it (`rust/README.md` "Equivocation").
   - G2 (fixed in Phase 8, R2): a rolled-back recovery store passed the "Missing state files" check and could sign a recovery leaf twice. The fix turns this into a liveness cost: a recovery store whose only witness is lost next to the primary is refused for good, so recovery is lost (as in G1). Recovery keys SHOULD have at least two witnesses on independent failure domains.
 - *Phase 6* [TEST, EELS]: a rotation costs about 0.59 Mgas the first time and about 0.4 Mgas
   after, and adds one account storage slot that is never freed. The recovery tree bounds both:

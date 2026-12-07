@@ -115,7 +115,7 @@ decimal string because for L > 1 it can reach 200 bits.
 | primary | `seed.bin` | `"PQAASD01" ‖ u32 lms ‖ u32 ots ‖ I ‖ SEED` | 0600 |
 | primary | `key.json` | `version` (2), the signing `context`, params, publicKey, keyId, reservedTail, witness paths, and for a frame key `frame: {keysPerNonce, startNonce}`. Written **last** at keygen | 0644 |
 | primary | `tree.cache` | `"PQAATR01" ‖ u32 lms ‖ I ‖ nodes[1..2^(h+1))` | 0600 |
-| every replica | `state-<keyId>.bin` | `"PQAAST02" ‖ keyId ‖ u32 next ‖ reserved set ‖ bound map ‖ replica set ‖ SHA-256 checksum` (v1, `"PQAAST01"` without the replica set, is still read and rewritten as v2) | 0600 |
+| every replica | `state-<keyId>.bin` | `"PQAAST04" ‖ keyId ‖ u32 next ‖ reserved set ‖ bound map ‖ replica set ‖ recorded primaries ‖ burnt set ‖ SHA-256 checksum` (v4, Phase 8 G1). v1 (`"PQAAST01"`, no replica set), v2 (`"PQAAST02"`, no recorded primaries) and v3 (`"PQAAST03"`, no burnt set) are still read and rewritten as v4 | 0600 |
 | every replica | `.pqaa.lock` | `flock` target | |
 
 Witness directories are recorded in `key.json` at keygen, and every later open uses
@@ -286,8 +286,11 @@ state is cached between calls.
    store was opened naming each of them for repair (see "Missing state files" below).
 4. Merge (spec §7.3):
    - `next = max(next_r)`.
-   - `bound = ⋃ bound_r`. Two different digests for one leaf → `Equivocation`, and every
-     operation, including `sign`, is refused.
+   - `burnt = ⋃ burnt_r` (v4): a leaf any replica records as burnt by the G1 repair is
+     burnt, whatever another replica binds it to.
+   - `bound = ⋃ bound_r`, without burnt leaves. Two different digests for one leaf →
+     `Equivocation`, and every operation, including `sign`, is refused, unless the open
+     names `burn_equivocating_leaves` (`--burn-equivocating-leaves`): see "Equivocation".
    - A leaf is Reserved iff every replica reserves it and no replica binds it. A leaf one
      replica reserves and another has Free or Burnt is burnt: that replica may have been
      rolled back past a binding the others never saw, so binding the leaf to another
@@ -369,8 +372,8 @@ Nothing was generated for `D1`, so AP2 holds, but open now reports Equivocation 
 would close this case when a witness is the replica that is never rolled back. It is now
 modelled, with one witness and at small bounds (`tla/README.md` §15, `KeyStoreWF.tla`), but it
 is not implemented. Equivocation can also come from a rollback of
-every replica or an edited state file. The store refuses every operation, and **no tool
-resolves it**. Do not edit a state file to keep one of the digests:
+every replica or an edited state file. The store refuses every operation until an open
+burns the equivocating leaves (below). Do not edit a state file to keep one of the digests:
 if the other digest's signature was released, the kept one would make a second value for
 the leaf.
 
@@ -378,15 +381,24 @@ What to do:
 1. Stop using the key and keep every replica directory unchanged, as evidence.
 2. Find out which replica was restored or changed, and when. The error names the leaf and both
    digests.
-3. Treat the key as one whose consumption record can no longer be trusted, and move the
-   account to a new key. A frame account with a recovery key rotates with it
-   (`frame/ROTATION.md`). If the equivocating store **is** the recovery key, this is not
-   possible: the recovery tree cannot be replaced on chain, and the account keeps only its
-   operational tree (Phase 5 review G1). An ERC-1271 master key's `Rotate` is signed by this same store, so
-   it is not available while the store refuses. Recovering such an account is not covered here.
-
-A repair that burns the equivocating leaves and keeps everything else is safe (it releases no
-new value) but is not implemented.
+3. Burn the equivocating leaves: `pqaa status --dir D --burn-equivocating-leaves` (Rust:
+   `OpenOptions::burn_equivocating_leaves`). Every leaf two replicas bind to different digests
+   is burnt on every replica before the command returns, and the output names each with both
+   digests (`EquivocatingLeavesBurnt`). Nothing else changes, and nothing is signed. A burnt
+   leaf is recorded in the state file (v4) and stays burnt in every later merge, even if a
+   backup that binds it comes back (`tla/KeyStoreG1.tla` shows that without this a later
+   merge brings a digest back and the leaf is signed twice, `G1_Bug_BurnNotSticky_C3`). The
+   burn needs the same surviving witness as a repair (`NoSurvivingWitness`). It is opt-in:
+   without the flag the store keeps refusing.
+4. The burn releases no new value, but it cannot undo the past: if both digests of a leaf
+   were signed (a rollback of every replica, an edited file), that leaf's one-time key was
+   used twice and a forger may use it. For a **recovery key** (Phase 5 review G1), sign the
+   next rotation, which takes a leaf above the burnt ones; once it lands, the account's
+   recovery floor passes them. For an **operational key**, rotate with the recovery key
+   (`frame/ROTATION.md`). An ERC-1271 master key's `Rotate` is signed by this same store, and
+   is available again after the burn.
+5. Until the cause is known, treat the store's consumption record with suspicion: the burn
+   relies on the witness never having been rolled back (A-MONO).
 
 ### Missing state files
 
