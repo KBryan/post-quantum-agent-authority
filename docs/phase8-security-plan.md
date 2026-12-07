@@ -1,6 +1,7 @@
 # Phase 8: security closure plan
 
-Status: **stage 1 landed; stage 2 started** at B = `b16c05d` (2026-12-06, after PR #54).
+Status: **stage 1 landed; stage 2 closed** (2026-12-07, PRs #55–#78, from B = `b16c05d`). The independent review of
+stage 2's own fixes (§8), §6 item 4 and §7 remain; see §9.
 
 - Stage 1 is on `main`:
   - the §2 amendment and R2/R3a (PR #32, `ababf0d`);
@@ -8,13 +9,16 @@ Status: **stage 1 landed; stage 2 started** at B = `b16c05d` (2026-12-06, after 
   - the "both clients" wording (PR #36).
 - G2 and G2b are fixed by R2. G3 is fixed where the originals can still be reached (R3a). [TEST], with [MC] in
   `KeyStoreRepair.tla` and `KeyStoreReconfig.tla`.
-- Stage 2 covers the remaining open findings, in order: G5 (§9 item 7), S1, then G1 and G4 (design and model only).
+- Stage 2 covered the remaining open findings: G5 (§9 item 7), S1, then G1 and G4. All four are fixed, with G5-R
+  (found while fixing G5) and the rest of G3 (unreachable originals). An independent review of those fixes found
+  R1–R12: R1–R3, R5–R8 and R12 are fixed, R9–R11 documented, and R4 (EIP-7702 delegation) is out of scope. The
+  record is `docs/assurance-ledger.md` (findings table) and `docs/phase5-review-findings.md`; §3 lists the PRs.
 - §2–§8 below are the stage 1 record, written before the fixes. Where they disagree with `main`, §1, §3 and §9
   say what changed.
 
 ## 1. Baseline
 
-**Stage 2 (current).**
+**Stage 2 (closed 2026-12-07).**
 
 | Item | Value |
 |---|---|
@@ -88,17 +92,22 @@ Under AP1-reconfig, both findings are the same violation:
 
 ## 3. Findings register
 
-At B = `b16c05d`. The reproductions of fixed findings were inverted in PR #32 and are now regression tests.
+At the close of stage 2 (2026-12-07). The reproductions of fixed findings were inverted in the PR that fixed each
+one, and are now regression tests. The rows for G1, G4, G5 and S1 said, at B = `b16c05d`: "reproduced, design and
+model only" (G1, G4), "hypothesis: no counterexample yet" (G5) and "remediation proposed, not built" (S1).
 
 | ID | Status | Violated property | Required capability | Reproduction or regression test |
 |---|---|---|---|---|
 | G2 | **Fixed (R2, PR #32)** | AP2 (and AP1 via reconfiguration); AP6 | OP-ERR: restore the primary from a backup + lose the witness + follow the documented repair | `phase5_open_findings::g2_repair_from_a_rolled_back_primary_is_refused` (inverted from `g2_missing_state_check_cannot_see_lost_race_leaves`) |
 | G2b | **Fixed (R2, PR #32)** | AP2 | Same as G2, for **any** key kind | `phase8_g2_generalisation::h_g2b_frame_fee_variant_is_invisible_to_the_nonce_check`, `::h_g2b_erc1271_unexecuted_signature_is_invisible_to_the_nonce_check` (now assert the refusal) |
-| G3 | **Fixed for reachable originals (R2 + R3a, PR #32)**. Open: originals unreachable at retirement; whole-host clone | AP2; A-ONESTORE | ADV-OP on one host: copy the key and the witness, edit `key.json`, retire the originals while they exist | `phase5_open_findings::g3_copy_and_retire_is_refused` (inverted from `g3_copy_and_retire_forks_the_store`) |
+| G3 | **Fixed (R2 + R3a, PR #32; unreachable originals: option A, PRs #67, #68; empty directory: review R2, PRs #69, #70)**. Boundary (A-ONESTORE): whole-host clone, or a surviving medium retired with `--retire-destroyed-replica` | AP2; A-ONESTORE | ADV-OP on one host: copy the key and the witness, edit `key.json`, retire the originals while they exist | `phase5_open_findings::g3_copy_and_retire_is_refused` (inverted from `g3_copy_and_retire_forks_the_store`) |
 | G3-bound | **Confirmed** | — (bounds G3) | An honest copy-instead-of-move with a shared witness fails closed. A whole-host clone needs no procedure at all | `phase8_g3_bounds::*` |
-| G1, G4 | Reproduced (Phase 5 tests pass). Stage 2 Step 3: design and model only | AP6 (liveness) | See `docs/phase5-review-findings.md` | `phase5_open_findings::g1_recovery_equivocation_disables_recovery_for_good`, `::g4_wrong_n0_cannot_be_corrected_after_first_signature` |
-| G5 | **Hypothesis**: no counterexample yet. Stage 2 Step 1 | AP6 | Public-mempool attacker holding the operational key | None. Only the cost of one lost race is tested (`frame/eels_rotation.py` `rotation_after_four_lost_races`) |
-| S1 | Documented; remediation proposed, not built. Stage 2 Step 2 | AP7 | Anyone who sees the transaction | `frame/eels_phase5_review.py` case A1 |
+| G1 | **Fixed (G1-a, opt-in burn of equivocating leaves; design PR #58, fix PR #59)** | AP6 (liveness) | See `docs/phase5-review-findings.md` | `phase5_open_findings::g1_recovery_equivocation_repaired_by_burning_the_leaf` (inverted) |
+| G4 | **Fixed (G4-a, n0 bound at the first signature; PRs #58, #60). Since review R3, n0 comes from the `Rotated` log (PRs #73, #74)** | AP6 (liveness) | See `docs/phase5-review-findings.md` | `phase5_open_findings` G4 test (inverted); `phase8_r3_wrong_n0.rs` |
+| G5 | **Reproduced (PR #56), fixed (option 3, nonce-free `Drec`; PRs #62, #63)** | AP6 | Public-mempool attacker holding the operational key | `frame/eels_phase8_g5*.py` (inverted) |
+| G5-R | **Found by the G5 fix; fixed (option 1, PRs #64, #65)**. Rests on A-GAS (contract deployment only, review R4) | AP6 (liveness), fees | Anyone who sees a failed rotation | `frame/eels_phase8_g5_replay.py`, `frame/eels_phase8_g5r.py` |
+| S1, S1b | **Fixed (PR #57)**: every frame account refuses the rewritable entries | AP7 | Anyone who sees the transaction | `frame/eels_phase8_s1.py` |
+| R1–R12 | Independent review of the stage 2 fixes. **R1 + R5–R7 fixed (PRs #71, #72); R2 (#69, #70); R3 (#73, #74); R8, R12 (#78); R9–R11 documented (#75); R4 out of scope (#77)** | see the ledger | see the ledger | `phase8_r1_signer_gap.rs`, `phase8_r2_mount_point.rs`, `phase8_r3_wrong_n0.rs`, `phase8_r8_r12.rs` |
 
 ## 4. G2: repair of a missing replica
 
@@ -214,7 +223,9 @@ has to preserve AP1-reconfig.
 
 ## 8. Independent review
 
-Planned in stage 1 as below. For R2/R3a, four rounds ran during PR #32. Each found real bypasses, which were
+Planned in stage 1 as below. For R2/R3a, four rounds ran during PR #32. In stage 2, one review of the G1, G4, G5,
+G5-R, S1 and G3 fixes found R1–R12 (§3). The fixes to those findings (PRs #70, #72, #74, #78) have not had an
+independent review yet: that is the next step (§9 item 8). Each found real bypasses, which were
 closed in the same PR: F1/F2 (`phase8_g2_generalisation.rs` `review_f1_*`, `review_f2_*`), A1–A4
 (`phase8_review2.rs`), a former primary as a witness (`phase8_review3.rs`) and a fourth round
 (`phase8_review4.rs`). Details: `docs/phase5-review-findings.md` "Phase 8 independent review" and
@@ -230,7 +241,7 @@ and none of the reasoning above.
 
 ## 9. Open items and approvals requested
 
-Status at B = `b16c05d` [INSP].
+Status at the close of stage 2, 2026-12-07 [INSP]. Items 1–6 are as at B = `b16c05d`.
 
 | # | Item | Needs | Status at `b16c05d` |
 |---|---|---|---|
@@ -240,14 +251,19 @@ Status at B = `b16c05d` [INSP].
 | 4 | G2b: raise the severity of the "Missing state files" procedure for every key kind, not only recovery keys | Ledger update after approval | **Done** in PR #32: `rust/README.md` "Missing state files" now refuses for every key kind (`NoSurvivingWitness`), and the ledger's G2 row names G2b |
 | 5 | `processes_frame_sign_under_kills`: make the kill window adaptive (kill at a signalled boundary, not after a sleep), so the test does not depend on the host | Small test-only PR | **Done (Phase 8 stage 2, PR #61):** targets pause at `crash-points` boundaries and are killed there; the test moved to `tests/kill_boundaries.rs` |
 | 6 | Correct the "both clients" wording outside AP8 | Docs PR | **Done** (PR #36, `6ca1d42`) |
-| 7 | G5 counterexample (EELS, more operational nonces than recovery leaves) | Next investigation step | **Open**: stage 2 Step 1 |
+| 7 | G5 counterexample (EELS, more operational nonces than recovery leaves) | Next investigation step | **Done**: reproduced in PR #56, fixed in PRs #62, #63 (§3) |
+| 8 | Independent review of the fixes to R1–R3, R8 and R12 (PRs #70, #72, #74, #78), same setup as §8 | Next step | **Open** |
+| 9 | §6 item 4: AP3 off-by-one and wrapping-subtraction controls; AP4 two-namespace `KeyStoreFrame` with a cross-allocator control | Design and model, 30-minute TLC budget | **Open** |
+| 10 | §7 Workstream D: bounded signer state, design assessment only. R2/R3 have settled the replica lifecycle | Design | **Open** |
 
 §6 items 1–3 are done (PRs #33, #34, #35). Items 4 (AP3/AP4 controls) and 5 (budget) are unchanged.
 
-Still on `main` from the lost `3393225` (§1), not fixed here:
+The two corrections still missing from the lost `3393225` (§1) are made in the plan's stage 2 closing PR: the AP5
+ledger row names `FS_Bug_RotKeepsOld` and `FS_Bug_LeakBeforeFinal`, and `rust/README.md` names
+`contracts/test/RustXCheck.t.sol`.
 
-- the AP5 ledger row's two missing controls;
-- the stale `xcheck/RustXCheck.t.sol` path in `rust/README.md`.
+Deferred beyond Phase 8 unless pulled in: R3b (design only; the G3 boundary under A-ONESTORE), and AP7's strategy A
+mutation evidence (Workstream E).
 
 ## Reproduction
 
