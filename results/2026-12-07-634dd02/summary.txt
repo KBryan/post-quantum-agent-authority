@@ -1,0 +1,9 @@
+cargo fmt --check                        exit 0
+cargo clippy -D warnings                 exit 0
+cargo test --release                     exit 0, 152 passed, 0 failed
+kill_boundaries (crash-points)           exit 0, 4 passed
+phase8_r1_cases.py --check (EELS)        exit 0: 29 cases match their categories on R and RB; the committed fixture matches
+rust_signer_e2e.py                       exit 0, all ok: True. Compared with the previous reference, every verdict and "ok" is the same; the changes are key bytes (fresh keys), temporary paths, the refusal prefix "not a rotation" -> "not a rotation the account accepts", and rot-recovery-key-without-floor now refused by the R7 check before the key-purpose check (still refused, nothing signed)
+C1 mutant-no-new-key-checks              exit 101: r1_check_rotation_refuses_what_the_account_rejects, r1_cli_refuses_rotations_the_account_rejects_without_using_a_leaf fail
+C2 mutant-no-gas-checks                  exit 101: the same two fail
+C3 mutant-no-approval-checks             exit 101: the same two fail

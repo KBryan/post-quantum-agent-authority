@@ -1,0 +1,347 @@
+   Compiling pqaa-signer v0.1.0 (<mutant>/rust)
+warning: constant `APPROVE_PAYMENT` is never used
+   --> src/frame.rs:557:7
+    |
+557 | const APPROVE_PAYMENT: u8 = 1;
+    |       ^^^^^^^^^^^^^^^
+    |
+    = note: `#[warn(dead_code)]` (part of `#[warn(unused)]`) on by default
+
+warning: constant `APPROVE_EXECUTION` is never used
+   --> src/frame.rs:558:7
+    |
+558 | const APPROVE_EXECUTION: u8 = 2;
+    |       ^^^^^^^^^^^^^^^^^
+
+warning: constant `ATOMIC_BATCH` is never used
+   --> src/frame.rs:559:7
+    |
+559 | const ATOMIC_BATCH: u8 = 4;
+    |       ^^^^^^^^^^^^
+
+warning: `pqaa-signer` (lib test) generated 3 warnings (3 duplicates)
+warning: `pqaa-signer` (lib) generated 3 warnings
+    Finished `release` profile [optimized] target(s) in 5.94s
+     Running unittests src/lib.rs (<scratchpad>/mut-target/release/deps/pqaa_signer-a1313486ddb3e5cf)
+
+running 23 tests
+test eip712::tests::keccak_empty ... ok
+test frame::tests::recovery_digest_tag ... ok
+test eip712::tests::parse_numbers ... ok
+test eip712::tests::eip712_mail_example ... ok
+test frame::tests::elision_must_match_msg ... ok
+test frame::tests::rlp_basics ... ok
+test frame::tests::rotation_constants ... ok
+test frame::tests::window_bounds ... ok
+test frame::tests::fee_agnostic_tag ... ok
+test frame::tests::window_by_defaults_to_nonce ... ok
+test keystore::tests::encode_decode_roundtrip_and_strictness ... ok
+test keystore::tests::merge_unites_replica_sets ... ok
+test keystore::tests::merge_burns_equivocating_leaves_only_when_asked_and_the_mark_is_sticky ... ok
+test keystore::tests::merge_rules ... ok
+test keystore::tests::v4_burnt_set_roundtrip_and_strictness ... ok
+test keystore::tests::v5_start_nonce_roundtrip_and_merge ... ok
+test keystore::tests::replica_set_roundtrip_and_v1_compat ... ok
+test lms::tests::digits_checksum_w8_and_w1 ... ok
+test lms::tests::index_formatting ... ok
+test lms::tests::sha256_55_matches_reference ... ok
+test vfs::tests::sim_durable_write_survives_and_partial_write_does_not ... ok
+test vfs::tests::sim_new_directory_needs_a_parent_sync ... ok
+test lms::tests::sign_verify_roundtrip_small ... ok
+
+test result: ok. 23 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.04s
+
+     Running unittests src/main.rs (<scratchpad>/mut-target/release/deps/pqaa-48d324d08dad77fe)
+
+running 0 tests
+
+test result: ok. 0 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+     Running tests/differential.rs (<scratchpad>/mut-target/release/deps/differential-69d63e29f3949450)
+
+running 3 tests
+test ours_verify_under_hbs_lms ... ok
+test verifiers_agree_on_rfc_vectors_and_corruptions ... ok
+test hbs_lms_verify_under_ours ... ok
+
+test result: ok. 3 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 6.29s
+
+     Running tests/frame_keystore.rs (<scratchpad>/mut-target/release/deps/frame_keystore-f9c538438d2a6b9e)
+
+running 11 tests
+test frame_params_survive_reopen ... ok
+test real_fs_smoke ... ok
+test start_nonce_and_range ... ok
+test skipping_ahead_never_reuses ... ok
+test rollback_of_primary_is_detected ... ok
+test one_purpose_per_key ... ok
+test window_allocation_and_exhaustion ... ok
+test sync_burns_dead_windows_only ... ok
+test tampered_params_never_reuse ... ok
+test concurrent_signers_never_share_a_leaf ... ok
+test crash_at_every_fault_point ... ok
+
+test result: ok. 11 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.76s
+
+     Running tests/frame_recovery_digest.rs (<scratchpad>/mut-target/release/deps/frame_recovery_digest-e3c6ed60dd55b27f)
+
+running 5 tests
+test rotation_refusals ... ok
+test drec_has_no_nonce_or_fee_and_names_the_retiring_key ... ok
+test drec_matches_reference ... ok
+test cli_refusals_use_no_leaf ... ok
+test cli_rotation_resent_at_other_nonces_and_fees_reuses_leaf_0 ... ok
+
+test result: ok. 5 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.40s
+
+     Running tests/frame_rotation.rs (<scratchpad>/mut-target/release/deps/frame_rotation-9e35564531ac20f1)
+
+running 6 tests
+test rotation_shape ... ok
+test recovery_purpose_survives_reopen ... ok
+test rotate_data_layout ... ok
+test one_purpose_per_key ... ok
+test recovery_leaves_from_the_floor ... ok
+test tampered_purpose_never_reuses ... ok
+
+test result: ok. 6 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.69s
+
+     Running tests/frame_sighash.rs (<scratchpad>/mut-target/release/deps/frame_sighash-2d98c002432191de)
+
+running 2 tests
+test every_field_is_committed ... ok
+test sig_hash_matches_eels ... ok
+
+test result: ok. 2 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+     Running tests/frame_strategy_b.rs (<scratchpad>/mut-target/release/deps/frame_strategy_b-e82ddb72b24c6e48)
+
+running 5 tests
+test fee_cap_is_the_verify_frame_data ... ok
+test invalid_entries_are_refused ... ok
+test fees_out_everything_else_in ... ok
+test protocol_validated_entry_commits_signer_not_bytes ... ok
+test digest_matches_reference ... ok
+
+test result: ok. 5 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+     Running tests/frame_window.rs (<scratchpad>/mut-target/release/deps/frame_window-d62552e4b8443c46)
+
+running 3 tests
+test degenerate_k ... ok
+test window_matches_w_on_the_boundary_set ... ok
+test window_matches_w ... ok
+
+test result: ok. 3 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.01s
+
+     Running tests/keystore.rs (<scratchpad>/mut-target/release/deps/keystore-361a25bfe7ce8e11)
+
+running 31 tests
+test cli_refuses_an_unsupported_context ... ok
+test configured_witness_must_be_reachable ... ok
+test copied_key_directory_is_refused ... ok
+test half_written_reservation_is_burnt ... ok
+test foreign_seed_is_refused_before_signing ... ok
+test adding_a_witness_does_not_repair_a_wiped_one ... ok
+test cli_refuses_missing_replica_without_the_flag ... ok
+test equivocation_refuses_to_sign ... ok
+test repair_of_a_non_replica_is_rejected ... ok
+test cli_retires_a_dropped_replica ... ok
+test retire_must_name_a_recorded_unconfigured_replica ... ok
+test retiring_the_only_witness_is_refused_even_with_the_opt_in ... ok
+test added_witness_stays_required_until_retired ... ok
+test missing_primary_state_is_refused_until_repaired ... ok
+test new_witness_needs_the_repair_option_once ... ok
+test ambiguous_reservation_is_burnt_after_a_rollback ... ok
+test rolled_back_primary_with_wiped_witness_is_refused ... ok
+test rollback_to_an_agreeing_backup_still_equivocates ... ok
+test wiped_witness_next_to_the_primary_alone_is_refused_for_good ... ok
+test a_witness_can_be_retired_while_another_survives ... ok
+test rollback_of_witness_is_detected ... ok
+test tree_cache_is_checked_and_rebuilt ... ok
+test signing_context_is_recorded_and_checked ... ok
+test amono_all_replicas_rolled_back ... ok
+test v1_state_files_are_upgraded ... ok
+test witness_dropped_from_key_json_is_refused ... ok
+test rollback_of_primary_is_detected_and_no_leaf_is_reused ... ok
+test state_machine ... ok
+test independent_handles_in_threads ... ok
+test processes_reserve_unique_leaves ... ok
+test threads_reserve_unique_leaves ... ok
+
+test result: ok. 31 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 6.13s
+
+     Running tests/keystore_crash.rs (<scratchpad>/mut-target/release/deps/keystore_crash-398a688d5bd16f63)
+
+running 7 tests
+test exhaustion_reserve ... ok
+test crash_during_retirement_keeps_the_retired_evidence ... ok
+test crash_during_keygen ... ok
+test crash_during_retirement_of_a_witness ... ok
+test crash_during_repair_of_a_missing_replica ... ok
+test crash_at_every_fault_point ... ok
+test crash_during_recovery ... ok
+
+test result: ok. 7 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 14.16s
+
+     Running tests/phase5_open_findings.rs (<scratchpad>/mut-target/release/deps/phase5_open_findings-c36d2356f471078f)
+
+running 4 tests
+test g2_repair_from_a_rolled_back_primary_is_refused ... ok
+test g3_copy_and_retire_is_refused ... ok
+test g1_recovery_equivocation_repaired_by_burning_the_leaf ... ok
+test g4_rotation_key_binds_n0_at_its_first_signature ... ok
+
+test result: ok. 4 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.41s
+
+     Running tests/phase8_g2_generalisation.rs (<scratchpad>/mut-target/release/deps/phase8_g2_generalisation-c93ed7940a4524d9)
+
+running 9 tests
+test review_f1_retire_a_deleted_witness_and_add_one_is_refused ... ok
+test review_f1_retire_and_replace_the_lost_witness_is_refused ... ok
+test an_open_handle_refuses_once_the_witness_is_lost ... ok
+test h_g2b_frame_fee_variant_is_invisible_to_the_nonce_check ... ok
+test h_g2b_erc1271_unexecuted_signature_is_invisible_to_the_nonce_check ... ok
+test review_f2_a_retired_witness_cannot_vouch_for_a_repair ... ok
+test residual_backup_from_before_the_first_witness_is_not_detected ... ok
+test repair_from_a_surviving_witness_keeps_frame_bindings ... ok
+test repair_from_a_surviving_witness_keeps_erc1271_bindings ... ok
+
+test result: ok. 9 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.68s
+
+     Running tests/phase8_g3_bounds.rs (<scratchpad>/mut-target/release/deps/phase8_g3_bounds-86966d544a710b46)
+
+running 2 tests
+test whole_host_clone_is_indistinguishable_locally ... ok
+test copy_instead_of_move_with_shared_witness_fails_closed ... ok
+
+test result: ok. 2 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.20s
+
+     Running tests/phase8_g3_unreachable.rs (<scratchpad>/mut-target/release/deps/phase8_g3_unreachable-3d981bd9f121b379)
+
+running 2 tests
+test g3u_retiring_unreachable_originals_is_refused ... ok
+test g3u_recreated_path_is_the_documented_limit ... ok
+
+test result: ok. 2 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.39s
+
+     Running tests/phase8_r1_signer_gap.rs (<scratchpad>/mut-target/release/deps/phase8_r1_signer_gap-8dfb4eb38c5989db)
+
+running 6 tests
+test r1_fixture_verdicts_match_categories ... ok
+test r1_check_rotation_refuses_what_the_account_rejects ... FAILED
+test r6_cli_refuses_n0_on_the_recovery_path ... ok
+test r7_cli_operational_key_refuses_a_rotation_shaped_transaction ... ok
+test r5_cli_refuses_a_malformed_retiring_key ... ok
+test r1_cli_refuses_rotations_the_account_rejects_without_using_a_leaf ... FAILED
+
+failures:
+
+---- r1_check_rotation_refuses_what_the_account_rejects stdout ----
+
+thread 'r1_check_rotation_refuses_what_the_account_rejects' (116021327) panicked at tests/phase8_r1_signer_gap.rs:126:25:
+frame0_flags_0: refused
+note: run with `RUST_BACKTRACE=1` environment variable to display a backtrace
+
+---- r1_cli_refuses_rotations_the_account_rejects_without_using_a_leaf stdout ----
+
+thread 'r1_cli_refuses_rotations_the_account_rejects_without_using_a_leaf' (116021328) panicked at tests/phase8_r1_signer_gap.rs:150:19:
+frame0_flags_1: Object {"leaf": Number(0), "nonce": Number(1), "recoveryDigest": String("0x9eacc319366fec2597cc56df49703035c1dfbc0cfc18ae8d6aeb7dd6115800da"), "recoveryFloor": Number(0), "retiringKey": String("0x0000000500000002781d32c9bfc6be13ed3a533a222312050000000000000000"), "reused": Bool(false), "signature": String("0x000000000000000000000002e8bafcf8b8d2b547b21c7d343d8cbf7cea4ade8e3bb1bbb6c6c9edcd8f13e57387e26b7a45462e01280e07d1bf2a5c9a885cc83121a37e46204287fdf4383c53dea0af730c5bb627cbe124ca6131a6df5cfbdf26c1e610da2d4760d73479345644e97dcdba2c7a012c9e92513950327d38227f37da105ae329497236ed153d6f1e73941f2dae26f12299c1dd436e2e7d759d4986f176a0ab9f3d94df9d7b680fc5cb50218f544f96aa587a5e3d7994addd44f4299b00cec3da4b78a26bea104a55be08938d70f61686795e686bf300b5ed3ef83897fa2be58a31a2899b6105eb388fe2166069bd5a00019a7f16ffc091c9ce6a5dbd6b6e761bef26a707eef48a3b51954f58b2a3cef6e1ad0f0ffc585d2b09cf817f92b59631d899972e97d64a017b1c3ec560fdefade75315f706b93fa1840d11ef9537c7d649e970db4f6dba9f5b146ed317fbd15e8e51f278b897cad1ec00a43405a4179924fd89e14ec0080198130ef932df2d7b66d8cbcd1a114ac1f805b1281435598897ae1819960904510910381d337ca70362e6f6234a6f1893b83623247a0a9844bddbf414b82d412dcdf4ded178859c169fc6c33e2d1c2e475c2bbb8510a150470e08e0e5bc53f8454223df90df091bbf7dc3590126feb2831d40b20cfc7ad0510e286c34a790fe492d2995d9cf1582c85d3f09ce9ffc2823a8728ed73ab3902882a33dd13e1667a3447fac18e1928ffa25ec17bdbe004b03673f56be94c7365e8bceba775984a1f13257d30b5a4d700d7255166d6b2c6d529cd5e1bf5ad646ce4d21f23722fb16ec2654edce6197366deb12510c3d6645777604a9a0d0e092c4ab18d3693b47cab4f89a6aa7d1adf2f88a8a212dda4b39623d7c476cdc3904c2363f319733fcdbc06f54cadfd9535ec3be493d1385e1d7942f8480137143dbce5db3a9cb3c3cb6abe1b8674ded5b35221505a4d53f4691a599309a3eb236d2eb4e01ea7e58bac830317ca6d2082b26d7910d94e2dd159e22e4c929d393b72daba037695921b512dbcdd0d9092299af5b042fb34622a61b75215c6655342d61d4006efe26df800f027a1f002f3014ae9a4f5206d76ab940ab65090e1fb308a49094960fbcb1fa1a6771e1b2b3b4962dc932a9d8f736f4763ef1cb46ddcbe21a55c8a70bb83502d4e93d594055d909bfd4a611eabca253e6206c912f1bf0a59805987506982b46b749e0aea045d3e7f158166331e0807057538105c6ce1e15cf995e89f0bcf66b95028d10948867c42fa6d95173b8620585a33c21db9f13425a6ccb68f6b4ac60a27b0a5c8c8a5f0e910b7cdbebbb431a08a1578929820c791eaedc1ee5df23d0ae322ea51791e87ee1e532ec4e74888f8dc2b59865ff24824be3db4bfe8042fd6f26bccb1d5361c7cf36ff0411693b0aa2efe7039b00123ecc173cb525f6dd83eb58d26ef41089fb918a1ba2f1d740a8d058a5cfb50a8b95f6f7cf44fd50dc4ad2cec7eaebc206a9372b995fd00bb402eefe1a3a204256080e013ce2079f9310444bd9fd534be4e66fdfdaa883d1c1f8ffd44fb2b5699699eb5064f3f094be6dace428bb802f14f7ae5b8ff117a4d0434bc64d576c28dab4db2ede59b155b740446013b6c1b7417c486d6e351022118ff278886e41c81cac09ec014ee59f2f85c2fe2e6c0c63a5fd33775a73558d855ba20ac7bf5e2d7b93e369ba0e601061157bd71ed2f1f79f6c20320ddf51fd723388dfd1d58f827cb465c08d975ea0b658ea85a94779173e3ad029195a92842461bad5541d6a83441f14ab0d74b53d979fea7fb154a8b799327478e5130a689a8240e61af6b8c25ec7077d092524fb3f85c0a886ad0c2d9d629c2df42fd586f73491ef326f5b18fee7deb777332f850185a9d9da66462989486138b1287f5f709fe4642f36605e47761fdd48256d2d13bf1e52ef12f54df51aac006202e6c7ddb6dcfad1de91f68f2d2ed3b036d9de6ba2283a9df1f392a598ef66cfc00265b5b804223ba52e7c5940626b6c46d3518e1ffa7efb51c913fdafeac7c6254c74339cac4692f02f9def7a4ed2975bb49843f7cb7c1fd4d8ce7a61b54ff8062ea0374acd2b5cf5a717641524901db5036cfbd55940b1f5f5b00e436b1193cb946fd7365b3b603914e7dbfc2729b100e6232771742b515b782447a7f36245489359cffdec43fd8557a42dafc3c8a1a824452757ea47b11627530307e41cda24144c9db1d43cdfd67029a6b3922b6e0ba119f264aef30eb9ce8b86db9f5d07c77f5e5c543e29a94689187a8858f812cbbbc77487279b879edffed655e7bef283ae57eb385e28f7fb8075fc35457afb0ac33275a74e2fffa487b40f170ffa29e13dbc69f0501ecce8311de4bb69594ca0b7022bb1ee764dbfad57efffd25fc02cc74fc969d94729e659e14bb50c78577be29b76732fe2ab6c7e4aec2a36a89e65c687600dabe177c888b70600dde1efd0ee66e3990f24b26609fc75cf1af143ed87170dd460470fff63cec6e21cb72319ce82ebc30016689059a1790826e8b449067638929bdd6084b834ded9d644b31dca59d44d9179900cb4d0ece4210ac93086d6c95bb45d67497ae62a64f2172872fb9218e84fcc7b2a049a05b17e1ae739e3b26af637a0da18a3bed1d422ff8d1c94d750bdac66f993d2b10a8f9b9a852107b1439ae31b98b39b9f258afacd310e7b00035e375728815f2f5a91f80d886b8dc253a3d1c3b01be0918669d154e4ebe014458e3afd8e03ede918d8dc33af84e77f782b1330a2dc41445dbaae0b29e1e4d3510b76593d0ed57d15fa1d1db508a6eead138e39e54b5b2e2c0e835504c4a584c20dacf58ef5a7675c4aace77b09835d5764e7bf2ec187cc480f3a937549544c5e42b12be56ddb88d89052b3b8db5ab0e417231a4d2260f46276afd3d60b1b2cbe4551700ac5b719116e2aea9112e96c65c3b3a375d9020458d3310673f04c5b1fa754ec792d37786400c67e396a278c20c37406ecd7451f2ba0fd574ab27d20321a721badba2d6c1ccdba737f574a88f1987f41e256d0ab4bbe3be85fe35676b750394b35b7f0d86bb6335de6b9bee7b8089f48c439d1984f15839fbef3be14537e7041bea0eab134e2eb282ec531b9ca95a23f4e5bc4534e51609bc6f6f39bd0e9a81aabbc9bea750b5ee2b9edfc490611ac3b77636aa3865130404ec34a994499221eeae9d3f6260a407e8680554653382a358c84b07a07a4fc0931c4a1ec84cd1b92b89c5c35f70ddcbe781907b569d65d04dd6a2a4d243e92db8fee37c9764943e0b073866071d9ec87459c6b1adfa91fa54f7dcf9f1c2921a01cd84c2cab46c5159d698cd03d76c7bd061526786fed7437751997f111712d714c5f10572d85d4c9537da9a32e8f10c3990a2e5210dc1ae0bac1ba87d5340ede61246fb1826f29ccfe3842d7cf0a6e09b3f69ec74b4b758300edc1cdddaa080b56edd9eeaaa0098c9f8c70c53a547b37ab79c724bd22fd8eaf1554e1cd7975539a2ac147ea5e49c9a2b7e5bd50242c972ed8746ddb5186128a4198e4f8fa61aeed73a03b53ab45e3411c33b0a5e88419afcd5676af9498352ec6cca852625c16bd70f695f2321e8d3334ea8886957fe9242bbeb5021d24ca0b3143695b12a3abff9ff392e37f30d34053e2cd2032fb7b64c96fc373ab88a961d982fb53b9149b7595725e851dc8df5501f3361548553d10543d762e259f64821a8bc729daf159219ce35cc0df27283bbef42b9278da57c6406e569772816701ea3bee6e80826ea4bd3176ed2169dd0896000f744134b67f7ea6c18a931c8aadd70aa73d3aa4e16c661fc764e63d204276a766efb82e6a9aab5fd292053a8002b29832e15abcf89dc25b2be25647fac9d56348e89c85dacb8855fb965bb5a56d596f7c81949bdb07c674b4769aae8d9af97e9bca838c629872c2041a70bbeaba56d339f561b4ccf1e2c30af64b91c86cc34e5679f2c2b4ec75ffdda5d5eeae294ef1187eed47ca3554783d4a8e2ce9761569c939140c2212cb6c3288ffe863d44726e3212ea046bc44d0668dbfca2d0a75cebd0c273320e4348a2673b32fad93173e4105b696c5dcf4e3549ddd55cdfc9f62f754686f88d9046abb7d480e9a3bfbaf2be3e968b73bc7898f184b5b1c3663aea435fdd2f33e08e9e5cc65c3099e2afbab80e66fd5233aff2bb7c5455ee6103ec039af72cb9e77872e482d6f683ef9201d19bdae4284a9fddee6ef5a8055fcc7fd9b0fd5f887507829f19d6becf381d4dbeb0687ad4224db6ba23239a2dc2cde1f831a1136e85ce7cdb313cbc99a599356478192874ca15f9626c8111cc066913cfcc4b3de942ff9bc8690216ecb7063350337e70a3009b441bd3d5f56534b5bbe80e3fd5c7e0bc8c1835db0e68286f127197633598076e70d913eac8566e8e3b4140e4b69dcef47ff7ff0e0418450137118c5403d2425977f9df15ecfec82f8bfb3657aaebc4d26330005daef3b3c8381c923e52ac059cada72e0cec5832f12449b4b4329faba191a302c85b31904e9dd94f19b2db0e9d09672da14de95befaff8763bfe1288123dfa7f43ee325780db2ea4dd91d1395549beb753ec05858d22e5f0c4a0675d346f8236281d499dab4caf746c342dc514d89b2cc4a8f5ede7c5cd26a85dfc069a7d6993890a4c34cd68b84cebd7bfc3a98e0cecb2b378ebb97a69e9e9f093f7f2398df673b43c2a77f6bc69784ad7a76ceaae8fcbc0a0b1ddcd5d5157576ec1f4f6e72339860e277fcb7f8d200ea684dfe76d59eda59af390c4adf224ccae32d2e7ced4534e1685cc1824a24f427ebb8f95b978c40a98f024cb5308573c51104489c1ffc0a1d8ebdaedeb661d847c001564f0de9c6f50eb3409845a84ab91128818c0cf63f960ae0e779cea8bb38be7525ba43748e77425adcb9444ca33dbd4ef09433318f418271beb5e91f2e5a5b399a62a1b739b4cefa0202a111f2878dd7918df26071bea34bbbb70eb69ebfac3f687698826aadcb427d9bbbfc08dfe8cf4d400f26d1c2fbeb74074c2f92183a10892a4a55b94bc5078c3dbfc2d028b9b70779e946ba5f1326f4902058d80776ac0cc55fcc4d429c7f4d1c42b9e4edc2988e8a0c4b0ab280ad3c594b3364caf2a56c80b9ef8bc27ffaa381fd829b5fdaa5cd18902eae7be298716fc399ed9e32d02662bb18516bc33445b1545217b2dc359107bdd2f3bf9cd46b7ab7bc7da8b3b093adae31c652175e4e76f56022078b8cda2161441a68f9a1910f6b49f79b37c918c425ffcc8b523e99ede7ab602e8181b9520183acdec92208fe4e5dd94cca758167ac0e3fdb40c5544912c3c559826e57b79996dbb2a34cb906800fcc3b3efdfd3ffceba6a5eee8abb58a75dc3d4c33cef4207e447abef0c33a422a49e797054a3f62eaef8fbf0c03fcbebe35da78d796af1c12e20955046811287fe6044a2e9c6ff2fa51cc15f7a4099346509ae1eb630144ec774d63d3c52ca4d6f93cc9e746cbc44ad0d0e6f25d46d6036596c8eaa07da4d6d7be023d77ef8afd11ee26fa77063f70623656164f13eaa682fb4f867f8b2a541f317c9cefdfa85b6b6b7b9e4779a8cfe767d3d5372a654901d83389f5b986c7224735647f18f36f023cd4d0a42d86c6a76c791d7c8ebb8278285c6a617861f0bf2230644eaf0892a2f1235e9f1f35074e90d1454b5bb465423175c5edc6a594dc53964461895937c160aad04fbc7b318368f8c9639f6199a5da7d91dc2c3fbb3646238021a8dfdb90f3735f93c49e5ed2cf351997accd77e8cdd2351c45991ae63f7e03d69afebc572eaa7be1b654038fff657b147a976bd95ecc383e7ecbd38ffe2271a5fce8dea63cac305d72152c71ff2f89ba6d3e6209e9df0e86673166f8173de648844f77f04f688dabeef84566e867829915359a90d04792d86d9e185ef4d496a516f91772047992cfedbfc6cbcbfcab619477bf49dfd0245abaaccf3e72210104b1ec4bafcd6c5b9bedb31b6186211fd26f7283407a1c92143173ff12ccf04868c322dfa310768b640e13d948000000053dbff6ebcc10c6754d863987fd02312c39d69f758922d1089caf906e06d80ee2927001cece122c478ff735f6674968c736b192286df0cd42653d97a33a601ab754b0b883c9cbeb096e45ea8829d3fb07d169738efde3907681fc746898a799de5fc37f8e30c0dd15711dcf38bb1cbf593881d94a98445d9107095d247f697e3345ed9ce29dae6f86fd16dba73467aebac280b17ddeb1f54e6f3de2ed27520431")}
+
+
+failures:
+    r1_check_rotation_refuses_what_the_account_rejects
+    r1_cli_refuses_rotations_the_account_rejects_without_using_a_leaf
+
+test result: FAILED. 4 passed; 2 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.16s
+
+error: test failed, to rerun pass `--test phase8_r1_signer_gap`
+     Running tests/phase8_r2_mount_point.rs (<scratchpad>/mut-target/release/deps/phase8_r2_mount_point-8911a08129704499)
+
+running 3 tests
+test r2_cli_retire_destroyed_replica ... ok
+test r2_retiring_an_empty_mount_point_is_refused ... ok
+test r2_retire_as_destroyed_needs_an_empty_directory ... ok
+
+test result: ok. 3 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.39s
+
+     Running tests/phase8_review2.rs (<scratchpad>/mut-target/release/deps/phase8_review2-8d1a897610f1d8f1)
+
+running 4 tests
+test review2_a3_v1_files_never_count_a_witness_as_surviving ... ok
+test review2_a1_residual_restored_former_witness_vouches_for_a_repair ... ok
+test review2_a2_retiring_an_intact_witness_merges_its_state ... ok
+test review2_a4_retire_takes_locks_in_sorted_order ... ok
+
+test result: ok. 4 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 7.98s
+
+     Running tests/phase8_review3.rs (<scratchpad>/mut-target/release/deps/phase8_review3-863d892d9c3f5f6d)
+
+running 4 tests
+test review3_former_primary_cannot_vouch_for_a_repair ... ok
+test review3_former_primary_cannot_vouch_for_a_retire ... ok
+test review3_v2_files_count_no_witness_until_rewritten ... ok
+test review3_deleting_a_tombstone_leaves_a_lost_replica ... ok
+
+test result: ok. 4 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.32s
+
+     Running tests/phase8_review4.rs (<scratchpad>/mut-target/release/deps/phase8_review4-9a5362fae17360e3)
+
+running 3 tests
+test review4_pre_v3_primary_backup_keeps_recorded_primaries ... ok
+test review4_former_primary_stays_recorded_through_a_pre_v3_backup ... ok
+test review4_control_v3_backup_keeps_q_as_primary ... ok
+
+test result: ok. 3 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.38s
+
+     Running tests/proptest_lms.rs (<scratchpad>/mut-target/release/deps/proptest_lms-e8c67d4d5ea06a15)
+
+running 1 test
+test sign_verify_and_bit_flips ... ok
+
+test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.11s
+
+     Running tests/rfc8554.rs (<scratchpad>/mut-target/release/deps/rfc8554-80d338d42ab1665b)
+
+running 6 tests
+test test_case_2_verifies ... ok
+test test_case_1_verifies ... ok
+test structural_rejections ... ok
+test test_case_2_keygen_from_seed ... ok
+test mutations_fail_case_2 ... ok
+test mutations_fail_case_1 ... ok
+
+test result: ok. 6 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 1.94s
+
+     Running tests/vectors_cli.rs (<scratchpad>/mut-target/release/deps/vectors_cli-eab1c7a4614fd1f3)
+
+running 4 tests
+test cli_end_to_end_and_errors ... ok
+test committed_vectors_are_up_to_date ... ok
+test vectors_verify_under_both_implementations ... ok
+test cli_digests_match_kats ... ok
+
+test result: ok. 4 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.38s
+
+     Running tests/witness_required.rs (<scratchpad>/mut-target/release/deps/witness_required-eab448674a2fd207)
+
+running 8 tests
+test keygen_without_a_witness_is_refused ... ok
+test cli_keygen_without_a_witness_is_refused ... ok
+test every_library_open_refuses_a_witnessless_store ... ok
+test the_opt_in_opens_for_that_call_only_and_is_not_stored ... ok
+test a_store_with_a_witness_is_not_insecure ... ok
+test cli_status_reports_the_opt_in ... ok
+test a_single_replica_key_can_be_given_a_witness ... ok
+test cli_every_opening_command_refuses_then_accepts_the_opt_in ... ok
+
+test result: ok. 8 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.37s
+
+   Doc-tests pqaa_signer
+
+running 0 tests
+
+test result: ok. 0 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+error: 1 target failed:
+    `--test phase8_r1_signer_gap`
