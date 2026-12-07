@@ -220,8 +220,8 @@ The specification, the reason for each rule and the evidence are in
   `eels_rotation_b.py`: 43 cases; Nethermind (`rotation --strategy b`): the same 43, 55
   transactions, identical. +2,230 gas over `PqaaFrameAccountB` per operational VERIFY.
 - **Cost.** The operational VERIFY costs **2,240 gas** more than `PqaaFrameAccount` (reading
-  `n₀`). A rotation's SENDER frame uses 61,776 execution gas (slot 0 is already warm: the
-  recovery VERIFY read it for `Drec`), plus 293,760 state gas the first
+  `n₀`). A rotation's SENDER frame uses 57,926 execution gas (the slots it reads are already
+  warm: the recovery VERIFY read them for `Drec` and the G5-R prechecks), plus 293,760 state gas the first
   time (three new slots) and 97,920 after (`results/eels-rotation-gas.csv`).
 
 ### Negative cases (EELS)

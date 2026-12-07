@@ -271,11 +271,13 @@ EELS, `results/eels-rotation-gas.csv`:
 | Operational VERIFY, `PqaaFrameAccount` (same signature) | 87,701 | 150,073 |
 | Operational VERIFY, `PqaaFrameAccountR` | 89,941 | 152,313 |
 | Overhead | **+2,240** (the cold `SLOAD` of `n₀`, the check, and the size dispatch) | **+2,240** |
-| Rotate frame, execution gas | 61,776 (2,000 less than before G5 option 3: the recovery VERIFY reads slot 0 for `Drec`, so `rotate`'s access to it is warm) | 61,776 |
+| Rotate frame, execution gas | 57,926 (the recovery VERIFY reads slot 0 for `Drec`, and slot 2 and the new key's retired-tree slot for the G5-R prechecks, so `rotate`'s accesses to them are warm; 61,776 before G5-R) | 57,926 |
 | Rotate frame, state gas: first rotation | 293,760 | 293,760 |
 | Rotate frame, state gas: later rotations | 97,920 | 97,920 |
 
-The recovery VERIFY row of `eels-rotation-gas.csv` (97,628 and 168,010) is one sample. Like every
+The recovery VERIFY row of `eels-rotation-gas.csv` (102,591 and 172,973) is one sample. The G5-R prechecks added
+4,963 to it (97,628 and 168,010 before, for the same transaction and so the same message), and took 3,850 from
+`rotate`: +1,113 per rotation. Like every
 LMS VERIFY, its cost depends on the signed message through the Winternitz chain lengths, and a
 rotation signs a different message from an operational transaction. Both paths read three
 storage slots; the recovery path also reads the shape of the transaction (the frame count, and

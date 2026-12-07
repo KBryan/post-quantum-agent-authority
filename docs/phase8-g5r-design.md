@@ -1,7 +1,9 @@
 # Phase 8, finding G5-R: the recovery VERIFY refuses a rotation whose `rotate` would fail (design)
 
 **Approved 2026-12-06, with the exact state-gas need; implemented** (`frame/ROTATION.md`, `frame/eels_phase8_g5r.py`).
-`ROTATE_EXEC_MIN` = 58,000 (`rotate` measured at 57,926). Below is the design as approved.
+`ROTATE_EXEC_MIN` = 58,000 (`rotate` measured at 57,926). Measured gas [TEST, EELS]: the recovery VERIFY +4,963 and
+`rotate` −3,850, so +1,113 per rotation; §4's estimate (+2,300 and −2,000) was low on both. Not foreseen in §6: the
+58,000 relies on the warm slots the prechecks read (`frame/ROTATION.md`). Below is the design as approved.
 
 Design only, for approval. Nothing in `frame/yul/`, `rust/` or `contracts/` changes in this PR. It builds on PR #63
 (G5 option 3, head `4cd316e`). The owner chose option 1 of `docs/phase5-review-findings.md` G5-R (2026-12-06).
