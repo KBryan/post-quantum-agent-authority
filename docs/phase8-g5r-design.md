@@ -103,15 +103,16 @@ Properties:
 - `NoFailedRotation`: every included rotation rotates;
 - `SoundKey`: the operational tree is never the recovery tree, a malformed key or a retired tree.
 
-Configurations come from `gen_rv.py`; `tla/README.md` §19 has the results. Trial results, from the branch worktree
-(the reference outputs come from a detached run):
+Configurations come from `gen_rv.py`. Results come from a detached worktree at `2b2dc78` (`tla/README.md` §19,
+`results/2026-12-06-2b2dc78/`); a trial run had the same verdicts:
 
-| Config | Checks | Expected | Trial result |
+| Config | Checks | Expected | Result |
 |---|---|---|---|
 | `RV_Fixed` | all five | holds | holds [MC]: 185,384 distinct states, depth 10 |
 | `RV_Can_RetiredKeySigned` | all five; canary | reachable | violated as intended: two rotations, then a rotation to a retired tree signed |
-| `RV_Bug_NoPrecheck` | none (G5-R as found) | `NoReplay` violated | violated, depth 4 |
-| `RV_Bug_No_format` / `_current` / `_recovery` / `_retired` / `_gas` | all but one | `NoReplay` violated | each violated |
+| `RV_Bug_NoPrecheck` | none (G5-R as found) | `NoReplay` violated | violated, trace 4: a rotation with too little gas included at nonces 0 and 1 |
+| `RV_Bug_No_format` / `_current` / `_recovery` / `_gas` | all but one | `NoReplay` violated | each violated, trace 4 |
+| `RV_Bug_No_retired` | all but `retired` | `NoReplay` violated | violated, trace 6: T0 → T1, then a rotation back to T0 included twice |
 
 Each of the five prechecks is therefore necessary at these bounds, and together they are sufficient. The model takes
 "the gas limits cover `rotate`" as a boolean. Whether the account's constants make it true is §6's question.
