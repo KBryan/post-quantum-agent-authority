@@ -27,9 +27,10 @@ Running a check: `TLA2TOOLS=/path/tla2tools.jar ./run.sh KeyStore KS_AMONO` or
 `results/*.out` records the build:
 - 132 results: `Version 2026.12.03.193208 (rev: 5073dc5)`, the `tla2tools.jar` asset of the TLA+
   v1.8.0 release as of 2026-12-03;
-- 59 results, every `FS_*` configuration of `FrameSigner.tla`, `KS_SINGLE` (22), the `G1_*` and `RB_*`
+- 75 results, every `FS_*` configuration of `FrameSigner.tla`, `KS_SINGLE` (22), the `G1_*` and `RB_*`
   configurations of §17 (19), the four `RR_*` of `RecoveryRace.tla` (§16), the seven `RD_*` of
-  `RecoveryDrec.tla` (§18) and the seven `RBF_*` of `RotationBindFrom.tla` (§22):
+  `RecoveryDrec.tla` (§18), the eight `RV_*` of `RecoveryReplay.tla` (§19), the four `SF_*` of `StoreFork.tla`
+  (§20), the four `SFE_*` of `StoreForkEvidence.tla` (§21) and the seven `RBF_*` of `RotationBindFrom.tla` (§22):
   `Version 2026.12.06.191047 (rev: 5073dc5)`, the source build below, kept in the `tlc-5073dc5` release. The 22 `FS_*` and `KS_SINGLE` results were first produced
   with an earlier build, `2026.12.01.201816 (rev: faafd17)`, and re-run on 2026-12-06. Every one
   reproduced its earlier result: the same verdict and exit code; for the seven that hold, the same

@@ -157,7 +157,9 @@ pub enum Error {
     /// A replica named to be retired cannot be reached, so the open could not mark it with a
     /// tombstone (Phase 8, the open part of G3: `docs/phase8-g3-design.md`, option A). An
     /// unmarked replica that comes back (a disk mounted again, another host) would be a second
-    /// store for the seed. No replica was read or written. Make it reachable and retry; only if
+    /// store for the seed. No state file or tombstone was written (the open may have rebuilt the
+    /// primary's tree cache, which is derived from the seed; review finding R10). Make it
+    /// reachable and retry; only if
     /// its medium is destroyed, create an empty directory at that exact path and retire it with
     /// [`OpenOptions::retire_destroyed_replicas`].
     RetireUnreachable {
@@ -167,7 +169,8 @@ pub enum Error {
     /// state file nor its tombstone, so the directory at its path is not the replica: for
     /// example the empty mount point of an unmounted disk (review finding R2,
     /// `docs/phase8-r2-design.md`). Marking it would leave the replica itself unmarked, a second
-    /// store for the seed when it comes back. No replica was written. Make the replica's medium
+    /// store for the seed when it comes back. No state file or tombstone was written (only the
+    /// tree cache may have been rebuilt, R10). Make the replica's medium
     /// reachable at that path and retry; only if the medium is destroyed, retire the directory
     /// with [`OpenOptions::retire_destroyed_replicas`].
     RetireNoEvidence {
@@ -323,7 +326,9 @@ impl fmt::Display for Error {
                 f,
                 "replica {} (to retire) cannot be reached, so it cannot be marked as retired; \
                  refusing (an unmarked replica that comes back is a second store for the seed). \
-                 No replica was written. Make it reachable and retry. Only if its medium is \
+                 No state file or tombstone was written (only the primary's tree cache, derived \
+                 from the seed, may have been rebuilt). Make it reachable and retry. Only if its \
+                 medium is \
                  destroyed, create an empty directory at exactly that path and retire it with \
                  --retire-destroyed-replica: if the original survives anywhere (another host, a \
                  disk mounted over it again), the key forks",
@@ -334,7 +339,8 @@ impl fmt::Display for Error {
                 "replica {} (to retire) holds neither this key's state file nor its tombstone, \
                  so the directory there is not the replica (an unmounted disk's mount point?); \
                  refusing (marking it would leave the replica unmarked, a second store for the \
-                 seed when it comes back). No replica was written. Make the replica reachable at \
+                 seed when it comes back). No state file or tombstone was written (only the \
+                 primary's tree cache may have been rebuilt). Make the replica reachable at \
                  that path and retry. Only if its medium is destroyed, use \
                  --retire-destroyed-replica: if the original survives anywhere, the key forks",
                 replica.display()

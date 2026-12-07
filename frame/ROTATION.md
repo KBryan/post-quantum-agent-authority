@@ -313,7 +313,11 @@ the recovery VERIFY refuses and the signer can see: a new key `check_new_key` re
 97,920 × (2 + [F = 0]) state gas (the account may need one slot less: the signer cannot see
 n0), approval flags no payer can satisfy, a malformed `--retiring-key`, and `--n0`. The same rotation sent again at another nonce or fee, after a lost race or
 for a re-bid, is the same `Drec`: the store returns the same leaf and bytes (`reused`). There
-is no `--sig-hash` form for a recovery key: a raw hash cannot be checked against the shape. A
+is no `--sig-hash` form for a recovery key: a raw hash cannot be checked against the shape.
+`Drec` holds each frame's resolved target, so a relayer can write an empty target as the sender's
+address, or the reverse: the signature stays valid and the transaction hash changes. Nothing the
+account or a frame sees changes; track a rotation by its `Rotated` event, not by its hash (review
+finding R9, `docs/phase8-r8-r12-notes.md`). A
 recovery key refuses `frame-sign` without `--recovery-floor`, and an operational key refuses
 `--recovery-floor`.
 
