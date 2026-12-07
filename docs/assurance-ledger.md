@@ -115,9 +115,10 @@ current behaviour (`rust/tests/phase5_open_findings.rs` g1–g4; `frame/eels_pha
 its assertion. G5 had none until Phase 8, which added `frame/eels_phase8_g5.py` (EELS, also run on Nethermind by
 `frame/nethermind_g5.py`); before that only the cost per lost race was tested (`eels_rotation.py`
 `rotation_after_four_lost_races`).
-None is fixed at H. **Phase 8:** G2 (with its generalisation G2b to every key kind) is fixed by R2; its reproductions are
-now regression tests, and its row stays below for the record. G3 is fixed where the originals are reachable (R3a), and
-the independent review's F1/F2 (G2 through retire) are closed by the same rules.
+None was fixed at the Phase 5 head. **Phase 8:** G2 (with its generalisation G2b to every key kind) is fixed by R2; its
+reproductions are now regression tests, and its row stays below for the record. G3 is fixed where the originals are
+reachable (R3a), and the independent review's F1/F2 (G2 through retire) are closed by the same rules. Stage 2 fixed
+G1 (G1-a), G4 (G4-a), G5 (option 3), G5-R (option 1) and S1 with S1b. Open: the rest of G3.
 
 | Finding | Severity | Property | Summary |
 |---|---|---|---|

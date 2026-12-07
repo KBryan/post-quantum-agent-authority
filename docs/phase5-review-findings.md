@@ -27,11 +27,11 @@ in this repository, where the reproduction column says so.
 | C3 | low | AP7, AP8 (T15) | `mempool-refused` pool results depended on run order | fixed |
 | C4 | info | — | A wrong README sentence; Nethermind does not check `slotNumber`; the reorg head was not asserted | fixed |
 | C5 | info | AP5, AP8 | Same-block rotation attacks and more `VERIFY` side effects were not covered | fixed (scenarios added) |
-| G2 | high | AP6, one-time use | A rolled-back recovery store passes the "Missing state files" check and signs a recovery leaf twice | documented; open |
+| G2 | high | AP6, one-time use | A rolled-back recovery store passes the "Missing state files" check and signs a recovery leaf twice | **fixed in Phase 8** (R2: a lost replica is repaired only from a surviving witness, else `NoSurvivingWitness`; with G2b, every key kind). Cost: a lost only witness loses the key |
 | G1 | medium | AP6 | Equivocation in a recovery store loses recovery for good | **fixed in Phase 8** (G1-a, opt-in burn) |
-| G3 | medium | one-time use | Copying a key and witness, then retiring the originals while they exist, forks the store | documented; open |
+| G3 | medium | one-time use | Copying a key and witness, then retiring the originals while they exist, forks the store | **fixed in Phase 8 for reachable originals** (R2 + R3a); **open:** originals unreachable when retired, and a whole-host clone |
 | G5 | medium | AP6 | An attacker can exhaust a recovery tree smaller than the operational tree's nonce count | **fixed in Phase 8** (option 3: the recovery path verifies `Drec`, no nonce or fees); see G5-R |
-| G5-R | low | AP6 (liveness), fees | Under option 3, a rotation whose `rotate` frame fails does not end its epoch, so anyone can replay it at later nonces | **fixed in Phase 8** (option 1: the recovery VERIFY refuses a rotation whose `rotate` would fail); found while fixing G5; reproduced (EELS); open |
+| G5-R | low | AP6 (liveness), fees | Under option 3, a rotation whose `rotate` frame fails does not end its epoch, so anyone can replay it at later nonces | **fixed in Phase 8** (option 1: the recovery VERIFY refuses a rotation whose `rotate` would fail); found while fixing G5; reproduction flipped (EELS) |
 | S1 | low | AP7 | Extra empty-`msg` ARBITRARY entries are not committed and can be rewritten by anyone | **fixed in Phase 8**, with S1b (explicit `msg`, strategy B and RB) |
 | G4 | low | AP6 (liveness) | A rotation that lands at another nonce leaves the new key unusable; the documented fix was circular | **fixed in Phase 8** (G4-a, n0 bound at the first signature) |
 | S2 | info | — | The retired-tree slot formula was written ambiguously | documented |
