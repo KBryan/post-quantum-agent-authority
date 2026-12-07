@@ -209,6 +209,12 @@ Not closed: originals that cannot be reached when they are retired (they are not
 
 **Regression test.** `g3_copy_and_retire_is_refused` (inverted from `g3_copy_and_retire_forks_the_store`).
 
+**The unreachable case reproduced (Phase 8 stage 2, G3-u).** [TEST] `rust/tests/phase8_g3_unreachable.rs`: a key
+and its witness are copied. The copy retires each original while that original cannot be reached, and the originals
+later retire the copies the same way. Every open passes R2 and R3a, and both stores hand out leaf 1. [MC]
+`tla/StoreFork.tla` `SF_Bug_RetireUnreachable`. Design, for approval: `docs/phase8-g3-design.md` (option A: retire
+only what the open can mark).
+
 **Phase 8 independent review.** It found two more ways to reach G2 through retire, which the R2 commit alone left
 open: F1, retiring the lost witness and adding a new one in one open, and F2, a witness retired earlier whose old
 state file vouches for a repair. Both are closed by the same two rules (`review_f1_*`, `review_f2_*` in
