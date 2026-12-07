@@ -176,6 +176,10 @@ else. Write the recovery-key case into the procedure.
 **Regression test.** `g1_recovery_equivocation_disables_recovery_for_good`, inverted: after the repair, `recovery_sign`
 returns a leaf above the equivocating one and never re-signs it.
 
+**Design (Phase 8 stage 2, awaiting approval).** `docs/phase8-g1-g4-design.md` §1: an opt-in open that burns each
+equivocating leaf in every replica, with a burnt mark that wins in later merges. [MC] `tla/KeyStoreG1.tla`: `P1` and
+`AP2` hold at the bounds where Equivocation is reachable; clearing the leaf instead of burning it violates `AP2`.
+
 ### G3 (medium, fixed for reachable originals in Phase 8 by R2 and R3a): copying a key and witness, then retiring the originals while they exist, forks the store
 
 **Finding.** The operator copies the primary and witness, edits the copy's `key.json` witness list (ADV-OP), and
@@ -235,6 +239,12 @@ that run). Liveness only: the fix is another rotation.
 `n0` do not match the transaction. A command sets `n0` while no leaf of the key has been used.
 
 **Regression test.** `g4_wrong_n0_cannot_be_corrected_after_first_signature`, plus the CLI cross-check.
+
+**Design (Phase 8 stage 2, awaiting approval).** `docs/phase8-g1-g4-design.md` §2. The remediation above no longer
+fits: under G5 option 3 the recovery signature is valid at any nonce, so the nonce is unknown when it is signed.
+Instead the new key is created unbound, and its `startNonce` is bound to the chain's `n0` after the rotation is final,
+only while no leaf is used. [MC] `tla/RotationBind.tla`: the key is usable and no leaf is signed twice. Binding at
+keygen (today) and correcting after use both lose liveness, and rebinding with a reset next leaf reuses a leaf.
 
 ### G6 (info, documented)
 

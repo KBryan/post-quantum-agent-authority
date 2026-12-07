@@ -1,0 +1,76 @@
+TLC2 Version 2026.12.06.191047 (rev: 5073dc5)
+Running breadth-first search Model-Checking with fp 52 and seed -3100535993277512965 with 2 workers on 15 cores with 2731MB heap and 64MB offheap memory [pid: 56403] (Mac OS X 26.6.2 aarch64, Homebrew 17.0.21.1 64bit, MSBDiskFPSet, DiskStateQueue).
+Parsing file /private/tmp/claude-501/s/415278468496/scratchpad/wt-g14/tla/RotationBind.tla
+Parsing file /private/var/folders/j2/1d889q1n46x2bn9n3htbj15m0000gn/T/tlc-4058931401353473638/Naturals.tla (jar:file:/Users/archimedes/Documents/GitHub/post-quantum-agent-authority/tla/tla2tools.jar!/tla2sany/StandardModules/Naturals.tla)
+Parsing file /private/var/folders/j2/1d889q1n46x2bn9n3htbj15m0000gn/T/tlc-4058931401353473638/FiniteSets.tla (jar:file:/Users/archimedes/Documents/GitHub/post-quantum-agent-authority/tla/tla2tools.jar!/tla2sany/StandardModules/FiniteSets.tla)
+Parsing file /private/var/folders/j2/1d889q1n46x2bn9n3htbj15m0000gn/T/tlc-4058931401353473638/Sequences.tla (jar:file:/Users/archimedes/Documents/GitHub/post-quantum-agent-authority/tla/tla2tools.jar!/tla2sany/StandardModules/Sequences.tla)
+Semantic processing of module Naturals
+Semantic processing of module Sequences
+Semantic processing of module FiniteSets
+Semantic processing of module RotationBind
+Linting of module RotationBind
+Starting... (2026-12-06 21:51:01)
+Computing initial states...
+Finished computing initial states: 1 distinct state generated at 2026-12-06 21:51:01.
+Error: Invariant OneRecoveryLeaf is violated.
+Error: The behavior up to this point is:
+State 1: <Initial predicate>
+/\ pending = {}
+/\ n0 = 0
+/\ recAt = {}
+/\ drops = 0
+/\ recAny = FALSE
+/\ next = 0
+/\ recUsed = 0
+/\ sigs = {}
+/\ landed = FALSE
+/\ bound = FALSE
+/\ start = 0
+/\ nonce = 0
+
+State 2: <SignRecovery line 83, col 5 to line 88, col 80 of module RotationBind>
+/\ pending = {}
+/\ n0 = 0
+/\ recAt = {0}
+/\ drops = 0
+/\ recAny = FALSE
+/\ next = 0
+/\ recUsed = 1
+/\ sigs = {}
+/\ landed = FALSE
+/\ bound = FALSE
+/\ start = 0
+/\ nonce = 0
+
+State 3: <AttackerTakes line 92, col 5 to line 94, col 97 of module RotationBind>
+/\ pending = {}
+/\ n0 = 0
+/\ recAt = {0}
+/\ drops = 0
+/\ recAny = FALSE
+/\ next = 0
+/\ recUsed = 1
+/\ sigs = {}
+/\ landed = FALSE
+/\ bound = FALSE
+/\ start = 0
+/\ nonce = 1
+
+State 4: <SignRecovery line 83, col 5 to line 88, col 80 of module RotationBind>
+/\ pending = {}
+/\ n0 = 0
+/\ recAt = {1}
+/\ drops = 0
+/\ recAny = FALSE
+/\ next = 0
+/\ recUsed = 2
+/\ sigs = {}
+/\ landed = FALSE
+/\ bound = FALSE
+/\ start = 0
+/\ nonce = 1
+
+16 states generated, 15 distinct states found, 4 states left on queue.
+The depth of the complete state graph search is 5.
+Finished in 00s at (2026-12-06 21:51:01)
+exit=12 wall=0s
