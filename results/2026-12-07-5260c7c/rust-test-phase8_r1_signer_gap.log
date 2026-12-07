@@ -1,0 +1,13 @@
+    Finished `release` profile [optimized] target(s) in 0.08s
+     Running tests/phase8_r1_signer_gap.rs (target/release/deps/phase8_r1_signer_gap-8dfb4eb38c5989db)
+
+running 6 tests
+test r1_fixture_verdicts_match_categories ... ok
+test r1_check_rotation_accepts_rotations_the_account_rejects ... ok
+test r5_cli_signs_for_a_malformed_retiring_key ... ok
+test r6_cli_ignores_n0_on_the_recovery_path ... ok
+test r7_cli_operational_key_signs_a_rotation_shaped_transaction ... ok
+test r1_cli_spends_recovery_leaves_on_rotations_the_account_rejects ... ok
+
+test result: ok. 6 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.42s
+

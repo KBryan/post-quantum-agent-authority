@@ -1,0 +1,6 @@
+frame/build.py                         exit 0, worktree clean afterwards (committed bytecode matches)
+phase8_r1_cases.py --check (EELS)      exit 0: 29 cases, every verdict matches its category on R and RB; committed JSON matches
+cargo fmt --check                      exit 0
+cargo clippy -D warnings               exit 0
+cargo test --release                   exit 0, 152 passed, 0 failed
+phase8_r1_signer_gap                   exit 0, 6 passed (each asserts today's unsafe behaviour: R1, R5, R6, R7 reproduced)
