@@ -177,3 +177,14 @@ All results are [MC]: bounded model checking, not proofs.
 | RB_Late_Canonical_L | TypeOK OneTimeUse Usable | holds | 1889 | 0s |  |
 | RB_Late_NonceFree | TypeOK OneTimeUse OneRecoveryLeaf Usable | holds | 76 | 0s |  |
 | RB_Late_NonceFree_L | TypeOK OneTimeUse OneRecoveryLeaf Usable | holds | 534 | 0s |  |
+| RD_Bug_NoEpoch | NoStaleRotation | VIOLATED: NoStaleRotation | 61 | 0s | 8 |
+| RD_Can_LateRotation | Can_LateOneLeafRotation | VIOLATED: Can_LateOneLeafRotation | 34 | 1s | 10 |
+| RD_Canonical | TypeOK RecoveryUsable Progress | VIOLATED: RecoveryUsable | 8 | 0s | 4 |
+| RD_Canonical_Rebid | TypeOK RecoveryUsable Progress | VIOLATED: RecoveryUsable | 62 | 1s | 7 |
+| RD_NonceFree | TypeOK RecoveryUsable OneRecoveryLeaf NoStaleRotation Progress | holds | 36 | 1s |  |
+| RD_NonceFree_L | TypeOK RecoveryUsable OneRecoveryLeaf NoStaleRotation Progress | holds | 78 | 0s |  |
+| RD_NonceFree_TwoSigs | TypeOK RecoveryUsable OneRecoveryLeaf NoStaleRotation Progress | holds | 87 | 0s |  |
+| RR_Bound | TypeOK RecoveryUsable Progress | holds | 15 | 0s |  |
+| RR_G5 | TypeOK RecoveryUsable Progress | VIOLATED: RecoveryUsable | 11 | 1s | 9 |
+| RR_Rebid | TypeOK RecoveryUsable Progress | VIOLATED: RecoveryUsable | 28 | 0s | 10 |
+| RR_Rebid_Bound | TypeOK RecoveryUsable Progress | holds | 51 | 0s |  |

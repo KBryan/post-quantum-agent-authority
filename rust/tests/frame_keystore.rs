@@ -146,7 +146,12 @@ fn frame_params_survive_reopen() {
     let ks = KeyStore::open_dir(dir.path(), &[]).unwrap();
     assert_eq!(
         ks.frame_params(),
-        Some(FrameParams { keys_per_nonce: 4, start_nonce: 7, window_by: WindowBy::Nonce })
+        Some(FrameParams {
+            keys_per_nonce: 4,
+            start_nonce: 7,
+            window_by: WindowBy::Nonce,
+            n0_at_first_signature: false
+        })
     );
     let meta = std::fs::read_to_string(dir.path().join("key.json")).unwrap();
     assert!(meta.contains("\"frame\""));

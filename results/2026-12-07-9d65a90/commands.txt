@@ -1,0 +1,8 @@
+$ (cd rust && cargo fmt --check)
+$ (cd rust && cargo clippy --locked --all-targets -- -D warnings)
+$ (cd rust && cargo test --locked --release --no-fail-fast)
+$ (cd rust && cargo test --locked --release --features crash-points --target-dir target/crash-points --test kill_boundaries)
+$ (cd rust && forge fmt --check)
+$ (cd rust && forge test --no-match-contract GasBench)
+$ (cd rust && forge test --match-contract GasBench --gas-limit 9223372036854775807)
+$ python3 controls/mutant-no-check.py rust/src/keystore.rs && (cd rust && cargo test --locked --release --test phase8_g3_unreachable --test keystore --test phase8_g2_generalisation --test phase8_review3 --no-fail-fast)

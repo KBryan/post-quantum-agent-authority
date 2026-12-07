@@ -1,7 +1,7 @@
 [
   {
     "case": "genesis: empty block 1",
-    "block": "0x8556bdfbba675c83d53a23ce3a651efbba6f625b504d86760ddd771464c5da1c",
+    "block": "0x171127dfd0bcbf76a0e0183d2fa574dfd499dc66ae8ebed1e13def07917bc1b8",
     "nethermind": "VALID",
     "nethermind_error": "",
     "verdict": "valid",

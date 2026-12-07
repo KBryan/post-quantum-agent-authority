@@ -18,7 +18,10 @@
 //! # Merge / recovery (spec §7.3)
 //!
 //! `next = max(next_r)`; bound maps are united, and two different digests for the same
-//! leaf is [`Error::Equivocation`] (the store refuses every operation). A leaf is
+//! leaf is [`Error::Equivocation`] (the store refuses every operation), unless the open
+//! names [`OpenOptions::burn_equivocating_leaves`]: then each such leaf is burnt (G1). A
+//! leaf burnt that way is recorded in the state file and stays burnt in every later merge,
+//! whatever another replica binds it to. A leaf is
 //! `Reserved` only if every replica has it `Reserved`; a leaf the replicas disagree on is
 //! burnt, never reassigned. Replicas that disagree on `next`
 //! produce a [`Warning::RollbackDetected`] and are rewritten from the merged state.
@@ -78,8 +81,16 @@ const STATE_MAGIC_V1: &[u8; 8] = b"PQAAST01";
 /// rewritten as v3.
 const STATE_MAGIC_V2: &[u8; 8] = b"PQAAST02";
 /// State file format v3: v2 plus every replica ever recorded as the primary (Phase 8 third
-/// review: a former primary must never count as a surviving witness).
-const STATE_MAGIC: &[u8; 8] = b"PQAAST03";
+/// review: a former primary must never count as a surviving witness). Still read; rewritten
+/// as v4.
+const STATE_MAGIC_V3: &[u8; 8] = b"PQAAST03";
+/// State file format v4: v3 plus the leaves burnt because the replicas bound them to two
+/// digests (Phase 8, G1). The mark is sticky: it wins over a binding on any replica. Still
+/// read; rewritten as v5.
+const STATE_MAGIC_V4: &[u8; 8] = b"PQAAST04";
+/// State file format v5: v4 plus the `n0` a frame key bound at its first signature (Phase 8,
+/// G4), if any.
+const STATE_MAGIC: &[u8; 8] = b"PQAAST05";
 /// A retired replica's state file is overwritten with `RETIRED_MAGIC ‖ keyId` (Phase 8 R3a):
 /// the replica can never be used again, and deleting the file only makes it a lost replica.
 const RETIRED_MAGIC: &[u8; 8] = b"PQAARTRD";
@@ -143,6 +154,14 @@ pub enum Error {
     ReplicaRetired {
         replica: PathBuf,
     },
+    /// A replica named to be retired cannot be reached, so the open could not mark it with a
+    /// tombstone (Phase 8, the open part of G3: `docs/phase8-g3-design.md`, option A). An
+    /// unmarked replica that comes back (a disk mounted again, another host) would be a second
+    /// store for the seed. Nothing was read or written. Make it reachable and retry; only if
+    /// its medium is destroyed, create an empty directory at that exact path and retire it.
+    RetireUnreachable {
+        replica: PathBuf,
+    },
     /// The replica set has no witness: only the primary. Spec §7.2 requires a primary and at
     /// least one witness on an independent medium, because a single replica can be rolled
     /// back (snapshot, backup restore, VM clone) and then sign a used leaf again. Nothing
@@ -195,6 +214,20 @@ pub enum Error {
         lo: u32,
         hi: u32,
         next: u32,
+    },
+    /// G4: a frame key whose `n0` is bound at its first signature was asked to sign without
+    /// the chain's `n0` (`frame-sign --n0`), before any signature bound it.
+    StartNonceUnbound,
+    /// G4: the `n0` given is not the key's `n0` (bound at keygen or at the first signature).
+    /// Nothing was signed and no leaf was used.
+    StartNonceMismatch {
+        bound: u64,
+        given: u64,
+    },
+    /// G4: two replicas record different `n0` values for this key. The store refuses.
+    StartNonceConflict {
+        a: u64,
+        b: u64,
     },
     /// A recovery key has no free leaf at or above the account's recovery floor.
     RecoveryExhausted {
@@ -275,6 +308,16 @@ impl fmt::Display for Error {
                  store for the seed). Remove it from {META_FILE} and from --witness",
                 replica.display()
             ),
+            Self::RetireUnreachable { replica } => write!(
+                f,
+                "replica {} (to retire) cannot be reached, so it cannot be marked as retired; \
+                 refusing (an unmarked replica that comes back is a second store for the seed). \
+                 Nothing was written. Make it reachable and retry. Only if its medium is \
+                 destroyed, create an empty directory at exactly that path and retire it: if \
+                 the original survives anywhere (another host, a disk mounted over it again), \
+                 the key forks",
+                replica.display()
+            ),
             Self::NoWitness => write!(
                 f,
                 "no witness replica: spec §7.2 requires a primary and at least one witness on an \
@@ -301,7 +344,8 @@ impl fmt::Display for Error {
             }
             Self::Equivocation { leaf, a, b } => write!(
                 f,
-                "EQUIVOCATION: replicas bind leaf {leaf} to different digests {} and {}; refusing to sign",
+                "EQUIVOCATION: replicas bind leaf {leaf} to different digests {} and {}; refusing to sign \
+                 (see rust/README.md \"Equivocation\"; an open with --burn-equivocating-leaves burns the leaf)",
                 h(a),
                 h(b)
             ),
@@ -320,6 +364,20 @@ impl fmt::Display for Error {
                 f,
                 "nonce {nonce}: every leaf of its window [{lo}, {hi}) is used (next = {next}); \
                  retransmit a signed variant or rotate"
+            ),
+            Self::StartNonceUnbound => write!(
+                f,
+                "this key binds n0 at its first signature: give the account's n0 (storage slot 2, \
+                 or the Rotated event of the rotation that installed it), once it is final"
+            ),
+            Self::StartNonceMismatch { bound, given } => write!(
+                f,
+                "n0 mismatch: this key's n0 is {bound}, the chain's is {given}; nothing was signed \
+                 (a rotation that landed elsewhere needs another rotation, Phase 5 review G4)"
+            ),
+            Self::StartNonceConflict { a, b } => write!(
+                f,
+                "replicas record different n0 values ({a} and {b}) for this key; refusing to sign"
             ),
             Self::RecoveryExhausted { floor, next, capacity } => write!(
                 f,
@@ -358,6 +416,11 @@ pub enum Warning {
     ReplicasRepaired { replicas: Vec<PathBuf> },
     /// The tree cache was missing or invalid and was rebuilt from the seed.
     TreeCacheRebuilt { reason: String },
+    /// [`OpenOptions::burn_equivocating_leaves`]: the replicas bound each of these leaves to
+    /// two digests, so each is now burnt on every replica and never signed again. If both
+    /// digests were signed, that leaf's one-time key was used twice: for a recovery key,
+    /// rotate so that the account's recovery floor passes it (docs/phase8-g1-g4-design.md).
+    EquivocatingLeavesBurnt { leaves: Vec<(u32, Digest32, Digest32)> },
 }
 
 impl fmt::Display for Warning {
@@ -375,6 +438,13 @@ impl fmt::Display for Warning {
                 write!(f, "ReplicasRepaired: rewrote {} diverged replica(s)", replicas.len())
             }
             Self::TreeCacheRebuilt { reason } => write!(f, "TreeCacheRebuilt: {reason}"),
+            Self::EquivocatingLeavesBurnt { leaves } => {
+                write!(f, "EquivocatingLeavesBurnt:")?;
+                for (n, a, b) in leaves {
+                    write!(f, " leaf {n} (0x{} / 0x{})", hex::encode(a), hex::encode(b))?;
+                }
+                write!(f, "; burnt on every replica, never signed again")
+            }
         }
     }
 }
@@ -391,16 +461,26 @@ pub struct OpenOptions {
     /// ([`Error::NoSurvivingWitness`]). Every path must be one of the store's replicas.
     pub repair_missing_replicas: Vec<PathBuf>,
     /// Replica directories recorded in the state files that may be dropped from the
-    /// replica set, during this open only. Each must be recorded and not configured. Use
-    /// it only for a replica that is really gone (or has moved), after checking that no
-    /// remaining replica was rolled back. Without it, a recorded replica that is not
-    /// configured makes the open fail with [`Error::ReplicaDropped`].
+    /// replica set, during this open only. Each must be recorded, not configured, and
+    /// reachable: the open overwrites its state file with a tombstone, so it can never be
+    /// used again (R3a), and a replica that cannot be reached is refused
+    /// ([`Error::RetireUnreachable`], G3 option A). For a destroyed medium, create an empty
+    /// directory at its recorded path first; do that only if no copy of it survives anywhere,
+    /// or the key forks. Without it, a recorded replica that is not configured makes the open
+    /// fail with [`Error::ReplicaDropped`].
     pub retire_replicas: Vec<PathBuf>,
     /// Open even if the replica set (recorded witnesses plus `extra_witnesses`) holds no
     /// witness. Insecure: see [`Error::NoWitness`]. It applies to this open only and is
     /// never persisted, so every use must state it again. Without it such an open fails
     /// with [`Error::NoWitness`].
     pub insecure_no_witness: bool,
+    /// Burn every leaf that two replicas bind to different digests, instead of failing with
+    /// [`Error::Equivocation`] (G1). The burn is written to every replica before the open
+    /// returns, and a [`Warning::EquivocatingLeavesBurnt`] names the leaves and digests.
+    /// It needs the same surviving witness as a repair ([`Error::NoSurvivingWitness`]), and
+    /// it releases nothing: a burnt leaf is never bound or signed again. Every other leaf is
+    /// merged as usual. This open only; never persisted.
+    pub burn_equivocating_leaves: bool,
 }
 
 // ---------------------------------------------------------------------------------------
@@ -438,11 +518,19 @@ struct State {
     /// Canonical paths of every replica ever recorded as the primary; `None` in a v1 or v2
     /// file, which does not record roles.
     primaries: Option<BTreeSet<String>>,
+    /// Leaves burnt because the replicas bound them to two digests (empty before v4).
+    /// Below `next`, and neither reserved nor bound.
+    burnt: BTreeSet<u32>,
+    /// The `n0` a frame key bound at its first signature (G4; `None` before v5, and until
+    /// that signature).
+    start_nonce: Option<u64>,
 }
 
 impl State {
     fn leaf(&self, n: u32) -> LeafState {
-        if let Some(d) = self.bound.get(&n) {
+        if self.burnt.contains(&n) {
+            LeafState::Burnt
+        } else if let Some(d) = self.bound.get(&n) {
             LeafState::Bound(*d)
         } else if self.reserved.contains(&n) {
             LeafState::Reserved
@@ -454,13 +542,13 @@ impl State {
     }
 
     /// The leaf state, without the replica set.
-    fn leaves(&self) -> (u32, &BTreeSet<u32>, &BTreeMap<u32, Digest32>) {
-        (self.next, &self.reserved, &self.bound)
+    fn leaves(&self) -> (u32, &BTreeSet<u32>, &BTreeMap<u32, Digest32>, &BTreeSet<u32>) {
+        (self.next, &self.reserved, &self.bound, &self.burnt)
     }
 
     /// `magic ‖ keyId ‖ u32 next ‖ u32 #reserved ‖ u32* ‖ u32 #bound ‖ (u32 ‖ digest)*
     /// ‖ u32 #replicas ‖ (u32 len ‖ utf8 path)* ‖ u32 #primaries ‖ (u32 len ‖ utf8 path)*
-    /// ‖ sha256` (v3)
+    /// ‖ u32 #burnt ‖ u32* ‖ u8 has_n0 ‖ (u64 n0)? ‖ sha256` (v5)
     fn encode(&self, key_id: &Digest32) -> Vec<u8> {
         let mut b = Vec::with_capacity(84 + 4 * self.reserved.len() + 36 * self.bound.len());
         b.extend_from_slice(STATE_MAGIC);
@@ -486,6 +574,17 @@ impl State {
             b.extend_from_slice(&(r.len() as u32).to_be_bytes());
             b.extend_from_slice(r.as_bytes());
         }
+        b.extend_from_slice(&(self.burnt.len() as u32).to_be_bytes());
+        for n in &self.burnt {
+            b.extend_from_slice(&n.to_be_bytes());
+        }
+        match self.start_nonce {
+            None => b.push(0),
+            Some(n0) => {
+                b.push(1);
+                b.extend_from_slice(&n0.to_be_bytes());
+            }
+        }
         let sum: [u8; 32] = Sha256::digest(&b).into();
         b.extend_from_slice(&sum);
         b
@@ -500,7 +599,9 @@ impl State {
             return Err("checksum mismatch".into());
         }
         let version = match &body[..8] {
-            m if m == STATE_MAGIC => 3,
+            m if m == STATE_MAGIC => 5,
+            m if m == STATE_MAGIC_V4 => 4,
+            m if m == STATE_MAGIC_V3 => 3,
             m if m == STATE_MAGIC_V2 => 2,
             m if m == STATE_MAGIC_V1 => 1,
             _ => return Err("bad magic".into()),
@@ -563,10 +664,39 @@ impl State {
         };
         let replicas = if version >= 2 { paths(&mut off)? } else { BTreeSet::new() };
         let primaries = if version >= 3 { Some(paths(&mut off)?) } else { None };
+        let mut burnt = BTreeSet::new();
+        if version >= 4 {
+            let n_burnt = u32_at(&mut off)? as usize;
+            let mut prev: Option<u32> = None;
+            for _ in 0..n_burnt {
+                let n = u32_at(&mut off)?;
+                if prev.is_some_and(|p| p >= n)
+                    || n >= next
+                    || reserved.contains(&n)
+                    || bound.contains_key(&n)
+                {
+                    return Err(
+                        "burnt set not sorted, not below next, or overlaps reserved or bound"
+                            .into(),
+                    );
+                }
+                prev = Some(n);
+                burnt.insert(n);
+            }
+        }
+        let start_nonce = if version >= 5 {
+            match take(&mut off, 1)?[0] {
+                0 => None,
+                1 => Some(u64::from_be_bytes(take(&mut off, 8)?.try_into().expect("8 bytes"))),
+                _ => return Err("bad n0 flag".into()),
+            }
+        } else {
+            None
+        };
         if off != body.len() {
             return Err("trailing bytes".into());
         }
-        Ok(Self { next, reserved, bound, replicas, primaries })
+        Ok(Self { next, reserved, bound, replicas, primaries, burnt, start_nonce })
     }
 }
 
@@ -583,18 +713,106 @@ fn advance(st: &mut State, target: u32) -> u32 {
     burnt + (before - st.reserved.len()) as u32
 }
 
+/// The allocation of `window_sign`: a digest already bound in `[lo, hi)` is reused,
+/// otherwise `next := max(next, lo)` is bound to `digest`.
+fn allocate(
+    st: &mut State,
+    lo: u32,
+    hi: u32,
+    digest: &Digest32,
+    exhausted: impl Fn(u32) -> Error,
+) -> Result<(u32, bool), Error> {
+    if let Some((&n, _)) = st.bound.range(lo..hi).find(|(_, d)| *d == digest) {
+        return Ok((n, true));
+    }
+    advance(st, lo);
+    if st.next >= hi {
+        return Err(exhausted(st.next));
+    }
+    let n = st.next;
+    // `n = next` is never bound or reserved in a decoded state; check it anyway, so a
+    // fault that points here at a used leaf fails instead of overwriting its binding
+    // (which would be written to every replica, where Equivocation cannot see it).
+    if st.leaf(n) != LeafState::Free {
+        return Err(Error::NotReserved { leaf: n, state: st.leaf(n) });
+    }
+    st.next = n + 1;
+    st.bound.insert(n, *digest);
+    Ok((n, false))
+}
+
+/// The key's `n0` if it is known: from `key.json`, or bound by a first signature (G4).
+fn effective_n0_if_bound(fp: &FrameParams, st: &State) -> Option<u64> {
+    if fp.n0_at_first_signature {
+        st.start_nonce
+    } else {
+        Some(fp.start_nonce)
+    }
+}
+
+/// G4: the `n0` to sign with, checking `given` (the chain's) against the key's, and binding
+/// it if `bind` and the key is an unbound first-signature key with no leaf used.
+fn effective_n0(
+    fp: &FrameParams,
+    st: &mut State,
+    given: Option<u64>,
+    bind: bool,
+) -> Result<u64, Error> {
+    match (effective_n0_if_bound(fp, st), given) {
+        (Some(bound), Some(given)) if bound != given => {
+            Err(Error::StartNonceMismatch { bound, given })
+        }
+        (Some(bound), _) => Ok(bound),
+        (None, None) => Err(Error::StartNonceUnbound),
+        (None, Some(given)) => {
+            // Bound with the first leaf: no leaf of the key can have been used yet. A state
+            // that says otherwise is refused rather than rebound (RotationBind.tla
+            // `RB_Bug_RebindAfterUse`).
+            if !bind || st.next != 0 || !st.reserved.is_empty() || !st.bound.is_empty() {
+                return Err(Error::StartNonceUnbound);
+            }
+            st.start_nonce = Some(given);
+            Ok(given)
+        }
+    }
+}
+
+/// The equivocating leaves a merge burnt, each with two of its digests.
+type NewlyBurnt = Vec<(u32, Digest32, Digest32)>;
+
 /// Merge rule of spec §7.3. `None` entries are replicas without a state file.
-fn merge(replicas: &[Option<State>]) -> Result<State, Error> {
+///
+/// G1 (Phase 8): a leaf any replica records as burnt is burnt, whatever another replica
+/// binds it to (a restored backup could otherwise bring one of two digests back:
+/// `tla/KeyStoreG1.tla`, `G1_Bug_BurnNotSticky_C3`). A leaf that two replicas bind to
+/// different digests is [`Error::Equivocation`] or, with `burn_equivocating_leaves`, burnt
+/// and returned in the second value.
+fn merge(
+    replicas: &[Option<State>],
+    burn_equivocating_leaves: bool,
+) -> Result<(State, NewlyBurnt), Error> {
     let present: Vec<&State> = replicas.iter().flatten().collect();
     if present.is_empty() {
         return Err(Error::StateMissing);
     }
     let next = present.iter().map(|s| s.next).max().expect("non-empty");
+    let mut burnt: BTreeSet<u32> = present.iter().flat_map(|s| s.burnt.iter().copied()).collect();
     let mut bound: BTreeMap<u32, Digest32> = BTreeMap::new();
+    let mut newly: NewlyBurnt = Vec::new();
     for s in &present {
         for (&n, d) in &s.bound {
+            if burnt.contains(&n) {
+                continue;
+            }
             match bound.get(&n) {
-                Some(e) if e != d => return Err(Error::Equivocation { leaf: n, a: *e, b: *d }),
+                Some(e) if e != d => {
+                    if !burn_equivocating_leaves {
+                        return Err(Error::Equivocation { leaf: n, a: *e, b: *d });
+                    }
+                    newly.push((n, *e, *d));
+                    bound.remove(&n);
+                    burnt.insert(n);
+                }
                 _ => {
                     bound.insert(n, *d);
                 }
@@ -613,7 +831,7 @@ fn merge(replicas: &[Option<State>]) -> Result<State, Error> {
         .reserved
         .iter()
         .copied()
-        .filter(|n| !bound.contains_key(n))
+        .filter(|n| !bound.contains_key(n) && !burnt.contains(n))
         .filter(|n| present.iter().all(|s| s.reserved.contains(n)))
         .collect();
     let replicas = present.iter().flat_map(|s| s.replicas.iter().cloned()).collect();
@@ -622,7 +840,17 @@ fn merge(replicas: &[Option<State>]) -> Result<State, Error> {
         acc.extend(s.primaries.as_ref()?.iter().cloned());
         Some(acc)
     });
-    Ok(State { next, reserved, bound, replicas, primaries })
+    // G4: a bound n0 wins over none (it was bound with the first leaf, so a replica without
+    // it was rolled back or not yet written); two different values are refused.
+    let mut start_nonce = None;
+    for s in &present {
+        match (start_nonce, s.start_nonce) {
+            (Some(a), Some(b)) if a != b => return Err(Error::StartNonceConflict { a, b }),
+            (None, Some(b)) => start_nonce = Some(b),
+            _ => {}
+        }
+    }
+    Ok((State { next, reserved, bound, replicas, primaries, burnt, start_nonce }, newly))
 }
 
 // ---------------------------------------------------------------------------------------
@@ -764,10 +992,25 @@ impl KeygenOptions {
     }
 
     /// Options for a frame-transaction key: `K` leaves per nonce from nonce `n0`.
+    /// A frame key whose `n0` is bound at its first signature (G4): a key installed by a
+    /// rotation, whose landing nonce is not known at keygen.
+    pub fn frame_n0_at_first_signature(lms: LmsType, ots: OtsType, keys_per_nonce: u32) -> Self {
+        let mut o = Self::frame(lms, ots, keys_per_nonce, 0);
+        if let Some(fp) = o.frame.as_mut() {
+            fp.n0_at_first_signature = true;
+        }
+        o
+    }
+
     pub fn frame(lms: LmsType, ots: OtsType, keys_per_nonce: u32, start_nonce: u64) -> Self {
         Self {
             reserved_tail: 0,
-            frame: Some(FrameParams { keys_per_nonce, start_nonce, window_by: WindowBy::Nonce }),
+            frame: Some(FrameParams {
+                keys_per_nonce,
+                start_nonce,
+                window_by: WindowBy::Nonce,
+                n0_at_first_signature: false,
+            }),
             ..Self::new(lms, ots)
         }
     }
@@ -782,6 +1025,7 @@ impl KeygenOptions {
                 keys_per_nonce: 1,
                 start_nonce: 0,
                 window_by: WindowBy::RecoveryFloor,
+                n0_at_first_signature: false,
             }),
             ..Self::new(lms, ots)
         }
@@ -807,6 +1051,8 @@ pub struct ReplicaState {
     pub bound: BTreeMap<u32, Digest32>,
     /// The replica set recorded in this file (empty for a v1 file).
     pub replicas: Vec<PathBuf>,
+    /// Leaves burnt because the replicas bound them to two digests (G1; empty before v4).
+    pub burnt: Vec<u32>,
 }
 
 pub struct KeyStore {
@@ -899,6 +1145,11 @@ impl KeyStore {
                 return Err(Error::InvalidArgument(
                     "a frame-transaction key has no rotation reserve (reserved tail must be 0)"
                         .into(),
+                ));
+            }
+            if fp.n0_at_first_signature && fp.start_nonce != 0 {
+                return Err(Error::InvalidArgument(
+                    "a key that binds n0 at its first signature takes no start nonce".into(),
                 ));
             }
             if fp.window(fp.start_nonce, capacity).is_none() {
@@ -1091,9 +1342,13 @@ impl KeyStore {
         }
         let mut retire = BTreeSet::new();
         for d in &opts.retire_replicas {
-            // A retired replica may be gone, so match its canonical path if it still
-            // resolves and the path as given otherwise.
-            let c = store.fs.canonicalize(d).unwrap_or_else(|_| d.clone());
+            // Retire only what the open can mark (G3 option A): a replica that cannot be
+            // reached gets no tombstone, so it is refused before anything is read or written.
+            // A destroyed medium is retired by making an empty directory at its path first.
+            let c = store
+                .fs
+                .canonicalize(d)
+                .map_err(|_| Error::RetireUnreachable { replica: d.clone() })?;
             let name = c.to_str().map(str::to_string).ok_or_else(|| {
                 Error::InvalidArgument(format!("{} (to retire) is not UTF-8", d.display()))
             })?;
@@ -1105,7 +1360,7 @@ impl KeyStore {
             }
             retire.insert(name);
         }
-        store.transact_inner(|_| Ok(()), &repair, &retire)?;
+        store.transact_inner(|_| Ok(()), &repair, &retire, opts.burn_equivocating_leaves)?;
         Ok(store)
     }
 
@@ -1272,9 +1527,39 @@ impl KeyStore {
     /// skipped become burnt) and `next` is bound to `digest` in one durable write, before the
     /// signature is produced. Returns `(leaf, signature, reused)`.
     pub fn frame_sign(&self, nonce: u64, digest: &Digest32) -> Result<(u32, Vec<u8>, bool), Error> {
+        self.frame_sign_with_n0(nonce, None, digest)
+    }
+
+    /// [`KeyStore::frame_sign`] given the chain's `n0` (storage slot 2 of the account), G4.
+    /// A key bound at keygen refuses an `n0` other than its own, before using any leaf. A key
+    /// that binds `n0` at its first signature ([`FrameParams::n0_at_first_signature`]) binds
+    /// it to `n0` in the same durable write as that signature's leaf, and refuses any other
+    /// value after that; without an `n0` it refuses until bound ([`Error::StartNonceUnbound`]).
+    pub fn frame_sign_with_n0(
+        &self,
+        nonce: u64,
+        n0: Option<u64>,
+        digest: &Digest32,
+    ) -> Result<(u32, Vec<u8>, bool), Error> {
         let fp = self.require_frame("frame-sign", WindowBy::Nonce)?;
-        let (lo, hi) = fp.window(nonce, self.capacity()).ok_or(Error::NonceOutOfRange { nonce })?;
-        self.window_sign(lo, hi, digest, |next| Error::NonceWindowExhausted { nonce, lo, hi, next })
+        let capacity = self.capacity();
+        let (leaf, reused) = self.transact(|st| {
+            let eff = effective_n0(&fp, st, n0, true)?;
+            let fp = fp.with_start_nonce(eff);
+            let (lo, hi) = fp.window(nonce, capacity).ok_or(Error::NonceOutOfRange { nonce })?;
+            allocate(st, lo, hi, digest, |next| Error::NonceWindowExhausted { nonce, lo, hi, next })
+        })?;
+        Ok((leaf, self.sign(leaf, digest)?, reused))
+    }
+
+    /// The key's `n0`: from `key.json`, or as bound at the first signature (G4). `None` while
+    /// a first-signature key is unbound; `None` for a non-frame key.
+    pub fn frame_start_nonce(&self) -> Result<Option<u64>, Error> {
+        match self.frame {
+            Some(fp) if fp.n0_at_first_signature => self.transact(|st| Ok(st.start_nonce)),
+            Some(fp) => Ok(Some(fp.start_nonce)),
+            None => Ok(None),
+        }
     }
 
     /// [`KeyStore::frame_sign`] for a recovery key of `PqaaFrameAccountR`: the window is
@@ -1303,25 +1588,7 @@ impl KeyStore {
         digest: &Digest32,
         exhausted: impl Fn(u32) -> Error,
     ) -> Result<(u32, Vec<u8>, bool), Error> {
-        let (leaf, reused) = self.transact(|st| {
-            if let Some((&n, _)) = st.bound.range(lo..hi).find(|(_, d)| *d == digest) {
-                return Ok((n, true));
-            }
-            advance(st, lo);
-            if st.next >= hi {
-                return Err(exhausted(st.next));
-            }
-            let n = st.next;
-            // `n = next` is never bound or reserved in a decoded state; check it anyway, so a
-            // fault that points here at a used leaf fails instead of overwriting its binding
-            // (which would be written to every replica, where Equivocation cannot see it).
-            if st.leaf(n) != LeafState::Free {
-                return Err(Error::NotReserved { leaf: n, state: st.leaf(n) });
-            }
-            st.next = n + 1;
-            st.bound.insert(n, *digest);
-            Ok((n, false))
-        })?;
+        let (leaf, reused) = self.transact(|st| allocate(st, lo, hi, digest, exhausted))?;
         Ok((leaf, self.sign(leaf, digest)?, reused))
     }
 
@@ -1331,9 +1598,13 @@ impl KeyStore {
     /// Use a final nonce to avoid burning a window a reorg could bring back.
     pub fn frame_sync(&self, account_nonce: u64) -> Result<u32, Error> {
         let fp = self.require_frame("frame-sync", WindowBy::Nonce)?;
-        let dead = account_nonce.saturating_sub(fp.start_nonce) as u128 * fp.keys_per_nonce as u128;
-        let target = dead.min(self.capacity() as u128) as u32;
-        self.transact(|st| Ok(advance(st, target)))
+        let capacity = self.capacity();
+        self.transact(|st| {
+            // An unbound first-signature key has used no leaf: nothing is dead yet.
+            let Some(n0) = effective_n0_if_bound(&fp, st) else { return Ok(0) };
+            let dead = account_nonce.saturating_sub(n0) as u128 * fp.keys_per_nonce as u128;
+            Ok(advance(st, dead.min(capacity as u128) as u32))
+        })
     }
 
     /// [`KeyStore::frame_sync`] for a recovery key: every leaf below the account's recovery
@@ -1390,6 +1661,7 @@ impl KeyStore {
                         reserved: s.reserved.into_iter().collect(),
                         bound: s.bound,
                         replicas: s.replicas.into_iter().map(PathBuf::from).collect(),
+                        burnt: s.burnt.into_iter().collect(),
                     }),
                 ))
             })
@@ -1439,7 +1711,7 @@ impl KeyStore {
 
     /// Lock, load + merge + repair every replica, apply `f`, write the result everywhere.
     fn transact<R>(&self, f: impl FnOnce(&mut State) -> Result<R, Error>) -> Result<R, Error> {
-        self.transact_inner(f, &[], &BTreeSet::new())
+        self.transact_inner(f, &[], &BTreeSet::new(), false)
     }
 
     /// `transact`, rewriting the replicas in `repair` if they have no state file (any other
@@ -1450,13 +1722,19 @@ impl KeyStore {
         f: impl FnOnce(&mut State) -> Result<R, Error>,
         repair: &[PathBuf],
         retire: &BTreeSet<String>,
+        burn_equivocating_leaves: bool,
     ) -> Result<R, Error> {
         let mut warnings = self.inner.lock().unwrap_or_else(|e| e.into_inner());
-        // Replicas being retired that still exist: locked in the same sorted pass as the
-        // configured ones (no lock-order deadlock between keys sharing directories, Phase 8
-        // second review A4), read, and merged below.
-        let retiring: Vec<PathBuf> =
-            retire.iter().map(PathBuf::from).filter(|d| self.fs.canonicalize(d).is_ok()).collect();
+        // Replicas being retired: locked in the same sorted pass as the configured ones (no
+        // lock-order deadlock between keys sharing directories, Phase 8 second review A4),
+        // read, merged and marked below. Each must still be reachable (G3 option A; `open`
+        // checked it): one that has gone since fails closed here, before any write.
+        let retiring: Vec<PathBuf> = retire.iter().map(PathBuf::from).collect();
+        for d in &retiring {
+            if self.fs.canonicalize(d).is_err() {
+                return Err(Error::RetireUnreachable { replica: d.clone() });
+            }
+        }
         let mut to_lock = self.replicas.clone();
         to_lock.extend(retiring.iter().cloned());
         let _locks = lock_all(self.fs.as_ref(), &to_lock)?;
@@ -1470,7 +1748,7 @@ impl KeyStore {
             // holds nothing more.
             evidence.push(self.load_dir(d)?.unwrap_or(None));
         }
-        let mut st = merge(&evidence)?;
+        let (mut st, newly_burnt) = merge(&evidence, burn_equivocating_leaves)?;
         // Every replica any file records as a former primary. `st.primaries` is `None` if a
         // file records no roles (so no witness counts), but what the other files recorded is
         // kept and written back, never erased (fourth review).
@@ -1524,13 +1802,18 @@ impl KeyStore {
         if !lost.is_empty() && !witness_survives {
             return Err(Error::NoSurvivingWitness { lost, present: present() });
         }
+        // G1: burning is a repair, so it needs what a repair needs: a recorded witness that
+        // was never the primary and still has its state file (A-MONO). Without one the merge
+        // the burn rests on could be a rolled-back one.
+        if !newly_burnt.is_empty() && !witness_survives {
+            return Err(Error::NoSurvivingWitness { lost: Vec::new(), present: present() });
+        }
         if missing.iter().any(|p| !repair.contains(p)) {
             return Err(Error::ReplicaStateMissing { missing, present: present() });
         }
         if let Some(r) = retire.iter().find(|r| !st.replicas.contains(*r)) {
             return Err(Error::InvalidArgument(format!(
-                "{r} (to retire) is not recorded as a replica of this key (a replica that no \
-                 longer exists must be named exactly as recorded: its canonical path, as \
+                "{r} (to retire) is not recorded as a replica of this key (name it as \
                  `status` lists it)"
             )));
         }
@@ -1555,7 +1838,6 @@ impl KeyStore {
         // R3a: mark every retired replica that still exists, before the replica set that
         // drops it is written, so it can never count as a replica again (Phase 8 review F2;
         // G3 when the originals are reachable). A retire that cannot mark fails closed.
-        // Replicas that no longer exist are not in `retiring`: nothing to mark.
         let mut primaries = known_primaries;
         primaries.insert(self.primary_name()?);
         // Before any tombstone: persist the merge, which includes the retiring replicas'
@@ -1606,6 +1888,11 @@ impl KeyStore {
         if loaded.iter().any(|s| s.as_ref() != Some(&st)) {
             self.write_all(&st)?;
         }
+        // Reported only once the burn is on every replica: a burnt leaf makes every replica
+        // that still binds it diverge, so the write above has run.
+        if !newly_burnt.is_empty() {
+            warnings.push(Warning::EquivocatingLeavesBurnt { leaves: newly_burnt });
+        }
         let before = st.clone();
         let r = f(&mut st)?;
         if st != before {
@@ -1649,6 +1936,8 @@ mod tests {
             bound: bound.iter().map(|&(n, d)| (n, [d; 32])).collect(),
             replicas: BTreeSet::new(),
             primaries: Some(BTreeSet::new()),
+            burnt: BTreeSet::new(),
+            start_nonce: None,
         }
     }
 
@@ -1663,21 +1952,25 @@ mod tests {
         let mut s = with_replicas(st(4, &[3], &[(1, 7)]), &["/a/p", "/b/w"]);
         s.primaries = Some(BTreeSet::from(["/a/p".to_string()]));
         assert_eq!(State::decode(&s.encode(&k), &k, 32).unwrap(), s);
-        // v1 and v2 files are the v3 encoding without the trailing sections (both empty
-        // here: 4 bytes each), under their own magic. They record no roles.
-        let v3 = st(4, &[3], &[(1, 7)]).encode(&k);
+        // v1 to v4 files are the v5 encoding without the trailing sections (empty here: 4
+        // bytes each, and 1 byte for v5's unbound n0), under their own magic. v1 and v2
+        // record no roles.
+        let v5 = st(4, &[3], &[(1, 7)]).encode(&k);
         let older = |magic: &[u8; 8], cut: usize| {
-            let mut b = v3[..v3.len() - 32 - cut].to_vec();
+            let mut b = v5[..v5.len() - 32 - cut].to_vec();
             b[..8].copy_from_slice(magic);
             let sum: [u8; 32] = Sha256::digest(&b).into();
             b.extend_from_slice(&sum);
             b
         };
         let no_roles = State { primaries: None, ..st(4, &[3], &[(1, 7)]) };
-        assert_eq!(State::decode(&older(STATE_MAGIC_V1, 8), &k, 32).unwrap(), no_roles);
-        assert_eq!(State::decode(&older(STATE_MAGIC_V2, 4), &k, 32).unwrap(), no_roles);
+        assert_eq!(State::decode(&older(STATE_MAGIC_V1, 13), &k, 32).unwrap(), no_roles);
+        assert_eq!(State::decode(&older(STATE_MAGIC_V2, 9), &k, 32).unwrap(), no_roles);
+        for (magic, cut) in [(STATE_MAGIC_V3, 5), (STATE_MAGIC_V4, 1)] {
+            assert_eq!(State::decode(&older(magic, cut), &k, 32).unwrap(), st(4, &[3], &[(1, 7)]));
+        }
         // Unsorted, duplicate or empty replica paths are rejected.
-        let v2 = older(STATE_MAGIC_V2, 4);
+        let v2 = older(STATE_MAGIC_V2, 9);
         let with_paths = |paths: &[&str]| {
             let mut b = v2[..v2.len() - 32 - 4].to_vec();
             b.extend_from_slice(&(paths.len() as u32).to_be_bytes());
@@ -1699,15 +1992,15 @@ mod tests {
     fn merge_unites_replica_sets() {
         let a = with_replicas(st(2, &[], &[]), &["/p", "/w"]);
         let b = with_replicas(st(2, &[], &[]), &["/p", "/w2"]);
-        let m = merge(&[Some(a.clone()), Some(b.clone()), None]).unwrap();
+        let m = merge(&[Some(a.clone()), Some(b.clone()), None], false).unwrap().0;
         assert_eq!(m.replicas, ["/p", "/w", "/w2"].iter().map(|x| x.to_string()).collect());
         // Recorded primaries are united; one file without roles makes them unknown.
         let pa = State { primaries: Some(BTreeSet::from(["/p".to_string()])), ..a };
         let pb = State { primaries: Some(BTreeSet::from(["/q".to_string()])), ..b.clone() };
-        let m = merge(&[Some(pa.clone()), Some(pb)]).unwrap();
+        let m = merge(&[Some(pa.clone()), Some(pb)], false).unwrap().0;
         assert_eq!(m.primaries, Some(BTreeSet::from(["/p".to_string(), "/q".to_string()])));
         let legacy = State { primaries: None, ..b };
-        assert_eq!(merge(&[Some(pa), Some(legacy)]).unwrap().primaries, None);
+        assert_eq!(merge(&[Some(pa), Some(legacy)], false).unwrap().0.primaries, None);
     }
 
     #[test]
@@ -1732,24 +2025,103 @@ mod tests {
         // only if every replica has it reserved.
         let a = st(6, &[5], &[(1, 1)]);
         let b = st(10, &[], &[(1, 1), (5, 9)]);
-        let m = merge(&[Some(a.clone()), Some(b)]).unwrap();
+        let m = merge(&[Some(a.clone()), Some(b)], false).unwrap().0;
         assert_eq!(m, st(10, &[], &[(1, 1), (5, 9)]));
         let c = st(10, &[8], &[]);
-        let m = merge(&[Some(a.clone()), Some(c), None]).unwrap();
+        let m = merge(&[Some(a.clone()), Some(c), None], false).unwrap().0;
         // Leaf 5 is burnt in c (5 < 10, not reserved there). Leaf 8 is reserved in c but
         // free in a (8 >= 6): ambiguous, so burnt too (until Phase 4 it stayed reserved).
         assert_eq!(m, st(10, &[], &[(1, 1)]));
         // Reserved on every replica: stays reserved, whatever else differs.
-        let m = merge(&[Some(st(9, &[4, 8], &[])), Some(st(9, &[4, 8], &[(2, 3)]))]).unwrap();
+        let m =
+            merge(&[Some(st(9, &[4, 8], &[])), Some(st(9, &[4, 8], &[(2, 3)]))], false).unwrap().0;
         assert_eq!(m, st(9, &[4, 8], &[(2, 3)]));
         // The Phase 3 trace: the primary was restored to genesis, the witness has leaf 0
         // reserved. Leaf 0 must not be reservable, so no other digest can be bound to it.
-        let m = merge(&[Some(st(0, &[], &[])), Some(st(1, &[0], &[]))]).unwrap();
+        let m = merge(&[Some(st(0, &[], &[])), Some(st(1, &[0], &[]))], false).unwrap().0;
         assert_eq!(m.leaf(0), LeafState::Burnt);
         // Missing replicas do not burn anything.
-        assert_eq!(merge(&[Some(a.clone()), None]).unwrap(), a);
-        assert!(matches!(merge(&[None, None]), Err(Error::StateMissing)));
-        let e = merge(&[Some(st(3, &[], &[(2, 1)])), Some(st(3, &[], &[(2, 2)]))]);
+        assert_eq!(merge(&[Some(a.clone()), None], false).unwrap().0, a);
+        assert!(matches!(merge(&[None, None], false), Err(Error::StateMissing)));
+        let e = merge(&[Some(st(3, &[], &[(2, 1)])), Some(st(3, &[], &[(2, 2)]))], false);
         assert!(matches!(e, Err(Error::Equivocation { leaf: 2, .. })));
+    }
+
+    fn burnt(mut s: State, b: &[u32]) -> State {
+        s.burnt = b.iter().copied().collect();
+        s
+    }
+
+    #[test]
+    fn v4_burnt_set_roundtrip_and_strictness() {
+        let k = [3u8; 32];
+        let s = burnt(st(9, &[7], &[(1, 1)]), &[0, 4]);
+        assert_eq!(State::decode(&s.encode(&k), &k, 32).unwrap(), s);
+        assert_eq!(s.leaf(4), LeafState::Burnt);
+        // A burnt leaf at or above next, also reserved, or also bound is refused.
+        for bad in [
+            burnt(st(9, &[7], &[]), &[9]),
+            burnt(st(9, &[7], &[]), &[7]),
+            burnt(st(9, &[], &[(1, 1)]), &[1]),
+        ] {
+            assert!(State::decode(&bad.encode(&k), &k, 32).is_err(), "{bad:?}");
+        }
+        // Unsorted: swap the two entries of [0, 4] in the encoding (before v5's n0 byte).
+        let mut b = s.encode(&k);
+        let end = b.len() - 32 - 1;
+        b[end - 8..end].copy_from_slice(&[0, 0, 0, 4, 0, 0, 0, 0]);
+        let body = b[..end + 1].to_vec();
+        let sum: [u8; 32] = Sha256::digest(&body).into();
+        b[end + 1..].copy_from_slice(&sum);
+        assert!(State::decode(&b, &k, 32).is_err());
+    }
+
+    #[test]
+    fn v5_start_nonce_roundtrip_and_merge() {
+        let k = [3u8; 32];
+        let bound = State { start_nonce: Some(7), ..st(2, &[], &[(0, 1)]) };
+        assert_eq!(State::decode(&bound.encode(&k), &k, 32).unwrap(), bound);
+        let unbound = st(0, &[], &[]);
+        assert_eq!(State::decode(&unbound.encode(&k), &k, 32).unwrap(), unbound);
+        // A flag byte other than 0 or 1 is refused.
+        let mut b = unbound.encode(&k);
+        let flag = b.len() - 33;
+        b[flag] = 2;
+        let body = b[..flag + 1].to_vec();
+        let sum: [u8; 32] = Sha256::digest(&body).into();
+        b[flag + 1..].copy_from_slice(&sum);
+        assert!(State::decode(&b, &k, 32).is_err());
+        // Merge: a bound n0 wins over none (a rolled-back replica); two values are refused.
+        let (m, _) = merge(&[Some(unbound.clone()), Some(bound.clone())], false).unwrap();
+        assert_eq!(m.start_nonce, Some(7));
+        let other = State { start_nonce: Some(8), ..bound.clone() };
+        assert!(matches!(
+            merge(&[Some(bound), Some(other)], false),
+            Err(Error::StartNonceConflict { a: 7, b: 8 })
+        ));
+    }
+
+    #[test]
+    fn merge_burns_equivocating_leaves_only_when_asked_and_the_mark_is_sticky() {
+        let a = st(3, &[], &[(0, 1), (2, 5)]);
+        let b = st(3, &[], &[(0, 2), (2, 5)]);
+        assert!(matches!(
+            merge(&[Some(a.clone()), Some(b.clone())], false),
+            Err(Error::Equivocation { leaf: 0, .. })
+        ));
+        let (m, newly) = merge(&[Some(a.clone()), Some(b)], true).unwrap();
+        assert_eq!(newly, vec![(0, [1; 32], [2; 32])]);
+        assert_eq!(m, burnt(st(3, &[], &[(2, 5)]), &[0]));
+        // Rule 2: a replica that still binds leaf 0 (a restored backup) does not bring the
+        // binding back, with or without the option, and nothing is reported as new.
+        for opt in [false, true] {
+            let (m2, newly) = merge(&[Some(m.clone()), Some(a.clone())], opt).unwrap();
+            assert_eq!(m2.leaf(0), LeafState::Burnt);
+            assert!(newly.is_empty());
+        }
+        // A burnt leaf is never reserved, even if every replica had it reserved.
+        let r = st(3, &[1], &[]);
+        let (m3, _) = merge(&[Some(burnt(st(3, &[], &[]), &[1])), Some(r)], false).unwrap();
+        assert_eq!(m3.leaf(1), LeafState::Burnt);
     }
 }

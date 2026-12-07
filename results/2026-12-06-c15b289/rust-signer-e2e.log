@@ -1,0 +1,46 @@
+{'label': 'nonce0', 'nonce': 0, 'maxFee': 100000000000000000, 'accountNonce': 0, 'expect': 'included', 'leaf': 0, 'reused': False, 'hashMatchesEels': True, 'inWindow': True, 'outcome': 'included', 'ok': True}
+{'label': 'nonce1-variant0', 'nonce': 1, 'maxFee': 100000000000000000, 'accountNonce': 1, 'expect': 'included', 'leaf': 4, 'reused': False, 'hashMatchesEels': True, 'inWindow': True, 'outcome': 'included', 'ok': True}
+{'label': 'nonce1-variant1', 'nonce': 1, 'maxFee': 100000000000000001, 'accountNonce': 1, 'expect': 'included', 'leaf': 5, 'reused': False, 'hashMatchesEels': True, 'inWindow': True, 'outcome': 'included', 'ok': True}
+{'label': 'nonce1-variant2', 'nonce': 1, 'maxFee': 100000000000000002, 'accountNonce': 1, 'expect': 'included', 'leaf': 6, 'reused': False, 'hashMatchesEels': True, 'inWindow': True, 'outcome': 'included', 'ok': True}
+{'label': 'nonce1-variant3', 'nonce': 1, 'maxFee': 100000000000000003, 'accountNonce': 1, 'expect': 'included', 'leaf': 7, 'reused': False, 'hashMatchesEels': True, 'inWindow': True, 'outcome': 'included', 'ok': True}
+{'label': 'nonce1-variant4', 'nonce': 1, 'maxFee': 100000000000000004, 'accountNonce': 1, 'expect': 'signer-refused', 'outcome': 'signer-refused', 'error': 'nonce 1: every leaf of its window [4, 8) is used (next = 8); retransmit a signed variant or rotate', 'ok': True}
+{'label': 'nonce1-variant2-retry', 'nonce': 1, 'maxFee': 100000000000000002, 'accountNonce': 1, 'expect': 'included', 'leaf': 6, 'reused': True, 'hashMatchesEels': True, 'inWindow': True, 'outcome': 'included', 'ok': True}
+{'label': 'nonce2', 'nonce': 2, 'maxFee': 100000000000000000, 'accountNonce': 2, 'expect': 'included', 'leaf': 8, 'reused': False, 'hashMatchesEels': True, 'inWindow': True, 'outcome': 'included', 'ok': True}
+{'label': 'reorg-nonce1-new-variant', 'nonce': 1, 'maxFee': 100000000000000009, 'accountNonce': 1, 'expect': 'signer-refused', 'outcome': 'signer-refused', 'error': 'nonce 1: every leaf of its window [4, 8) is used (next = 9); retransmit a signed variant or rotate', 'ok': True}
+{'label': 'reorg-nonce1-retransmit-variant0', 'nonce': 1, 'maxFee': 100000000000000000, 'accountNonce': 1, 'expect': 'included', 'leaf': 4, 'reused': True, 'hashMatchesEels': True, 'inWindow': True, 'outcome': 'included', 'ok': True}
+{'label': 'frame-sync-5', 'next': 20, 'burnt': 11, 'ok': True}
+{'label': 'nonce3-after-sync', 'nonce': 3, 'maxFee': 100000000000000000, 'accountNonce': 3, 'expect': 'signer-refused', 'outcome': 'signer-refused', 'error': 'nonce 3: every leaf of its window [12, 16) is used (next = 20); retransmit a signed variant or rotate', 'ok': True}
+{'label': 'nonce5', 'nonce': 5, 'maxFee': 100000000000000000, 'accountNonce': 5, 'expect': 'included', 'leaf': 20, 'reused': False, 'hashMatchesEels': True, 'inWindow': True, 'outcome': 'included', 'ok': True}
+{'label': 'b-nonce1-fee0', 'strategy': 'b', 'nonce': 1, 'maxFee': 100000000000000000, 'cap': 100000000000000000, 'expect': 'included', 'leaf': 4, 'reused': False, 'hashMatchesReference': True, 'inWindow': True, 'outcome': 'included', 'ok': True}
+{'label': 'b-nonce1-fee1', 'strategy': 'b', 'nonce': 1, 'maxFee': 99000000000000000, 'cap': 100000000000000000, 'expect': 'included', 'leaf': 4, 'reused': True, 'hashMatchesReference': True, 'inWindow': True, 'outcome': 'included', 'ok': True}
+{'label': 'b-nonce1-fee2', 'strategy': 'b', 'nonce': 1, 'maxFee': 98000000000000000, 'cap': 100000000000000000, 'expect': 'included', 'leaf': 4, 'reused': True, 'hashMatchesReference': True, 'inWindow': True, 'outcome': 'included', 'ok': True}
+{'label': 'b-nonce1-fee3', 'strategy': 'b', 'nonce': 1, 'maxFee': 97000000000000000, 'cap': 100000000000000000, 'expect': 'included', 'leaf': 4, 'reused': True, 'hashMatchesReference': True, 'inWindow': True, 'outcome': 'included', 'ok': True}
+{'label': 'b-fee-variants-one-leaf', 'leaves': [4], 'reused': [False, True, True, True], 'ok': True}
+{'label': 'b-nonce1-fee-above-cap', 'strategy': 'b', 'nonce': 1, 'maxFee': 100000000000000001, 'cap': 100000000000000000, 'expect': 'signer-refused', 'outcome': 'signer-refused', 'error': 'strategy b: maxFee is above the fee cap', 'ok': True}
+{'label': 'b-nonce2', 'strategy': 'b', 'nonce': 2, 'maxFee': 100000000000000000, 'cap': 100000000000000000, 'expect': 'included', 'leaf': 8, 'reused': False, 'hashMatchesReference': True, 'inWindow': True, 'outcome': 'included', 'ok': True}
+{'label': 'rot-op-t0-nonce1', 'leaf': 4, 'hashMatchesEels': True, 'leafOk': True, 'outcome': 'included', 'frames': [1, 1], 'ok': True}
+{'label': 'rot-rotation-nonce2', 'leaf': 0, 'hashMatchesEels': True, 'leafOk': True, 'outcome': 'included', 'frames': [1, 1], 'ok': True}
+{'label': 'rot-op-t1-nonce3', 'leaf': 0, 'hashMatchesEels': True, 'leafOk': True, 'outcome': 'included', 'frames': [1, 1], 'ok': True}
+{'label': 'rot-account-after', 'opKeyIsT1': True, 'n0': 3, 'recoveryFloor': 1, 'retired': 1, 'accountNonce': 4, 'ok': True}
+{'label': 'rot-recovery-key-without-floor', 'outcome': 'signer-refused', 'error': 'wrong key purpose: frame-sign signs at account nonces; this is a recovery key (rotations only)', 'ok': True}
+{'label': 'rot-operational-key-with-floor', 'outcome': 'signer-refused', 'error': 'wrong key purpose: recovery-sign signs rotations with a recovery key; this is an operational frame key', 'ok': True}
+{'label': 'rot-recovery-key-on-a-payment', 'outcome': 'signer-refused', 'error': "not a rotation: frame 0's data is not RECOVERY_TAG || cap (64 bytes; the 32-byte recovery frame is no longer accepted)", 'ok': True}
+{'label': 'rot-recovery-key-frame-after-rotate', 'outcome': 'signer-refused', 'error': "not a rotation: the frame between the recovery VERIFY and rotate must be a sponsor's VERIFY frame on another account", 'ok': True}
+{'label': 'rot-recovery-key-old-32-byte-frame', 'outcome': 'signer-refused', 'error': "not a rotation: frame 0's data is not RECOVERY_TAG || cap (64 bytes; the 32-byte recovery frame is no longer accepted)", 'ok': True}
+{'label': 'rot-recovery-key-max-fee-over-cap', 'outcome': 'signer-refused', 'error': "not a rotation: maxFee is above the cap in frame 0's data", 'ok': True}
+{'label': 'rot-rotation-fee-and-nonce-variants-reuse-leaf-0', 'leaves': [0, 0, 0], 'reused': [True, True, True], 'sameBytes': True, 'ok': True}
+{'label': 'rot-recovery-sync-floor-5', 'sync': {'burnt': 4, 'next': 5}, 'ok': True}
+{'label': 'rot-sponsored-rotation-drained-account', 'leaf': 5, 'outcome': 'included', 'frames': [1, 1, 1], 'hashMatchesEels': True, 'opKeyIsT2': True, 'n0': 5, 'recoveryFloor': 6, 'ok': True}
+{'label': 'rot-eoa-sponsored-rotation', 'leaf': 6, 'hashMatchesEels': True, 'leafOk': True, 'outcome': 'included', 'frames': [1, 1, 1], 'ok': True}
+{'label': 'rot-eoa-sponsored-t3-nonce6', 'leaf': 0, 'hashMatchesEels': True, 'leafOk': True, 'outcome': 'included', 'frames': [1, 1], 'ok': True}
+{'label': 'rot-eoa-account-after', 'opKeyIsT3': True, 'n0': 6, 'recoveryFloor': 7, 'accountNonce': 7, 'retired': 3, 'ok': True}
+{'label': 'rb-op-t0-nonce1-strategy-b', 'leaf': 4, 'digest': 'd', 'digestMatches': True, 'leafOk': True, 'outcome': 'included', 'frames': [1, 1], 'ok': True}
+{'label': 'rb-rotation-nonce2', 'leaf': 0, 'digest': 'drec', 'digestMatches': True, 'leafOk': True, 'outcome': 'included', 'frames': [1, 1], 'ok': True}
+{'label': 'rb-op-t1-nonce3-strategy-b', 'leaf': 0, 'digest': 'd', 'digestMatches': True, 'leafOk': True, 'outcome': 'included', 'frames': [1, 1], 'ok': True}
+{'label': 'rb-op-t1-nonce4-eoa-sponsored-d-v2', 'leaf': 4, 'digest': 'd', 'digestMatches': True, 'leafOk': True, 'outcome': 'included', 'frames': [1, 1, 1], 'ok': True}
+{'label': 'rb-account-after', 'opKeyIsT1': True, 'n0': 3, 'recoveryFloor': 1, 'accountNonce': 5, 'ok': True}
+{'label': 'rb-fee-variant-reuses-leaf', 'leaf': 4, 'reused': True, 'sameBytes': True, 'ok': True}
+{'label': 'rb-eoa-sponsored-fee-variant-reuses-leaf', 'leaf': 4, 'reused': True, 'sameBytes': True, 'ok': True}
+{'label': 'rb-cap-equal-to-recovery-tag-is-an-ordinary-cap', 'outcome': 'signed', 'leaf': 8, 'error': None, 'ok': True}
+wrote <worktree>/frame/results/rust-signer-e2e.json
+all ok: True

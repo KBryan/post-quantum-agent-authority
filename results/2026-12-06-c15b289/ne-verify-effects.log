@@ -1,0 +1,20 @@
+WARNING:T8N:Transaction 0 failed: FrameTransactionExecutionError('VERIFY frame failed')
+WARNING:T8N:Transaction 0 failed: FrameTransactionExecutionError('VERIFY frame failed')
+WARNING:T8N:Transaction 0 failed: FrameTransactionExecutionError('VERIFY frame failed')
+WARNING:T8N:Transaction 0 failed: FrameTransactionExecutionError('VERIFY frame failed')
+WARNING:T8N:Transaction 0 failed: FrameTransactionExecutionError('VERIFY frame failed')
+WARNING:T8N:Transaction 0 failed: FrameTransactionExecutionError('VERIFY frame failed')
+WARNING:T8N:Transaction 0 failed: FrameTransactionExecutionError('VERIFY frame failed')
+{"case": "control: approve only", "expect": "valid", "verdict": "valid", "eels": "valid", "pool": "accepted", "agree": true} 
+{"case": "SSTORE", "expect": "invalid", "verdict": "tx-invalid", "eels": "tx-rejected", "pool": "refused", "agree": true} Transaction 0x6cd4cfef689a900cd513ea92c6cfa6f5cb1a16c52083d01176956ef5f1aae6a1 at index 0 failed wit
+{"case": "TSTORE", "expect": "invalid", "verdict": "tx-invalid", "eels": "tx-rejected", "pool": "refused", "agree": true} Transaction 0x4da86b32ccda8cb20e0f5b2e65ad5f5a7677683a46aa91711145ceca946958f8 at index 0 failed wit
+{"case": "LOG0", "expect": "invalid", "verdict": "tx-invalid", "eels": "tx-rejected", "pool": "refused", "agree": true} Transaction 0x1f8634f44e1635d87216cabe00d858f171df7816e77f301e3404f43fe98e2ad7 at index 0 failed wit
+{"case": "CALL with value", "expect": "invalid", "verdict": "tx-invalid", "eels": "tx-rejected", "pool": "refused", "agree": true} Transaction 0xef5119ba9562dbf3bfaee11b36f6a680ec7dead37fec950aab11b814dc340831 at index 0 failed wit
+{"case": "CALL without value (control)", "expect": "valid", "verdict": "valid", "eels": "valid", "pool": "refused", "agree": true} 
+{"case": "CREATE", "expect": "invalid", "verdict": "tx-invalid", "eels": "tx-rejected", "pool": "refused", "agree": true} Transaction 0x11645e29c9c96d2f30cf90dcf3a3edca93e6ef1acac6f33394edbaa5f1286881 at index 0 failed wit
+{"case": "CREATE2", "expect": "invalid", "verdict": "tx-invalid", "eels": "tx-rejected", "pool": "refused", "agree": true} Transaction 0x7e60e84f0cfcec3836dfc3d72301a7d1f3cb441a2f72b86bfb062ebff95bdfeb at index 0 failed wit
+{"case": "SELFDESTRUCT", "expect": "invalid", "verdict": "tx-invalid", "eels": "tx-rejected", "pool": "refused", "agree": true} Transaction 0x53fbb1438324aaa507b623bd18ece3097292db769d4fcde089e0af7469be5d22 at index 0 failed wit
+{"case": "CALL without value into a storage writer (control: inner call fails, nothing written)", "expect": "valid", "verdict": "valid", "eels": "valid", "pool": "refused", "agree": true} 
+{"case": "DELEGATECALL into a storage writer (control: inner call fails, nothing written)", "expect": "valid", "verdict": "valid", "eels": "valid", "pool": "refused", "agree": true} 
+wrote <worktree>/frame/results/nethermind-engine/verify-effects.json
+12 blocks; disagreements: none

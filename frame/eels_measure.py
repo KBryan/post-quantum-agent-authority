@@ -51,7 +51,7 @@ def sequence(lms_type: int, ots_type: int, rotations: int) -> list:
     kinds.append(("operational", 0, rt.K * nonce))
     for i in range(1, rotations + 1):
         nonce += 1
-        txs.append(rt.rot_tx(rec, i - 1, nonce, rt.rotate_data(trees[i])))
+        txs.append(rt.rot_tx(rec, i - 1, nonce, rt.rotate_data(trees[i]), retiring=rt.word0(trees[i - 1])))
         kinds.append(("rotation", i, i - 1))
         nonce += 1
         txs.append(rt.op_tx(trees[i], 0, nonce))  # installed from the next nonce: leaf 0

@@ -1,0 +1,578 @@
+{
+ "source": "frame/recovery_digest.py (Drec v1, G5 option 3)",
+ "tagRec": "0x6dfd765b925805b878d13e1d906fea08906eb28a4f4540b59761182b8c655c07",
+ "cases": [
+  {
+   "name": "rotation",
+   "tx": {
+    "chainId": 1,
+    "nonce": 2,
+    "sender": "0x9a9a000000000000000000000000000000000052",
+    "frames": [
+     {
+      "mode": 1,
+      "flags": 3,
+      "target": null,
+      "executionGas": 400000,
+      "stateGas": 0,
+      "value": "0x0",
+      "data": "0xfd6397c73cdc4ab602922da23a7cca58c8a754a8943f31271c8da756a354ab98000000000000000000000000000000000000000000000000016345785d8a0000"
+     },
+     {
+      "mode": 2,
+      "flags": 0,
+      "target": null,
+      "executionGas": 61776,
+      "stateGas": 293760,
+      "value": "0x0",
+      "data": "0xed296e9c00000005000000020303030303030303030303030303030300000000000000000404040404040404040404040404040404040404040404040404040404040404"
+     }
+    ],
+    "signatures": [
+     {
+      "scheme": 0,
+      "signer": "0x",
+      "msg": "0x",
+      "signatureLength": 4464
+     }
+    ],
+    "maxFee": "0x16345785d8a0000",
+    "maxPriorityFeePerGas": "0x1",
+    "blobVersionedHashes": []
+   },
+   "retiring": "0x0000000500000002010101010101010101010101010101010000000000000000",
+   "drec": "0xa454724118db5c259a3c1aa2b5e9158cdf17a5c51a74f3c5e8a2cf4bf375474b",
+   "sameAs": null
+  },
+  {
+   "name": "rotation_same_other_nonce",
+   "tx": {
+    "chainId": 1,
+    "nonce": 33,
+    "sender": "0x9a9a000000000000000000000000000000000052",
+    "frames": [
+     {
+      "mode": 1,
+      "flags": 3,
+      "target": null,
+      "executionGas": 400000,
+      "stateGas": 0,
+      "value": "0x0",
+      "data": "0xfd6397c73cdc4ab602922da23a7cca58c8a754a8943f31271c8da756a354ab98000000000000000000000000000000000000000000000000016345785d8a0000"
+     },
+     {
+      "mode": 2,
+      "flags": 0,
+      "target": null,
+      "executionGas": 61776,
+      "stateGas": 293760,
+      "value": "0x0",
+      "data": "0xed296e9c00000005000000020303030303030303030303030303030300000000000000000404040404040404040404040404040404040404040404040404040404040404"
+     }
+    ],
+    "signatures": [
+     {
+      "scheme": 0,
+      "signer": "0x",
+      "msg": "0x",
+      "signatureLength": 4464
+     }
+    ],
+    "maxFee": "0x16345785d8a0000",
+    "maxPriorityFeePerGas": "0x1",
+    "blobVersionedHashes": []
+   },
+   "retiring": "0x0000000500000002010101010101010101010101010101010000000000000000",
+   "drec": "0xa454724118db5c259a3c1aa2b5e9158cdf17a5c51a74f3c5e8a2cf4bf375474b",
+   "sameAs": "rotation"
+  },
+  {
+   "name": "rotation_same_other_fees",
+   "tx": {
+    "chainId": 1,
+    "nonce": 2,
+    "sender": "0x9a9a000000000000000000000000000000000052",
+    "frames": [
+     {
+      "mode": 1,
+      "flags": 3,
+      "target": null,
+      "executionGas": 400000,
+      "stateGas": 0,
+      "value": "0x0",
+      "data": "0xfd6397c73cdc4ab602922da23a7cca58c8a754a8943f31271c8da756a354ab98000000000000000000000000000000000000000000000000016345785d8a0000"
+     },
+     {
+      "mode": 2,
+      "flags": 0,
+      "target": null,
+      "executionGas": 61776,
+      "stateGas": 293760,
+      "value": "0x0",
+      "data": "0xed296e9c00000005000000020303030303030303030303030303030300000000000000000404040404040404040404040404040404040404040404040404040404040404"
+     }
+    ],
+    "signatures": [
+     {
+      "scheme": 0,
+      "signer": "0x",
+      "msg": "0x",
+      "signatureLength": 4464
+     }
+    ],
+    "maxFee": "0xb1a2bc2ec50000",
+    "maxPriorityFeePerGas": "0x7",
+    "blobVersionedHashes": []
+   },
+   "retiring": "0x0000000500000002010101010101010101010101010101010000000000000000",
+   "drec": "0xa454724118db5c259a3c1aa2b5e9158cdf17a5c51a74f3c5e8a2cf4bf375474b",
+   "sameAs": "rotation"
+  },
+  {
+   "name": "rotation_same_explicit_targets",
+   "tx": {
+    "chainId": 1,
+    "nonce": 2,
+    "sender": "0x9a9a000000000000000000000000000000000052",
+    "frames": [
+     {
+      "mode": 1,
+      "flags": 3,
+      "target": "0x9a9a000000000000000000000000000000000052",
+      "executionGas": 400000,
+      "stateGas": 0,
+      "value": "0x0",
+      "data": "0xfd6397c73cdc4ab602922da23a7cca58c8a754a8943f31271c8da756a354ab98000000000000000000000000000000000000000000000000016345785d8a0000"
+     },
+     {
+      "mode": 2,
+      "flags": 0,
+      "target": "0x9a9a000000000000000000000000000000000052",
+      "executionGas": 61776,
+      "stateGas": 293760,
+      "value": "0x0",
+      "data": "0xed296e9c00000005000000020303030303030303030303030303030300000000000000000404040404040404040404040404040404040404040404040404040404040404"
+     }
+    ],
+    "signatures": [
+     {
+      "scheme": 0,
+      "signer": "0x",
+      "msg": "0x",
+      "signatureLength": 4464
+     }
+    ],
+    "maxFee": "0x16345785d8a0000",
+    "maxPriorityFeePerGas": "0x1",
+    "blobVersionedHashes": []
+   },
+   "retiring": "0x0000000500000002010101010101010101010101010101010000000000000000",
+   "drec": "0xa454724118db5c259a3c1aa2b5e9158cdf17a5c51a74f3c5e8a2cf4bf375474b",
+   "sameAs": "rotation"
+  },
+  {
+   "name": "rotation_other_retiring_key",
+   "tx": {
+    "chainId": 1,
+    "nonce": 2,
+    "sender": "0x9a9a000000000000000000000000000000000052",
+    "frames": [
+     {
+      "mode": 1,
+      "flags": 3,
+      "target": null,
+      "executionGas": 400000,
+      "stateGas": 0,
+      "value": "0x0",
+      "data": "0xfd6397c73cdc4ab602922da23a7cca58c8a754a8943f31271c8da756a354ab98000000000000000000000000000000000000000000000000016345785d8a0000"
+     },
+     {
+      "mode": 2,
+      "flags": 0,
+      "target": null,
+      "executionGas": 61776,
+      "stateGas": 293760,
+      "value": "0x0",
+      "data": "0xed296e9c00000005000000020303030303030303030303030303030300000000000000000404040404040404040404040404040404040404040404040404040404040404"
+     }
+    ],
+    "signatures": [
+     {
+      "scheme": 0,
+      "signer": "0x",
+      "msg": "0x",
+      "signatureLength": 4464
+     }
+    ],
+    "maxFee": "0x16345785d8a0000",
+    "maxPriorityFeePerGas": "0x1",
+    "blobVersionedHashes": []
+   },
+   "retiring": "0x0000000500000002020202020202020202020202020202020000000000000000",
+   "drec": "0xa76d4ff5f24611a393148257ec5a425ceb1f9dc09af3b6214f167f0ea6cb7428",
+   "sameAs": null
+  },
+  {
+   "name": "rotation_zero_retiring_key",
+   "tx": {
+    "chainId": 1,
+    "nonce": 2,
+    "sender": "0x9a9a000000000000000000000000000000000052",
+    "frames": [
+     {
+      "mode": 1,
+      "flags": 3,
+      "target": null,
+      "executionGas": 400000,
+      "stateGas": 0,
+      "value": "0x0",
+      "data": "0xfd6397c73cdc4ab602922da23a7cca58c8a754a8943f31271c8da756a354ab98000000000000000000000000000000000000000000000000016345785d8a0000"
+     },
+     {
+      "mode": 2,
+      "flags": 0,
+      "target": null,
+      "executionGas": 61776,
+      "stateGas": 293760,
+      "value": "0x0",
+      "data": "0xed296e9c00000005000000020303030303030303030303030303030300000000000000000404040404040404040404040404040404040404040404040404040404040404"
+     }
+    ],
+    "signatures": [
+     {
+      "scheme": 0,
+      "signer": "0x",
+      "msg": "0x",
+      "signatureLength": 4464
+     }
+    ],
+    "maxFee": "0x16345785d8a0000",
+    "maxPriorityFeePerGas": "0x1",
+    "blobVersionedHashes": []
+   },
+   "retiring": "0x0000000000000000000000000000000000000000000000000000000000000000",
+   "drec": "0xc2931d447b983dcc7e0fb02fca49a9adfb303a8a2da2630c0ef1645f3d32d1ae",
+   "sameAs": null
+  },
+  {
+   "name": "rotation_other_cap",
+   "tx": {
+    "chainId": 1,
+    "nonce": 2,
+    "sender": "0x9a9a000000000000000000000000000000000052",
+    "frames": [
+     {
+      "mode": 1,
+      "flags": 3,
+      "target": null,
+      "executionGas": 400000,
+      "stateGas": 0,
+      "value": "0x0",
+      "data": "0xfd6397c73cdc4ab602922da23a7cca58c8a754a8943f31271c8da756a354ab9800000000000000000000000000000000000000000000000002c68af0bb140000"
+     },
+     {
+      "mode": 2,
+      "flags": 0,
+      "target": null,
+      "executionGas": 61776,
+      "stateGas": 293760,
+      "value": "0x0",
+      "data": "0xed296e9c00000005000000020303030303030303030303030303030300000000000000000404040404040404040404040404040404040404040404040404040404040404"
+     }
+    ],
+    "signatures": [
+     {
+      "scheme": 0,
+      "signer": "0x",
+      "msg": "0x",
+      "signatureLength": 4464
+     }
+    ],
+    "maxFee": "0x16345785d8a0000",
+    "maxPriorityFeePerGas": "0x1",
+    "blobVersionedHashes": []
+   },
+   "retiring": "0x0000000500000002010101010101010101010101010101010000000000000000",
+   "drec": "0x47960f44df80630328db53ed8e97d0d3835920e09e5d576625dc107511e0b539",
+   "sameAs": null
+  },
+  {
+   "name": "rotation_other_rotate_gas",
+   "tx": {
+    "chainId": 1,
+    "nonce": 2,
+    "sender": "0x9a9a000000000000000000000000000000000052",
+    "frames": [
+     {
+      "mode": 1,
+      "flags": 3,
+      "target": null,
+      "executionGas": 400000,
+      "stateGas": 0,
+      "value": "0x0",
+      "data": "0xfd6397c73cdc4ab602922da23a7cca58c8a754a8943f31271c8da756a354ab98000000000000000000000000000000000000000000000000016345785d8a0000"
+     },
+     {
+      "mode": 2,
+      "flags": 0,
+      "target": null,
+      "executionGas": 61777,
+      "stateGas": 293760,
+      "value": "0x0",
+      "data": "0xed296e9c00000005000000020303030303030303030303030303030300000000000000000404040404040404040404040404040404040404040404040404040404040404"
+     }
+    ],
+    "signatures": [
+     {
+      "scheme": 0,
+      "signer": "0x",
+      "msg": "0x",
+      "signatureLength": 4464
+     }
+    ],
+    "maxFee": "0x16345785d8a0000",
+    "maxPriorityFeePerGas": "0x1",
+    "blobVersionedHashes": []
+   },
+   "retiring": "0x0000000500000002010101010101010101010101010101010000000000000000",
+   "drec": "0x0e4e0e202ab290a5b6b0d58ac1c52debcb76654d68e8117aa7a9d1951ed6c445",
+   "sameAs": null
+  },
+  {
+   "name": "rotation_other_chain",
+   "tx": {
+    "chainId": 11155111,
+    "nonce": 2,
+    "sender": "0x9a9a000000000000000000000000000000000052",
+    "frames": [
+     {
+      "mode": 1,
+      "flags": 3,
+      "target": null,
+      "executionGas": 400000,
+      "stateGas": 0,
+      "value": "0x0",
+      "data": "0xfd6397c73cdc4ab602922da23a7cca58c8a754a8943f31271c8da756a354ab98000000000000000000000000000000000000000000000000016345785d8a0000"
+     },
+     {
+      "mode": 2,
+      "flags": 0,
+      "target": null,
+      "executionGas": 61776,
+      "stateGas": 293760,
+      "value": "0x0",
+      "data": "0xed296e9c00000005000000020303030303030303030303030303030300000000000000000404040404040404040404040404040404040404040404040404040404040404"
+     }
+    ],
+    "signatures": [
+     {
+      "scheme": 0,
+      "signer": "0x",
+      "msg": "0x",
+      "signatureLength": 4464
+     }
+    ],
+    "maxFee": "0x16345785d8a0000",
+    "maxPriorityFeePerGas": "0x1",
+    "blobVersionedHashes": []
+   },
+   "retiring": "0x0000000500000002010101010101010101010101010101010000000000000000",
+   "drec": "0x5fe2d91d301630f932522fdd6afae58eee589cda105a9f2293c15205f61f115c",
+   "sameAs": null
+  },
+  {
+   "name": "rotation_other_sender",
+   "tx": {
+    "chainId": 1,
+    "nonce": 2,
+    "sender": "0x9a9a000000000000000000000000000000000053",
+    "frames": [
+     {
+      "mode": 1,
+      "flags": 3,
+      "target": null,
+      "executionGas": 400000,
+      "stateGas": 0,
+      "value": "0x0",
+      "data": "0xfd6397c73cdc4ab602922da23a7cca58c8a754a8943f31271c8da756a354ab98000000000000000000000000000000000000000000000000016345785d8a0000"
+     },
+     {
+      "mode": 2,
+      "flags": 0,
+      "target": null,
+      "executionGas": 61776,
+      "stateGas": 293760,
+      "value": "0x0",
+      "data": "0xed296e9c00000005000000020303030303030303030303030303030300000000000000000404040404040404040404040404040404040404040404040404040404040404"
+     }
+    ],
+    "signatures": [
+     {
+      "scheme": 0,
+      "signer": "0x",
+      "msg": "0x",
+      "signatureLength": 4464
+     }
+    ],
+    "maxFee": "0x16345785d8a0000",
+    "maxPriorityFeePerGas": "0x1",
+    "blobVersionedHashes": []
+   },
+   "retiring": "0x0000000500000002010101010101010101010101010101010000000000000000",
+   "drec": "0x0faa1768169075c260c9c94b2c18d7a46f5f118caf2b60acc7f45f0efbdf0083",
+   "sameAs": null
+  },
+  {
+   "name": "sponsored_rotation",
+   "tx": {
+    "chainId": 1,
+    "nonce": 2,
+    "sender": "0x9a9a000000000000000000000000000000000052",
+    "frames": [
+     {
+      "mode": 1,
+      "flags": 2,
+      "target": null,
+      "executionGas": 400000,
+      "stateGas": 0,
+      "value": "0x0",
+      "data": "0xfd6397c73cdc4ab602922da23a7cca58c8a754a8943f31271c8da756a354ab98000000000000000000000000000000000000000000000000016345785d8a0000"
+     },
+     {
+      "mode": 1,
+      "flags": 1,
+      "target": "0x9a9a0000000000000000000000000000000000e1",
+      "executionGas": 10000,
+      "stateGas": 0,
+      "value": "0x0",
+      "data": "0x"
+     },
+     {
+      "mode": 2,
+      "flags": 0,
+      "target": null,
+      "executionGas": 61776,
+      "stateGas": 293760,
+      "value": "0x0",
+      "data": "0xed296e9c00000005000000020303030303030303030303030303030300000000000000000404040404040404040404040404040404040404040404040404040404040404"
+     }
+    ],
+    "signatures": [
+     {
+      "scheme": 0,
+      "signer": "0x",
+      "msg": "0x",
+      "signatureLength": 4464
+     }
+    ],
+    "maxFee": "0x16345785d8a0000",
+    "maxPriorityFeePerGas": "0x1",
+    "blobVersionedHashes": []
+   },
+   "retiring": "0x0000000500000002010101010101010101010101010101010000000000000000",
+   "drec": "0xbd4f1da20519b52e24e3ced73a8b6db4894a8c7439dcf4597e2846f321c1dc84",
+   "sameAs": null
+  },
+  {
+   "name": "sponsored_rotation_secp_entry",
+   "tx": {
+    "chainId": 1,
+    "nonce": 2,
+    "sender": "0x9a9a000000000000000000000000000000000052",
+    "frames": [
+     {
+      "mode": 1,
+      "flags": 2,
+      "target": null,
+      "executionGas": 400000,
+      "stateGas": 0,
+      "value": "0x0",
+      "data": "0xfd6397c73cdc4ab602922da23a7cca58c8a754a8943f31271c8da756a354ab98000000000000000000000000000000000000000000000000016345785d8a0000"
+     },
+     {
+      "mode": 1,
+      "flags": 1,
+      "target": "0x9a9a0000000000000000000000000000000000e1",
+      "executionGas": 10000,
+      "stateGas": 0,
+      "value": "0x0",
+      "data": "0x"
+     },
+     {
+      "mode": 2,
+      "flags": 0,
+      "target": null,
+      "executionGas": 61776,
+      "stateGas": 293760,
+      "value": "0x0",
+      "data": "0xed296e9c00000005000000020303030303030303030303030303030300000000000000000404040404040404040404040404040404040404040404040404040404040404"
+     }
+    ],
+    "signatures": [
+     {
+      "scheme": 0,
+      "signer": "0x",
+      "msg": "0x",
+      "signatureLength": 4464
+     },
+     {
+      "scheme": 1,
+      "signer": "0x9a9a0000000000000000000000000000000000a1",
+      "msg": "0x",
+      "signatureLength": 65
+     }
+    ],
+    "maxFee": "0x16345785d8a0000",
+    "maxPriorityFeePerGas": "0x1",
+    "blobVersionedHashes": []
+   },
+   "retiring": "0x0000000500000002010101010101010101010101010101010000000000000000",
+   "drec": "0x5d91d3d94435e3a99406678d7525cff5baffbc74d728457984204e2a5015fda9",
+   "sameAs": null
+  },
+  {
+   "name": "rotation_with_blob",
+   "tx": {
+    "chainId": 1,
+    "nonce": 2,
+    "sender": "0x9a9a000000000000000000000000000000000052",
+    "frames": [
+     {
+      "mode": 1,
+      "flags": 3,
+      "target": null,
+      "executionGas": 400000,
+      "stateGas": 0,
+      "value": "0x0",
+      "data": "0xfd6397c73cdc4ab602922da23a7cca58c8a754a8943f31271c8da756a354ab98000000000000000000000000000000000000000000000000016345785d8a0000"
+     },
+     {
+      "mode": 2,
+      "flags": 0,
+      "target": null,
+      "executionGas": 61776,
+      "stateGas": 293760,
+      "value": "0x0",
+      "data": "0xed296e9c00000005000000020303030303030303030303030303030300000000000000000404040404040404040404040404040404040404040404040404040404040404"
+     }
+    ],
+    "signatures": [
+     {
+      "scheme": 0,
+      "signer": "0x",
+      "msg": "0x",
+      "signatureLength": 4464
+     }
+    ],
+    "maxFee": "0x16345785d8a0000",
+    "maxPriorityFeePerGas": "0x1",
+    "blobVersionedHashes": [
+     "0x0107070707070707070707070707070707070707070707070707070707070707"
+    ]
+   },
+   "retiring": "0x0000000500000002010101010101010101010101010101010000000000000000",
+   "drec": "0x013e3c802d90f266e749d8523bdac92c8d5a5dad7ebc0e1db2ecea132d6408bf",
+   "sameAs": null
+  }
+ ]
+}

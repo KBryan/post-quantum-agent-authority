@@ -1,7 +1,7 @@
 [
   {
     "step": "genesis: empty block 1",
-    "block": "0x8556bdfbba675c83d53a23ce3a651efbba6f625b504d86760ddd771464c5da1c",
+    "block": "0x171127dfd0bcbf76a0e0183d2fa574dfd499dc66ae8ebed1e13def07917bc1b8",
     "nethermind": "VALID",
     "nethermind_error": "",
     "verdict": "valid",
@@ -15,7 +15,7 @@
   {
     "step": "rotation (nonce 1), then T0 at nonce 2: the retired tree, same block",
     "number": 1,
-    "hash": "0x075434834f67188ec8c814fd2b8021816c13f1fc80dfe7fb655f942e2175609a",
+    "hash": "0xaea4b92f1de6c10ecf27f856b7b71072161f05ae8eff26692a5adf889fd823d0",
     "expect": "invalid",
     "ok": true,
     "note": "",
@@ -28,12 +28,12 @@
     "eels_error": "[TransactionException.TYPE_6_INVALID_FRAME_EXECUTION] Failed transaction: FrameTransactionExecutionError('VERIFY frame failed')",
     "agree": true,
     "control": "valid",
-    "control_block": "0x154bd058970efc0c3a0bba7e4a4a8480691b7330fc05e3e60110bb543552f64c"
+    "control_block": "0x2bf75ecf8abbe1ddd8ba0228c8dabd6ef6965f1c964d9c04e6037890a8ee41a5"
   },
   {
     "step": "rotation (nonce 1), then T1 at nonce 2 (control)",
     "number": 1,
-    "hash": "0xc4d3c3164c9dd29bf510358a0416b2603c2f12d645abaae4151039a0bb6d0c4d",
+    "hash": "0x4ac57d735d310d7872c8741f3544ff51dd1a0687f90b5b1ae6c9f4ed930ef243",
     "expect": "valid",
     "ok": true,
     "note": "",
@@ -49,7 +49,7 @@
   {
     "step": "T0 nonce 1, rotation (nonce 2), T0 nonce 3",
     "number": 1,
-    "hash": "0x82faf2734cf3765f21293404523141c5bb17753e567517979c233b0e7d5b8452",
+    "hash": "0xdad220a7c209d5b4744f31ece9adbd79afd2220107fb07d7a18c7c7a6ed21115",
     "expect": "invalid",
     "ok": true,
     "note": "",
@@ -62,12 +62,12 @@
     "eels_error": "[TransactionException.TYPE_6_INVALID_FRAME_EXECUTION] Failed transaction: FrameTransactionExecutionError('VERIFY frame failed')",
     "agree": true,
     "control": "valid",
-    "control_block": "0x8f8f78ad7a0fdcd291017a85a326827763c9b2f04c1a3b7116a6cdfc007846c3"
+    "control_block": "0x3db8a595192410dfff0e96c29edb7dc6a3fee1f149411c5ddd2e013e642d5b06"
   },
   {
     "step": "T0 nonce 1, rotation (nonce 2), T1 nonce 3 (control)",
     "number": 1,
-    "hash": "0x98ef4c5a1d5615c06313d1e037543cc16f0000b173b320ad6c3151631e8264b6",
+    "hash": "0xe37967bf5812e4f172e7252483a94667dbb26de09f587f49368362a2c20b0ca6",
     "expect": "valid",
     "ok": true,
     "note": "",
@@ -83,12 +83,12 @@
   {
     "step": "two rotations with recovery leaf 0 (the second is below the new floor)",
     "number": 1,
-    "hash": "0xa2dea03a08e1c2a964f88680faf08ae06a7f31110811289e1da4c13f96e442b9",
+    "hash": "0x8527863e0ef29bddfc74d6d2855586c5eeed230564913690b7535c093615ded5",
     "expect": "invalid",
     "ok": true,
     "note": "",
     "nethermind": "INVALID",
-    "nethermind_error": "Transaction 0xc1bacd086489d3f136b0a308f84d7ff72369715676a647c9cf2da9de56615331 at index 1 failed with error VERIFY frame reverted",
+    "nethermind_error": "Transaction 0x2c49ce5640698d8fa8ea8c652808df99be3bde8b8071be49af5ccc12f80296d9 at index 1 failed with error VERIFY frame reverted",
     "verdict": "tx-invalid",
     "nethermind_named_index": 1,
     "eels": "tx-rejected",
@@ -96,12 +96,12 @@
     "eels_error": "[TransactionException.TYPE_6_INVALID_FRAME_EXECUTION] Failed transaction: FrameTransactionExecutionError('VERIFY frame failed')",
     "agree": true,
     "control": "valid",
-    "control_block": "0x154bd058970efc0c3a0bba7e4a4a8480691b7330fc05e3e60110bb543552f64c"
+    "control_block": "0x2bf75ecf8abbe1ddd8ba0228c8dabd6ef6965f1c964d9c04e6037890a8ee41a5"
   },
   {
     "step": "two rotations, recovery leaves 0 then 1, then T2 (control)",
     "number": 1,
-    "hash": "0xbd126270c0d77cde64b83f34fb7271f4040b3a5e5748c7ab912fef65ad1f7ed4",
+    "hash": "0xb0f944d9669aa1af3487d03d31fc390adaa4c6e85cdf59f000f5e24ac48c88bf",
     "expect": "valid",
     "ok": true,
     "note": "",
@@ -115,9 +115,27 @@
     "agree": true
   },
   {
-    "step": "rotation to T1, then rotation back to T0 (a retired tree): included, its rotate frame fails",
+    "step": "rotation to T1, then rotation back to T0 (a retired tree): refused at VERIFY",
     "number": 1,
-    "hash": "0xcc89b9e86f8601070ffb73e9a3f76ab76fb92698e1b8c7ceb3fdb84e84802d6a",
+    "hash": "0x53a69abc22b252aab9dae52a96dc119733328b38aa3c85669ee263b971b13768",
+    "expect": "invalid",
+    "ok": true,
+    "note": "",
+    "nethermind": "INVALID",
+    "nethermind_error": "Transaction 0x9d870d3553af5ff8f433cc8a09fce9a1a9ae620e2a90caa1f17ff1519b676172 at index 1 failed with error VERIFY frame reverted",
+    "verdict": "tx-invalid",
+    "nethermind_named_index": 1,
+    "eels": "tx-rejected",
+    "eels_rejected_index": 1,
+    "eels_error": "[TransactionException.TYPE_6_INVALID_FRAME_EXECUTION] Failed transaction: FrameTransactionExecutionError('VERIFY frame failed')",
+    "agree": true,
+    "control": "valid",
+    "control_block": "0x2bf75ecf8abbe1ddd8ba0228c8dabd6ef6965f1c964d9c04e6037890a8ee41a5"
+  },
+  {
+    "step": "rotation to T1, then T1 -> T2 with the same recovery leaf (control)",
+    "number": 1,
+    "hash": "0xdbb0d9e3a743e538dbb669b585f0e36aaac5a8f668a5aa7d3e70387e95c296ae",
     "expect": "valid",
     "ok": true,
     "note": "",
@@ -129,28 +147,5 @@
     "eels_rejected_index": null,
     "eels_error": "",
     "agree": true
-  },
-  {
-    "step": "... the second rotate frame failed (EELS) and the account keeps T1 (both clients)",
-    "eels_frames": [
-      1,
-      0
-    ],
-    "authority": {
-      "nethermind": {
-        "op_key": "T1",
-        "n0": 2,
-        "floor": 1,
-        "nonce": 3
-      },
-      "eels": {
-        "op_key": "T1",
-        "n0": 2,
-        "floor": 1,
-        "nonce": 3
-      },
-      "same": true
-    },
-    "ok": true
   }
 ]

@@ -1,0 +1,68 @@
+TLC2 Version 2026.12.06.191047 (rev: 5073dc5)
+Running breadth-first search Model-Checking with fp 45 and seed -9155048416789235860 with 2 workers on 15 cores with 2731MB heap and 64MB offheap memory [pid: 5295] (Mac OS X 26.6.2 aarch64, Homebrew 17.0.21.1 64bit, MSBDiskFPSet, DiskStateQueue).
+Parsing file <worktree>/tla/RecoveryReplay.tla
+Parsing file /private/var/folders/j2/1d889q1n46x2bn9n3htbj15m0000gn/T/tlc-136597102887057876/Naturals.tla (jar:file:<tools>/tla2tools.jar!/tla2sany/StandardModules/Naturals.tla)
+Parsing file /private/var/folders/j2/1d889q1n46x2bn9n3htbj15m0000gn/T/tlc-136597102887057876/FiniteSets.tla (jar:file:<tools>/tla2tools.jar!/tla2sany/StandardModules/FiniteSets.tla)
+Parsing file /private/var/folders/j2/1d889q1n46x2bn9n3htbj15m0000gn/T/tlc-136597102887057876/Sequences.tla (jar:file:<tools>/tla2tools.jar!/tla2sany/StandardModules/Sequences.tla)
+Semantic processing of module Naturals
+Semantic processing of module Sequences
+Semantic processing of module FiniteSets
+Semantic processing of module RecoveryReplay
+Linting of module RecoveryReplay
+Starting... (2026-12-06 23:35:40)
+Computing initial states...
+Finished computing initial states: 1 distinct state generated at 2026-12-06 23:35:40.
+Error: Invariant NoReplay is violated.
+Error: The behavior up to this point is:
+State 1: <Initial predicate>
+/\ retired = {}
+/\ epoch = 0
+/\ failures = 0
+/\ recNext = 0
+/\ floor = 0
+/\ n = 0
+/\ included = {}
+/\ sigs = {}
+/\ cur = 0
+/\ replayed = FALSE
+
+State 2: <OwnerSign line 75, col 5 to line 79, col 80 of module RecoveryReplay>
+/\ retired = {}
+/\ epoch = 0
+/\ failures = 0
+/\ recNext = 1
+/\ floor = 0
+/\ n = 0
+/\ included = {}
+/\ sigs = {[gas |-> TRUE, q |-> 0, ep |-> 0, k |-> 3]}
+/\ cur = 0
+/\ replayed = FALSE
+
+State 3: <Next line 99, col 23 to line 99, col 48 of module RecoveryReplay>
+/\ retired = {}
+/\ epoch = 0
+/\ failures = 1
+/\ recNext = 1
+/\ floor = 0
+/\ n = 1
+/\ included = {[gas |-> TRUE, q |-> 0, ep |-> 0, k |-> 3]}
+/\ sigs = {[gas |-> TRUE, q |-> 0, ep |-> 0, k |-> 3]}
+/\ cur = 0
+/\ replayed = FALSE
+
+State 4: <Next line 99, col 23 to line 99, col 48 of module RecoveryReplay>
+/\ retired = {}
+/\ epoch = 0
+/\ failures = 2
+/\ recNext = 1
+/\ floor = 0
+/\ n = 2
+/\ included = {[gas |-> TRUE, q |-> 0, ep |-> 0, k |-> 3]}
+/\ sigs = {[gas |-> TRUE, q |-> 0, ep |-> 0, k |-> 3]}
+/\ cur = 0
+/\ replayed = TRUE
+
+2725 states generated, 2511 distinct states found, 2274 states left on queue.
+The depth of the complete state graph search is 5.
+Finished in 00s at (2026-12-06 23:35:40)
+exit=12 wall=1s

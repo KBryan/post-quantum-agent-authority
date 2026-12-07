@@ -12,6 +12,7 @@ it is a proof. The spec is [`docs/protocol-spec.md`](../docs/protocol-spec.md) o
 | `MCAccount.tla` | Concrete constants for the `MC_*.cfg` configurations |
 | `FrameSigner.tla` | Nonce-bound one-time keys for EIP-8141 frame transactions: signer, chain with reorgs and rotation, adversarial builder (§8) |
 | `FS_*.cfg`, `gen_frame.py` | Its configurations and their generator |
+| `RecoveryRace.tla`, `RR_*.cfg` | An operational-key holder racing recovery rotations (finding G5, §16) |
 | `KeyStoreFrame.tla`, `KSF_*.cfg` | `KeyStore.tla` driven by the Rust frame allocator (per-nonce leaf windows) (§9) |
 | `KS_*.cfg`, `MC_*.cfg` | One TLC configuration per check |
 | `results/*.out` | TLC output, including every counterexample trace |
@@ -26,9 +27,10 @@ Running a check: `TLA2TOOLS=/path/tla2tools.jar ./run.sh KeyStore KS_AMONO` or
 `results/*.out` records the build:
 - 132 results: `Version 2026.12.03.193208 (rev: 5073dc5)`, the `tla2tools.jar` asset of the TLA+
   v1.8.0 release as of 2026-12-03;
-- 41 results, every `FS_*` configuration of `FrameSigner.tla`, `KS_SINGLE` (22), and the `G1_*` and `RB_*`
-  configurations of §17 (19):
-  `Version 2026.12.06.191047 (rev: 5073dc5)`, the source build below, kept in the `tlc-5073dc5` release. The 22 were first produced
+- 52 results, every `FS_*` configuration of `FrameSigner.tla`, `KS_SINGLE` (22), the `G1_*` and `RB_*`
+  configurations of §17 (19), the four `RR_*` of `RecoveryRace.tla` (§16) and the seven `RD_*` of
+  `RecoveryDrec.tla` (§18): `Version 2026.12.06.191047 (rev: 5073dc5)`, the source build below, kept in the
+  `tlc-5073dc5` release. The 22 `FS_*` and `KS_SINGLE` results were first produced
   with an earlier build, `2026.12.01.201816 (rev: faafd17)`, and re-run on 2026-12-06. Every one
   reproduced its earlier result: the same verdict and exit code; for the seven that hold, the same
   distinct states and depth; for the fifteen violations, the same property and trace length.
@@ -918,9 +920,48 @@ otherwise. Every positive configuration also checks `NoEquivocation`. Run with
     bindings, maximum `next`).
   - **Larger bounds.** The positive results are at the bounds in the table only.
 
+## 16. RecoveryRace.tla (finding G5: racing exhausts the recovery tree; Phase 8 stage 2)
+
+`FrameSigner.tla` cannot reach G5, and no configuration of it can: it has no budget of
+recovery leaves (rotations rest on C3, and `RotTx` has `q = 0`), and its adversary never holds
+the active tree (`Leak` covers retired trees only). No `FS_Live_*` or `FSA_*` configuration
+reaches it [INSP]. Changing `FrameSigner.tla` would invalidate every recorded `FS*` result, so
+`RecoveryRace.tla` is a separate model of only what G5 needs:
+
+- `n`, the account nonce. The attacker's tree serves `OpNonces` nonces; past them it has no
+  window.
+- The owner's `RecLeaves` recovery leaves. Every rotation the owner signs uses a new leaf: its
+  message commits to the nonce and the fees, and the key store never signs a leaf twice.
+- `top`, the pending transaction for nonce `n`. A higher bid replaces it, as on Nethermind
+  (`frame/nethermind_g5.py race`). The attacker bids for free, reusing its own leaf.
+- The owner bids at most `MaxBids` times per nonce (1: no re-bid).
+- An adversarial builder that includes the pending transaction whenever it likes.
+
+`RecoveryUsable` is AP6's `RecoveryUsable` as a safety property: until the account has
+rotated, the owner has a leaf left or a rotation pending. `Progress` is `<>rotated` under weak
+fairness of the owner's bids and of inclusion. The attacker is not constrained. Run with
+`./run.sh RecoveryRace <config>`.
+
+| Config | `OpNonces`, `RecLeaves`, `MaxBids` | Expected | Result (TLC 2026.12.06.191047, 2 workers) |
+|---|---|---|---|
+| `RR_G5` | 4, 3, 1: fewer leaves than attacker nonces | `RecoveryUsable` violated | violated, 11 distinct states, trace 9: three lost races, each costing a leaf |
+| `RR_Bound` | 3, 4, 1: `RecLeaves > OpNonces` | holds | **holds** [MC], with `Progress`: 15 distinct states, depth 12 |
+| `RR_Rebid` | 3, 4, 2: as `RR_Bound`, one re-bid per nonce | `RecoveryUsable` violated | violated, 28 distinct states, trace 10: two leaves lost at nonce 0, two at nonce 1 |
+| `RR_Rebid_Bound` | 3, 7, 2: `RecLeaves > OpNonces × MaxBids` | holds | **holds** [MC], with `Progress`: 51 distinct states, depth 18 |
+
+**What it shows, at these bounds.** Recovery survives the race when the recovery leaves exceed
+the attacker's nonces times the owner's bids per nonce, and is exhausted otherwise. Without
+re-bids that is the sizing rule of `docs/phase5-review-findings.md` G5. With re-bids the rule
+is not enough (`RR_Rebid`).
+
+**Not covered.** Fees, sponsors and the account balance; reorgs; the recovery floor (it only
+lowers `RecLeaves`); the attacker's own transactions when no rotation is pending (they only use
+up its nonces). The concrete case is on EELS and Nethermind (`frame/eels_phase8_g5.py`,
+`frame/nethermind_g5.py`).
+
 ## 17. KeyStoreG1.tla and RotationBind.tla (G1 and G4 designs; Phase 8 stage 2, Step 3)
 
-Design evidence for `docs/phase8-g1-g4-design.md`; nothing is implemented. (§16 is `RecoveryRace.tla`, PR #56.)
+Design evidence for `docs/phase8-g1-g4-design.md` (implemented: G1-a in PR #59, G4-a in PR #60). §16 is `RecoveryRace.tla`.
 Run with `./run.sh KeyStoreG1 <config>` and `./run.sh RotationBind <config>`; configurations are generated by
 `gen_g1.py` and `gen_rb.py`. Every run fits the 30-minute budget. TLC `2026.12.06.191047 (rev: 5073dc5)`, 2 workers.
 
@@ -964,3 +1005,105 @@ re-signed. Base constants: `K = 2`, `MaxNonce = 3`, `Planned = 0`, `MaxSigs = 3`
 
 **Not modelled.** More witnesses, lost state files and changing replica sets for G1; fee re-bids (§16), reorgs and
 more than one rotation for G4. The positive results hold at the bounds in the tables only.
+
+## 18. RecoveryDrec.tla (G5 option 3: a nonce-free recovery message; Phase 8 stage 2, design)
+
+The design is `docs/phase8-g5-option3-design.md` (§17, `KeyStoreG1.tla` and `RotationBind.tla`, is in PR #58). The
+recovery path verifies `Drec`, which leaves out the nonce and the fees (bounded by a signed cap) and names the
+operational tree being retired (slot 0). `RecoveryRace.tla` models today's message only, and `RotationBind.tla` has
+the nonce-free message but no re-bids, no third-party replay and one rotation. So this is a separate module, and no
+recorded result changes. It keeps `RecoveryRace`'s abstraction (one pending transaction per nonce, a higher bid
+replaces it, `MaxBids` bids per nonce, an adversarial builder that includes the pending transaction when it likes),
+and adds:
+
+- signed rotations as records `[q, ep, nn, fee]`: the leaf, the epoch named (slot 0), and for today's message the
+  nonce and bid it was signed for (`nn = {}` is nonce-free);
+- anyone submits any signed rotation that is valid now (`Bid`): once broadcast, its bytes are public;
+- the owner may sign a second, different rotation in an epoch (`OwnerSignAnother`, up to `MaxSigs`);
+- epochs after the first, in which the owner operates the account (`OwnerOp`).
+
+`Valid` mirrors the account: `q ≥ floor`; today's message only at its nonce and bid; with `EpochBound` only in the
+epoch it names. Properties: `RecoveryUsable` (AP6, as in §16, also counting a signed rotation still usable),
+`NoStaleRotation` (every rotation that lands names the tree it retires), `OneRecoveryLeaf`, and `Progress`
+(`<>(epoch ≥ 1)`, under weak fairness of the owner's signing and bids and of inclusion). Configurations are generated
+by `gen_rd.py`. Run with `./run.sh RecoveryDrec <config>`.
+
+| Config | Setting | Expected | Result (TLC 2026.12.06.191047, 2 workers) |
+|---|---|---|---|
+| `RD_NonceFree` | `Drec`; `OpNonces` 3, `RecLeaves` 1, `MaxBids` 2 | holds | **holds** [MC], with `Progress`: 36 distinct states, depth 12 |
+| `RD_NonceFree_L` | `Drec`; 6, 1, 3 | holds | **holds** [MC]: 78 distinct states, depth 18 |
+| `RD_NonceFree_TwoSigs` | `Drec`; two rotations signed in epoch 0 (`MaxSigs` 2, `RecLeaves` 2) | holds | **holds** [MC], including `NoStaleRotation`: 87 distinct states, depth 15 |
+| `RD_Can_LateRotation` | canary: a one-leaf rotation lands after the attacker's last nonce | reachable | violated as intended, trace 10: nonces 0–2 taken by the attacker, leaf 0 lands at nonce 3 |
+| `RD_Bug_NoEpoch` | `Drec` without the retired tree | `NoStaleRotation` violated | violated, trace 8: the attacker takes nonce 0, leaf 0 lands, then the owner's second rotation (leaf 1, still above the floor) lands at the next nonce |
+| `RD_Canonical` | today's message, 1 leaf | `RecoveryUsable` violated | violated, trace 4: the only leaf signs nonce 0 and is outbid (G5) |
+| `RD_Canonical_Rebid` | today's message; 3, 4, 2 | `RecoveryUsable` violated | violated, trace 7: re-bids spend the leaves (as `RR_Rebid`) |
+
+Results are from a detached worktree at `111b8d7` (`results/2026-12-06-111b8d7/`). With two workers TLC may stop at a
+different counterexample: an earlier run of the same model gave `RD_Bug_NoEpoch` a trace of 7 (the same scenario
+without the attacker's first step) and `RD_Canonical_Rebid` 63 distinct states, with the same verdicts. The positive
+runs and the canary gave identical counts.
+
+**What it shows, at these bounds.** With `Drec`, one recovery leaf is enough against any number of attacker nonces
+and bids up to the cap, and naming the retired tree is necessary: without it, a second signed rotation lands after the
+first. With today's message, the same bounds exhaust recovery.
+
+**Not covered.** Bids above the cap (a new signature, as today); reorgs; the replicated key store; the new key's `n0`
+(`RotationBind.tla`); builders that exclude transactions forever.
+
+## 19. RecoveryReplay.tla (finding G5-R: the recovery VERIFY refuses a rotation whose `rotate` would fail; design)
+
+The design is `docs/phase8-g5r-design.md`. Under `Drec` (§18) an epoch ends only when `rotate` succeeds. A rotation
+whose `rotate` frame fails is included, takes the nonce and changes neither slot 0 nor the floor, so anyone can include
+it again (G5-R). `RecoveryDrec.tla` treats rotations as always succeeding, so this is a separate module, and no
+recorded result changes. Signed rotations are records `[q, ep, k, gas]`: the leaf, the epoch named, the key installed
+(an operational tree, the recovery tree or a malformed word), and whether the gas limits cover `rotate`. The owner may
+sign any of them. Anyone includes any signed rotation the account's VERIFY accepts (`Include`), and other transactions
+take nonces (`Op`). `Checks` is the set of `rotate`'s checks that the VERIFY makes in advance: format, current,
+recovery, retired, gas. Properties: `NoReplay` (no signed rotation is included twice), `NoFailedRotation` and
+`SoundKey`. Configurations are generated by `gen_rv.py`. Run with `./run.sh RecoveryReplay <config>`.
+
+| Config | `Checks` | Expected | Result (TLC 2026.12.06.191047, 2 workers) |
+|---|---|---|---|
+| `RV_Fixed` | all five | holds | **holds** [MC]: `NoReplay`, `NoFailedRotation`, `SoundKey`; 185,384 distinct states, depth 10 |
+| `RV_Can_RetiredKeySigned` | all five | canary reachable | violated as intended, trace 6: two rotations land, then the owner signs a rotation to a retired tree |
+| `RV_Bug_NoPrecheck` | none (G5-R as found) | `NoReplay` violated | violated, trace 4: a rotation whose gas does not cover `rotate` is included at nonce 0 and again at nonce 1 |
+| `RV_Bug_No_format`, `_current`, `_recovery`, `_gas` | all but one | `NoReplay` violated | each violated, trace 4: the rotation that the missing check would refuse is included twice |
+| `RV_Bug_No_retired` | all but `retired` | `NoReplay` violated | violated, trace 6: T0 → T1 lands, then a rotation back to T0 is included at two nonces |
+
+Results come from a detached worktree at `2b2dc78` (`results/2026-12-06-2b2dc78/`).
+
+**What it shows, at these bounds.** If the recovery VERIFY makes all of `rotate`'s checks, no signed rotation is
+included twice, and every included rotation rotates. Each check is necessary. The gas check is a boolean here;
+whether the account's constants cover `rotate` is assumption A-GAS (`docs/phase8-g5r-design.md` §6).
+
+## 20. StoreFork.tla (the open part of G3: retiring a replica that cannot be reached; design)
+
+The design is `docs/phase8-g3-design.md`. §13's `KeyStoreReconfig.tla` has one process and every directory
+reachable, and lists this case as not modelled. So this is a separate module, and no recorded result changes. It has
+four paths (`p`, `w`, `p2`, `w2`) and two stores of one key: `Copy` makes the second from `p` and `w`, and `Reconfig`
+edits either store's witnesses.
+
+A path shows its original directory, nothing (`Detach`), or, with `Recreate`, a new empty directory made while the
+original is detached. `Attach` shows the original again and hides the new one, as a mount does.
+
+`Sign(s, Ret)` is one open with retire set `Ret`, then one signature. It applies the open's rules (`ReplicaRetired`,
+`ReplicaStateMissing`, `ReplicaDropped`, R2's surviving witness and R3a's tombstones). With `RuleA` (option A), every
+retired replica must be visible, so that it is marked.
+
+`NoFork`: no leaf is handed out twice. Configurations are generated by `gen_sf.py` (`Leaves` 3, at most 14 detach,
+attach, recreate and reconfig steps). Run with `./run.sh StoreFork <config>`.
+
+| Config | Setting | Expected | Result (TLC 2026.12.06.191047, 2 workers) |
+|---|---|---|---|
+| `SF_Bug_RetireUnreachable` | today's rules | `NoFork` violated | violated, trace 11: the copy retires the originals while they are detached, then each store retires the other's replicas the same way, and leaf 1 is handed out twice |
+| `SF_RuleA` | option A | holds | **holds** [MC]: 815,936 distinct states, depth 19 |
+| `SF_RuleA_Recreate` | option A, `Recreate` | `NoFork` violated (the boundary) | violated, trace 14: empty directories are made at detached paths and retired; the originals, attached again, keep serving |
+| `SF_Can_Moved` | option A; canary | reachable | violated as intended, trace 6: both originals marked, the copy has signed twice |
+
+Results come from a detached worktree at `0b2f5d5` (`results/2026-12-07-0b2f5d5/`). The bound matters:
+`SF_RuleA_Recreate` needs 14 steps, and at a bound of 8 it held in a trial run.
+
+**What it shows, at these bounds.** With today's rules, retiring replicas that cannot be reached forks the store. If a
+retire must mark every retired replica (option A), no leaf is handed out twice while each path names one directory.
+Recreating a path while its original survives elsewhere is outside what a local rule can see (A-ONESTORE).
+

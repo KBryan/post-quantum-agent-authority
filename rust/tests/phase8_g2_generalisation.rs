@@ -278,12 +278,26 @@ fn review_f1_retire_a_deleted_witness_and_add_one_is_refused() {
     set_witnesses(&p, &[]);
     std::fs::create_dir(&w2).unwrap();
     let opts = OpenOptions {
-        retire_replicas: vec![wc],
+        retire_replicas: vec![wc.clone()],
         repair_missing_replicas: vec![w2.clone()],
         ..Default::default()
     };
+    // G3 option A: the deleted witness cannot be marked, so the retire is refused first.
+    let r = KeyStore::open_dir_with(&p, std::slice::from_ref(&w2), &opts);
+    assert!(matches!(&r, Err(Error::RetireUnreachable { .. })), "{:?}", r.err());
+    assert_eq!(std::fs::read(&pp).unwrap(), backup0);
+    // An empty directory at its path (its medium destroyed): R2 still refuses (F1).
+    std::fs::create_dir(&wc).unwrap();
     expect_no_witness_any(KeyStore::open_dir_with(&p, std::slice::from_ref(&w2), &opts));
     assert_eq!(std::fs::read(&pp).unwrap(), backup0);
+    assert_eq!(
+        std::fs::read_dir(&wc)
+            .unwrap()
+            .filter(|e| e.as_ref().unwrap().file_name().to_str().unwrap().starts_with("state-"))
+            .count(),
+        0,
+        "no state file or tombstone written"
+    );
 }
 
 /// Review F2: a witness `w2` retired earlier keeps its old state file (never rolled back, it

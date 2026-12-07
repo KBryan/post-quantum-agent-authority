@@ -49,9 +49,15 @@ def _addr_word(a: str) -> bytes:
 
 
 def fee_agnostic_digest(tx: dict) -> bytes:
+    return digest_with(tx, TAG, _word(_int(tx["nonce"])))
+
+
+def digest_with(tx: dict, tag: bytes, word4: bytes) -> bytes:
+    """D's encoding with its tag and fourth word given: D itself (TAG, the nonce) and the
+    recovery digest Drec (frame/recovery_digest.py: its tag, the retiring key)."""
+    assert len(tag) == 32 and len(word4) == 32
     sender = tx["sender"]
-    out = [TAG, _word(_int(tx["chainId"])), _addr_word(sender), _word(_int(tx["nonce"])),
-           _word(len(tx["frames"]))]
+    out = [tag, _word(_int(tx["chainId"])), _addr_word(sender), word4, _word(len(tx["frames"]))]
     for f in tx["frames"]:
         out += [
             _word(_int(f["mode"])),

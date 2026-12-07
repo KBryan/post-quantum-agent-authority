@@ -1,3 +1,3 @@
 h,w,account_a_verify,account_r_operational_verify,operational_overhead,recovery_verify,rotate_frame,rotate_frame_state_gas,second_rotate_frame,second_rotate_frame_state_gas,after_rotation_verify
-5,2,87642,89856,2214,90859,63776,293760,63776,97920,95448
-10,4,150014,152228,2214,180465,63776,293760,63776,97920,168233
+5,2,87701,89941,2240,102608,57926,293760,57926,97920,95533
+10,4,150073,152313,2240,172990,57926,293760,57926,97920,168318

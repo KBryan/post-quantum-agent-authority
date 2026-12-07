@@ -1,0 +1,15 @@
+commit 0b2f5d5aa29bf4e9e2ea621b4c4bf0e0ac9ca70f start 2026-12-07T05:09:04Z
+SF_Bug_RetireUnreachable: Error: Invariant NoFork is violated. | 375128 distinct | depth 11 | trace 11 | exit=12 wall=7s
+SF_RuleA: Model checking completed. No error has been found. | 815936 distinct | depth 19 | trace 0 | exit=0 wall=21s
+SF_RuleA_Recreate: Error: Invariant NoFork is violated. | 3577077 distinct | depth 14 | trace 14 | exit=12 wall=61s
+SF_Can_Moved: Error: Invariant Can_Moved is violated. | 2833 distinct | depth 6 | trace 6 | exit=12 wall=1s
+rust fmt --check: exit=1
+rust clippy --locked --all-targets -- -D warnings: exit=101
+rust test --locked --release --no-fail-fast: exit=0
+rust test --locked --release --features crash-points --target-dir target/crash-points --test kill_boundaries: exit=0
+rust steps re-run at a6a76e5
+rust fmt --check: exit=0
+rust clippy --locked --all-targets -- -D warnings: exit=0
+rust test --locked --release --no-fail-fast: exit=0
+rust test --locked --release --features crash-points --target-dir target/crash-points --test kill_boundaries: exit=0
+rust test release (log rust-test-release.log): exit=0

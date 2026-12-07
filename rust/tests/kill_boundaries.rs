@@ -33,7 +33,9 @@ const DIGEST: [u8; 32] = [0x5a; 32];
 const OTHER: [u8; 32] = [0xa5; 32];
 
 /// The three signing commands: `sign` (ERC-1271 key), `frame-sign --nonce` (operational frame
-/// key) and `frame-sign --recovery-floor` (recovery key).
+/// key) and `frame-sign --recovery-floor` (recovery key). A recovery request has no raw-hash
+/// form (G5 option 3): it signs `Drec` of a fixed rotation, with the request's 32 bytes as the
+/// retiring key, so two requests are two digests (see [`bound`]).
 #[derive(Clone, Copy, PartialEq, Eq, Debug)]
 enum Mode {
     Sign,
@@ -49,6 +51,32 @@ fn opts(mode: Mode) -> KeygenOptions {
     };
     o.seed = Some(SEED); // test only: a twin store from one seed
     o
+}
+
+/// The rotation a recovery request signs: the vectors' "rotation" case, with entry 0's length
+/// that of an H5/W4 signature.
+fn rotation_json() -> String {
+    let v: serde_json::Value =
+        serde_json::from_str(include_str!("data/frame_recovery_digest.json")).unwrap();
+    let mut tx = v["cases"].as_array().unwrap().iter().find(|c| c["name"] == "rotation").unwrap()
+        ["tx"]
+        .clone();
+    tx["signatures"][0]["signatureLength"] =
+        pqaa_signer::lms::hss1_sig_len(LmsType::H5, OtsType::W4).into();
+    tx.to_string()
+}
+
+fn rotation() -> pqaa_signer::frame::FrameTx {
+    pqaa_signer::frame::FrameTx::from_json(&rotation_json()).unwrap()
+}
+
+/// The digest a request for `d` binds: `d` itself, or for a recovery key `Drec` of
+/// [`rotation`] with `d` as the retiring key.
+fn bound(mode: Mode, d: &[u8; 32]) -> [u8; 32] {
+    match mode {
+        Mode::Recovery => rotation().recovery_digest(d).unwrap(),
+        _ => *d,
+    }
 }
 
 /// A store in `dir/primary` with witness `dir/witness`.
@@ -75,12 +103,24 @@ enum Outcome {
 fn run(primary: &Path, mode: Mode, digest: &[u8; 32], pause: Option<(&str, &str)>) -> Outcome {
     let hex = format!("0x{}", hex::encode(digest));
     let p = primary.to_str().unwrap();
+    let tx_file = primary.parent().unwrap().join("rotation.json").to_str().unwrap().to_string();
+    if mode == Mode::Recovery {
+        std::fs::write(&tx_file, rotation_json()).unwrap();
+    }
     let args: Vec<&str> = match mode {
         Mode::Sign => vec!["sign", "--dir", p, "--leaf", "0", "--digest", &hex],
         Mode::Frame => vec!["frame-sign", "--dir", p, "--nonce", "0", "--sig-hash", &hex],
-        Mode::Recovery => {
-            vec!["frame-sign", "--dir", p, "--recovery-floor", "0", "--sig-hash", &hex]
-        }
+        Mode::Recovery => vec![
+            "frame-sign",
+            "--dir",
+            p,
+            "--recovery-floor",
+            "0",
+            "--retiring-key",
+            &hex,
+            "--tx",
+            &tx_file,
+        ],
     };
     let mut cmd = Command::new(env!("CARGO_BIN_EXE_pqaa"));
     cmd.args(&args).stdout(Stdio::piped()).stderr(Stdio::piped());
@@ -148,10 +188,11 @@ fn state_files(primary: &Path) -> Vec<Vec<u8>> {
         .collect()
 }
 
-/// Whether some replica's state file records a binding to `DIGEST` (the state encoding
-/// stores each bound digest verbatim; `DIGEST` occurs nowhere else in it).
-fn some_replica_bound(primary: &Path) -> bool {
-    state_files(primary).iter().any(|b| b.windows(32).any(|w| w == DIGEST))
+/// Whether some replica's state file records a binding to `bound(mode, DIGEST)` (the state
+/// encoding stores each bound digest verbatim; it occurs nowhere else in it).
+fn some_replica_bound(primary: &Path, mode: Mode) -> bool {
+    let d = bound(mode, &DIGEST);
+    state_files(primary).iter().any(|b| b.windows(32).any(|w| w == d))
 }
 
 /// Kills a fresh store's request at `pause`, then checks the re-request for `DIGEST` and,
@@ -171,18 +212,18 @@ fn kill_at(mode: Mode, pause: (&str, &str), want: &str) -> bool {
         // AP2's order: the binding is on every replica before any value exists.
         let files = state_files(&primary);
         assert_eq!(files[0], files[1], "killed {at}: replicas differ");
-        assert!(some_replica_bound(&primary), "killed {at}: binding not durable");
+        assert!(some_replica_bound(&primary, mode), "killed {at}: binding not durable");
     }
     let (sig, leaf) = finished(run(&primary, mode, &DIGEST, None), &at);
     assert_eq!((sig.as_str(), leaf), (want, 0), "killed {at}: re-request differs");
     let ks = KeyStore::open_dir(&primary, &[]).unwrap();
-    assert_eq!(ks.leaf_state(0).unwrap(), LeafState::Bound(DIGEST), "killed {at}");
+    assert_eq!(ks.leaf_state(0).unwrap(), LeafState::Bound(bound(mode, &DIGEST)), "killed {at}");
     drop(ks);
 
     let tmp = tempfile::tempdir().unwrap();
     let primary = create(tmp.path(), mode);
     let Outcome::Paused(_) = run(&primary, mode, &DIGEST, Some(pause)) else { unreachable!() };
-    let bound = some_replica_bound(&primary);
+    let bound = some_replica_bound(&primary, mode);
     match (mode, run(&primary, mode, &OTHER, None)) {
         (Mode::Sign, Outcome::Refused(_)) => {
             assert!(bound, "killed {at}: {OTHER:?} refused, leaf free")

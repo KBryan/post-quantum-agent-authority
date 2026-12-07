@@ -1,0 +1,135 @@
+   Compiling pqaa-signer v0.1.0 (<worktree>/rust)
+    Finished `release` profile [optimized] target(s) in 4.11s
+     Running tests/keystore.rs (target/release/deps/keystore-361a25bfe7ce8e11)
+
+running 31 tests
+test configured_witness_must_be_reachable ... ok
+test cli_refuses_an_unsupported_context ... ok
+test copied_key_directory_is_refused ... ok
+test adding_a_witness_does_not_repair_a_wiped_one ... ok
+test foreign_seed_is_refused_before_signing ... ok
+test half_written_reservation_is_burnt ... ok
+test equivocation_refuses_to_sign ... ok
+test cli_refuses_missing_replica_without_the_flag ... ok
+test retire_must_name_a_recorded_unconfigured_replica ... ok
+test repair_of_a_non_replica_is_rejected ... ok
+test retiring_the_only_witness_is_refused_even_with_the_opt_in ... FAILED
+test missing_primary_state_is_refused_until_repaired ... ok
+test ambiguous_reservation_is_burnt_after_a_rollback ... ok
+test added_witness_stays_required_until_retired ... ok
+test new_witness_needs_the_repair_option_once ... ok
+test cli_retires_a_dropped_replica ... ok
+test a_witness_can_be_retired_while_another_survives ... FAILED
+test rolled_back_primary_with_wiped_witness_is_refused ... ok
+test rollback_to_an_agreeing_backup_still_equivocates ... ok
+test wiped_witness_next_to_the_primary_alone_is_refused_for_good ... ok
+test tree_cache_is_checked_and_rebuilt ... ok
+test signing_context_is_recorded_and_checked ... ok
+test rollback_of_witness_is_detected ... ok
+test v1_state_files_are_upgraded ... ok
+test amono_all_replicas_rolled_back ... ok
+test witness_dropped_from_key_json_is_refused ... ok
+test rollback_of_primary_is_detected_and_no_leaf_is_reused ... ok
+test state_machine ... ok
+test independent_handles_in_threads ... ok
+test processes_reserve_unique_leaves ... ok
+test threads_reserve_unique_leaves ... ok
+
+failures:
+
+---- retiring_the_only_witness_is_refused_even_with_the_opt_in stdout ----
+
+thread 'retiring_the_only_witness_is_refused_even_with_the_opt_in' (115343564) panicked at tests/keystore.rs:531:5:
+Err(NoSurvivingWitness { lost: ["/private<tmp>"], present: [("/private<tmp>", 0)] })
+note: run with `RUST_BACKTRACE=1` environment variable to display a backtrace
+
+---- a_witness_can_be_retired_while_another_survives stdout ----
+
+thread 'a_witness_can_be_retired_while_another_survives' (115343331) panicked at tests/keystore.rs:590:5:
+Ok(KeyStore { replicas: ["/private<tmp>", "/private<tmp>"], key_id: "a317d1a0d887e91d35c4a326b163d010736eb0bb5cffe64def274687881ae973", .. })
+
+
+failures:
+    a_witness_can_be_retired_while_another_survives
+    retiring_the_only_witness_is_refused_even_with_the_opt_in
+
+test result: FAILED. 29 passed; 2 failed; 0 ignored; 0 measured; 0 filtered out; finished in 6.16s
+
+error: test failed, to rerun pass `--test keystore`
+     Running tests/phase8_g2_generalisation.rs (target/release/deps/phase8_g2_generalisation-c93ed7940a4524d9)
+
+running 9 tests
+test review_f1_retire_a_deleted_witness_and_add_one_is_refused ... FAILED
+test an_open_handle_refuses_once_the_witness_is_lost ... ok
+test review_f1_retire_and_replace_the_lost_witness_is_refused ... ok
+test h_g2b_erc1271_unexecuted_signature_is_invisible_to_the_nonce_check ... ok
+test h_g2b_frame_fee_variant_is_invisible_to_the_nonce_check ... ok
+test review_f2_a_retired_witness_cannot_vouch_for_a_repair ... ok
+test residual_backup_from_before_the_first_witness_is_not_detected ... ok
+test repair_from_a_surviving_witness_keeps_frame_bindings ... ok
+test repair_from_a_surviving_witness_keeps_erc1271_bindings ... ok
+
+failures:
+
+---- review_f1_retire_a_deleted_witness_and_add_one_is_refused stdout ----
+
+thread 'review_f1_retire_a_deleted_witness_and_add_one_is_refused' (115344110) panicked at tests/phase8_g2_generalisation.rs:287:5:
+Some(NoSurvivingWitness { lost: ["/private<tmp>"], present: [("/private<tmp>", 0)] })
+note: run with `RUST_BACKTRACE=1` environment variable to display a backtrace
+
+
+failures:
+    review_f1_retire_a_deleted_witness_and_add_one_is_refused
+
+test result: FAILED. 8 passed; 1 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.59s
+
+error: test failed, to rerun pass `--test phase8_g2_generalisation`
+     Running tests/phase8_g3_unreachable.rs (target/release/deps/phase8_g3_unreachable-3d981bd9f121b379)
+
+running 2 tests
+test g3u_retiring_unreachable_originals_is_refused ... FAILED
+test g3u_recreated_path_is_the_documented_limit ... ok
+
+failures:
+
+---- g3u_retiring_unreachable_originals_is_refused stdout ----
+
+thread 'g3u_retiring_unreachable_originals_is_refused' (115344247) panicked at tests/phase8_g3_unreachable.rs:102:5:
+None
+note: run with `RUST_BACKTRACE=1` environment variable to display a backtrace
+
+
+failures:
+    g3u_retiring_unreachable_originals_is_refused
+
+test result: FAILED. 1 passed; 1 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.29s
+
+error: test failed, to rerun pass `--test phase8_g3_unreachable`
+     Running tests/phase8_review3.rs (target/release/deps/phase8_review3-863d892d9c3f5f6d)
+
+running 4 tests
+test review3_former_primary_cannot_vouch_for_a_repair ... ok
+test review3_former_primary_cannot_vouch_for_a_retire ... FAILED
+test review3_v2_files_count_no_witness_until_rewritten ... ok
+test review3_deleting_a_tombstone_leaves_a_lost_replica ... ok
+
+failures:
+
+---- review3_former_primary_cannot_vouch_for_a_retire stdout ----
+
+thread 'review3_former_primary_cannot_vouch_for_a_retire' (115344283) panicked at tests/phase8_review3.rs:80:5:
+Some(NoSurvivingWitness { lost: ["/private<tmp>"], present: [("/private<tmp>", 0), ("/private<tmp>", 0)] })
+note: run with `RUST_BACKTRACE=1` environment variable to display a backtrace
+
+
+failures:
+    review3_former_primary_cannot_vouch_for_a_retire
+
+test result: FAILED. 3 passed; 1 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.30s
+
+error: test failed, to rerun pass `--test phase8_review3`
+error: 4 targets failed:
+    `--test keystore`
+    `--test phase8_g2_generalisation`
+    `--test phase8_g3_unreachable`
+    `--test phase8_review3`

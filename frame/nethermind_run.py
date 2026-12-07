@@ -487,7 +487,7 @@ def sponsored_tx(acct, kind: str, rotation: bool):
     an explicit digest instead of the canonical hash)."""
     target = {"contract": erot.SPONSOR, "eoa": erot.EOA_SPONSOR}.get(kind, erot.SIG_SPONSOR)
     sp = erot.Frame(mode=1, flags=1, target=target, gas_limit=10_000, state_gas_limit=0)
-    first = erot.verify_frame(erot.RECOVERY_TAG if rotation else b"", flags=2, gas=erot.SPONSORED_VERIFY_GAS)
+    first = erot.verify_frame(erot.REC if rotation else b"", flags=2, gas=erot.SPONSORED_VERIFY_GAS)
     frames = [first, sp] + ([erot.self_frame(erot.rotate_data(erot.T1))] if rotation else [])
     extra = {"contract": [], "eoa": [erot.EOA_SPONSOR], "sig": [erot.AUTHORISER], "sig-other-key": [ATTACKER],
              "sig-no-entry": [],
@@ -569,7 +569,7 @@ def sponsor_state(url: str) -> None:
         sp = erot.sponsor_frame(target=p["sponsor"])
         if p["rotation"]:
             key, q = erot.R, 0
-            frames = [erot.verify_frame(erot.RECOVERY_TAG, flags=2, gas=erot.SPONSORED_VERIFY_GAS), sp,
+            frames = [erot.verify_frame(erot.REC, flags=2, gas=erot.SPONSORED_VERIFY_GAS), sp,
                       erot.self_frame(erot.rotate_data(erot.T1))]
         else:
             key, q = erot.T0, 4

@@ -1,0 +1,34 @@
+case,outcome,expected,ok,verify_gas,error
+b_base_max_fee_eq_cap,included,included,True,93043,
+b_same_sig_max_fee_half_cap,included,included,True,93043,
+b_same_sig_priority_fee_changed,included,included,True,93043,
+b_upper_boundary_q11,included,included,True,97078,
+b_max_fee_above_cap,rejected,rejected,True,,[TransactionException.TYPE_6_INVALID_FRAME_EXECUTION] Failed transaction: FrameTransactionExecutionError('VERIFY frame failed')
+b_cap_raised_after_signing,rejected,rejected,True,,[TransactionException.TYPE_6_INVALID_FRAME_EXECUTION] Failed transaction: FrameTransactionExecutionError('VERIFY frame failed')
+b_cap_raised_after_signing__control_resigned,included,included,True,97864,
+b_cap_data_31_bytes,rejected,rejected,True,,[TransactionException.TYPE_6_INVALID_FRAME_EXECUTION] Failed transaction: FrameTransactionExecutionError('VERIFY frame failed')
+b_sender_frame_value,rejected,rejected,True,,[TransactionException.TYPE_6_INVALID_FRAME_EXECUTION] Failed transaction: FrameTransactionExecutionError('VERIFY frame failed')
+b_sender_frame_value__control_resigned,included,included,True,88252,
+b_sender_frame_target,rejected,rejected,True,,[TransactionException.TYPE_6_INVALID_FRAME_EXECUTION] Failed transaction: FrameTransactionExecutionError('VERIFY frame failed')
+b_sender_frame_target__control_resigned,included,included,True,86650,
+b_sender_frame_execution_gas,rejected,rejected,True,,[TransactionException.TYPE_6_INVALID_FRAME_EXECUTION] Failed transaction: FrameTransactionExecutionError('VERIFY frame failed')
+b_sender_frame_execution_gas__control_resigned,included,included,True,93058,
+b_sender_frame_state_gas,rejected,rejected,True,,[TransactionException.TYPE_6_INVALID_FRAME_EXECUTION] Failed transaction: FrameTransactionExecutionError('VERIFY frame failed')
+b_sender_frame_state_gas__control_resigned,included,included,True,93058,
+b_sender_frame_data,rejected,rejected,True,,[TransactionException.TYPE_6_INVALID_FRAME_EXECUTION] Failed transaction: FrameTransactionExecutionError('VERIFY frame failed')
+b_sender_frame_data__control_resigned,included,included,True,90664,
+b_verify_frame_execution_gas,rejected,rejected,True,,[TransactionException.TYPE_6_INVALID_FRAME_EXECUTION] Failed transaction: FrameTransactionExecutionError('VERIFY frame failed')
+b_verify_frame_execution_gas__control_resigned,included,included,True,90655,
+b_frame_appended,rejected,rejected,True,,[TransactionException.TYPE_6_INVALID_FRAME_EXECUTION] Failed transaction: FrameTransactionExecutionError('VERIFY frame failed')
+b_frame_appended__control_resigned,included,included,True,88592,
+b_frame_removed,rejected,rejected,True,,[TransactionException.TYPE_6_INVALID_FRAME_EXECUTION] Failed transaction: FrameTransactionExecutionError('VERIFY frame failed')
+b_frame_removed__control_resigned,included,included,True,90315,
+b_signature_entry_appended,rejected,rejected,True,,[TransactionException.TYPE_6_INVALID_FRAME_EXECUTION] Failed transaction: FrameTransactionExecutionError('VERIFY frame failed')
+b_signature_entry_appended__control_resigned,included,included,True,98119,
+b_q_below_range_q7,rejected,rejected,True,,[TransactionException.TYPE_6_INVALID_FRAME_EXECUTION] Failed transaction: FrameTransactionExecutionError('VERIFY frame failed')
+b_q_above_range_q12,rejected,rejected,True,,[TransactionException.TYPE_6_INVALID_FRAME_EXECUTION] Failed transaction: FrameTransactionExecutionError('VERIFY frame failed')
+a_signature_on_b_account,rejected,rejected,True,,[TransactionException.TYPE_6_INVALID_FRAME_EXECUTION] Failed transaction: FrameTransactionExecutionError('VERIFY frame failed')
+b_signature_on_a_account,rejected,rejected,True,,[TransactionException.TYPE_6_INVALID_FRAME_EXECUTION] Failed transaction: FrameTransactionExecutionError('VERIFY frame failed')
+a_signature_on_a_account_control,included,included,True,88502,
+b_cross_account_same_key,rejected,rejected,True,,[TransactionException.TYPE_6_INVALID_FRAME_EXECUTION] Failed transaction: FrameTransactionExecutionError('VERIFY frame failed')
+b_cross_account_same_key__control_resigned,included,included,True,88252,

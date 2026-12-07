@@ -1,0 +1,14 @@
+# In rust/ at 3f7b612 (the CI steps):
+cargo fmt --check
+cargo clippy --locked --all-targets -- -D warnings                                   # clippy.log (empty: no findings)
+cargo test --locked --release --no-fail-fast                                         # test.log
+cargo test --locked --release --features crash-points --target-dir target/crash-points --test kill_boundaries   # kill.log
+cargo build --locked --release && (cd ../contracts && PQAA_FFI=true forge test --profile ffi --match-test Ffi)   # ffi.log
+
+# Negative controls (mutations of 3f7b612, the original restored after each run):
+#  M1: in effective_n0, `(Some(bound), Some(given)) if bound != given` -> `... if bound != given && false`
+#  M2: in merge, the first replica's (the primary's) n0 is taken, ignoring the others
+cargo test --release --test phase5_open_findings g4_                                # mutation-M1-*.log, mutation-M2-*.log
+
+# CLI check (cli-check.log): keygen --frame-k 4 --frame-n0-at-first-signature; frame-sign --nonce 7 without --n0
+# (refused), with --n0 7 (leaf 0), --nonce 8 --n0 6 (refused); pubkey; frame-rotate-data.
