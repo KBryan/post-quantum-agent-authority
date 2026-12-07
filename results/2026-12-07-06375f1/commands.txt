@@ -1,0 +1,13 @@
+# Detached worktree of 06375f1 (<worktree>); TLC 2026.12.06.191047 (rev: 5073dc5), OpenJDK 17; EELS 52ca492 at <eels>.
+cd <worktree>/tla
+python3 gen_rbf.py                         # regenerates the RBF_*.cfg; the worktree stays clean
+for c in RBF_Log RBF_Log_L RBF_Log_Canonical RBF_Operator RBF_Operator_NoAttacker RBF_RotationTx RBF_RotationTx_Canonical; do
+  ./run.sh RotationBindFrom $c             # writes tla/results/$c.out (committed as the reference output)
+done
+python3 summarize.py                       # tla/results/SUMMARY.md: seven rows added, none changed
+cd <worktree>/rust
+cargo fmt --check                          # > rust-fmt---check.log
+cargo clippy --locked --all-targets -- -D warnings   # > rust-clippy---locked.log
+cargo test --release                       # > rust-test-release.log
+cd <worktree>/frame
+PQAA=<worktree>/rust/target/release/pqaa <eels>/.venv/bin/python phase8_r3_wrong_n0.py   # > eels-phase8_r3_wrong_n0.log

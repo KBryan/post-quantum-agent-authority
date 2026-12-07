@@ -1144,12 +1144,12 @@ event's `n0`, where the rotation landed). `BindFromSource` binds once, before th
 | `RBF_Log` | log, nonce-free recovery (as built) | `OneTimeUse`, `OneRecoveryLeaf`, `Usable` hold | **holds** [MC]: 184 distinct states, depth 13 |
 | `RBF_Log_L` | as above, `K = 4`, `MaxNonce = 5`, `MaxSigs = 5`, `MaxDrops = 3` | as above | **holds** [MC]: 1,854 distinct states, depth 19 |
 | `RBF_Log_Canonical` | log, per-nonce recovery message | `OneTimeUse`, `Usable` hold | **holds** [MC]: 194 distinct states, depth 16 |
-| `RBF_Operator` | control: today (R3) | `Usable` violated | violated, 264 distinct states |
-| `RBF_Operator_NoAttacker` | control: today, `MaxNonce = 0` | `Usable` violated | violated, trace 9: lands at 0, `n0 = 1`, binds 0 |
-| `RBF_RotationTx` | control: nonce + 1, nonce-free recovery | `Usable` violated | violated, trace 10: signed at 0, the attacker takes 0, lands at 1, binds 1 |
+| `RBF_Operator` | control: today (R3) | `Usable` violated | violated, 264 distinct states, trace 12: the rotation lands at 3, `n0 = 4`, binds 3 |
+| `RBF_Operator_NoAttacker` | control: today, `MaxNonce = 0` | `Usable` violated | violated, 27 distinct states, trace 9: lands at 0, `n0 = 1`, binds 0 |
+| `RBF_RotationTx` | control: nonce + 1, nonce-free recovery | `Usable` violated | violated, 136 distinct states, trace 12: signed at 1, the attacker takes 1 and 2, lands at 3, `n0 = 4`, binds 2 |
 | `RBF_RotationTx_Canonical` | nonce + 1, per-nonce recovery message | holds | holds, 194 distinct states, depth 16 |
 
-Results come from a detached worktree (`results/2026-12-07-<commit>/`, named in the PR).
+Results come from a detached worktree at `06375f1` (`results/2026-12-07-06375f1/`).
 
 **What it shows, at these bounds.** An `n0` taken from where the rotation landed keeps the key usable. An operator's
 number does not, even with no attacker. The rotation transaction's nonce + 1 works only with the per-nonce recovery

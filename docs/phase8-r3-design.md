@@ -42,7 +42,7 @@ key itself.
   The run also reads the rotation's `Rotated` log. Its `n0` topic is 2, its `recoveryFloor` topic is 1, and its data
   is T1's key word and root. Option A binds from this log.
 
-  Output: `results/2026-12-07-<commit>/eels-phase8_r3_wrong_n0.log`.
+  Output: `results/2026-12-07-06375f1/eels-phase8_r3_wrong_n0.log`.
 
 ## 3. Where `n0` can come from
 
@@ -70,18 +70,17 @@ changing it, so no recorded result changes. The variable `BindFrom` picks where 
 Binding happens once, before the first leaf. The attacker may take up to `MaxNonce` nonces before the rotation
 lands.
 
-| Config | Setting | Expected | Result (trial, TLC 2026.12.06.191047) |
+| Config | Setting | Expected | Result (TLC 2026.12.06.191047, 2 workers) |
 |---|---|---|---|
 | `RBF_Log` | log, nonce-free recovery (as built) | `OneTimeUse`, `OneRecoveryLeaf`, `Usable` hold | **holds**, 184 distinct states, depth 13 |
 | `RBF_Log_L` | as above, `K = 4`, `MaxNonce = 5`, `MaxSigs = 5`, `MaxDrops = 3` | as above | **holds**, 1,854 distinct states, depth 19 |
 | `RBF_Log_Canonical` | log, per-nonce recovery message | `OneTimeUse`, `Usable` hold | **holds**, 194 distinct states, depth 16 |
-| `RBF_Operator` | control: today | `Usable` violated | violated, 264 distinct states |
-| `RBF_Operator_NoAttacker` | control: today, `MaxNonce = 0` | `Usable` violated | violated, trace 9: lands at 0, `n0 = 1`, binds 0 |
-| `RBF_RotationTx` | control: nonce + 1, nonce-free recovery (as built) | `Usable` violated | violated, trace 10: signed at 0, the attacker takes 0, lands at 1, `n0 = 2`, binds 1 |
+| `RBF_Operator` | control: today | `Usable` violated | violated, 264 distinct states, trace 12: the attacker takes 0 to 2, the rotation lands at 3, `n0 = 4`, binds 3 |
+| `RBF_Operator_NoAttacker` | control: today, `MaxNonce = 0` | `Usable` violated | violated, 27 distinct states, trace 9: lands at 0, `n0 = 1`, binds 0 |
+| `RBF_RotationTx` | control: nonce + 1, nonce-free recovery (as built) | `Usable` violated | violated, 136 distinct states, trace 12: the attacker takes 0, the rotation is signed at 1, the attacker takes 1 and 2, it lands at 3, `n0 = 4`, binds 2 |
 | `RBF_RotationTx_Canonical` | nonce + 1, per-nonce recovery message | holds | holds, 194 distinct states, depth 16 |
 
-The reference results are from a detached worktree at this PR's commit and go under `tla/results/` (§22 and
-`results/2026-12-07-<commit>/`).
+Reference results: `tla/results/RBF_*.out`, from a detached worktree at `06375f1` (`results/2026-12-07-06375f1/`).
 
 What the model shows, at these bounds:
 - `n0` from the landed rotation is always usable.

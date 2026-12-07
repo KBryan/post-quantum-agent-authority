@@ -1,0 +1,43 @@
+WARNING:T8N:Transaction 1 failed: FrameTransactionExecutionError('VERIFY frame failed')
+WARNING:T8N:Transaction 2 failed: FrameTransactionExecutionError('VERIFY frame failed')
+{
+ "rotation": {
+  "outcome": "included",
+  "frames": [
+   1,
+   1
+  ],
+  "n0OnChain": 2,
+  "opKeyIsT1": true
+ },
+ "rotatedLog": {
+  "n0Topic": 2,
+  "floorTopic": 1,
+  "keyIsT1": true,
+  "rootIsT1": true
+ },
+ "wrongN0": {
+  "boundN0": 1,
+  "leaf": 4,
+  "outcome": "rejected"
+ },
+ "correctionRefused": {
+  "rc": 1,
+  "error": "n0 mismatch: this key's n0 is 1, the chain's is 2; nothing was signed (a rotation that landed elsewhere needs another rotation, Phase 5 review G4)"
+ },
+ "nextWithoutN0": {
+  "rc": 0,
+  "leaf": 5,
+  "outcome": "rejected"
+ },
+ "control": {
+  "leaf": 0,
+  "n0": 2,
+  "outcome": "included",
+  "frames": [
+   1,
+   1
+  ]
+ }
+}
+UNSAFE (R3, open) reproduced: True

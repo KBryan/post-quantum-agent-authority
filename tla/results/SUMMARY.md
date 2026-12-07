@@ -168,6 +168,13 @@ All results are [MC]: bounded model checking, not proofs.
 | MC_P5Literal | P5Literal | VIOLATED: P5Literal | 2199 | 1s | 5 |
 | MC_Safety | P2 P3 P4 P5 P6 P7 P8 Authentic Forged | holds | 11235344 | 2175s |  |
 | MC_Safety3 | P2 P3 P4 P5 P6 P7 P8 Authentic Forged | holds | 2733920 | 525s |  |
+| RBF_Log | TypeOK OneTimeUse OneRecoveryLeaf Usable | holds | 184 | 1s |  |
+| RBF_Log_Canonical | TypeOK OneTimeUse Usable | holds | 194 | 0s |  |
+| RBF_Log_L | TypeOK OneTimeUse OneRecoveryLeaf Usable | holds | 1854 | 0s |  |
+| RBF_Operator | TypeOK OneTimeUse OneRecoveryLeaf Usable | VIOLATED: Usable | 264 | 0s | 12 |
+| RBF_Operator_NoAttacker | TypeOK OneTimeUse OneRecoveryLeaf Usable | VIOLATED: Usable | 27 | 0s | 9 |
+| RBF_RotationTx | TypeOK OneTimeUse OneRecoveryLeaf Usable | VIOLATED: Usable | 136 | 0s | 12 |
+| RBF_RotationTx_Canonical | TypeOK OneTimeUse Usable | holds | 194 | 1s |  |
 | RB_Bug_RebindAfterUse | TypeOK OneTimeUse | VIOLATED: OneTimeUse | 42 | 1s | 9 |
 | RB_Canonical_RecLeaves | OneRecoveryLeaf | VIOLATED: OneRecoveryLeaf | 15 | 0s | 4 |
 | RB_Keygen | TypeOK OneTimeUse Usable | VIOLATED: Usable | 112 | 1s | 10 |
