@@ -1,0 +1,1334 @@
+[
+ {
+  "name": "control",
+  "category": "accept",
+  "eelsR": "rotated",
+  "eelsRB": "rotated",
+  "recoveryFloor": 0,
+  "retiringKey": "0x0000000500000002781d32c9bfc6be13ed3a533a222312050000000000000000",
+  "recoveryKey": "0x00000005000000021be8a0d175f57ed823d0a24aaadb68860000000000000000",
+  "tx": {
+   "chainId": 1,
+   "nonce": 1,
+   "sender": "0x9a9a0000000000000000000000000000000000a1",
+   "frames": [
+    {
+     "mode": 1,
+     "flags": 3,
+     "target": null,
+     "executionGas": 290000,
+     "stateGas": 0,
+     "value": "0x0",
+     "data": "0xfd6397c73cdc4ab602922da23a7cca58c8a754a8943f31271c8da756a354ab98000000000000000000000000000000000000000000000000016345785d8a0000"
+    },
+    {
+     "mode": 2,
+     "flags": 0,
+     "target": null,
+     "executionGas": 58000,
+     "stateGas": 293760,
+     "value": "0x0",
+     "data": "0xed296e9c000000050000000248365a2130564fb8bcebc5873e6648e800000000000000002052748c208dfb90c56c2d136de1e987c168b3c9560d165efcfcbbd3c7b3e9a8"
+    }
+   ],
+   "signatures": [
+    {
+     "scheme": 0,
+     "signer": "0x",
+     "msg": "0x",
+     "signatureLength": 4464
+    }
+   ],
+   "maxFee": "0x16345785d8a0000",
+   "maxPriorityFeePerGas": "0x1",
+   "blobVersionedHashes": []
+  }
+ },
+ {
+  "name": "control_sponsored",
+  "category": "accept",
+  "eelsR": "rotated",
+  "eelsRB": "rotated",
+  "recoveryFloor": 0,
+  "retiringKey": "0x0000000500000002781d32c9bfc6be13ed3a533a222312050000000000000000",
+  "recoveryKey": "0x00000005000000021be8a0d175f57ed823d0a24aaadb68860000000000000000",
+  "tx": {
+   "chainId": 1,
+   "nonce": 1,
+   "sender": "0x9a9a0000000000000000000000000000000000a1",
+   "frames": [
+    {
+     "mode": 1,
+     "flags": 2,
+     "target": null,
+     "executionGas": 290000,
+     "stateGas": 0,
+     "value": "0x0",
+     "data": "0xfd6397c73cdc4ab602922da23a7cca58c8a754a8943f31271c8da756a354ab98000000000000000000000000000000000000000000000000016345785d8a0000"
+    },
+    {
+     "mode": 1,
+     "flags": 1,
+     "target": "0x9a9a0000000000000000000000000000000000e1",
+     "executionGas": 10000,
+     "stateGas": 0,
+     "value": "0x0",
+     "data": "0x"
+    },
+    {
+     "mode": 2,
+     "flags": 0,
+     "target": null,
+     "executionGas": 58000,
+     "stateGas": 293760,
+     "value": "0x0",
+     "data": "0xed296e9c000000050000000248365a2130564fb8bcebc5873e6648e800000000000000002052748c208dfb90c56c2d136de1e987c168b3c9560d165efcfcbbd3c7b3e9a8"
+    }
+   ],
+   "signatures": [
+    {
+     "scheme": 0,
+     "signer": "0x",
+     "msg": "0x",
+     "signatureLength": 4464
+    }
+   ],
+   "maxFee": "0x16345785d8a0000",
+   "maxPriorityFeePerGas": "0x1",
+   "blobVersionedHashes": []
+  }
+ },
+ {
+  "name": "control_later",
+  "category": "accept",
+  "eelsR": "rotated",
+  "eelsRB": "rotated",
+  "recoveryFloor": 3,
+  "retiringKey": "0x0000000500000002781d32c9bfc6be13ed3a533a222312050000000000000000",
+  "recoveryKey": "0x00000005000000021be8a0d175f57ed823d0a24aaadb68860000000000000000",
+  "tx": {
+   "chainId": 1,
+   "nonce": 1,
+   "sender": "0x9a9a0000000000000000000000000000000000a1",
+   "frames": [
+    {
+     "mode": 1,
+     "flags": 3,
+     "target": null,
+     "executionGas": 290000,
+     "stateGas": 0,
+     "value": "0x0",
+     "data": "0xfd6397c73cdc4ab602922da23a7cca58c8a754a8943f31271c8da756a354ab98000000000000000000000000000000000000000000000000016345785d8a0000"
+    },
+    {
+     "mode": 2,
+     "flags": 0,
+     "target": null,
+     "executionGas": 58000,
+     "stateGas": 195840,
+     "value": "0x0",
+     "data": "0xed296e9c000000050000000248365a2130564fb8bcebc5873e6648e800000000000000002052748c208dfb90c56c2d136de1e987c168b3c9560d165efcfcbbd3c7b3e9a8"
+    }
+   ],
+   "signatures": [
+    {
+     "scheme": 0,
+     "signer": "0x",
+     "msg": "0x",
+     "signatureLength": 4464
+    }
+   ],
+   "maxFee": "0x16345785d8a0000",
+   "maxPriorityFeePerGas": "0x1",
+   "blobVersionedHashes": []
+  }
+ },
+ {
+  "name": "later_exact_state_gas_one_slot",
+  "category": "stricter",
+  "eelsR": "rotated",
+  "eelsRB": "rotated",
+  "recoveryFloor": 3,
+  "retiringKey": "0x0000000500000002781d32c9bfc6be13ed3a533a222312050000000000000000",
+  "recoveryKey": "0x00000005000000021be8a0d175f57ed823d0a24aaadb68860000000000000000",
+  "tx": {
+   "chainId": 1,
+   "nonce": 1,
+   "sender": "0x9a9a0000000000000000000000000000000000a1",
+   "frames": [
+    {
+     "mode": 1,
+     "flags": 3,
+     "target": null,
+     "executionGas": 290000,
+     "stateGas": 0,
+     "value": "0x0",
+     "data": "0xfd6397c73cdc4ab602922da23a7cca58c8a754a8943f31271c8da756a354ab98000000000000000000000000000000000000000000000000016345785d8a0000"
+    },
+    {
+     "mode": 2,
+     "flags": 0,
+     "target": null,
+     "executionGas": 58000,
+     "stateGas": 97920,
+     "value": "0x0",
+     "data": "0xed296e9c000000050000000248365a2130564fb8bcebc5873e6648e800000000000000002052748c208dfb90c56c2d136de1e987c168b3c9560d165efcfcbbd3c7b3e9a8"
+    }
+   ],
+   "signatures": [
+    {
+     "scheme": 0,
+     "signer": "0x",
+     "msg": "0x",
+     "signatureLength": 4464
+    }
+   ],
+   "maxFee": "0x16345785d8a0000",
+   "maxPriorityFeePerGas": "0x1",
+   "blobVersionedHashes": []
+  }
+ },
+ {
+  "name": "control_exact_exec_gas",
+  "category": "accept",
+  "eelsR": "rotated",
+  "eelsRB": "rotated",
+  "recoveryFloor": 0,
+  "retiringKey": "0x0000000500000002781d32c9bfc6be13ed3a533a222312050000000000000000",
+  "recoveryKey": "0x00000005000000021be8a0d175f57ed823d0a24aaadb68860000000000000000",
+  "tx": {
+   "chainId": 1,
+   "nonce": 1,
+   "sender": "0x9a9a0000000000000000000000000000000000a1",
+   "frames": [
+    {
+     "mode": 1,
+     "flags": 3,
+     "target": null,
+     "executionGas": 290000,
+     "stateGas": 0,
+     "value": "0x0",
+     "data": "0xfd6397c73cdc4ab602922da23a7cca58c8a754a8943f31271c8da756a354ab98000000000000000000000000000000000000000000000000016345785d8a0000"
+    },
+    {
+     "mode": 2,
+     "flags": 0,
+     "target": null,
+     "executionGas": 58000,
+     "stateGas": 293760,
+     "value": "0x0",
+     "data": "0xed296e9c000000050000000248365a2130564fb8bcebc5873e6648e800000000000000002052748c208dfb90c56c2d136de1e987c168b3c9560d165efcfcbbd3c7b3e9a8"
+    }
+   ],
+   "signatures": [
+    {
+     "scheme": 0,
+     "signer": "0x",
+     "msg": "0x",
+     "signatureLength": 4464
+    }
+   ],
+   "maxFee": "0x16345785d8a0000",
+   "maxPriorityFeePerGas": "0x1",
+   "blobVersionedHashes": []
+  }
+ },
+ {
+  "name": "control_exact_state_gas_first",
+  "category": "accept",
+  "eelsR": "rotated",
+  "eelsRB": "rotated",
+  "recoveryFloor": 0,
+  "retiringKey": "0x0000000500000002781d32c9bfc6be13ed3a533a222312050000000000000000",
+  "recoveryKey": "0x00000005000000021be8a0d175f57ed823d0a24aaadb68860000000000000000",
+  "tx": {
+   "chainId": 1,
+   "nonce": 1,
+   "sender": "0x9a9a0000000000000000000000000000000000a1",
+   "frames": [
+    {
+     "mode": 1,
+     "flags": 3,
+     "target": null,
+     "executionGas": 290000,
+     "stateGas": 0,
+     "value": "0x0",
+     "data": "0xfd6397c73cdc4ab602922da23a7cca58c8a754a8943f31271c8da756a354ab98000000000000000000000000000000000000000000000000016345785d8a0000"
+    },
+    {
+     "mode": 2,
+     "flags": 0,
+     "target": null,
+     "executionGas": 58000,
+     "stateGas": 293760,
+     "value": "0x0",
+     "data": "0xed296e9c000000050000000248365a2130564fb8bcebc5873e6648e800000000000000002052748c208dfb90c56c2d136de1e987c168b3c9560d165efcfcbbd3c7b3e9a8"
+    }
+   ],
+   "signatures": [
+    {
+     "scheme": 0,
+     "signer": "0x",
+     "msg": "0x",
+     "signatureLength": 4464
+    }
+   ],
+   "maxFee": "0x16345785d8a0000",
+   "maxPriorityFeePerGas": "0x1",
+   "blobVersionedHashes": []
+  }
+ },
+ {
+  "name": "new_key_is_retiring_key",
+  "category": "reject",
+  "eelsR": "rejected",
+  "eelsRB": "rejected",
+  "recoveryFloor": 0,
+  "retiringKey": "0x0000000500000002781d32c9bfc6be13ed3a533a222312050000000000000000",
+  "recoveryKey": "0x00000005000000021be8a0d175f57ed823d0a24aaadb68860000000000000000",
+  "tx": {
+   "chainId": 1,
+   "nonce": 1,
+   "sender": "0x9a9a0000000000000000000000000000000000a1",
+   "frames": [
+    {
+     "mode": 1,
+     "flags": 3,
+     "target": null,
+     "executionGas": 290000,
+     "stateGas": 0,
+     "value": "0x0",
+     "data": "0xfd6397c73cdc4ab602922da23a7cca58c8a754a8943f31271c8da756a354ab98000000000000000000000000000000000000000000000000016345785d8a0000"
+    },
+    {
+     "mode": 2,
+     "flags": 0,
+     "target": null,
+     "executionGas": 58000,
+     "stateGas": 293760,
+     "value": "0x0",
+     "data": "0xed296e9c0000000500000002781d32c9bfc6be13ed3a533a2223120500000000000000003d5e09282daaa5e379eed9d4824c11489e8764bad2cc3eee20e923655103253d"
+    }
+   ],
+   "signatures": [
+    {
+     "scheme": 0,
+     "signer": "0x",
+     "msg": "0x",
+     "signatureLength": 4464
+    }
+   ],
+   "maxFee": "0x16345785d8a0000",
+   "maxPriorityFeePerGas": "0x1",
+   "blobVersionedHashes": []
+  }
+ },
+ {
+  "name": "new_key_is_recovery_key",
+  "category": "reject",
+  "eelsR": "rejected",
+  "eelsRB": "rejected",
+  "recoveryFloor": 0,
+  "retiringKey": "0x0000000500000002781d32c9bfc6be13ed3a533a222312050000000000000000",
+  "recoveryKey": "0x00000005000000021be8a0d175f57ed823d0a24aaadb68860000000000000000",
+  "tx": {
+   "chainId": 1,
+   "nonce": 1,
+   "sender": "0x9a9a0000000000000000000000000000000000a1",
+   "frames": [
+    {
+     "mode": 1,
+     "flags": 3,
+     "target": null,
+     "executionGas": 290000,
+     "stateGas": 0,
+     "value": "0x0",
+     "data": "0xfd6397c73cdc4ab602922da23a7cca58c8a754a8943f31271c8da756a354ab98000000000000000000000000000000000000000000000000016345785d8a0000"
+    },
+    {
+     "mode": 2,
+     "flags": 0,
+     "target": null,
+     "executionGas": 58000,
+     "stateGas": 293760,
+     "value": "0x0",
+     "data": "0xed296e9c00000005000000021be8a0d175f57ed823d0a24aaadb68860000000000000000367f3a67605a1af5ff313e45958bbcae8d903f877d0a0b566526317cc501a937"
+    }
+   ],
+   "signatures": [
+    {
+     "scheme": 0,
+     "signer": "0x",
+     "msg": "0x",
+     "signatureLength": 4464
+    }
+   ],
+   "maxFee": "0x16345785d8a0000",
+   "maxPriorityFeePerGas": "0x1",
+   "blobVersionedHashes": []
+  }
+ },
+ {
+  "name": "new_key_lms_type_4",
+  "category": "reject",
+  "eelsR": "rejected",
+  "eelsRB": "rejected",
+  "recoveryFloor": 0,
+  "retiringKey": "0x0000000500000002781d32c9bfc6be13ed3a533a222312050000000000000000",
+  "recoveryKey": "0x00000005000000021be8a0d175f57ed823d0a24aaadb68860000000000000000",
+  "tx": {
+   "chainId": 1,
+   "nonce": 1,
+   "sender": "0x9a9a0000000000000000000000000000000000a1",
+   "frames": [
+    {
+     "mode": 1,
+     "flags": 3,
+     "target": null,
+     "executionGas": 290000,
+     "stateGas": 0,
+     "value": "0x0",
+     "data": "0xfd6397c73cdc4ab602922da23a7cca58c8a754a8943f31271c8da756a354ab98000000000000000000000000000000000000000000000000016345785d8a0000"
+    },
+    {
+     "mode": 2,
+     "flags": 0,
+     "target": null,
+     "executionGas": 58000,
+     "stateGas": 293760,
+     "value": "0x0",
+     "data": "0xed296e9c000000040000000248365a2130564fb8bcebc5873e6648e800000000000000002052748c208dfb90c56c2d136de1e987c168b3c9560d165efcfcbbd3c7b3e9a8"
+    }
+   ],
+   "signatures": [
+    {
+     "scheme": 0,
+     "signer": "0x",
+     "msg": "0x",
+     "signatureLength": 4464
+    }
+   ],
+   "maxFee": "0x16345785d8a0000",
+   "maxPriorityFeePerGas": "0x1",
+   "blobVersionedHashes": []
+  }
+ },
+ {
+  "name": "new_key_lms_type_10",
+  "category": "reject",
+  "eelsR": "rejected",
+  "eelsRB": "rejected",
+  "recoveryFloor": 0,
+  "retiringKey": "0x0000000500000002781d32c9bfc6be13ed3a533a222312050000000000000000",
+  "recoveryKey": "0x00000005000000021be8a0d175f57ed823d0a24aaadb68860000000000000000",
+  "tx": {
+   "chainId": 1,
+   "nonce": 1,
+   "sender": "0x9a9a0000000000000000000000000000000000a1",
+   "frames": [
+    {
+     "mode": 1,
+     "flags": 3,
+     "target": null,
+     "executionGas": 290000,
+     "stateGas": 0,
+     "value": "0x0",
+     "data": "0xfd6397c73cdc4ab602922da23a7cca58c8a754a8943f31271c8da756a354ab98000000000000000000000000000000000000000000000000016345785d8a0000"
+    },
+    {
+     "mode": 2,
+     "flags": 0,
+     "target": null,
+     "executionGas": 58000,
+     "stateGas": 293760,
+     "value": "0x0",
+     "data": "0xed296e9c0000000a0000000248365a2130564fb8bcebc5873e6648e800000000000000002052748c208dfb90c56c2d136de1e987c168b3c9560d165efcfcbbd3c7b3e9a8"
+    }
+   ],
+   "signatures": [
+    {
+     "scheme": 0,
+     "signer": "0x",
+     "msg": "0x",
+     "signatureLength": 4464
+    }
+   ],
+   "maxFee": "0x16345785d8a0000",
+   "maxPriorityFeePerGas": "0x1",
+   "blobVersionedHashes": []
+  }
+ },
+ {
+  "name": "new_key_ots_type_0",
+  "category": "reject",
+  "eelsR": "rejected",
+  "eelsRB": "rejected",
+  "recoveryFloor": 0,
+  "retiringKey": "0x0000000500000002781d32c9bfc6be13ed3a533a222312050000000000000000",
+  "recoveryKey": "0x00000005000000021be8a0d175f57ed823d0a24aaadb68860000000000000000",
+  "tx": {
+   "chainId": 1,
+   "nonce": 1,
+   "sender": "0x9a9a0000000000000000000000000000000000a1",
+   "frames": [
+    {
+     "mode": 1,
+     "flags": 3,
+     "target": null,
+     "executionGas": 290000,
+     "stateGas": 0,
+     "value": "0x0",
+     "data": "0xfd6397c73cdc4ab602922da23a7cca58c8a754a8943f31271c8da756a354ab98000000000000000000000000000000000000000000000000016345785d8a0000"
+    },
+    {
+     "mode": 2,
+     "flags": 0,
+     "target": null,
+     "executionGas": 58000,
+     "stateGas": 293760,
+     "value": "0x0",
+     "data": "0xed296e9c000000050000000048365a2130564fb8bcebc5873e6648e800000000000000002052748c208dfb90c56c2d136de1e987c168b3c9560d165efcfcbbd3c7b3e9a8"
+    }
+   ],
+   "signatures": [
+    {
+     "scheme": 0,
+     "signer": "0x",
+     "msg": "0x",
+     "signatureLength": 4464
+    }
+   ],
+   "maxFee": "0x16345785d8a0000",
+   "maxPriorityFeePerGas": "0x1",
+   "blobVersionedHashes": []
+  }
+ },
+ {
+  "name": "new_key_ots_type_5",
+  "category": "reject",
+  "eelsR": "rejected",
+  "eelsRB": "rejected",
+  "recoveryFloor": 0,
+  "retiringKey": "0x0000000500000002781d32c9bfc6be13ed3a533a222312050000000000000000",
+  "recoveryKey": "0x00000005000000021be8a0d175f57ed823d0a24aaadb68860000000000000000",
+  "tx": {
+   "chainId": 1,
+   "nonce": 1,
+   "sender": "0x9a9a0000000000000000000000000000000000a1",
+   "frames": [
+    {
+     "mode": 1,
+     "flags": 3,
+     "target": null,
+     "executionGas": 290000,
+     "stateGas": 0,
+     "value": "0x0",
+     "data": "0xfd6397c73cdc4ab602922da23a7cca58c8a754a8943f31271c8da756a354ab98000000000000000000000000000000000000000000000000016345785d8a0000"
+    },
+    {
+     "mode": 2,
+     "flags": 0,
+     "target": null,
+     "executionGas": 58000,
+     "stateGas": 293760,
+     "value": "0x0",
+     "data": "0xed296e9c000000050000000548365a2130564fb8bcebc5873e6648e800000000000000002052748c208dfb90c56c2d136de1e987c168b3c9560d165efcfcbbd3c7b3e9a8"
+    }
+   ],
+   "signatures": [
+    {
+     "scheme": 0,
+     "signer": "0x",
+     "msg": "0x",
+     "signatureLength": 4464
+    }
+   ],
+   "maxFee": "0x16345785d8a0000",
+   "maxPriorityFeePerGas": "0x1",
+   "blobVersionedHashes": []
+  }
+ },
+ {
+  "name": "new_key_low_bytes_nonzero",
+  "category": "reject",
+  "eelsR": "rejected",
+  "eelsRB": "rejected",
+  "recoveryFloor": 0,
+  "retiringKey": "0x0000000500000002781d32c9bfc6be13ed3a533a222312050000000000000000",
+  "recoveryKey": "0x00000005000000021be8a0d175f57ed823d0a24aaadb68860000000000000000",
+  "tx": {
+   "chainId": 1,
+   "nonce": 1,
+   "sender": "0x9a9a0000000000000000000000000000000000a1",
+   "frames": [
+    {
+     "mode": 1,
+     "flags": 3,
+     "target": null,
+     "executionGas": 290000,
+     "stateGas": 0,
+     "value": "0x0",
+     "data": "0xfd6397c73cdc4ab602922da23a7cca58c8a754a8943f31271c8da756a354ab98000000000000000000000000000000000000000000000000016345785d8a0000"
+    },
+    {
+     "mode": 2,
+     "flags": 0,
+     "target": null,
+     "executionGas": 58000,
+     "stateGas": 293760,
+     "value": "0x0",
+     "data": "0xed296e9c000000050000000248365a2130564fb8bcebc5873e6648e800000000000000012052748c208dfb90c56c2d136de1e987c168b3c9560d165efcfcbbd3c7b3e9a8"
+    }
+   ],
+   "signatures": [
+    {
+     "scheme": 0,
+     "signer": "0x",
+     "msg": "0x",
+     "signatureLength": 4464
+    }
+   ],
+   "maxFee": "0x16345785d8a0000",
+   "maxPriorityFeePerGas": "0x1",
+   "blobVersionedHashes": []
+  }
+ },
+ {
+  "name": "new_key_zero_root",
+  "category": "reject",
+  "eelsR": "rejected",
+  "eelsRB": "rejected",
+  "recoveryFloor": 0,
+  "retiringKey": "0x0000000500000002781d32c9bfc6be13ed3a533a222312050000000000000000",
+  "recoveryKey": "0x00000005000000021be8a0d175f57ed823d0a24aaadb68860000000000000000",
+  "tx": {
+   "chainId": 1,
+   "nonce": 1,
+   "sender": "0x9a9a0000000000000000000000000000000000a1",
+   "frames": [
+    {
+     "mode": 1,
+     "flags": 3,
+     "target": null,
+     "executionGas": 290000,
+     "stateGas": 0,
+     "value": "0x0",
+     "data": "0xfd6397c73cdc4ab602922da23a7cca58c8a754a8943f31271c8da756a354ab98000000000000000000000000000000000000000000000000016345785d8a0000"
+    },
+    {
+     "mode": 2,
+     "flags": 0,
+     "target": null,
+     "executionGas": 58000,
+     "stateGas": 293760,
+     "value": "0x0",
+     "data": "0xed296e9c000000050000000248365a2130564fb8bcebc5873e6648e800000000000000000000000000000000000000000000000000000000000000000000000000000000"
+    }
+   ],
+   "signatures": [
+    {
+     "scheme": 0,
+     "signer": "0x",
+     "msg": "0x",
+     "signatureLength": 4464
+    }
+   ],
+   "maxFee": "0x16345785d8a0000",
+   "maxPriorityFeePerGas": "0x1",
+   "blobVersionedHashes": []
+  }
+ },
+ {
+  "name": "rotate_exec_gas_57999",
+  "category": "reject",
+  "eelsR": "rejected",
+  "eelsRB": "rejected",
+  "recoveryFloor": 0,
+  "retiringKey": "0x0000000500000002781d32c9bfc6be13ed3a533a222312050000000000000000",
+  "recoveryKey": "0x00000005000000021be8a0d175f57ed823d0a24aaadb68860000000000000000",
+  "tx": {
+   "chainId": 1,
+   "nonce": 1,
+   "sender": "0x9a9a0000000000000000000000000000000000a1",
+   "frames": [
+    {
+     "mode": 1,
+     "flags": 3,
+     "target": null,
+     "executionGas": 290000,
+     "stateGas": 0,
+     "value": "0x0",
+     "data": "0xfd6397c73cdc4ab602922da23a7cca58c8a754a8943f31271c8da756a354ab98000000000000000000000000000000000000000000000000016345785d8a0000"
+    },
+    {
+     "mode": 2,
+     "flags": 0,
+     "target": null,
+     "executionGas": 57999,
+     "stateGas": 293760,
+     "value": "0x0",
+     "data": "0xed296e9c000000050000000248365a2130564fb8bcebc5873e6648e800000000000000002052748c208dfb90c56c2d136de1e987c168b3c9560d165efcfcbbd3c7b3e9a8"
+    }
+   ],
+   "signatures": [
+    {
+     "scheme": 0,
+     "signer": "0x",
+     "msg": "0x",
+     "signatureLength": 4464
+    }
+   ],
+   "maxFee": "0x16345785d8a0000",
+   "maxPriorityFeePerGas": "0x1",
+   "blobVersionedHashes": []
+  }
+ },
+ {
+  "name": "rotate_state_gas_first_short",
+  "category": "reject",
+  "eelsR": "rejected",
+  "eelsRB": "rejected",
+  "recoveryFloor": 0,
+  "retiringKey": "0x0000000500000002781d32c9bfc6be13ed3a533a222312050000000000000000",
+  "recoveryKey": "0x00000005000000021be8a0d175f57ed823d0a24aaadb68860000000000000000",
+  "tx": {
+   "chainId": 1,
+   "nonce": 1,
+   "sender": "0x9a9a0000000000000000000000000000000000a1",
+   "frames": [
+    {
+     "mode": 1,
+     "flags": 3,
+     "target": null,
+     "executionGas": 290000,
+     "stateGas": 0,
+     "value": "0x0",
+     "data": "0xfd6397c73cdc4ab602922da23a7cca58c8a754a8943f31271c8da756a354ab98000000000000000000000000000000000000000000000000016345785d8a0000"
+    },
+    {
+     "mode": 2,
+     "flags": 0,
+     "target": null,
+     "executionGas": 58000,
+     "stateGas": 293759,
+     "value": "0x0",
+     "data": "0xed296e9c000000050000000248365a2130564fb8bcebc5873e6648e800000000000000002052748c208dfb90c56c2d136de1e987c168b3c9560d165efcfcbbd3c7b3e9a8"
+    }
+   ],
+   "signatures": [
+    {
+     "scheme": 0,
+     "signer": "0x",
+     "msg": "0x",
+     "signatureLength": 4464
+    }
+   ],
+   "maxFee": "0x16345785d8a0000",
+   "maxPriorityFeePerGas": "0x1",
+   "blobVersionedHashes": []
+  }
+ },
+ {
+  "name": "rotate_state_gas_later_short",
+  "category": "reject",
+  "eelsR": "rejected",
+  "eelsRB": "rejected",
+  "recoveryFloor": 3,
+  "retiringKey": "0x0000000500000002781d32c9bfc6be13ed3a533a222312050000000000000000",
+  "recoveryKey": "0x00000005000000021be8a0d175f57ed823d0a24aaadb68860000000000000000",
+  "tx": {
+   "chainId": 1,
+   "nonce": 1,
+   "sender": "0x9a9a0000000000000000000000000000000000a1",
+   "frames": [
+    {
+     "mode": 1,
+     "flags": 3,
+     "target": null,
+     "executionGas": 290000,
+     "stateGas": 0,
+     "value": "0x0",
+     "data": "0xfd6397c73cdc4ab602922da23a7cca58c8a754a8943f31271c8da756a354ab98000000000000000000000000000000000000000000000000016345785d8a0000"
+    },
+    {
+     "mode": 2,
+     "flags": 0,
+     "target": null,
+     "executionGas": 58000,
+     "stateGas": 97919,
+     "value": "0x0",
+     "data": "0xed296e9c000000050000000248365a2130564fb8bcebc5873e6648e800000000000000002052748c208dfb90c56c2d136de1e987c168b3c9560d165efcfcbbd3c7b3e9a8"
+    }
+   ],
+   "signatures": [
+    {
+     "scheme": 0,
+     "signer": "0x",
+     "msg": "0x",
+     "signatureLength": 4464
+    }
+   ],
+   "maxFee": "0x16345785d8a0000",
+   "maxPriorityFeePerGas": "0x1",
+   "blobVersionedHashes": []
+  }
+ },
+ {
+  "name": "rotate_state_gas_0",
+  "category": "reject",
+  "eelsR": "rejected",
+  "eelsRB": "rejected",
+  "recoveryFloor": 0,
+  "retiringKey": "0x0000000500000002781d32c9bfc6be13ed3a533a222312050000000000000000",
+  "recoveryKey": "0x00000005000000021be8a0d175f57ed823d0a24aaadb68860000000000000000",
+  "tx": {
+   "chainId": 1,
+   "nonce": 1,
+   "sender": "0x9a9a0000000000000000000000000000000000a1",
+   "frames": [
+    {
+     "mode": 1,
+     "flags": 3,
+     "target": null,
+     "executionGas": 290000,
+     "stateGas": 0,
+     "value": "0x0",
+     "data": "0xfd6397c73cdc4ab602922da23a7cca58c8a754a8943f31271c8da756a354ab98000000000000000000000000000000000000000000000000016345785d8a0000"
+    },
+    {
+     "mode": 2,
+     "flags": 0,
+     "target": null,
+     "executionGas": 58000,
+     "stateGas": 0,
+     "value": "0x0",
+     "data": "0xed296e9c000000050000000248365a2130564fb8bcebc5873e6648e800000000000000002052748c208dfb90c56c2d136de1e987c168b3c9560d165efcfcbbd3c7b3e9a8"
+    }
+   ],
+   "signatures": [
+    {
+     "scheme": 0,
+     "signer": "0x",
+     "msg": "0x",
+     "signatureLength": 4464
+    }
+   ],
+   "maxFee": "0x16345785d8a0000",
+   "maxPriorityFeePerGas": "0x1",
+   "blobVersionedHashes": []
+  }
+ },
+ {
+  "name": "frame0_flags_0",
+  "category": "reject",
+  "eelsR": "rejected",
+  "eelsRB": "rejected",
+  "recoveryFloor": 0,
+  "retiringKey": "0x0000000500000002781d32c9bfc6be13ed3a533a222312050000000000000000",
+  "recoveryKey": "0x00000005000000021be8a0d175f57ed823d0a24aaadb68860000000000000000",
+  "tx": {
+   "chainId": 1,
+   "nonce": 1,
+   "sender": "0x9a9a0000000000000000000000000000000000a1",
+   "frames": [
+    {
+     "mode": 1,
+     "flags": 0,
+     "target": null,
+     "executionGas": 290000,
+     "stateGas": 0,
+     "value": "0x0",
+     "data": "0xfd6397c73cdc4ab602922da23a7cca58c8a754a8943f31271c8da756a354ab98000000000000000000000000000000000000000000000000016345785d8a0000"
+    },
+    {
+     "mode": 2,
+     "flags": 0,
+     "target": null,
+     "executionGas": 58000,
+     "stateGas": 293760,
+     "value": "0x0",
+     "data": "0xed296e9c000000050000000248365a2130564fb8bcebc5873e6648e800000000000000002052748c208dfb90c56c2d136de1e987c168b3c9560d165efcfcbbd3c7b3e9a8"
+    }
+   ],
+   "signatures": [
+    {
+     "scheme": 0,
+     "signer": "0x",
+     "msg": "0x",
+     "signatureLength": 4464
+    }
+   ],
+   "maxFee": "0x16345785d8a0000",
+   "maxPriorityFeePerGas": "0x1",
+   "blobVersionedHashes": []
+  }
+ },
+ {
+  "name": "frame0_flags_1",
+  "category": "reject",
+  "eelsR": "rejected",
+  "eelsRB": "rejected",
+  "recoveryFloor": 0,
+  "retiringKey": "0x0000000500000002781d32c9bfc6be13ed3a533a222312050000000000000000",
+  "recoveryKey": "0x00000005000000021be8a0d175f57ed823d0a24aaadb68860000000000000000",
+  "tx": {
+   "chainId": 1,
+   "nonce": 1,
+   "sender": "0x9a9a0000000000000000000000000000000000a1",
+   "frames": [
+    {
+     "mode": 1,
+     "flags": 1,
+     "target": null,
+     "executionGas": 290000,
+     "stateGas": 0,
+     "value": "0x0",
+     "data": "0xfd6397c73cdc4ab602922da23a7cca58c8a754a8943f31271c8da756a354ab98000000000000000000000000000000000000000000000000016345785d8a0000"
+    },
+    {
+     "mode": 2,
+     "flags": 0,
+     "target": null,
+     "executionGas": 58000,
+     "stateGas": 293760,
+     "value": "0x0",
+     "data": "0xed296e9c000000050000000248365a2130564fb8bcebc5873e6648e800000000000000002052748c208dfb90c56c2d136de1e987c168b3c9560d165efcfcbbd3c7b3e9a8"
+    }
+   ],
+   "signatures": [
+    {
+     "scheme": 0,
+     "signer": "0x",
+     "msg": "0x",
+     "signatureLength": 4464
+    }
+   ],
+   "maxFee": "0x16345785d8a0000",
+   "maxPriorityFeePerGas": "0x1",
+   "blobVersionedHashes": []
+  }
+ },
+ {
+  "name": "frame0_flags_2_no_sponsor",
+  "category": "reject",
+  "eelsR": "rejected",
+  "eelsRB": "rejected",
+  "recoveryFloor": 0,
+  "retiringKey": "0x0000000500000002781d32c9bfc6be13ed3a533a222312050000000000000000",
+  "recoveryKey": "0x00000005000000021be8a0d175f57ed823d0a24aaadb68860000000000000000",
+  "tx": {
+   "chainId": 1,
+   "nonce": 1,
+   "sender": "0x9a9a0000000000000000000000000000000000a1",
+   "frames": [
+    {
+     "mode": 1,
+     "flags": 2,
+     "target": null,
+     "executionGas": 290000,
+     "stateGas": 0,
+     "value": "0x0",
+     "data": "0xfd6397c73cdc4ab602922da23a7cca58c8a754a8943f31271c8da756a354ab98000000000000000000000000000000000000000000000000016345785d8a0000"
+    },
+    {
+     "mode": 2,
+     "flags": 0,
+     "target": null,
+     "executionGas": 58000,
+     "stateGas": 293760,
+     "value": "0x0",
+     "data": "0xed296e9c000000050000000248365a2130564fb8bcebc5873e6648e800000000000000002052748c208dfb90c56c2d136de1e987c168b3c9560d165efcfcbbd3c7b3e9a8"
+    }
+   ],
+   "signatures": [
+    {
+     "scheme": 0,
+     "signer": "0x",
+     "msg": "0x",
+     "signatureLength": 4464
+    }
+   ],
+   "maxFee": "0x16345785d8a0000",
+   "maxPriorityFeePerGas": "0x1",
+   "blobVersionedHashes": []
+  }
+ },
+ {
+  "name": "frame0_flags_3_and_sponsor",
+  "category": "reject",
+  "eelsR": "rejected",
+  "eelsRB": "rejected",
+  "recoveryFloor": 0,
+  "retiringKey": "0x0000000500000002781d32c9bfc6be13ed3a533a222312050000000000000000",
+  "recoveryKey": "0x00000005000000021be8a0d175f57ed823d0a24aaadb68860000000000000000",
+  "tx": {
+   "chainId": 1,
+   "nonce": 1,
+   "sender": "0x9a9a0000000000000000000000000000000000a1",
+   "frames": [
+    {
+     "mode": 1,
+     "flags": 3,
+     "target": null,
+     "executionGas": 290000,
+     "stateGas": 0,
+     "value": "0x0",
+     "data": "0xfd6397c73cdc4ab602922da23a7cca58c8a754a8943f31271c8da756a354ab98000000000000000000000000000000000000000000000000016345785d8a0000"
+    },
+    {
+     "mode": 1,
+     "flags": 1,
+     "target": "0x9a9a0000000000000000000000000000000000e1",
+     "executionGas": 10000,
+     "stateGas": 0,
+     "value": "0x0",
+     "data": "0x"
+    },
+    {
+     "mode": 2,
+     "flags": 0,
+     "target": null,
+     "executionGas": 58000,
+     "stateGas": 293760,
+     "value": "0x0",
+     "data": "0xed296e9c000000050000000248365a2130564fb8bcebc5873e6648e800000000000000002052748c208dfb90c56c2d136de1e987c168b3c9560d165efcfcbbd3c7b3e9a8"
+    }
+   ],
+   "signatures": [
+    {
+     "scheme": 0,
+     "signer": "0x",
+     "msg": "0x",
+     "signatureLength": 4464
+    }
+   ],
+   "maxFee": "0x16345785d8a0000",
+   "maxPriorityFeePerGas": "0x1",
+   "blobVersionedHashes": []
+  }
+ },
+ {
+  "name": "frame0_flags_7_atomic_batch",
+  "category": "reject",
+  "eelsR": "rejected",
+  "eelsRB": "rejected",
+  "recoveryFloor": 0,
+  "retiringKey": "0x0000000500000002781d32c9bfc6be13ed3a533a222312050000000000000000",
+  "recoveryKey": "0x00000005000000021be8a0d175f57ed823d0a24aaadb68860000000000000000",
+  "tx": {
+   "chainId": 1,
+   "nonce": 1,
+   "sender": "0x9a9a0000000000000000000000000000000000a1",
+   "frames": [
+    {
+     "mode": 1,
+     "flags": 7,
+     "target": null,
+     "executionGas": 290000,
+     "stateGas": 0,
+     "value": "0x0",
+     "data": "0xfd6397c73cdc4ab602922da23a7cca58c8a754a8943f31271c8da756a354ab98000000000000000000000000000000000000000000000000016345785d8a0000"
+    },
+    {
+     "mode": 2,
+     "flags": 0,
+     "target": null,
+     "executionGas": 58000,
+     "stateGas": 293760,
+     "value": "0x0",
+     "data": "0xed296e9c000000050000000248365a2130564fb8bcebc5873e6648e800000000000000002052748c208dfb90c56c2d136de1e987c168b3c9560d165efcfcbbd3c7b3e9a8"
+    }
+   ],
+   "signatures": [
+    {
+     "scheme": 0,
+     "signer": "0x",
+     "msg": "0x",
+     "signatureLength": 4464
+    }
+   ],
+   "maxFee": "0x16345785d8a0000",
+   "maxPriorityFeePerGas": "0x1",
+   "blobVersionedHashes": []
+  }
+ },
+ {
+  "name": "sponsor_flags_0",
+  "category": "reject",
+  "eelsR": "rejected",
+  "eelsRB": "rejected",
+  "recoveryFloor": 0,
+  "retiringKey": "0x0000000500000002781d32c9bfc6be13ed3a533a222312050000000000000000",
+  "recoveryKey": "0x00000005000000021be8a0d175f57ed823d0a24aaadb68860000000000000000",
+  "tx": {
+   "chainId": 1,
+   "nonce": 1,
+   "sender": "0x9a9a0000000000000000000000000000000000a1",
+   "frames": [
+    {
+     "mode": 1,
+     "flags": 2,
+     "target": null,
+     "executionGas": 290000,
+     "stateGas": 0,
+     "value": "0x0",
+     "data": "0xfd6397c73cdc4ab602922da23a7cca58c8a754a8943f31271c8da756a354ab98000000000000000000000000000000000000000000000000016345785d8a0000"
+    },
+    {
+     "mode": 1,
+     "flags": 0,
+     "target": "0x9a9a0000000000000000000000000000000000e1",
+     "executionGas": 10000,
+     "stateGas": 0,
+     "value": "0x0",
+     "data": "0x"
+    },
+    {
+     "mode": 2,
+     "flags": 0,
+     "target": null,
+     "executionGas": 58000,
+     "stateGas": 293760,
+     "value": "0x0",
+     "data": "0xed296e9c000000050000000248365a2130564fb8bcebc5873e6648e800000000000000002052748c208dfb90c56c2d136de1e987c168b3c9560d165efcfcbbd3c7b3e9a8"
+    }
+   ],
+   "signatures": [
+    {
+     "scheme": 0,
+     "signer": "0x",
+     "msg": "0x",
+     "signatureLength": 4464
+    }
+   ],
+   "maxFee": "0x16345785d8a0000",
+   "maxPriorityFeePerGas": "0x1",
+   "blobVersionedHashes": []
+  }
+ },
+ {
+  "name": "rotate_frame_atomic_batch",
+  "category": "reject",
+  "eelsR": "rejected",
+  "eelsRB": "rejected",
+  "recoveryFloor": 0,
+  "retiringKey": "0x0000000500000002781d32c9bfc6be13ed3a533a222312050000000000000000",
+  "recoveryKey": "0x00000005000000021be8a0d175f57ed823d0a24aaadb68860000000000000000",
+  "tx": {
+   "chainId": 1,
+   "nonce": 1,
+   "sender": "0x9a9a0000000000000000000000000000000000a1",
+   "frames": [
+    {
+     "mode": 1,
+     "flags": 3,
+     "target": null,
+     "executionGas": 290000,
+     "stateGas": 0,
+     "value": "0x0",
+     "data": "0xfd6397c73cdc4ab602922da23a7cca58c8a754a8943f31271c8da756a354ab98000000000000000000000000000000000000000000000000016345785d8a0000"
+    },
+    {
+     "mode": 2,
+     "flags": 4,
+     "target": null,
+     "executionGas": 58000,
+     "stateGas": 293760,
+     "value": "0x0",
+     "data": "0xed296e9c000000050000000248365a2130564fb8bcebc5873e6648e800000000000000002052748c208dfb90c56c2d136de1e987c168b3c9560d165efcfcbbd3c7b3e9a8"
+    }
+   ],
+   "signatures": [
+    {
+     "scheme": 0,
+     "signer": "0x",
+     "msg": "0x",
+     "signatureLength": 4464
+    }
+   ],
+   "maxFee": "0x16345785d8a0000",
+   "maxPriorityFeePerGas": "0x1",
+   "blobVersionedHashes": []
+  }
+ },
+ {
+  "name": "retiring_key_zero",
+  "category": "reject",
+  "eelsR": "rejected",
+  "eelsRB": "rejected",
+  "recoveryFloor": 0,
+  "retiringKey": "0x0000000000000000000000000000000000000000000000000000000000000000",
+  "recoveryKey": "0x00000005000000021be8a0d175f57ed823d0a24aaadb68860000000000000000",
+  "tx": {
+   "chainId": 1,
+   "nonce": 1,
+   "sender": "0x9a9a0000000000000000000000000000000000a1",
+   "frames": [
+    {
+     "mode": 1,
+     "flags": 3,
+     "target": null,
+     "executionGas": 290000,
+     "stateGas": 0,
+     "value": "0x0",
+     "data": "0xfd6397c73cdc4ab602922da23a7cca58c8a754a8943f31271c8da756a354ab98000000000000000000000000000000000000000000000000016345785d8a0000"
+    },
+    {
+     "mode": 2,
+     "flags": 0,
+     "target": null,
+     "executionGas": 58000,
+     "stateGas": 293760,
+     "value": "0x0",
+     "data": "0xed296e9c000000050000000248365a2130564fb8bcebc5873e6648e800000000000000002052748c208dfb90c56c2d136de1e987c168b3c9560d165efcfcbbd3c7b3e9a8"
+    }
+   ],
+   "signatures": [
+    {
+     "scheme": 0,
+     "signer": "0x",
+     "msg": "0x",
+     "signatureLength": 4464
+    }
+   ],
+   "maxFee": "0x16345785d8a0000",
+   "maxPriorityFeePerGas": "0x1",
+   "blobVersionedHashes": []
+  }
+ },
+ {
+  "name": "retiring_key_lms_type_1",
+  "category": "reject",
+  "eelsR": "rejected",
+  "eelsRB": "rejected",
+  "recoveryFloor": 0,
+  "retiringKey": "0x0000000100000002781d32c9bfc6be13ed3a533a222312050000000000000000",
+  "recoveryKey": "0x00000005000000021be8a0d175f57ed823d0a24aaadb68860000000000000000",
+  "tx": {
+   "chainId": 1,
+   "nonce": 1,
+   "sender": "0x9a9a0000000000000000000000000000000000a1",
+   "frames": [
+    {
+     "mode": 1,
+     "flags": 3,
+     "target": null,
+     "executionGas": 290000,
+     "stateGas": 0,
+     "value": "0x0",
+     "data": "0xfd6397c73cdc4ab602922da23a7cca58c8a754a8943f31271c8da756a354ab98000000000000000000000000000000000000000000000000016345785d8a0000"
+    },
+    {
+     "mode": 2,
+     "flags": 0,
+     "target": null,
+     "executionGas": 58000,
+     "stateGas": 293760,
+     "value": "0x0",
+     "data": "0xed296e9c000000050000000248365a2130564fb8bcebc5873e6648e800000000000000002052748c208dfb90c56c2d136de1e987c168b3c9560d165efcfcbbd3c7b3e9a8"
+    }
+   ],
+   "signatures": [
+    {
+     "scheme": 0,
+     "signer": "0x",
+     "msg": "0x",
+     "signatureLength": 4464
+    }
+   ],
+   "maxFee": "0x16345785d8a0000",
+   "maxPriorityFeePerGas": "0x1",
+   "blobVersionedHashes": []
+  }
+ },
+ {
+  "name": "new_key_retired",
+  "category": "residual",
+  "eelsR": "rejected",
+  "eelsRB": "rejected",
+  "recoveryFloor": 0,
+  "retiringKey": "0x0000000500000002781d32c9bfc6be13ed3a533a222312050000000000000000",
+  "recoveryKey": "0x00000005000000021be8a0d175f57ed823d0a24aaadb68860000000000000000",
+  "tx": {
+   "chainId": 1,
+   "nonce": 1,
+   "sender": "0x9a9a0000000000000000000000000000000000a1",
+   "frames": [
+    {
+     "mode": 1,
+     "flags": 3,
+     "target": null,
+     "executionGas": 290000,
+     "stateGas": 0,
+     "value": "0x0",
+     "data": "0xfd6397c73cdc4ab602922da23a7cca58c8a754a8943f31271c8da756a354ab98000000000000000000000000000000000000000000000000016345785d8a0000"
+    },
+    {
+     "mode": 2,
+     "flags": 0,
+     "target": null,
+     "executionGas": 58000,
+     "stateGas": 293760,
+     "value": "0x0",
+     "data": "0xed296e9c00000005000000023e94fe05863b80b5307ae6deed0ed0c10000000000000000e4eebc35e8d8086a2d923940f522fe04077421fe04183087df14fe758e391b2c"
+    }
+   ],
+   "signatures": [
+    {
+     "scheme": 0,
+     "signer": "0x",
+     "msg": "0x",
+     "signatureLength": 4464
+    }
+   ],
+   "maxFee": "0x16345785d8a0000",
+   "maxPriorityFeePerGas": "0x1",
+   "blobVersionedHashes": []
+  }
+ },
+ {
+  "name": "retiring_key_wellformed_but_wrong",
+  "category": "residual",
+  "eelsR": "rejected",
+  "eelsRB": "rejected",
+  "recoveryFloor": 0,
+  "retiringKey": "0x00000005000000023e94fe05863b80b5307ae6deed0ed0c10000000000000000",
+  "recoveryKey": "0x00000005000000021be8a0d175f57ed823d0a24aaadb68860000000000000000",
+  "tx": {
+   "chainId": 1,
+   "nonce": 1,
+   "sender": "0x9a9a0000000000000000000000000000000000a1",
+   "frames": [
+    {
+     "mode": 1,
+     "flags": 3,
+     "target": null,
+     "executionGas": 290000,
+     "stateGas": 0,
+     "value": "0x0",
+     "data": "0xfd6397c73cdc4ab602922da23a7cca58c8a754a8943f31271c8da756a354ab98000000000000000000000000000000000000000000000000016345785d8a0000"
+    },
+    {
+     "mode": 2,
+     "flags": 0,
+     "target": null,
+     "executionGas": 58000,
+     "stateGas": 293760,
+     "value": "0x0",
+     "data": "0xed296e9c000000050000000248365a2130564fb8bcebc5873e6648e800000000000000002052748c208dfb90c56c2d136de1e987c168b3c9560d165efcfcbbd3c7b3e9a8"
+    }
+   ],
+   "signatures": [
+    {
+     "scheme": 0,
+     "signer": "0x",
+     "msg": "0x",
+     "signatureLength": 4464
+    }
+   ],
+   "maxFee": "0x16345785d8a0000",
+   "maxPriorityFeePerGas": "0x1",
+   "blobVersionedHashes": []
+  }
+ }
+]
