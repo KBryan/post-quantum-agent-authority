@@ -548,15 +548,72 @@ pub fn rotate_data(pk: &crate::lms::LmsPublicKey) -> Vec<u8> {
     d
 }
 
+/// `rotate_exec_min()` of `PqaaFrameAccountR` and `RB`: the rotate frame's minimum execution
+/// gas limit (G5-R; assumption A-GAS). `tests/data/phase8_r1_rotations.json` (from EELS) ties it
+/// to the accounts' bytecode.
+pub const ROTATE_EXEC_MIN: u64 = 58_000;
+/// EIP-8037 state gas for one new storage slot (64 bytes x 1,530), as the accounts use it.
+pub const STATE_GAS_PER_SLOT: u64 = 97_920;
+const APPROVE_PAYMENT: u8 = 1;
+const APPROVE_EXECUTION: u8 = 2;
+const ATOMIC_BATCH: u8 = 4;
+
+/// What a recovery signer knows of the account a rotation is for (review finding R1,
+/// `docs/phase8-r1-design.md`): its slot 0 (`--retiring-key`), its recovery floor (slot 5,
+/// `--recovery-floor`) and the recovery key's own `I` (slot 3's).
+#[derive(Clone, Copy, Debug)]
+pub struct RotationContext {
+    pub retiring_key: [u8; 32],
+    pub recovery_floor: u32,
+    pub recovery_id: [u8; 16],
+}
+
+/// `Ok` if `w` has the layout of an account's key slot that the account can verify:
+/// `u32 lmsType` 5..9 (H5..H25) `|| u32 otsType` 1..4 (W1..W8) `|| I || 0^8`, as
+/// `check_new_key` in `PqaaFrameAccountR.yul` requires of a new key.
+pub fn check_key_word(w: &[u8; 32]) -> Result<(), String> {
+    let lms = u32::from_be_bytes(w[0..4].try_into().unwrap());
+    let ots = u32::from_be_bytes(w[4..8].try_into().unwrap());
+    if !(5..=9).contains(&lms) {
+        return Err(format!("lmsType {lms} is not 5..9 (H5..H25)"));
+    }
+    if !(1..=4).contains(&ots) {
+        return Err(format!("otsType {ots} is not 1..4 (W1..W8)"));
+    }
+    if w[24..] != [0; 8] {
+        return Err("the low 8 bytes are not zero".into());
+    }
+    Ok(())
+}
+
 impl FrameTx {
-    /// `Ok` if this transaction has the shape `PqaaFrameAccountR` accepts from its recovery
-    /// key: frame 0 a VERIFY frame on the sender whose data is `RECOVERY_TAG || cap`, with
+    /// `Ok` if `PqaaFrameAccountR` and `RB` would accept this transaction from their recovery
+    /// key, as far as the signer can see (review finding R1, `docs/phase8-r1-design.md`). A
+    /// recovery signer refuses anything else rather than spend a leaf on it.
+    ///
+    /// The shape: frame 0 a VERIFY frame on the sender whose data is `RECOVERY_TAG || cap`, with
     /// `maxFee <= cap`; optionally frame 1 a VERIFY frame on another account (a sponsor paying
     /// for the rotation); as the last frame a SENDER frame on the sender calling `rotate` (68
-    /// bytes); and no ARBITRARY signature entry after entry 0, since `Drec` does not commit
-    /// such an entry's bytes (S1b). The account checks the same and more; a recovery signer
-    /// refuses anything else rather than spend a leaf on it.
-    pub fn check_rotation(&self) -> Result<(), String> {
+    /// bytes) with no value; and no ARBITRARY signature entry after entry 0, since `Drec` does
+    /// not commit such an entry's bytes (S1b).
+    ///
+    /// The account's G5-R checks: the new key has the layout `check_new_key` requires, a
+    /// non-zero root, and an `I` other than the retiring key's and the recovery key's; the
+    /// rotate frame has at least [`ROTATE_EXEC_MIN`] execution gas and at least
+    /// [`STATE_GAS_PER_SLOT`] x (2 + [F = 0]) state gas. The account needs one slot less when its
+    /// slot 2 (n0) is non-zero, which the signer cannot see; unused state gas is refunded.
+    ///
+    /// The protocol's approval rules (EIP-8141, EELS `attempt_approval`): frame 0 approves
+    /// execution, and payment is approved once: by frame 0 (flags 3) with no sponsor, or by the
+    /// sponsor (frame 0's flags 2, the sponsor's include `APPROVE_PAYMENT`). No `ATOMIC_BATCH`.
+    ///
+    /// `--retiring-key` must have the key layout too (R5): `Drec` names slot 0.
+    ///
+    /// Not seen, so not checked: the account's retired trees, whether the retiring key is the
+    /// account's slot 0, the sponsor's code and balance, the account's balance, and an
+    /// EIP-7702-delegated account (review finding R4).
+    pub fn check_rotation(&self, ctx: &RotationContext) -> Result<(), String> {
+        check_key_word(&ctx.retiring_key).map_err(|e| format!("--retiring-key: {e}"))?;
         let on_sender = |f: &Frame| f.target.is_none_or(|t| t == self.sender);
         let first = self.frames.first().ok_or("no frames")?;
         if !(first.mode == 1 && on_sender(first)) {
@@ -606,7 +663,82 @@ impl FrameTx {
         if last.value != [0; 32] {
             return Err("the rotate frame carries value".into());
         }
+
+        // Approval (EELS attempt_approval): frame 0 approves execution, and payment once.
+        let first = &self.frames[0];
+        if self.frames.len() == 2 && first.flags != APPROVE_EXECUTION | APPROVE_PAYMENT {
+            return Err(format!(
+                "frame 0's flags are {}: with no sponsor they must be 3 (approve execution and \
+                 payment)",
+                first.flags
+            ));
+        }
+        if self.frames.len() == 3 {
+            if first.flags != APPROVE_EXECUTION {
+                return Err(format!(
+                    "frame 0's flags are {}: with a sponsor they must be 2 (approve execution; \
+                     the sponsor approves payment)",
+                    first.flags
+                ));
+            }
+            let s = &self.frames[1];
+            if s.flags & APPROVE_PAYMENT == 0 || s.flags & ATOMIC_BATCH != 0 {
+                return Err(format!(
+                    "the sponsor frame's flags are {}: they must allow approving payment, \
+                     without ATOMIC_BATCH",
+                    s.flags
+                ));
+            }
+        }
+        if last.flags & ATOMIC_BATCH != 0 {
+            return Err("the rotate frame has ATOMIC_BATCH".into());
+        }
+
+        // The new key (check_new_key).
+        let key: [u8; 32] = last.data[4..36].try_into().unwrap();
+        let root = &last.data[36..68];
+        check_key_word(&key).map_err(|e| format!("the new key: {e}"))?;
+        if root == [0; 32] {
+            return Err("the new key's root is zero".into());
+        }
+        if key[8..24] == ctx.retiring_key[8..24] {
+            return Err("the new key's I is the retiring key's: it is not a new tree".into());
+        }
+        if key[8..24] == ctx.recovery_id {
+            return Err("the new key's I is the recovery key's".into());
+        }
+
+        // The rotate frame's gas (G5-R).
+        if last.execution_gas < ROTATE_EXEC_MIN {
+            return Err(format!(
+                "the rotate frame's execution gas {} is below {ROTATE_EXEC_MIN}",
+                last.execution_gas
+            ));
+        }
+        let slots = 2 + u64::from(ctx.recovery_floor == 0);
+        let want = STATE_GAS_PER_SLOT * slots;
+        if last.state_gas < want {
+            return Err(format!(
+                "the rotate frame's state gas {} is below {want} ({slots} new slots at \
+                 {STATE_GAS_PER_SLOT}; the signer cannot see slot 2, so it assumes it may be \
+                 zero; unused state gas is refunded)",
+                last.state_gas
+            ));
+        }
         Ok(())
+    }
+
+    /// Whether a VERIFY frame on the sender carries the recovery frame's data,
+    /// `RECOVERY_TAG || cap` (64 bytes): `PqaaFrameAccountR` and `RB` route 64-byte VERIFY data
+    /// to the recovery path, which an operational key can never satisfy (review finding R7).
+    /// Only that shape: RB's operational data is a 32-byte cap, which may equal the tag.
+    pub fn has_recovery_verify_data(&self) -> bool {
+        self.frames.iter().any(|f| {
+            f.mode == 1
+                && f.target.is_none_or(|t| t == self.sender)
+                && f.data.len() == 64
+                && f.data[..32] == RECOVERY_TAG
+        })
     }
 }
 

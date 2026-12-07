@@ -14,8 +14,8 @@
 
 use pqaa_signer::eip712::keccak256;
 use pqaa_signer::frame::{
-    rotate_data, Frame, FrameParams, FrameSignature, FrameTx, SignatureBytes, WindowBy,
-    RECOVERY_TAG, ROTATE_SELECTOR,
+    rotate_data, Frame, FrameParams, FrameSignature, FrameTx, RotationContext, SignatureBytes,
+    WindowBy, RECOVERY_TAG, ROTATE_SELECTOR, STATE_GAS_PER_SLOT,
 };
 use pqaa_signer::keystore::{Error, KeyStore, KeygenOptions};
 use pqaa_signer::lms::{self, LmsType, OtsType};
@@ -179,6 +179,15 @@ fn rotate_data_layout() {
     assert_eq!(d[36..68], pk.root);
 }
 
+/// A context for `rotation_tx`: a retiring key (H5/W2, `I` = 9s), floor 0, a recovery `I` of 8s.
+fn ctx() -> RotationContext {
+    let mut k = [0u8; 32];
+    k[3] = 5;
+    k[7] = 2;
+    k[8..24].copy_from_slice(&[9; 16]);
+    RotationContext { retiring_key: k, recovery_floor: 0, recovery_id: [8; 16] }
+}
+
 fn rotation_tx() -> FrameTx {
     let sender = [0x9a; 20];
     let new = rotate_data(&lms::LmsPublicKey {
@@ -192,7 +201,8 @@ fn rotation_tx() -> FrameTx {
         flags: if mode == 1 { 3 } else { 0 },
         target,
         execution_gas: 100_000,
-        state_gas: 0,
+        // The rotate frame: three new slots before the first rotation (review finding R1).
+        state_gas: if mode == 2 { 3 * STATE_GAS_PER_SLOT } else { 0 },
         value: [0; 32],
         data,
     };
@@ -220,7 +230,7 @@ fn rotation_tx() -> FrameTx {
 #[test]
 fn rotation_shape() {
     let ok = rotation_tx();
-    assert_eq!(ok.check_rotation(), Ok(()));
+    assert_eq!(ok.check_rotation(&ctx()), Ok(()));
     // a sponsor's VERIFY frame between the recovery VERIFY and rotate
     let mut sponsored = ok.clone();
     let mut sponsor = sponsored.frames[0].clone();
@@ -228,16 +238,17 @@ fn rotation_shape() {
     sponsor.flags = 1;
     sponsor.data = Vec::new();
     sponsored.frames.insert(1, sponsor.clone());
-    assert_eq!(sponsored.check_rotation(), Ok(()));
+    sponsored.frames[0].flags = 2; // the sponsor approves payment
+    assert_eq!(sponsored.check_rotation(&ctx()), Ok(()));
     let mut explicit = ok.clone();
     explicit.frames[0].target = Some(explicit.sender);
     explicit.frames[1].target = Some(explicit.sender);
-    assert_eq!(explicit.check_rotation(), Ok(()));
+    assert_eq!(explicit.check_rotation(&ctx()), Ok(()));
 
     let refused = |f: &dyn Fn(&mut FrameTx)| {
         let mut t = ok.clone();
         f(&mut t);
-        assert!(t.check_rotation().is_err());
+        assert!(t.check_rotation(&ctx()).is_err());
     };
     refused(&|t| t.frames[0].data = Vec::new()); // the operational path
     refused(&|t| t.frames[0].data[31] ^= 1); // not the tag
@@ -266,11 +277,11 @@ fn rotation_shape() {
     });
     let mut middle_on_sender = sponsored.clone();
     middle_on_sender.frames[1].target = None; // the middle VERIFY on the account itself
-    assert!(middle_on_sender.check_rotation().is_err());
+    assert!(middle_on_sender.check_rotation(&ctx()).is_err());
     let mut middle_sender_mode = sponsored.clone();
     middle_sender_mode.frames[1].mode = 2; // a SENDER frame in the middle
-    assert!(middle_sender_mode.check_rotation().is_err());
+    assert!(middle_sender_mode.check_rotation(&ctx()).is_err());
     let mut two_sponsors = sponsored.clone();
     two_sponsors.frames.insert(1, sponsor);
-    assert!(two_sponsors.check_rotation().is_err());
+    assert!(two_sponsors.check_rotation(&ctx()).is_err());
 }

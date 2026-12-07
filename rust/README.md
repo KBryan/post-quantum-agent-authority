@@ -281,14 +281,32 @@ as written before recovery keys existed.
   option 3, `frame/ROTATION.md`), for the account's slot 0 given as `--retiring-key`. `Drec`
   has no nonce or fees, so the same rotation sent again at another nonce or fee (a lost race,
   a re-bid) is the same digest, and the store returns the leaf and bytes it already bound
-  (`reused`). It refuses, before using a leaf, a transaction that is not a rotation: frame 0 a
-  VERIFY frame on the sender whose data is `RECOVERY_TAG ‖ cap` (64 bytes; the 32-byte form of
-  before is refused) with `maxFee ≤ cap`, optionally a sponsor's VERIFY frame on another
-  account, as the last frame a SENDER frame on the sender calling `rotate` with 68 bytes and
-  value 0, and no `ARBITRARY` entry after entry 0 (`FrameTx::check_rotation`). There is no
-  `--sig-hash` form: a raw hash cannot be checked against the rotation. Tests:
+  (`reused`). It refuses, before using a leaf, anything the account would refuse that the
+  signer can see (`FrameTx::check_rotation` with a `RotationContext`: `--retiring-key`, `F` and
+  its own key; review finding R1, `docs/phase8-r1-design.md`):
+  - the shape: frame 0 a VERIFY frame on the sender whose data is `RECOVERY_TAG ‖ cap` (64
+    bytes; the 32-byte form of before is refused) with `maxFee ≤ cap`, optionally a sponsor's
+    VERIFY frame on another account, as the last frame a SENDER frame on the sender calling
+    `rotate` with 68 bytes and value 0, and no `ARBITRARY` entry after entry 0;
+  - the new key: `lmsType` 5..9, `otsType` 1..4, low 8 bytes zero, a non-zero root, and an `I`
+    other than the retiring key's and the recovery key's;
+  - the rotate frame's gas: execution ≥ 58,000 and state gas ≥ 97,920 × (2 + [F = 0]). The
+    account needs one slot less once its n0 is non-zero, which the signer cannot see; unused
+    state gas is refunded, so the extra slot is escrow, not a fee;
+  - approval: frame 0's flags are 3 with no sponsor and 2 with one, the sponsor's allow
+    payment, and no frame has `ATOMIC_BATCH`;
+  - `--retiring-key` must have the key layout (R5), and `--n0` is refused (R6).
+
+  Not seen, so not checked: the account's retired trees, whether `--retiring-key` really is
+  its slot 0, the sponsor's code and balance, the account's balance, and an EIP-7702-delegated
+  account (review finding R4). Each wastes that rotation's leaf. There is no `--sig-hash`
+  form: a raw hash cannot be checked against the rotation. Tests:
   `tests/frame_recovery_digest.rs` (`Drec` against `frame/recovery_digest.py`'s vectors, and
-  the CLI re-signing leaf 0 at 32 further nonces).
+  the CLI re-signing leaf 0 at 32 further nonces) and `tests/phase8_r1_signer_gap.rs` (every
+  rotation of `tests/data/phase8_r1_rotations.json`, with its verdict on EELS against R and RB).
+- `frame-sign --tx` with an operational key refuses a transaction whose VERIFY frame on the
+  sender carries `RECOVERY_TAG ‖ cap` (64 bytes): R and RB send it to the recovery path, where an
+  operational signature never verifies (review finding R7).
 - `frame-sync --recovery-floor F` burns the leaves below `F` (`recovery_sync`).
 - A recovery key refuses `frame-sign` without `--recovery-floor`, `frame-sync
   --account-nonce`, `reserve`, `sign` and `sync`. An operational frame key refuses
@@ -507,7 +525,7 @@ The crash test catches this (see "Sabotage checks" below).
 
 ## What is tested vs assumed
 
-`cargo test --release` runs 146 tests. G1 and G4 are fixed (Phase 8, G1-a and G4-a): their tests are regression tests (`g1_recovery_equivocation_repaired_by_burning_the_leaf`, `g4_rotation_key_binds_n0_at_its_first_signature`, `tests/phase5_open_findings.rs`). G2, G2b and G3 (for reachable originals) are fixed (Phase 8, R2 and R3a): their tests are regression tests (`g3_copy_and_retire_is_refused`, and the review's `review_f1_*`/`review_f2_*`) (`g2_repair_from_a_rolled_back_primary_is_refused`, `tests/phase8_g2_generalisation.rs`, `tests/phase8_review2.rs`, `tests/phase8_review3.rs`, `tests/phase8_review4.rs`), and `residual_backup_from_before_the_first_witness_is_not_detected` and `review2_a1_residual_restored_former_witness_vouches_for_a_repair` pin the documented residuals. Two bound G3 (`tests/phase8_g3_bounds.rs`): a copy that keeps the original witness fails closed, and a whole-host clone cannot be detected locally. Each property test counts
+`cargo test --release` runs 152 tests. G1 and G4 are fixed (Phase 8, G1-a and G4-a): their tests are regression tests (`g1_recovery_equivocation_repaired_by_burning_the_leaf`, `g4_rotation_key_binds_n0_at_its_first_signature`, `tests/phase5_open_findings.rs`). G2, G2b and G3 (for reachable originals) are fixed (Phase 8, R2 and R3a): their tests are regression tests (`g3_copy_and_retire_is_refused`, and the review's `review_f1_*`/`review_f2_*`) (`g2_repair_from_a_rolled_back_primary_is_refused`, `tests/phase8_g2_generalisation.rs`, `tests/phase8_review2.rs`, `tests/phase8_review3.rs`, `tests/phase8_review4.rs`), and `residual_backup_from_before_the_first_witness_is_not_detected` and `review2_a1_residual_restored_former_witness_vouches_for_a_repair` pin the documented residuals. Two bound G3 (`tests/phase8_g3_bounds.rs`): a copy that keeps the original witness fails closed, and a whole-host clone cannot be detected locally. Each property test counts
 once. The real-process kill tests need a test-only feature and add 4:
 `cargo test --release --features crash-points --target-dir target/crash-points --test kill_boundaries` (its own target directory, so that the
 pausing build never replaces `target/release/pqaa`).

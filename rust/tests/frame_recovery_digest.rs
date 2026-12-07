@@ -4,10 +4,16 @@
 //! frame/eels_rotation.py and frame/eels_phase8_g5.py, and against this code end to end by
 //! frame/rust_signer_e2e.py.
 
-use pqaa_signer::frame::{FrameTx, RECOVERY_DIGEST_TAG};
+use pqaa_signer::frame::{FrameTx, RotationContext, RECOVERY_DIGEST_TAG};
 
 fn vectors() -> serde_json::Value {
     serde_json::from_str(include_str!("data/frame_recovery_digest.json")).expect("vectors")
+}
+
+/// The signer's context for a vector: its retiring key, floor 0, and a recovery `I` no vector
+/// installs.
+fn ctx(retiring: [u8; 32]) -> RotationContext {
+    RotationContext { retiring_key: retiring, recovery_floor: 0, recovery_id: [0xee; 16] }
 }
 
 fn parse(c: &serde_json::Value) -> (FrameTx, [u8; 32]) {
@@ -26,8 +32,14 @@ fn drec_matches_reference() {
         let (tx, retiring) = parse(c);
         let got = format!("0x{}", hex::encode(tx.recovery_digest(&retiring).expect("drec")));
         assert_eq!(got, c["drec"].as_str().unwrap(), "case {}", c["name"]);
-        // Every vector is a rotation the signer accepts.
-        assert_eq!(tx.check_rotation(), Ok(()), "case {}", c["name"]);
+        // Every vector is a rotation the signer accepts, except the all-zero retiring key, which
+        // is never an account's slot 0 (review finding R5): a Drec vector, but not signed.
+        if retiring == [0; 32] {
+            let e = tx.check_rotation(&ctx(retiring)).expect_err("zero retiring key");
+            assert!(e.contains("--retiring-key"), "{e}");
+        } else {
+            assert_eq!(tx.check_rotation(&ctx(retiring)), Ok(()), "case {}", c["name"]);
+        }
     }
 }
 
@@ -62,22 +74,21 @@ fn drec_has_no_nonce_or_fee_and_names_the_retiring_key() {
 #[test]
 fn rotation_refusals() {
     let v = vectors();
-    let ok =
-        parse(v["cases"].as_array().unwrap().iter().find(|c| c["name"] == "rotation").unwrap()).0;
-    let sponsored = parse(
+    let (ok, k) =
+        parse(v["cases"].as_array().unwrap().iter().find(|c| c["name"] == "rotation").unwrap());
+    let (sponsored, ks) = parse(
         v["cases"]
             .as_array()
             .unwrap()
             .iter()
             .find(|c| c["name"] == "sponsored_rotation_secp_entry")
             .unwrap(),
-    )
-    .0;
-    assert_eq!(sponsored.check_rotation(), Ok(()), "a protocol-validated entry 1 is kept");
+    );
+    assert_eq!(sponsored.check_rotation(&ctx(ks)), Ok(()), "a protocol-validated entry 1 is kept");
     let refused = |f: &dyn Fn(&mut FrameTx), why: &str| {
         let mut t = ok.clone();
         f(&mut t);
-        let e = t.check_rotation().expect_err(why);
+        let e = t.check_rotation(&ctx(k)).expect_err(why);
         assert!(e.contains(why), "{why}: {e}");
     };
     // The 32-byte recovery frame of before G5 option 3.
@@ -87,7 +98,7 @@ fn rotation_refusals() {
     // maxFee above the cap; at the cap is accepted.
     let mut at_cap = ok.clone();
     at_cap.max_fee = at_cap.recovery_cap().unwrap();
-    assert_eq!(at_cap.check_rotation(), Ok(()));
+    assert_eq!(at_cap.check_rotation(&ctx(k)), Ok(()));
     refused(
         &|t| {
             t.max_fee = t.recovery_cap().unwrap();
@@ -207,8 +218,10 @@ fn cli_rotation_resent_at_other_nonces_and_fees_reuses_leaf_0() {
         t["maxPriorityFeePerGas"] = format!("{:#x}", nonce).into();
         assert_eq!(r.sign(&t, &k0).unwrap(), (0, true, sig.clone()), "nonce {nonce}");
     }
-    // A new epoch (another retiring key) is another Drec: the next leaf.
-    let k1 = format!("{}{}", &k0[..65], if k0.ends_with('0') { "1" } else { "0" });
+    // A new epoch (another retiring key) is another Drec: the next leaf. The last digit of I
+    // (hex digits 18..50 after "0x") changes; the low 8 bytes stay zero.
+    let flip = if &k0[49..50] == "0" { "1" } else { "0" };
+    let k1 = format!("{}{flip}{}", &k0[..49], &k0[50..]);
     assert_eq!(r.sign(&tx, &k1).unwrap().0, 1);
     assert_eq!(r.next_leaf(), 2);
 }
