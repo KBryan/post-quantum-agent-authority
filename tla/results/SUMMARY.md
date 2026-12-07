@@ -158,3 +158,7 @@ All results are [MC]: bounded model checking, not proofs.
 | MC_P5Literal | P5Literal | VIOLATED: P5Literal | 2199 | 1s | 5 |
 | MC_Safety | P2 P3 P4 P5 P6 P7 P8 Authentic Forged | holds | 11235344 | 2175s |  |
 | MC_Safety3 | P2 P3 P4 P5 P6 P7 P8 Authentic Forged | holds | 2733920 | 525s |  |
+| RR_Bound | TypeOK RecoveryUsable Progress | holds | 15 | 0s |  |
+| RR_G5 | TypeOK RecoveryUsable Progress | VIOLATED: RecoveryUsable | 11 | 1s | 9 |
+| RR_Rebid | TypeOK RecoveryUsable Progress | VIOLATED: RecoveryUsable | 28 | 0s | 10 |
+| RR_Rebid_Bound | TypeOK RecoveryUsable Progress | holds | 51 | 0s |  |

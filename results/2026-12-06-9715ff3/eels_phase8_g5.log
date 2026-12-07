@@ -1,0 +1,7 @@
+ok  G5_recovery_tree_exhausted_by_32_lost_races {'included': 33, 'rejected': 32, 'last': [1, 1], 'op_key': 'OP_H10', 'n0': 0, 'floor': 0, 'nonce': 34} ['[TransactionException.NONCE_MISMATCH_TOO_LOW] Failed transaction: Nonc']
+ok  G5_q32_no_recovery_leaf_left {'included': 32, 'rejected': 33, 'last': 'rejected', 'op_key': 'OP_H10', 'n0': 0, 'floor': 0, 'nonce': 33} ['[TransactionException.NONCE_MISMATCH_TOO_LOW] Failed transaction: Nonc', '[TransactionException.TYPE_6_INVALID_FRAME_EXECUTION] Failed transacti']
+ok  G5_reuse_boundary_leaf_31_signed_again_is_admitted {'included': 33, 'rejected': 32, 'last': [1, 1], 'op_key': 'T1', 'n0': 34, 'floor': 32, 'nonce': 34} ['[TransactionException.NONCE_MISMATCH_TOO_LOW] Failed transaction: Nonc']
+ok  CTRL_recovery_wins_when_leaves_exceed_attacker_nonces {'included': 8, 'rejected': 8, 'last': [1, 1], 'op_key': 'T1', 'n0': 9, 'floor': 8, 'nonce': 9} ['[TransactionException.NONCE_MISMATCH_TOO_LOW] Failed transaction: Nonc', '[TransactionException.TYPE_6_INVALID_FRAME_EXECUTION] Failed transacti']
+ok  K1_key_leaf_outside_the_K4_window {'included': 0, 'rejected': 1, 'last': 'rejected', 'op_key': 'OP_H10', 'n0': 0, 'floor': 0, 'nonce': 1} ['[TransactionException.TYPE_6_INVALID_FRAME_EXECUTION] Failed transacti']
+after G5: attacker nonces left 222 of 256; recovery leaves left 0 of 32
+5/5 as expected
