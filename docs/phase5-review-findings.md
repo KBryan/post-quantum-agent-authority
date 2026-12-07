@@ -29,7 +29,7 @@ in this repository, where the reproduction column says so.
 | C5 | info | AP5, AP8 | Same-block rotation attacks and more `VERIFY` side effects were not covered | fixed (scenarios added) |
 | G2 | high | AP6, one-time use | A rolled-back recovery store passes the "Missing state files" check and signs a recovery leaf twice | **fixed in Phase 8** (R2: a lost replica is repaired only from a surviving witness, else `NoSurvivingWitness`; with G2b, every key kind). Cost: a lost only witness loses the key |
 | G1 | medium | AP6 | Equivocation in a recovery store loses recovery for good | **fixed in Phase 8** (G1-a, opt-in burn) |
-| G3 | medium | one-time use | Copying a key and witness, then retiring the originals while they exist, forks the store | **fixed in Phase 8 for reachable originals** (R2 + R3a); **open:** originals unreachable when retired, and a whole-host clone |
+| G3 | medium | one-time use | Copying a key and witness, then retiring the originals while they exist, forks the store | **fixed in Phase 8** (R2 + R3a; unreachable originals by option A: a retire must mark every retired replica). Not closable locally: a whole-host clone, or a path recreated while its original survives (A-ONESTORE) |
 | G5 | medium | AP6 | An attacker can exhaust a recovery tree smaller than the operational tree's nonce count | **fixed in Phase 8** (option 3: the recovery path verifies `Drec`, no nonce or fees); see G5-R |
 | G5-R | low | AP6 (liveness), fees | Under option 3, a rotation whose `rotate` frame fails does not end its epoch, so anyone can replay it at later nonces | **fixed in Phase 8** (option 1: the recovery VERIFY refuses a rotation whose `rotate` would fail); found while fixing G5; reproduction flipped (EELS) |
 | S1 | low | AP7 | Extra empty-`msg` ARBITRARY entries are not committed and can be rewritten by anyone | **fixed in Phase 8**, with S1b (explicit `msg`, strategy B and RB) |
@@ -190,7 +190,7 @@ The old test cannot run against the fix's API and vice versa. [MC] `tla/KeyStore
 digests were signed before the repair, that leaf's key was used twice; for a recovery key the next rotation raises the
 floor past it (`rust/README.md` "Equivocation").
 
-### G3 (medium, fixed for reachable originals in Phase 8 by R2 and R3a): copying a key and witness, then retiring the originals while they exist, forks the store
+### G3 (medium, fixed in Phase 8 by R2, R3a and option A; A-ONESTORE boundary remains): copying a key and witness, then retiring the originals while they exist, forks the store
 
 **Finding.** The operator copies the primary and witness, edits the copy's `key.json` witness list (ADV-OP), and
 opens it with `--retire-replica` naming the originals. `retire_replicas` checks only that the path is not configured,
@@ -205,15 +205,23 @@ Instead: a retire needs a recorded witness that stays configured and has its sta
 retiring both originals from the copy is refused; and a retired replica that still exists has its state merged and
 overwritten with a tombstone, durably and before the new replica set is written, and is refused from then on (R3a). Retiring the
 original primary from a copy that keeps the original witness therefore stops the original at its next operation.
-Not closed: originals that cannot be reached when they are retired (they are not marked) and a whole-host clone.
+Not closed by R2 and R3a: originals that cannot be reached when they are retired (they are not marked) and a whole-host clone.
 
 **Regression test.** `g3_copy_and_retire_is_refused` (inverted from `g3_copy_and_retire_forks_the_store`).
 
 **The unreachable case reproduced (Phase 8 stage 2, G3-u).** [TEST] `rust/tests/phase8_g3_unreachable.rs`: a key
 and its witness are copied. The copy retires each original while that original cannot be reached, and the originals
 later retire the copies the same way. Every open passes R2 and R3a, and both stores hand out leaf 1. [MC]
-`tla/StoreFork.tla` `SF_Bug_RetireUnreachable`. Design, for approval: `docs/phase8-g3-design.md` (option A: retire
+`tla/StoreFork.tla` `SF_Bug_RetireUnreachable`. Design: `docs/phase8-g3-design.md` (option A: retire
 only what the open can mark).
+
+**Fixed (option A, approved 2026-12-07).** `--retire-replica DIR` is refused with `RetireUnreachable`, before anything
+is read or written, unless `DIR` exists; the open then marks it. [TEST] The reproduction flips
+(`g3u_retiring_unreachable_originals_is_refused`: refused, nothing written; with the original reachable the move
+completes and the original is refused); run against the code before the fix it fails (negative control, `results/`).
+[MC] `SF_RuleA` holds. A destroyed medium is retired through an empty directory made at its path; if the original
+survives anyway, the store forks (`g3u_recreated_path_is_the_documented_limit`, [MC] `SF_RuleA_Recreate`): with the
+whole-host clone, that is A-ONESTORE's boundary, which no local rule can cross.
 
 **Phase 8 independent review.** It found two more ways to reach G2 through retire, which the R2 commit alone left
 open: F1, retiring the lost witness and adding a new one in one open, and F2, a witness retired earlier whose old
