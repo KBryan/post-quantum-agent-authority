@@ -25,8 +25,7 @@ Nothing here has been deployed to a public network.
 ## 2. Which EIP-8141 we tested
 
 The frame accounts were built and measured against EIP-8141 at ethereum/EIPs `dc5d5fa6`
-(2026-11-01), the revision EELS `52ca492` implements. EELS's `eips/bogota/eip-8141` branch was
-still at `52ca492` on 2026-12-06.
+(2026-11-01), the revision EELS `52ca492` implements (branch `eips/bogota/eip-8141`).
 
 EIP-8141 changed after that, at `7188434f` (EIPs PR #12714, merged 2026-12-05). Among the
 changes:
@@ -35,12 +34,22 @@ changes:
   context. Other frames test claims with `HASCLAIM`. "No frame can read the `data` of a proof
   frame: only its verifier receives the proof." `SIGDATACOPY` and `SIGPARAM` are gone.
 - **A protocol verifier for leanSPHINCS**, a stateless hash-based scheme (§3).
+- **`PROOF_COMMIT_FLAG`**: a proof frame may have the canonical signature hash commit to its
+  proof's keccak256 digest, not only to its length.
+
+`7188434f` is the latest change to EIP-8141 as of 2026-12-07; everything in this brief that cites
+the EIP cites `dc5d5fa6` or `7188434f`. Open EIPs pull requests would change parts of it, among them
+#12826 (leanSPHINCS specified by its leanVM crate, which may move the figures in §3).
+
+EELS's default branch, `forks/bogota`, implements proof frames: the signature list was replaced
+on 2026-12-04 (`d62ed50`, execution-specs PR #4123, with the three protocol verifiers), and
+`PROOF` became mode 3 on 2026-12-07 (`46827ec`). We have not run anything on it.
 
 Our frame accounts read signature-list entries, so they do not run on `7188434f` as written.
 That covers the `ARBITRARY` entry, `SIGDATACOPY`, and the strategy B digest, which binds
 signature entries. The key store, the central claim (§4) and the model results do not depend
-on the signature list. We have not re-implemented the accounts on proof frames; questions 2
-and 3 ask how you would expect that to look.
+on the signature list. We have not re-implemented the accounts on proof frames, although EELS
+now makes that possible; questions 2 and 3 ask how you would expect it to look before we do.
 
 One limit is the same at both revisions: `MAX_VERIFY_GAS` is 100,000. We ran at 290,000, and
 Nethermind at 300,000, following EIPs PR #12644, which is still open. At 100,000 (ranges are
@@ -149,8 +158,10 @@ Safety rests on **A-MONO**: no witness is ever rolled back, though one may be lo
   - G2: repairing a lost witness from a rolled-back primary;
   - G3: retiring a replica that still exists, after copying the store.
 
-  Both are fixed in Phase 8. G3 is fixed only where the original replicas can still be
-  reached; where they cannot, it is open. Each fix is a rule in the store, covered by tests and
+  Both are fixed in Phase 8. For G3, a replica that cannot be reached can no longer be retired:
+  the store refuses, unless the operator states that its medium is destroyed, which is safe only
+  if no copy survives (A-ONESTORE). An empty directory at the retired path, such as the mount
+  point an unmounted disk leaves, is not accepted as the replica. Each fix is a rule in the store, covered by tests and
   by a model in which the replica set can change (`tla/KeyStoreReconfig.tla`: no violation in
   up to 52.0M states, every run completed; five controls each break the property)
   (`docs/assurance-ledger.md` §5, §7).
@@ -159,7 +170,8 @@ Safety rests on **A-MONO**: no witness is ever rolled back, though one may be lo
   in which leaf 0 is only reserved. Every replica present agrees, so the open cannot tell, and
   leaf 0 is bound to a second message. When the primary's earlier backup returns, the store
   holds two bindings for one leaf: Equivocation. It then refuses to sign: it fails closed, and
-  nothing is signed twice. Writing the witness before the primary removes this case in the
+  nothing is signed twice. An opt-in open burns the leaf on every replica, durably, and the
+  store signs again. Writing the witness before the primary removes this case in the
   model (one witness, small bounds). That change is not implemented (`tla/README.md` §14–§15).
 
 ### 5.2 EIP-8141 frame accounts (at `dc5d5fa6`)
@@ -179,7 +191,11 @@ Safety rests on **A-MONO**: no witness is ever rolled back, though one may be lo
     re-sign a fee variant (`frame/STRATEGY_B.md`). It is implemented and tested on EELS and
     Nethermind, but not audited.
 - **Rotation and recovery** (`frame/ROTATION.md`): a recovery tree installs a new operational
-  tree, with strategy A or, in `PqaaFrameAccountRB`, strategy B. A rotation costs about 0.4
+  tree, with strategy A or, in `PqaaFrameAccountRB`, strategy B. The recovery signature covers a
+  digest without the nonce or the fees (`Drec`), bound to the operational key it retires and to a
+  signed fee cap, so one recovery signature lands at whatever nonce is free. Before using a leaf,
+  the recovery signer refuses a rotation the account would reject for any reason it can see, and
+  the new key takes its starting nonce from the `Rotated` event of the rotation that installed it. A rotation costs about 0.4
   Mgas, plus one storage slot that is never freed (`docs/assurance-ledger.md` §8). Retired
   trees cannot return [TEST]. In the model, a retired tree stays excluded once its rotation is
   final [MC]; before that, a reorg that orphans the rotation made the retired tree operational
@@ -197,17 +213,25 @@ The figures below are from `docs/assurance-ledger.md` §8.
   full history, an H20 key at K = 1 takes about 0.9 s per signature.
 - A crash costs at most one leaf.
 
-### 5.4 Known gaps (open, not hidden)
+### 5.4 Known gaps, and what Phase 8 closed
 
-From `docs/assurance-ledger.md` §6, §7 and §9:
-- **G5 (medium):** an attacker who holds the operational key can race recovery rotations,
-  and each lost race costs one recovery leaf. With more operational nonces than recovery
-  leaves, the attacker can exhaust recovery. Nothing enforces the safe sizing yet.
-- **G1 (medium):** Equivocation in a recovery store refuses every operation, so recovery is
-  lost.
-- **G3 (medium, part):** retiring a replica whose originals can no longer be reached, and a
-  clone of the whole host (§5.1).
-- **G4 (low):** a rotation that lands at another nonce leaves the new key unusable.
+From `docs/assurance-ledger.md` §6, §7 and §9. G-numbered findings come from our Phase 5 review,
+R-numbered ones from an independent review in Phase 8. Fixed in Phase 8, each with its reproduction
+flipped and negative controls (`docs/assurance-ledger.md` §7):
+- **G5 (medium):** an attacker who held the operational key could race recovery rotations, each
+  lost race costing a recovery leaf, and exhaust recovery. Now one recovery signature (`Drec`,
+  §5.2) is valid at any nonce, so racing costs no recovery leaf [TEST, MC].
+- **G1 (medium):** Equivocation in a recovery store lost recovery. Now an opt-in burn (§5.1).
+- **G4 (low), R3 (medium):** a rotation that landed at another nonce, or a wrong starting nonce
+  given by hand, left the new key unusable. Now the key takes it from the `Rotated` event.
+- **R1 (medium):** the signer spent recovery leaves on rotations the account always rejects.
+  Now refused before a leaf is used [TEST, on EELS].
+
+Still open:
+- **G3 (boundary):** a clone of the whole host, or a replica wrongly stated as destroyed, gives
+  two live stores of one seed. Nothing local can detect it (A-ONESTORE).
+- **R4:** an account delegated through EIP-7702 is not covered; whether it is in scope is
+  undecided.
 - **Unfinished model runs:** several larger positive configurations reached the 30-minute
   budget with no violation. That is bounded evidence, not a completed check.
 - **Not built:** two planned AP3 controls (off-by-one window, wrapping subtraction), and for
@@ -261,9 +285,10 @@ From `docs/assurance-ledger.md` §6, §7 and §9:
 4. **Is a stateful scheme still of interest?** With leanSPHINCS native, do you see a role for
    stateful schemes such as LMS in frame accounts? Or should work like this target leanSPHINCS
    accounts, where the signer only has to count?
-5. **Recovery races (G5).** Racing a recovery rotation is a mempool-ordering problem. Is
-   there an expected way for a recovery transaction to avoid that race, other than sending it
-   privately to a builder?
+5. **Recovery races (G5).** We stopped a race from costing recovery leaves by signing a
+   digest without the nonce or the fees (§5.2). The race itself remains: the holder of the old
+   key can still delay a rotation by taking nonces first. Is there an expected way for a
+   recovery transaction to avoid that, other than sending it privately to a builder?
 6. **Sponsors.** At `dc5d5fa6`, Nethermind's pool refused contract sponsors that read their
    own state, and held one pending transaction per contract paymaster (`frame/ROTATION.md`,
    "Choosing a sponsor"). Is that the intended policy across clients?
