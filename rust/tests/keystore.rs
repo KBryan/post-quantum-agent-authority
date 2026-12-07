@@ -577,7 +577,8 @@ fn a_witness_can_be_retired_while_another_survives() {
     assert!(matches!(r, Err(Error::ReplicaRetired { .. })), "{r:?}");
 
     // A deleted witness cannot be marked, so its retire is refused (G3 option A). Its medium
-    // destroyed, an empty directory at its recorded path is retired and marked.
+    // destroyed, an empty directory at its recorded path is not the replica, so a plain retire
+    // is refused (R2); retired as destroyed, it is marked, with a warning.
     let w3 = env.primary.parent().unwrap().join("witness3");
     std::fs::create_dir(&w3).unwrap();
     drop(
@@ -592,7 +593,18 @@ fn a_witness_can_be_retired_while_another_survives() {
         "{r:?}"
     );
     std::fs::create_dir(&canon_w2).unwrap();
-    let ks = KeyStore::open_dir_with(&env.primary, &[], &retire(&[&canon_w2])).unwrap();
+    let r = KeyStore::open_dir_with(&env.primary, &[], &retire(&[&canon_w2]));
+    assert!(
+        matches!(&r, Err(Error::RetireNoEvidence { replica }) if *replica == canon_w2),
+        "{r:?}"
+    );
+    let destroyed =
+        OpenOptions { retire_destroyed_replicas: vec![canon_w2.clone()], ..OpenOptions::default() };
+    let ks = KeyStore::open_dir_with(&env.primary, &[], &destroyed).unwrap();
+    assert!(
+        matches!(&ks.take_warnings()[..], [Warning::RetiredAsDestroyed { replicas }] if *replicas == [canon_w2.clone()]),
+        "warned"
+    );
     assert_eq!(ks.reserve().unwrap(), 1);
     let marked = std::fs::read_dir(&canon_w2)
         .unwrap()

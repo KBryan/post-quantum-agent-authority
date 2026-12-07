@@ -157,9 +157,20 @@ pub enum Error {
     /// A replica named to be retired cannot be reached, so the open could not mark it with a
     /// tombstone (Phase 8, the open part of G3: `docs/phase8-g3-design.md`, option A). An
     /// unmarked replica that comes back (a disk mounted again, another host) would be a second
-    /// store for the seed. Nothing was read or written. Make it reachable and retry; only if
-    /// its medium is destroyed, create an empty directory at that exact path and retire it.
+    /// store for the seed. No replica was read or written. Make it reachable and retry; only if
+    /// its medium is destroyed, create an empty directory at that exact path and retire it with
+    /// [`OpenOptions::retire_destroyed_replicas`].
     RetireUnreachable {
+        replica: PathBuf,
+    },
+    /// A replica named to be retired (`OpenOptions::retire_replicas`) holds neither this key's
+    /// state file nor its tombstone, so the directory at its path is not the replica: for
+    /// example the empty mount point of an unmounted disk (review finding R2,
+    /// `docs/phase8-r2-design.md`). Marking it would leave the replica itself unmarked, a second
+    /// store for the seed when it comes back. No replica was written. Make the replica's medium
+    /// reachable at that path and retry; only if the medium is destroyed, retire the directory
+    /// with [`OpenOptions::retire_destroyed_replicas`].
+    RetireNoEvidence {
         replica: PathBuf,
     },
     /// The replica set has no witness: only the primary. Spec §7.2 requires a primary and at
@@ -312,10 +323,20 @@ impl fmt::Display for Error {
                 f,
                 "replica {} (to retire) cannot be reached, so it cannot be marked as retired; \
                  refusing (an unmarked replica that comes back is a second store for the seed). \
-                 Nothing was written. Make it reachable and retry. Only if its medium is \
-                 destroyed, create an empty directory at exactly that path and retire it: if \
-                 the original survives anywhere (another host, a disk mounted over it again), \
-                 the key forks",
+                 No replica was written. Make it reachable and retry. Only if its medium is \
+                 destroyed, create an empty directory at exactly that path and retire it with \
+                 --retire-destroyed-replica: if the original survives anywhere (another host, a \
+                 disk mounted over it again), the key forks",
+                replica.display()
+            ),
+            Self::RetireNoEvidence { replica } => write!(
+                f,
+                "replica {} (to retire) holds neither this key's state file nor its tombstone, \
+                 so the directory there is not the replica (an unmounted disk's mount point?); \
+                 refusing (marking it would leave the replica unmarked, a second store for the \
+                 seed when it comes back). No replica was written. Make the replica reachable at \
+                 that path and retry. Only if its medium is destroyed, use \
+                 --retire-destroyed-replica: if the original survives anywhere, the key forks",
                 replica.display()
             ),
             Self::NoWitness => write!(
@@ -421,6 +442,10 @@ pub enum Warning {
     /// digests were signed, that leaf's one-time key was used twice: for a recovery key,
     /// rotate so that the account's recovery floor passes it (docs/phase8-g1-g4-design.md).
     EquivocatingLeavesBurnt { leaves: Vec<(u32, Digest32, Digest32)> },
+    /// [`OpenOptions::retire_destroyed_replicas`]: these replicas were retired on the
+    /// operator's statement that their media are destroyed; the store found nothing of them.
+    /// If one survives anywhere it is a second store for the seed (A-ONESTORE).
+    RetiredAsDestroyed { replicas: Vec<PathBuf> },
 }
 
 impl fmt::Display for Warning {
@@ -445,6 +470,17 @@ impl fmt::Display for Warning {
                 }
                 write!(f, "; burnt on every replica, never signed again")
             }
+            Self::RetiredAsDestroyed { replicas } => {
+                write!(f, "RetiredAsDestroyed:")?;
+                for p in replicas {
+                    write!(f, " {}", p.display())?;
+                }
+                write!(
+                    f,
+                    "; retired as destroyed media, with nothing of them found: if one survives \
+                     anywhere, it is a second store for the seed"
+                )
+            }
         }
     }
 }
@@ -464,11 +500,21 @@ pub struct OpenOptions {
     /// replica set, during this open only. Each must be recorded, not configured, and
     /// reachable: the open overwrites its state file with a tombstone, so it can never be
     /// used again (R3a), and a replica that cannot be reached is refused
-    /// ([`Error::RetireUnreachable`], G3 option A). For a destroyed medium, create an empty
-    /// directory at its recorded path first; do that only if no copy of it survives anywhere,
-    /// or the key forks. Without it, a recorded replica that is not configured makes the open
-    /// fail with [`Error::ReplicaDropped`].
+    /// ([`Error::RetireUnreachable`], G3 option A). The directory must hold this key's state
+    /// file or its tombstone, or the open is refused ([`Error::RetireNoEvidence`], review
+    /// finding R2): an empty directory at the path, such as a mount point, is not the replica.
+    /// A destroyed medium is retired with [`Self::retire_destroyed_replicas`]. Without either,
+    /// a recorded replica that is not configured makes the open fail with
+    /// [`Error::ReplicaDropped`].
     pub retire_replicas: Vec<PathBuf>,
+    /// As [`Self::retire_replicas`], for replicas whose media are destroyed: the operator's
+    /// statement, not something the store can check. Each must be recorded, not configured,
+    /// and an existing directory at its recorded path (create an empty one) that holds neither
+    /// this key's state file nor its tombstone; one that holds either is refused, and is
+    /// retired with [`Self::retire_replicas`]. The open warns
+    /// ([`Warning::RetiredAsDestroyed`]). Use it only if no copy of the medium survives
+    /// anywhere, or the key forks. This open only; never persisted.
+    pub retire_destroyed_replicas: Vec<PathBuf>,
     /// Open even if the replica set (recorded witnesses plus `extra_witnesses`) holds no
     /// witness. Insecure: see [`Error::NoWitness`]. It applies to this open only and is
     /// never persisted, so every use must state it again. Without it such an open fails
@@ -1341,10 +1387,14 @@ impl KeyStore {
             })?);
         }
         let mut retire = BTreeSet::new();
-        for d in &opts.retire_replicas {
+        let mut destroyed = BTreeSet::new();
+        let named = opts.retire_replicas.iter().map(|d| (d, false));
+        for (d, as_destroyed) in
+            named.chain(opts.retire_destroyed_replicas.iter().map(|d| (d, true)))
+        {
             // Retire only what the open can mark (G3 option A): a replica that cannot be
-            // reached gets no tombstone, so it is refused before anything is read or written.
-            // A destroyed medium is retired by making an empty directory at its path first.
+            // reached gets no tombstone, so it is refused before any replica is written.
+            // Whether the directory is the replica is checked under the locks (R2).
             let c = store
                 .fs
                 .canonicalize(d)
@@ -1358,9 +1408,24 @@ impl KeyStore {
                     d.display()
                 )));
             }
+            // Plain retires come first, so a path named both ways is found here.
+            if as_destroyed {
+                if retire.contains(&name) && !destroyed.contains(&name) {
+                    return Err(Error::InvalidArgument(format!(
+                        "{} is named both to retire and to retire as destroyed",
+                        d.display()
+                    )));
+                }
+                destroyed.insert(name.clone());
+            }
             retire.insert(name);
         }
-        store.transact_inner(|_| Ok(()), &repair, &retire, opts.burn_equivocating_leaves)?;
+        store.transact_inner(
+            |_| Ok(()),
+            &repair,
+            &Retire { all: &retire, destroyed: &destroyed },
+            opts.burn_equivocating_leaves,
+        )?;
         Ok(store)
     }
 
@@ -1711,7 +1776,8 @@ impl KeyStore {
 
     /// Lock, load + merge + repair every replica, apply `f`, write the result everywhere.
     fn transact<R>(&self, f: impl FnOnce(&mut State) -> Result<R, Error>) -> Result<R, Error> {
-        self.transact_inner(f, &[], &BTreeSet::new(), false)
+        let none = BTreeSet::new();
+        self.transact_inner(f, &[], &Retire { all: &none, destroyed: &none }, false)
     }
 
     /// `transact`, rewriting the replicas in `repair` if they have no state file (any other
@@ -1721,9 +1787,10 @@ impl KeyStore {
         &self,
         f: impl FnOnce(&mut State) -> Result<R, Error>,
         repair: &[PathBuf],
-        retire: &BTreeSet<String>,
+        retire: &Retire<'_>,
         burn_equivocating_leaves: bool,
     ) -> Result<R, Error> {
+        let Retire { all: retire, destroyed } = *retire;
         let mut warnings = self.inner.lock().unwrap_or_else(|e| e.into_inner());
         // Replicas being retired: locked in the same sorted pass as the configured ones (no
         // lock-order deadlock between keys sharing directories, Phase 8 second review A4),
@@ -1743,10 +1810,16 @@ impl KeyStore {
         // merged (more burnt, never less; a conflict is Equivocation), so retiring an intact
         // witness can never lose its bindings (second review A2).
         let mut evidence = loaded.clone();
+        // Retiring directories that hold neither this key's state file nor its tombstone.
+        let mut nothing_found = Vec::new();
         for d in &retiring {
+            let found = self.load_dir(d)?;
+            if matches!(found, Ok(None)) {
+                nothing_found.push(d.clone());
+            }
             // A tombstone (a retire interrupted before the new replica set was written)
             // holds nothing more.
-            evidence.push(self.load_dir(d)?.unwrap_or(None));
+            evidence.push(found.unwrap_or(None));
         }
         let (mut st, newly_burnt) = merge(&evidence, burn_equivocating_leaves)?;
         // Every replica any file records as a former primary. `st.primaries` is `None` if a
@@ -1826,6 +1899,28 @@ impl KeyStore {
                 present: present(),
             });
         }
+        // R2 (`docs/phase8-r2-design.md`): a plain retire needs this key's state file or its
+        // tombstone in the directory, or the directory is not the replica (an unmounted
+        // disk's mount point) and marking it would leave the replica unmarked. A tombstone
+        // counts: a retire interrupted after its tombstones is retried. A retire as destroyed
+        // needs the opposite. Checked under the locks, after the checks above, before any
+        // write.
+        let mut retired_as_destroyed = Vec::new();
+        for d in &retiring {
+            let empty = nothing_found.contains(d);
+            if destroyed.contains(d.to_str().unwrap_or_default()) {
+                if !empty {
+                    return Err(Error::InvalidArgument(format!(
+                        "{} (to retire as destroyed) holds this key's state file or tombstone: \
+                         it is reachable, so retire it with --retire-replica",
+                        d.display()
+                    )));
+                }
+                retired_as_destroyed.push(d.clone());
+            } else if empty {
+                return Err(Error::RetireNoEvidence { replica: d.clone() });
+            }
+        }
         let dropped: Vec<PathBuf> = st
             .replicas
             .iter()
@@ -1893,6 +1988,10 @@ impl KeyStore {
         if !newly_burnt.is_empty() {
             warnings.push(Warning::EquivocatingLeavesBurnt { leaves: newly_burnt });
         }
+        // Reported once the tombstones and the new replica set are written.
+        if !retired_as_destroyed.is_empty() {
+            warnings.push(Warning::RetiredAsDestroyed { replicas: retired_as_destroyed });
+        }
         let before = st.clone();
         let r = f(&mut st)?;
         if st != before {
@@ -1910,6 +2009,14 @@ impl KeyStore {
         }
         Ok(())
     }
+}
+
+/// The replicas an open retires (canonical paths): `all`, of which `destroyed` were named
+/// with [`OpenOptions::retire_destroyed_replicas`].
+#[derive(Clone, Copy)]
+struct Retire<'a> {
+    all: &'a BTreeSet<String>,
+    destroyed: &'a BTreeSet<String>,
 }
 
 /// Exclusive locks on every replica, in sorted path order (no lock-order deadlocks).

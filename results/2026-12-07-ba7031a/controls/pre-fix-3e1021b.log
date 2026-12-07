@@ -1,0 +1,45 @@
+   Compiling pqaa-signer v0.1.0 (<mutant>/rust)
+error[E0560]: struct `pqaa_signer::keystore::OpenOptions` has no field named `retire_destroyed_replicas`
+  --> tests/phase8_r2_mount_point.rs:74:9
+   |
+74 |         retire_destroyed_replicas: v.iter().map(|p| p.to_path_buf()).collect(),
+   |         ^^^^^^^^^^^^^^^^^^^^^^^^^ `pqaa_signer::keystore::OpenOptions` does not have this field
+   |
+   = note: available fields are: `repair_missing_replicas`, `retire_replicas`, `insecure_no_witness`, `burn_equivocating_leaves`
+
+error[E0599]: no variant named `RetireNoEvidence` found for enum `pqaa_signer::keystore::Error`
+   --> tests/phase8_r2_mount_point.rs:117:33
+    |
+117 |         matches!(&r, Err(Error::RetireNoEvidence { replica }) if *replica == p),
+    |                                 ^^^^^^^^^^^^^^^^ variant not found in `pqaa_signer::keystore::Error`
+
+error[E0599]: no variant named `RetireNoEvidence` found for enum `pqaa_signer::keystore::Error`
+   --> tests/phase8_r2_mount_point.rs:137:37
+    |
+137 |     assert!(matches!(&r, Err(Error::RetireNoEvidence { .. })), "{:?}", r.err());
+    |                                     ^^^^^^^^^^^^^^^^ variant not found in `pqaa_signer::keystore::Error`
+
+error[E0560]: struct `pqaa_signer::keystore::OpenOptions` has no field named `retire_destroyed_replicas`
+   --> tests/phase8_r2_mount_point.rs:176:9
+    |
+176 |         retire_destroyed_replicas: vec![w.clone()],
+    |         ^^^^^^^^^^^^^^^^^^^^^^^^^ `pqaa_signer::keystore::OpenOptions` does not have this field
+    |
+    = note: available fields are: `repair_missing_replicas`, `insecure_no_witness`, `burn_equivocating_leaves`
+
+error[E0599]: no variant named `RetireNoEvidence` found for enum `pqaa_signer::keystore::Error`
+   --> tests/phase8_r2_mount_point.rs:210:37
+    |
+210 |     assert!(matches!(&r, Err(Error::RetireNoEvidence { .. })), "{:?}", r.err());
+    |                                     ^^^^^^^^^^^^^^^^ variant not found in `pqaa_signer::keystore::Error`
+
+error[E0599]: no variant named `RetiredAsDestroyed` found for enum `Warning`
+   --> tests/phase8_r2_mount_point.rs:214:40
+    |
+214 |         matches!(&warns[..], [Warning::RetiredAsDestroyed { replicas }] if *replicas == [w2.clone()]),
+    |                                        ^^^^^^^^^^^^^^^^^^ variant not found in `Warning`
+
+Some errors have detailed explanations: E0560, E0599.
+For more information about an error, try `rustc --explain E0560`.
+error: could not compile `pqaa-signer` (test "phase8_r2_mount_point") due to 6 previous errors
+warning: build failed, waiting for other jobs to finish...

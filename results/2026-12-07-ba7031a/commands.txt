@@ -1,0 +1,11 @@
+# Detached worktree of ba7031a (<worktree>).
+cd <worktree>/rust
+cargo fmt --check                                         # > rust-fmt---check.log
+cargo clippy --locked --all-targets -- -D warnings        # > rust-clippy---locked.log
+cargo test --release                                      # > rust-test-release.log
+cargo test --release --features crash-points --target-dir target/crash-points --test kill_boundaries   # > rust-kill-boundaries.log
+# Negative controls, each in a fresh detached worktree of ba7031a (<mutant>):
+python3 controls/mutant-no-evidence-check.py <mutant>      ; cd <mutant>/rust && cargo test --release --no-fail-fast   # > controls/mutant-no-evidence-check.log
+python3 controls/mutant-tombstone-not-evidence.py <mutant> ; cd <mutant>/rust && cargo test --release --no-fail-fast   # > controls/mutant-tombstone-not-evidence.log
+# The new tests against the code before the fix (a detached worktree of 3e1021b with tests/phase8_r2_mount_point.rs from ba7031a):
+cd <mutant>/rust && cargo test --release --no-fail-fast --test phase8_r2_mount_point                                 # > controls/pre-fix-3e1021b.log

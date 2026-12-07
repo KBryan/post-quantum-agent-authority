@@ -1,7 +1,8 @@
 # Review finding R2: a retire must find the replica, not only a directory (design)
 
-Design only, for approval. Nothing in `rust/src/` changes in this PR. Order of work: this design, its model and its
-reproduction; then the implementation, after approval. It refines G3 option A (`docs/phase8-g3-design.md`, PR #68).
+**Approved 2026-12-07 (option B); implemented** (`rust/src/keystore.rs`, `rust/src/main.rs`,
+`rust/tests/phase8_r2_mount_point.rs`). Below is the design as approved, with what the implementation found in §7.
+It refines G3 option A (`docs/phase8-g3-design.md`, PR #68).
 
 ## 1. Finding
 
@@ -125,3 +126,17 @@ paths, more leaves, and copying a state file into a directory by hand (A-ONESTOR
 5. Docs: `rust/README.md` (retire procedure), `docs/phase5-review-findings.md` (G3), `docs/assurance-ledger.md`,
    `docs/threat-model.md`, `docs/authority-properties.md` (A-ONESTORE: the boundary is now an explicit destroyed
    retire, not an empty directory), and `docs/phase8-g3-design.md` (a pointer here).
+
+## 7. Implementation notes
+
+- The evidence check runs after the existing refusals that need the merged state (a retire must name a recorded,
+  unconfigured replica; a recorded witness must survive), and before the first write. So an unrecorded directory is
+  still refused as `InvalidArgument`, and a retire that leaves no surviving witness as `NoSurvivingWitness`.
+- Because of that order, three of the five tests §6 named (`retiring_the_only_witness_is_refused_even_with_the_opt_in`,
+  `review_f1_retire_a_deleted_witness_and_add_one_is_refused`, `review3_former_primary_cannot_vouch_for_a_retire`)
+  pass unchanged: an earlier refusal fires first. Two are adapted (`a_witness_can_be_retired_while_another_survives`,
+  `g3u_recreated_path_is_the_documented_limit`): each asserts `RetireNoEvidence`, then retires as destroyed.
+- "A tombstone counts as evidence" is tested by the existing `crash_during_retirement_of_a_witness` and
+  `crash_during_retirement_keeps_the_retired_evidence` (a crash at every fault point, then the retire repeated) and by
+  `r2_retire_as_destroyed_needs_an_empty_directory`. A mutant that does not count it fails all three.
+

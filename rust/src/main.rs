@@ -38,10 +38,12 @@ usage:
                                    at leaves >= the account's recovery floor; frame/ROTATION.md)
   pqaa pubkey  --dir D [--witness W]...
   pqaa status  --dir D [--witness W]... [--repair-missing-replica R]... [--retire-replica R]...
+               [--retire-destroyed-replica R]...
                [--burn-equivocating-leaves]
   pqaa reserve --dir D [--witness W]... [--for-rotation]
   pqaa sign    --dir D --leaf N --digest 0x<32 bytes> [--witness W]...   (bind, then sign)
   pqaa sync    --dir D --max-used-nonce N [--witness W]... [--repair-missing-replica R]... [--retire-replica R]...
+               [--retire-destroyed-replica R]...
   pqaa frame-hash --tx FILE [--strategy a|b]    (a: EIP-8141 canonical signature hash;
                                                 b: fee-agnostic digest, frame/STRATEGY_B.md)
   pqaa frame-sign --dir D (--tx FILE [--strategy a|b] | --nonce N --sig-hash 0x<32 bytes>)
@@ -61,10 +63,12 @@ usage:
    e.g. a new witness. A recorded replica is repaired only if a recorded witness that was
    never the primary still has its state file; otherwise the key is refused for good)
   (--retire-replica R: drop R, a replica recorded in the state files but no longer configured,
-   e.g. a lost witness. Needs the same surviving witness. R must be reachable: it is
-   overwritten with a tombstone and can never be used again. If its medium is destroyed,
-   create an empty directory at exactly its recorded path first, and only then: if the
-   original survives anywhere, the key forks)
+   e.g. a lost witness. Needs the same surviving witness. R must be reachable and hold this
+   key's state file (or its tombstone): it is overwritten with a tombstone and can never be
+   used again. An empty directory at R, such as an unmounted disk's mount point, is refused)
+  (--retire-destroyed-replica R: as --retire-replica, for a replica whose medium is destroyed.
+   Create an empty directory at exactly its recorded path first; it must hold nothing of this
+   key. Only if no copy of the medium survives anywhere: if it does, the key forks)
   (--burn-equivocating-leaves: when the replicas bind a leaf to two digests (Equivocation),
    burn that leaf on every replica instead of refusing the key; it is never signed again,
    and the output names it with both digests. Needs the same surviving witness. If both
@@ -117,7 +121,8 @@ const FLAGS: &[&str] = &[
     "burn-equivocating-leaves",
     "frame-n0-at-first-signature",
 ];
-const REPEATABLE: &[&str] = &["witness", "repair-missing-replica", "retire-replica"];
+const REPEATABLE: &[&str] =
+    &["witness", "repair-missing-replica", "retire-replica", "retire-destroyed-replica"];
 
 impl Args {
     fn parse(raw: &[String], allowed: &[&str]) -> Result<Self, Fail> {
@@ -190,6 +195,7 @@ fn open(a: &Args) -> Result<KeyStore, Fail> {
     let opts = OpenOptions {
         repair_missing_replicas: a.all("repair-missing-replica"),
         retire_replicas: a.all("retire-replica"),
+        retire_destroyed_replicas: a.all("retire-destroyed-replica"),
         insecure_no_witness: a.flag("insecure-no-witness"),
         burn_equivocating_leaves: a.flag("burn-equivocating-leaves"),
     };
@@ -330,6 +336,7 @@ fn run(argv: &[String]) -> Result<Value, Fail> {
                     "witness",
                     "repair-missing-replica",
                     "retire-replica",
+                    "retire-destroyed-replica",
                     "insecure-no-witness",
                     "burn-equivocating-leaves",
                 ],
@@ -381,6 +388,7 @@ fn run(argv: &[String]) -> Result<Value, Fail> {
                     "max-used-nonce",
                     "repair-missing-replica",
                     "retire-replica",
+                    "retire-destroyed-replica",
                     "insecure-no-witness",
                 ],
             )?;

@@ -29,7 +29,7 @@ in this repository, where the reproduction column says so.
 | C5 | info | AP5, AP8 | Same-block rotation attacks and more `VERIFY` side effects were not covered | fixed (scenarios added) |
 | G2 | high | AP6, one-time use | A rolled-back recovery store passes the "Missing state files" check and signs a recovery leaf twice | **fixed in Phase 8** (R2: a lost replica is repaired only from a surviving witness, else `NoSurvivingWitness`; with G2b, every key kind). Cost: a lost only witness loses the key |
 | G1 | medium | AP6 | Equivocation in a recovery store loses recovery for good | **fixed in Phase 8** (G1-a, opt-in burn) |
-| G3 | medium | one-time use | Copying a key and witness, then retiring the originals while they exist, forks the store | **fixed in Phase 8** (R2 + R3a; unreachable originals by option A: a retire must mark every retired replica). Not closable locally: a whole-host clone, or a path recreated while its original survives (A-ONESTORE) |
+| G3 | medium | one-time use | Copying a key and witness, then retiring the originals while they exist, forks the store | **fixed in Phase 8** (R2 + R3a; unreachable originals by option A: a retire must mark every retired replica; review finding R2: and must find it there). Not closable locally: a whole-host clone, or a surviving medium retired as destroyed (A-ONESTORE) |
 | G5 | medium | AP6 | An attacker can exhaust a recovery tree smaller than the operational tree's nonce count | **fixed in Phase 8** (option 3: the recovery path verifies `Drec`, no nonce or fees); see G5-R |
 | G5-R | low | AP6 (liveness), fees | Under option 3, a rotation whose `rotate` frame fails does not end its epoch, so anyone can replay it at later nonces | **fixed in Phase 8** (option 1: the recovery VERIFY refuses a rotation whose `rotate` would fail); found while fixing G5; reproduction flipped (EELS) |
 | S1 | low | AP7 | Extra empty-`msg` ARBITRARY entries are not committed and can be rewritten by anyone | **fixed in Phase 8**, with S1b (explicit `msg`, strategy B and RB) |
@@ -222,6 +222,17 @@ completes and the original is refused); run against the code before the fix it f
 [MC] `SF_RuleA` holds. A destroyed medium is retired through an empty directory made at its path; if the original
 survives anyway, the store forks (`g3u_recreated_path_is_the_documented_limit`, [MC] `SF_RuleA_Recreate`): with the
 whole-host clone, that is A-ONESTORE's boundary, which no local rule can cross.
+
+**Review finding R2 (Phase 8 stage 2 independent review; fixed, `docs/phase8-r2-design.md`, option B).** Option A
+accepted any directory at the path, so the empty mount point of an unmounted disk was retired and marked silently,
+and the original, mounted again, was unmarked: the fork again, with no deliberate act. Now `--retire-replica DIR`
+also needs this key's state file or its tombstone in `DIR` (`RetireNoEvidence` otherwise, before any replica is
+written), and an empty directory is retired only with `--retire-destroyed-replica DIR`, which warns
+(`RetiredAsDestroyed`). [TEST] `r2_retiring_an_empty_mount_point_is_refused` (flipped from
+`r2_retiring_an_empty_mount_point_forks_the_store`), `r2_retire_as_destroyed_needs_an_empty_directory`,
+`r2_cli_retire_destroyed_replica`; negative controls (mutations, `results/`): skipping the check fails the flipped
+test and four others; not counting a tombstone as evidence fails both crash-retry tests. [MC] `SFE_RuleB` holds;
+`SFE_RuleB_Destroyed` is the boundary.
 
 **Phase 8 independent review.** It found two more ways to reach G2 through retire, which the R2 commit alone left
 open: F1, retiring the lost witness and adding a new one in one open, and F2, a witness retired earlier whose old

@@ -1,6 +1,8 @@
 # Phase 8, the open part of G3: retiring a replica that cannot be reached (design)
 
 **Approved 2026-12-07 (option A); implemented** (`rust/src/keystore.rs`, `rust/tests/phase8_g3_unreachable.rs`). Below is the design as approved.
+Refined by review finding R2 (`docs/phase8-r2-design.md`): a directory at the path must also hold the replica, and the
+"empty directory" route below now needs `--retire-destroyed-replica`.
 
 Design only, for approval. Nothing in `rust/src/` changes in this PR. It builds on #65, the top of the stage-2 stack.
 Order of work: this design, its model and its reproduction; then the implementation, after approval.

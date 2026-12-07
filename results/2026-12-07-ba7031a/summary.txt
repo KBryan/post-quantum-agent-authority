@@ -1,0 +1,7 @@
+cargo fmt --check                exit 0
+cargo clippy -D warnings         exit 0
+cargo test --release             exit 0, 146 passed, 0 failed
+kill_boundaries (crash-points)   exit 0, 4 passed
+M1 mutant-no-evidence-check      exit 101: 5 failed: r2_retiring_an_empty_mount_point_is_refused, r2_retire_as_destroyed_needs_an_empty_directory, r2_cli_retire_destroyed_replica, g3u_recreated_path_is_the_documented_limit, a_witness_can_be_retired_while_another_survives
+M2 mutant-tombstone-not-evidence exit 101: 3 failed: crash_during_retirement_of_a_witness, crash_during_retirement_keeps_the_retired_evidence, r2_retire_as_destroyed_needs_an_empty_directory
+pre-fix (3e1021b) new tests      exit 101: do not compile (no retire_destroyed_replicas, RetireNoEvidence, RetiredAsDestroyed)
