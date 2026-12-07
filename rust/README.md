@@ -573,7 +573,7 @@ pausing build never replaces `target/release/pqaa`).
 | Exhaustion reserve: normal reserves stop at `capacity − 1`; only rotation gets the last leaf | [TEST] | `exhaustion_reserve` |
 | EIP-712 encoder matches the EIP-712 specification's `Mail` example (domain separator, struct hash, digest) | [TEST] KAT | `eip712::tests` |
 | Committed `rust-lms.json` equals the generator's output; CLI `digest` matches the KATs | [TEST] | `tests/vectors_cli.rs` |
-| `rust-lms.json` against **Solidity**: 28 positive sigs pass `LmsVerifier.verifySingleLevel`, 27 negatives fail `verifyHss`, all EIP-712 KATs equal `PQAuthorityAccount.hashTypedData`/`domainSeparator` (2 domains), FFI end-to-end `keygen → digest execute → reserve/sign → execute` succeeds and replay reverts | [TEST] run once, by hand | `xcheck/RustXCheck.t.sol` (see below) |
+| `rust-lms.json` against **Solidity**: 28 positive sigs pass `LmsVerifier.verifySingleLevel`, 27 negatives fail `verifyHss`, all EIP-712 KATs equal `PQAuthorityAccount.hashTypedData`/`domainSeparator` (2 domains), FFI end-to-end `keygen → digest execute → reserve/sign → execute` succeeds and replay reverts | [TEST] CI | `contracts/test/RustXCheck.t.sol` (see below) |
 | EIP-8141 signature hash equals EELS `compute_frame_signature_hash` (`eips/bogota/eip-8141` @ 52ca492) on 11 transactions: PQAA shapes, elided lengths 0/127/128/255/256, explicit `msg`, an EOA-sponsored rotation with an elided secp256k1 entry, max values, many frames, blobs; each of 14 field changes changes the hash | [TEST] differential | `tests/frame_sighash.rs` (vectors: `frame/sighash_vectors.py`) |
 | Strategy B digest (`FrameTx::fee_agnostic_digest`) (v2) equals the Python reference `frame/strategy_b.py` on 20 vectors (other modes and flags, explicit-`msg` entries, blobs, maximum values, 8 frames, secp256k1 and P256 entries); 18 field changes each change it, fee changes do not; a protocol-validated entry's signer, `msg` and scheme change it, its bytes do not; 8 entries the protocol would refuse are refused with the reference's error | [TEST] differential | `tests/frame_strategy_b.rs` (vectors: `frame/strategy_b_vectors.py`) |
 | Frame keys: leaves only in the nonce's window; `K` variants then refusal; retry re-signs with identical bytes and no new leaf; skip ahead burns, never reuses; sync burns only dead windows; `n₀`, range, purpose refusals; params survive reopen; rollback of the primary detected | [TEST] | `tests/frame_keystore.rs` |
@@ -623,11 +623,12 @@ Phase 4 mutations, each made by hand in `rust/`, run, then reverted:
 | `FrameParams::window`: capacity bound `+ 1`; `lo` offset by `nonce >> 63`; `hi = lo + min(K, 3)` | `cargo test --release --test frame_window` | each fails |
 | `FrameParams::window` admits `n = n0 − 1` | as above | passes: equivalent in a release build (the subtraction wraps out of the tree) |
 
-**Solidity cross-check.** `xcheck/RustXCheck.t.sol` is a Foundry test that was run against
-`contracts/` at `10e702d`, with forge 1.10.1, solc 0.8.30, and `FOUNDRY_PROFILE=ffi`. It
-passed 4 of 4. It is kept here rather than in `contracts/test` so that it does not collide
-with the Solidity work. To run it, copy it to `contracts/test/` and build the release
-binary first.
+**Solidity cross-check.** `contracts/test/RustXCheck.t.sol` is a Foundry test that was run
+against `contracts/` at `10e702d`, with forge 1.10.1, solc 0.8.30, and `FOUNDRY_PROFILE=ffi`. It
+passed 4 of 4. It now lives in `contracts/test/`, and CI runs it: the contracts job runs the
+vector tests (`testLmsPositive`, `testLmsNegative`, `testEip712Kats`), and the end-to-end job
+builds the release binary and runs `testFfiEndToEnd` (`PQAA_FFI=true forge test --profile ffi
+--match-test Ffi`). Without `PQAA_FFI` the end-to-end test skips.
 
 ## Performance (measured)
 
