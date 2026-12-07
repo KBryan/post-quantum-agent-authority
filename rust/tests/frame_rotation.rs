@@ -114,7 +114,12 @@ fn recovery_purpose_survives_reopen() {
     let ks = KeyStore::open_dir(dir.path(), &[]).unwrap();
     assert_eq!(
         ks.frame_params(),
-        Some(FrameParams { keys_per_nonce: 1, start_nonce: 0, window_by: WindowBy::RecoveryFloor })
+        Some(FrameParams {
+            keys_per_nonce: 1,
+            start_nonce: 0,
+            window_by: WindowBy::RecoveryFloor,
+            n0_at_first_signature: false
+        })
     );
     let meta = std::fs::read_to_string(dir.path().join("key.json")).unwrap();
     assert!(meta.contains("\"windowBy\": \"recoveryFloor\""), "{meta}");

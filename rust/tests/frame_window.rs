@@ -27,7 +27,12 @@ fn w(n0: u64, k: u32, h: u32, n: u64) -> Option<(u128, u128)> {
 }
 
 fn params(k: u32, n0: u64) -> FrameParams {
-    FrameParams { keys_per_nonce: k, start_nonce: n0, window_by: WindowBy::Nonce }
+    FrameParams {
+        keys_per_nonce: k,
+        start_nonce: n0,
+        window_by: WindowBy::Nonce,
+        n0_at_first_signature: false,
+    }
 }
 
 /// The relation between the implementation and `W` for one input.

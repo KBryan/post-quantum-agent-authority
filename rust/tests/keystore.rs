@@ -604,7 +604,8 @@ fn copied_key_directory_is_refused() {
 }
 
 /// State files written before the replica set was recorded (v1) still open, without a
-/// warning, and are rewritten as v4 (replica set, recorded primaries and the G1 burnt set).
+/// warning, and are rewritten as v5 (replica set, recorded primaries, the G1 burnt set and the
+/// G4 n0).
 #[test]
 fn v1_state_files_are_upgraded() {
     use sha2::{Digest, Sha256};
@@ -613,9 +614,10 @@ fn v1_state_files_are_upgraded() {
     ks.bind_and_sign(n, &d(1)).unwrap();
     let paths = [state_path(&env.primary, &ks), state_path(&env.witness, &ks)];
     drop(ks);
-    // The replica section, the primaries section (the primary only), then the empty burnt
-    // set (v4).
-    let section: usize = 4
+    // The replica section, the primaries section (the primary only), the empty burnt set (v4)
+    // and the unbound n0 (v5, one byte).
+    let section: usize = 1
+        + 4
         + 4
         + [&env.primary, &env.witness]
             .iter()
@@ -626,7 +628,7 @@ fn v1_state_files_are_upgraded() {
         + canon(&env.primary).to_str().unwrap().len();
     for p in &paths {
         let b = std::fs::read(p).unwrap();
-        assert_eq!(&b[..8], b"PQAAST04");
+        assert_eq!(&b[..8], b"PQAAST05");
         let mut v1 = b[..b.len() - 32 - section].to_vec();
         v1[..8].copy_from_slice(b"PQAAST01");
         let sum: [u8; 32] = Sha256::digest(&v1).into();
@@ -636,7 +638,7 @@ fn v1_state_files_are_upgraded() {
     let ks = reopen(&env);
     assert!(ks.take_warnings().is_empty());
     for p in &paths {
-        assert_eq!(&std::fs::read(p).unwrap()[..8], b"PQAAST04", "{}", p.display());
+        assert_eq!(&std::fs::read(p).unwrap()[..8], b"PQAAST05", "{}", p.display());
     }
     assert_eq!(ks.leaf_state(0).unwrap(), LeafState::Bound(d(1)));
     assert_eq!(ks.reserve().unwrap(), 1);

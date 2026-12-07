@@ -585,6 +585,10 @@ impl WindowBy {
     }
 }
 
+fn is_false(b: &bool) -> bool {
+    !*b
+}
+
 /// Binding of a frame-transaction key: `K` leaves per nonce from nonce `n0` for an operational
 /// key. For a recovery key (`windowBy: recoveryFloor`) the window is the account's
 /// `[floor, capacity)`, and `K`, `n0` are unused (1 and 0). `key.json` written before recovery
@@ -593,9 +597,15 @@ impl WindowBy {
 #[serde(rename_all = "camelCase", deny_unknown_fields)]
 pub struct FrameParams {
     pub keys_per_nonce: u32,
+    /// `n0`. Unused (0) when `n0_at_first_signature` is set.
     pub start_nonce: u64,
     #[serde(default, skip_serializing_if = "WindowBy::is_nonce")]
     pub window_by: WindowBy,
+    /// G4 (Phase 8): `n0` is not known at keygen (a key installed by a rotation, which can land
+    /// at any nonce). The first signature binds it to the chain's `n0`, durably and in the same
+    /// write as its leaf, and it never changes after that (the state file holds it, v5).
+    #[serde(default, skip_serializing_if = "is_false")]
+    pub n0_at_first_signature: bool,
 }
 
 impl FrameParams {
@@ -618,6 +628,11 @@ impl FrameParams {
     /// The nonce whose window contains `leaf`, `n0 + ⌊leaf / K⌋`.
     pub fn nonce_of(&self, leaf: u32) -> u64 {
         self.start_nonce + (leaf / self.keys_per_nonce.max(1)) as u64
+    }
+
+    /// These parameters with `n0` set (for a key that binds `n0` at its first signature).
+    pub fn with_start_nonce(self, n0: u64) -> Self {
+        Self { start_nonce: n0, ..self }
     }
 }
 
@@ -670,17 +685,32 @@ mod tests {
 
     #[test]
     fn window_bounds() {
-        let p = FrameParams { keys_per_nonce: 4, start_nonce: 0, window_by: WindowBy::Nonce };
+        let p = FrameParams {
+            keys_per_nonce: 4,
+            start_nonce: 0,
+            window_by: WindowBy::Nonce,
+            n0_at_first_signature: false,
+        };
         assert_eq!(p.window(0, 32), Some((0, 4)));
         assert_eq!(p.window(2, 32), Some((8, 12)));
         assert_eq!(p.window(7, 32), Some((28, 32)));
         assert_eq!(p.window(8, 32), None); // tree exhausted
         assert_eq!(p.window(u64::MAX, 1 << 25), None); // no overflow into range
-        let p = FrameParams { keys_per_nonce: 4, start_nonce: 10, window_by: WindowBy::Nonce };
+        let p = FrameParams {
+            keys_per_nonce: 4,
+            start_nonce: 10,
+            window_by: WindowBy::Nonce,
+            n0_at_first_signature: false,
+        };
         assert_eq!(p.window(9, 32), None); // before the tree was installed
         assert_eq!(p.window(10, 32), Some((0, 4)));
         assert_eq!(p.nonce_of(5), 11);
-        let p = FrameParams { keys_per_nonce: 0, start_nonce: 0, window_by: WindowBy::Nonce };
+        let p = FrameParams {
+            keys_per_nonce: 0,
+            start_nonce: 0,
+            window_by: WindowBy::Nonce,
+            n0_at_first_signature: false,
+        };
         assert_eq!(p.window(0, 32), None);
     }
 

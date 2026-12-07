@@ -85,8 +85,12 @@ const STATE_MAGIC_V2: &[u8; 8] = b"PQAAST02";
 /// as v4.
 const STATE_MAGIC_V3: &[u8; 8] = b"PQAAST03";
 /// State file format v4: v3 plus the leaves burnt because the replicas bound them to two
-/// digests (Phase 8, G1). The mark is sticky: it wins over a binding on any replica.
-const STATE_MAGIC: &[u8; 8] = b"PQAAST04";
+/// digests (Phase 8, G1). The mark is sticky: it wins over a binding on any replica. Still
+/// read; rewritten as v5.
+const STATE_MAGIC_V4: &[u8; 8] = b"PQAAST04";
+/// State file format v5: v4 plus the `n0` a frame key bound at its first signature (Phase 8,
+/// G4), if any.
+const STATE_MAGIC: &[u8; 8] = b"PQAAST05";
 /// A retired replica's state file is overwritten with `RETIRED_MAGIC ‖ keyId` (Phase 8 R3a):
 /// the replica can never be used again, and deleting the file only makes it a lost replica.
 const RETIRED_MAGIC: &[u8; 8] = b"PQAARTRD";
@@ -202,6 +206,20 @@ pub enum Error {
         lo: u32,
         hi: u32,
         next: u32,
+    },
+    /// G4: a frame key whose `n0` is bound at its first signature was asked to sign without
+    /// the chain's `n0` (`frame-sign --n0`), before any signature bound it.
+    StartNonceUnbound,
+    /// G4: the `n0` given is not the key's `n0` (bound at keygen or at the first signature).
+    /// Nothing was signed and no leaf was used.
+    StartNonceMismatch {
+        bound: u64,
+        given: u64,
+    },
+    /// G4: two replicas record different `n0` values for this key. The store refuses.
+    StartNonceConflict {
+        a: u64,
+        b: u64,
     },
     /// A recovery key has no free leaf at or above the account's recovery floor.
     RecoveryExhausted {
@@ -328,6 +346,20 @@ impl fmt::Display for Error {
                 f,
                 "nonce {nonce}: every leaf of its window [{lo}, {hi}) is used (next = {next}); \
                  retransmit a signed variant or rotate"
+            ),
+            Self::StartNonceUnbound => write!(
+                f,
+                "this key binds n0 at its first signature: give the account's n0 (storage slot 2, \
+                 or the Rotated event of the rotation that installed it), once it is final"
+            ),
+            Self::StartNonceMismatch { bound, given } => write!(
+                f,
+                "n0 mismatch: this key's n0 is {bound}, the chain's is {given}; nothing was signed \
+                 (a rotation that landed elsewhere needs another rotation, Phase 5 review G4)"
+            ),
+            Self::StartNonceConflict { a, b } => write!(
+                f,
+                "replicas record different n0 values ({a} and {b}) for this key; refusing to sign"
             ),
             Self::RecoveryExhausted { floor, next, capacity } => write!(
                 f,
@@ -468,6 +500,9 @@ struct State {
     /// Leaves burnt because the replicas bound them to two digests (empty before v4).
     /// Below `next`, and neither reserved nor bound.
     burnt: BTreeSet<u32>,
+    /// The `n0` a frame key bound at its first signature (G4; `None` before v5, and until
+    /// that signature).
+    start_nonce: Option<u64>,
 }
 
 impl State {
@@ -492,7 +527,7 @@ impl State {
 
     /// `magic ‖ keyId ‖ u32 next ‖ u32 #reserved ‖ u32* ‖ u32 #bound ‖ (u32 ‖ digest)*
     /// ‖ u32 #replicas ‖ (u32 len ‖ utf8 path)* ‖ u32 #primaries ‖ (u32 len ‖ utf8 path)*
-    /// ‖ u32 #burnt ‖ u32* ‖ sha256` (v4)
+    /// ‖ u32 #burnt ‖ u32* ‖ u8 has_n0 ‖ (u64 n0)? ‖ sha256` (v5)
     fn encode(&self, key_id: &Digest32) -> Vec<u8> {
         let mut b = Vec::with_capacity(84 + 4 * self.reserved.len() + 36 * self.bound.len());
         b.extend_from_slice(STATE_MAGIC);
@@ -522,6 +557,13 @@ impl State {
         for n in &self.burnt {
             b.extend_from_slice(&n.to_be_bytes());
         }
+        match self.start_nonce {
+            None => b.push(0),
+            Some(n0) => {
+                b.push(1);
+                b.extend_from_slice(&n0.to_be_bytes());
+            }
+        }
         let sum: [u8; 32] = Sha256::digest(&b).into();
         b.extend_from_slice(&sum);
         b
@@ -536,7 +578,8 @@ impl State {
             return Err("checksum mismatch".into());
         }
         let version = match &body[..8] {
-            m if m == STATE_MAGIC => 4,
+            m if m == STATE_MAGIC => 5,
+            m if m == STATE_MAGIC_V4 => 4,
             m if m == STATE_MAGIC_V3 => 3,
             m if m == STATE_MAGIC_V2 => 2,
             m if m == STATE_MAGIC_V1 => 1,
@@ -620,10 +663,19 @@ impl State {
                 burnt.insert(n);
             }
         }
+        let start_nonce = if version >= 5 {
+            match take(&mut off, 1)?[0] {
+                0 => None,
+                1 => Some(u64::from_be_bytes(take(&mut off, 8)?.try_into().expect("8 bytes"))),
+                _ => return Err("bad n0 flag".into()),
+            }
+        } else {
+            None
+        };
         if off != body.len() {
             return Err("trailing bytes".into());
         }
-        Ok(Self { next, reserved, bound, replicas, primaries, burnt })
+        Ok(Self { next, reserved, bound, replicas, primaries, burnt, start_nonce })
     }
 }
 
@@ -638,6 +690,70 @@ fn advance(st: &mut State, target: u32) -> u32 {
     let before = st.reserved.len();
     st.reserved.retain(|&n| n >= target);
     burnt + (before - st.reserved.len()) as u32
+}
+
+/// The allocation of `window_sign`: a digest already bound in `[lo, hi)` is reused,
+/// otherwise `next := max(next, lo)` is bound to `digest`.
+fn allocate(
+    st: &mut State,
+    lo: u32,
+    hi: u32,
+    digest: &Digest32,
+    exhausted: impl Fn(u32) -> Error,
+) -> Result<(u32, bool), Error> {
+    if let Some((&n, _)) = st.bound.range(lo..hi).find(|(_, d)| *d == digest) {
+        return Ok((n, true));
+    }
+    advance(st, lo);
+    if st.next >= hi {
+        return Err(exhausted(st.next));
+    }
+    let n = st.next;
+    // `n = next` is never bound or reserved in a decoded state; check it anyway, so a
+    // fault that points here at a used leaf fails instead of overwriting its binding
+    // (which would be written to every replica, where Equivocation cannot see it).
+    if st.leaf(n) != LeafState::Free {
+        return Err(Error::NotReserved { leaf: n, state: st.leaf(n) });
+    }
+    st.next = n + 1;
+    st.bound.insert(n, *digest);
+    Ok((n, false))
+}
+
+/// The key's `n0` if it is known: from `key.json`, or bound by a first signature (G4).
+fn effective_n0_if_bound(fp: &FrameParams, st: &State) -> Option<u64> {
+    if fp.n0_at_first_signature {
+        st.start_nonce
+    } else {
+        Some(fp.start_nonce)
+    }
+}
+
+/// G4: the `n0` to sign with, checking `given` (the chain's) against the key's, and binding
+/// it if `bind` and the key is an unbound first-signature key with no leaf used.
+fn effective_n0(
+    fp: &FrameParams,
+    st: &mut State,
+    given: Option<u64>,
+    bind: bool,
+) -> Result<u64, Error> {
+    match (effective_n0_if_bound(fp, st), given) {
+        (Some(bound), Some(given)) if bound != given => {
+            Err(Error::StartNonceMismatch { bound, given })
+        }
+        (Some(bound), _) => Ok(bound),
+        (None, None) => Err(Error::StartNonceUnbound),
+        (None, Some(given)) => {
+            // Bound with the first leaf: no leaf of the key can have been used yet. A state
+            // that says otherwise is refused rather than rebound (RotationBind.tla
+            // `RB_Bug_RebindAfterUse`).
+            if !bind || st.next != 0 || !st.reserved.is_empty() || !st.bound.is_empty() {
+                return Err(Error::StartNonceUnbound);
+            }
+            st.start_nonce = Some(given);
+            Ok(given)
+        }
+    }
 }
 
 /// The equivocating leaves a merge burnt, each with two of its digests.
@@ -703,7 +819,17 @@ fn merge(
         acc.extend(s.primaries.as_ref()?.iter().cloned());
         Some(acc)
     });
-    Ok((State { next, reserved, bound, replicas, primaries, burnt }, newly))
+    // G4: a bound n0 wins over none (it was bound with the first leaf, so a replica without
+    // it was rolled back or not yet written); two different values are refused.
+    let mut start_nonce = None;
+    for s in &present {
+        match (start_nonce, s.start_nonce) {
+            (Some(a), Some(b)) if a != b => return Err(Error::StartNonceConflict { a, b }),
+            (None, Some(b)) => start_nonce = Some(b),
+            _ => {}
+        }
+    }
+    Ok((State { next, reserved, bound, replicas, primaries, burnt, start_nonce }, newly))
 }
 
 // ---------------------------------------------------------------------------------------
@@ -845,10 +971,25 @@ impl KeygenOptions {
     }
 
     /// Options for a frame-transaction key: `K` leaves per nonce from nonce `n0`.
+    /// A frame key whose `n0` is bound at its first signature (G4): a key installed by a
+    /// rotation, whose landing nonce is not known at keygen.
+    pub fn frame_n0_at_first_signature(lms: LmsType, ots: OtsType, keys_per_nonce: u32) -> Self {
+        let mut o = Self::frame(lms, ots, keys_per_nonce, 0);
+        if let Some(fp) = o.frame.as_mut() {
+            fp.n0_at_first_signature = true;
+        }
+        o
+    }
+
     pub fn frame(lms: LmsType, ots: OtsType, keys_per_nonce: u32, start_nonce: u64) -> Self {
         Self {
             reserved_tail: 0,
-            frame: Some(FrameParams { keys_per_nonce, start_nonce, window_by: WindowBy::Nonce }),
+            frame: Some(FrameParams {
+                keys_per_nonce,
+                start_nonce,
+                window_by: WindowBy::Nonce,
+                n0_at_first_signature: false,
+            }),
             ..Self::new(lms, ots)
         }
     }
@@ -863,6 +1004,7 @@ impl KeygenOptions {
                 keys_per_nonce: 1,
                 start_nonce: 0,
                 window_by: WindowBy::RecoveryFloor,
+                n0_at_first_signature: false,
             }),
             ..Self::new(lms, ots)
         }
@@ -982,6 +1124,11 @@ impl KeyStore {
                 return Err(Error::InvalidArgument(
                     "a frame-transaction key has no rotation reserve (reserved tail must be 0)"
                         .into(),
+                ));
+            }
+            if fp.n0_at_first_signature && fp.start_nonce != 0 {
+                return Err(Error::InvalidArgument(
+                    "a key that binds n0 at its first signature takes no start nonce".into(),
                 ));
             }
             if fp.window(fp.start_nonce, capacity).is_none() {
@@ -1355,9 +1502,39 @@ impl KeyStore {
     /// skipped become burnt) and `next` is bound to `digest` in one durable write, before the
     /// signature is produced. Returns `(leaf, signature, reused)`.
     pub fn frame_sign(&self, nonce: u64, digest: &Digest32) -> Result<(u32, Vec<u8>, bool), Error> {
+        self.frame_sign_with_n0(nonce, None, digest)
+    }
+
+    /// [`KeyStore::frame_sign`] given the chain's `n0` (storage slot 2 of the account), G4.
+    /// A key bound at keygen refuses an `n0` other than its own, before using any leaf. A key
+    /// that binds `n0` at its first signature ([`FrameParams::n0_at_first_signature`]) binds
+    /// it to `n0` in the same durable write as that signature's leaf, and refuses any other
+    /// value after that; without an `n0` it refuses until bound ([`Error::StartNonceUnbound`]).
+    pub fn frame_sign_with_n0(
+        &self,
+        nonce: u64,
+        n0: Option<u64>,
+        digest: &Digest32,
+    ) -> Result<(u32, Vec<u8>, bool), Error> {
         let fp = self.require_frame("frame-sign", WindowBy::Nonce)?;
-        let (lo, hi) = fp.window(nonce, self.capacity()).ok_or(Error::NonceOutOfRange { nonce })?;
-        self.window_sign(lo, hi, digest, |next| Error::NonceWindowExhausted { nonce, lo, hi, next })
+        let capacity = self.capacity();
+        let (leaf, reused) = self.transact(|st| {
+            let eff = effective_n0(&fp, st, n0, true)?;
+            let fp = fp.with_start_nonce(eff);
+            let (lo, hi) = fp.window(nonce, capacity).ok_or(Error::NonceOutOfRange { nonce })?;
+            allocate(st, lo, hi, digest, |next| Error::NonceWindowExhausted { nonce, lo, hi, next })
+        })?;
+        Ok((leaf, self.sign(leaf, digest)?, reused))
+    }
+
+    /// The key's `n0`: from `key.json`, or as bound at the first signature (G4). `None` while
+    /// a first-signature key is unbound; `None` for a non-frame key.
+    pub fn frame_start_nonce(&self) -> Result<Option<u64>, Error> {
+        match self.frame {
+            Some(fp) if fp.n0_at_first_signature => self.transact(|st| Ok(st.start_nonce)),
+            Some(fp) => Ok(Some(fp.start_nonce)),
+            None => Ok(None),
+        }
     }
 
     /// [`KeyStore::frame_sign`] for a recovery key of `PqaaFrameAccountR`: the window is
@@ -1386,25 +1563,7 @@ impl KeyStore {
         digest: &Digest32,
         exhausted: impl Fn(u32) -> Error,
     ) -> Result<(u32, Vec<u8>, bool), Error> {
-        let (leaf, reused) = self.transact(|st| {
-            if let Some((&n, _)) = st.bound.range(lo..hi).find(|(_, d)| *d == digest) {
-                return Ok((n, true));
-            }
-            advance(st, lo);
-            if st.next >= hi {
-                return Err(exhausted(st.next));
-            }
-            let n = st.next;
-            // `n = next` is never bound or reserved in a decoded state; check it anyway, so a
-            // fault that points here at a used leaf fails instead of overwriting its binding
-            // (which would be written to every replica, where Equivocation cannot see it).
-            if st.leaf(n) != LeafState::Free {
-                return Err(Error::NotReserved { leaf: n, state: st.leaf(n) });
-            }
-            st.next = n + 1;
-            st.bound.insert(n, *digest);
-            Ok((n, false))
-        })?;
+        let (leaf, reused) = self.transact(|st| allocate(st, lo, hi, digest, exhausted))?;
         Ok((leaf, self.sign(leaf, digest)?, reused))
     }
 
@@ -1414,9 +1573,13 @@ impl KeyStore {
     /// Use a final nonce to avoid burning a window a reorg could bring back.
     pub fn frame_sync(&self, account_nonce: u64) -> Result<u32, Error> {
         let fp = self.require_frame("frame-sync", WindowBy::Nonce)?;
-        let dead = account_nonce.saturating_sub(fp.start_nonce) as u128 * fp.keys_per_nonce as u128;
-        let target = dead.min(self.capacity() as u128) as u32;
-        self.transact(|st| Ok(advance(st, target)))
+        let capacity = self.capacity();
+        self.transact(|st| {
+            // An unbound first-signature key has used no leaf: nothing is dead yet.
+            let Some(n0) = effective_n0_if_bound(&fp, st) else { return Ok(0) };
+            let dead = account_nonce.saturating_sub(n0) as u128 * fp.keys_per_nonce as u128;
+            Ok(advance(st, dead.min(capacity as u128) as u32))
+        })
     }
 
     /// [`KeyStore::frame_sync`] for a recovery key: every leaf below the account's recovery
@@ -1746,6 +1909,7 @@ mod tests {
             replicas: BTreeSet::new(),
             primaries: Some(BTreeSet::new()),
             burnt: BTreeSet::new(),
+            start_nonce: None,
         }
     }
 
@@ -1760,25 +1924,25 @@ mod tests {
         let mut s = with_replicas(st(4, &[3], &[(1, 7)]), &["/a/p", "/b/w"]);
         s.primaries = Some(BTreeSet::from(["/a/p".to_string()]));
         assert_eq!(State::decode(&s.encode(&k), &k, 32).unwrap(), s);
-        // v1, v2 and v3 files are the v4 encoding without the trailing sections (all empty
-        // here: 4 bytes each), under their own magic. v1 and v2 record no roles.
-        let v4 = st(4, &[3], &[(1, 7)]).encode(&k);
+        // v1 to v4 files are the v5 encoding without the trailing sections (empty here: 4
+        // bytes each, and 1 byte for v5's unbound n0), under their own magic. v1 and v2
+        // record no roles.
+        let v5 = st(4, &[3], &[(1, 7)]).encode(&k);
         let older = |magic: &[u8; 8], cut: usize| {
-            let mut b = v4[..v4.len() - 32 - cut].to_vec();
+            let mut b = v5[..v5.len() - 32 - cut].to_vec();
             b[..8].copy_from_slice(magic);
             let sum: [u8; 32] = Sha256::digest(&b).into();
             b.extend_from_slice(&sum);
             b
         };
         let no_roles = State { primaries: None, ..st(4, &[3], &[(1, 7)]) };
-        assert_eq!(State::decode(&older(STATE_MAGIC_V1, 12), &k, 32).unwrap(), no_roles);
-        assert_eq!(State::decode(&older(STATE_MAGIC_V2, 8), &k, 32).unwrap(), no_roles);
-        assert_eq!(
-            State::decode(&older(STATE_MAGIC_V3, 4), &k, 32).unwrap(),
-            st(4, &[3], &[(1, 7)])
-        );
+        assert_eq!(State::decode(&older(STATE_MAGIC_V1, 13), &k, 32).unwrap(), no_roles);
+        assert_eq!(State::decode(&older(STATE_MAGIC_V2, 9), &k, 32).unwrap(), no_roles);
+        for (magic, cut) in [(STATE_MAGIC_V3, 5), (STATE_MAGIC_V4, 1)] {
+            assert_eq!(State::decode(&older(magic, cut), &k, 32).unwrap(), st(4, &[3], &[(1, 7)]));
+        }
         // Unsorted, duplicate or empty replica paths are rejected.
-        let v2 = older(STATE_MAGIC_V2, 8);
+        let v2 = older(STATE_MAGIC_V2, 9);
         let with_paths = |paths: &[&str]| {
             let mut b = v2[..v2.len() - 32 - 4].to_vec();
             b.extend_from_slice(&(paths.len() as u32).to_be_bytes());
@@ -1874,14 +2038,39 @@ mod tests {
         ] {
             assert!(State::decode(&bad.encode(&k), &k, 32).is_err(), "{bad:?}");
         }
-        // Unsorted: swap the two entries of [0, 4] in the encoding.
+        // Unsorted: swap the two entries of [0, 4] in the encoding (before v5's n0 byte).
         let mut b = s.encode(&k);
-        let end = b.len() - 32;
+        let end = b.len() - 32 - 1;
         b[end - 8..end].copy_from_slice(&[0, 0, 0, 4, 0, 0, 0, 0]);
-        let body = b[..end].to_vec();
+        let body = b[..end + 1].to_vec();
         let sum: [u8; 32] = Sha256::digest(&body).into();
-        b[end..].copy_from_slice(&sum);
+        b[end + 1..].copy_from_slice(&sum);
         assert!(State::decode(&b, &k, 32).is_err());
+    }
+
+    #[test]
+    fn v5_start_nonce_roundtrip_and_merge() {
+        let k = [3u8; 32];
+        let bound = State { start_nonce: Some(7), ..st(2, &[], &[(0, 1)]) };
+        assert_eq!(State::decode(&bound.encode(&k), &k, 32).unwrap(), bound);
+        let unbound = st(0, &[], &[]);
+        assert_eq!(State::decode(&unbound.encode(&k), &k, 32).unwrap(), unbound);
+        // A flag byte other than 0 or 1 is refused.
+        let mut b = unbound.encode(&k);
+        let flag = b.len() - 33;
+        b[flag] = 2;
+        let body = b[..flag + 1].to_vec();
+        let sum: [u8; 32] = Sha256::digest(&body).into();
+        b[flag + 1..].copy_from_slice(&sum);
+        assert!(State::decode(&b, &k, 32).is_err());
+        // Merge: a bound n0 wins over none (a rolled-back replica); two values are refused.
+        let (m, _) = merge(&[Some(unbound.clone()), Some(bound.clone())], false).unwrap();
+        assert_eq!(m.start_nonce, Some(7));
+        let other = State { start_nonce: Some(8), ..bound.clone() };
+        assert!(matches!(
+            merge(&[Some(bound), Some(other)], false),
+            Err(Error::StartNonceConflict { a: 7, b: 8 })
+        ));
     }
 
     #[test]

@@ -32,6 +32,8 @@ usage:
   pqaa keygen  --dir D --witness W [--witness W]... [--lms H10] [--ots W4] [--reserved-tail N]
                [--frame-k K [--frame-n0 N]]   (an EIP-8141 frame-transaction key: K leaves
                                                per nonce from nonce N; no rotation reserve)
+               [--frame-k K --frame-n0-at-first-signature]   (n0 not known yet: a key that a
+                                               rotation will install; frame-sign --n0 binds it)
                [--recovery]       (a recovery key of PqaaFrameAccountR: signs rotations only,
                                    at leaves >= the account's recovery floor; frame/ROTATION.md)
   pqaa pubkey  --dir D [--witness W]...
@@ -43,7 +45,10 @@ usage:
   pqaa frame-hash --tx FILE [--strategy a|b]    (a: EIP-8141 canonical signature hash;
                                                 b: fee-agnostic digest, frame/STRATEGY_B.md)
   pqaa frame-sign --dir D (--tx FILE [--strategy a|b] | --nonce N --sig-hash 0x<32 bytes>)
-                  [--witness W]...
+                  [--n0 N] [--witness W]...   (N: the account's n0, storage slot 2. Checked
+                                      against the key's n0 before any leaf is used; the first
+                                      signature of a --frame-n0-at-first-signature key binds it.
+                                      Give it once the rotation that set it is final)
   pqaa frame-sign --dir D --recovery-floor F (--tx FILE | --sig-hash 0x<32 bytes>)
                   [--witness W]...   (a recovery key: F is the account's storage slot 5; the
                                       transaction must be a rotation)
@@ -101,8 +106,13 @@ struct Args {
     flags: Vec<String>,
 }
 
-const FLAGS: &[&str] =
-    &["for-rotation", "recovery", "insecure-no-witness", "burn-equivocating-leaves"];
+const FLAGS: &[&str] = &[
+    "for-rotation",
+    "recovery",
+    "insecure-no-witness",
+    "burn-equivocating-leaves",
+    "frame-n0-at-first-signature",
+];
 const REPEATABLE: &[&str] = &["witness", "repair-missing-replica", "retire-replica"];
 
 impl Args {
@@ -210,8 +220,13 @@ fn key_info(ks: &KeyStore) -> Value {
         "signatureLength": lms::hss1_sig_len(pk.lms, pk.ots),
     });
     if let Some(fp) = ks.frame_params() {
-        v["frame"] = json!({"keysPerNonce": fp.keys_per_nonce, "startNonce": fp.start_nonce,
+        // A first-signature key's n0 is null until its first signature binds it (G4).
+        let n0 = ks.frame_start_nonce().ok().flatten();
+        v["frame"] = json!({"keysPerNonce": fp.keys_per_nonce, "startNonce": n0,
                             "windowBy": fp.window_by});
+        if fp.n0_at_first_signature {
+            v["frame"]["n0AtFirstSignature"] = json!(true);
+        }
     }
     v
 }
@@ -246,6 +261,7 @@ fn run(argv: &[String]) -> Result<Value, Fail> {
                     "reserved-tail",
                     "frame-k",
                     "frame-n0",
+                    "frame-n0-at-first-signature",
                     "recovery",
                     "insecure-no-witness",
                 ],
@@ -259,8 +275,19 @@ fn run(argv: &[String]) -> Result<Value, Fail> {
                     "--recovery makes a recovery key; it takes no --frame-k or --frame-n0",
                 ));
             }
+            let later = a.flag("frame-n0-at-first-signature");
+            if later && (a.get("frame-n0").is_some() || a.get("frame-k").is_none()) {
+                return Err(usage(
+                    "--frame-n0-at-first-signature needs --frame-k and takes no --frame-n0",
+                ));
+            }
             let mut o = match a.get("frame-k") {
                 None if a.flag("recovery") => KeygenOptions::recovery(lms, ots),
+                Some(_) if later => KeygenOptions::frame_n0_at_first_signature(
+                    lms,
+                    ots,
+                    a.uint("frame-k", 32)? as u32,
+                ),
                 Some(_) => {
                     let n0 = if a.get("frame-n0").is_some() { a.uint("frame-n0", 64)? } else { 0 };
                     KeygenOptions::frame(lms, ots, a.uint("frame-k", 32)? as u32, n0)
@@ -373,6 +400,7 @@ fn run(argv: &[String]) -> Result<Value, Fail> {
                     "witness",
                     "tx",
                     "nonce",
+                    "n0",
                     "sig-hash",
                     "strategy",
                     "recovery-floor",
@@ -445,11 +473,12 @@ fn run(argv: &[String]) -> Result<Value, Fail> {
                     )));
                 }
             }
-            let (leaf, sig, reused) = ks.frame_sign(nonce, &digest)?;
+            let n0 = if a.get("n0").is_some() { Some(a.uint("n0", 64)?) } else { None };
+            let (leaf, sig, reused) = ks.frame_sign_with_n0(nonce, n0, &digest)?;
             pause_point("generated");
             Ok(with_warnings(
-                json!({"nonce": nonce, "sigHash": hx(&digest), "leaf": leaf,
-                       "reused": reused, "signature": hx(&sig)}),
+                json!({"nonce": nonce, "n0": ks.frame_start_nonce()?, "sigHash": hx(&digest),
+                       "leaf": leaf, "reused": reused, "signature": hx(&sig)}),
                 &ks,
             ))
         }
@@ -490,7 +519,8 @@ fn run(argv: &[String]) -> Result<Value, Fail> {
             }
             Ok(with_warnings(
                 json!({"data": hx(&pqaa_signer::frame::rotate_data(&pk)),
-                       "startNonce": fp.map(|f| f.start_nonce)}),
+                       "startNonce": ks.frame_start_nonce()?,
+                       "n0AtFirstSignature": fp.is_some_and(|f| f.n0_at_first_signature)}),
                 &ks,
             ))
         }
