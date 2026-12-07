@@ -194,7 +194,7 @@ def mempool_refused(node: ne.Node, spec: dict) -> bool:
         sp = erot.sponsor_frame(target=p["sponsor"])
         if p["rotation"]:
             key, q = erot.R, 0
-            frames = [erot.verify_frame(erot.RECOVERY_TAG, flags=2, gas=erot.SPONSORED_VERIFY_GAS), sp,
+            frames = [erot.verify_frame(erot.REC, flags=2, gas=erot.SPONSORED_VERIFY_GAS), sp,
                       erot.self_frame(erot.rotate_data(erot.T1))]
         else:
             key, q = erot.T0, 4
@@ -381,8 +381,9 @@ def exhaustion(node: ne.Node, spec: dict) -> bool:
     def op(acct, key, q, nonce):
         return erot.op_tx(key, q, nonce, chain_id=nr.CHAIN_ID, sender=acct)
 
-    def rot(acct, q, nonce, new):
-        return erot.rot_tx(erot.R, q, nonce, erot.rotate_data(new), chain_id=nr.CHAIN_ID, sender=acct)
+    def rot(acct, q, nonce, new, retiring=erot.T0):
+        return erot.rot_tx(erot.R, q, nonce, erot.rotate_data(new), chain_id=nr.CHAIN_ID, sender=acct,
+                           retiring=erot.word0(retiring))
 
     a = EXH_OP_ACCOUNT
     b7 = block("operational: T0 nonce 7, leaf 31 (last leaf of the last window)", g, [op(a, erot.T0, 31, 7)])
@@ -395,7 +396,7 @@ def exhaustion(node: ne.Node, spec: dict) -> bool:
     block("recovery: leaf 30, below the floor 31", g, [rot(r, 30, 1, erot.T1)], expect="invalid")
     r1 = block("recovery: leaf 31, the tree's last, rotates T0 -> T1 (floor becomes 32)", g, [rot(r, 31, 1, erot.T1)])
     block("recovery: leaf 31 again, for T1 -> T2 (below the floor 32; no leaf left)", r1.hash,
-          [rot(r, 31, 2, erot.T2)], expect="invalid")
+          [rot(r, 31, 2, erot.T2, retiring=erot.T1)], expect="invalid")
     block("recovery: the account still works with T1 (n0 = 2)", r1.hash, [op(r, erot.T1, 0, 2)])
     ne.write("exhaustion", steps)
     bad = [x["step"] for x in steps if not x["ok"]]
@@ -539,7 +540,7 @@ def rust_signer(node: ne.Node, spec: dict) -> bool:
         rc, rd = pqaa("frame-rotate-data", "--dir", dirs[new][0], "--witness", dirs[new][1])
         assert rc == 0, rd
         return [{"mode": 1, "flags": 3, "target": None, "executionGas": er.VERIFY_GAS_LIMIT, "stateGas": 0,
-                 "value": "0x0", "data": "0x" + erot.RECOVERY_TAG.hex()},
+                 "value": "0x0", "data": "0x" + erot.REC.hex()},
                 {"mode": 2, "flags": 0, "target": None, "executionGas": erot.ROTATE_GAS,
                  "stateGas": erot.ROTATE_STATE_GAS, "value": "0x0", "data": rd["data"]}]
 
@@ -557,7 +558,8 @@ def rust_signer(node: ne.Node, spec: dict) -> bool:
         print("  pqaa", json.dumps(signed[-1]))
         return t, out
 
-    rec = ("--recovery-floor", 0)
+    # Every rotation below retires T0 (slot 0 on each branch): Drec names it (G5 option 3).
+    rec = ("--recovery-floor", 0, "--retiring-key", "0x" + _word0(k["T0"]).to_bytes(32, "big").hex())
     # Branch A: T0 nonce 1, rotation T0 -> T1 at nonce 2 (R leaf 0), T1 nonce 3.
     t_a1, _ = sign("T0", 1, op_frames())
     a1 = block("A1: T0 nonce 1 (pqaa leaf 4)", g, [t_a1])
@@ -585,15 +587,19 @@ def rust_signer(node: ne.Node, spec: dict) -> bool:
     t_c2, _ = sign("T0", 2, op_frames())
     c2 = block("C2: T0 nonce 2 (pqaa leaf 8)", a1.hash, [t_c2])
     block("C3: the nonce 2 rotation on C (nonce used)", c2.hash, [t_rot], expect="invalid")
+    # G5 option 3: the same rotation at nonce 3 is the same Drec, so the store re-signs leaf 0 and
+    # returns A2's bytes (before, nonce 3 was a new canonical hash and took recovery leaf 1).
     t_rot3, o_rot3 = sign("R", 3, rot_frames("T1"), extra=rec)
-    c3 = block("C3: a new rotation to T1 at nonce 3 (pqaa recovery leaf 1)", c2.hash, [t_rot3])
+    same3 = o_rot3["signature"] == o_rot["signature"] and o_rot3["reused"] and o_rot3["leaf"] == o_rot["leaf"] == 0
+    steps.append(dict(step="pqaa: the rotation moved to nonce 3 is recovery leaf 0 again, A2's bytes", ok=same3))
+    c3 = block("C3: the same rotation to T1 at nonce 3 (pqaa recovery leaf 0, A2's bytes)", c2.hash, [t_rot3])
     t_c4, o_c4 = sign("T1", 4, op_frames())
     block("C4: T1 nonce 4; pqaa uses n0 = 3 from key.json, the account has n0 = 4 after C3",
           c3.hash, [t_c4], expect="invalid",
           note="liveness, not safety: a reorg that moves a rotation to another nonce leaves the new key's n0 wrong")
     # Branch D from C2: rotate to T1b, whose key.json says n0 = 4.
     t_rot4, _ = sign("R", 3, rot_frames("T1b"), extra=rec)
-    d3 = block("D3: rotation to T1b at nonce 3 (pqaa recovery leaf 2)", c2.hash, [t_rot4])
+    d3 = block("D3: rotation to T1b at nonce 3 (another Drec: pqaa recovery leaf 1)", c2.hash, [t_rot4])
     t_d4, _ = sign("T1b", 4, op_frames())
     d4 = block("D4: T1b nonce 4 (pqaa leaf 0)", d3.hash, [t_d4])
     # Fee variants of nonce 5 from the T1b store: two leaves of the window, at most one included.
@@ -632,8 +638,9 @@ def same_block(node: ne.Node, spec: dict) -> bool:
     def op(key, q, nonce):
         return erot.op_tx(key, q, nonce, chain_id=nr.CHAIN_ID, sender=a)
 
-    def rot(q, nonce, new):
-        return erot.rot_tx(erot.R, q, nonce, erot.rotate_data(new), chain_id=nr.CHAIN_ID, sender=a)
+    def rot(q, nonce, new, retiring=erot.T0):
+        return erot.rot_tx(erot.R, q, nonce, erot.rotate_data(new), chain_id=nr.CHAIN_ID, sender=a,
+                           retiring=erot.word0(retiring))
 
     # After a rotation at nonce n, n0 = n + 1: the new tree's window at nonce n + 1 is [0, 4).
     block("rotation (nonce 1), then T0 at nonce 2: the retired tree, same block", g,
@@ -644,13 +651,13 @@ def same_block(node: ne.Node, spec: dict) -> bool:
     block("T0 nonce 1, rotation (nonce 2), T1 nonce 3 (control)", g,
           [op(erot.T0, 4, 1), rot(0, 2, erot.T1), op(erot.T1, 0, 3)])
     block("two rotations with recovery leaf 0 (the second is below the new floor)", g,
-          [rot(0, 1, erot.T1), rot(0, 2, erot.T2)], expect="invalid")
+          [rot(0, 1, erot.T1), rot(0, 2, erot.T2, retiring=erot.T1)], expect="invalid")
     block("two rotations, recovery leaves 0 then 1, then T2 (control)", g,
-          [rot(0, 1, erot.T1), rot(1, 2, erot.T2), op(erot.T2, 0, 3)])
+          [rot(0, 1, erot.T1), rot(1, 2, erot.T2, retiring=erot.T1), op(erot.T2, 0, 3)])
     # A rotation back to a retired tree is a valid transaction whose rotate (SENDER) frame fails:
     # the account keeps T1, on both clients.
     b = block("rotation to T1, then rotation back to T0 (a retired tree): included, its rotate frame fails",
-              g, [rot(0, 1, erot.T1), rot(1, 2, erot.T0)])
+              g, [rot(0, 1, erot.T1), rot(1, 2, erot.T0, retiring=erot.T1)])
     frames = [int(f.status) for f in b.receipt(1).frame_receipts]
     au = _authority(node, chain, b.hash, a)
     steps.append(dict(step="... the second rotate frame failed (EELS) and the account keeps T1 (both clients)",
