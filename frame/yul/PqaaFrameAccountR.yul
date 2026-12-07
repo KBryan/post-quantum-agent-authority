@@ -72,6 +72,7 @@ object "PqaaFrameAccountR" {
             if sigparam(0, 0x02) { revert(0, 0) }
             let len := sigparam(0, 0x03)
             if gt(len, 9328) { revert(0, 0) } // longest single-level signature (H25, W1)
+            refuse_unbound_entries() // S1: no rewritable entries after entry 0
 
             // Admissible leaves: [lo, hi).
             let keySlot := 0
@@ -190,6 +191,7 @@ object "PqaaFrameAccountR" {
             log3(0, 64, 0x2e65e6aca61aaf41446f6cae32875150d3cbef40597eaefa4a2e4d8783d1f654, n0, floor)
         }
 
+        //@include unbound_entries.yul
         //@include lms_mem.yul
     }
 }

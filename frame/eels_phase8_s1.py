@@ -15,8 +15,8 @@ and length, not its bytes (frame/STRATEGY_B.md). So on B and RB an ARBITRARY ent
 explicit msg can be rewritten too. Under A and R the canonical hash commits those bytes.
 
 Every case runs on PqaaFrameAccount (A), PqaaFrameAccountB (B), PqaaFrameAccountR (R) and
-PqaaFrameAccountRB (RB). The S1 and S1b cases assert today's behaviour, so a fix flips them; the
-controls must hold before and after. Exits non-zero if any case differs from its expectation.
+PqaaFrameAccountRB (RB). The S1 cases assert the fix (they asserted "included" before it, commit
+821c064); the S1b cases still assert today's behaviour. The controls hold before and after. Exits non-zero if any case differs from its expectation.
 Phase 5's case A1 (eels_phase5_review.py, account A only) is the original reproduction.
 """
 import pathlib
@@ -42,9 +42,10 @@ NONCE, Q = 1, 4  # K = 4: the window of nonce 1 is [4, 8) (n0 = 0)
 AA, BB = b"\xaa" * 64, b"\xbb" * 64
 EXPLICIT_MSG = b"\x11" * 32
 
-# Today's outcomes. A fix for S1 flips "S1" rows; a fix for S1b flips "S1b" rows.
+# Outcomes. S1 is fixed (frame/yul/unbound_entries.yul): its rows flipped from "included". S1b is
+# not fixed: a fix for it flips the "S1b" rows.
 EXPECT = {
-    "S1": "included",   # the rewritten transaction (empty-msg ARBITRARY entry 1)
+    "S1": "rejected",   # fixed: every account refuses an empty-msg ARBITRARY entry after entry 0
     "S1b": "included",  # the rewritten transaction (explicit-msg ARBITRARY entry 1), B and RB
 }
 

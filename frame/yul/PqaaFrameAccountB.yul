@@ -52,6 +52,7 @@ object "PqaaFrameAccountB" {
             if sigparam(0, 0x02) { revert(0, 0) }
             let len := sigparam(0, 0x03)
             if gt(len, 9328) { revert(0, 0) } // longest single-level signature (H25, W1)
+            refuse_unbound_entries() // S1: no rewritable entries after entry 0
 
             let sig := 0x80
             sigdatacopy(sig, 0, len, 0)
@@ -79,6 +80,7 @@ object "PqaaFrameAccountB" {
         }
 
         //@include fee_agnostic_digest.yul
+        //@include unbound_entries.yul
         //@include lms_mem.yul
     }
 }

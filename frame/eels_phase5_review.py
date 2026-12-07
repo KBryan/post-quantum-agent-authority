@@ -3,8 +3,9 @@
 Run with the EELS virtualenv (see frame/README.md):
     <eels>/.venv/bin/python frame/eels_phase5_review.py
 
-A1 shows finding S1 (an extra empty-msg ARBITRARY entry is not committed and can be rewritten by
-anyone; the account does not read it). The others pin behaviour the existing cases did not cover.
+A1 showed finding S1 (an extra empty-msg ARBITRARY entry is not committed and can be rewritten by
+anyone). Since the Phase 8 fix every account refuses such an entry, so A1 and R6 assert rejection;
+frame/eels_phase8_s1.py covers all four accounts. The others pin behaviour the existing cases did not cover.
 Exits non-zero if any case differs from its expectation.
 """
 import hashlib
@@ -76,8 +77,9 @@ t2 = mk_tx(A, NONCE, [vf(), logf], [FrameSignature(scheme=ARB, signer=er.LmsSign
 assert bytes(t2.signatures[0].signature) == sig0
 r1, r2 = run_a(t1), run_a(t2)
 log_of = lambda r: bytes(r["logs"][0].data).hex()[:8] if r["outcome"] == "included" else None  # noqa: E731
-report("A1_original_entry1", (r1["outcome"], log_of(r1)), ("included", "aaaaaaaa"))
-report("A1_entry1_swapped_by_third_party_same_lms_sig", (r2["outcome"], log_of(r2)), ("included", "bbbbbbbb"),
+# Before the S1 fix: ("included", "aaaaaaaa") and ("included", "bbbbbbbb").
+report("A1_original_entry1", (r1["outcome"], log_of(r1)), ("rejected", None))
+report("A1_entry1_swapped_by_third_party_same_lms_sig", (r2["outcome"], log_of(r2)), ("rejected", None),
        f"tx hashes differ: {t1.hash != t2.hash}")
 
 # A2. Entry 0 with an explicit msg (LMS over that digest) -> rejected
@@ -159,11 +161,11 @@ t = rt.tx(er.LmsSigner(R, 0), 1, [rt.verify_frame(rt.RECOVERY_TAG),
 got, post = run_r([t])
 report("R5_rotate_frame_with_flags3", (got, post[0] == rt.word0(T1)), ([[OK, OK]], True))
 
-# R6. Extra ARBITRARY entry on a rotation (not read by the account) -> included; bytes malleable
+# R6. Extra empty-msg ARBITRARY entry on a rotation -> rejected since the S1 fix (was included, malleable)
 t = rt.tx(er.LmsSigner(R, 0), 1, [rt.verify_frame(rt.RECOVERY_TAG), rt.self_frame(rt.rotate_data(T1))],
           extra_sigs=[FrameSignature(scheme=ARB, signature=b"\x01" * 8)])
 got, post = run_r([t])
-report("R6_extra_arbitrary_entry", got, [[OK, OK]])
+report("R6_extra_arbitrary_entry", got, ["rejected"])
 
 # R7. Recovery leaf from entry 0 explicit msg -> rejected
 d = b"\x24" * 32
