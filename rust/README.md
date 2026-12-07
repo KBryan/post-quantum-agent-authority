@@ -137,7 +137,7 @@ from `key.json` or a witness added with `--witness` was left off, every operatio
 is not taken by the commands that hand out leaves or signatures. A copied key directory
 refuses to open for the same reason (it records the original primary).
 
-Three rules make retiring safe (Phase 8, R2, R3a and G3 option A):
+These rules make retiring safe (Phase 8, R2, R3a, G3 option A and review finding R2):
 
 - **A recorded witness must survive.** Retiring shrinks the set of replicas the store reads,
   so, as for a repair, a recorded witness that stays configured must still have its state
@@ -156,16 +156,25 @@ Three rules make retiring safe (Phase 8, R2, R3a and G3 option A):
   nothing. So a retired witness can never vouch for a later repair (`review_f2_*`,
   `review3_deleting_a_tombstone_*`), and an original store retired from a copy stops at its
   next operation (Phase 5 G3, now `g3_copy_and_retire_is_refused`).
-- **Only a replica the open can mark is retired** (G3 option A, `docs/phase8-g3-design.md`).
-  `--retire-replica DIR` is refused with `RetireUnreachable`, before anything is read or
-  written, unless `DIR` exists. A replica that cannot be reached when it is retired (an
-  unmounted disk, another host) would get no tombstone, and if it came back it would be a
-  second store for the seed (`g3u_retiring_unreachable_originals_is_refused`). Make it
-  reachable and retry. **Only if its medium is destroyed**, create an empty directory at
-  exactly its recorded path (`pqaa status` lists it) and retire that; the open marks it. That
-  `mkdir` is your statement that no copy of the directory survives anywhere: if the original
-  comes back (another host, a disk mounted over the new directory), the key forks, and no
-  local check can see it (`g3u_recreated_path_is_the_documented_limit`; A-ONESTORE).
+- **Only the replica itself is retired** (G3 option A, `docs/phase8-g3-design.md`; review
+  finding R2, `docs/phase8-r2-design.md`). `--retire-replica DIR` is refused with
+  `RetireUnreachable` unless `DIR` exists, and with `RetireNoEvidence` unless it holds this
+  key's state file or its tombstone; no replica is written. A replica that cannot be reached
+  when it is retired (an unmounted disk, another host) would get no tombstone, and if it came
+  back it would be a second store for the seed (`g3u_retiring_unreachable_originals_is_refused`).
+  An empty directory at its path, such as the mount point an unmounted disk leaves behind, is
+  not the replica: marking it would leave the replica unmarked
+  (`r2_retiring_an_empty_mount_point_is_refused`). Make the replica reachable at its path and
+  retry. A tombstone counts, so a retire interrupted after its tombstones completes when it
+  is repeated.
+- **A destroyed medium takes an explicit statement.** Only if its medium is destroyed, create
+  an empty directory at exactly its recorded path (`pqaa status` lists it) and retire it with
+  `--retire-destroyed-replica DIR`. The directory must hold nothing of this key (one that does
+  is reachable: retire it with `--retire-replica`); the open marks it and warns
+  (`RetiredAsDestroyed`). The flag is your statement that no copy of the medium survives
+  anywhere: if the original comes back (another host, a disk mounted over the directory), the
+  key forks, and no local check can see it (`g3u_recreated_path_is_the_documented_limit`;
+  A-ONESTORE).
 - **A former primary is never a witness.** State files (format v3) record every replica ever
   recorded as the primary. Such a replica never counts as the surviving witness, whatever it
   is configured as now: it was not covered by A-MONO when it was the primary
@@ -182,8 +191,8 @@ set) never counts a witness as surviving, so it can neither repair a lost replic
 one (`review2_a3_*`).
 
 **Residuals.**
-- A replica retired through a new empty directory at its path (its medium destroyed, above)
-  is marked only there. If the original medium survives, it must never be used again: destroy
+- A replica retired with `--retire-destroyed-replica` (its medium destroyed, above) is
+  marked only at the directory now at its path. If the original medium survives, it must never be used again: destroy
   it.
 - A former witness whose directory is restored from a backup taken while it was a witness
   has no tombstone. Configured again next to a rolled-back primary whose witness is lost, it
@@ -498,7 +507,7 @@ The crash test catches this (see "Sabotage checks" below).
 
 ## What is tested vs assumed
 
-`cargo test --release` runs 143 tests. G1 and G4 are fixed (Phase 8, G1-a and G4-a): their tests are regression tests (`g1_recovery_equivocation_repaired_by_burning_the_leaf`, `g4_rotation_key_binds_n0_at_its_first_signature`, `tests/phase5_open_findings.rs`). G2, G2b and G3 (for reachable originals) are fixed (Phase 8, R2 and R3a): their tests are regression tests (`g3_copy_and_retire_is_refused`, and the review's `review_f1_*`/`review_f2_*`) (`g2_repair_from_a_rolled_back_primary_is_refused`, `tests/phase8_g2_generalisation.rs`, `tests/phase8_review2.rs`, `tests/phase8_review3.rs`, `tests/phase8_review4.rs`), and `residual_backup_from_before_the_first_witness_is_not_detected` and `review2_a1_residual_restored_former_witness_vouches_for_a_repair` pin the documented residuals. Two bound G3 (`tests/phase8_g3_bounds.rs`): a copy that keeps the original witness fails closed, and a whole-host clone cannot be detected locally. Each property test counts
+`cargo test --release` runs 146 tests. G1 and G4 are fixed (Phase 8, G1-a and G4-a): their tests are regression tests (`g1_recovery_equivocation_repaired_by_burning_the_leaf`, `g4_rotation_key_binds_n0_at_its_first_signature`, `tests/phase5_open_findings.rs`). G2, G2b and G3 (for reachable originals) are fixed (Phase 8, R2 and R3a): their tests are regression tests (`g3_copy_and_retire_is_refused`, and the review's `review_f1_*`/`review_f2_*`) (`g2_repair_from_a_rolled_back_primary_is_refused`, `tests/phase8_g2_generalisation.rs`, `tests/phase8_review2.rs`, `tests/phase8_review3.rs`, `tests/phase8_review4.rs`), and `residual_backup_from_before_the_first_witness_is_not_detected` and `review2_a1_residual_restored_former_witness_vouches_for_a_repair` pin the documented residuals. Two bound G3 (`tests/phase8_g3_bounds.rs`): a copy that keeps the original witness fails closed, and a whole-host clone cannot be detected locally. Each property test counts
 once. The real-process kill tests need a test-only feature and add 4:
 `cargo test --release --features crash-points --target-dir target/crash-points --test kill_boundaries` (its own target directory, so that the
 pausing build never replaces `target/release/pqaa`).

@@ -223,7 +223,8 @@ No claim is [PROOF]. Details are in [assurance-ledger.md](assurance-ledger.md).
   repaired only from a surviving recorded witness (`NoSurvivingWitness` otherwise) [TEST, MC
   `KSR_*`]; a retire needs the same surviving witness (review F1). G3 (fixed by R3a, a retired replica
   that still exists is marked and refused, `ReplicaRetired`, and option A, a replica that cannot be
-  reached cannot be retired, `RetireUnreachable`): `--retire-replica` accepts replicas that still exist, so a copied key
+  reached cannot be retired, `RetireUnreachable`, nor a directory holding nothing of the key, such as an
+  empty mount point, `RetireNoEvidence`, review finding R2): `--retire-replica` accepts replicas that still exist, so a copied key
   and witness become two live stores of one seed (A-ONESTORE broken by the operator).
 
 ### T11. Regenerated signatures (ADV-S, ADV-B) [AP2]

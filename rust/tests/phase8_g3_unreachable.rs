@@ -17,8 +17,10 @@
 //!   nothing is written; with the original reachable, it is marked, and the move completes
 //!   with no leaf handed out twice. Run against the code before the fix, it fails: that is the
 //!   negative control (`results/`).
-//! * `g3u_recreated_path_is_the_documented_limit`: an empty directory made at a detached path
-//!   (the operator's word that the medium is destroyed) is retired and marked; if the original
+//! * `g3u_recreated_path_is_the_documented_limit`: an empty directory at a detached path is
+//!   not the replica, so a plain retire of it is refused (`Error::RetireNoEvidence`, review
+//!   finding R2, `docs/phase8-r2-design.md`). Retired with `retire_destroyed_replicas` (the
+//!   operator's statement that the medium is destroyed), it is marked; if the original
 //!   survives and comes back over it, the store forks. This asserts the UNSAFE behaviour that
 //!   no local rule can change (A-ONESTORE), as `whole_host_clone_is_indistinguishable_locally`
 //!   does.
@@ -62,6 +64,12 @@ fn attach(dirs: &[&PathBuf], away: &Path) {
 fn retire(v: &[&PathBuf]) -> OpenOptions {
     OpenOptions {
         retire_replicas: v.iter().map(|p| p.to_path_buf()).collect(),
+        ..Default::default()
+    }
+}
+fn retire_destroyed(v: &[&PathBuf]) -> OpenOptions {
+    OpenOptions {
+        retire_destroyed_replicas: v.iter().map(|p| p.to_path_buf()).collect(),
         ..Default::default()
     }
 }
@@ -155,11 +163,15 @@ fn g3u_recreated_path_is_the_documented_limit() {
         attach(&[d], &away);
     };
 
-    // The copy retires p and then w, each through a new empty directory at its path.
+    // The copy retires p and then w, each through a new empty directory at its path. A plain
+    // retire finds nothing of the replica there and is refused (R2); the operator states that
+    // the medium is destroyed.
     recreate(&p);
+    let r = KeyStore::open_dir_with(&p2, std::slice::from_ref(&w2), &retire(&[&p]));
+    assert!(matches!(&r, Err(Error::RetireNoEvidence { .. })), "{:?}", r.err());
     drop(
-        KeyStore::open_dir_with(&p2, std::slice::from_ref(&w2), &retire(&[&p]))
-            .expect("retire new p"),
+        KeyStore::open_dir_with(&p2, std::slice::from_ref(&w2), &retire_destroyed(&[&p]))
+            .expect("retire new p as destroyed"),
     );
     let kj = p2.join("key.json");
     let wc = std::fs::canonicalize(&w).unwrap();
@@ -167,13 +179,13 @@ fn g3u_recreated_path_is_the_documented_limit() {
     let s = std::fs::read_to_string(&kj).unwrap();
     std::fs::write(&kj, s.replace(wc.to_str().unwrap(), w2c.to_str().unwrap())).unwrap();
     recreate(&w);
-    drop(KeyStore::open_dir_with(&p2, &[], &retire(&[&w])).expect("retire new w"));
+    drop(KeyStore::open_dir_with(&p2, &[], &retire_destroyed(&[&w])).expect("retire new w"));
     // The originals survived and come back; the copy is away, and its paths are recreated too.
     remount(&p);
     remount(&w);
     recreate(&p2);
     recreate(&w2);
-    let a = KeyStore::open_dir_with(&p, &[], &retire(&[&p2, &w2]))
+    let a = KeyStore::open_dir_with(&p, &[], &retire_destroyed(&[&p2, &w2]))
         .expect("original retires new copies");
     let (la, sa, _) = a.recovery_sign(0, &dg(100)).unwrap();
     drop(a);
@@ -182,7 +194,7 @@ fn g3u_recreated_path_is_the_documented_limit() {
     detach(&[&p, &w], &away);
     let b = KeyStore::open_dir(&p2, &[]).expect("copy opens");
     let (lb, sb, _) = b.recovery_sign(0, &dg(200)).unwrap();
-    assert_eq!((la, lb), (1, 1), "UNSAFE (A-ONESTORE boundary): both stores hand out leaf 1");
+    assert_eq!((la, lb), (1, 1), "UNSAFE (A-ONESTORE boundary, a surviving medium retired as destroyed): both stores hand out leaf 1");
     assert_eq!(leaf(&b, &dg(100), &sa), 1);
     assert_eq!(leaf(&b, &dg(200), &sb), 1);
 }
