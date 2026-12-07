@@ -243,7 +243,10 @@ bounds when `2^h_R − floor > B · 2^h_op / K` and is exhausted otherwise (`RR_
 deployment rule, and recommend private submission of rotations. The re-bid result shows that the rule needs the owner's
 bids per nonce as a factor.
 
-**Options (Phase 8, design only; none chosen or built).** Costs other than gas are [INSP]; gas figures are [ASSUMED]
+**Owner decision (2026-12-06).** Option 3 is the remediation direction, designed together with G4 (Phase 8 stage 2,
+Step 3). Option 1 is the interim measure. Neither is built yet.
+
+**Options (Phase 8, design only).** Costs other than gas are [INSP]; gas figures are [ASSUMED]
 until measured.
 1. **Signer-side sizing and a bid cap.** `pqaa` refuses to prepare an operational key whose nonces times `B` reach the
    recovery leaves left, and `frame-sign --recovery-floor` signs at most `B` bids per nonce. Cost: CLI changes and tests;
