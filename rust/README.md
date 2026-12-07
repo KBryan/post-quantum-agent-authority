@@ -115,7 +115,7 @@ decimal string because for L > 1 it can reach 200 bits.
 | primary | `seed.bin` | `"PQAASD01" ‖ u32 lms ‖ u32 ots ‖ I ‖ SEED` | 0600 |
 | primary | `key.json` | `version` (2), the signing `context`, params, publicKey, keyId, reservedTail, witness paths, and for a frame key `frame: {keysPerNonce, startNonce[, windowBy][, n0AtFirstSignature]}`. Written **last** at keygen | 0644 |
 | primary | `tree.cache` | `"PQAATR01" ‖ u32 lms ‖ I ‖ nodes[1..2^(h+1))` | 0600 |
-| every replica | `state-<keyId>.bin` | `"PQAAST05" ‖ keyId ‖ u32 next ‖ reserved set ‖ bound map ‖ replica set ‖ recorded primaries ‖ burnt set ‖ u8 has_n0 ‖ (u64 n0)? ‖ SHA-256 checksum` (v5, Phase 8 G4: the `n₀` a first-signature frame key bound). v1 (`"PQAAST01"`, no replica set), v2 (`"PQAAST02"`, no recorded primaries), v3 (`"PQAAST03"`, no burnt set) and v4 (`"PQAAST04"`, no `n₀`) are still read and rewritten as v5. In the merge a recorded `n₀` wins over none, and two different values are refused (`StartNonceConflict`) | 0600 |
+| every replica | `state-<keyId>.bin` | `"PQAAST05" ‖ keyId ‖ u32 next ‖ reserved set ‖ bound map ‖ replica set ‖ recorded primaries ‖ burnt set ‖ u8 has_n0 ‖ (u64 n0)? ‖ SHA-256 checksum` (v5, Phase 8 G4: the `n₀` a first-signature frame key bound). v1 (`"PQAAST01"`, no replica set), v2 (`"PQAAST02"`, no recorded primaries), v3 (`"PQAAST03"`, no burnt set) and v4 (`"PQAAST04"`, no `n₀`) are still read and rewritten as v5. In the merge a recorded `n₀` wins over none, and two different values are refused (`StartNonceConflict`), on every open. Two values need two stores for one seed or an edited file; the way out is a recovery rotation to a new key. Do not edit a state file to choose one (review finding R11) | 0600 |
 | every replica | `.pqaa.lock` | `flock` target | |
 
 Witness directories are recorded in `key.json` at keygen, and every later open uses
@@ -307,6 +307,10 @@ as written before recovery keys existed.
 - `frame-sign --tx` with an operational key refuses a transaction whose VERIFY frame on the
   sender carries `RECOVERY_TAG ‖ cap` (64 bytes): R and RB send it to the recovery path, where an
   operational signature never verifies (review finding R7).
+- The recovery output names the floor, the retiring key, the nonce, `Drec`, the leaf and the
+  signature, but not the chain, the account, the fee cap or the new key. `Drec` commits to all
+  of them: check them in the transaction file before signing (compare the `rotate` frame's data
+  with `frame-rotate-data`). Review finding R12, `docs/phase8-r8-r12-notes.md`.
 - `frame-sync --recovery-floor F` burns the leaves below `F` (`recovery_sync`).
 - A recovery key refuses `frame-sign` without `--recovery-floor`, `frame-sync
   --account-nonce`, `reserve`, `sign` and `sync`. An operational frame key refuses
@@ -455,7 +459,12 @@ What to do:
    (`frame/ROTATION.md`). An ERC-1271 master key's `Rotate` is signed by this same store, and
    is available again after the burn.
 5. Until the cause is known, treat the store's consumption record with suspicion: the burn
-   relies on the witness never having been rolled back (A-MONO).
+   relies on the witness never having been rolled back (A-MONO). After the burn, a replica
+   that comes back binding a burnt leaf to some digest is merged without naming it: the leaf
+   stays burnt, and the only sign is a generic `RollbackDetected` or `ReplicasRepaired`
+   warning. Such a digest, above all one other than the two the burn named, is evidence that
+   the leaf may have been signed for it; compare the returning replica's state file before it
+   is rewritten (review finding R8, `docs/phase8-r8-r12-notes.md`).
 
 ### Missing state files
 

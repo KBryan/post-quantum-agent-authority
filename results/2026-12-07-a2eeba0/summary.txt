@@ -1,0 +1,6 @@
+cargo fmt --check               exit 0
+cargo clippy -D warnings        exit 0
+cargo test --release            exit 0, 156 passed, 0 failed (the R10 change is message text only)
+kill_boundaries (crash-points)  exit 0
+TLC outputs on the 2026.12.06.191047 build: 75 (tla/README.md now says 75; it said 59)
+No TLC, EELS or e2e run: nothing they check changed.

@@ -34,6 +34,7 @@ in this repository, where the reproduction column says so.
 | G5-R | low | AP6 (liveness), fees | Under option 3, a rotation whose `rotate` frame fails does not end its epoch, so anyone can replay it at later nonces | **fixed in Phase 8** (option 1: the recovery VERIFY refuses a rotation whose `rotate` would fail); found while fixing G5; reproduction flipped (EELS) |
 | S1 | low | AP7 | Extra empty-`msg` ARBITRARY entries are not committed and can be rewritten by anyone | **fixed in Phase 8**, with S1b (explicit `msg`, strategy B and RB) |
 | G4 | low | AP6 (liveness) | A rotation that lands at another nonce leaves the new key unusable; the documented fix was circular | **fixed in Phase 8** (G4-a, n0 bound at the first signature) |
+| R8–R12 | low/info, info | — | Merge evidence, target encoding, message wording, `n0` conflict, recovery output (independent review) | **documented** (R10's message corrected; R8 and R12 code proposals await approval) |
 | R3 | medium | AP6 (liveness) | A wrong first `--n0` bound a rotation key for good (independent review) | **fixed in Phase 8** (option A: `n0` from the `Rotated` log, checked against the key and the account) |
 | R1 (+R5–R7) | medium | AP6 (liveness) | The signer spent recovery and operational leaves on transactions the account always rejects (independent review) | **fixed in Phase 8** (option A, A1: the signer refuses what the account refuses and it can see) |
 | S2 | info | — | The retired-tree slot formula was written ambiguously | documented |
@@ -456,6 +457,18 @@ naming another key, root, account or event, a removed or failed one, two matches
 with no leaf used. On EELS (`frame/phase8_r3_wrong_n0.py`, flipped): the EELS `Rotated` log binds `n0 = 2` and both of
 the new key's transactions are included. Negative controls (mutations, `results/`). Residual: a fabricated log, or one
 from a block later reorganised out (the operator must take it from a final block).
+
+### R8 to R12 (Phase 8 stage 2 independent review; info; `docs/phase8-r8-r12-notes.md`)
+
+Checked again at `4c13beb` [INSP]; none affects an authority property.
+- **R8 (low/info).** After a G1 burn, a replica that binds a burnt leaf to a digest is merged without naming the
+  digest. Documented; a specific warning is proposed, not made.
+- **R9.** `Drec` holds resolved targets, so an empty target and the sender's address are interchangeable; the
+  transaction hash changes, nothing else. Documented.
+- **R10.** The retire refusals said "No replica was written"; the tree cache may have been rebuilt. Message corrected.
+- **R11.** Two `n0` values refuse the store on every open, with no documented way out. Documented: a recovery rotation.
+- **R12.** The recovery output omits the chain, account, cap and new key. Documented; extra fields are proposed, not
+  made.
 
 ## Smart contract security
 

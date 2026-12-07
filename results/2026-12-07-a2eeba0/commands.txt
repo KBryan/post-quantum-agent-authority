@@ -1,0 +1,8 @@
+# Detached worktree of a2eeba0 (<worktree>).
+cd <worktree>/rust
+cargo fmt --check                                         # > rust-fmt---check.log
+cargo clippy --locked --all-targets -- -D warnings        # > rust-clippy---locked.log
+cargo test --release                                      # > rust-test-release.log
+cargo test --release --features crash-points --target-dir target/crash-points --test kill_boundaries   # > rust-kill-boundaries.log
+# The TLC build list count (tla/README.md):
+cd <worktree>/tla; for f in results/*.out; do head -1 $f; done | grep -c 2026.12.06.191047   # 75
