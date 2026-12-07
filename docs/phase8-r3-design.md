@@ -1,7 +1,8 @@
 # Review finding R3: a key's n0 comes from the rotation that installed it (design)
 
-Design only, for approval. Nothing in `rust/src/` changes in this PR. Order of work: this design, its model and its
-reproduction; then the implementation, after approval.
+**Approved 2026-12-07 (option A; `--rotated-log` takes a log or a receipt); implemented** (`rust/src/frame.rs`
+`rotated_n0`, `rust/src/main.rs`; reproductions flipped). Below is the design as approved, with what the
+implementation found in §7.
 
 ## 1. Finding
 
@@ -157,3 +158,15 @@ Option A already prints the window.
    - `--n0` still binding.
 7. Docs: `rust/README.md`, `frame/ROTATION.md` (the "Once the rotation is final" paragraph), findings, ledger and
    threat model.
+
+## 7. Implementation notes
+
+- `rotated_n0` also refuses a matching log marked `removed` (as `eth_getLogs` reports a reorganised log), a receipt
+  whose `status` is 0, a `Rotated` log whose topics or data have the wrong shape, and an `n0` that does not fit in 64
+  bits. Logs with another topic 0, or naming another key, are skipped, so a whole receipt can be passed.
+- On a bound key, `--rotated-log` is a check like `--n0`; it still needs `--tx`.
+- Usage errors (`--rotated-log` without `--tx`, or with `--n0`) exit with code 2, other refusals with 1.
+- `KeyStore::frame_sign_with_n0` is unchanged: the library still binds from a given `n0`. Only the CLI derives it;
+  its `StartNonceUnbound` message now names `--rotated-log`.
+- No existing test bound through the CLI's `--n0`, so no other test changed.
+

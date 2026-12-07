@@ -34,6 +34,7 @@ in this repository, where the reproduction column says so.
 | G5-R | low | AP6 (liveness), fees | Under option 3, a rotation whose `rotate` frame fails does not end its epoch, so anyone can replay it at later nonces | **fixed in Phase 8** (option 1: the recovery VERIFY refuses a rotation whose `rotate` would fail); found while fixing G5; reproduction flipped (EELS) |
 | S1 | low | AP7 | Extra empty-`msg` ARBITRARY entries are not committed and can be rewritten by anyone | **fixed in Phase 8**, with S1b (explicit `msg`, strategy B and RB) |
 | G4 | low | AP6 (liveness) | A rotation that lands at another nonce leaves the new key unusable; the documented fix was circular | **fixed in Phase 8** (G4-a, n0 bound at the first signature) |
+| R3 | medium | AP6 (liveness) | A wrong first `--n0` bound a rotation key for good (independent review) | **fixed in Phase 8** (option A: `n0` from the `Rotated` log, checked against the key and the account) |
 | R1 (+R5–R7) | medium | AP6 (liveness) | The signer spent recovery and operational leaves on transactions the account always rejects (independent review) | **fixed in Phase 8** (option A, A1: the signer refuses what the account refuses and it can see) |
 | S2 | info | — | The retired-tree slot formula was written ambiguously | documented |
 | G6 | info | AP6 | The sponsor-griefing cost was overstated | documented |
@@ -407,7 +408,7 @@ that run). Liveness only: the fix is another rotation.
 
 **Fixed (Phase 8, G4-a; design in `docs/phase8-g1-g4-design.md` §2, PR #58).** The remediation above was replaced:
 under G5 option 3 the nonce is not known when the rotation is signed. A key made with `keygen
---frame-n0-at-first-signature` has no `n0` until its first `frame-sign --n0 N`, which binds it in the same durable
+--frame-n0-at-first-signature` has no `n0` until its first `frame-sign --n0 N` (since R3: `--rotated-log`, below), which binds it in the same durable
 write as its leaf; any other value is refused after that (`StartNonceMismatch`), and without `--n0` an unbound key
 refuses (`StartNonceUnbound`). A key bound at keygen checks `--n0` and refuses a mismatch before using a leaf. The
 bound `n0` is in the state file (format v5); a bound value wins over none in the merge, and two values are refused.
@@ -439,6 +440,22 @@ account rejects for a reason the signer can see is refused, every one it accepts
 with one slot's state gas after a rotation is refused (A1); through the CLI, no leaf is used. Negative controls
 (mutations, `results/`). Residual: the account's retired trees, a well-formed but wrong `--retiring-key`, the
 sponsor's code and balance, the account's balance, and R4 (EIP-7702 delegation).
+
+### R3 (Phase 8 stage 2 independent review; fixed, `docs/phase8-r3-design.md`, option A): a wrong first `--n0` bound the key for good
+
+- **R3 (medium, availability).** G4-a bound an unbound key's `n0` from its first `frame-sign --n0 N`, checked against
+  nothing. The easy off-by-one, the rotation's own nonce, left every later signature outside the account's window, and
+  the correction was refused: the key was lost until another recovery rotation.
+
+**Fixed.** `--n0` never binds. An unbound key takes its `n0` from `frame-sign --tx T --rotated-log FILE` (a log or a
+receipt): exactly one `Rotated` log must name the key's word and root and come from `T`'s sender, and `n0` is its
+`n0` topic. On a bound key both are checks. The review's other suggestion, the rotation transaction's nonce + 1, is
+unsound under the nonce-free recovery message ([MC] `tla/RotationBindFrom.tla`, `RBF_RotationTx`). [TEST]
+`tests/phase8_r3_wrong_n0.rs` (flipped): `--n0` is refused on an unbound key, the log and the receipt bind, and a log
+naming another key, root, account or event, a removed or failed one, two matches or a malformed file are refused
+with no leaf used. On EELS (`frame/phase8_r3_wrong_n0.py`, flipped): the EELS `Rotated` log binds `n0 = 2` and both of
+the new key's transactions are included. Negative controls (mutations, `results/`). Residual: a fabricated log, or one
+from a block later reorganised out (the operator must take it from a final block).
 
 ## Smart contract security
 

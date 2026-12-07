@@ -33,7 +33,8 @@ usage:
                [--frame-k K [--frame-n0 N]]   (an EIP-8141 frame-transaction key: K leaves
                                                per nonce from nonce N; no rotation reserve)
                [--frame-k K --frame-n0-at-first-signature]   (n0 not known yet: a key that a
-                                               rotation will install; frame-sign --n0 binds it)
+                                               rotation will install; frame-sign --rotated-log
+                                               binds it)
                [--recovery]       (a recovery key of PqaaFrameAccountR: signs rotations only,
                                    at leaves >= the account's recovery floor; frame/ROTATION.md)
   pqaa pubkey  --dir D [--witness W]...
@@ -47,10 +48,14 @@ usage:
   pqaa frame-hash --tx FILE [--strategy a|b]    (a: EIP-8141 canonical signature hash;
                                                 b: fee-agnostic digest, frame/STRATEGY_B.md)
   pqaa frame-sign --dir D (--tx FILE [--strategy a|b] | --nonce N --sig-hash 0x<32 bytes>)
-                  [--n0 N] [--witness W]...   (N: the account's n0, storage slot 2. Checked
-                                      against the key's n0 before any leaf is used; the first
-                                      signature of a --frame-n0-at-first-signature key binds it.
-                                      Give it once the rotation that set it is final)
+                  [--n0 N | --rotated-log FILE] [--witness W]...
+                                     (--rotated-log, with --tx: the Rotated log, or the receipt,
+                                      of the rotation that installed this key, from a final block.
+                                      The first signature of a --frame-n0-at-first-signature key
+                                      binds n0 from it; review finding R3. --n0 N, the account's
+                                      storage slot 2, and --rotated-log on a bound key are checked
+                                      against the key's n0 before any leaf is used; --n0 never
+                                      binds)
   pqaa frame-sign --dir D --recovery-floor F --retiring-key 0x<32 bytes> --tx FILE
                   [--witness W]...   (a recovery key: F is the account's storage slot 5 and
                                       the retiring key its slot 0; the transaction must be a
@@ -413,6 +418,7 @@ fn run(argv: &[String]) -> Result<Value, Fail> {
                     "tx",
                     "nonce",
                     "n0",
+                    "rotated-log",
                     "sig-hash",
                     "strategy",
                     "recovery-floor",
@@ -426,6 +432,15 @@ fn run(argv: &[String]) -> Result<Value, Fail> {
             if a.get("retiring-key").is_some() {
                 return Err(usage("--retiring-key applies to --recovery-floor"));
             }
+            if a.get("n0").is_some() && a.get("rotated-log").is_some() {
+                return Err(usage("give --n0 or --rotated-log, not both"));
+            }
+            if a.get("rotated-log").is_some() && a.get("tx").is_none() {
+                return Err(usage(
+                    "--rotated-log needs --tx: the log's account is checked against its sender",
+                ));
+            }
+            let mut sender = None;
             let (nonce, digest, committed) = match (a.get("tx"), a.get("sig-hash")) {
                 (Some(_), None) => {
                     if a.get("nonce").is_some() {
@@ -465,6 +480,7 @@ fn run(argv: &[String]) -> Result<Value, Fail> {
                             ));
                         }
                     }
+                    sender = Some(tx.sender);
                     (tx.nonce, d, Some(lens))
                 }
                 (None, Some(_)) => {
@@ -490,7 +506,32 @@ fn run(argv: &[String]) -> Result<Value, Fail> {
                     )));
                 }
             }
-            let n0 = if a.get("n0").is_some() { Some(a.uint("n0", 64)?) } else { None };
+            // R3 (docs/phase8-r3-design.md, option A): an unbound key's n0 comes from the
+            // Rotated log that installed it, never from a bare number. On a bound key, --n0 and
+            // --rotated-log are checks.
+            let unbound = matches!(ks.frame_params(), Some(fp) if fp.n0_at_first_signature)
+                && ks.frame_start_nonce()?.is_none();
+            let n0 = match (a.get("n0"), a.get("rotated-log"), sender) {
+                (Some(_), _, _) if unbound => {
+                    return Err(Fail::Run(
+                        "this key's n0 is not bound yet, and --n0 does not bind it: give \
+                         --rotated-log FILE, the Rotated log (or the receipt) of the rotation \
+                         that installed this key, once it is final"
+                            .into(),
+                    ))
+                }
+                (Some(_), _, _) => Some(a.uint("n0", 64)?),
+                (None, Some(path), Some(sender)) => {
+                    let text = std::fs::read_to_string(path)
+                        .map_err(|e| Fail::Run(format!("--rotated-log {path}: {e}")))?;
+                    let v: serde_json::Value = serde_json::from_str(&text)
+                        .map_err(|e| Fail::Run(format!("--rotated-log {path}: {e}")))?;
+                    let n0 = pqaa_signer::frame::rotated_n0(&v, &sender, &ks.lms_public_key())
+                        .map_err(|e| Fail::Run(format!("--rotated-log: {e}")))?;
+                    Some(n0)
+                }
+                _ => None,
+            };
             let (leaf, sig, reused) = ks.frame_sign_with_n0(nonce, n0, &digest)?;
             pause_point("generated");
             Ok(with_warnings(

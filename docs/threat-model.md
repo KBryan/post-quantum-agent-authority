@@ -301,6 +301,8 @@ No claim is [PROOF]. Details are in [assurance-ledger.md](assurance-ledger.md).
   It now refuses, before using a leaf, everything the recovery VERIFY refuses that it can see
   (`docs/phase8-r1-design.md`); what it cannot see (retired trees, balances, a well-formed wrong retiring key) still
   costs that rotation's leaf.
+- *Phase 8 independent review* R3 (fixed): a wrong first `--n0` lost the new operational key until another rotation.
+  Its `n0` now comes from the `Rotated` log naming it (`docs/phase8-r3-design.md`); the log must be from a final block.
 - *Phase 6* [TEST, EELS]: a rotation costs about 0.59 Mgas the first time and about 0.4 Mgas
   after, and adds one account storage slot that is never freed. The recovery tree bounds both:
   at most `2^h_R` rotations (32 at H5).

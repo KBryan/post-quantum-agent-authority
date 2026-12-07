@@ -1,0 +1,49 @@
+{
+ "rotation": {
+  "outcome": "included",
+  "frames": [
+   1,
+   1
+  ],
+  "n0OnChain": 2,
+  "opKeyIsT1": true
+ },
+ "rotatedLog": {
+  "n0Topic": 2,
+  "floorTopic": 1,
+  "keyIsT1": true,
+  "rootIsT1": true
+ },
+ "n0RotationNonce": {
+  "rc": 1,
+  "error": "this key's n0 is not bound yet, and --n0 does not bind it: give --rotated-log FILE, the Rotated log (or the receipt) of the rotation that installed this key, once it is final"
+ },
+ "n0Right": {
+  "rc": 1,
+  "error": "this key's n0 is not bound yet, and --n0 does not bind it: give --rotated-log FILE, the Rotated log (or the receipt) of the rotation that installed this key, once it is final"
+ },
+ "logOtherAccount": {
+  "rc": 1,
+  "error": "--rotated-log: the Rotated log for this key is from 0x00000000000000000000000000000000000000b4, not the transaction's sender 0x9a9a0000000000000000000000000000000000a3"
+ },
+ "boundFromLog": {
+  "n0": 2,
+  "leaf": 0,
+  "outcome": "included",
+  "frames": [
+   1,
+   1
+  ]
+ },
+ "receiptCheck": {
+  "n0": 2,
+  "leaf": 4,
+  "outcome": "included",
+  "frames": [
+   1,
+   1
+  ]
+ },
+ "accountNonceAfter": 4
+}
+R3 fixed: True
