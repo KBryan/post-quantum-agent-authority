@@ -246,6 +246,13 @@ bids per nonce as a factor.
 **Owner decision (2026-12-06).** Option 3 is the remediation direction, designed together with G4 (Phase 8 stage 2,
 Step 3). Option 1 is the interim measure. Neither is built yet.
 
+**Option 3 design (Phase 8, for approval).** `docs/phase8-g5-option3-design.md`: the recovery path verifies `Drec`,
+strategy B's digest with the nonce replaced by the operational key being retired (slot 0) and its own tag, and the
+recovery frame carries a signed fee cap. One recovery signature is then valid at every nonce and fee up to the cap in
+one epoch, and the first rotation to land ends the epoch. [MC] `tla/RecoveryDrec.tla` (`tla/README.md` §18): one leaf
+suffices against more attacker nonces and re-bids (`RD_NonceFree*`); without the retired tree a second signed rotation
+lands later (`RD_Bug_NoEpoch`); today's message exhausts recovery at the same bounds (`RD_Canonical*`).
+
 **Options (Phase 8, design only).** Costs other than gas are [INSP]; gas figures are [ASSUMED]
 until measured.
 1. **Signer-side sizing and a bid cap.** `pqaa` refuses to prepare an operational key whose nonces times `B` reach the

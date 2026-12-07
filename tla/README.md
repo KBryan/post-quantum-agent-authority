@@ -27,8 +27,8 @@ Running a check: `TLA2TOOLS=/path/tla2tools.jar ./run.sh KeyStore KS_AMONO` or
 `results/*.out` records the build:
 - 132 results: `Version 2026.12.03.193208 (rev: 5073dc5)`, the `tla2tools.jar` asset of the TLA+
   v1.8.0 release as of 2026-12-03;
-- 26 results, every `FS_*` configuration of `FrameSigner.tla`, `KS_SINGLE` and the four `RR_*` of
-  `RecoveryRace.tla` (§16): `Version 2026.12.06.191047 (rev: 5073dc5)`, the source build below, kept in the
+- 33 results, every `FS_*` configuration of `FrameSigner.tla`, `KS_SINGLE`, the four `RR_*` of
+  `RecoveryRace.tla` (§16) and the seven `RD_*` of `RecoveryDrec.tla` (§18): `Version 2026.12.06.191047 (rev: 5073dc5)`, the source build below, kept in the
   `tlc-5073dc5` release. The 22 `FS_*` and `KS_SINGLE` results were first produced
   with an earlier build, `2026.12.01.201816 (rev: faafd17)`, and re-run on 2026-12-06. Every one
   reproduced its earlier result: the same verdict and exit code; for the seven that hold, the same
@@ -957,3 +957,42 @@ is not enough (`RR_Rebid`).
 lowers `RecLeaves`); the attacker's own transactions when no rotation is pending (they only use
 up its nonces). The concrete case is on EELS and Nethermind (`frame/eels_phase8_g5.py`,
 `frame/nethermind_g5.py`).
+
+## 18. RecoveryDrec.tla (G5 option 3: a nonce-free recovery message; Phase 8 stage 2, design)
+
+The design is `docs/phase8-g5-option3-design.md` (§17, `KeyStoreG1.tla` and `RotationBind.tla`, is in PR #58). The
+recovery path verifies `Drec`, which leaves out the nonce and the fees (bounded by a signed cap) and names the
+operational tree being retired (slot 0). `RecoveryRace.tla` models today's message only, and `RotationBind.tla` has
+the nonce-free message but no re-bids, no third-party replay and one rotation. So this is a separate module, and no
+recorded result changes. It keeps `RecoveryRace`'s abstraction (one pending transaction per nonce, a higher bid
+replaces it, `MaxBids` bids per nonce, an adversarial builder that includes the pending transaction when it likes),
+and adds:
+
+- signed rotations as records `[q, ep, nn, fee]`: the leaf, the epoch named (slot 0), and for today's message the
+  nonce and bid it was signed for (`nn = {}` is nonce-free);
+- anyone submits any signed rotation that is valid now (`Bid`): once broadcast, its bytes are public;
+- the owner may sign a second, different rotation in an epoch (`OwnerSignAnother`, up to `MaxSigs`);
+- epochs after the first, in which the owner operates the account (`OwnerOp`).
+
+`Valid` mirrors the account: `q ≥ floor`; today's message only at its nonce and bid; with `EpochBound` only in the
+epoch it names. Properties: `RecoveryUsable` (AP6, as in §16, also counting a signed rotation still usable),
+`NoStaleRotation` (every rotation that lands names the tree it retires), `OneRecoveryLeaf`, and `Progress`
+(`<>(epoch ≥ 1)`, under weak fairness of the owner's signing and bids and of inclusion). Configurations are generated
+by `gen_rd.py`. Run with `./run.sh RecoveryDrec <config>`.
+
+| Config | Setting | Expected | Result (TLC 2026.12.06.191047, 2 workers) |
+|---|---|---|---|
+| `RD_NonceFree` | `Drec`; `OpNonces` 3, `RecLeaves` 1, `MaxBids` 2 | holds | **holds** [MC], with `Progress`: 36 distinct states, depth 12 |
+| `RD_NonceFree_L` | `Drec`; 6, 1, 3 | holds | **holds** [MC]: 78 distinct states, depth 18 |
+| `RD_NonceFree_TwoSigs` | `Drec`; two rotations signed in epoch 0 (`MaxSigs` 2, `RecLeaves` 2) | holds | **holds** [MC], including `NoStaleRotation`: 87 distinct states, depth 15 |
+| `RD_Can_LateRotation` | canary: a one-leaf rotation lands after the attacker's last nonce | reachable | violated as intended, trace 10: nonces 0–2 taken by the attacker, leaf 0 lands at nonce 3 |
+| `RD_Bug_NoEpoch` | `Drec` without the retired tree | `NoStaleRotation` violated | violated, trace 7: leaf 0 lands, then the owner's second rotation (leaf 1, still above the floor) lands at the next nonce |
+| `RD_Canonical` | today's message, 1 leaf | `RecoveryUsable` violated | violated, trace 4: the only leaf signs nonce 0 and is outbid (G5) |
+| `RD_Canonical_Rebid` | today's message; 3, 4, 2 | `RecoveryUsable` violated | violated, trace 7: re-bids spend the leaves (as `RR_Rebid`) |
+
+**What it shows, at these bounds.** With `Drec`, one recovery leaf is enough against any number of attacker nonces
+and bids up to the cap, and naming the retired tree is necessary: without it, a second signed rotation lands after the
+first. With today's message, the same bounds exhaust recovery.
+
+**Not covered.** Bids above the cap (a new signature, as today); reorgs; the replicated key store; the new key's `n0`
+(`RotationBind.tla`); builders that exclude transactions forever.
