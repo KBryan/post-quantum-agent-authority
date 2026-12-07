@@ -52,8 +52,8 @@ pqaa digest execute|approve|grant|revoke|rotate --chain-id N --account 0x.. --gr
 pqaa frame-hash --tx FILE [--strategy a|b]                                        -> {sigHash,strategy}
 pqaa frame-sign --dir D (--tx FILE [--strategy a|b] | --nonce N --sig-hash 0x..) [--n0 N] [--witness W]...
                                                                                   -> {nonce,n0,sigHash,leaf,reused,signature}
-pqaa frame-sign --dir D --recovery-floor F (--tx FILE | --sig-hash 0x..) [--witness W]...  (recovery key)
-                                                                                  -> {recoveryFloor,nonce,sigHash,leaf,reused,signature}
+pqaa frame-sign --dir D --recovery-floor F --retiring-key 0x.. --tx FILE [--witness W]...  (recovery key)
+                                                                                  -> {recoveryFloor,retiringKey,nonce,recoveryDigest,leaf,reused,signature}
 pqaa frame-sync --dir D (--account-nonce N | --recovery-floor F) [--witness W]...  -> {next,burnt}
 pqaa frame-rotate-data --dir D [--witness W]...                                   -> {data,startNonce,n0AtFirstSignature}
 ```
@@ -255,10 +255,18 @@ as written before recovery keys existed.
 - `frame-sign --recovery-floor F` signs with a recovery key (`recovery_sign`), with the same
   allocation as `frame_sign` over the window `[F, capacity)`: a durable bind before the
   signature, re-signing an identical digest bound at or above `F`, `next` raised to `F` first.
-  With `--tx` it computes the canonical hash and refuses, before using a leaf, a transaction
-  that is not a rotation: frame 0 a VERIFY frame on the sender carrying the recovery tag,
-  optionally a sponsor's VERIFY frame on another account, and as the last frame a SENDER frame
-  on the sender calling `rotate` with 68 bytes and value 0.
+  It signs the rotation's recovery digest `Drec` (`FrameTx::recovery_digest`, Phase 8 G5
+  option 3, `frame/ROTATION.md`), for the account's slot 0 given as `--retiring-key`. `Drec`
+  has no nonce or fees, so the same rotation sent again at another nonce or fee (a lost race,
+  a re-bid) is the same digest, and the store returns the leaf and bytes it already bound
+  (`reused`). It refuses, before using a leaf, a transaction that is not a rotation: frame 0 a
+  VERIFY frame on the sender whose data is `RECOVERY_TAG ‖ cap` (64 bytes; the 32-byte form of
+  before is refused) with `maxFee ≤ cap`, optionally a sponsor's VERIFY frame on another
+  account, as the last frame a SENDER frame on the sender calling `rotate` with 68 bytes and
+  value 0, and no `ARBITRARY` entry after entry 0 (`FrameTx::check_rotation`). There is no
+  `--sig-hash` form: a raw hash cannot be checked against the rotation. Tests:
+  `tests/frame_recovery_digest.rs` (`Drec` against `frame/recovery_digest.py`'s vectors, and
+  the CLI re-signing leaf 0 at 32 further nonces).
 - `frame-sync --recovery-floor F` burns the leaves below `F` (`recovery_sync`).
 - A recovery key refuses `frame-sign` without `--recovery-floor`, `frame-sync
   --account-nonce`, `reserve`, `sign` and `sync`. An operational frame key refuses

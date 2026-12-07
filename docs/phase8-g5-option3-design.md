@@ -106,6 +106,12 @@ value of slot 0). The first rotation that lands ends that epoch:
 So at most one rotation lands per signed epoch, and each costs the owner one leaf, however many nonces or bids the
 attacker spends. [INSP; MC §6 at small bounds]
 
+**Gap found during implementation (G5-R, open).** "Lands" above must mean "its `rotate` frame succeeds". A rotation
+whose `rotate` frame fails is still included (the recovery VERIFY approved payment) but changes neither slot 0 nor the
+floor, so its epoch does not end and the same signature is valid again at every later nonce: anyone can replay it,
+burning a nonce and up to gas × cap each time [TEST `frame/eels_phase8_g5_replay.py`]. The model treats a rotation as
+atomic and does not have this case. `docs/phase5-review-findings.md` G5-R lists the options; none is built.
+
 ### 2.5 The signed rotation is a bearer authorisation
 
 Once broadcast, anyone can submit the signed rotation at any nonce and any fee up to the cap until it lands. Third
@@ -160,7 +166,12 @@ Rotations are rare. EELS and Nethermind will measure all of this in the implemen
 1. **Python reference** `frame/recovery_digest.py` (`Drec` from a frame transaction and `retiring`), with vectors
    `frame/recovery_digest_vectors.py`, as `strategy_b.py` and its vectors do for `D`.
 2. **Yul:**
-   - `fee_agnostic_digest.yul` becomes `digest(p, tag, word4)`, called by B and RB's operational paths with the nonce
+   - **Implemented differently (deviation, PR for this implementation):** `recovery_digest.yul` is a separate copy of
+     `fee_agnostic_digest.yul` with `TAG_REC` and `sload(0)`, not a shared `digest(p, tag, word4)`. Sharing the function
+     changed `PqaaFrameAccountB`'s bytecode (1,470 → 1,483 bytes) and so its measured gas; the copy keeps B
+     byte-identical. Python (`strategy_b.digest_with`) and Rust (`FrameTx::digest_with`) do share one encoder, and both
+     Yul copies are checked against it on EELS.
+   - (as designed) `fee_agnostic_digest.yul` becomes `digest(p, tag, word4)`, called by B and RB's operational paths with the nonce
      and by the recovery paths with slot 0;
    - R and RB recovery paths as §2.2; `rotate()` frame-0 check as §2.2; R's recovery path uses
      `refuse_arbitrary_entries`;

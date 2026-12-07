@@ -32,23 +32,44 @@ recovery `I` differs from the operational `I`, and that `n₀` and the floor sta
 ## Rules
 
 A **VERIFY frame** on the account (caller = entry point, mode VERIFY, the account is the
-sender) verifies signature entry 0, an `ARBITRARY` entry over the canonical signature hash. It
-takes one of two paths, chosen by the frame's data:
+sender) verifies signature entry 0, an `ARBITRARY` entry. It takes one of two paths, chosen by
+the frame's data:
 
-| VERIFY data | Path | Key | Admissible leaves | Also required |
-|---|---|---|---|---|
-| empty | operational | slots 0, 1 | `[K(n − n₀), K(n − n₀) + K)`, `n` the transaction nonce | `n ≥ n₀` |
-| `RECOVERY_TAG` (32 bytes) | recovery | slots 3, 4 | `q ≥ floor` | this is frame 0; the last frame is a SENDER frame calling the account with 68 bytes, the `rotate` selector and value 0; between them at most one VERIFY frame on **another** account (a sponsor) |
-| anything else | — | — | — | reverts |
+| VERIFY data | Path | Key | Signed message | Admissible leaves | Also required |
+|---|---|---|---|---|---|
+| empty | operational | slots 0, 1 | the canonical signature hash | `[K(n − n₀), K(n − n₀) + K)`, `n` the transaction nonce | `n ≥ n₀`; no empty-msg `ARBITRARY` entry after entry 0 (S1) |
+| `RECOVERY_TAG ‖ cap` (64 bytes) | recovery | slots 3, 4 | `Drec` (below) | `q ≥ floor` | `max_fee ≤ cap`; this is frame 0; the last frame is a SENDER frame calling the account with 68 bytes, the `rotate` selector and value 0; between them at most one VERIFY frame on **another** account (a sponsor); no `ARBITRARY` entry after entry 0 (S1b) |
+| anything else, including `RECOVERY_TAG` alone (32 bytes, the recovery frame before G5 option 3) | — | — | — | — | reverts |
 
-`RECOVERY_TAG = keccak256("PQAA frame account: recovery approval, v1")`. The canonical signature
-hash covers every frame's data, so the tag and the rotation's arguments are signed. `K = 4`.
+`RECOVERY_TAG = keccak256("PQAA frame account: recovery approval, v1")`. `K = 4`.
+
+**`Drec`** (Phase 8, G5 option 3: `docs/phase8-g5-option3-design.md`, `frame/recovery_digest.py`,
+`yul/recovery_digest.yul`) is strategy B's `D` (`STRATEGY_B.md`) with its own tag and the
+account's slot 0 in place of the nonce:
+
+```
+Drec = keccak256(TAG_REC, chainid, sender, slot0,
+                 F, F × [mode, flags, resolvedTarget, executionGas, stateGas, value, keccak256(data)],
+                 S, S × [scheme, resolvedSigner, msg, signatureLength],
+                 B, B × blobVersionedHash)
+TAG_REC = keccak256("PQAA frame transaction, recovery digest, v1")
+```
+
+It commits every frame (so the cap, the new key, the sponsor and every gas limit) and the
+operational key being retired, but not the nonce or the fees. One recovery signature is
+therefore valid at every nonce and every fee up to the cap while slot 0 holds that key: a lost
+race (Phase 5 review G5) or a fee re-bid re-sends the same bytes and costs no further recovery
+leaf, and the key store returns the leaf it already bound (`reused`). A rotation that lands
+changes slot 0, which ends that epoch: every other rotation signed for it is refused. `Drec`
+does not commit an `ARBITRARY` entry's bytes, so the recovery path refuses every `ARBITRARY`
+entry after entry 0, as B and RB's operational paths do (S1b).
 
 A **SENDER frame calling the account** (caller = the account itself) accepts only
 `rotate(bytes32 key, bytes32 root)`, exactly 68 bytes, only as the last frame, and only if
-frame 0 is a VERIFY frame on the account whose data is `RECOVERY_TAG`. A VERIFY frame that
-fails invalidates the whole transaction (EELS `process_frames`), so frame 0 ran the recovery
-path: the recovery tree signed this transaction, including `key` and `root`. `rotate` then:
+frame 0 is a VERIFY frame on the account whose data is 64 bytes starting with `RECOVERY_TAG`. A
+VERIFY frame that fails invalidates the whole transaction (EELS `process_frames`), so frame 0
+ran the recovery path: the recovery tree signed this transaction's `Drec`, which commits `key`
+and `root`. `rotate` then:
 1. checks the new key: `lmsType` 5–9, `otsType` 1–4, the low 8 bytes zero, `root ≠ 0`;
 2. checks that the new `I` differs from the current operational `I` and the recovery `I`, and
    that it was never retired;
@@ -64,18 +85,20 @@ Everything else reverts: other callers, other functions, DEFAULT-mode frames, an
 A rotation transaction is therefore exactly one of:
 
 ```
-frame 0  VERIFY  target = sender, flags = 3, data = RECOVERY_TAG    (a recovery leaf >= floor)
-frame 1  SENDER  target = sender, data = rotate(newKey, newRoot)    (state gas: see Cost)
+frame 0  VERIFY  target = sender, flags = 3, data = RECOVERY_TAG ‖ cap   (a recovery leaf >= floor)
+frame 1  SENDER  target = sender, data = rotate(newKey, newRoot)          (state gas: see Cost)
 
-frame 0  VERIFY  target = sender, flags = 2, data = RECOVERY_TAG    (approves execution only)
+frame 0  VERIFY  target = sender, flags = 2, data = RECOVERY_TAG ‖ cap   (approves execution only)
 frame 1  VERIFY  target = a sponsor, flags = 1                      (the sponsor pays)
 frame 2  SENDER  target = sender, data = rotate(newKey, newRoot)
 ```
 
 A sponsor's VERIFY frame runs with the entry point as caller and can approve only payment:
 execution approval requires the frame's target to be the sender (EELS `attempt_approval`). It
-carries no authority over the account. The canonical hash covers it, so the recovery key signs
-which sponsor pays.
+carries no authority over the account. `Drec` commits its frame and the sponsor's entry by its
+resolved signer, so the recovery key signs which sponsor pays. The sponsor's own entry is
+protocol-validated over the canonical hash, so the sponsor signs again at each nonce or fee;
+the recovery signature does not change.
 
 **Node limits.** Nethermind's mempool refuses a frame transaction whose VERIFY frames together
 budget more than `FrameTxMaxVerifyGas`, 300,000 gas by default (a propagation rule, not
@@ -146,7 +169,8 @@ EELS included it.
 | `rotate` reads frame 0 | The SENDER frame cannot tell which key approved execution, because VERIFY frames cannot write. Any operational transaction could call `rotate` (`rotate_authorised_by_operational_key`) |
 | The recovery path fixes the shape: frame 0, an optional sponsor VERIFY, then `rotate` as the last frame | The recovery approval holds for every later frame. Without the restriction, a recovery signature over `[VERIFY+tag, rotate, transfer]` or `[VERIFY+tag, failing call, transfer]` would let the recovery tree spend like the operational tree, with no rotation (found in review; `recovery_then_rotate_then_payment`, `recovery_then_payment`, `recovery_middle_frame_is_a_payment`). Frame 0, because frames before the recovery VERIFY would run at the account's cost (`recovery_not_frame_0`) |
 | A sponsor may pay | A compromised operational key can empty the account in one transaction, and the account cannot receive plain transfers (every call that is not from the entry point or itself reverts). The account could then never pay for its own rotation, so recovery would be blocked (found in the second review; `drained_rotation_unsponsored` rejected, `drained_rotation_sponsored` included) |
-| Recovery leaves above a **floor**, not in a fixed window | A compromised operational key can take the nonce of every pending rotation by getting its own transaction included first. Each lost race publishes, and so spends, a recovery leaf. With a fixed number of recovery leaves per rotation, the attacker could exhaust them and lock recovery out for good (found in review). With a floor, each lost race costs one leaf of the recovery tree, and the next rotation simply uses the next leaf (`rotation_after_four_lost_races`) |
+| Recovery leaves above a **floor**, not in a fixed window | A compromised operational key can take the nonce of every pending rotation by getting its own transaction included first. Each lost race publishes, and so spends, a recovery leaf. With a fixed number of recovery leaves per rotation, the attacker could exhaust them and lock recovery out for good (found in review). With a floor, each lost race cost one leaf of the recovery tree; since G5 option 3 (`Drec`) it costs none, and the same signature lands at the next nonce (`rotation_after_four_lost_races`, `eels_phase8_g5.py`) |
+| The recovery message is `Drec`: no nonce, no fees, slot 0 | Over the canonical hash, every lost race and every fee re-bid was a new message and spent a recovery leaf, so an attacker with more nonces than the recovery tree has leaves could exhaust recovery (Phase 5 review G5). Without slot 0 in it, a rotation signed in one epoch would still be valid after another rotation landed (`NEG_stale_rotation_names_the_retired_tree`, mutant M2). Without the cap, anyone holding the signed rotation could submit it at any fee (`NEG_max_fee_over_the_cap`, mutant M3) |
 | The floor rises past the leaf a rotation used | Every recovery leaf signed before a successful rotation (lost races, fee variants) becomes inadmissible, so a leaked or double-signed one cannot rotate again later (`recovery_leaf_reused_after_rotation`) |
 | Only the active tree verifies | `FS_Bug_RotKeepsOld`: a leaked retired tree forges transactions |
 | `n₀ = n + 1`, and `n ≥ n₀` checked | The new tree's windows must start at its first nonce. The EVM's `sub` wraps, so `n < n₀` must be refused explicitly |
@@ -156,32 +180,36 @@ EELS included it.
 ### The race, and what it costs
 
 An attacker who holds the operational key and can get transactions included before the
-recovery holder's rotation can delay recovery: each time, the rotation's nonce is taken and its
-recovery leaf is spent. It cannot stop recovery while recovery leaves remain, and each attempt
-costs it a transaction. The recovery holder can make the race harder by sending the rotation
+recovery holder's rotation can delay recovery: each time, the rotation's nonce is taken. Since G5
+option 3 the owner (or anyone) re-sends the same signed rotation at the next nonce, so no
+recovery leaf is spent; each attempt costs the attacker a transaction, and the delay is bounded
+by the attacker's remaining nonces. The recovery holder can make the race harder by sending the rotation
 privately to a builder. Between the floor and the end of the recovery tree, `2^h_R − floor`
 leaves remain: 1,024 at H10.
 
-An attacker with more operational nonces than the recovery tree has leaves can win every race and
-exhaust recovery (Phase 5 review, G5). This account fixes `K = 4`, so an H10 operational tree
-serves 256 nonces; next to an H5 recovery tree (32 leaves), 32 lost races leave recovery with no
-leaf and the attacker with 222 nonces [TEST] EELS and Nethermind (`eels_phase8_g5.py`,
-`nethermind_g5.py cases`). `pqaa keygen --frame-k 1` is accepted, but a K = 1 key signs outside
-this account's windows (case `K1_key_leaf_outside_the_K4_window`).
-
-Re-bidding makes it worse. The canonical hash covers the fees, so every fee bump of a pending
-rotation is a new message and needs a new recovery leaf, while the attacker re-bids with the
-leaf it already used. On Nethermind's pool, each higher bid replaces the pending one, both ways
-[TEST] (`nethermind_g5.py race`). The sizing rule `2^h_R − floor > 2^h_op / K` therefore holds
-only if the owner never re-bids; with up to `B` bids per nonce it becomes
-`2^h_R − floor > B · 2^h_op / K` ([MC] at small bounds, `tla/RecoveryRace.tla`). Nothing
-enforces either yet.
+Before G5 option 3, an attacker with more operational nonces than the recovery tree had leaves
+could win every race and exhaust recovery (Phase 5 review, G5): an H10 operational tree serves
+256 nonces at `K = 4`, and next to an H5 recovery tree (32 leaves) 32 lost races left recovery
+with no leaf and the attacker with 222 nonces. Re-bidding made it worse, because the canonical
+hash covered the fees. Now [TEST] EELS (`eels_phase8_g5.py`) and Nethermind (`nethermind_g5.py
+cases`): the same 32 lost races cost one recovery leaf, and the rotation lands at nonce 33 with
+leaf 0; a re-bid keeps the leaf and the bytes. On Nethermind's pool the owner's re-bids, all with
+leaf 0 and identical bytes, replace the attacker's pending transaction and are replaced by it in
+turn (`nethermind_g5.py race`). [MC] at small bounds: `tla/RecoveryDrec.tla` (`RD_NonceFree*`).
+`pqaa keygen --frame-k 1` is accepted, but a K = 1 key signs outside this account's windows
+(case `K1_key_leaf_outside_the_K4_window`).
 
 A rotation whose `rotate` frame fails (an invalid or retired key, out of gas) is still included:
 the payment approval in a VERIFY frame takes the nonce and the fee. The floor does not move, so
-its recovery leaf stays above the floor until the next successful rotation retires it. That leaf
-cannot be used again: its signature commits to the nonce the failed rotation consumed, and the
-key store never signs a leaf twice.
+its recovery leaf stays above the floor until the next successful rotation retires it. **Open
+finding G5-R** (Phase 8, found while implementing G5 option 3): slot 0 does not change either,
+so the epoch does not end and the same signature over `Drec` is valid again at every later
+nonce. Anyone holding it can submit it again and again; each copy is included, fails the same
+way, takes a nonce and costs the payer up to gas × cap, until the owner lands another rotation
+(a new recovery leaf). Before option 3 the signature committed to the nonce the failed rotation
+consumed, so it could not be replayed. Reproduction: `frame/eels_phase8_g5_replay.py`. Until it
+is fixed, sign only rotations whose `rotate` will succeed: a fresh, well-formed key and the
+gas limits of the tests.
 
 Leaves below the floor are dead on chain, so the recovery key store raises its `next` to the
 floor before signing (`frame-sign --recovery-floor F`), and burns them with `frame-sync
@@ -253,15 +281,25 @@ pqaa keygen --dir REC --lms H10 --ots W4 --recovery                 # recovery
 # … operate with OP0 (frame-sign --tx) …
 pqaa keygen --dir OP1 --lms H5 --ots W2 --frame-k 4 --frame-n0-at-first-signature  # n0 not known yet
 pqaa frame-rotate-data --dir OP1                                    # the rotate() call data
-pqaa frame-sign --dir REC --recovery-floor F --tx rotation.json     # F = the account's slot 5
+pqaa frame-sign --dir REC --recovery-floor F --retiring-key K0 --tx rotation.json
+                                                  # F = the account's slot 5, K0 = its slot 0
 pqaa frame-sync --dir REC --recovery-floor F'                       # F' = slot 5 once final
 # once the rotation is final: n0 = slot 2 (or the Rotated event's n0)
 pqaa frame-sign --dir OP1 --n0 N0 --tx next.json                    # binds OP1's n0 to N0
 ```
 
-`frame-sign --recovery-floor` refuses a transaction that is not one of the two rotation shapes
-above. A recovery key refuses `frame-sign`
-without `--recovery-floor`, and an operational key refuses `--recovery-floor`.
+`frame-sign --recovery-floor` signs the rotation's `Drec` and refuses, before using a leaf, a
+transaction that is not one of the two rotation shapes above, a recovery frame that is not
+`RECOVERY_TAG ‖ cap` (so the 32-byte form of before), `maxFee` above the cap, and an `ARBITRARY`
+entry after entry 0. The same rotation sent again at another nonce or fee, after a lost race or
+for a re-bid, is the same `Drec`: the store returns the same leaf and bytes (`reused`). There
+is no `--sig-hash` form for a recovery key: a raw hash cannot be checked against the shape. A
+recovery key refuses `frame-sign` without `--recovery-floor`, and an operational key refuses
+`--recovery-floor`.
+
+**Abandoning a signed rotation.** A rotation, once signed and broadcast, is a bearer
+authorisation: anyone can submit it at any nonce and any fee up to its cap until a rotation
+lands. The owner can withdraw it only by landing a different rotation, which ends the epoch.
 
 **Where the rotation lands (Phase 5 review G4, fixed in Phase 8 by G4-a).** The new key is
 inside the signed rotation, so it is generated before anyone knows the nonce the rotation lands
@@ -279,22 +317,17 @@ rotation (`frame/results/nethermind-engine/rust-signer.json`, C4). Design and mo
 ## Strategy B: `PqaaFrameAccountRB`
 
 `yul/PqaaFrameAccountRB.yul` is this account with strategy B (`STRATEGY_B.md`) on the
-**operational** path. The recovery path and `rotate` are unchanged.
+**operational** path. The recovery path and `rotate` are R's.
 
 | VERIFY data | Path | Signed message | Leaves |
 |---|---|---|---|
-| `RECOVERY_TAG` | recovery, exactly as above | the canonical signature hash | `q ≥ floor` |
-| any other 32 bytes | operational; the data is the fee cap, `max_fee ≤ cap` | `D`, the fee-agnostic digest | `[K(n − n₀), K(n − n₀) + K)` |
+| `RECOVERY_TAG ‖ cap` (64 bytes) | recovery, exactly as above; `max_fee ≤ cap` | `Drec` | `q ≥ floor` |
+| 32 bytes | operational; the data is the fee cap, `max_fee ≤ cap` | `D`, the fee-agnostic digest | `[K(n − n₀), K(n − n₀) + K)` |
 | anything else | — | — | reverts |
 
-**Why the recovery path stays on the canonical hash.** Rotations are rare, so fee bumps costing
-recovery leaves matter little, and keeping the recovery path byte-for-byte R's keeps its
-review. (`D` v1 refused protocol-validated entries, which would also have shut out the EOA
-sponsor and `SigSponsor`; `D` v2 accepts them on the operational path.)
-
-**What that costs.** A cap equal to
-`RECOVERY_TAG` (about 1.1 × 10⁷⁷ wei) is routed to recovery and is therefore unusable; the Rust
-signer refuses it. A sponsored operational transaction from a zero-balance account must carry
+The paths are told apart by the data's size, so every 32-byte cap is usable, including one equal
+to `RECOVERY_TAG` (before G5 option 3 such a cap was routed to recovery, and the Rust signer
+refused it). A sponsored operational transaction from a zero-balance account must carry
 no value: Nethermind's pool refuses one whose value exceeds the sender's balance, though EELS
 includes it with that frame failing (found while testing).
 

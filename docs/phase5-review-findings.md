@@ -30,7 +30,8 @@ in this repository, where the reproduction column says so.
 | G2 | high | AP6, one-time use | A rolled-back recovery store passes the "Missing state files" check and signs a recovery leaf twice | documented; open |
 | G1 | medium | AP6 | Equivocation in a recovery store loses recovery for good | **fixed in Phase 8** (G1-a, opt-in burn) |
 | G3 | medium | one-time use | Copying a key and witness, then retiring the originals while they exist, forks the store | documented; open |
-| G5 | medium | AP6 | An attacker can exhaust a recovery tree smaller than the operational tree's nonce count | reproduced (Phase 8, EELS and Nethermind); open |
+| G5 | medium | AP6 | An attacker can exhaust a recovery tree smaller than the operational tree's nonce count | **fixed in Phase 8** (option 3: the recovery path verifies `Drec`, no nonce or fees); see G5-R |
+| G5-R | low | AP6 (liveness), fees | Under option 3, a rotation whose `rotate` frame fails does not end its epoch, so anyone can replay it at later nonces | found in Phase 8 while fixing G5; reproduced (EELS); open |
 | S1 | low | AP7 | Extra empty-`msg` ARBITRARY entries are not committed and can be rewritten by anyone | **fixed in Phase 8**, with S1b (explicit `msg`, strategy B and RB) |
 | G4 | low | AP6 (liveness) | A rotation that lands at another nonce leaves the new key unusable; the documented fix was circular | **fixed in Phase 8** (G4-a, n0 bound at the first signature) |
 | S2 | info | — | The retired-tree slot formula was written ambiguously | documented |
@@ -223,7 +224,7 @@ configured as a witness could vouch; see `docs/authority-properties.md` §2 and 
   (`whole_host_clone_is_indistinguishable_locally`). This is AP1's boundary reached by copying. No fix that reads
   only local replicas can close it.
 
-### G5 (medium, open): racing can exhaust a recovery tree
+### G5 (medium, fixed in Phase 8 by option 3): racing can exhaust a recovery tree
 
 **Finding.** Each lost race costs the recovery holder one recovery leaf and costs the attacker one operational nonce.
 EELS `rotation_after_four_lost_races` shows the cost per race. An operational tree with more nonces than the recovery
@@ -289,7 +290,67 @@ until measured.
 5. **Private submission to a builder.** Operational advice; no guarantee if the attacker builds or bribes the builder.
    This is the feedback brief's question 5.
 
-**Regression test.** `frame/eels_phase8_g5.py` asserts today's behaviour; a fix flips its G5 cases.
+**Fix (Phase 8, option 3; design approved 2026-12-06, option 1 skipped).** `PqaaFrameAccountR` and
+`PqaaFrameAccountRB` were changed in place:
+- the recovery frame's data is `RECOVERY_TAG ‖ cap` (64 bytes), with `max_fee ≤ cap`;
+- the recovery signature is over `Drec` (`frame/recovery_digest.py`, `frame/yul/recovery_digest.yul`);
+- the old 32-byte frame is refused;
+- R's recovery path refuses every `ARBITRARY` entry after entry 0 (S1b), since `Drec` does not commit its bytes.
+
+`pqaa frame-sign --recovery-floor F --retiring-key K --tx FILE` signs `Drec` (`FrameTx::recovery_digest`), and the
+`--sig-hash` form is gone for recovery keys. [TEST] `frame/eels_phase8_g5.py` (flipped, 17 cases):
+- 32 lost races cost one recovery leaf, and the rotation lands at nonce 33 with leaf 0
+  (`G5_32_lost_races_cost_one_recovery_leaf`); the same holds on RB.
+- A re-bid keeps the leaf and the bytes.
+- Negative cases, each with a re-signed control:
+  - a stale rotation from the previous epoch;
+  - `max_fee` above the cap;
+  - the new key, the cap, the rotate gas limit or the sponsor changed after signing.
+
+Mutation controls ([TEST], `results/2026-12-06-37af144/`), each making a named case fail:
+- recovery over the canonical hash;
+- `Drec` without slot 0;
+- no cap check;
+- R's recovery path with S1's check only.
+
+The accounts as they were before the fix fail 11 of the 17 cases. In Rust, `tests/frame_recovery_digest.rs` checks
+`Drec` against the Python vectors, and checks that the CLI re-signs leaf 0 at 32 further nonces; four mutants each
+fail it. Nethermind `master-71667a0` (`frame/nethermind_g5.py`): see `results/2026-12-06-37af144/`.
+
+**Regression test.** `frame/eels_phase8_g5.py` asserted the unsafe behaviour until this fix (PR #56); its G5 cases
+are flipped, and the accounts from before the fix fail them.
+
+### G5-R (low, open; found in Phase 8 while fixing G5): a failed rotation can be replayed under `Drec`
+
+**Finding.** `docs/phase8-g5-option3-design.md` §2.4 says the first rotation that lands ends its epoch, because it
+changes slot 0 and raises the floor. That holds only when the `rotate` frame succeeds. A rotation whose `rotate` frame
+fails (a retired or malformed new key, or too little gas) is still included: the recovery VERIFY approved payment, so
+it takes the nonce and the fee, but slot 0 and the floor do not change. `Drec` has no nonce, so the same signed
+rotation is valid again at the next nonce, and the one after. Anyone who saw it can submit it again. Each copy is
+included and fails the same way (the signed frames and the epoch's state decide the failure), takes a nonce and costs
+the payer up to gas × cap. Before option 3 the canonical hash bound the signature to its nonce, so a failed rotation
+could not be replayed. A sponsored failed rotation needs the sponsor's entry again at each nonce, so only the sponsor
+or the owner can replay it.
+
+**Reproduced.** [TEST] `frame/eels_phase8_g5_replay.py`, EELS `52ca492`:
+- T0 → T1 lands; a rotation back to T0, a retired tree, is included at nonce 2 with its `rotate` frame failing;
+- the same bytes are included again at nonces 3, 4 and 5, each failing, and the account ends at nonce 6 with T1 and
+  floor 1 (`G5R_failed_rotation_replayed_at_three_later_nonces`);
+- control: a rotation that lands cannot be replayed (`CTRL_landed_rotation_not_replayable`).
+
+**Impact.** [INSP] It burns account nonces and the payer's balance. Each burnt nonce is `K` leaves of the operational
+window. The replays stop once the account cannot pay or the owner lands a different rotation, which costs one more
+recovery leaf. It needs an owner error: a rotation signed for a new key that is malformed, retired or the current
+key, or with a `rotate` gas limit below what `rotate` uses.
+
+**Options (not built; for the owner to choose).**
+1. **The account refuses, in the recovery VERIFY, a rotation whose `rotate` would fail.** VERIFY may read storage, so
+   it can apply `rotate`'s checks to the new key: the format; not the current, the recovery or a retired `I`. It can
+   also require the `rotate` frame's gas limit to be at least a code constant. Such a rotation is then never
+   included: no nonce and no fee. Cost: Yul in both accounts, a model change, the suites and review.
+2. **The signer refuses rotations that would fail.** `pqaa` can check the new key's format, that its `I` differs from
+   the retiring and the recovery key, and a minimum gas limit. It cannot see the retired set. Advisory only.
+3. **Document it.** `frame/ROTATION.md` says it already: sign only rotations whose `rotate` will succeed.
 
 ### G4 (low, fixed in Phase 8 by G4-a): a rotation that lands at another nonce leaves the new key unusable
 
