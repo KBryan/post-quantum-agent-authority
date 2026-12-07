@@ -1,10 +1,10 @@
 //! Phase 5 findings (docs/phase5-review-findings.md, G1-G4), as found by the recovery and
 //! governance review. Each test of an open finding reproduces it and asserts the CURRENT, UNSAFE
 //! or unwanted behaviour, so that it passes today. When a finding is fixed, its test fails and is
-//! inverted into a regression test, as G2's and G3's were (Phase 8, R2 and R3a).
+//! inverted into a regression test, as G1's, G2's and G3's were (Phase 8: G1-a, R2 and R3a).
 
 use pqaa_signer::eip712::keccak256;
-use pqaa_signer::keystore::{Error, KeyStore, KeygenOptions, OpenOptions};
+use pqaa_signer::keystore::{Error, KeyStore, KeygenOptions, LeafState, OpenOptions, Warning};
 use pqaa_signer::lms::{self, LmsType, OtsType};
 use std::path::{Path, PathBuf};
 
@@ -32,11 +32,18 @@ fn copy_dir(a: &Path, b: &Path) {
     }
 }
 
-/// G1: equivocation in a RECOVERY store (witness never rolled back) refuses every operation,
-/// including signing at a floor above the equivocating leaf and syncing past it. The
-/// recovery tree cannot be replaced on chain, so the account loses recovery permanently.
+/// G1 (fixed in Phase 8 by G1-a; regression test, inverted from
+/// `g1_recovery_equivocation_disables_recovery_for_good`): equivocation in a RECOVERY store
+/// (witness never rolled back) used to refuse every operation for good, and the recovery
+/// tree cannot be replaced on chain. Now:
+/// * a plain open still refuses (the burn is opt-in);
+/// * an open with `burn_equivocating_leaves` burns leaf 0 on every replica, reports both
+///   digests, and the store signs again at leaf 1;
+/// * the burn is sticky: when the primary backup that binds leaf 0 to the first digest comes
+///   back again, a plain open works, leaf 0 stays burnt, and that digest gets a new leaf
+///   (`tla/KeyStoreG1.tla` `G1_Bug_BurnNotSticky_C3` is this sequence without the rule).
 #[test]
-fn g1_recovery_equivocation_disables_recovery_for_good() {
+fn g1_recovery_equivocation_repaired_by_burning_the_leaf() {
     let t = tempfile::tempdir().unwrap();
     let (p, w) = (t.path().join("p"), t.path().join("w"));
     let ks = KeyStore::create_dir(&p, &rec(&w)).unwrap();
@@ -55,9 +62,38 @@ fn g1_recovery_equivocation_disables_recovery_for_good() {
     drop(ks);
     std::fs::write(&pp, &with_d1).unwrap(); // later backup comes back
     assert!(matches!(KeyStore::open_dir(&p, &[]), Err(Error::Equivocation { leaf: 0, .. })));
-    // no operator path out: retire/repair options do not help, nothing signs at floor 5
     let r = KeyStore::open_dir_with(&p, &[], &OpenOptions::default());
-    assert!(matches!(r, Err(Error::Equivocation { .. })), "{r:?}");
+    assert!(matches!(r, Err(Error::Equivocation { .. })), "opt-in only: {r:?}");
+
+    let burn = OpenOptions { burn_equivocating_leaves: true, ..OpenOptions::default() };
+    let ks = KeyStore::open_dir_with(&p, &[], &burn).unwrap();
+    let w = ks.take_warnings();
+    assert!(
+        w.iter().any(|w| matches!(w, Warning::EquivocatingLeavesBurnt { leaves }
+            if leaves.len() == 1 && leaves[0].0 == 0
+                && [leaves[0].1, leaves[0].2].contains(&dg(1))
+                && [leaves[0].1, leaves[0].2].contains(&dg(2)))),
+        "{w:?}"
+    );
+    assert_eq!(ks.leaf_state(0).unwrap(), LeafState::Burnt);
+    for (r, st) in ks.replica_states().unwrap() {
+        let st = st.unwrap();
+        assert_eq!(st.burnt, vec![0], "{}", r.display());
+        assert!(!st.bound.contains_key(&0), "{}", r.display());
+    }
+    // Neither digest gets leaf 0 again: the second one, retried, takes a new leaf.
+    let (l, sig, _) = ks.recovery_sign(0, &dg(2)).unwrap();
+    assert_eq!(l, 1);
+    assert_eq!(leaf(&ks, &dg(2), &sig), 1);
+    drop(ks);
+
+    // Rule 2: the backup binding leaf 0 to dg(1) comes back once more.
+    std::fs::write(&pp, &with_d1).unwrap();
+    let ks = KeyStore::open_dir(&p, &[]).unwrap();
+    assert_eq!(ks.leaf_state(0).unwrap(), LeafState::Burnt);
+    let (l, sig, _) = ks.recovery_sign(0, &dg(1)).unwrap();
+    assert_eq!(l, 2, "dg(1) is never signed with leaf 0");
+    assert_eq!(leaf(&ks, &dg(1), &sig), 2);
 }
 
 /// G3 (fixed in Phase 8 by R2 and R3a; regression test): a copied key directory plus a copied

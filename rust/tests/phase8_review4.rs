@@ -63,15 +63,26 @@ fn parse(b: &[u8]) -> (Vec<u8>, BTreeSet<String>, Option<BTreeSet<String>>) {
         s
     };
     let reps = paths(&mut off);
-    let prim = if &body[..8] == b"PQAAST03" { Some(paths(&mut off)) } else { None };
+    let prim = if [&b"PQAAST03"[..], b"PQAAST04"].contains(&&body[..8]) {
+        Some(paths(&mut off))
+    } else {
+        None
+    };
     (body[..8].to_vec(), reps, prim)
 }
 
-/// The v2 encoding of a v3 file (drops the primaries section): what the pre-upgrade code wrote.
+/// The v2 encoding of a v3 or v4 file (drops the primaries section, and a v4 file's burnt set,
+/// which must be empty): what the pre-upgrade code wrote.
 fn to_v2(b: &[u8]) -> Vec<u8> {
-    let (_, _, prim) = parse(b);
+    let (magic, _, prim) = parse(b);
     let prim = prim.unwrap();
-    let sec = 4 + prim.iter().map(|p| 4 + p.len()).sum::<usize>();
+    let burnt = if magic == b"PQAAST04" {
+        assert_eq!(&b[b.len() - 36..b.len() - 32], &[0u8; 4], "burnt set not empty");
+        4
+    } else {
+        0
+    };
+    let sec = 4 + prim.iter().map(|p| 4 + p.len()).sum::<usize>() + burnt;
     let mut v2 = b[..b.len() - 32 - sec].to_vec();
     v2[..8].copy_from_slice(b"PQAAST02");
     let sum: [u8; 32] = Sha256::digest(&v2).into();
@@ -135,7 +146,7 @@ fn review4_pre_v3_primary_backup_keeps_recorded_primaries() {
     let s = setup(t.path(), true, false);
     for d in [&s.p, &s.w, &s.q] {
         let (magic, reps, prim) = parse(&std::fs::read(sp(d, &s.kid)).unwrap());
-        assert_eq!(magic, b"PQAAST03");
+        assert_eq!(magic, b"PQAAST04");
         assert!(reps.contains(&canon(&s.q)));
         eprintln!("{}: primaries = {:?}", d.display(), prim);
         assert_eq!(prim.unwrap(), BTreeSet::from([canon(&s.p), canon(&s.q)]), "q forgotten");

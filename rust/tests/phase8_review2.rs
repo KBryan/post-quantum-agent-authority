@@ -99,8 +99,9 @@ fn review2_a3_v1_files_never_count_a_witness_as_surviving() {
     let (pp, wp) = (sp(&p, &ks), sp(&w, &ks));
     drop(ks);
     let canon_len = |d: &Path| std::fs::canonicalize(d).unwrap().to_str().unwrap().len();
-    // The replica section, then the primaries section (the primary only).
-    let section: usize = 4 + 4 + canon_len(&p) + 4 + canon_len(&w) + 4 + 4 + canon_len(&p);
+    // The replica section, the primaries section (the primary only), then the empty burnt
+    // set (v4).
+    let section: usize = 4 + 4 + canon_len(&p) + 4 + canon_len(&w) + 4 + 4 + canon_len(&p) + 4;
     for f in [&pp, &wp] {
         let b = std::fs::read(f).unwrap();
         let mut v1 = b[..b.len() - 32 - section].to_vec();

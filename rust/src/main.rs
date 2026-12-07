@@ -36,6 +36,7 @@ usage:
                                    at leaves >= the account's recovery floor; frame/ROTATION.md)
   pqaa pubkey  --dir D [--witness W]...
   pqaa status  --dir D [--witness W]... [--repair-missing-replica R]... [--retire-replica R]...
+               [--burn-equivocating-leaves]
   pqaa reserve --dir D [--witness W]... [--for-rotation]
   pqaa sign    --dir D --leaf N --digest 0x<32 bytes> [--witness W]...   (bind, then sign)
   pqaa sync    --dir D --max-used-nonce N [--witness W]... [--repair-missing-replica R]... [--retire-replica R]...
@@ -55,6 +56,11 @@ usage:
   (--retire-replica R: drop R, a replica recorded in the state files but no longer configured,
    e.g. a lost witness. Needs the same surviving witness; a retired R that still exists is
    overwritten with a tombstone and can never be used again)
+  (--burn-equivocating-leaves: when the replicas bind a leaf to two digests (Equivocation),
+   burn that leaf on every replica instead of refusing the key; it is never signed again,
+   and the output names it with both digests. Needs the same surviving witness. If both
+   digests were signed, that leaf's key was used twice: a recovery key should rotate so the
+   account's recovery floor passes it (docs/phase8-g1-g4-design.md))
   (--insecure-no-witness: keygen, and every command that opens a key, refuse a replica set
    with no witness (spec §7.2: a lone replica can be rolled back and sign a used leaf again).
    This flag accepts that risk for one call; it is never stored, and each use warns on stderr)
@@ -95,7 +101,8 @@ struct Args {
     flags: Vec<String>,
 }
 
-const FLAGS: &[&str] = &["for-rotation", "recovery", "insecure-no-witness"];
+const FLAGS: &[&str] =
+    &["for-rotation", "recovery", "insecure-no-witness", "burn-equivocating-leaves"];
 const REPEATABLE: &[&str] = &["witness", "repair-missing-replica", "retire-replica"];
 
 impl Args {
@@ -170,6 +177,7 @@ fn open(a: &Args) -> Result<KeyStore, Fail> {
         repair_missing_replicas: a.all("repair-missing-replica"),
         retire_replicas: a.all("retire-replica"),
         insecure_no_witness: a.flag("insecure-no-witness"),
+        burn_equivocating_leaves: a.flag("burn-equivocating-leaves"),
     };
     let ks =
         KeyStore::open_with(store_fs(), &PathBuf::from(a.req("dir")?), &a.all("witness"), &opts)?;
@@ -292,6 +300,7 @@ fn run(argv: &[String]) -> Result<Value, Fail> {
                     "repair-missing-replica",
                     "retire-replica",
                     "insecure-no-witness",
+                    "burn-equivocating-leaves",
                 ],
             )?;
             let ks = open(&a)?;
