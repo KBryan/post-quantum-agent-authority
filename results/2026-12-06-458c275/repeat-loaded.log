@@ -1,0 +1,15 @@
+# run 1 (30 busy loops on 15 cores)
+requests 163, released 64, killed 19, refused 80
+test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 3 filtered out; finished in 1.24s
+# run 2 (30 busy loops on 15 cores)
+requests 167, released 68, killed 23, refused 76
+test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 3 filtered out; finished in 1.31s
+# run 3 (30 busy loops on 15 cores)
+requests 164, released 68, killed 20, refused 76
+test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 3 filtered out; finished in 1.35s
+# run 4 (30 busy loops on 15 cores)
+requests 161, released 65, killed 17, refused 79
+test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 3 filtered out; finished in 1.27s
+# run 5 (30 busy loops on 15 cores)
+requests 161, released 59, killed 17, refused 85
+test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 3 filtered out; finished in 1.16s

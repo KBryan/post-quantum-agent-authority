@@ -1,0 +1,9 @@
+# M2: the binary ignores PQAA_PAUSE_AFTER_OP (no kill at a file-operation boundary)
+thread 'processes_frame_sign_under_kills' (115013344) panicked at tests/kill_boundaries.rs:385:17:
+round 0: the highest nonce's target ended without pausing
+note: run with `RUST_BACKTRACE=1` environment variable to display a backtrace
+test processes_frame_sign_under_kills ... FAILED
+--
+test result: FAILED. 0 passed; 1 failed; 0 ignored; 0 measured; 3 filtered out; finished in 0.36s
+
+error: test failed, to rerun pass `--test kill_boundaries`

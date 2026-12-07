@@ -1,0 +1,19 @@
+# M1: RealFs::lock takes no lock (f.lock() removed)
+## run 1
+thread 'processes_frame_sign_under_kills' (115012869) panicked at tests/kill_boundaries.rs:343:17:
+refused: {"error":"I/O error while writing <tmp>/.tmpYSm6TX/primary/state-6d35455d80d0f8855f830a3dcbc1a8b93453712fcc6e49a8dff2fbd8dff45eba.bin: No such file or directory (os error 2)"}
+--
+test result: FAILED. 0 passed; 1 failed; 0 ignored; 0 measured; 3 filtered out; finished in 0.27s
+
+## run 2
+thread 'processes_frame_sign_under_kills' (115012959) panicked at tests/kill_boundaries.rs:343:17:
+refused: {"error":"I/O error while writing <tmp>/.tmpQB0yFB/primary/state-3a0852aa3004bda483b6e04f9864f2e5c66714b0bb494a1d0a1a6525f667c571.bin: No such file or directory (os error 2)"}
+--
+test result: FAILED. 0 passed; 1 failed; 0 ignored; 0 measured; 3 filtered out; finished in 0.24s
+
+## run 3
+thread 'processes_frame_sign_under_kills' (115013038) panicked at tests/kill_boundaries.rs:343:17:
+refused: {"error":"I/O error while writing <tmp>/.tmpvHOmGP/primary/state-7a0c392a621c7539dfe04030652d0c102d8e7d499a42f83561eb9889ca47d904.bin: No such file or directory (os error 2)"}
+--
+test result: FAILED. 0 passed; 1 failed; 0 ignored; 0 measured; 3 filtered out; finished in 0.26s
+
