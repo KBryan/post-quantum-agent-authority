@@ -34,6 +34,7 @@ in this repository, where the reproduction column says so.
 | G5-R | low | AP6 (liveness), fees | Under option 3, a rotation whose `rotate` frame fails does not end its epoch, so anyone can replay it at later nonces | **fixed in Phase 8** (option 1: the recovery VERIFY refuses a rotation whose `rotate` would fail); found while fixing G5; reproduction flipped (EELS) |
 | S1 | low | AP7 | Extra empty-`msg` ARBITRARY entries are not committed and can be rewritten by anyone | **fixed in Phase 8**, with S1b (explicit `msg`, strategy B and RB) |
 | G4 | low | AP6 (liveness) | A rotation that lands at another nonce leaves the new key unusable; the documented fix was circular | **fixed in Phase 8** (G4-a, n0 bound at the first signature) |
+| R4 | low | AP6 (liveness), fees | Under EIP-7702 delegation `rotate` needs 58,026 gas and the precheck accepts 58,000, reopening G5-R (independent review) | **out of scope** (contract deployment only, part of A-GAS) |
 | R8–R12 | low/info, info | — | Merge evidence, target encoding, message wording, `n0` conflict, recovery output (independent review) | **documented** (R10's message corrected; R8 and R12 code proposals await approval) |
 | R3 | medium | AP6 (liveness) | A wrong first `--n0` bound a rotation key for good (independent review) | **fixed in Phase 8** (option A: `n0` from the `Rotated` log, checked against the key and the account) |
 | R1 (+R5–R7) | medium | AP6 (liveness) | The signer spent recovery and operational leaves on transactions the account always rejects (independent review) | **fixed in Phase 8** (option A, A1: the signer refuses what the account refuses and it can see) |
@@ -440,7 +441,7 @@ on EELS against R and RB (`frame/phase8_r1_cases.py`, `tests/data/phase8_r1_rota
 account rejects for a reason the signer can see is refused, every one it accepts is signed, and the one it accepts
 with one slot's state gas after a rotation is refused (A1); through the CLI, no leaf is used. Negative controls
 (mutations, `results/`). Residual: the account's retired trees, a well-formed but wrong `--retiring-key`, the
-sponsor's code and balance, the account's balance, and R4 (EIP-7702 delegation).
+sponsor's code and balance, and the account's balance. R4 (EIP-7702 delegation) is out of scope.
 
 ### R3 (Phase 8 stage 2 independent review; fixed, `docs/phase8-r3-design.md`, option A): a wrong first `--n0` bound the key for good
 
@@ -457,6 +458,17 @@ naming another key, root, account or event, a removed or failed one, two matches
 with no leaf used. On EELS (`frame/phase8_r3_wrong_n0.py`, flipped): the EELS `Rotated` log binds `n0 = 2` and both of
 the new key's transactions are included. Negative controls (mutations, `results/`). Residual: a fabricated log, or one
 from a block later reorganised out (the operator must take it from a final block).
+
+### R4 (Phase 8 stage 2 independent review; out of scope, decided 2026-12-07): an EIP-7702-delegated account reopens G5-R
+
+- **R4 (low; medium if delegated deployment were supported).** A delegated account's calls cost 100 more gas, so
+  `rotate` needs 58,026 execution gas. The recovery VERIFY accepts 58,000, `rotate` runs out of gas, and the same
+  signature can be included again at later nonces (G5-R). [TEST, the reviewer's run; SPEC EELS
+  `resolve_delegated_code_address`.] Separately, the margin over the measured 57,926 is 74 gas.
+
+**Out of scope.** R and RB are deployed as contracts only. This is now part of assumption A-GAS (`docs/threat-model.md`
+§3 and §7, `frame/ROTATION.md`). The accounts' bytecode is unchanged; raising `rotate_exec_min` would have been the
+alternative.
 
 ### R8 to R12 (Phase 8 stage 2 independent review; info; `docs/phase8-r8-r12-notes.md`)
 

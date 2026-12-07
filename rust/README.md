@@ -298,8 +298,9 @@ as written before recovery keys existed.
   - `--retiring-key` must have the key layout (R5), and `--n0` is refused (R6).
 
   Not seen, so not checked: the account's retired trees, whether `--retiring-key` really is
-  its slot 0, the sponsor's code and balance, the account's balance, and an EIP-7702-delegated
-  account (review finding R4). Each wastes that rotation's leaf. There is no `--sig-hash`
+  its slot 0, the sponsor's code and balance, and the account's balance. Each wastes that
+  rotation's leaf. An EIP-7702-delegated account is out of scope (review finding R4; A-GAS in
+  `docs/threat-model.md`): the accounts are deployed as contracts only. There is no `--sig-hash`
   form: a raw hash cannot be checked against the rotation. Tests:
   `tests/frame_recovery_digest.rs` (`Drec` against `frame/recovery_digest.py`'s vectors, and
   the CLI re-signing leaf 0 at 32 further nonces) and `tests/phase8_r1_signer_gap.rs` (every

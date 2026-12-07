@@ -224,6 +224,12 @@ drop a precheck, and with it one of those reads, run `rotate` out of gas at 58,0
 must agree (`rotate_frame_at_exact_limits` and `later_rotation_at_exact_limits` are sent to it
 by `nethermind_run.py rotation`).
 
+**Contract deployment only.** A-GAS also assumes R and RB are deployed as contracts. As the target
+of an EIP-7702 delegation, an account's calls cost 100 more gas, so `rotate` needs 58,026 and the
+precheck at 58,000 would let G5-R back in (independent review finding R4). Delegated deployment is
+out of scope (decided 2026-12-07). The margin over the measured 57,926 is 74 gas: any repricing
+above it reopens G5-R as well.
+
 Leaves below the floor are dead on chain, so the recovery key store raises its `next` to the
 floor before signing (`frame-sign --recovery-floor F`), and burns them with `frame-sync
 --recovery-floor F`.

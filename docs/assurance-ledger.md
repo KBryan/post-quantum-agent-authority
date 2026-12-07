@@ -119,7 +119,7 @@ None was fixed at the Phase 5 head. **Phase 8:** G2 (with its generalisation G2b
 reproductions are now regression tests, and its row stays below for the record. G3 is fixed where the originals are
 reachable (R3a), and the independent review's F1/F2 (G2 through retire) are closed by the same rules. Stage 2 fixed
 G1 (G1-a), G4 (G4-a), G5 (option 3), G5-R (option 1), S1 with S1b, and the independent review's R1 with R5–R7
-(option A) and R3 (option A). G3 is closed up to A-ONESTORE by option A and review finding R2 (option B).
+(option A) and R3 (option A); R8–R12 are documented, and R4 (EIP-7702 delegation) is out of scope. G3 is closed up to A-ONESTORE by option A and review finding R2 (option B).
 
 | Finding | Severity | Property | Summary |
 |---|---|---|---|
@@ -132,6 +132,7 @@ G1 (G1-a), G4 (G4-a), G5 (option 3), G5-R (option 1), S1 with S1b, and the indep
 | G4 | low, **fixed in Phase 8** | AP6 (liveness) | A rotation that landed at another nonce left the new key's `n0` wrong. Now a rotation key binds `n0` at its first signature (state format v5; since R3 from the `Rotated` log, `frame-sign --rotated-log`, not `--n0`), and a mismatch is refused before any leaf is used [TEST `g4_rotation_key_binds_n0_at_its_first_signature`; MC `RotationBind.tla`, PR #58]. Residual: binding before the rotation is final, then a reorg |
 | R1 (+R5–R7) | medium, **fixed in Phase 8** | AP6 (liveness) | The signer spent leaves on transactions the account always rejects: rotations failing the recovery VERIFY's G5-R or approval checks, a malformed `--retiring-key`, `--n0` on recovery, and rotation-shaped transactions under an operational key. Now refused before any leaf is used [TEST `phase8_r1_signer_gap.rs`, 29 rotations run on EELS against R and RB]. Residual: what the signer cannot see (retired trees, a well-formed wrong retiring key, sponsor and account balances, R4) |
 | R3 | medium, **fixed in Phase 8** | AP6 (liveness) | A wrong first `--n0` bound a rotation key for good. Now `--n0` never binds; the key's `n0` comes from the `Rotated` log (or receipt) that names its word and root, from the transaction's sender [TEST `phase8_r3_wrong_n0.rs`, EELS `frame/phase8_r3_wrong_n0.py`; MC `RotationBindFrom.tla`]. Residual: a fabricated or reorganised-out log |
+| R4 | low, **out of scope** | AP6 (liveness), fees | Under EIP-7702 delegation `rotate` needs 58,026 gas while the recovery VERIFY accepts 58,000, so G5-R would reopen. Delegated deployment is out of scope (decided 2026-12-07): the frame accounts are deployed as contracts only, now part of A-GAS (`threat-model.md` §3) |
 | R8–R12 | low/info, info | none (R8: evidence; R11: liveness, fails closed) | After a G1 burn a later digest for a burnt leaf is not named (R8); `Drec`'s resolved targets let a relayer re-encode a target (R9); a refusal message overstated (R10, corrected); two `n0` values refuse the store for good (R11); the recovery output omits what it authorises (R12). Documented in `docs/phase8-r8-r12-notes.md` [INSP]; R8 and R12 code proposals await approval |
 
 ## 8. Cost and capacity (Phase 6)

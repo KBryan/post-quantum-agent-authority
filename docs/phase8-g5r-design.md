@@ -130,7 +130,9 @@ Each of the five prechecks is therefore necessary at these bounds, and together 
     runs out of gas, and G5-R would reopen;
   - if it lowered them, the prechecks stay safe and only ask for more gas than needed.
 
-  The rounding margin on `ROTATE_EXEC_MIN` covers small changes only.
+  The rounding margin on `ROTATE_EXEC_MIN` covers small changes only: 74 gas over the measured 57,926.
+  A-GAS also assumes contract deployment: under EIP-7702 delegation `rotate` needs 58,026 (independent review
+  finding R4); delegated deployment is out of scope (decided 2026-12-07).
 - **An owner error costs one recovery leaf** (signed, refused by the account, never included). No nonce or fee is
   burnt.
 - **Nethermind's pool must accept the new reads in the validation prefix.** The recovery VERIFY already reads the
