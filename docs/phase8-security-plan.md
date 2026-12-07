@@ -238,7 +238,7 @@ Status at B = `b16c05d` [INSP].
 | 2 | Adopt the §2 amendment (AP2-scope, AP1-reconfig, A-MONO wording) | **Approval** | **Done**: approved and adopted in PR #32 (`docs/authority-properties.md` §2; A-MONO later widened to former witness directories) |
 | 3 | R2 and R3a implementation, as separate PRs; R3b stays design only | **Approval of the design** | **Done for R2 and R3a**, in one PR (#32, `ababf0d`) rather than two. R3b stays design only. [MC]: `KeyStoreRepair.tla` (PR #32), `KeyStoreReconfig.tla` (PR #33) |
 | 4 | G2b: raise the severity of the "Missing state files" procedure for every key kind, not only recovery keys | Ledger update after approval | **Done** in PR #32: `rust/README.md` "Missing state files" now refuses for every key kind (`NoSurvivingWitness`), and the ledger's G2 row names G2b |
-| 5 | `processes_frame_sign_under_kills`: make the kill window adaptive (kill at a signalled boundary, not after a sleep), so the test does not depend on the host | Small test-only PR | **Open**. PR #41 times each kill from that target's own spawn, but the kill still follows a sleep. Stage 2 side PR |
+| 5 | `processes_frame_sign_under_kills`: make the kill window adaptive (kill at a signalled boundary, not after a sleep), so the test does not depend on the host | Small test-only PR | **Done (Phase 8 stage 2, PR #61):** targets pause at `crash-points` boundaries and are killed there; the test moved to `tests/kill_boundaries.rs` |
 | 6 | Correct the "both clients" wording outside AP8 | Docs PR | **Done** (PR #36, `6ca1d42`) |
 | 7 | G5 counterexample (EELS, more operational nonces than recovery leaves) | Next investigation step | **Open**: stage 2 Step 1 |
 

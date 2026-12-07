@@ -1,0 +1,14 @@
+# In rust/ at H:
+cargo fmt --check
+cargo clippy --locked --all-targets -- -D warnings                                                   # clippy.log
+cargo clippy --locked --all-targets --features crash-points --target-dir target/crash-points -- -D warnings   # clippy-crash-points.log
+cargo test --locked --release --no-fail-fast                                                         # test.log
+cargo test --locked --release --features crash-points --target-dir target/crash-points --test kill_boundaries -- --nocapture   # kill.log
+
+T="cargo test --locked --release --features crash-points --target-dir target/crash-points --test kill_boundaries processes_frame_sign_under_kills -- --nocapture"
+# repeat-idle.log: $T ten times on an idle host.
+# repeat-loaded.log: $T five times with 30 busy shell loops ( while :; do :; done ) running on the 15 cores.
+
+# Negative controls (mutations of H, the original restored after each):
+#  M1 (src/vfs.rs, RealFs::lock): `f.lock()?;` removed: no inter-process lock          -> mutation-M1-no-lock.log (3 runs)
+#  M2 (src/crash_points.rs): reads PQAA_PAUSE_AFTER_OP_MUTATED instead of PQAA_PAUSE_AFTER_OP -> mutation-M2-no-op-pause.log

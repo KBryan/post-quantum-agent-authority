@@ -22,8 +22,10 @@
 //!
 //! (its own target directory, so the pausing `pqaa` never replaces `target/release/pqaa`).
 
+use pqaa_signer::eip712::keccak256;
 use pqaa_signer::keystore::{KeyStore, KeygenOptions, LeafState};
-use pqaa_signer::lms::{LmsType, OtsType};
+use pqaa_signer::lms::{self, LmsType, OtsType};
+use std::collections::{BTreeMap, BTreeSet};
 use std::io::{BufRead, BufReader, Read};
 use std::path::{Path, PathBuf};
 use std::process::{Command, Stdio};
@@ -277,4 +279,178 @@ fn frame_sign_killed_at_every_boundary() {
 #[test]
 fn recovery_sign_killed_at_every_boundary() {
     kill_everywhere(Mode::Recovery);
+}
+
+/// The 12 boundaries of a fresh `frame-sign` on a two-replica store: before its first
+/// mutating file operation, after each of its 8 (write, fsync, rename and directory fsync,
+/// on each replica), then `generating`, `generated` and `released`.
+const FRAME_BOUNDARIES: [(&str, &str); 12] = [
+    ("PQAA_PAUSE_AFTER_OP", "0"),
+    ("PQAA_PAUSE_AFTER_OP", "1"),
+    ("PQAA_PAUSE_AFTER_OP", "2"),
+    ("PQAA_PAUSE_AFTER_OP", "3"),
+    ("PQAA_PAUSE_AFTER_OP", "4"),
+    ("PQAA_PAUSE_AFTER_OP", "5"),
+    ("PQAA_PAUSE_AFTER_OP", "6"),
+    ("PQAA_PAUSE_AFTER_OP", "7"),
+    ("PQAA_PAUSE_AFTER_OP", "8"),
+    ("PQAA_PAUSE_AT", "generating"),
+    ("PQAA_PAUSE_AT", "generated"),
+    ("PQAA_PAUSE_AT", "released"),
+];
+
+/// How one concurrent `frame-sign` process ended.
+struct Ended {
+    /// Where it paused and was SIGKILLed, if it did.
+    killed_at: Option<String>,
+    success: bool,
+    stdout: Vec<u8>,
+    stderr: String,
+}
+
+/// Spawns `frame-sign` for `(nonce, digest)`; with `pause`, SIGKILLs it as soon as it reports
+/// the pause. Waits for it to end. Run on its own thread per process: a paused process may hold
+/// the store lock, which the others wait for.
+fn frame_sign_until(primary: &Path, nonce: u64, d: [u8; 32], pause: Option<(&str, &str)>) -> Ended {
+    let mut cmd = Command::new(env!("CARGO_BIN_EXE_pqaa"));
+    cmd.args(["frame-sign", "--dir", primary.to_str().unwrap(), "--nonce", &nonce.to_string()])
+        .arg("--sig-hash")
+        .arg(format!("0x{}", hex::encode(d)))
+        .stdout(Stdio::piped())
+        .stderr(Stdio::piped())
+        .env_remove("PQAA_PAUSE_AT")
+        .env_remove("PQAA_PAUSE_AFTER_OP");
+    if let Some((k, v)) = pause {
+        cmd.env(k, v);
+    }
+    let mut child = cmd.spawn().unwrap();
+    let mut stdout_pipe = child.stdout.take().unwrap();
+    let stdout_reader = std::thread::spawn(move || {
+        let mut out = Vec::new();
+        stdout_pipe.read_to_end(&mut out).unwrap();
+        out
+    });
+    let mut err = BufReader::new(child.stderr.take().unwrap());
+    let (mut line, mut stderr) = (String::new(), String::new());
+    while err.read_line(&mut line).unwrap() > 0 {
+        if let Some(at) = line.strip_prefix("PQAA_PAUSED ") {
+            child.kill().unwrap(); // SIGKILL, at the boundary it reported
+            child.wait().unwrap();
+            let stdout = stdout_reader.join().unwrap();
+            return Ended {
+                killed_at: Some(at.trim().to_string()),
+                success: false,
+                stdout,
+                stderr,
+            };
+        }
+        stderr.push_str(&line);
+        line.clear();
+    }
+    let success = child.wait().unwrap().success();
+    Ended { killed_at: None, success, stdout: stdout_reader.join().unwrap(), stderr }
+}
+
+/// Concurrency and process death together (Phase 5; Phase 8: killed at signalled boundaries).
+/// 12 rounds of 12 concurrent `pqaa frame-sign` processes on one store, 4 per nonce (each
+/// nonce's whole window, K = 4). In each round one process per nonce pauses at one of the 12
+/// boundaries of `FRAME_BOUNDARIES` and is SIGKILLed there: no kill depends on a sleep or on
+/// the host's speed. The round's highest nonce cannot have its window used up by another
+/// request, so its target always reaches its boundary, and across the 12 rounds it is killed at
+/// each boundary once (asserted). Every killed digest is then requested again. Across
+/// everything any process printed, including a signature printed before a kill at `released`:
+/// no leaf signs two digests, every signature verifies with its leaf, the leaf is in its
+/// nonce's window and is `Bound` to that digest in the store, and a digest asked twice gets
+/// the same leaf and bytes. A request may be refused only because its nonce's window is used
+/// up (a later nonce signed first moves `next` past it: liveness, not safety).
+#[test]
+fn processes_frame_sign_under_kills() {
+    const ROUNDS: u64 = 12;
+    let dg = |i: u32| keccak256(&i.to_be_bytes());
+    let tmp = tempfile::tempdir().unwrap();
+    let primary = tmp.path().join("primary");
+    let mut o = KeygenOptions::frame(LmsType::H10, OtsType::W4, 4, 0);
+    o.witnesses = vec![tmp.path().join("witness")];
+    let ks = KeyStore::create_dir(&primary, &o).unwrap();
+    let pk = ks.public_key().to_vec();
+    let fp = ks.frame_params().unwrap();
+    drop(ks);
+    // (nonce, digest) -> (leaf, signature) for every signature any process printed.
+    let mut released: BTreeMap<(u64, [u8; 32]), (u32, String)> = BTreeMap::new();
+    let mut record = |nonce: u64, d: [u8; 32], e: &Ended, refused: &mut u32| {
+        if !e.success && e.stdout.is_empty() {
+            if e.killed_at.is_none() {
+                // A later nonce signed first raises `next` past this nonce's window (liveness).
+                assert!(e.stderr.contains("every leaf of its window"), "refused: {}", e.stderr);
+                *refused += 1;
+            }
+            return;
+        }
+        // Finished, or killed at `released` after printing: the signature is out.
+        let v: serde_json::Value = serde_json::from_slice(&e.stdout).unwrap();
+        let (leaf, sig) =
+            (v["leaf"].as_u64().unwrap() as u32, v["signature"].as_str().unwrap().to_string());
+        if let Some(prev) = released.get(&(nonce, d)) {
+            assert_eq!(prev, &(leaf, sig.clone()), "digest asked twice: different leaf or bytes");
+        }
+        released.insert((nonce, d), (leaf, sig));
+    };
+    let (mut killed, mut refused) = (0u32, 0u32);
+    let mut top_killed_at = BTreeSet::new();
+    for round in 0..ROUNDS {
+        let jobs: Vec<(u64, [u8; 32])> =
+            (0..12u32).map(|i| (3 * round + (i % 3) as u64, dg(1000 * round as u32 + i))).collect();
+        // Targets: i = 0, 4, 8, one per nonce (3·round + i % 3). Target t pauses at boundary
+        // (round + 4t) mod 12, so the highest nonce's target (t = 2) visits all 12.
+        let handles: Vec<_> = jobs
+            .iter()
+            .enumerate()
+            .map(|(i, &(n, d))| {
+                let pause = (i % 4 == 0).then(|| {
+                    FRAME_BOUNDARIES[(round as usize + 4 * (i / 4)) % FRAME_BOUNDARIES.len()]
+                });
+                let p = primary.clone();
+                (i, n, d, std::thread::spawn(move || frame_sign_until(&p, n, d, pause)))
+            })
+            .collect();
+        let mut again = Vec::new();
+        for (i, n, d, h) in handles {
+            let e = h.join().unwrap();
+            if let Some(at) = &e.killed_at {
+                killed += 1;
+                if i == 8 {
+                    top_killed_at.insert(at.clone());
+                }
+                again.push((n, d));
+            } else if i == 8 {
+                panic!("round {round}: the highest nonce's target ended without pausing");
+            }
+            record(n, d, &e, &mut refused);
+        }
+        for (n, d) in again {
+            let e = frame_sign_until(&primary, n, d, None);
+            record(n, d, &e, &mut refused);
+        }
+    }
+    let want: BTreeSet<String> = ["before op 1", "generating", "generated", "released"]
+        .into_iter()
+        .map(String::from)
+        .chain((1..=8).map(|k| format!("after op {k}")))
+        .collect();
+    assert_eq!(top_killed_at, want, "the highest nonce's target was not killed at every boundary");
+    let ks = KeyStore::open_dir(&primary, &[]).unwrap();
+    let mut by_leaf: BTreeMap<u32, [u8; 32]> = BTreeMap::new();
+    for ((nonce, d), (leaf, sig)) in &released {
+        let lv = lms::hss_verify(&pk, d, &hex::decode(&sig[2..]).unwrap()).expect("verifies");
+        assert_eq!(lv.levels[0].0, *leaf);
+        let (lo, hi) = fp.window(*nonce, ks.capacity()).unwrap();
+        assert!((lo..hi).contains(leaf), "leaf {leaf} outside nonce {nonce}'s window");
+        assert!(by_leaf.insert(*leaf, *d).is_none(), "leaf {leaf} released for two digests");
+        assert_eq!(ks.leaf_state(*leaf).unwrap(), LeafState::Bound(*d));
+    }
+    eprintln!(
+        "requests {}, released {}, killed {killed}, refused {refused}",
+        ROUNDS * 12 + u64::from(killed),
+        released.len()
+    );
 }
