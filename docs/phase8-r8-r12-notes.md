@@ -2,16 +2,16 @@
 
 The Phase 8 stage 2 independent review (2026-12-07, at `b413067`) rated R8 low/info and R9 to R12 info. None breaks
 an authority property. This note records each one, checked again at `4c13beb` (`main` after R3), and how it is
-handled. Two of them, R8 and R12, have a small code change proposed below, **not made** in this PR: each needs
-approval first. The only code change here is R10's message text.
+handled. R10's message text was corrected in the docs PR; R8 and R12 got the small code changes proposed below, made
+after approval (2026-12-07).
 
 | Finding | Severity | Checked at `4c13beb` | Handled here |
 |---|---|---|---|
-| R8 | low/info | [INSP] holds | documented; a specific warning proposed |
+| R8 | low/info | [INSP] holds | fixed: `Warning::BurntLeafBound` |
 | R9 | info | [INSP] holds | documented |
 | R10 | info | [INSP] holds | message text corrected (no behaviour change) |
 | R11 | info | [INSP] holds | documented: the way out |
-| R12 | info | [INSP] holds | documented; extra output fields proposed |
+| R12 | info | [INSP] holds | fixed: the recovery output names what it authorises |
 
 ## R8. After a G1 burn, a later digest for the burnt leaf is absorbed
 
@@ -27,10 +27,13 @@ leaf is never signed again) but it is lost from the operator's view.
 
 **Documented** in `rust/README.md` "Equivocation", step 5.
 
-**Proposed fix (awaiting approval).** A warning `BurntLeafBound { leaf, digest, replica }`, emitted by the merge
-for each binding it skips because the leaf is burnt. The state file keeps the burnt set, not the burnt digests, so
-the signer cannot tell a third digest from one of the two it burnt; the warning names every one and the operator
-compares. A test with a restored backup would pin it.
+**Fixed** (approved 2026-12-07). The merge reports each binding it drops because the leaf is burnt:
+`Warning::BurntLeafBound { bindings: [(leaf, digest, replica)] }`. In the merge that burns a leaf, the burn's own
+pair is named by `EquivocatingLeavesBurnt` and not again; a third digest is. Later, the state file keeps the burnt
+set, not the burnt digests, so every returning binding is named and the operator compares. [TEST]
+`tests/phase8_r8_r12.rs` `r8_a_returning_replica_names_the_digest_it_binds_to_a_burnt_leaf` (the G1 sequence, then
+the backup with one of the pair and a backup with a third digest return; each is named with its replica, the leaf
+stays burnt, and the next open is quiet) and the merge unit test. Negative control: `results/`.
 
 ## R9. A relayer can change how a frame's target is written without changing `Drec`
 
@@ -77,8 +80,10 @@ the operator passed, and `Drec` commits to all of them.
 **Documented** in `rust/README.md`: check the transaction file before signing a rotation; `frame-rotate-data` prints
 the new key's call data to compare.
 
-**Proposed fix (awaiting approval).** Add `chainId`, `sender`, `cap` and `newKey` (the rotate call's key word and
-root) to the output, all read from the transaction already parsed. No new check, and no change to `Drec`.
+**Fixed** (approved 2026-12-07). The output adds `chainId`, `sender`, `cap`, `newKey`, `newRoot` and `sponsor`
+(`null` without one), read from the transaction `check_rotation` accepted. No new check, and no change to `Drec`.
+[TEST] `tests/phase8_r8_r12.rs` `r12_recovery_output_shows_what_it_authorises`, on the R1 fixture's two shapes.
+Negative control: `results/`.
 
 ## Also in this PR: the TLC build list
 

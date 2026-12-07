@@ -448,6 +448,11 @@ pub enum Warning {
     /// digests were signed, that leaf's one-time key was used twice: for a recovery key,
     /// rotate so that the account's recovery floor passes it (docs/phase8-g1-g4-design.md).
     EquivocatingLeavesBurnt { leaves: Vec<(u32, Digest32, Digest32)> },
+    /// Review finding R8 (`docs/phase8-r8-r12-notes.md`): a replica binds a leaf that another
+    /// replica records as burnt, to the digest named. The leaf stays burnt (G1 rule 2) and the
+    /// binding is dropped when the replica is rewritten, so this is the only record of it. A
+    /// digest other than the two a burn named is evidence that the leaf may have signed it too.
+    BurntLeafBound { bindings: Vec<(u32, Digest32, PathBuf)> },
     /// [`OpenOptions::retire_destroyed_replicas`]: these replicas were retired on the
     /// operator's statement that their media are destroyed; the store found nothing of them.
     /// If one survives anywhere it is a second store for the seed (A-ONESTORE).
@@ -469,6 +474,17 @@ impl fmt::Display for Warning {
                 write!(f, "ReplicasRepaired: rewrote {} diverged replica(s)", replicas.len())
             }
             Self::TreeCacheRebuilt { reason } => write!(f, "TreeCacheRebuilt: {reason}"),
+            Self::BurntLeafBound { bindings } => {
+                write!(f, "BurntLeafBound:")?;
+                for (n, d, p) in bindings {
+                    write!(f, " leaf {n} bound to 0x{} on {}", hex::encode(d), p.display())?;
+                }
+                write!(
+                    f,
+                    " (the leaf stays burnt; a digest other than those its burn named may have been \
+                     signed with it: keep that replica's backups as evidence)"
+                )
+            }
             Self::EquivocatingLeavesBurnt { leaves } => {
                 write!(f, "EquivocatingLeavesBurnt:")?;
                 for (n, a, b) in leaves {
@@ -831,6 +847,8 @@ fn effective_n0(
 
 /// The equivocating leaves a merge burnt, each with two of its digests.
 type NewlyBurnt = Vec<(u32, Digest32, Digest32)>;
+/// Bindings a merge dropped because the leaf is burnt: leaf, digest, index in `replicas` (R8).
+type BurntBindings = Vec<(u32, Digest32, usize)>;
 
 /// Merge rule of spec §7.3. `None` entries are replicas without a state file.
 ///
@@ -842,7 +860,7 @@ type NewlyBurnt = Vec<(u32, Digest32, Digest32)>;
 fn merge(
     replicas: &[Option<State>],
     burn_equivocating_leaves: bool,
-) -> Result<(State, NewlyBurnt), Error> {
+) -> Result<(State, NewlyBurnt, BurntBindings), Error> {
     let present: Vec<&State> = replicas.iter().flatten().collect();
     if present.is_empty() {
         return Err(Error::StateMissing);
@@ -851,9 +869,15 @@ fn merge(
     let mut burnt: BTreeSet<u32> = present.iter().flat_map(|s| s.burnt.iter().copied()).collect();
     let mut bound: BTreeMap<u32, Digest32> = BTreeMap::new();
     let mut newly: NewlyBurnt = Vec::new();
-    for s in &present {
+    let mut dropped: BurntBindings = Vec::new();
+    for (i, s) in replicas.iter().enumerate().filter_map(|(i, s)| s.as_ref().map(|s| (i, s))) {
         for (&n, d) in &s.bound {
             if burnt.contains(&n) {
+                // R8: a binding of a leaf burnt before this merge, or a digest other than the
+                // two this merge's burn names, is reported; the burn's own pair is not.
+                if !newly.iter().any(|(l, a, b)| *l == n && (a == d || b == d)) {
+                    dropped.push((n, *d, i));
+                }
                 continue;
             }
             match bound.get(&n) {
@@ -902,7 +926,7 @@ fn merge(
             _ => {}
         }
     }
-    Ok((State { next, reserved, bound, replicas, primaries, burnt, start_nonce }, newly))
+    Ok((State { next, reserved, bound, replicas, primaries, burnt, start_nonce }, newly, dropped))
 }
 
 // ---------------------------------------------------------------------------------------
@@ -1827,7 +1851,7 @@ impl KeyStore {
             // holds nothing more.
             evidence.push(found.unwrap_or(None));
         }
-        let (mut st, newly_burnt) = merge(&evidence, burn_equivocating_leaves)?;
+        let (mut st, newly_burnt, burnt_bound) = merge(&evidence, burn_equivocating_leaves)?;
         // Every replica any file records as a former primary. `st.primaries` is `None` if a
         // file records no roles (so no witness counts), but what the other files recorded is
         // kept and written back, never erased (fourth review).
@@ -1993,6 +2017,16 @@ impl KeyStore {
         // that still binds it diverge, so the write above has run.
         if !newly_burnt.is_empty() {
             warnings.push(Warning::EquivocatingLeavesBurnt { leaves: newly_burnt });
+        }
+        // R8: `evidence` is the configured replicas in order, then the ones being retired.
+        if !burnt_bound.is_empty() {
+            let path = |i: usize| match self.replicas.get(i) {
+                Some(p) => p.clone(),
+                None => retiring[i - self.replicas.len()].clone(),
+            };
+            warnings.push(Warning::BurntLeafBound {
+                bindings: burnt_bound.into_iter().map(|(n, d, i)| (n, d, path(i))).collect(),
+            });
         }
         // Reported once the tombstones and the new replica set are written.
         if !retired_as_destroyed.is_empty() {
@@ -2205,7 +2239,7 @@ mod tests {
         b[flag + 1..].copy_from_slice(&sum);
         assert!(State::decode(&b, &k, 32).is_err());
         // Merge: a bound n0 wins over none (a rolled-back replica); two values are refused.
-        let (m, _) = merge(&[Some(unbound.clone()), Some(bound.clone())], false).unwrap();
+        let (m, ..) = merge(&[Some(unbound.clone()), Some(bound.clone())], false).unwrap();
         assert_eq!(m.start_nonce, Some(7));
         let other = State { start_nonce: Some(8), ..bound.clone() };
         assert!(matches!(
@@ -2222,19 +2256,28 @@ mod tests {
             merge(&[Some(a.clone()), Some(b.clone())], false),
             Err(Error::Equivocation { leaf: 0, .. })
         ));
-        let (m, newly) = merge(&[Some(a.clone()), Some(b)], true).unwrap();
+        let (m, newly, bb) = merge(&[Some(a.clone()), Some(b)], true).unwrap();
         assert_eq!(newly, vec![(0, [1; 32], [2; 32])]);
+        assert!(bb.is_empty(), "the burn's own pair is not reported again: {bb:?}");
         assert_eq!(m, burnt(st(3, &[], &[(2, 5)]), &[0]));
         // Rule 2: a replica that still binds leaf 0 (a restored backup) does not bring the
-        // binding back, with or without the option, and nothing is reported as new.
+        // binding back, with or without the option, and nothing is reported as new. R8: the
+        // dropped binding is reported, with the replica's index.
         for opt in [false, true] {
-            let (m2, newly) = merge(&[Some(m.clone()), Some(a.clone())], opt).unwrap();
+            let (m2, newly, bb) = merge(&[Some(m.clone()), Some(a.clone())], opt).unwrap();
             assert_eq!(m2.leaf(0), LeafState::Burnt);
             assert!(newly.is_empty());
+            assert_eq!(bb, vec![(0, [1; 32], 1)]);
         }
+        // R8: a third digest in the merge that burns the leaf is reported; the burnt pair is not.
+        let c = st(3, &[], &[(0, 3), (2, 5)]);
+        let b = st(3, &[], &[(0, 2), (2, 5)]);
+        let (_, newly, bb) = merge(&[Some(a.clone()), Some(b), Some(c)], true).unwrap();
+        assert_eq!(newly, vec![(0, [1; 32], [2; 32])]);
+        assert_eq!(bb, vec![(0, [3; 32], 2)]);
         // A burnt leaf is never reserved, even if every replica had it reserved.
         let r = st(3, &[1], &[]);
-        let (m3, _) = merge(&[Some(burnt(st(3, &[], &[]), &[1])), Some(r)], false).unwrap();
+        let (m3, ..) = merge(&[Some(burnt(st(3, &[], &[]), &[1])), Some(r)], false).unwrap();
         assert_eq!(m3.leaf(1), LeafState::Burnt);
     }
 }

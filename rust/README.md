@@ -308,10 +308,10 @@ as written before recovery keys existed.
 - `frame-sign --tx` with an operational key refuses a transaction whose VERIFY frame on the
   sender carries `RECOVERY_TAG ‖ cap` (64 bytes): R and RB send it to the recovery path, where an
   operational signature never verifies (review finding R7).
-- The recovery output names the floor, the retiring key, the nonce, `Drec`, the leaf and the
-  signature, but not the chain, the account, the fee cap or the new key. `Drec` commits to all
-  of them: check them in the transaction file before signing (compare the `rotate` frame's data
-  with `frame-rotate-data`). Review finding R12, `docs/phase8-r8-r12-notes.md`.
+- The recovery output names what the signature authorises, as `Drec` commits to it: `chainId`,
+  `sender` (the account), `cap`, `newKey` and `newRoot` (compare them with `frame-rotate-data`
+  of the new key), and `sponsor` (`null` without one), beside the floor, the retiring key, the
+  nonce, `Drec`, the leaf and the signature. Review finding R12, `docs/phase8-r8-r12-notes.md`.
 - `frame-sync --recovery-floor F` burns the leaves below `F` (`recovery_sync`).
 - A recovery key refuses `frame-sign` without `--recovery-floor`, `frame-sync
   --account-nonce`, `reserve`, `sign` and `sync`. An operational frame key refuses
@@ -461,11 +461,11 @@ What to do:
    is available again after the burn.
 5. Until the cause is known, treat the store's consumption record with suspicion: the burn
    relies on the witness never having been rolled back (A-MONO). After the burn, a replica
-   that comes back binding a burnt leaf to some digest is merged without naming it: the leaf
-   stays burnt, and the only sign is a generic `RollbackDetected` or `ReplicasRepaired`
-   warning. Such a digest, above all one other than the two the burn named, is evidence that
-   the leaf may have been signed for it; compare the returning replica's state file before it
-   is rewritten (review finding R8, `docs/phase8-r8-r12-notes.md`).
+   that comes back binding a burnt leaf is named in a `BurntLeafBound` warning, with the
+   leaf, the digest and the replica: the leaf stays burnt and the binding is dropped when the
+   replica is rewritten, so the warning is the only record. A digest other than the two the
+   burn named is evidence that the leaf may have signed it too; keep that replica's backups
+   (review finding R8, `docs/phase8-r8-r12-notes.md`).
 
 ### Missing state files
 
@@ -541,7 +541,7 @@ The crash test catches this (see "Sabotage checks" below).
 
 ## What is tested vs assumed
 
-`cargo test --release` runs 156 tests. G1 and G4 are fixed (Phase 8, G1-a and G4-a): their tests are regression tests (`g1_recovery_equivocation_repaired_by_burning_the_leaf`, `g4_rotation_key_binds_n0_at_its_first_signature`, `tests/phase5_open_findings.rs`). G2, G2b and G3 (for reachable originals) are fixed (Phase 8, R2 and R3a): their tests are regression tests (`g3_copy_and_retire_is_refused`, and the review's `review_f1_*`/`review_f2_*`) (`g2_repair_from_a_rolled_back_primary_is_refused`, `tests/phase8_g2_generalisation.rs`, `tests/phase8_review2.rs`, `tests/phase8_review3.rs`, `tests/phase8_review4.rs`), and `residual_backup_from_before_the_first_witness_is_not_detected` and `review2_a1_residual_restored_former_witness_vouches_for_a_repair` pin the documented residuals. Two bound G3 (`tests/phase8_g3_bounds.rs`): a copy that keeps the original witness fails closed, and a whole-host clone cannot be detected locally. Each property test counts
+`cargo test --release` runs 158 tests. G1 and G4 are fixed (Phase 8, G1-a and G4-a): their tests are regression tests (`g1_recovery_equivocation_repaired_by_burning_the_leaf`, `g4_rotation_key_binds_n0_at_its_first_signature`, `tests/phase5_open_findings.rs`). G2, G2b and G3 (for reachable originals) are fixed (Phase 8, R2 and R3a): their tests are regression tests (`g3_copy_and_retire_is_refused`, and the review's `review_f1_*`/`review_f2_*`) (`g2_repair_from_a_rolled_back_primary_is_refused`, `tests/phase8_g2_generalisation.rs`, `tests/phase8_review2.rs`, `tests/phase8_review3.rs`, `tests/phase8_review4.rs`), and `residual_backup_from_before_the_first_witness_is_not_detected` and `review2_a1_residual_restored_former_witness_vouches_for_a_repair` pin the documented residuals. Two bound G3 (`tests/phase8_g3_bounds.rs`): a copy that keeps the original witness fails closed, and a whole-host clone cannot be detected locally. Each property test counts
 once. The real-process kill tests need a test-only feature and add 4:
 `cargo test --release --features crash-points --target-dir target/crash-points --test kill_boundaries` (its own target directory, so that the
 pausing build never replaces `target/release/pqaa`).

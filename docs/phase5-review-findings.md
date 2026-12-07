@@ -35,7 +35,7 @@ in this repository, where the reproduction column says so.
 | S1 | low | AP7 | Extra empty-`msg` ARBITRARY entries are not committed and can be rewritten by anyone | **fixed in Phase 8**, with S1b (explicit `msg`, strategy B and RB) |
 | G4 | low | AP6 (liveness) | A rotation that lands at another nonce leaves the new key unusable; the documented fix was circular | **fixed in Phase 8** (G4-a, n0 bound at the first signature) |
 | R4 | low | AP6 (liveness), fees | Under EIP-7702 delegation `rotate` needs 58,026 gas and the precheck accepts 58,000, reopening G5-R (independent review) | **out of scope** (contract deployment only, part of A-GAS) |
-| R8–R12 | low/info, info | — | Merge evidence, target encoding, message wording, `n0` conflict, recovery output (independent review) | **documented** (R10's message corrected; R8 and R12 code proposals await approval) |
+| R8–R12 | low/info, info | — | Merge evidence, target encoding, message wording, `n0` conflict, recovery output (independent review) | **documented**; R10's message corrected; R8 and R12 **fixed** (a named warning; the recovery output) |
 | R3 | medium | AP6 (liveness) | A wrong first `--n0` bound a rotation key for good (independent review) | **fixed in Phase 8** (option A: `n0` from the `Rotated` log, checked against the key and the account) |
 | R1 (+R5–R7) | medium | AP6 (liveness) | The signer spent recovery and operational leaves on transactions the account always rejects (independent review) | **fixed in Phase 8** (option A, A1: the signer refuses what the account refuses and it can see) |
 | S2 | info | — | The retired-tree slot formula was written ambiguously | documented |
@@ -473,14 +473,14 @@ alternative.
 ### R8 to R12 (Phase 8 stage 2 independent review; info; `docs/phase8-r8-r12-notes.md`)
 
 Checked again at `4c13beb` [INSP]; none affects an authority property.
-- **R8 (low/info).** After a G1 burn, a replica that binds a burnt leaf to a digest is merged without naming the
-  digest. Documented; a specific warning is proposed, not made.
+- **R8 (low/info).** After a G1 burn, a replica that binds a burnt leaf to a digest was merged without naming the
+  digest. Fixed: `Warning::BurntLeafBound` names each one, with its replica [TEST].
 - **R9.** `Drec` holds resolved targets, so an empty target and the sender's address are interchangeable; the
   transaction hash changes, nothing else. Documented.
 - **R10.** The retire refusals said "No replica was written"; the tree cache may have been rebuilt. Message corrected.
 - **R11.** Two `n0` values refuse the store on every open, with no documented way out. Documented: a recovery rotation.
-- **R12.** The recovery output omits the chain, account, cap and new key. Documented; extra fields are proposed, not
-  made.
+- **R12.** The recovery output omitted the chain, account, cap and new key. Fixed: it names them, and the sponsor
+  [TEST].
 
 ## Smart contract security
 
