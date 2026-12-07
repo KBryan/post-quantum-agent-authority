@@ -1,0 +1,13 @@
+# Detached worktree of fedf4b2 (<worktree>); EELS 52ca492 at <eels>.
+cd <worktree>/rust
+cargo fmt --check                                         # > rust-fmt---check.log
+cargo clippy --locked --all-targets -- -D warnings        # > rust-clippy---locked.log
+cargo test --release                                      # > rust-test-release.log
+cargo test --release --features crash-points --target-dir target/crash-points --test kill_boundaries   # > rust-kill-boundaries.log
+cargo build --release
+cd <worktree>/frame
+PQAA=<worktree>/rust/target/release/pqaa <eels>/.venv/bin/python phase8_r3_wrong_n0.py   # > eels-phase8_r3_wrong_n0.log
+PQAA=<worktree>/rust/target/release/pqaa <eels>/.venv/bin/python rust_signer_e2e.py      # > frame-rust_signer_e2e.log
+git checkout -- frame/results          # the e2e rewrites frame/results/rust-signer-e2e.json; the reference is kept (see summary.txt)
+# Negative controls, each in a fresh detached worktree of fedf4b2 (<mutant>):
+python3 controls/<mutant-script>.py <mutant> ; cd <mutant>/rust && cargo test --release --no-fail-fast --test phase8_r3_wrong_n0   # > controls/<mutant-script>.log

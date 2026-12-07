@@ -1,0 +1,9 @@
+cargo fmt --check                     exit 0
+cargo clippy -D warnings              exit 0
+cargo test --release                  exit 0, 156 passed, 0 failed (rust/README.md says 156; the commit fedf4b2 said 155, corrected after this run)
+kill_boundaries (crash-points)        exit 0
+phase8_r3_wrong_n0.py (EELS)          exit 0, "R3 fixed: True": --n0 1 and --n0 2 refused on the unbound key; a log for another account refused; the EELS Rotated log binds n0 = 2 (leaf 0), the receipt form checks it at nonce 3 (leaf 4); rotation and both transactions included, account nonce 4
+rust_signer_e2e.py                    exit 0, all ok: True; output equal to the committed reference apart from key bytes and temporary paths, so the reference frame/results/rust-signer-e2e.json is not replaced
+C1 mutant-no-key-check                exit 101: r3_rotated_log_refusals_use_no_leaf fails
+C2 mutant-no-address-check            exit 101: r3_rotated_log_refusals_use_no_leaf fails
+C3 mutant-n0-still-binds              exit 101: r3_n0_never_binds_the_log_does fails
