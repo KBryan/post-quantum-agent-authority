@@ -182,7 +182,7 @@ digests, on every replica, before anything else, and reports each with both dige
 format v4) and wins over a binding on any replica in every later merge. It needs the same surviving witness as a
 repair. [TEST] `g1_recovery_equivocation_repaired_by_burning_the_leaf` (inverted): a plain open still refuses; the burn
 open succeeds; leaf 0 is burnt on every replica; the store signs at leaf 1; when the backup binding leaf 0 comes back,
-leaf 0 stays burnt and its digest takes leaf 2. Negative controls (mutations, `results/2026-12-06-<commit>/`): ignoring
+leaf 0 stays burnt and its digest takes leaf 2. Negative controls (mutations, `results/2026-12-06-37be510/`): ignoring
 the option fails the test at the burn open; letting a digest win over the burnt mark fails it at the returned backup.
 The old test cannot run against the fix's API and vice versa. [MC] `tla/KeyStoreG1.tla` (PR #58). Residual: if both
 digests were signed before the repair, that leaf's key was used twice; for a recovery key the next rotation raises the
