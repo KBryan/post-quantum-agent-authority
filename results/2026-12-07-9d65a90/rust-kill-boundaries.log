@@ -1,0 +1,68 @@
+   Compiling libc v0.2.191
+   Compiling proc-macro2 v1.0.107
+   Compiling version_check v0.9.5
+   Compiling quote v1.0.47
+   Compiling unicode-ident v1.0.27
+   Compiling cfg-if v1.0.5
+   Compiling typenum v1.20.1
+   Compiling rand_core v0.10.1
+   Compiling serde_core v1.0.229
+   Compiling getrandom v0.4.3
+   Compiling rustix v1.1.6
+   Compiling zmij v1.0.23
+   Compiling crunchy v0.2.4
+   Compiling serde_json v1.0.154
+   Compiling autocfg v1.5.1
+   Compiling bitflags v2.13.2
+   Compiling serde v1.0.229
+   Compiling tiny-keccak v2.0.2
+   Compiling generic-array v0.14.7
+   Compiling getrandom v0.3.4
+   Compiling num-traits v0.2.19
+   Compiling itoa v1.0.19
+   Compiling memchr v2.8.3
+   Compiling once_cell v1.21.4
+   Compiling fastrand v2.5.0
+   Compiling hbs-lms v0.1.1
+   Compiling hex v0.4.3
+   Compiling quick-error v1.2.3
+   Compiling fnv v1.0.7
+   Compiling bit-vec v0.10.2
+   Compiling chacha20 v0.10.2
+   Compiling bit-set v0.11.1
+   Compiling rand_xorshift v0.5.0
+   Compiling signature v1.6.4
+   Compiling tinyvec v1.13.3
+   Compiling regex-syntax v0.8.12
+   Compiling unarray v0.1.4
+   Compiling subtle v2.6.1
+   Compiling core_detect v1.0.0
+   Compiling syn v3.0.10
+   Compiling syn v2.0.119
+   Compiling cpufeatures v0.2.17
+   Compiling errno v0.3.15
+   Compiling keccak v0.1.6
+   Compiling wait-timeout v0.2.1
+   Compiling serde_derive v1.0.229
+   Compiling rand v0.10.4
+   Compiling block-buffer v0.10.4
+   Compiling crypto-common v0.1.7
+   Compiling digest v0.10.7
+   Compiling sha2 v0.10.9
+   Compiling sha3 v0.10.9
+   Compiling tempfile v3.27.0
+   Compiling zeroize_derive v1.5.0
+   Compiling rusty-fork v0.3.1
+   Compiling proptest v1.12.0
+   Compiling zeroize v1.9.2
+   Compiling pqaa-signer v0.1.0 (<worktree>/rust)
+    Finished `release` profile [optimized] target(s) in 6.31s
+     Running tests/kill_boundaries.rs (target/crash-points/release/deps/kill_boundaries-8d9e622d85194228)
+
+running 3 tests
+test frame_sign_killed_at_every_boundary ... ok
+test recovery_sign_killed_at_every_boundary ... ok
+test sign_killed_at_every_boundary ... ok
+
+test result: ok. 3 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 5.00s
+
