@@ -665,8 +665,16 @@ fn recovery_sign(a: &Args) -> Result<Value, Fail> {
     }
     let (leaf, sig, reused) = ks.recovery_sign(floor, &digest)?;
     pause_point("generated");
+    // Review finding R12: what the signature authorises, all committed by Drec and read from
+    // the transaction check_rotation accepted (frame 0 is RECOVERY_TAG || cap, the last frame
+    // rotate(key, root), a frame between them the sponsor's).
+    let (first, last) = (&tx.frames[0], &tx.frames[tx.frames.len() - 1]);
+    let sponsor = (tx.frames.len() == 3).then(|| tx.frames[1].target.map(|t| hx(&t))).flatten();
     Ok(with_warnings(
         json!({"recoveryFloor": floor, "retiringKey": hx(&retiring), "nonce": tx.nonce,
+               "chainId": tx.chain_id, "sender": hx(&tx.sender), "cap": hx(&first.data[32..64]),
+               "newKey": hx(&last.data[4..36]), "newRoot": hx(&last.data[36..68]),
+               "sponsor": sponsor,
                "recoveryDigest": hx(&digest), "leaf": leaf, "reused": reused,
                "signature": hx(&sig)}),
         &ks,
