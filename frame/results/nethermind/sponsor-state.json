@@ -102,7 +102,7 @@
     ],
     "nethermind": {
       "outcome": "included",
-      "tx_hash": "0x22b3678a0e6b58e26688daad7166bc52fc1f38edfc6d7f845e44297b91aa7eff"
+      "tx_hash": "0x7e7abbefdccc9364be2c023039ebb882e8902b5ab4c7560c49493ddd5888f2ec"
     },
     "ok": true
   }

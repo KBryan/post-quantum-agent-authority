@@ -2,20 +2,20 @@
   "account": "0x9a9e000000000000000000000000000000000002",
   "keys": {
     "T0": {
-      "publicKey": "0x000000010000000500000002f840c635594ac521db338cb6cdc47c0a7e3d6ccb0c3e49223c0bec6e09ccb95efaddcd599d52d0d559d680a460a1792f",
-      "keyId": "0x6442ff109fffb4db84764dc107e791a4df031be0e9bd169f5915d5866899245d"
+      "publicKey": "0x000000010000000500000002e6bf002268d343bb4cc92a64701e5411243f28aad650122c45e35b4f7cfcfc203074ed4cf90207c9c1ee0dee9974e3fb",
+      "keyId": "0x9a02d0c8d6b5e8a4e92febb2f0bef7e5103641da4aea5e5c54f477ea87bd5df6"
     },
     "T1": {
-      "publicKey": "0x00000001000000050000000277077d96fb6a00fb2c184d8711d9b561536f4ab395fc1527d31e11328b6c5fe9b891474488ddf272ee1119d66838893e",
-      "keyId": "0xcf5da129243512f39cd4db58418d162de77c0d403732f92826a21645f10e6507"
+      "publicKey": "0x000000010000000500000002008626f8a35017d3a6cfcf38831f2bbedd781c6da4f4eff7dcbd2e13ce9fa535c42ab737e99479bdafc57eec18e3ef09",
+      "keyId": "0x8fc3f3a56b478743557d3552835c952ed6507154f6672779632b7b6222694804"
     },
     "T1b": {
-      "publicKey": "0x00000001000000050000000210c7f044fe1fc89e44c0a1bf4e99cde660e788f34f437a205b923c661b3d054854d34abdd344ad50ce04dab1f5a31ce7",
-      "keyId": "0xebaae9ed6eef503a4fc6d603fed8a2ed57f1824c6487c0d7f642c54a2595b42b"
+      "publicKey": "0x000000010000000500000002be0c19886d4da1230d88b162036bea7e7dcb9e46387286cb1f5d7ec9ad4be1764ce9a39c281ad4bd905c37a2d4182419",
+      "keyId": "0x34801c00b7c9fcf236951ee8dc20d28b18ea9a5e25b11958afec41868d5cd394"
     },
     "R": {
-      "publicKey": "0x000000010000000500000002a95409276f8e3a8a4b4e2595dbea73070c79e52d51443644d9ca7bf2ab3d1e0a7c87a77fc4b816b9f4727db8c3ab318b",
-      "keyId": "0x9c45e4573f63c4f2886956778ba18b8efe1f777344c3442adfbfd91c707dd52d"
+      "publicKey": "0x0000000100000005000000020a259f17aa85566fb9239e97ec211a2104bb43e21ffd75f8e2d2eda3bc17ef6551679fde62bba55fb054dd3e87307905",
+      "keyId": "0x7c17633805a688b49ebafabd2b4adadb9224902b2210f67e0721072c8c291350"
     }
   },
   "signatures": [
@@ -25,7 +25,7 @@
       "priority": 1,
       "leaf": 4,
       "reused": false,
-      "signature_sha256": "d67d88e62987545c83e5918f5da3519acfc8ab03c6fc1939cf8899bc9cd74f5b"
+      "signature_sha256": "7dd3fee046da55bddeb92b51a9bed6a506e629b32c52465ff10ee26b2cfcfc24"
     },
     {
       "key": "R",
@@ -33,7 +33,7 @@
       "priority": 1,
       "leaf": 0,
       "reused": false,
-      "signature_sha256": "d995acc663a25653cd33f3c03ce0ba7bc2099e5326e38132b83264cac2e50660"
+      "signature_sha256": "0b1574f2f945d5568b3d130d2eb0f01b95306d90283c69df5c7af85a7f75b33f"
     },
     {
       "key": "T1",
@@ -41,7 +41,7 @@
       "priority": 1,
       "leaf": 0,
       "reused": false,
-      "signature_sha256": "03b602919812de9159bff56c7809ae96a12c86096c68536f2be9446e61a27d20"
+      "signature_sha256": "4d7d3ea38ec7a64e11005277b651b575c68c160631ec3e656a22221013bf58dc"
     },
     {
       "key": "R",
@@ -49,7 +49,7 @@
       "priority": 1,
       "leaf": 0,
       "reused": true,
-      "signature_sha256": "d995acc663a25653cd33f3c03ce0ba7bc2099e5326e38132b83264cac2e50660"
+      "signature_sha256": "0b1574f2f945d5568b3d130d2eb0f01b95306d90283c69df5c7af85a7f75b33f"
     },
     {
       "key": "T0",
@@ -57,15 +57,15 @@
       "priority": 1,
       "leaf": 8,
       "reused": false,
-      "signature_sha256": "ff7181b2bf136e7c8ac2058e7ab6abadba03cbbd4d7b3b5a6740d8479a142822"
+      "signature_sha256": "c283f03ffeee0f74e997f0a3f99e393de4a86df9b01351c65bb7d0ff2a6419e7"
     },
     {
       "key": "R",
       "nonce": 3,
       "priority": 1,
-      "leaf": 1,
-      "reused": false,
-      "signature_sha256": "1274352d2f604e5c575a284848478db7a13af3fd7456d9832aed3e5774574b5d"
+      "leaf": 0,
+      "reused": true,
+      "signature_sha256": "0b1574f2f945d5568b3d130d2eb0f01b95306d90283c69df5c7af85a7f75b33f"
     },
     {
       "key": "T1",
@@ -73,15 +73,15 @@
       "priority": 1,
       "leaf": 4,
       "reused": false,
-      "signature_sha256": "ff599f6c303e9dccea192c79b3fa42f13b34c9c29dacfdcec8d9e497c4038749"
+      "signature_sha256": "ccdee6a4cf91723141cafa2f1c34b1a63420a4aaee92b62a97e797f00bef8b74"
     },
     {
       "key": "R",
       "nonce": 3,
       "priority": 1,
-      "leaf": 2,
+      "leaf": 1,
       "reused": false,
-      "signature_sha256": "a3365738ecfa7dd248a2a8ad805bf8f728c5a2e03cde9bd3451249aeedfdefb6"
+      "signature_sha256": "9a0363d10c95fc0381b2d6c60bdcfc6882d0d4944c6e43138d3e3d7e93a28e1f"
     },
     {
       "key": "T1b",
@@ -89,7 +89,7 @@
       "priority": 1,
       "leaf": 0,
       "reused": false,
-      "signature_sha256": "fc723073571719c0a90e758c5daed9f52aa1808f1eeeeb72f72b5871cc53ad92"
+      "signature_sha256": "bbd7741d2a304ac01cdc5c5d03968238134ce9ef70b6fee28fe1395f12ec0ee0"
     },
     {
       "key": "T1b",
@@ -97,7 +97,7 @@
       "priority": 1,
       "leaf": 4,
       "reused": false,
-      "signature_sha256": "260457965e4179874969b5ddcea71d8e339dca91c4aaca875cde0dd22777dc34"
+      "signature_sha256": "c1705994e378625f719ba3e536c588c39dee7ce5b47e72f7da462a82c2b30174"
     },
     {
       "key": "T1b",
@@ -105,13 +105,13 @@
       "priority": 2,
       "leaf": 5,
       "reused": false,
-      "signature_sha256": "88e342224c6b49b0b16fd81c3d907244d135f11568d5e70e9b048824726ab05c"
+      "signature_sha256": "a486e2b422ca5163939390904f607d6d5e8d5e979d2575cc049cdbf78c70023d"
     }
   ],
   "steps": [
     {
       "step": "genesis: empty block 1",
-      "block": "0x8556bdfbba675c83d53a23ce3a651efbba6f625b504d86760ddd771464c5da1c",
+      "block": "0xa0de0df386c7df088f3dd205a6c962d739e7206430d373e3425092149424ed5c",
       "nethermind": "VALID",
       "nethermind_error": "",
       "verdict": "valid",
@@ -125,7 +125,7 @@
     {
       "step": "A1: T0 nonce 1 (pqaa leaf 4)",
       "number": 1,
-      "hash": "0x58d9d9c14eb8ae08e172621d56feb526a6e7f333202c8da2b345826e6ed64736",
+      "hash": "0xe1f99ddea060151db30c46536007c0e12be58c26409e7ca372fa21d92673b935",
       "expect": "valid",
       "ok": true,
       "note": "",
@@ -141,7 +141,7 @@
     {
       "step": "A2: rotation to T1 at nonce 2 (pqaa recovery leaf 0)",
       "number": 2,
-      "hash": "0xc346681dc5a4613c19511a880d504586629f8c1c2fb22a646a03a07e48cb28e8",
+      "hash": "0x9d40bbb701e3c3fc4764ae230a4494b887be237b55bf045d28a7ad888d46d99e",
       "expect": "valid",
       "ok": true,
       "note": "",
@@ -157,7 +157,7 @@
     {
       "step": "A3: T1 nonce 3 (pqaa leaf 0)",
       "number": 3,
-      "hash": "0xbca924044bd97dadd9ab029432e5b9c68c4cd91ce2fa35746b5b82d23cb66252",
+      "hash": "0x6e7fb6e6d009cc7e2c22e36e6eb4a9a8292e0619f5b61e15041e6d17520ed3aa",
       "expect": "valid",
       "ok": true,
       "note": "",
@@ -175,13 +175,13 @@
       "ok": true,
       "authority": {
         "nethermind": {
-          "op_key": "0x50000000277077d96fb6a00fb2c184d8711d9b5610000000000000000",
+          "op_key": "0x500000002008626f8a35017d3a6cfcf38831f2bbe0000000000000000",
           "n0": 3,
           "floor": 1,
           "nonce": 4
         },
         "eels": {
-          "op_key": "0x50000000277077d96fb6a00fb2c184d8711d9b5610000000000000000",
+          "op_key": "0x500000002008626f8a35017d3a6cfcf38831f2bbe0000000000000000",
           "n0": 3,
           "floor": 1,
           "nonce": 4
@@ -192,7 +192,7 @@
     {
       "step": "B2: empty",
       "number": 2,
-      "hash": "0x6a396aec08b17fb1ad02d749f15037f23b4c5f7f592a3f13f73f95a35a209fba",
+      "hash": "0xc95768978578e7ac846f66c98c8496856191f74d1b795eb91efd243bd48d2f07",
       "expect": "valid",
       "ok": true,
       "note": "",
@@ -208,7 +208,7 @@
     {
       "step": "B3: empty",
       "number": 3,
-      "hash": "0x3d6ffd3e2d5e7798f256ffca3386400c659ce3247f207f77e5389ba172c0fe64",
+      "hash": "0x5a1e3aaeb3196361956da4d09e2e0b3cf3ac500315b749ddd3e3541c9799d559",
       "expect": "valid",
       "ok": true,
       "note": "",
@@ -225,13 +225,13 @@
       "step": "head B3 (reorg: the rotation is orphaned)",
       "authority": {
         "nethermind": {
-          "op_key": "0x500000002f840c635594ac521db338cb6cdc47c0a0000000000000000",
+          "op_key": "0x500000002e6bf002268d343bb4cc92a64701e54110000000000000000",
           "n0": 0,
           "floor": 0,
           "nonce": 2
         },
         "eels": {
-          "op_key": "0x500000002f840c635594ac521db338cb6cdc47c0a0000000000000000",
+          "op_key": "0x500000002e6bf002268d343bb4cc92a64701e54110000000000000000",
           "n0": 0,
           "floor": 0,
           "nonce": 2
@@ -247,7 +247,7 @@
     {
       "step": "B4: the rotation's bytes re-included",
       "number": 4,
-      "hash": "0xdd0d025a1a889ebaa36dd7ba2a141d484f1c476b5d6cff6dd1794fc9dc7104a0",
+      "hash": "0xb7d995efacfca8c4942f02e534cce87768bf5d88f1a8d9929be642346e9ca800",
       "expect": "valid",
       "ok": true,
       "note": "",
@@ -263,7 +263,7 @@
     {
       "step": "B5: T1's nonce 3 bytes from A3 re-included",
       "number": 5,
-      "hash": "0x575689ab5a815473559893c3149bd6345cf25c56045cdaff30cfd23b4bc56f50",
+      "hash": "0x0103282ca6fc1b5515660d70b5ba92fe05c3b5dbf917a6a9aa677a56f3d04e45",
       "expect": "valid",
       "ok": true,
       "note": "",
@@ -279,7 +279,7 @@
     {
       "step": "C2: T0 nonce 2 (pqaa leaf 8)",
       "number": 2,
-      "hash": "0x011ca906d7826f950919c3f2b1e2ab471feb031bbf33eeee4d6e64cf207a0042",
+      "hash": "0x330b3fd9d554310a601d6898e65f7cc2e353cd0a952e5f6251eae512e4b31ad4",
       "expect": "valid",
       "ok": true,
       "note": "",
@@ -295,12 +295,12 @@
     {
       "step": "C3: the nonce 2 rotation on C (nonce used)",
       "number": 3,
-      "hash": "0xf8f3209719ec35f0a485c6e8753ffd35bbfae6cfe94339d6bb60d88c05e6a0e2",
+      "hash": "0x475fd5acd7cf5d9afcf4e6f2ab8f19e6b1f761c1c9d80ba8395b84138652da30",
       "expect": "invalid",
       "ok": true,
       "note": "",
       "nethermind": "INVALID",
-      "nethermind_error": "Transaction 0xdce0334d7b3696ba8f4c7b357900503cdb31a56c2212d7af4be7525435435c38 at index 0 failed with error frame transaction nonce too low",
+      "nethermind_error": "Transaction 0x2be44c50930f118c6c71ea398baafd97bc8ce5fcd5b5d50b1da5810669ee6874 at index 0 failed with error frame transaction nonce too low",
       "verdict": "tx-invalid",
       "nethermind_named_index": 0,
       "eels": "tx-rejected",
@@ -308,12 +308,16 @@
       "eels_error": "[TransactionException.NONCE_MISMATCH_TOO_LOW] Failed transaction: NonceMismatchError('nonce too low')",
       "agree": true,
       "control": "valid",
-      "control_block": "0xaab554ce7f7576ea30383d968f61fe5f8deb08023e458f1798ba5f8e34d03d01"
+      "control_block": "0x5c2798971fe2671c658bdfae6e8cef86aea20fe140a31b37555052caf44a69e2"
     },
     {
-      "step": "C3: a new rotation to T1 at nonce 3 (pqaa recovery leaf 1)",
+      "step": "pqaa: the rotation moved to nonce 3 is recovery leaf 0 again, A2's bytes",
+      "ok": true
+    },
+    {
+      "step": "C3: the same rotation to T1 at nonce 3 (pqaa recovery leaf 0, A2's bytes)",
       "number": 3,
-      "hash": "0xbef85d5f2d1d47fc912f8ccf116bd5c3d4d4e648b9dcc385303d1df2eb7b12d1",
+      "hash": "0x3bdbdfb129871801260d9cd7827cb31a1724b87395b88aea03cb2b30fedabcd1",
       "expect": "valid",
       "ok": true,
       "note": "",
@@ -329,12 +333,12 @@
     {
       "step": "C4: T1 nonce 4; pqaa uses n0 = 3 from key.json, the account has n0 = 4 after C3",
       "number": 4,
-      "hash": "0x922447ac04625f88379c166902e4339d698f47974b00101cc1da106b7bdc35f8",
+      "hash": "0x9850ff654e063ff78112498d0e2fa9ef2f688b55618e1220322725766e7c9e63",
       "expect": "invalid",
       "ok": true,
       "note": "liveness, not safety: a reorg that moves a rotation to another nonce leaves the new key's n0 wrong",
       "nethermind": "INVALID",
-      "nethermind_error": "Transaction 0x794b3796852b419c0d0816760fff3c9e4e9b1b27f1f165a40993a7f000b18915 at index 0 failed with error VERIFY frame reverted",
+      "nethermind_error": "Transaction 0x08299db8ba0e4a4ef68b5d3a459ee76c1cdb568efa08baca4dfc307dc5b121ea at index 0 failed with error VERIFY frame reverted",
       "verdict": "tx-invalid",
       "nethermind_named_index": 0,
       "eels": "tx-rejected",
@@ -342,12 +346,12 @@
       "eels_error": "[TransactionException.TYPE_6_INVALID_FRAME_EXECUTION] Failed transaction: FrameTransactionExecutionError('VERIFY frame failed')",
       "agree": true,
       "control": "valid",
-      "control_block": "0x4ffb92cabf782acfb9a94d44841f39df6274b4712d595e2d486cc916c2ef243e"
+      "control_block": "0x9cba420ee145dbbe01f802e96533da514bc9e218c3ac515f802f09d49f851d2a"
     },
     {
-      "step": "D3: rotation to T1b at nonce 3 (pqaa recovery leaf 2)",
+      "step": "D3: rotation to T1b at nonce 3 (another Drec: pqaa recovery leaf 1)",
       "number": 3,
-      "hash": "0x91fc817e55a313aa72f467f60ec832d700ebc94bc2db0f61260e965909092316",
+      "hash": "0x90c6343f8ea21416521d44bab2694a38ec46169b4ed7510d9559015605e5f883",
       "expect": "valid",
       "ok": true,
       "note": "",
@@ -363,7 +367,7 @@
     {
       "step": "D4: T1b nonce 4 (pqaa leaf 0)",
       "number": 4,
-      "hash": "0x4d37a1d7347497155b56054d045fe09c63d89809f75eba394c7a83e4d322a6c1",
+      "hash": "0x9f41a254db97cf2ee56f7870d6523b48c9d8a92179a2d234379a280270804db4",
       "expect": "valid",
       "ok": true,
       "note": "",
@@ -379,12 +383,12 @@
     {
       "step": "D5: both fee variants of nonce 5",
       "number": 5,
-      "hash": "0xbc05f407dd7aef8ed0a77b1f6509a9c2d6a6bacf7647ef4590c3414edb741f35",
+      "hash": "0x2b300b9435342db97f5c734db4df8d4e2b69283521e220f86d344936653b2a3a",
       "expect": "invalid",
       "ok": true,
       "note": "",
       "nethermind": "INVALID",
-      "nethermind_error": "Transaction 0xf0ad89e9939a08f079f8ef9e85a68907e81772d2d922f90659184ca29ae1bf3e at index 1 failed with error frame transaction nonce too low",
+      "nethermind_error": "Transaction 0x449097901d74f26c244618744fc81be34fd2912a52aa7b0df75feec5bec43a65 at index 1 failed with error frame transaction nonce too low",
       "verdict": "tx-invalid",
       "nethermind_named_index": 1,
       "eels": "tx-rejected",
@@ -392,12 +396,12 @@
       "eels_error": "[TransactionException.NONCE_MISMATCH_TOO_LOW] Failed transaction: NonceMismatchError('nonce too low')",
       "agree": true,
       "control": "valid",
-      "control_block": "0x3d1859e05aca028635da5947582a63eb92db6a078517eb954c7280cf20e2e525"
+      "control_block": "0xb02a2ab5e15f9b179eb9d6ca40be3d10ceb5b27c14a40b080417a1ef2265152d"
     },
     {
       "step": "D5: one variant",
       "number": 5,
-      "hash": "0x9af9e5f5485429aa9a04f914e620a2e6d74fa9e9b1164e2a55ba1a0d10cc6944",
+      "hash": "0x245357c117636935bbc209f98519316993e2489d8cb32582492820f1b1cf7431",
       "expect": "valid",
       "ok": true,
       "note": "",
@@ -414,15 +418,15 @@
       "step": "head D5",
       "authority": {
         "nethermind": {
-          "op_key": "0x50000000210c7f044fe1fc89e44c0a1bf4e99cde60000000000000000",
+          "op_key": "0x500000002be0c19886d4da1230d88b162036bea7e0000000000000000",
           "n0": 4,
-          "floor": 3,
+          "floor": 2,
           "nonce": 6
         },
         "eels": {
-          "op_key": "0x50000000210c7f044fe1fc89e44c0a1bf4e99cde60000000000000000",
+          "op_key": "0x500000002be0c19886d4da1230d88b162036bea7e0000000000000000",
           "n0": 4,
-          "floor": 3,
+          "floor": 2,
           "nonce": 6
         },
         "same": true
@@ -438,8 +442,7 @@
         ],
         "R": [
           0,
-          1,
-          2
+          1
         ],
         "T1": [
           0,

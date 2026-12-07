@@ -1,9 +1,9 @@
 shape,frames,data_bytes,chain_hashes,status,error,verify_gas,verify_gas_minus_hashes
-frames=2,2,0,180,included,,86576,38516
-frames=3,3,0,180,included,,86916,38856
-frames=4,4,0,210,included,,95266,39196
-frames=6,6,0,192,included,,91140,39876
-frames=8,8,0,210,included,,96626,40556
-data=32,2,32,210,included,,94595,38525
-data=1024,2,1024,207,included,,94073,38804
-data=8192,2,8192,204,included,,95923,41455
+frames=2,2,0,180,included,,86635,38575
+frames=3,3,0,180,included,,86975,38915
+frames=4,4,0,210,included,,95325,39255
+frames=6,6,0,192,included,,91199,39935
+frames=8,8,0,210,included,,96685,40615
+data=32,2,32,210,included,,94654,38584
+data=1024,2,1024,207,included,,94132,38863
+data=8192,2,8192,204,included,,95982,41514

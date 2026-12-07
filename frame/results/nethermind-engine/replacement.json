@@ -30,7 +30,7 @@
   {
     "step": "one block with v1 and v2 (same nonce)",
     "number": 1,
-    "hash": "0x8f4e613c8361a767d9221d34ade53e3d06031e23efda452ab72df453c9941aff",
+    "hash": "0x21112af77896206fea5d2e49ebc46c37870e6afd5d95251596e2b7a7698cfda0",
     "expect": "invalid",
     "ok": true,
     "note": "",
@@ -43,12 +43,12 @@
     "eels_error": "[TransactionException.NONCE_MISMATCH_TOO_LOW] Failed transaction: NonceMismatchError('nonce too low')",
     "agree": true,
     "control": "valid",
-    "control_block": "0x904ddd09c955559c0c3729c46501046a878883b7332ec4174dcff96012e662f3"
+    "control_block": "0xd75d4225cc27f6238f0b5bcb46571d6d2a9e9cdd904bba1f9c75c2fa4e4c2285"
   },
   {
     "step": "v1 alone",
     "number": 1,
-    "hash": "0x904ddd09c955559c0c3729c46501046a878883b7332ec4174dcff96012e662f3",
+    "hash": "0xd75d4225cc27f6238f0b5bcb46571d6d2a9e9cdd904bba1f9c75c2fa4e4c2285",
     "expect": "valid",
     "ok": true,
     "note": "",
@@ -64,7 +64,7 @@
   {
     "step": "v2 after v1 is included (nonce used)",
     "number": 2,
-    "hash": "0x5df8c3291ff7318a7949a7c37f98c606d6970d5710c7260093f5f38658fb1d84",
+    "hash": "0x94cf7249a398783bd6e9e81fa278d3e959283da95dcaf1bfce4b889994f49e9e",
     "expect": "invalid",
     "ok": true,
     "note": "",
@@ -77,12 +77,12 @@
     "eels_error": "[TransactionException.NONCE_MISMATCH_TOO_LOW] Failed transaction: NonceMismatchError('nonce too low')",
     "agree": true,
     "control": "valid",
-    "control_block": "0x4ca5c7a940d86d7cecfa961c0fc781c143fa158bd437fc9909e09033e7219ea8"
+    "control_block": "0xc525740c6f8f942cdb4836ab817efa8f2e8f70c5918421efa70442731b2487fb"
   },
   {
     "step": "v2 alone (any one variant is valid)",
     "number": 1,
-    "hash": "0x432ef29582970a702cdb416068d6287996be9c0c79a9b312539aab86ac1f5eff",
+    "hash": "0x63aeaafe6cf5035650e064ebb395c1dd415fb5850f9bab9bf056212c8f878e0a",
     "expect": "valid",
     "ok": true,
     "note": "",

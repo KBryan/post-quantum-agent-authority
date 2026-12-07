@@ -1,0 +1,170 @@
+WARNING:T8N:Transaction 0 failed: FrameTransactionExecutionError('VERIFY frame failed')
+WARNING:T8N:Transaction 0 failed: FrameTransactionExecutionError('VERIFY frame failed')
+WARNING:T8N:Transaction 0 failed: FrameTransactionExecutionError('VERIFY frame failed')
+WARNING:T8N:Transaction 0 failed: FrameTransactionExecutionError('VERIFY frame failed')
+WARNING:T8N:Transaction 0 failed: FrameTransactionExecutionError('VERIFY frame failed')
+WARNING:T8N:Transaction 0 failed: FrameTransactionExecutionError('VERIFY frame failed')
+WARNING:T8N:Transaction 0 failed: FrameTransactionExecutionError('VERIFY frame failed')
+WARNING:T8N:Transaction 0 failed: FrameTransactionExecutionError('VERIFY frame failed')
+WARNING:T8N:Transaction 0 failed: FrameTransactionExecutionError('VERIFY frame failed')
+WARNING:T8N:Transaction 0 failed: FrameTransactionExecutionError('VERIFY frame failed')
+WARNING:T8N:Transaction 0 failed: FrameTransactionExecutionError('VERIFY frame failed')
+WARNING:T8N:Transaction 0 failed: FrameTransactionExecutionError('VERIFY frame failed')
+WARNING:T8N:Transaction 0 failed: FrameTransactionExecutionError('VERIFY frame failed')
+WARNING:T8N:Transaction 0 failed: FrameTransactionExecutionError('VERIFY frame failed')
+WARNING:T8N:Transaction 0 failed: FrameTransactionExecutionError('VERIFY frame failed')
+WARNING:T8N:Transaction 0 failed: FrameTransactionExecutionError('VERIFY frame failed')
+WARNING:T8N:Transaction 0 failed: FrameTransactionExecutionError('VERIFY frame failed')
+WARNING:T8N:Transaction 0 failed: FrameTransactionExecutionError('VERIFY frame failed')
+WARNING:T8N:Transaction 0 failed: FrameTransactionExecutionError('VERIFY frame failed')
+WARNING:T8N:Transaction 0 failed: FrameTransactionExecutionError('VERIFY frame failed')
+WARNING:T8N:Transaction 0 failed: FrameTransactionExecutionError('VERIFY frame failed')
+WARNING:T8N:Transaction 0 failed: FrameTransactionExecutionError('VERIFY frame failed')
+WARNING:T8N:Transaction 0 failed: FrameTransactionExecutionError('VERIFY frame failed')
+WARNING:T8N:Transaction 0 failed: FrameTransactionExecutionError('VERIFY frame failed')
+WARNING:T8N:Transaction 0 failed: FrameTransactionExecutionError('VERIFY frame failed')
+WARNING:T8N:Transaction 0 failed: FrameTransactionExecutionError('VERIFY frame failed')
+WARNING:T8N:Transaction 0 failed: FrameTransactionExecutionError('VERIFY frame failed')
+WARNING:T8N:Transaction 0 failed: FrameTransactionExecutionError('VERIFY frame failed')
+WARNING:T8N:Transaction 0 failed: FrameTransactionExecutionError('VERIFY frame failed')
+WARNING:T8N:Transaction 0 failed: FrameTransactionExecutionError('VERIFY frame failed')
+WARNING:T8N:Transaction 0 failed: FrameTransactionExecutionError('VERIFY frame failed')
+WARNING:T8N:Transaction 0 failed: FrameTransactionExecutionError('VERIFY frame failed')
+WARNING:T8N:Transaction 0 failed: FrameTransactionExecutionError('VERIFY frame failed')
+WARNING:T8N:Transaction 0 failed: FrameTransactionExecutionError('VERIFY frame failed')
+WARNING:T8N:Transaction 0 failed: FrameTransactionExecutionError('VERIFY frame failed')
+WARNING:T8N:Transaction 0 failed: FrameTransactionExecutionError('VERIFY frame failed')
+WARNING:T8N:Transaction 0 failed: FrameTransactionExecutionError('VERIFY frame failed')
+WARNING:T8N:Transaction 0 failed: FrameTransactionExecutionError('VERIFY frame failed')
+WARNING:T8N:Transaction 0 failed: FrameTransactionExecutionError('VERIFY frame failed')
+WARNING:T8N:Transaction 0 failed: FrameTransactionExecutionError('VERIFY frame failed')
+WARNING:T8N:Transaction 0 failed: FrameTransactionExecutionError('VERIFY frame failed')
+WARNING:T8N:Transaction 0 failed: FrameTransactionExecutionError('VERIFY frame failed')
+WARNING:T8N:Transaction 0 failed: FrameTransactionExecutionError('VERIFY frame failed')
+WARNING:T8N:Transaction 0 failed: FrameTransactionExecutionError('VERIFY frame failed')
+WARNING:T8N:Transaction 0 failed: FrameTransactionExecutionError('VERIFY frame failed')
+WARNING:T8N:Transaction 0 failed: FrameTransactionExecutionError('VERIFY frame failed')
+WARNING:T8N:Transaction 0 failed: FrameTransactionExecutionError('VERIFY frame failed')
+WARNING:T8N:Transaction 0 failed: FrameTransactionExecutionError('VERIFY frame failed')
+WARNING:T8N:Transaction 0 failed: FrameTransactionExecutionError('VERIFY frame failed')
+WARNING:T8N:Transaction 0 failed: FrameTransactionExecutionError('VERIFY frame failed')
+WARNING:T8N:Transaction 0 failed: FrameTransactionExecutionError('VERIFY frame failed')
+WARNING:T8N:Transaction 0 failed: FrameTransactionExecutionError('VERIFY frame failed')
+WARNING:T8N:Transaction 0 failed: FrameTransactionExecutionError('VERIFY frame failed')
+WARNING:T8N:Transaction 0 failed: FrameTransactionExecutionError('VERIFY frame failed')
+WARNING:T8N:Transaction 0 failed: FrameTransactionExecutionError('VERIFY frame failed')
+WARNING:T8N:Transaction 0 failed: FrameTransactionExecutionError('VERIFY frame failed')
+WARNING:T8N:Transaction 0 failed: FrameTransactionExecutionError('VERIFY frame failed')
+WARNING:T8N:Transaction 0 failed: FrameTransactionExecutionError('VERIFY frame failed')
+WARNING:T8N:Transaction 0 failed: FrameTransactionExecutionError('VERIFY frame failed')
+WARNING:T8N:Transaction 0 failed: FrameTransactionExecutionError('VERIFY frame failed')
+WARNING:T8N:Transaction 0 failed: FrameTransactionExecutionError('VERIFY frame failed')
+WARNING:T8N:Transaction 0 failed: FrameTransactionExecutionError('VERIFY frame failed')
+WARNING:T8N:Transaction 0 failed: FrameTransactionExecutionError('VERIFY frame failed')
+WARNING:T8N:Transaction 0 failed: FrameTransactionExecutionError('VERIFY frame failed')
+WARNING:T8N:Transaction 0 failed: FrameTransactionExecutionError('VERIFY frame failed')
+WARNING:T8N:Transaction 0 failed: FrameTransactionExecutionError('VERIFY frame failed')
+WARNING:T8N:Transaction 0 failed: FrameTransactionExecutionError('VERIFY frame failed')
+WARNING:T8N:Transaction 0 failed: FrameTransactionExecutionError('VERIFY frame failed')
+ok  PqaaFrameAccount h=5 n0=0 n=0 q=0 W=True got=True
+ok  PqaaFrameAccount h=5 n0=0 n=0 q=3 W=True got=True
+ok  PqaaFrameAccount h=5 n0=0 n=0 q=4 W=False got=False
+ok  PqaaFrameAccount h=5 n0=0 n=0 q=31 W=False got=False
+ok  PqaaFrameAccount h=5 n0=0 n=7 q=0 W=False got=False
+ok  PqaaFrameAccount h=5 n0=0 n=7 q=27 W=False got=False
+ok  PqaaFrameAccount h=5 n0=0 n=7 q=28 W=True got=True
+ok  PqaaFrameAccount h=5 n0=0 n=7 q=31 W=True got=True
+ok  PqaaFrameAccount h=5 n0=0 n=8 q=0 W=False got=False
+ok  PqaaFrameAccount h=5 n0=0 n=8 q=31 W=False got=False
+ok  PqaaFrameAccount h=5 n0=0 n=18446744073709551614 q=0 W=False got=False
+ok  PqaaFrameAccount h=5 n0=0 n=18446744073709551614 q=31 W=False got=False
+ok  PqaaFrameAccountR h=5 n0=0 n=0 q=0 W=True got=True
+ok  PqaaFrameAccountR h=5 n0=0 n=0 q=3 W=True got=True
+ok  PqaaFrameAccountR h=5 n0=0 n=0 q=4 W=False got=False
+ok  PqaaFrameAccountR h=5 n0=0 n=0 q=31 W=False got=False
+ok  PqaaFrameAccountR h=5 n0=0 n=7 q=0 W=False got=False
+ok  PqaaFrameAccountR h=5 n0=0 n=7 q=27 W=False got=False
+ok  PqaaFrameAccountR h=5 n0=0 n=7 q=28 W=True got=True
+ok  PqaaFrameAccountR h=5 n0=0 n=7 q=31 W=True got=True
+ok  PqaaFrameAccountR h=5 n0=0 n=8 q=0 W=False got=False
+ok  PqaaFrameAccountR h=5 n0=0 n=8 q=31 W=False got=False
+ok  PqaaFrameAccountR h=5 n0=0 n=18446744073709551614 q=0 W=False got=False
+ok  PqaaFrameAccountR h=5 n0=0 n=18446744073709551614 q=31 W=False got=False
+ok  PqaaFrameAccountR h=5 n0=3 n=2 q=0 W=False got=False
+ok  PqaaFrameAccountR h=5 n0=3 n=2 q=31 W=False got=False
+ok  PqaaFrameAccountR h=5 n0=3 n=3 q=0 W=True got=True
+ok  PqaaFrameAccountR h=5 n0=3 n=3 q=3 W=True got=True
+ok  PqaaFrameAccountR h=5 n0=3 n=3 q=4 W=False got=False
+ok  PqaaFrameAccountR h=5 n0=3 n=3 q=31 W=False got=False
+ok  PqaaFrameAccountR h=5 n0=3 n=10 q=0 W=False got=False
+ok  PqaaFrameAccountR h=5 n0=3 n=10 q=27 W=False got=False
+ok  PqaaFrameAccountR h=5 n0=3 n=10 q=28 W=True got=True
+ok  PqaaFrameAccountR h=5 n0=3 n=10 q=31 W=True got=True
+ok  PqaaFrameAccountR h=5 n0=3 n=11 q=0 W=False got=False
+ok  PqaaFrameAccountR h=5 n0=3 n=11 q=31 W=False got=False
+ok  PqaaFrameAccountR h=5 n0=3 n=18446744073709551614 q=0 W=False got=False
+ok  PqaaFrameAccountR h=5 n0=3 n=18446744073709551614 q=31 W=False got=False
+ok  PqaaFrameAccountR h=5 n0=18446744073709551612 n=18446744073709551611 q=0 W=False got=False
+ok  PqaaFrameAccountR h=5 n0=18446744073709551612 n=18446744073709551611 q=31 W=False got=False
+ok  PqaaFrameAccountR h=5 n0=18446744073709551612 n=18446744073709551612 q=0 W=True got=True
+ok  PqaaFrameAccountR h=5 n0=18446744073709551612 n=18446744073709551612 q=3 W=True got=True
+ok  PqaaFrameAccountR h=5 n0=18446744073709551612 n=18446744073709551612 q=4 W=False got=False
+ok  PqaaFrameAccountR h=5 n0=18446744073709551612 n=18446744073709551612 q=31 W=False got=False
+ok  PqaaFrameAccountR h=5 n0=18446744073709551612 n=18446744073709551614 q=0 W=False got=False
+ok  PqaaFrameAccountR h=5 n0=18446744073709551612 n=18446744073709551614 q=7 W=False got=False
+ok  PqaaFrameAccountR h=5 n0=18446744073709551612 n=18446744073709551614 q=8 W=True got=True
+ok  PqaaFrameAccountR h=5 n0=18446744073709551612 n=18446744073709551614 q=11 W=True got=True
+ok  PqaaFrameAccountR h=5 n0=18446744073709551612 n=18446744073709551614 q=12 W=False got=False
+ok  PqaaFrameAccountR h=5 n0=18446744073709551612 n=18446744073709551614 q=31 W=False got=False
+ok  PqaaFrameAccount h=10 n0=0 n=0 q=0 W=True got=True
+ok  PqaaFrameAccount h=10 n0=0 n=0 q=3 W=True got=True
+ok  PqaaFrameAccount h=10 n0=0 n=0 q=4 W=False got=False
+ok  PqaaFrameAccount h=10 n0=0 n=0 q=1023 W=False got=False
+ok  PqaaFrameAccount h=10 n0=0 n=255 q=0 W=False got=False
+ok  PqaaFrameAccount h=10 n0=0 n=255 q=1019 W=False got=False
+ok  PqaaFrameAccount h=10 n0=0 n=255 q=1020 W=True got=True
+ok  PqaaFrameAccount h=10 n0=0 n=255 q=1023 W=True got=True
+ok  PqaaFrameAccount h=10 n0=0 n=256 q=0 W=False got=False
+ok  PqaaFrameAccount h=10 n0=0 n=256 q=1023 W=False got=False
+ok  PqaaFrameAccount h=10 n0=0 n=18446744073709551614 q=0 W=False got=False
+ok  PqaaFrameAccount h=10 n0=0 n=18446744073709551614 q=1023 W=False got=False
+ok  PqaaFrameAccountR h=10 n0=0 n=0 q=0 W=True got=True
+ok  PqaaFrameAccountR h=10 n0=0 n=0 q=3 W=True got=True
+ok  PqaaFrameAccountR h=10 n0=0 n=0 q=4 W=False got=False
+ok  PqaaFrameAccountR h=10 n0=0 n=0 q=1023 W=False got=False
+ok  PqaaFrameAccountR h=10 n0=0 n=255 q=0 W=False got=False
+ok  PqaaFrameAccountR h=10 n0=0 n=255 q=1019 W=False got=False
+ok  PqaaFrameAccountR h=10 n0=0 n=255 q=1020 W=True got=True
+ok  PqaaFrameAccountR h=10 n0=0 n=255 q=1023 W=True got=True
+ok  PqaaFrameAccountR h=10 n0=0 n=256 q=0 W=False got=False
+ok  PqaaFrameAccountR h=10 n0=0 n=256 q=1023 W=False got=False
+ok  PqaaFrameAccountR h=10 n0=0 n=18446744073709551614 q=0 W=False got=False
+ok  PqaaFrameAccountR h=10 n0=0 n=18446744073709551614 q=1023 W=False got=False
+ok  PqaaFrameAccountR h=10 n0=3 n=2 q=0 W=False got=False
+ok  PqaaFrameAccountR h=10 n0=3 n=2 q=1023 W=False got=False
+ok  PqaaFrameAccountR h=10 n0=3 n=3 q=0 W=True got=True
+ok  PqaaFrameAccountR h=10 n0=3 n=3 q=3 W=True got=True
+ok  PqaaFrameAccountR h=10 n0=3 n=3 q=4 W=False got=False
+ok  PqaaFrameAccountR h=10 n0=3 n=3 q=1023 W=False got=False
+ok  PqaaFrameAccountR h=10 n0=3 n=258 q=0 W=False got=False
+ok  PqaaFrameAccountR h=10 n0=3 n=258 q=1019 W=False got=False
+ok  PqaaFrameAccountR h=10 n0=3 n=258 q=1020 W=True got=True
+ok  PqaaFrameAccountR h=10 n0=3 n=258 q=1023 W=True got=True
+ok  PqaaFrameAccountR h=10 n0=3 n=259 q=0 W=False got=False
+ok  PqaaFrameAccountR h=10 n0=3 n=259 q=1023 W=False got=False
+ok  PqaaFrameAccountR h=10 n0=3 n=18446744073709551614 q=0 W=False got=False
+ok  PqaaFrameAccountR h=10 n0=3 n=18446744073709551614 q=1023 W=False got=False
+ok  PqaaFrameAccountR h=10 n0=18446744073709551612 n=18446744073709551611 q=0 W=False got=False
+ok  PqaaFrameAccountR h=10 n0=18446744073709551612 n=18446744073709551611 q=1023 W=False got=False
+ok  PqaaFrameAccountR h=10 n0=18446744073709551612 n=18446744073709551612 q=0 W=True got=True
+ok  PqaaFrameAccountR h=10 n0=18446744073709551612 n=18446744073709551612 q=3 W=True got=True
+ok  PqaaFrameAccountR h=10 n0=18446744073709551612 n=18446744073709551612 q=4 W=False got=False
+ok  PqaaFrameAccountR h=10 n0=18446744073709551612 n=18446744073709551612 q=1023 W=False got=False
+ok  PqaaFrameAccountR h=10 n0=18446744073709551612 n=18446744073709551614 q=0 W=False got=False
+ok  PqaaFrameAccountR h=10 n0=18446744073709551612 n=18446744073709551614 q=7 W=False got=False
+ok  PqaaFrameAccountR h=10 n0=18446744073709551612 n=18446744073709551614 q=8 W=True got=True
+ok  PqaaFrameAccountR h=10 n0=18446744073709551612 n=18446744073709551614 q=11 W=True got=True
+ok  PqaaFrameAccountR h=10 n0=18446744073709551612 n=18446744073709551614 q=12 W=False got=False
+ok  PqaaFrameAccountR h=10 n0=18446744073709551612 n=18446744073709551614 q=1023 W=False got=False
+wrote <worktree>/frame/results/eels-window.csv
+100 cases (32 in W, 68 outside), 100 ok

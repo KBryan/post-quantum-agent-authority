@@ -1,0 +1,10 @@
+{"case": "sponsor-state: sload-own-flag: sponsored transaction", "verdict": "valid", "eels": "valid", "pool": "refused", "agree": true}
+{"case": "sponsor-state: sload-own-flag: sponsored rotation", "verdict": "valid", "eels": "valid", "pool": "refused", "agree": true}
+{"case": "sponsor-state: selfbalance: sponsored transaction", "verdict": "valid", "eels": "valid", "pool": "refused", "agree": true}
+{"case": "sponsor-state: number: sponsored transaction", "verdict": "valid", "eels": "valid", "pool": "refused", "agree": true}
+{"case": "sponsor-state: timestamp: sponsored transaction", "verdict": "valid", "eels": "valid", "pool": "refused", "agree": true}
+{"case": "sponsor-state: stateless control (test sponsor): sponsored transaction", "verdict": "valid", "eels": "valid", "pool": "included", "agree": true}
+{"case": "sponsor-state: stateless control (test sponsor): sponsored rotation", "verdict": "valid", "eels": "valid", "pool": "included", "agree": true}
+{"case": "sponsor-cap: 2 transactions through the contract sponsor and 2 through SigSponsor, one block", "verdict": "valid", "eels": "valid", "pool": null, "agree": true}
+wrote <worktree>/frame/results/nethermind-engine/mempool-refused.json
+9 blocks; disagreements: none

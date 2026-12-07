@@ -1,0 +1,3 @@
+wrote <out>/nethermind-g5/chainspec.json
+cases: docker run --rm -d --name pqaa-g5 -p 127.0.0.1:8546:8545 -v <out>/nethermind-g5:/pqaa nethermindeth/nethermind:master-71667a0 --config spaceneth --Init.ChainSpecPath /pqaa/chainspec.json --JsonRpc.Host 0.0.0.0 --JsonRpc.EnabledModules Eth,Net,Web3,TxPool,Debug,Trace
+race:  docker run --rm -d --name pqaa-g5 -p 127.0.0.1:8546:8545 -v <out>/nethermind-g5:/pqaa nethermindeth/nethermind:master-71667a0 --config spaceneth --Init.ChainSpecPath /pqaa/chainspec.json --JsonRpc.Host 0.0.0.0 --JsonRpc.EnabledModules Eth,Net,Web3,TxPool,Debug,Trace --Mining.Enabled false

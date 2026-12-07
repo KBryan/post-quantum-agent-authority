@@ -1,7 +1,7 @@
 [
   {
     "step": "genesis: empty block 1",
-    "block": "0x8556bdfbba675c83d53a23ce3a651efbba6f625b504d86760ddd771464c5da1c",
+    "block": "0xa0de0df386c7df088f3dd205a6c962d739e7206430d373e3425092149424ed5c",
     "nethermind": "VALID",
     "nethermind_error": "",
     "verdict": "valid",
@@ -15,7 +15,7 @@
   {
     "step": "rotation (nonce 1), then T0 at nonce 2: the retired tree, same block",
     "number": 1,
-    "hash": "0x075434834f67188ec8c814fd2b8021816c13f1fc80dfe7fb655f942e2175609a",
+    "hash": "0xa03ae2002818766e2e3b9b317763209657f9ccab9bd32fe8119460d0451b150c",
     "expect": "invalid",
     "ok": true,
     "note": "",
@@ -28,12 +28,12 @@
     "eels_error": "[TransactionException.TYPE_6_INVALID_FRAME_EXECUTION] Failed transaction: FrameTransactionExecutionError('VERIFY frame failed')",
     "agree": true,
     "control": "valid",
-    "control_block": "0x154bd058970efc0c3a0bba7e4a4a8480691b7330fc05e3e60110bb543552f64c"
+    "control_block": "0x211bb1484be09073babf8d6eba5db93cfcd5f6ecb34986bfba3047ce7a2849f7"
   },
   {
     "step": "rotation (nonce 1), then T1 at nonce 2 (control)",
     "number": 1,
-    "hash": "0xc4d3c3164c9dd29bf510358a0416b2603c2f12d645abaae4151039a0bb6d0c4d",
+    "hash": "0x7e7a1ded5e2677ae70ca343a2da0b1824dd51e2763f652602d90cf2ab5909d5e",
     "expect": "valid",
     "ok": true,
     "note": "",
@@ -49,7 +49,7 @@
   {
     "step": "T0 nonce 1, rotation (nonce 2), T0 nonce 3",
     "number": 1,
-    "hash": "0x82faf2734cf3765f21293404523141c5bb17753e567517979c233b0e7d5b8452",
+    "hash": "0x64b750cf97373d5aac53e26b5e78c29c3657ed4dadcd2a50e89f7fc7a3449345",
     "expect": "invalid",
     "ok": true,
     "note": "",
@@ -62,12 +62,12 @@
     "eels_error": "[TransactionException.TYPE_6_INVALID_FRAME_EXECUTION] Failed transaction: FrameTransactionExecutionError('VERIFY frame failed')",
     "agree": true,
     "control": "valid",
-    "control_block": "0x8f8f78ad7a0fdcd291017a85a326827763c9b2f04c1a3b7116a6cdfc007846c3"
+    "control_block": "0xdebf2bd1b3872131609a9007ed850bc83cc886c1f276b8980f3888cd3d060300"
   },
   {
     "step": "T0 nonce 1, rotation (nonce 2), T1 nonce 3 (control)",
     "number": 1,
-    "hash": "0x98ef4c5a1d5615c06313d1e037543cc16f0000b173b320ad6c3151631e8264b6",
+    "hash": "0xaf73da8df226d18cc20728438043365c12b431439bdf84371eed48f7193119ce",
     "expect": "valid",
     "ok": true,
     "note": "",
@@ -83,12 +83,12 @@
   {
     "step": "two rotations with recovery leaf 0 (the second is below the new floor)",
     "number": 1,
-    "hash": "0xa2dea03a08e1c2a964f88680faf08ae06a7f31110811289e1da4c13f96e442b9",
+    "hash": "0xc78c7c2c2bc89da189d7346b876500a44a0a6b8a412a7db3218dc73e21f323e4",
     "expect": "invalid",
     "ok": true,
     "note": "",
     "nethermind": "INVALID",
-    "nethermind_error": "Transaction 0xc1bacd086489d3f136b0a308f84d7ff72369715676a647c9cf2da9de56615331 at index 1 failed with error VERIFY frame reverted",
+    "nethermind_error": "Transaction 0x2c49ce5640698d8fa8ea8c652808df99be3bde8b8071be49af5ccc12f80296d9 at index 1 failed with error VERIFY frame reverted",
     "verdict": "tx-invalid",
     "nethermind_named_index": 1,
     "eels": "tx-rejected",
@@ -96,12 +96,12 @@
     "eels_error": "[TransactionException.TYPE_6_INVALID_FRAME_EXECUTION] Failed transaction: FrameTransactionExecutionError('VERIFY frame failed')",
     "agree": true,
     "control": "valid",
-    "control_block": "0x154bd058970efc0c3a0bba7e4a4a8480691b7330fc05e3e60110bb543552f64c"
+    "control_block": "0x211bb1484be09073babf8d6eba5db93cfcd5f6ecb34986bfba3047ce7a2849f7"
   },
   {
     "step": "two rotations, recovery leaves 0 then 1, then T2 (control)",
     "number": 1,
-    "hash": "0xbd126270c0d77cde64b83f34fb7271f4040b3a5e5748c7ab912fef65ad1f7ed4",
+    "hash": "0xe11246278c1783b5d78377cf07a8e1eeb94c3e4a1d1d690556e3a446016bd15c",
     "expect": "valid",
     "ok": true,
     "note": "",
@@ -117,7 +117,7 @@
   {
     "step": "rotation to T1, then rotation back to T0 (a retired tree): included, its rotate frame fails",
     "number": 1,
-    "hash": "0xcc89b9e86f8601070ffb73e9a3f76ab76fb92698e1b8c7ceb3fdb84e84802d6a",
+    "hash": "0x1f13331c1d732bc0e2cd4a3f6254af44623fb01c045b1f0a44dfd036445d01e6",
     "expect": "valid",
     "ok": true,
     "note": "",

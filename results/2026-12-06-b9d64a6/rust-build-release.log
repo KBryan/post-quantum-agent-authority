@@ -1,0 +1,11 @@
+   Compiling proc-macro2 v1.0.107
+   Compiling libc v0.2.191
+   Compiling quote v1.0.47
+   Compiling syn v3.0.10
+   Compiling cpufeatures v0.2.17
+   Compiling getrandom v0.3.4
+   Compiling sha2 v0.10.9
+   Compiling serde_derive v1.0.229
+   Compiling serde v1.0.229
+   Compiling pqaa-signer v0.1.0 (<worktree>/rust)
+    Finished `release` profile [optimized] target(s) in 5.05s
