@@ -211,7 +211,7 @@ and none of the reasoning above.
 | 2 | Adopt the §2 amendment (AP2-scope, AP1-reconfig, A-MONO wording) | **Approval** |
 | 3 | R2 and R3a implementation, as separate PRs; R3b stays design only | **Approval of the design** |
 | 4 | G2b: raise the severity of the "Missing state files" procedure for every key kind, not only recovery keys | Ledger update after approval |
-| 5 | `processes_frame_sign_under_kills`: make the kill window adaptive (kill at a signalled boundary, not after a sleep), so the test does not depend on the host | Small test-only PR |
+| 5 | `processes_frame_sign_under_kills`: make the kill window adaptive (kill at a signalled boundary, not after a sleep), so the test does not depend on the host | Small test-only PR. **Done (Phase 8 stage 2):** targets pause at `crash-points` boundaries and are killed there; the test moved to `tests/kill_boundaries.rs` |
 | 6 | Correct the "both clients" wording outside AP8 | Docs PR |
 | 7 | G5 counterexample (EELS, more operational nonces than recovery leaves) | Next investigation step |
 

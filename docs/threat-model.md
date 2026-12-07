@@ -260,7 +260,8 @@ No claim is [PROOF]. Details are in [assurance-ledger.md](assurance-ledger.md).
     only with a sufficient fee bump.
   - Concurrent signing of different nonces by one store burns windows. A later nonce signed first
     moves `next` past the earlier nonces' windows, and those requests are refused (liveness, not
-    safety): in `processes_frame_sign_under_kills`, more than half of 96 requests. A signer serving
+    safety): in `processes_frame_sign_under_kills`, about half of some 160 requests (74 to 88 in
+    15 runs, Phase 8). A signer serving
     several pending nonces of one account should sign them in nonce order.
 - *Phase 6* [TEST]: with 16 nonces requested in random order, 3.35 are signed on average (the
   expected number of left-to-right maxima, H₁₆ ≈ 3.38). About 80% are refused, and each refused
