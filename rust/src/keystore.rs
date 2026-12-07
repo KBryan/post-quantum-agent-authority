@@ -154,6 +154,14 @@ pub enum Error {
     ReplicaRetired {
         replica: PathBuf,
     },
+    /// A replica named to be retired cannot be reached, so the open could not mark it with a
+    /// tombstone (Phase 8, the open part of G3: `docs/phase8-g3-design.md`, option A). An
+    /// unmarked replica that comes back (a disk mounted again, another host) would be a second
+    /// store for the seed. Nothing was read or written. Make it reachable and retry; only if
+    /// its medium is destroyed, create an empty directory at that exact path and retire it.
+    RetireUnreachable {
+        replica: PathBuf,
+    },
     /// The replica set has no witness: only the primary. Spec §7.2 requires a primary and at
     /// least one witness on an independent medium, because a single replica can be rolled
     /// back (snapshot, backup restore, VM clone) and then sign a used leaf again. Nothing
@@ -300,6 +308,16 @@ impl fmt::Display for Error {
                  store for the seed). Remove it from {META_FILE} and from --witness",
                 replica.display()
             ),
+            Self::RetireUnreachable { replica } => write!(
+                f,
+                "replica {} (to retire) cannot be reached, so it cannot be marked as retired; \
+                 refusing (an unmarked replica that comes back is a second store for the seed). \
+                 Nothing was written. Make it reachable and retry. Only if its medium is \
+                 destroyed, create an empty directory at exactly that path and retire it: if \
+                 the original survives anywhere (another host, a disk mounted over it again), \
+                 the key forks",
+                replica.display()
+            ),
             Self::NoWitness => write!(
                 f,
                 "no witness replica: spec §7.2 requires a primary and at least one witness on an \
@@ -443,10 +461,13 @@ pub struct OpenOptions {
     /// ([`Error::NoSurvivingWitness`]). Every path must be one of the store's replicas.
     pub repair_missing_replicas: Vec<PathBuf>,
     /// Replica directories recorded in the state files that may be dropped from the
-    /// replica set, during this open only. Each must be recorded and not configured. Use
-    /// it only for a replica that is really gone (or has moved), after checking that no
-    /// remaining replica was rolled back. Without it, a recorded replica that is not
-    /// configured makes the open fail with [`Error::ReplicaDropped`].
+    /// replica set, during this open only. Each must be recorded, not configured, and
+    /// reachable: the open overwrites its state file with a tombstone, so it can never be
+    /// used again (R3a), and a replica that cannot be reached is refused
+    /// ([`Error::RetireUnreachable`], G3 option A). For a destroyed medium, create an empty
+    /// directory at its recorded path first; do that only if no copy of it survives anywhere,
+    /// or the key forks. Without it, a recorded replica that is not configured makes the open
+    /// fail with [`Error::ReplicaDropped`].
     pub retire_replicas: Vec<PathBuf>,
     /// Open even if the replica set (recorded witnesses plus `extra_witnesses`) holds no
     /// witness. Insecure: see [`Error::NoWitness`]. It applies to this open only and is
@@ -1321,9 +1342,13 @@ impl KeyStore {
         }
         let mut retire = BTreeSet::new();
         for d in &opts.retire_replicas {
-            // A retired replica may be gone, so match its canonical path if it still
-            // resolves and the path as given otherwise.
-            let c = store.fs.canonicalize(d).unwrap_or_else(|_| d.clone());
+            // Retire only what the open can mark (G3 option A): a replica that cannot be
+            // reached gets no tombstone, so it is refused before anything is read or written.
+            // A destroyed medium is retired by making an empty directory at its path first.
+            let c = store
+                .fs
+                .canonicalize(d)
+                .map_err(|_| Error::RetireUnreachable { replica: d.clone() })?;
             let name = c.to_str().map(str::to_string).ok_or_else(|| {
                 Error::InvalidArgument(format!("{} (to retire) is not UTF-8", d.display()))
             })?;
@@ -1700,11 +1725,16 @@ impl KeyStore {
         burn_equivocating_leaves: bool,
     ) -> Result<R, Error> {
         let mut warnings = self.inner.lock().unwrap_or_else(|e| e.into_inner());
-        // Replicas being retired that still exist: locked in the same sorted pass as the
-        // configured ones (no lock-order deadlock between keys sharing directories, Phase 8
-        // second review A4), read, and merged below.
-        let retiring: Vec<PathBuf> =
-            retire.iter().map(PathBuf::from).filter(|d| self.fs.canonicalize(d).is_ok()).collect();
+        // Replicas being retired: locked in the same sorted pass as the configured ones (no
+        // lock-order deadlock between keys sharing directories, Phase 8 second review A4),
+        // read, merged and marked below. Each must still be reachable (G3 option A; `open`
+        // checked it): one that has gone since fails closed here, before any write.
+        let retiring: Vec<PathBuf> = retire.iter().map(PathBuf::from).collect();
+        for d in &retiring {
+            if self.fs.canonicalize(d).is_err() {
+                return Err(Error::RetireUnreachable { replica: d.clone() });
+            }
+        }
         let mut to_lock = self.replicas.clone();
         to_lock.extend(retiring.iter().cloned());
         let _locks = lock_all(self.fs.as_ref(), &to_lock)?;
@@ -1783,8 +1813,7 @@ impl KeyStore {
         }
         if let Some(r) = retire.iter().find(|r| !st.replicas.contains(*r)) {
             return Err(Error::InvalidArgument(format!(
-                "{r} (to retire) is not recorded as a replica of this key (a replica that no \
-                 longer exists must be named exactly as recorded: its canonical path, as \
+                "{r} (to retire) is not recorded as a replica of this key (name it as \
                  `status` lists it)"
             )));
         }
@@ -1809,7 +1838,6 @@ impl KeyStore {
         // R3a: mark every retired replica that still exists, before the replica set that
         // drops it is written, so it can never count as a replica again (Phase 8 review F2;
         // G3 when the originals are reachable). A retire that cannot mark fails closed.
-        // Replicas that no longer exist are not in `retiring`: nothing to mark.
         let mut primaries = known_primaries;
         primaries.insert(self.primary_name()?);
         // Before any tombstone: persist the merge, which includes the retiring replicas'

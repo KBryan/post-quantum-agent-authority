@@ -131,12 +131,13 @@ the canonical paths of the replicas it was written to (spec §7.3, "Recorded rep
 If a replica recorded by any reachable replica is not configured, because it was deleted
 from `key.json` or a witness added with `--witness` was left off, every operation fails with
 `ReplicaDropped` and writes nothing. Pass the replica again, or add it to `key.json`'s
-`witnesses`. If it is really gone (or has moved), run `pqaa status --retire-replica DIR`
+`witnesses`. If it is really gone (or has moved), run `pqaa status --retire-replica DIR`, with
+`DIR` reachable (below),
 (`OpenOptions::retire_replicas`) once; like the repair flag it applies to that open only and
 is not taken by the commands that hand out leaves or signatures. A copied key directory
 refuses to open for the same reason (it records the original primary).
 
-Two rules make retiring safe (Phase 8, R2 and R3a):
+Three rules make retiring safe (Phase 8, R2, R3a and G3 option A):
 
 - **A recorded witness must survive.** Retiring shrinks the set of replicas the store reads,
   so, as for a repair, a recorded witness that stays configured must still have its state
@@ -155,6 +156,16 @@ Two rules make retiring safe (Phase 8, R2 and R3a):
   nothing. So a retired witness can never vouch for a later repair (`review_f2_*`,
   `review3_deleting_a_tombstone_*`), and an original store retired from a copy stops at its
   next operation (Phase 5 G3, now `g3_copy_and_retire_is_refused`).
+- **Only a replica the open can mark is retired** (G3 option A, `docs/phase8-g3-design.md`).
+  `--retire-replica DIR` is refused with `RetireUnreachable`, before anything is read or
+  written, unless `DIR` exists. A replica that cannot be reached when it is retired (an
+  unmounted disk, another host) would get no tombstone, and if it came back it would be a
+  second store for the seed (`g3u_retiring_unreachable_originals_is_refused`). Make it
+  reachable and retry. **Only if its medium is destroyed**, create an empty directory at
+  exactly its recorded path (`pqaa status` lists it) and retire that; the open marks it. That
+  `mkdir` is your statement that no copy of the directory survives anywhere: if the original
+  comes back (another host, a disk mounted over the new directory), the key forks, and no
+  local check can see it (`g3u_recreated_path_is_the_documented_limit`; A-ONESTORE).
 - **A former primary is never a witness.** State files (format v3) record every replica ever
   recorded as the primary. Such a replica never counts as the surviving witness, whatever it
   is configured as now: it was not covered by A-MONO when it was the primary
@@ -171,8 +182,9 @@ set) never counts a witness as surviving, so it can neither repair a lost replic
 one (`review2_a3_*`).
 
 **Residuals.**
-- A replica that does not exist when it is retired (another host, an unmounted disk) cannot be
-  marked. If it comes back, it must never be configured again: destroy it.
+- A replica retired through a new empty directory at its path (its medium destroyed, above)
+  is marked only there. If the original medium survives, it must never be used again: destroy
+  it.
 - A former witness whose directory is restored from a backup taken while it was a witness
   has no tombstone. Configured again next to a rolled-back primary whose witness is lost, it
   vouches for a repair, and a leaf is signed twice (`review2_a1_residual_*`, which pins this).
@@ -187,7 +199,8 @@ one (`review2_a3_*`).
   tested (macOS has no bind mounts).
 A whole-host clone of every replica is not detectable locally
 (`whole_host_clone_is_indistinguishable_locally`). Moving a key directory needs
-`--retire-replica OLD_DIR` once, which overwrites the old directory's state with a tombstone.
+`--retire-replica OLD_DIR` once, with `OLD_DIR` still reachable: the open overwrites its state
+with a tombstone.
 
 ### State machine
 

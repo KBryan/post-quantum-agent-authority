@@ -61,8 +61,10 @@ usage:
    e.g. a new witness. A recorded replica is repaired only if a recorded witness that was
    never the primary still has its state file; otherwise the key is refused for good)
   (--retire-replica R: drop R, a replica recorded in the state files but no longer configured,
-   e.g. a lost witness. Needs the same surviving witness; a retired R that still exists is
-   overwritten with a tombstone and can never be used again)
+   e.g. a lost witness. Needs the same surviving witness. R must be reachable: it is
+   overwritten with a tombstone and can never be used again. If its medium is destroyed,
+   create an empty directory at exactly its recorded path first, and only then: if the
+   original survives anywhere, the key forks)
   (--burn-equivocating-leaves: when the replicas bind a leaf to two digests (Equivocation),
    burn that leaf on every replica instead of refusing the key; it is never signed again,
    and the output names it with both digests. Needs the same surviving witness. If both

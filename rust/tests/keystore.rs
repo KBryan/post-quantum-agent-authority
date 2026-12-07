@@ -526,12 +526,29 @@ fn retiring_the_only_witness_is_refused_even_with_the_opt_in() {
         "{r:?}"
     );
     let before = std::fs::read(&pp).unwrap();
+    // G3 option A: the deleted witness cannot be marked, so the retire is refused first.
+    let r = KeyStore::open_dir_with(&env.primary, &[], &insecure(retire(&[&canon_w])));
+    assert!(
+        matches!(&r, Err(Error::RetireUnreachable { replica }) if *replica == canon_w),
+        "{r:?}"
+    );
+    assert_eq!(std::fs::read(&pp).unwrap(), before, "nothing written");
+    // Its medium destroyed: an empty directory at its path. R2 still refuses the retire.
+    std::fs::create_dir(&canon_w).unwrap();
     let r = KeyStore::open_dir_with(&env.primary, &[], &insecure(retire(&[&canon_w])));
     assert!(
         matches!(&r, Err(Error::NoSurvivingWitness { lost, .. }) if *lost == [canon_w.clone()]),
         "{r:?}"
     );
     assert_eq!(std::fs::read(&pp).unwrap(), before, "nothing written");
+    assert_eq!(
+        std::fs::read_dir(&canon_w)
+            .unwrap()
+            .filter(|e| e.as_ref().unwrap().file_name().to_str().unwrap().starts_with("state-"))
+            .count(),
+        0,
+        "no state file or tombstone written"
+    );
 }
 
 /// A deleted witness is retired (matched by the path as given) when another recorded witness
@@ -559,7 +576,8 @@ fn a_witness_can_be_retired_while_another_survives() {
     let r = KeyStore::open_dir(&env.primary, std::slice::from_ref(&env.witness));
     assert!(matches!(r, Err(Error::ReplicaRetired { .. })), "{r:?}");
 
-    // A deleted witness is matched by the path as given.
+    // A deleted witness cannot be marked, so its retire is refused (G3 option A). Its medium
+    // destroyed, an empty directory at its recorded path is retired and marked.
     let w3 = env.primary.parent().unwrap().join("witness3");
     std::fs::create_dir(&w3).unwrap();
     drop(
@@ -568,8 +586,25 @@ fn a_witness_can_be_retired_while_another_survives() {
     let canon_w2 = canon(&w2);
     std::fs::remove_dir_all(&w2).unwrap();
     set_witnesses_in_key_json(&env.primary, &[&w3]);
+    let r = KeyStore::open_dir_with(&env.primary, &[], &retire(&[&canon_w2]));
+    assert!(
+        matches!(&r, Err(Error::RetireUnreachable { replica }) if *replica == canon_w2),
+        "{r:?}"
+    );
+    std::fs::create_dir(&canon_w2).unwrap();
     let ks = KeyStore::open_dir_with(&env.primary, &[], &retire(&[&canon_w2])).unwrap();
     assert_eq!(ks.reserve().unwrap(), 1);
+    let marked = std::fs::read_dir(&canon_w2)
+        .unwrap()
+        .map(|e| e.unwrap().path())
+        .filter(|p| p.file_name().unwrap().to_str().unwrap().starts_with("state-"))
+        .collect::<Vec<_>>();
+    assert_eq!(marked.len(), 1);
+    assert_eq!(
+        &std::fs::read(&marked[0]).unwrap()[..8],
+        b"PQAARTRD",
+        "the recreated directory is marked"
+    );
 }
 
 /// Retiring is only for a recorded replica that is no longer configured.

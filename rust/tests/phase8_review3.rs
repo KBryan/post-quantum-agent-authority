@@ -74,7 +74,13 @@ fn review3_former_primary_cannot_vouch_for_a_retire() {
     let wc = std::fs::canonicalize(&w).unwrap();
     std::fs::remove_dir_all(&w).unwrap();
     set_witnesses(&p2, &[&p]);
-    let o = OpenOptions { retire_replicas: vec![wc], ..Default::default() };
+    let o = OpenOptions { retire_replicas: vec![wc.clone()], ..Default::default() };
+    // G3 option A: the deleted witness cannot be marked, so the retire is refused first.
+    let r = KeyStore::open_dir_with(&p2, &[], &o);
+    assert!(matches!(&r, Err(Error::RetireUnreachable { .. })), "{:?}", r.err());
+    // An empty directory at its path (its medium destroyed): the former primary still cannot
+    // vouch (the third review).
+    std::fs::create_dir(&wc).unwrap();
     expect_no_witness(KeyStore::open_dir_with(&p2, &[], &o));
 }
 
