@@ -134,7 +134,7 @@ def cases(sender=erot.ACCOUNT, chain_id=er.CHAIN_ID) -> list:
          [rot(R, 0, 1, rotate_data(T1)), rot(R, 0, 2, rotate_data(T2), retiring=word0(T1))], [[OK, OK], "rejected"],
          post={0: word0(T1), 5: 1})
     case("rotate_back_to_retired_tree", [rot(R, 0, 1, rotate_data(T1)), rot(R, 1, 2, rotate_data(T0), retiring=word0(T1))],
-         [[OK, OK], [OK, FAIL]], post={0: word0(T1), 2: 2, 5: 1, "retired": 1})
+         [[OK, OK], "rejected"], post={0: word0(T1), 2: 2, 5: 1, "retired": 1})  # refused at VERIFY (G5-R)
     case("new_tree_nonce_below_n0", [opb(T1, 0, 3)], ["rejected"], st=storage(T1, R, n0=4, floor=1),
          account_nonce=3)
 

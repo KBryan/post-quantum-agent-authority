@@ -29,6 +29,10 @@
 //       frame 0: this VERIFY frame,
 //       [frame 1: a VERIFY frame on ANOTHER account, a sponsor paying for the rotation,]
 //       last frame: a SENDER frame calling this account's rotate (68 bytes, value 0).
+//     It also refuses a rotation whose rotate would fail (G5-R, docs/phase8-g5r-design.md):
+//     the new key must pass rotate's own checks (check_new_key), and the rotate frame's gas
+//     limits must cover rotate: execution gas >= rotate_exec_min(), state gas >= 97,920 per
+//     slot rotate creates. So every rotation included changes slot 0 and cannot be replayed.
 //     A recovery signature can therefore authorise a rotation and nothing else. The sponsor
 //     slot keeps recovery possible when the account has no balance: a compromised operational
 //     key can empty the account in one transaction, and the account cannot receive plain
@@ -121,6 +125,15 @@ object "PqaaFrameAccountR" {
                 if iszero(eq(frameparam(last, 0x04), 68)) { revert(0, 0) }
                 if frameparam(last, 0x08) { revert(0, 0) } // value 0: a rotation moves no funds
                 if iszero(eq(shr(224, framedataload(0, last)), 0xed296e9c)) { revert(0, 0) } // rotate
+                // G5-R (docs/phase8-g5r-design.md): refuse a rotation whose rotate frame would
+                // fail. Then every rotation included changes slot 0, which ends its epoch, and Drec
+                // cannot be included again. VERIFY frames cannot write, so rotate sees this state.
+                check_new_key(framedataload(4, last), framedataload(36, last))
+                if lt(frameparam(last, 0x01), rotate_exec_min()) { revert(0, 0) } // execution gas
+                // State gas (a frame's own pool only, EIP-8037): the retired-tree record, and n0
+                // and the floor while they are still zero (rotate writes non-zero values).
+                let newSlots := add(1, add(iszero(sload(2)), iszero(sload(5))))
+                if lt(frameparam(last, 0x09), mul(newSlots, 97920)) { revert(0, 0) }
                 keySlot := 3
                 lo := sload(5) // the recovery floor
                 hi := not(0)   // lms_verify bounds q by the tree
@@ -156,6 +169,32 @@ object "PqaaFrameAccountR" {
             s := keccak256(0, 64)
         }
 
+        // rotate's checks on the new key, shared with the recovery VERIFY so that the two cannot
+        // drift (G5-R). Reverts unless rotate would accept the key.
+        function check_new_key(key, root) {
+            // The new key must be one this account can verify: lmsType 5..9 (H5..H25),
+            // otsType 1..4 (W1..W8), the low 8 bytes zero, and a non-zero root.
+            let lmsType := shr(224, key)
+            let otsType := and(shr(192, key), 0xffffffff)
+            if or(lt(lmsType, 5), gt(lmsType, 9)) { revert(0, 0) }
+            if or(lt(otsType, 1), gt(otsType, 4)) { revert(0, 0) }
+            if and(key, 0xffffffffffffffff) { revert(0, 0) }
+            if iszero(root) { revert(0, 0) }
+            // A new tree: its I differs from the current operational tree's, from every
+            // retired one's and from the recovery tree's. A retired tree installed again would
+            // reopen leaves it has already signed with, at new windows.
+            let mask := sub(shl(128, 1), 1)
+            let id := and(shr(64, key), mask)
+            let oldId := and(shr(64, sload(0)), mask)
+            if eq(id, oldId) { revert(0, 0) }
+            if eq(id, and(shr(64, sload(3)), mask)) { revert(0, 0) }
+            if sload(retired_slot(id)) { revert(0, 0) }
+        }
+
+        // The rotate frame's minimum execution gas limit (G5-R): rotate's measured worst case on
+        // EELS 52ca492, rounded up (frame/ROTATION.md). Assumption A-GAS: the fork's gas schedule.
+        function rotate_exec_min() -> g { g := 58000 }
+
         function rotate() {
             let frame := txparam(0x0a)
             if iszero(eq(frameparam(frame, 0x02), 2)) { revert(0, 0) } // a SENDER frame
@@ -174,23 +213,8 @@ object "PqaaFrameAccountR" {
             let key := calldataload(4)
             let root := calldataload(36)
 
-            // The new key must be one this account can verify: lmsType 5..9 (H5..H25),
-            // otsType 1..4 (W1..W8), the low 8 bytes zero, and a non-zero root.
-            let lmsType := shr(224, key)
-            let otsType := and(shr(192, key), 0xffffffff)
-            if or(lt(lmsType, 5), gt(lmsType, 9)) { revert(0, 0) }
-            if or(lt(otsType, 1), gt(otsType, 4)) { revert(0, 0) }
-            if and(key, 0xffffffffffffffff) { revert(0, 0) }
-            if iszero(root) { revert(0, 0) }
-            // A new tree: its I differs from the current operational tree's, from every
-            // retired one's and from the recovery tree's. A retired tree installed again would
-            // reopen leaves it has already signed with, at new windows.
-            let mask := sub(shl(128, 1), 1)
-            let id := and(shr(64, key), mask)
-            let oldId := and(shr(64, sload(0)), mask)
-            if eq(id, oldId) { revert(0, 0) }
-            if eq(id, and(shr(64, sload(3)), mask)) { revert(0, 0) }
-            if sload(retired_slot(id)) { revert(0, 0) }
+            check_new_key(key, root) // also checked by the recovery VERIFY (G5-R)
+            let oldId := and(shr(64, sload(0)), sub(shl(128, 1), 1))
             sstore(retired_slot(oldId), 1)
 
             // The recovery leaf this transaction used: q of signature entry 0, which frame 0

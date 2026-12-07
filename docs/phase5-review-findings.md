@@ -31,7 +31,7 @@ in this repository, where the reproduction column says so.
 | G1 | medium | AP6 | Equivocation in a recovery store loses recovery for good | **fixed in Phase 8** (G1-a, opt-in burn) |
 | G3 | medium | one-time use | Copying a key and witness, then retiring the originals while they exist, forks the store | documented; open |
 | G5 | medium | AP6 | An attacker can exhaust a recovery tree smaller than the operational tree's nonce count | **fixed in Phase 8** (option 3: the recovery path verifies `Drec`, no nonce or fees); see G5-R |
-| G5-R | low | AP6 (liveness), fees | Under option 3, a rotation whose `rotate` frame fails does not end its epoch, so anyone can replay it at later nonces | found in Phase 8 while fixing G5; reproduced (EELS); open |
+| G5-R | low | AP6 (liveness), fees | Under option 3, a rotation whose `rotate` frame fails does not end its epoch, so anyone can replay it at later nonces | **fixed in Phase 8** (option 1: the recovery VERIFY refuses a rotation whose `rotate` would fail); found while fixing G5; reproduced (EELS); open |
 | S1 | low | AP7 | Extra empty-`msg` ARBITRARY entries are not committed and can be rewritten by anyone | **fixed in Phase 8**, with S1b (explicit `msg`, strategy B and RB) |
 | G4 | low | AP6 (liveness) | A rotation that lands at another nonce leaves the new key unusable; the documented fix was circular | **fixed in Phase 8** (G4-a, n0 bound at the first signature) |
 | S2 | info | — | The retired-tree slot formula was written ambiguously | documented |
@@ -113,7 +113,8 @@ refused only because of the paymaster cap left by an earlier row.
 ### C5 (info, fixed): coverage
 
 - `same-block`: the retired tree used in the block of its rotation, two rotations in one block (equal and
-  increasing recovery leaves), and a rotation back to a retired tree (included, its rotate frame fails). 9 steps, all
+  increasing recovery leaves), and a rotation back to a retired tree (included, its rotate frame fails; since the G5-R
+  fix, refused at VERIFY, with a control). 9 steps, all
   agreeing.
 - `verify-effects` now also covers `CREATE`, `CREATE2` and `SELFDESTRUCT` in `VERIFY` (each invalid). It also covers
   a value-free `CALL` and a `DELEGATECALL` into a storage writer: valid, the inner call fails under the static
@@ -320,7 +321,7 @@ fail it. Nethermind `master-71667a0` (`frame/nethermind_g5.py`): see `results/20
 **Regression test.** `frame/eels_phase8_g5.py` asserted the unsafe behaviour until this fix (PR #56); its G5 cases
 are flipped, and the accounts from before the fix fail them.
 
-### G5-R (low, open; found in Phase 8 while fixing G5): a failed rotation can be replayed under `Drec`
+### G5-R (low, fixed in Phase 8 by option 1; found while fixing G5): a failed rotation can be replayed under `Drec`
 
 **Finding.** `docs/phase8-g5-option3-design.md` §2.4 says the first rotation that lands ends its epoch, because it
 changes slot 0 and raises the floor. That holds only when the `rotate` frame succeeds. A rotation whose `rotate` frame
@@ -355,7 +356,15 @@ key, or with a `rotate` gas limit below what `rotate` uses.
 **Owner decision (2026-12-06).** Option 1. Design, for approval: `docs/phase8-g5r-design.md`. The recovery VERIFY
 applies `rotate`'s key checks through one shared function, and requires the `rotate` frame's execution and state gas
 limits to cover `rotate`. [MC] `tla/RecoveryReplay.tla` (`tla/README.md` §19): with all five prechecks no signed
-rotation is included twice; without any one of them, one is (`RV_Bug_*`). Not built yet.
+rotation is included twice; without any one of them, one is (`RV_Bug_*`).
+
+**Fixed** (option 1, as designed; the exact state-gas need was chosen). R and RB's recovery VERIFY calls
+`check_new_key` on the last frame's data and requires execution gas ≥ 58,000 and state gas ≥ 97,920 × (1 + [n₀ = 0] +
+[floor = 0]). [TEST] EELS `52ca492`: the reproduction flips (`G5R_failing_rotation_refused_at_every_nonce`: every copy
+refused, account nonce 2); `frame/eels_phase8_g5r.py` 38/38 (each refusal at its boundary, with controls, R and RB);
+13 EELS cases and one Nethermind scenario move from "included, `rotate` fails" to "rejected". Mutation controls (each
+precheck dropped in turn, and the minimum lowered) fail their named cases. Residual: assumption A-GAS
+(`frame/ROTATION.md`).
 
 ### G4 (low, fixed in Phase 8 by G4-a): a rotation that lands at another nonce leaves the new key unusable
 

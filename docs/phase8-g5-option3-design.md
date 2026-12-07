@@ -110,7 +110,8 @@ attacker spends. [INSP; MC §6 at small bounds]
 whose `rotate` frame fails is still included (the recovery VERIFY approved payment) but changes neither slot 0 nor the
 floor, so its epoch does not end and the same signature is valid again at every later nonce: anyone can replay it,
 burning a nonce and up to gas × cap each time [TEST `frame/eels_phase8_g5_replay.py`]. The model treats a rotation as
-atomic and does not have this case. `docs/phase5-review-findings.md` G5-R lists the options; none is built.
+atomic and does not have this case. Fixed by option 1 (`docs/phase8-g5r-design.md`): the recovery VERIFY refuses a
+rotation whose `rotate` would fail, so every rotation included changes slot 0.
 
 ### 2.5 The signed rotation is a bearer authorisation
 

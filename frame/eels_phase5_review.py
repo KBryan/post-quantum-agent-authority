@@ -131,22 +131,22 @@ def key_word(lms_type, ots_type, I):
 
 rot = rt.rot_tx
 
-# R1. Retired record survives several rotations: T0 -> T1 -> T2 -> T0 (third rotate frame fails)
+# R1. Retired record survives several rotations: T0 -> T1 -> T2 -> T0 (the third refused at VERIFY, G5-R)
 got, post = run_r([rot(R, 0, 1, rt.rotate_data(T1)), rot(R, 1, 2, rt.rotate_data(T2), retiring=rt.word0(T1)),
                    rot(R, 2, 3, rt.rotate_data(T0), retiring=rt.word0(T2))])
 report("R1_T0_T1_T2_back_to_T0", (got, post[0] == rt.word0(T2), len(post["retired"])),
-       ([[OK, OK], [OK, OK], [OK, FAIL]], True, 2))
+       ([[OK, OK], [OK, OK], "rejected"], True, 2))
 
-# R2. Same I as a retired tree, different lmsType and root -> rotate fails
+# R2. Same I as a retired tree, different lmsType and root -> refused at VERIFY (G5-R)
 T0h6 = LmsKey(T0.seed if hasattr(T0, "seed") else hashlib.sha256(b"x").digest(), T0.I, 6, 2)
 got, post = run_r([rot(R, 0, 1, rt.rotate_data(T1)),
                    rot(R, 1, 2, rt.rotate_data(key_word=key_word(6, 2, T0.I), root_word=rt.root(T0h6)),
                        retiring=rt.word0(T1))])
-report("R2_retired_I_other_params", got, [[OK, OK], [OK, FAIL]])
+report("R2_retired_I_other_params", got, [[OK, OK], "rejected"])
 
-# R3. Same I as the recovery tree, other params -> rotate fails
+# R3. Same I as the recovery tree, other params -> refused at VERIFY (G5-R)
 got, post = run_r([rot(R, 0, 1, rt.rotate_data(key_word=key_word(6, 3, R.I), root_word=12345))])
-report("R3_recovery_I_other_params", got, [[OK, FAIL]])
+report("R3_recovery_I_other_params", got, ["rejected"])
 
 # R4. The "sponsor" slot holds a VERIFY frame that approves nothing (frame 0 pays) -> included, rotates
 f0 = rt.verify_frame(rt.REC, flags=3, gas=rt.SPONSORED_VERIFY_GAS)

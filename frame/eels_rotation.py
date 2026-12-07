@@ -270,8 +270,8 @@ def cases(sender=ACCOUNT, chain_id=er.CHAIN_ID) -> list:
     case("default_mode_frame_calling_rotate",  # caller is the entry point, mode DEFAULT: refused
          [raw(T0, 4, 1, [verify_frame(), self_frame(rotate_data(T1), mode=0)])], [[OK, FAIL]],
          post={0: word0(T0), 5: 0})
-    case("rotate_back_to_retired_tree",  # T0 -> T1, then T1 -> T0: the second rotate frame fails
-         [rot(R, 0, 1, rotate_data(T1)), rot(R, 1, 2, rotate_data(T0), retiring=word0(T1))], [[OK, OK], [OK, FAIL]],
+    case("rotate_back_to_retired_tree",  # T0 -> T1, then T1 -> T0: refused at VERIFY (G5-R)
+         [rot(R, 0, 1, rotate_data(T1)), rot(R, 1, 2, rotate_data(T0), retiring=word0(T1))], [[OK, OK], "rejected"],
          post={0: word0(T1), 2: 2, 5: 1, "retired": 1})
     case("rotate_twice_to_fresh_trees", [rot(R, 0, 1, rotate_data(T1)), rot(R, 1, 2, rotate_data(T2), retiring=word0(T1))],
          [[OK, OK], [OK, OK]], post={0: word0(T2), 2: 3, 5: 2, "retired": 2})
@@ -351,8 +351,9 @@ def cases(sender=ACCOUNT, chain_id=er.CHAIN_ID) -> list:
     case("rotation_after_four_lost_races", races + [rot(R, 0, 5, rotate_data(T1))],
          [[OK, OK], "rejected"] * 4 + [[OK, OK]], post={0: word0(T1), 2: 6, 5: 1})
 
-    # 5. What rotate accepts. Each is signed by the recovery tree, so VERIFY passes and the
-    #    transaction is included; the rotate frame fails and nothing changes.
+    # 5. What rotate accepts. Each is signed by the recovery tree. The recovery VERIFY makes rotate's
+    #    key checks too (G5-R, docs/phase8-g5r-design.md), so the transaction is not included: it
+    #    takes no nonce, and its signature cannot be replayed. frame/eels_phase8_g5r.py has the rest.
     low = (1 << 224) - 1
     bad = [
         ("rotate_to_recovery_tree", rotate_data(R)),
@@ -364,7 +365,7 @@ def cases(sender=ACCOUNT, chain_id=er.CHAIN_ID) -> list:
         ("rotate_zero_root", rotate_data(T1, root_word=0)),
     ]
     for name, data in bad:
-        case(name, [rot(R, 0, 1, data)], [[OK, FAIL]], post={0: word0(T0), 1: root(T0), 2: 0, 5: 0, "retired": 0})
+        case(name, [rot(R, 0, 1, data)], ["rejected"], post={0: word0(T0), 1: root(T0), 2: 0, 5: 0, "retired": 0})
 
     # 6. The operational window after a rotation, and n >= n0.
     S1 = storage(T1, R, n0=3, floor=1)

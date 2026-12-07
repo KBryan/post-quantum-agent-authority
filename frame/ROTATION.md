@@ -199,17 +199,25 @@ turn (`nethermind_g5.py race`). [MC] at small bounds: `tla/RecoveryDrec.tla` (`R
 `pqaa keygen --frame-k 1` is accepted, but a K = 1 key signs outside this account's windows
 (case `K1_key_leaf_outside_the_K4_window`).
 
-A rotation whose `rotate` frame fails (an invalid or retired key, out of gas) is still included:
-the payment approval in a VERIFY frame takes the nonce and the fee. The floor does not move, so
-its recovery leaf stays above the floor until the next successful rotation retires it. **Open
-finding G5-R** (Phase 8, found while implementing G5 option 3): slot 0 does not change either,
-so the epoch does not end and the same signature over `Drec` is valid again at every later
-nonce. Anyone holding it can submit it again and again; each copy is included, fails the same
-way, takes a nonce and costs the payer up to gas × cap, until the owner lands another rotation
-(a new recovery leaf). Before option 3 the signature committed to the nonce the failed rotation
-consumed, so it could not be replayed. Reproduction: `frame/eels_phase8_g5_replay.py`. Until it
-is fixed, sign only rotations whose `rotate` will succeed: a fresh, well-formed key and the
-gas limits of the tests.
+**The recovery VERIFY refuses a rotation whose `rotate` would fail** (finding G5-R, fixed by
+option 1, `docs/phase8-g5r-design.md`). Under `Drec` a rotation ends its epoch only by changing
+slot 0, so a rotation included with a failing `rotate` frame could be replayed at every later
+nonce, each copy taking a nonce and the fee. The recovery VERIFY therefore makes `rotate`'s
+checks in advance, through the one function both use (`check_new_key`): the key format, and an
+`I` that is not the current, the recovery or a retired tree's. It also requires the `rotate`
+frame's limits to cover `rotate`:
+
+| Limit | Required | Measured [TEST] EELS `52ca492` |
+|---|---|---|
+| execution gas (`FRAMEPARAM 0x01`) | ≥ 58,000 (`rotate_exec_min()`) | `rotate` uses 57,926, R and RB, first or later rotation |
+| state gas (`FRAMEPARAM 0x09`) | ≥ 97,920 × (1 + [n₀ = 0] + [floor = 0]) | 293,760 first rotation, 195,840 with n₀ set at deployment, 97,920 later |
+
+Such a rotation is not included: it takes no nonce and no fee, and an owner error costs only
+the recovery leaf it was signed with. `frame/eels_phase8_g5r.py` (38 cases) has each refusal at
+its boundary with a control; `frame/eels_phase8_g5_replay.py` the G5-R reproduction, now
+refused at every nonce. **Assumption A-GAS:** the two constants match the fork's gas schedule.
+The accounts cannot be upgraded; a repricing that raised `rotate`'s cost above them would let
+VERIFY accept a rotation whose `rotate` then runs out of gas, and G5-R would reopen.
 
 Leaves below the floor are dead on chain, so the recovery key store raises its `next` to the
 floor before signing (`frame-sign --recovery-floor F`), and burns them with `frame-sync
@@ -237,8 +245,8 @@ floor before signing (`frame-sign --recovery-floor F`), and burns them with `fra
 | The recovery path authorises a rotation and nothing else | [TEST] EELS: value on the `rotate` frame, a payment frame after `rotate`, a second `rotate`, a payment instead of `rotate`, the recovery VERIFY as the last frame or after a DEFAULT frame, a payment or a VERIFY on the account itself between the recovery VERIFY and `rotate`, two sponsor frames, `rotate` data of 67 or 69 bytes, a wrong selector, wrong or 1-byte VERIFY data: all rejected (VERIFY reverts, so the transaction is invalid) |
 | A drained account can still recover | [TEST] EELS, balance 0: the unsponsored rotation rejected; the sponsored rotation included and installs T1; T1's unsponsored transaction rejected and its sponsored one included. End to end: `pqaa` signs a sponsored rotation T1 → T2 for the drained account, and EELS includes it |
 | Recovery leaves: any leaf at or above the floor; a rotation raises the floor past its leaf | [TEST] EELS: leaf 20 at floor 0 (floor becomes 21), leaf 5 at floor 5 included; leaf 4 at floor 5 rejected; leaf 0 reused after the rotation that used it rejected |
-| A compromised operational key cannot lock recovery out (G5, fixed by option 3) | [TEST] EELS `rotation_after_four_lost_races`: four times, an operational transaction takes the nonce of a pending rotation; the same rotation signature, recovery leaf 0, is included at the fifth nonce. G5: `eels_phase8_g5.py` and `nethermind_g5.py` (above): 32 lost races, one leaf. Open: G5-R (above) |
-| `rotate` accepts only valid, fresh keys | [TEST] EELS: the recovery tree, the current tree, a retired tree (T0 → T1 → T0), `lmsType` 4 and 10, `otsType` 5, low bytes set, zero root: the frame fails and nothing changes |
+| A compromised operational key cannot lock recovery out (G5, fixed by option 3) | [TEST] EELS `rotation_after_four_lost_races`: four times, an operational transaction takes the nonce of a pending rotation; the same rotation signature, recovery leaf 0, is included at the fifth nonce. G5: `eels_phase8_g5.py` and `nethermind_g5.py` (above): 32 lost races, one leaf. G5-R (fixed by option 1, above): `eels_phase8_g5_replay.py`, `eels_phase8_g5r.py` |
+| `rotate` accepts only valid, fresh keys | [TEST] EELS: the recovery tree, the current tree, a retired tree (T0 → T1 → T0), `lmsType` 4 and 10, `otsType` 5, low bytes set, zero root: refused by the recovery VERIFY (not included, no nonce taken); `rotate` keeps the same checks |
 | The new tree's windows start at `n₀`; `n ≥ n₀` | [TEST] EELS: the new tree before its rotation and above its first window rejected; `n < n₀` (tampered storage) rejected |
 | Cross-client | [TEST] Nethermind `master-71667a0`: all 45 cases (68 transactions, 31 included), each from its own account. Every transaction's outcome, every frame's status, execution gas and state gas, the `Rotated` events, and the account's storage and nonce afterwards equal EELS (`nethermind_run.py rotation`) |
 | Rust signer | [TEST] `rust/tests/frame_rotation.rs` (6 tests: leaves from the floor, one purpose per key, persistence, a tampered purpose never reuses a leaf, `rotate` data layout, rotation shape). End to end on EELS (`rust_signer_e2e.py` §8): the three keys, the rotation and the first transaction of the new tree, all from `pqaa`; the signer refusing a rotation with a frame after it; a sponsored rotation of the drained account; an EOA-sponsored rotation and the new tree's first transaction, with `pqaa frame-hash` equal to EELS over the EOA's secp256k1 entry (also an EELS hash vector, `rotation_eoa_sponsor_elided_secp`) |

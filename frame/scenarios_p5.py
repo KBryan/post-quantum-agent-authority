@@ -654,15 +654,13 @@ def same_block(node: ne.Node, spec: dict) -> bool:
           [rot(0, 1, erot.T1), rot(0, 2, erot.T2, retiring=erot.T1)], expect="invalid")
     block("two rotations, recovery leaves 0 then 1, then T2 (control)", g,
           [rot(0, 1, erot.T1), rot(1, 2, erot.T2, retiring=erot.T1), op(erot.T2, 0, 3)])
-    # A rotation back to a retired tree is a valid transaction whose rotate (SENDER) frame fails:
-    # the account keeps T1, on both clients.
-    b = block("rotation to T1, then rotation back to T0 (a retired tree): included, its rotate frame fails",
-              g, [rot(0, 1, erot.T1), rot(1, 2, erot.T0, retiring=erot.T1)])
-    frames = [int(f.status) for f in b.receipt(1).frame_receipts]
-    au = _authority(node, chain, b.hash, a)
-    steps.append(dict(step="... the second rotate frame failed (EELS) and the account keeps T1 (both clients)",
-                      eels_frames=frames, authority=au,
-                      ok=frames == [1, 0] and au["same"] and au["nethermind"]["op_key"] == "T1"))
+    # A rotation back to a retired tree is refused by the recovery VERIFY (G5-R,
+    # docs/phase8-g5r-design.md): a block holding it is invalid on both clients. The control: the
+    # same block without it, then a rotation to T2 with the same leaf, is valid.
+    block("rotation to T1, then rotation back to T0 (a retired tree): refused at VERIFY", g,
+          [rot(0, 1, erot.T1), rot(1, 2, erot.T0, retiring=erot.T1)], expect="invalid")
+    block("rotation to T1, then T1 -> T2 with the same recovery leaf (control)", g,
+          [rot(0, 1, erot.T1), rot(1, 2, erot.T2, retiring=erot.T1)])
     ne.write("same-block", steps)
     bad = [x["step"] for x in steps if not x["ok"]]
     print(f"{len(steps)} steps; failures: {bad or 'none'}")
