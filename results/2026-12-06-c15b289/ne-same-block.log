@@ -1,0 +1,14 @@
+WARNING:T8N:Transaction 1 failed: FrameTransactionExecutionError('VERIFY frame failed')
+WARNING:T8N:Transaction 2 failed: FrameTransactionExecutionError('VERIFY frame failed')
+WARNING:T8N:Transaction 1 failed: FrameTransactionExecutionError('VERIFY frame failed')
+WARNING:T8N:Transaction 1 failed: FrameTransactionExecutionError('VERIFY frame failed')
+{"step": "rotation (nonce 1), then T0 at nonce 2: the retired tree, same block", "expect": "invalid", "verdict": "tx-invalid", "ok": true} Transaction 0x56427c071536bf3549e60719df977cdfed3a2d75d988ac289c55525931ff9892 a
+{"step": "rotation (nonce 1), then T1 at nonce 2 (control)", "expect": "valid", "verdict": "valid", "ok": true} 
+{"step": "T0 nonce 1, rotation (nonce 2), T0 nonce 3", "expect": "invalid", "verdict": "tx-invalid", "ok": true} Transaction 0x2ba10cd6a8a7520662d9bb6fce7ac83f5a4b8e5cfadadcb55169d08b5ca767e2 a
+{"step": "T0 nonce 1, rotation (nonce 2), T1 nonce 3 (control)", "expect": "valid", "verdict": "valid", "ok": true} 
+{"step": "two rotations with recovery leaf 0 (the second is below the new floor)", "expect": "invalid", "verdict": "tx-invalid", "ok": true} Transaction 0x2c49ce5640698d8fa8ea8c652808df99be3bde8b8071be49af5ccc12f80296d9 a
+{"step": "two rotations, recovery leaves 0 then 1, then T2 (control)", "expect": "valid", "verdict": "valid", "ok": true} 
+{"step": "rotation to T1, then rotation back to T0 (a retired tree): refused at VERIFY", "expect": "invalid", "verdict": "tx-invalid", "ok": true} Transaction 0x9d870d3553af5ff8f433cc8a09fce9a1a9ae620e2a90caa1f17ff1519b676172 a
+{"step": "rotation to T1, then T1 -> T2 with the same recovery leaf (control)", "expect": "valid", "verdict": "valid", "ok": true} 
+wrote <worktree>/frame/results/nethermind-engine/same-block.json
+9 steps; failures: none

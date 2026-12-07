@@ -1,0 +1,2 @@
+wrote <worktree>/frame/results/nethermind-engine/chainspec.json and <out>/nethermind-engine/run
+docker run --rm -d --name pqaa-nethermind-engine -p 127.0.0.1:8546:8545 -p 127.0.0.1:8552:8551 -v <out>/nethermind-engine/run:/pqaa nethermindeth/nethermind:master-71667a0 --config spaceneth --Init.ChainSpecPath /pqaa/chainspec.json --JsonRpc.Host 0.0.0.0 --JsonRpc.EnabledModules Eth,Net,Web3,TxPool,Debug,Trace --Merge.Enabled true --JsonRpc.EngineHost 0.0.0.0 --JsonRpc.EnginePort 8551 --JsonRpc.JwtSecretFile /pqaa/jwt.hex --Mining.Enabled false

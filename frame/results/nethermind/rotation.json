@@ -111,8 +111,8 @@
             1
           ],
           "frame_gas": [
-            92822,
-            61776
+            97802,
+            57926
           ],
           "frame_state_gas": [
             0,
@@ -133,8 +133,8 @@
             1
           ],
           "frame_gas": [
-            92822,
-            61776
+            97802,
+            57926
           ],
           "frame_state_gas": [
             0,
@@ -257,8 +257,8 @@
             1
           ],
           "frame_gas": [
-            93638,
-            61776
+            98618,
+            57926
           ],
           "frame_state_gas": [
             0,
@@ -279,8 +279,8 @@
             1
           ],
           "frame_gas": [
-            93638,
-            61776
+            98618,
+            57926
           ],
           "frame_state_gas": [
             0,
@@ -544,20 +544,14 @@
         1,
         1
       ],
-      [
-        1,
-        0
-      ]
+      "rejected"
     ],
     "nethermind": [
       [
         1,
         1
       ],
-      [
-        1,
-        0
-      ]
+      "rejected"
     ],
     "steps_same": true,
     "state_same": true,
@@ -572,8 +566,8 @@
             1
           ],
           "frame_gas": [
-            95225,
-            61776
+            100205,
+            57926
           ],
           "frame_state_gas": [
             0,
@@ -594,8 +588,8 @@
             1
           ],
           "frame_gas": [
-            95225,
-            61776
+            100205,
+            57926
           ],
           "frame_state_gas": [
             0,
@@ -606,37 +600,12 @@
       },
       {
         "nethermind": {
-          "outcome": "included",
-          "tx_hash": "0x7c3a06e16dc8b18a8b225d7e292bb40eea20d6ddc84c8eec5540e2d4c2c4762a",
-          "frames": [
-            1,
-            0
-          ],
-          "frame_gas": [
-            97643,
-            3071
-          ],
-          "frame_state_gas": [
-            0,
-            0
-          ],
-          "rotated": []
+          "outcome": "rejected",
+          "pool_error": "frame transaction validation-prefix simulation failed, validation prefix frame reverted"
         },
         "eels": {
-          "outcome": "included",
-          "tx_hash": "0x7c3a06e16dc8b18a8b225d7e292bb40eea20d6ddc84c8eec5540e2d4c2c4762a",
-          "frames": [
-            1,
-            0
-          ],
-          "frame_gas": [
-            97643,
-            3071
-          ],
-          "frame_state_gas": [
-            0,
-            0
-          ]
+          "outcome": "rejected",
+          "error": "[TransactionException.TYPE_6_INVALID_FRAME_EXECUTION] Failed transaction: FrameTransactionExecutionError('VERIFY frame failed')"
         },
         "same": true
       }
@@ -679,8 +648,8 @@
             1
           ],
           "frame_gas": [
-            98429,
-            61776
+            103409,
+            57926
           ],
           "frame_state_gas": [
             0,
@@ -701,8 +670,8 @@
             1
           ],
           "frame_gas": [
-            98429,
-            61776
+            103409,
+            57926
           ],
           "frame_state_gas": [
             0,
@@ -720,8 +689,8 @@
             1
           ],
           "frame_gas": [
-            97643,
-            61776
+            102623,
+            57926
           ],
           "frame_state_gas": [
             0,
@@ -742,8 +711,8 @@
             1
           ],
           "frame_gas": [
-            97643,
-            61776
+            102623,
+            57926
           ],
           "frame_state_gas": [
             0,
@@ -1255,9 +1224,9 @@
             1
           ],
           "frame_gas": [
-            94822,
+            99802,
             3009,
-            61776
+            57926
           ],
           "frame_state_gas": [
             0,
@@ -1280,9 +1249,9 @@
             1
           ],
           "frame_gas": [
-            94822,
+            99802,
             3009,
-            61776
+            57926
           ],
           "frame_state_gas": [
             0,
@@ -1381,9 +1350,9 @@
             1
           ],
           "frame_gas": [
-            100684,
+            105664,
             3000,
-            61776
+            57926
           ],
           "frame_state_gas": [
             0,
@@ -1406,9 +1375,9 @@
             1
           ],
           "frame_gas": [
-            100684,
+            105664,
             3000,
-            61776
+            57926
           ],
           "frame_state_gas": [
             0,
@@ -1539,8 +1508,8 @@
             1
           ],
           "frame_gas": [
-            86444,
-            61776
+            91424,
+            57926
           ],
           "frame_state_gas": [
             0,
@@ -1561,8 +1530,8 @@
             1
           ],
           "frame_gas": [
-            86444,
-            61776
+            91424,
+            57926
           ],
           "frame_state_gas": [
             0,
@@ -1602,8 +1571,8 @@
             1
           ],
           "frame_gas": [
-            102464,
-            61776
+            107444,
+            57926
           ],
           "frame_state_gas": [
             0,
@@ -1624,8 +1593,8 @@
             1
           ],
           "frame_gas": [
-            102464,
-            61776
+            107444,
+            57926
           ],
           "frame_state_gas": [
             0,
@@ -1694,8 +1663,8 @@
             1
           ],
           "frame_gas": [
-            93623,
-            61776
+            98603,
+            57926
           ],
           "frame_state_gas": [
             0,
@@ -1716,8 +1685,8 @@
             1
           ],
           "frame_gas": [
-            93623,
-            61776
+            98603,
+            57926
           ],
           "frame_state_gas": [
             0,
@@ -1996,8 +1965,8 @@
             1
           ],
           "frame_gas": [
-            95225,
-            61776
+            100205,
+            57926
           ],
           "frame_state_gas": [
             0,
@@ -2018,8 +1987,8 @@
             1
           ],
           "frame_gas": [
-            95225,
-            61776
+            100205,
+            57926
           ],
           "frame_state_gas": [
             0,
@@ -2034,412 +2003,6 @@
   {
     "case": "rotate_to_recovery_tree",
     "account": "0x9a9b000000000000000000000000000000000322",
-    "expect": [
-      [
-        1,
-        0
-      ]
-    ],
-    "nethermind": [
-      [
-        1,
-        0
-      ]
-    ],
-    "steps_same": true,
-    "state_same": true,
-    "matches_expect": true,
-    "steps": [
-      {
-        "nethermind": {
-          "outcome": "included",
-          "tx_hash": "0x8cd260a94012c5ebdc4a286a5c2d87edc26867f75ad3b7ba27176869b1aede23",
-          "frames": [
-            1,
-            0
-          ],
-          "frame_gas": [
-            99230,
-            876
-          ],
-          "frame_state_gas": [
-            0,
-            0
-          ],
-          "rotated": []
-        },
-        "eels": {
-          "outcome": "included",
-          "tx_hash": "0x8cd260a94012c5ebdc4a286a5c2d87edc26867f75ad3b7ba27176869b1aede23",
-          "frames": [
-            1,
-            0
-          ],
-          "frame_gas": [
-            99230,
-            876
-          ],
-          "frame_state_gas": [
-            0,
-            0
-          ]
-        },
-        "same": true
-      }
-    ],
-    "agree": true
-  },
-  {
-    "case": "rotate_to_current_tree",
-    "account": "0x9a9b000000000000000000000000000000000323",
-    "expect": [
-      [
-        1,
-        0
-      ]
-    ],
-    "nethermind": [
-      [
-        1,
-        0
-      ]
-    ],
-    "steps_same": true,
-    "state_same": true,
-    "matches_expect": true,
-    "steps": [
-      {
-        "nethermind": {
-          "outcome": "included",
-          "tx_hash": "0x6e8389ca9c417b923403ec9fc73f55a265ea921a8936f058f9c40ebf79222699",
-          "frames": [
-            1,
-            0
-          ],
-          "frame_gas": [
-            93623,
-            730
-          ],
-          "frame_state_gas": [
-            0,
-            0
-          ],
-          "rotated": []
-        },
-        "eels": {
-          "outcome": "included",
-          "tx_hash": "0x6e8389ca9c417b923403ec9fc73f55a265ea921a8936f058f9c40ebf79222699",
-          "frames": [
-            1,
-            0
-          ],
-          "frame_gas": [
-            93623,
-            730
-          ],
-          "frame_state_gas": [
-            0,
-            0
-          ]
-        },
-        "same": true
-      }
-    ],
-    "agree": true
-  },
-  {
-    "case": "rotate_lms_type_4",
-    "account": "0x9a9b000000000000000000000000000000000324",
-    "expect": [
-      [
-        1,
-        0
-      ]
-    ],
-    "nethermind": [
-      [
-        1,
-        0
-      ]
-    ],
-    "steps_same": true,
-    "state_same": true,
-    "matches_expect": true,
-    "steps": [
-      {
-        "nethermind": {
-          "outcome": "included",
-          "tx_hash": "0xf43a28051cdc37e621717288705f475fd4a808ffadee1e365adc2f5abe652740",
-          "frames": [
-            1,
-            0
-          ],
-          "frame_gas": [
-            92822,
-            471
-          ],
-          "frame_state_gas": [
-            0,
-            0
-          ],
-          "rotated": []
-        },
-        "eels": {
-          "outcome": "included",
-          "tx_hash": "0xf43a28051cdc37e621717288705f475fd4a808ffadee1e365adc2f5abe652740",
-          "frames": [
-            1,
-            0
-          ],
-          "frame_gas": [
-            92822,
-            471
-          ],
-          "frame_state_gas": [
-            0,
-            0
-          ]
-        },
-        "same": true
-      }
-    ],
-    "agree": true
-  },
-  {
-    "case": "rotate_lms_type_10",
-    "account": "0x9a9b000000000000000000000000000000000325",
-    "expect": [
-      [
-        1,
-        0
-      ]
-    ],
-    "nethermind": [
-      [
-        1,
-        0
-      ]
-    ],
-    "steps_same": true,
-    "state_same": true,
-    "matches_expect": true,
-    "steps": [
-      {
-        "nethermind": {
-          "outcome": "included",
-          "tx_hash": "0x08b5d70c36ce37f32a5d5035c56c9aef581d4898ee1f8242f72386e60044b465",
-          "frames": [
-            1,
-            0
-          ],
-          "frame_gas": [
-            98429,
-            471
-          ],
-          "frame_state_gas": [
-            0,
-            0
-          ],
-          "rotated": []
-        },
-        "eels": {
-          "outcome": "included",
-          "tx_hash": "0x08b5d70c36ce37f32a5d5035c56c9aef581d4898ee1f8242f72386e60044b465",
-          "frames": [
-            1,
-            0
-          ],
-          "frame_gas": [
-            98429,
-            471
-          ],
-          "frame_state_gas": [
-            0,
-            0
-          ]
-        },
-        "same": true
-      }
-    ],
-    "agree": true
-  },
-  {
-    "case": "rotate_ots_type_5",
-    "account": "0x9a9b000000000000000000000000000000000326",
-    "expect": [
-      [
-        1,
-        0
-      ]
-    ],
-    "nethermind": [
-      [
-        1,
-        0
-      ]
-    ],
-    "steps_same": true,
-    "state_same": true,
-    "matches_expect": true,
-    "steps": [
-      {
-        "nethermind": {
-          "outcome": "included",
-          "tx_hash": "0xbc0a2dd76aaaff149ece0f10d8a64b9a93d027abe256b5442da007115dc91a28",
-          "frames": [
-            1,
-            0
-          ],
-          "frame_gas": [
-            94424,
-            505
-          ],
-          "frame_state_gas": [
-            0,
-            0
-          ],
-          "rotated": []
-        },
-        "eels": {
-          "outcome": "included",
-          "tx_hash": "0xbc0a2dd76aaaff149ece0f10d8a64b9a93d027abe256b5442da007115dc91a28",
-          "frames": [
-            1,
-            0
-          ],
-          "frame_gas": [
-            94424,
-            505
-          ],
-          "frame_state_gas": [
-            0,
-            0
-          ]
-        },
-        "same": true
-      }
-    ],
-    "agree": true
-  },
-  {
-    "case": "rotate_low_bytes_set",
-    "account": "0x9a9b000000000000000000000000000000000327",
-    "expect": [
-      [
-        1,
-        0
-      ]
-    ],
-    "nethermind": [
-      [
-        1,
-        0
-      ]
-    ],
-    "steps_same": true,
-    "state_same": true,
-    "matches_expect": true,
-    "steps": [
-      {
-        "nethermind": {
-          "outcome": "included",
-          "tx_hash": "0xd068fad4438a10bd1466151a42fccdff2a72d073e0c049789c47d34bdd4d0f93",
-          "frames": [
-            1,
-            0
-          ],
-          "frame_gas": [
-            99230,
-            539
-          ],
-          "frame_state_gas": [
-            0,
-            0
-          ],
-          "rotated": []
-        },
-        "eels": {
-          "outcome": "included",
-          "tx_hash": "0xd068fad4438a10bd1466151a42fccdff2a72d073e0c049789c47d34bdd4d0f93",
-          "frames": [
-            1,
-            0
-          ],
-          "frame_gas": [
-            99230,
-            539
-          ],
-          "frame_state_gas": [
-            0,
-            0
-          ]
-        },
-        "same": true
-      }
-    ],
-    "agree": true
-  },
-  {
-    "case": "rotate_zero_root",
-    "account": "0x9a9b000000000000000000000000000000000328",
-    "expect": [
-      [
-        1,
-        0
-      ]
-    ],
-    "nethermind": [
-      [
-        1,
-        0
-      ]
-    ],
-    "steps_same": true,
-    "state_same": true,
-    "matches_expect": true,
-    "steps": [
-      {
-        "nethermind": {
-          "outcome": "included",
-          "tx_hash": "0xb678eb8cfa7cca81c99cebe104411cfce3d2152aeb83e0650c25fe743c854f79",
-          "frames": [
-            1,
-            0
-          ],
-          "frame_gas": [
-            97628,
-            558
-          ],
-          "frame_state_gas": [
-            0,
-            0
-          ],
-          "rotated": []
-        },
-        "eels": {
-          "outcome": "included",
-          "tx_hash": "0xb678eb8cfa7cca81c99cebe104411cfce3d2152aeb83e0650c25fe743c854f79",
-          "frames": [
-            1,
-            0
-          ],
-          "frame_gas": [
-            97628,
-            558
-          ],
-          "frame_state_gas": [
-            0,
-            0
-          ]
-        },
-        "same": true
-      }
-    ],
-    "agree": true
-  },
-  {
-    "case": "new_tree_before_rotation",
-    "account": "0x9a9b000000000000000000000000000000000329",
     "expect": [
       "rejected"
     ],
@@ -2465,7 +2028,232 @@
     "agree": true
   },
   {
-    "case": "new_tree_q_above_window_at_n0",
+    "case": "rotate_to_current_tree",
+    "account": "0x9a9b000000000000000000000000000000000323",
+    "expect": [
+      "rejected"
+    ],
+    "nethermind": [
+      "rejected"
+    ],
+    "steps_same": true,
+    "state_same": true,
+    "matches_expect": true,
+    "steps": [
+      {
+        "nethermind": {
+          "outcome": "rejected",
+          "pool_error": "frame transaction validation-prefix simulation failed, validation prefix frame reverted"
+        },
+        "eels": {
+          "outcome": "rejected",
+          "error": "[TransactionException.TYPE_6_INVALID_FRAME_EXECUTION] Failed transaction: FrameTransactionExecutionError('VERIFY frame failed')"
+        },
+        "same": true
+      }
+    ],
+    "agree": true
+  },
+  {
+    "case": "rotate_lms_type_4",
+    "account": "0x9a9b000000000000000000000000000000000324",
+    "expect": [
+      "rejected"
+    ],
+    "nethermind": [
+      "rejected"
+    ],
+    "steps_same": true,
+    "state_same": true,
+    "matches_expect": true,
+    "steps": [
+      {
+        "nethermind": {
+          "outcome": "rejected",
+          "pool_error": "frame transaction validation-prefix simulation failed, validation prefix frame reverted"
+        },
+        "eels": {
+          "outcome": "rejected",
+          "error": "[TransactionException.TYPE_6_INVALID_FRAME_EXECUTION] Failed transaction: FrameTransactionExecutionError('VERIFY frame failed')"
+        },
+        "same": true
+      }
+    ],
+    "agree": true
+  },
+  {
+    "case": "rotate_lms_type_10",
+    "account": "0x9a9b000000000000000000000000000000000325",
+    "expect": [
+      "rejected"
+    ],
+    "nethermind": [
+      "rejected"
+    ],
+    "steps_same": true,
+    "state_same": true,
+    "matches_expect": true,
+    "steps": [
+      {
+        "nethermind": {
+          "outcome": "rejected",
+          "pool_error": "frame transaction validation-prefix simulation failed, validation prefix frame reverted"
+        },
+        "eels": {
+          "outcome": "rejected",
+          "error": "[TransactionException.TYPE_6_INVALID_FRAME_EXECUTION] Failed transaction: FrameTransactionExecutionError('VERIFY frame failed')"
+        },
+        "same": true
+      }
+    ],
+    "agree": true
+  },
+  {
+    "case": "rotate_ots_type_5",
+    "account": "0x9a9b000000000000000000000000000000000326",
+    "expect": [
+      "rejected"
+    ],
+    "nethermind": [
+      "rejected"
+    ],
+    "steps_same": true,
+    "state_same": true,
+    "matches_expect": true,
+    "steps": [
+      {
+        "nethermind": {
+          "outcome": "rejected",
+          "pool_error": "frame transaction validation-prefix simulation failed, validation prefix frame reverted"
+        },
+        "eels": {
+          "outcome": "rejected",
+          "error": "[TransactionException.TYPE_6_INVALID_FRAME_EXECUTION] Failed transaction: FrameTransactionExecutionError('VERIFY frame failed')"
+        },
+        "same": true
+      }
+    ],
+    "agree": true
+  },
+  {
+    "case": "rotate_low_bytes_set",
+    "account": "0x9a9b000000000000000000000000000000000327",
+    "expect": [
+      "rejected"
+    ],
+    "nethermind": [
+      "rejected"
+    ],
+    "steps_same": true,
+    "state_same": true,
+    "matches_expect": true,
+    "steps": [
+      {
+        "nethermind": {
+          "outcome": "rejected",
+          "pool_error": "frame transaction validation-prefix simulation failed, validation prefix frame reverted"
+        },
+        "eels": {
+          "outcome": "rejected",
+          "error": "[TransactionException.TYPE_6_INVALID_FRAME_EXECUTION] Failed transaction: FrameTransactionExecutionError('VERIFY frame failed')"
+        },
+        "same": true
+      }
+    ],
+    "agree": true
+  },
+  {
+    "case": "rotate_zero_root",
+    "account": "0x9a9b000000000000000000000000000000000328",
+    "expect": [
+      "rejected"
+    ],
+    "nethermind": [
+      "rejected"
+    ],
+    "steps_same": true,
+    "state_same": true,
+    "matches_expect": true,
+    "steps": [
+      {
+        "nethermind": {
+          "outcome": "rejected",
+          "pool_error": "frame transaction validation-prefix simulation failed, validation prefix frame reverted"
+        },
+        "eels": {
+          "outcome": "rejected",
+          "error": "[TransactionException.TYPE_6_INVALID_FRAME_EXECUTION] Failed transaction: FrameTransactionExecutionError('VERIFY frame failed')"
+        },
+        "same": true
+      }
+    ],
+    "agree": true
+  },
+  {
+    "case": "rotate_frame_at_exact_limits",
+    "account": "0x9a9b000000000000000000000000000000000329",
+    "expect": [
+      [
+        1,
+        1
+      ]
+    ],
+    "nethermind": [
+      [
+        1,
+        1
+      ]
+    ],
+    "steps_same": true,
+    "state_same": true,
+    "matches_expect": true,
+    "steps": [
+      {
+        "nethermind": {
+          "outcome": "included",
+          "tx_hash": "0xd931ee646957423de3e0b36f1403f2bee9fb069afc3f60a319933fe2157e8801",
+          "frames": [
+            1,
+            1
+          ],
+          "frame_gas": [
+            96200,
+            57926
+          ],
+          "frame_state_gas": [
+            0,
+            293760
+          ],
+          "rotated": [
+            [
+              2,
+              1
+            ]
+          ]
+        },
+        "eels": {
+          "outcome": "included",
+          "tx_hash": "0xd931ee646957423de3e0b36f1403f2bee9fb069afc3f60a319933fe2157e8801",
+          "frames": [
+            1,
+            1
+          ],
+          "frame_gas": [
+            96200,
+            57926
+          ],
+          "frame_state_gas": [
+            0,
+            293760
+          ]
+        },
+        "same": true
+      }
+    ],
+    "agree": true
+  },
+  {
+    "case": "rotate_frame_execution_gas_one_below",
     "account": "0x9a9b00000000000000000000000000000000032a",
     "expect": [
       "rejected"
@@ -2492,7 +2280,7 @@
     "agree": true
   },
   {
-    "case": "nonce_below_n0_tampered_storage",
+    "case": "rotate_frame_state_gas_one_below",
     "account": "0x9a9b00000000000000000000000000000000032b",
     "expect": [
       "rejected"
@@ -2519,8 +2307,201 @@
     "agree": true
   },
   {
-    "case": "cross_chain_rotation",
+    "case": "later_rotation_at_exact_limits",
     "account": "0x9a9b00000000000000000000000000000000032c",
+    "expect": [
+      [
+        1,
+        1
+      ],
+      [
+        1,
+        1
+      ]
+    ],
+    "nethermind": [
+      [
+        1,
+        1
+      ],
+      [
+        1,
+        1
+      ]
+    ],
+    "steps_same": true,
+    "state_same": true,
+    "matches_expect": true,
+    "steps": [
+      {
+        "nethermind": {
+          "outcome": "included",
+          "tx_hash": "0x56c7270a10247c6359d27a2f22bb37a3d2eaec282105cb77932a9fa0a607818b",
+          "frames": [
+            1,
+            1
+          ],
+          "frame_gas": [
+            102608,
+            57926
+          ],
+          "frame_state_gas": [
+            0,
+            293760
+          ],
+          "rotated": [
+            [
+              2,
+              1
+            ]
+          ]
+        },
+        "eels": {
+          "outcome": "included",
+          "tx_hash": "0x56c7270a10247c6359d27a2f22bb37a3d2eaec282105cb77932a9fa0a607818b",
+          "frames": [
+            1,
+            1
+          ],
+          "frame_gas": [
+            102608,
+            57926
+          ],
+          "frame_state_gas": [
+            0,
+            293760
+          ]
+        },
+        "same": true
+      },
+      {
+        "nethermind": {
+          "outcome": "included",
+          "tx_hash": "0x957cef4d962aec48acce66a1d1cbc57035df85387d3937b50615321a756635bb",
+          "frames": [
+            1,
+            1
+          ],
+          "frame_gas": [
+            96215,
+            57926
+          ],
+          "frame_state_gas": [
+            0,
+            97920
+          ],
+          "rotated": [
+            [
+              3,
+              2
+            ]
+          ]
+        },
+        "eels": {
+          "outcome": "included",
+          "tx_hash": "0x957cef4d962aec48acce66a1d1cbc57035df85387d3937b50615321a756635bb",
+          "frames": [
+            1,
+            1
+          ],
+          "frame_gas": [
+            96215,
+            57926
+          ],
+          "frame_state_gas": [
+            0,
+            97920
+          ]
+        },
+        "same": true
+      }
+    ],
+    "agree": true
+  },
+  {
+    "case": "new_tree_before_rotation",
+    "account": "0x9a9b00000000000000000000000000000000032d",
+    "expect": [
+      "rejected"
+    ],
+    "nethermind": [
+      "rejected"
+    ],
+    "steps_same": true,
+    "state_same": true,
+    "matches_expect": true,
+    "steps": [
+      {
+        "nethermind": {
+          "outcome": "rejected",
+          "pool_error": "frame transaction validation-prefix simulation failed, validation prefix frame reverted"
+        },
+        "eels": {
+          "outcome": "rejected",
+          "error": "[TransactionException.TYPE_6_INVALID_FRAME_EXECUTION] Failed transaction: FrameTransactionExecutionError('VERIFY frame failed')"
+        },
+        "same": true
+      }
+    ],
+    "agree": true
+  },
+  {
+    "case": "new_tree_q_above_window_at_n0",
+    "account": "0x9a9b00000000000000000000000000000000032e",
+    "expect": [
+      "rejected"
+    ],
+    "nethermind": [
+      "rejected"
+    ],
+    "steps_same": true,
+    "state_same": true,
+    "matches_expect": true,
+    "steps": [
+      {
+        "nethermind": {
+          "outcome": "rejected",
+          "pool_error": "frame transaction validation-prefix simulation failed, validation prefix frame reverted"
+        },
+        "eels": {
+          "outcome": "rejected",
+          "error": "[TransactionException.TYPE_6_INVALID_FRAME_EXECUTION] Failed transaction: FrameTransactionExecutionError('VERIFY frame failed')"
+        },
+        "same": true
+      }
+    ],
+    "agree": true
+  },
+  {
+    "case": "nonce_below_n0_tampered_storage",
+    "account": "0x9a9b00000000000000000000000000000000032f",
+    "expect": [
+      "rejected"
+    ],
+    "nethermind": [
+      "rejected"
+    ],
+    "steps_same": true,
+    "state_same": true,
+    "matches_expect": true,
+    "steps": [
+      {
+        "nethermind": {
+          "outcome": "rejected",
+          "pool_error": "frame transaction validation-prefix simulation failed, validation prefix frame reverted"
+        },
+        "eels": {
+          "outcome": "rejected",
+          "error": "[TransactionException.TYPE_6_INVALID_FRAME_EXECUTION] Failed transaction: FrameTransactionExecutionError('VERIFY frame failed')"
+        },
+        "same": true
+      }
+    ],
+    "agree": true
+  },
+  {
+    "case": "cross_chain_rotation",
+    "account": "0x9a9b000000000000000000000000000000000330",
     "expect": [
       "rejected"
     ],

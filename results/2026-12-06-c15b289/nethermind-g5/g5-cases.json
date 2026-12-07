@@ -1,0 +1,3163 @@
+[
+  {
+    "case": "G5_32_lost_races_cost_one_recovery_leaf",
+    "account": "0x9a9b000000000000000000000000000000000900",
+    "expect": [
+      [
+        1,
+        1
+      ],
+      "rejected",
+      [
+        1,
+        1
+      ],
+      "rejected",
+      [
+        1,
+        1
+      ],
+      "rejected",
+      [
+        1,
+        1
+      ],
+      "rejected",
+      [
+        1,
+        1
+      ],
+      "rejected",
+      [
+        1,
+        1
+      ],
+      "rejected",
+      [
+        1,
+        1
+      ],
+      "rejected",
+      [
+        1,
+        1
+      ],
+      "rejected",
+      [
+        1,
+        1
+      ],
+      "rejected",
+      [
+        1,
+        1
+      ],
+      "rejected",
+      [
+        1,
+        1
+      ],
+      "rejected",
+      [
+        1,
+        1
+      ],
+      "rejected",
+      [
+        1,
+        1
+      ],
+      "rejected",
+      [
+        1,
+        1
+      ],
+      "rejected",
+      [
+        1,
+        1
+      ],
+      "rejected",
+      [
+        1,
+        1
+      ],
+      "rejected",
+      [
+        1,
+        1
+      ],
+      "rejected",
+      [
+        1,
+        1
+      ],
+      "rejected",
+      [
+        1,
+        1
+      ],
+      "rejected",
+      [
+        1,
+        1
+      ],
+      "rejected",
+      [
+        1,
+        1
+      ],
+      "rejected",
+      [
+        1,
+        1
+      ],
+      "rejected",
+      [
+        1,
+        1
+      ],
+      "rejected",
+      [
+        1,
+        1
+      ],
+      "rejected",
+      [
+        1,
+        1
+      ],
+      "rejected",
+      [
+        1,
+        1
+      ],
+      "rejected",
+      [
+        1,
+        1
+      ],
+      "rejected",
+      [
+        1,
+        1
+      ],
+      "rejected",
+      [
+        1,
+        1
+      ],
+      "rejected",
+      [
+        1,
+        1
+      ],
+      "rejected",
+      [
+        1,
+        1
+      ],
+      "rejected",
+      [
+        1,
+        1
+      ],
+      "rejected",
+      [
+        1,
+        1
+      ]
+    ],
+    "nethermind": [
+      [
+        1,
+        1
+      ],
+      "rejected",
+      [
+        1,
+        1
+      ],
+      "rejected",
+      [
+        1,
+        1
+      ],
+      "rejected",
+      [
+        1,
+        1
+      ],
+      "rejected",
+      [
+        1,
+        1
+      ],
+      "rejected",
+      [
+        1,
+        1
+      ],
+      "rejected",
+      [
+        1,
+        1
+      ],
+      "rejected",
+      [
+        1,
+        1
+      ],
+      "rejected",
+      [
+        1,
+        1
+      ],
+      "rejected",
+      [
+        1,
+        1
+      ],
+      "rejected",
+      [
+        1,
+        1
+      ],
+      "rejected",
+      [
+        1,
+        1
+      ],
+      "rejected",
+      [
+        1,
+        1
+      ],
+      "rejected",
+      [
+        1,
+        1
+      ],
+      "rejected",
+      [
+        1,
+        1
+      ],
+      "rejected",
+      [
+        1,
+        1
+      ],
+      "rejected",
+      [
+        1,
+        1
+      ],
+      "rejected",
+      [
+        1,
+        1
+      ],
+      "rejected",
+      [
+        1,
+        1
+      ],
+      "rejected",
+      [
+        1,
+        1
+      ],
+      "rejected",
+      [
+        1,
+        1
+      ],
+      "rejected",
+      [
+        1,
+        1
+      ],
+      "rejected",
+      [
+        1,
+        1
+      ],
+      "rejected",
+      [
+        1,
+        1
+      ],
+      "rejected",
+      [
+        1,
+        1
+      ],
+      "rejected",
+      [
+        1,
+        1
+      ],
+      "rejected",
+      [
+        1,
+        1
+      ],
+      "rejected",
+      [
+        1,
+        1
+      ],
+      "rejected",
+      [
+        1,
+        1
+      ],
+      "rejected",
+      [
+        1,
+        1
+      ],
+      "rejected",
+      [
+        1,
+        1
+      ],
+      "rejected",
+      [
+        1,
+        1
+      ],
+      "rejected",
+      [
+        1,
+        1
+      ]
+    ],
+    "steps_same": true,
+    "state_same": true,
+    "matches_expect": true,
+    "steps": [
+      {
+        "nethermind": {
+          "outcome": "included",
+          "tx_hash": "0x39207133de74608092746c22b565972b823a004bb1e108b69e0467b60526aa46",
+          "frames": [
+            1,
+            1
+          ],
+          "frame_gas": [
+            93057,
+            3000
+          ],
+          "frame_state_gas": [
+            0,
+            0
+          ],
+          "rotated": []
+        },
+        "eels": {
+          "outcome": "included",
+          "tx_hash": "0x39207133de74608092746c22b565972b823a004bb1e108b69e0467b60526aa46",
+          "frames": [
+            1,
+            1
+          ],
+          "frame_gas": [
+            93057,
+            3000
+          ],
+          "frame_state_gas": [
+            0,
+            0
+          ]
+        },
+        "same": true
+      },
+      {
+        "nethermind": {
+          "outcome": "rejected",
+          "pool_error": "nonce too low"
+        },
+        "eels": {
+          "outcome": "rejected",
+          "error": "[TransactionException.NONCE_MISMATCH_TOO_LOW] Failed transaction: NonceMismatchError('nonce too low')"
+        },
+        "same": true
+      },
+      {
+        "nethermind": {
+          "outcome": "included",
+          "tx_hash": "0xabd0ce004a0cfcabab50b6b455e3e34c62d91ceca76fcdf592261e89ea092b07",
+          "frames": [
+            1,
+            1
+          ],
+          "frame_gas": [
+            97062,
+            3000
+          ],
+          "frame_state_gas": [
+            0,
+            0
+          ],
+          "rotated": []
+        },
+        "eels": {
+          "outcome": "included",
+          "tx_hash": "0xabd0ce004a0cfcabab50b6b455e3e34c62d91ceca76fcdf592261e89ea092b07",
+          "frames": [
+            1,
+            1
+          ],
+          "frame_gas": [
+            97062,
+            3000
+          ],
+          "frame_state_gas": [
+            0,
+            0
+          ]
+        },
+        "same": true
+      },
+      {
+        "nethermind": {
+          "outcome": "rejected",
+          "pool_error": "nonce too low"
+        },
+        "eels": {
+          "outcome": "rejected",
+          "error": "[TransactionException.NONCE_MISMATCH_TOO_LOW] Failed transaction: NonceMismatchError('nonce too low')"
+        },
+        "same": true
+      },
+      {
+        "nethermind": {
+          "outcome": "included",
+          "tx_hash": "0x6c8d948a42c278d296b759c5dcdfce4d46587993380409f7e7674b6c1be723ff",
+          "frames": [
+            1,
+            1
+          ],
+          "frame_gas": [
+            97077,
+            3000
+          ],
+          "frame_state_gas": [
+            0,
+            0
+          ],
+          "rotated": []
+        },
+        "eels": {
+          "outcome": "included",
+          "tx_hash": "0x6c8d948a42c278d296b759c5dcdfce4d46587993380409f7e7674b6c1be723ff",
+          "frames": [
+            1,
+            1
+          ],
+          "frame_gas": [
+            97077,
+            3000
+          ],
+          "frame_state_gas": [
+            0,
+            0
+          ]
+        },
+        "same": true
+      },
+      {
+        "nethermind": {
+          "outcome": "rejected",
+          "pool_error": "nonce too low"
+        },
+        "eels": {
+          "outcome": "rejected",
+          "error": "[TransactionException.NONCE_MISMATCH_TOO_LOW] Failed transaction: NonceMismatchError('nonce too low')"
+        },
+        "same": true
+      },
+      {
+        "nethermind": {
+          "outcome": "included",
+          "tx_hash": "0x695b3b2521856ac037ea36a1abfecfef34820db11b421299bd4722b323c29b59",
+          "frames": [
+            1,
+            1
+          ],
+          "frame_gas": [
+            96261,
+            3000
+          ],
+          "frame_state_gas": [
+            0,
+            0
+          ],
+          "rotated": []
+        },
+        "eels": {
+          "outcome": "included",
+          "tx_hash": "0x695b3b2521856ac037ea36a1abfecfef34820db11b421299bd4722b323c29b59",
+          "frames": [
+            1,
+            1
+          ],
+          "frame_gas": [
+            96261,
+            3000
+          ],
+          "frame_state_gas": [
+            0,
+            0
+          ]
+        },
+        "same": true
+      },
+      {
+        "nethermind": {
+          "outcome": "rejected",
+          "pool_error": "nonce too low"
+        },
+        "eels": {
+          "outcome": "rejected",
+          "error": "[TransactionException.NONCE_MISMATCH_TOO_LOW] Failed transaction: NonceMismatchError('nonce too low')"
+        },
+        "same": true
+      },
+      {
+        "nethermind": {
+          "outcome": "included",
+          "tx_hash": "0x8de98323900490b9f87d4475a43d270e6d8baaff54e00cd02b592f201ec4d672",
+          "frames": [
+            1,
+            1
+          ],
+          "frame_gas": [
+            97878,
+            3000
+          ],
+          "frame_state_gas": [
+            0,
+            0
+          ],
+          "rotated": []
+        },
+        "eels": {
+          "outcome": "included",
+          "tx_hash": "0x8de98323900490b9f87d4475a43d270e6d8baaff54e00cd02b592f201ec4d672",
+          "frames": [
+            1,
+            1
+          ],
+          "frame_gas": [
+            97878,
+            3000
+          ],
+          "frame_state_gas": [
+            0,
+            0
+          ]
+        },
+        "same": true
+      },
+      {
+        "nethermind": {
+          "outcome": "rejected",
+          "pool_error": "nonce too low"
+        },
+        "eels": {
+          "outcome": "rejected",
+          "error": "[TransactionException.NONCE_MISMATCH_TOO_LOW] Failed transaction: NonceMismatchError('nonce too low')"
+        },
+        "same": true
+      },
+      {
+        "nethermind": {
+          "outcome": "included",
+          "tx_hash": "0xd2579435b8ebb762fe1270ec9e13aea838cf4b42bbe37fd79435936313a9759d",
+          "frames": [
+            1,
+            1
+          ],
+          "frame_gas": [
+            98679,
+            3000
+          ],
+          "frame_state_gas": [
+            0,
+            0
+          ],
+          "rotated": []
+        },
+        "eels": {
+          "outcome": "included",
+          "tx_hash": "0xd2579435b8ebb762fe1270ec9e13aea838cf4b42bbe37fd79435936313a9759d",
+          "frames": [
+            1,
+            1
+          ],
+          "frame_gas": [
+            98679,
+            3000
+          ],
+          "frame_state_gas": [
+            0,
+            0
+          ]
+        },
+        "same": true
+      },
+      {
+        "nethermind": {
+          "outcome": "rejected",
+          "pool_error": "nonce too low"
+        },
+        "eels": {
+          "outcome": "rejected",
+          "error": "[TransactionException.NONCE_MISMATCH_TOO_LOW] Failed transaction: NonceMismatchError('nonce too low')"
+        },
+        "same": true
+      },
+      {
+        "nethermind": {
+          "outcome": "included",
+          "tx_hash": "0xf62f424d91482977bbe705e0e22eca4fbd97a35daeeb03fe1103d32f93518cdf",
+          "frames": [
+            1,
+            1
+          ],
+          "frame_gas": [
+            93087,
+            3000
+          ],
+          "frame_state_gas": [
+            0,
+            0
+          ],
+          "rotated": []
+        },
+        "eels": {
+          "outcome": "included",
+          "tx_hash": "0xf62f424d91482977bbe705e0e22eca4fbd97a35daeeb03fe1103d32f93518cdf",
+          "frames": [
+            1,
+            1
+          ],
+          "frame_gas": [
+            93087,
+            3000
+          ],
+          "frame_state_gas": [
+            0,
+            0
+          ]
+        },
+        "same": true
+      },
+      {
+        "nethermind": {
+          "outcome": "rejected",
+          "pool_error": "nonce too low"
+        },
+        "eels": {
+          "outcome": "rejected",
+          "error": "[TransactionException.NONCE_MISMATCH_TOO_LOW] Failed transaction: NonceMismatchError('nonce too low')"
+        },
+        "same": true
+      },
+      {
+        "nethermind": {
+          "outcome": "included",
+          "tx_hash": "0x699f6d0a0848a1cb734e56773693e9524721724bd027b7ff5e94f9a95ad50f48",
+          "frames": [
+            1,
+            1
+          ],
+          "frame_gas": [
+            92256,
+            3000
+          ],
+          "frame_state_gas": [
+            0,
+            0
+          ],
+          "rotated": []
+        },
+        "eels": {
+          "outcome": "included",
+          "tx_hash": "0x699f6d0a0848a1cb734e56773693e9524721724bd027b7ff5e94f9a95ad50f48",
+          "frames": [
+            1,
+            1
+          ],
+          "frame_gas": [
+            92256,
+            3000
+          ],
+          "frame_state_gas": [
+            0,
+            0
+          ]
+        },
+        "same": true
+      },
+      {
+        "nethermind": {
+          "outcome": "rejected",
+          "pool_error": "nonce too low"
+        },
+        "eels": {
+          "outcome": "rejected",
+          "error": "[TransactionException.NONCE_MISMATCH_TOO_LOW] Failed transaction: NonceMismatchError('nonce too low')"
+        },
+        "same": true
+      },
+      {
+        "nethermind": {
+          "outcome": "included",
+          "tx_hash": "0xe637914f008db914cbfc1be7034bafa1ad0f615dfa8ae14133ff262514bf0858",
+          "frames": [
+            1,
+            1
+          ],
+          "frame_gas": [
+            97878,
+            3000
+          ],
+          "frame_state_gas": [
+            0,
+            0
+          ],
+          "rotated": []
+        },
+        "eels": {
+          "outcome": "included",
+          "tx_hash": "0xe637914f008db914cbfc1be7034bafa1ad0f615dfa8ae14133ff262514bf0858",
+          "frames": [
+            1,
+            1
+          ],
+          "frame_gas": [
+            97878,
+            3000
+          ],
+          "frame_state_gas": [
+            0,
+            0
+          ]
+        },
+        "same": true
+      },
+      {
+        "nethermind": {
+          "outcome": "rejected",
+          "pool_error": "nonce too low"
+        },
+        "eels": {
+          "outcome": "rejected",
+          "error": "[TransactionException.NONCE_MISMATCH_TOO_LOW] Failed transaction: NonceMismatchError('nonce too low')"
+        },
+        "same": true
+      },
+      {
+        "nethermind": {
+          "outcome": "included",
+          "tx_hash": "0xfc25432ca9dc3d2ecbfdb10b193ab36c88d3f2c6b0894ecb7e1d18f6de46ffb7",
+          "frames": [
+            1,
+            1
+          ],
+          "frame_gas": [
+            97077,
+            3000
+          ],
+          "frame_state_gas": [
+            0,
+            0
+          ],
+          "rotated": []
+        },
+        "eels": {
+          "outcome": "included",
+          "tx_hash": "0xfc25432ca9dc3d2ecbfdb10b193ab36c88d3f2c6b0894ecb7e1d18f6de46ffb7",
+          "frames": [
+            1,
+            1
+          ],
+          "frame_gas": [
+            97077,
+            3000
+          ],
+          "frame_state_gas": [
+            0,
+            0
+          ]
+        },
+        "same": true
+      },
+      {
+        "nethermind": {
+          "outcome": "rejected",
+          "pool_error": "nonce too low"
+        },
+        "eels": {
+          "outcome": "rejected",
+          "error": "[TransactionException.NONCE_MISMATCH_TOO_LOW] Failed transaction: NonceMismatchError('nonce too low')"
+        },
+        "same": true
+      },
+      {
+        "nethermind": {
+          "outcome": "included",
+          "tx_hash": "0x0b31ba220bf6af5454174ddbad5bc7e1b55d47cdfb1e29dbbf648377c30a8635",
+          "frames": [
+            1,
+            1
+          ],
+          "frame_gas": [
+            96291,
+            3000
+          ],
+          "frame_state_gas": [
+            0,
+            0
+          ],
+          "rotated": []
+        },
+        "eels": {
+          "outcome": "included",
+          "tx_hash": "0x0b31ba220bf6af5454174ddbad5bc7e1b55d47cdfb1e29dbbf648377c30a8635",
+          "frames": [
+            1,
+            1
+          ],
+          "frame_gas": [
+            96291,
+            3000
+          ],
+          "frame_state_gas": [
+            0,
+            0
+          ]
+        },
+        "same": true
+      },
+      {
+        "nethermind": {
+          "outcome": "rejected",
+          "pool_error": "nonce too low"
+        },
+        "eels": {
+          "outcome": "rejected",
+          "error": "[TransactionException.NONCE_MISMATCH_TOO_LOW] Failed transaction: NonceMismatchError('nonce too low')"
+        },
+        "same": true
+      },
+      {
+        "nethermind": {
+          "outcome": "included",
+          "tx_hash": "0xfaea9d22248f4be03efa007f840bdefcef01976b90f1d39fd614edc4d253b491",
+          "frames": [
+            1,
+            1
+          ],
+          "frame_gas": [
+            93072,
+            3000
+          ],
+          "frame_state_gas": [
+            0,
+            0
+          ],
+          "rotated": []
+        },
+        "eels": {
+          "outcome": "included",
+          "tx_hash": "0xfaea9d22248f4be03efa007f840bdefcef01976b90f1d39fd614edc4d253b491",
+          "frames": [
+            1,
+            1
+          ],
+          "frame_gas": [
+            93072,
+            3000
+          ],
+          "frame_state_gas": [
+            0,
+            0
+          ]
+        },
+        "same": true
+      },
+      {
+        "nethermind": {
+          "outcome": "rejected",
+          "pool_error": "nonce too low"
+        },
+        "eels": {
+          "outcome": "rejected",
+          "error": "[TransactionException.NONCE_MISMATCH_TOO_LOW] Failed transaction: NonceMismatchError('nonce too low')"
+        },
+        "same": true
+      },
+      {
+        "nethermind": {
+          "outcome": "included",
+          "tx_hash": "0xc3184f44facefa3214152d318511ea29e3ebf1f5ef000661f75f6be995f865c0",
+          "frames": [
+            1,
+            1
+          ],
+          "frame_gas": [
+            93087,
+            3000
+          ],
+          "frame_state_gas": [
+            0,
+            0
+          ],
+          "rotated": []
+        },
+        "eels": {
+          "outcome": "included",
+          "tx_hash": "0xc3184f44facefa3214152d318511ea29e3ebf1f5ef000661f75f6be995f865c0",
+          "frames": [
+            1,
+            1
+          ],
+          "frame_gas": [
+            93087,
+            3000
+          ],
+          "frame_state_gas": [
+            0,
+            0
+          ]
+        },
+        "same": true
+      },
+      {
+        "nethermind": {
+          "outcome": "rejected",
+          "pool_error": "nonce too low"
+        },
+        "eels": {
+          "outcome": "rejected",
+          "error": "[TransactionException.NONCE_MISMATCH_TOO_LOW] Failed transaction: NonceMismatchError('nonce too low')"
+        },
+        "same": true
+      },
+      {
+        "nethermind": {
+          "outcome": "included",
+          "tx_hash": "0xa617fcdb154aba8e28af8ed0ab62200db3f73f97321f5f531651816434419112",
+          "frames": [
+            1,
+            1
+          ],
+          "frame_gas": [
+            101097,
+            3000
+          ],
+          "frame_state_gas": [
+            0,
+            0
+          ],
+          "rotated": []
+        },
+        "eels": {
+          "outcome": "included",
+          "tx_hash": "0xa617fcdb154aba8e28af8ed0ab62200db3f73f97321f5f531651816434419112",
+          "frames": [
+            1,
+            1
+          ],
+          "frame_gas": [
+            101097,
+            3000
+          ],
+          "frame_state_gas": [
+            0,
+            0
+          ]
+        },
+        "same": true
+      },
+      {
+        "nethermind": {
+          "outcome": "rejected",
+          "pool_error": "nonce too low"
+        },
+        "eels": {
+          "outcome": "rejected",
+          "error": "[TransactionException.NONCE_MISMATCH_TOO_LOW] Failed transaction: NonceMismatchError('nonce too low')"
+        },
+        "same": true
+      },
+      {
+        "nethermind": {
+          "outcome": "included",
+          "tx_hash": "0xa87df7259507ca67271393f274c67e750d5a7902d93c015368f89a73f60b17b6",
+          "frames": [
+            1,
+            1
+          ],
+          "frame_gas": [
+            97107,
+            3000
+          ],
+          "frame_state_gas": [
+            0,
+            0
+          ],
+          "rotated": []
+        },
+        "eels": {
+          "outcome": "included",
+          "tx_hash": "0xa87df7259507ca67271393f274c67e750d5a7902d93c015368f89a73f60b17b6",
+          "frames": [
+            1,
+            1
+          ],
+          "frame_gas": [
+            97107,
+            3000
+          ],
+          "frame_state_gas": [
+            0,
+            0
+          ]
+        },
+        "same": true
+      },
+      {
+        "nethermind": {
+          "outcome": "rejected",
+          "pool_error": "nonce too low"
+        },
+        "eels": {
+          "outcome": "rejected",
+          "error": "[TransactionException.NONCE_MISMATCH_TOO_LOW] Failed transaction: NonceMismatchError('nonce too low')"
+        },
+        "same": true
+      },
+      {
+        "nethermind": {
+          "outcome": "included",
+          "tx_hash": "0x2579364491c9f4e8c9c14c867ac976f78549e397bdab2413b13095c1eddd4236",
+          "frames": [
+            1,
+            1
+          ],
+          "frame_gas": [
+            91455,
+            3000
+          ],
+          "frame_state_gas": [
+            0,
+            0
+          ],
+          "rotated": []
+        },
+        "eels": {
+          "outcome": "included",
+          "tx_hash": "0x2579364491c9f4e8c9c14c867ac976f78549e397bdab2413b13095c1eddd4236",
+          "frames": [
+            1,
+            1
+          ],
+          "frame_gas": [
+            91455,
+            3000
+          ],
+          "frame_state_gas": [
+            0,
+            0
+          ]
+        },
+        "same": true
+      },
+      {
+        "nethermind": {
+          "outcome": "rejected",
+          "pool_error": "nonce too low"
+        },
+        "eels": {
+          "outcome": "rejected",
+          "error": "[TransactionException.NONCE_MISMATCH_TOO_LOW] Failed transaction: NonceMismatchError('nonce too low')"
+        },
+        "same": true
+      },
+      {
+        "nethermind": {
+          "outcome": "included",
+          "tx_hash": "0xd52741d5aaedd2b91d811d6becd3fceb6e44c1045d412b6d8081552665c8e8f0",
+          "frames": [
+            1,
+            1
+          ],
+          "frame_gas": [
+            97077,
+            3000
+          ],
+          "frame_state_gas": [
+            0,
+            0
+          ],
+          "rotated": []
+        },
+        "eels": {
+          "outcome": "included",
+          "tx_hash": "0xd52741d5aaedd2b91d811d6becd3fceb6e44c1045d412b6d8081552665c8e8f0",
+          "frames": [
+            1,
+            1
+          ],
+          "frame_gas": [
+            97077,
+            3000
+          ],
+          "frame_state_gas": [
+            0,
+            0
+          ]
+        },
+        "same": true
+      },
+      {
+        "nethermind": {
+          "outcome": "rejected",
+          "pool_error": "nonce too low"
+        },
+        "eels": {
+          "outcome": "rejected",
+          "error": "[TransactionException.NONCE_MISMATCH_TOO_LOW] Failed transaction: NonceMismatchError('nonce too low')"
+        },
+        "same": true
+      },
+      {
+        "nethermind": {
+          "outcome": "included",
+          "tx_hash": "0x0bbcf990f2a481f638ef4a27ee21715d39bc0213fd594117f2550daa9c6d7513",
+          "frames": [
+            1,
+            1
+          ],
+          "frame_gas": [
+            91470,
+            3000
+          ],
+          "frame_state_gas": [
+            0,
+            0
+          ],
+          "rotated": []
+        },
+        "eels": {
+          "outcome": "included",
+          "tx_hash": "0x0bbcf990f2a481f638ef4a27ee21715d39bc0213fd594117f2550daa9c6d7513",
+          "frames": [
+            1,
+            1
+          ],
+          "frame_gas": [
+            91470,
+            3000
+          ],
+          "frame_state_gas": [
+            0,
+            0
+          ]
+        },
+        "same": true
+      },
+      {
+        "nethermind": {
+          "outcome": "rejected",
+          "pool_error": "nonce too low"
+        },
+        "eels": {
+          "outcome": "rejected",
+          "error": "[TransactionException.NONCE_MISMATCH_TOO_LOW] Failed transaction: NonceMismatchError('nonce too low')"
+        },
+        "same": true
+      },
+      {
+        "nethermind": {
+          "outcome": "included",
+          "tx_hash": "0x9102b6680339c12201bd92a0fc5837c47bba19204b475aa157fe946fe916d800",
+          "frames": [
+            1,
+            1
+          ],
+          "frame_gas": [
+            88281,
+            3000
+          ],
+          "frame_state_gas": [
+            0,
+            0
+          ],
+          "rotated": []
+        },
+        "eels": {
+          "outcome": "included",
+          "tx_hash": "0x9102b6680339c12201bd92a0fc5837c47bba19204b475aa157fe946fe916d800",
+          "frames": [
+            1,
+            1
+          ],
+          "frame_gas": [
+            88281,
+            3000
+          ],
+          "frame_state_gas": [
+            0,
+            0
+          ]
+        },
+        "same": true
+      },
+      {
+        "nethermind": {
+          "outcome": "rejected",
+          "pool_error": "nonce too low"
+        },
+        "eels": {
+          "outcome": "rejected",
+          "error": "[TransactionException.NONCE_MISMATCH_TOO_LOW] Failed transaction: NonceMismatchError('nonce too low')"
+        },
+        "same": true
+      },
+      {
+        "nethermind": {
+          "outcome": "included",
+          "tx_hash": "0x82075dc1f5ce13d0ade31df5e6cbb1a7ced5742361cf59a93b85a28aa534bd1e",
+          "frames": [
+            1,
+            1
+          ],
+          "frame_gas": [
+            96276,
+            3000
+          ],
+          "frame_state_gas": [
+            0,
+            0
+          ],
+          "rotated": []
+        },
+        "eels": {
+          "outcome": "included",
+          "tx_hash": "0x82075dc1f5ce13d0ade31df5e6cbb1a7ced5742361cf59a93b85a28aa534bd1e",
+          "frames": [
+            1,
+            1
+          ],
+          "frame_gas": [
+            96276,
+            3000
+          ],
+          "frame_state_gas": [
+            0,
+            0
+          ]
+        },
+        "same": true
+      },
+      {
+        "nethermind": {
+          "outcome": "rejected",
+          "pool_error": "nonce too low"
+        },
+        "eels": {
+          "outcome": "rejected",
+          "error": "[TransactionException.NONCE_MISMATCH_TOO_LOW] Failed transaction: NonceMismatchError('nonce too low')"
+        },
+        "same": true
+      },
+      {
+        "nethermind": {
+          "outcome": "included",
+          "tx_hash": "0x2f9a43b9864ff61987829983d1af9b63073c73e062bcd0d439194862035f3487",
+          "frames": [
+            1,
+            1
+          ],
+          "frame_gas": [
+            96291,
+            3000
+          ],
+          "frame_state_gas": [
+            0,
+            0
+          ],
+          "rotated": []
+        },
+        "eels": {
+          "outcome": "included",
+          "tx_hash": "0x2f9a43b9864ff61987829983d1af9b63073c73e062bcd0d439194862035f3487",
+          "frames": [
+            1,
+            1
+          ],
+          "frame_gas": [
+            96291,
+            3000
+          ],
+          "frame_state_gas": [
+            0,
+            0
+          ]
+        },
+        "same": true
+      },
+      {
+        "nethermind": {
+          "outcome": "rejected",
+          "pool_error": "nonce too low"
+        },
+        "eels": {
+          "outcome": "rejected",
+          "error": "[TransactionException.NONCE_MISMATCH_TOO_LOW] Failed transaction: NonceMismatchError('nonce too low')"
+        },
+        "same": true
+      },
+      {
+        "nethermind": {
+          "outcome": "included",
+          "tx_hash": "0xcad72cb42815ff2ea3d9c95b9967be84ecf0cb62df8bbe8bc3c1f5aca506bcd6",
+          "frames": [
+            1,
+            1
+          ],
+          "frame_gas": [
+            97092,
+            3000
+          ],
+          "frame_state_gas": [
+            0,
+            0
+          ],
+          "rotated": []
+        },
+        "eels": {
+          "outcome": "included",
+          "tx_hash": "0xcad72cb42815ff2ea3d9c95b9967be84ecf0cb62df8bbe8bc3c1f5aca506bcd6",
+          "frames": [
+            1,
+            1
+          ],
+          "frame_gas": [
+            97092,
+            3000
+          ],
+          "frame_state_gas": [
+            0,
+            0
+          ]
+        },
+        "same": true
+      },
+      {
+        "nethermind": {
+          "outcome": "rejected",
+          "pool_error": "nonce too low"
+        },
+        "eels": {
+          "outcome": "rejected",
+          "error": "[TransactionException.NONCE_MISMATCH_TOO_LOW] Failed transaction: NonceMismatchError('nonce too low')"
+        },
+        "same": true
+      },
+      {
+        "nethermind": {
+          "outcome": "included",
+          "tx_hash": "0x9bd77dd2386bf1b2fb24b64a469db730bea12098514b92d27139ddb704d50643",
+          "frames": [
+            1,
+            1
+          ],
+          "frame_gas": [
+            93903,
+            3000
+          ],
+          "frame_state_gas": [
+            0,
+            0
+          ],
+          "rotated": []
+        },
+        "eels": {
+          "outcome": "included",
+          "tx_hash": "0x9bd77dd2386bf1b2fb24b64a469db730bea12098514b92d27139ddb704d50643",
+          "frames": [
+            1,
+            1
+          ],
+          "frame_gas": [
+            93903,
+            3000
+          ],
+          "frame_state_gas": [
+            0,
+            0
+          ]
+        },
+        "same": true
+      },
+      {
+        "nethermind": {
+          "outcome": "rejected",
+          "pool_error": "nonce too low"
+        },
+        "eels": {
+          "outcome": "rejected",
+          "error": "[TransactionException.NONCE_MISMATCH_TOO_LOW] Failed transaction: NonceMismatchError('nonce too low')"
+        },
+        "same": true
+      },
+      {
+        "nethermind": {
+          "outcome": "included",
+          "tx_hash": "0x1233d2334930c88d4fa1e3bcf9f494a81271cf939b74545c6b0fddc82fd306c9",
+          "frames": [
+            1,
+            1
+          ],
+          "frame_gas": [
+            97878,
+            3000
+          ],
+          "frame_state_gas": [
+            0,
+            0
+          ],
+          "rotated": []
+        },
+        "eels": {
+          "outcome": "included",
+          "tx_hash": "0x1233d2334930c88d4fa1e3bcf9f494a81271cf939b74545c6b0fddc82fd306c9",
+          "frames": [
+            1,
+            1
+          ],
+          "frame_gas": [
+            97878,
+            3000
+          ],
+          "frame_state_gas": [
+            0,
+            0
+          ]
+        },
+        "same": true
+      },
+      {
+        "nethermind": {
+          "outcome": "rejected",
+          "pool_error": "nonce too low"
+        },
+        "eels": {
+          "outcome": "rejected",
+          "error": "[TransactionException.NONCE_MISMATCH_TOO_LOW] Failed transaction: NonceMismatchError('nonce too low')"
+        },
+        "same": true
+      },
+      {
+        "nethermind": {
+          "outcome": "included",
+          "tx_hash": "0x1e2eb94938cf68172553156fd1081e6b4f7077ac0c6b3c3f74ec213ef0a4c6ac",
+          "frames": [
+            1,
+            1
+          ],
+          "frame_gas": [
+            93087,
+            3000
+          ],
+          "frame_state_gas": [
+            0,
+            0
+          ],
+          "rotated": []
+        },
+        "eels": {
+          "outcome": "included",
+          "tx_hash": "0x1e2eb94938cf68172553156fd1081e6b4f7077ac0c6b3c3f74ec213ef0a4c6ac",
+          "frames": [
+            1,
+            1
+          ],
+          "frame_gas": [
+            93087,
+            3000
+          ],
+          "frame_state_gas": [
+            0,
+            0
+          ]
+        },
+        "same": true
+      },
+      {
+        "nethermind": {
+          "outcome": "rejected",
+          "pool_error": "nonce too low"
+        },
+        "eels": {
+          "outcome": "rejected",
+          "error": "[TransactionException.NONCE_MISMATCH_TOO_LOW] Failed transaction: NonceMismatchError('nonce too low')"
+        },
+        "same": true
+      },
+      {
+        "nethermind": {
+          "outcome": "included",
+          "tx_hash": "0xaa56e9a9dff009f6e75dddf45d63ce3c27bae2fc4805effb54010dca7b38466f",
+          "frames": [
+            1,
+            1
+          ],
+          "frame_gas": [
+            92286,
+            3000
+          ],
+          "frame_state_gas": [
+            0,
+            0
+          ],
+          "rotated": []
+        },
+        "eels": {
+          "outcome": "included",
+          "tx_hash": "0xaa56e9a9dff009f6e75dddf45d63ce3c27bae2fc4805effb54010dca7b38466f",
+          "frames": [
+            1,
+            1
+          ],
+          "frame_gas": [
+            92286,
+            3000
+          ],
+          "frame_state_gas": [
+            0,
+            0
+          ]
+        },
+        "same": true
+      },
+      {
+        "nethermind": {
+          "outcome": "rejected",
+          "pool_error": "nonce too low"
+        },
+        "eels": {
+          "outcome": "rejected",
+          "error": "[TransactionException.NONCE_MISMATCH_TOO_LOW] Failed transaction: NonceMismatchError('nonce too low')"
+        },
+        "same": true
+      },
+      {
+        "nethermind": {
+          "outcome": "included",
+          "tx_hash": "0x7b1d3d4145183fdde8c9149bffac7c4a99f5171a7ebf1b26201cedad4c995ed6",
+          "frames": [
+            1,
+            1
+          ],
+          "frame_gas": [
+            100311,
+            3000
+          ],
+          "frame_state_gas": [
+            0,
+            0
+          ],
+          "rotated": []
+        },
+        "eels": {
+          "outcome": "included",
+          "tx_hash": "0x7b1d3d4145183fdde8c9149bffac7c4a99f5171a7ebf1b26201cedad4c995ed6",
+          "frames": [
+            1,
+            1
+          ],
+          "frame_gas": [
+            100311,
+            3000
+          ],
+          "frame_state_gas": [
+            0,
+            0
+          ]
+        },
+        "same": true
+      },
+      {
+        "nethermind": {
+          "outcome": "rejected",
+          "pool_error": "nonce too low"
+        },
+        "eels": {
+          "outcome": "rejected",
+          "error": "[TransactionException.NONCE_MISMATCH_TOO_LOW] Failed transaction: NonceMismatchError('nonce too low')"
+        },
+        "same": true
+      },
+      {
+        "nethermind": {
+          "outcome": "included",
+          "tx_hash": "0x3bcb4c970b81b0462cd81bc899c1c26f6604a03cec09122bf68eb5976ab2bcd4",
+          "frames": [
+            1,
+            1
+          ],
+          "frame_gas": [
+            93888,
+            3000
+          ],
+          "frame_state_gas": [
+            0,
+            0
+          ],
+          "rotated": []
+        },
+        "eels": {
+          "outcome": "included",
+          "tx_hash": "0x3bcb4c970b81b0462cd81bc899c1c26f6604a03cec09122bf68eb5976ab2bcd4",
+          "frames": [
+            1,
+            1
+          ],
+          "frame_gas": [
+            93888,
+            3000
+          ],
+          "frame_state_gas": [
+            0,
+            0
+          ]
+        },
+        "same": true
+      },
+      {
+        "nethermind": {
+          "outcome": "rejected",
+          "pool_error": "nonce too low"
+        },
+        "eels": {
+          "outcome": "rejected",
+          "error": "[TransactionException.NONCE_MISMATCH_TOO_LOW] Failed transaction: NonceMismatchError('nonce too low')"
+        },
+        "same": true
+      },
+      {
+        "nethermind": {
+          "outcome": "included",
+          "tx_hash": "0x350b6f8c5338dde5b0e48cc431a62cb8d1225213d922b166266984f9033d0be7",
+          "frames": [
+            1,
+            1
+          ],
+          "frame_gas": [
+            93903,
+            3000
+          ],
+          "frame_state_gas": [
+            0,
+            0
+          ],
+          "rotated": []
+        },
+        "eels": {
+          "outcome": "included",
+          "tx_hash": "0x350b6f8c5338dde5b0e48cc431a62cb8d1225213d922b166266984f9033d0be7",
+          "frames": [
+            1,
+            1
+          ],
+          "frame_gas": [
+            93903,
+            3000
+          ],
+          "frame_state_gas": [
+            0,
+            0
+          ]
+        },
+        "same": true
+      },
+      {
+        "nethermind": {
+          "outcome": "rejected",
+          "pool_error": "nonce too low"
+        },
+        "eels": {
+          "outcome": "rejected",
+          "error": "[TransactionException.NONCE_MISMATCH_TOO_LOW] Failed transaction: NonceMismatchError('nonce too low')"
+        },
+        "same": true
+      },
+      {
+        "nethermind": {
+          "outcome": "included",
+          "tx_hash": "0xc687b495e25ae05c94eb969c95bf84c0118084a114caf3d706323b9b362a4fe7",
+          "frames": [
+            1,
+            1
+          ],
+          "frame_gas": [
+            93903,
+            3000
+          ],
+          "frame_state_gas": [
+            0,
+            0
+          ],
+          "rotated": []
+        },
+        "eels": {
+          "outcome": "included",
+          "tx_hash": "0xc687b495e25ae05c94eb969c95bf84c0118084a114caf3d706323b9b362a4fe7",
+          "frames": [
+            1,
+            1
+          ],
+          "frame_gas": [
+            93903,
+            3000
+          ],
+          "frame_state_gas": [
+            0,
+            0
+          ]
+        },
+        "same": true
+      },
+      {
+        "nethermind": {
+          "outcome": "rejected",
+          "pool_error": "nonce too low"
+        },
+        "eels": {
+          "outcome": "rejected",
+          "error": "[TransactionException.NONCE_MISMATCH_TOO_LOW] Failed transaction: NonceMismatchError('nonce too low')"
+        },
+        "same": true
+      },
+      {
+        "nethermind": {
+          "outcome": "included",
+          "tx_hash": "0xc5af54a24e1f5a21b24b9d9d2d42325107aa6e5b9d751ec2a0cdf6e765104143",
+          "frames": [
+            1,
+            1
+          ],
+          "frame_gas": [
+            93918,
+            3000
+          ],
+          "frame_state_gas": [
+            0,
+            0
+          ],
+          "rotated": []
+        },
+        "eels": {
+          "outcome": "included",
+          "tx_hash": "0xc5af54a24e1f5a21b24b9d9d2d42325107aa6e5b9d751ec2a0cdf6e765104143",
+          "frames": [
+            1,
+            1
+          ],
+          "frame_gas": [
+            93918,
+            3000
+          ],
+          "frame_state_gas": [
+            0,
+            0
+          ]
+        },
+        "same": true
+      },
+      {
+        "nethermind": {
+          "outcome": "rejected",
+          "pool_error": "nonce too low"
+        },
+        "eels": {
+          "outcome": "rejected",
+          "error": "[TransactionException.NONCE_MISMATCH_TOO_LOW] Failed transaction: NonceMismatchError('nonce too low')"
+        },
+        "same": true
+      },
+      {
+        "nethermind": {
+          "outcome": "included",
+          "tx_hash": "0xcff20a76d5014201fc308b817fae528c104370b46a443e5f110a6e6bdb1e64c4",
+          "frames": [
+            1,
+            1
+          ],
+          "frame_gas": [
+            93057,
+            3000
+          ],
+          "frame_state_gas": [
+            0,
+            0
+          ],
+          "rotated": []
+        },
+        "eels": {
+          "outcome": "included",
+          "tx_hash": "0xcff20a76d5014201fc308b817fae528c104370b46a443e5f110a6e6bdb1e64c4",
+          "frames": [
+            1,
+            1
+          ],
+          "frame_gas": [
+            93057,
+            3000
+          ],
+          "frame_state_gas": [
+            0,
+            0
+          ]
+        },
+        "same": true
+      },
+      {
+        "nethermind": {
+          "outcome": "rejected",
+          "pool_error": "nonce too low"
+        },
+        "eels": {
+          "outcome": "rejected",
+          "error": "[TransactionException.NONCE_MISMATCH_TOO_LOW] Failed transaction: NonceMismatchError('nonce too low')"
+        },
+        "same": true
+      },
+      {
+        "nethermind": {
+          "outcome": "included",
+          "tx_hash": "0x861f0290289e48dbefdd6f4a6eb43a37e07074dd0eec0bcb314ac11f8bad0605",
+          "frames": [
+            1,
+            1
+          ],
+          "frame_gas": [
+            107414,
+            57926
+          ],
+          "frame_state_gas": [
+            0,
+            293760
+          ],
+          "rotated": [
+            [
+              34,
+              1
+            ]
+          ]
+        },
+        "eels": {
+          "outcome": "included",
+          "tx_hash": "0x861f0290289e48dbefdd6f4a6eb43a37e07074dd0eec0bcb314ac11f8bad0605",
+          "frames": [
+            1,
+            1
+          ],
+          "frame_gas": [
+            107414,
+            57926
+          ],
+          "frame_state_gas": [
+            0,
+            293760
+          ]
+        },
+        "same": true
+      }
+    ],
+    "agree": true
+  },
+  {
+    "case": "G5_rebid_other_fees_same_leaf_included",
+    "account": "0x9a9b000000000000000000000000000000000901",
+    "expect": [
+      [
+        1,
+        1
+      ]
+    ],
+    "nethermind": [
+      [
+        1,
+        1
+      ]
+    ],
+    "steps_same": true,
+    "state_same": true,
+    "matches_expect": true,
+    "steps": [
+      {
+        "nethermind": {
+          "outcome": "included",
+          "tx_hash": "0x6088be2f80c6379b132353cea2480a0910a11de4bb6013979eb4dae1627522eb",
+          "frames": [
+            1,
+            1
+          ],
+          "frame_gas": [
+            100205,
+            57926
+          ],
+          "frame_state_gas": [
+            0,
+            293760
+          ],
+          "rotated": [
+            [
+              2,
+              1
+            ]
+          ]
+        },
+        "eels": {
+          "outcome": "included",
+          "tx_hash": "0x6088be2f80c6379b132353cea2480a0910a11de4bb6013979eb4dae1627522eb",
+          "frames": [
+            1,
+            1
+          ],
+          "frame_gas": [
+            100205,
+            57926
+          ],
+          "frame_state_gas": [
+            0,
+            293760
+          ]
+        },
+        "same": true
+      }
+    ],
+    "agree": true
+  },
+  {
+    "case": "G5_rebid_signature_bytes_equal_control",
+    "account": "0x9a9b000000000000000000000000000000000902",
+    "expect": [
+      [
+        1,
+        1
+      ],
+      "rejected"
+    ],
+    "nethermind": [
+      [
+        1,
+        1
+      ],
+      "rejected"
+    ],
+    "steps_same": true,
+    "state_same": true,
+    "matches_expect": true,
+    "steps": [
+      {
+        "nethermind": {
+          "outcome": "included",
+          "tx_hash": "0xf26de94d1635971295888595044b78209e7c16e4cf19ce0a51f4c25b3fd4aeb9",
+          "frames": [
+            1,
+            1
+          ],
+          "frame_gas": [
+            98603,
+            57926
+          ],
+          "frame_state_gas": [
+            0,
+            293760
+          ],
+          "rotated": [
+            [
+              2,
+              1
+            ]
+          ]
+        },
+        "eels": {
+          "outcome": "included",
+          "tx_hash": "0xf26de94d1635971295888595044b78209e7c16e4cf19ce0a51f4c25b3fd4aeb9",
+          "frames": [
+            1,
+            1
+          ],
+          "frame_gas": [
+            98603,
+            57926
+          ],
+          "frame_state_gas": [
+            0,
+            293760
+          ]
+        },
+        "same": true
+      },
+      {
+        "nethermind": {
+          "outcome": "rejected",
+          "pool_error": "nonce too low"
+        },
+        "eels": {
+          "outcome": "rejected",
+          "error": "[TransactionException.NONCE_MISMATCH_TOO_LOW] Failed transaction: NonceMismatchError('nonce too low')"
+        },
+        "same": true
+      }
+    ],
+    "agree": true
+  },
+  {
+    "case": "RB_G5_7_lost_races_cost_one_recovery_leaf",
+    "account": "0x9a9b000000000000000000000000000000000903",
+    "expect": [
+      [
+        1,
+        1
+      ],
+      "rejected",
+      [
+        1,
+        1
+      ],
+      "rejected",
+      [
+        1,
+        1
+      ],
+      "rejected",
+      [
+        1,
+        1
+      ],
+      "rejected",
+      [
+        1,
+        1
+      ],
+      "rejected",
+      [
+        1,
+        1
+      ],
+      "rejected",
+      [
+        1,
+        1
+      ],
+      "rejected",
+      [
+        1,
+        1
+      ]
+    ],
+    "nethermind": [
+      [
+        1,
+        1
+      ],
+      "rejected",
+      [
+        1,
+        1
+      ],
+      "rejected",
+      [
+        1,
+        1
+      ],
+      "rejected",
+      [
+        1,
+        1
+      ],
+      "rejected",
+      [
+        1,
+        1
+      ],
+      "rejected",
+      [
+        1,
+        1
+      ],
+      "rejected",
+      [
+        1,
+        1
+      ],
+      "rejected",
+      [
+        1,
+        1
+      ]
+    ],
+    "steps_same": true,
+    "state_same": true,
+    "matches_expect": true,
+    "steps": [
+      {
+        "nethermind": {
+          "outcome": "included",
+          "tx_hash": "0xeeb94d964404792b1a71cc1e2a84d375ea5ffc82562562f980e8f02719cefedf",
+          "frames": [
+            1,
+            1
+          ],
+          "frame_gas": [
+            96875,
+            3000
+          ],
+          "frame_state_gas": [
+            0,
+            0
+          ],
+          "rotated": []
+        },
+        "eels": {
+          "outcome": "included",
+          "tx_hash": "0xeeb94d964404792b1a71cc1e2a84d375ea5ffc82562562f980e8f02719cefedf",
+          "frames": [
+            1,
+            1
+          ],
+          "frame_gas": [
+            96875,
+            3000
+          ],
+          "frame_state_gas": [
+            0,
+            0
+          ]
+        },
+        "same": true
+      },
+      {
+        "nethermind": {
+          "outcome": "rejected",
+          "pool_error": "nonce too low"
+        },
+        "eels": {
+          "outcome": "rejected",
+          "error": "[TransactionException.NONCE_MISMATCH_TOO_LOW] Failed transaction: NonceMismatchError('nonce too low')"
+        },
+        "same": true
+      },
+      {
+        "nethermind": {
+          "outcome": "included",
+          "tx_hash": "0x13f20cee48b94a67de2d6ef74704ca878ecceef6fcb7fdd90f4a0d5f95641013",
+          "frames": [
+            1,
+            1
+          ],
+          "frame_gas": [
+            96875,
+            3000
+          ],
+          "frame_state_gas": [
+            0,
+            0
+          ],
+          "rotated": []
+        },
+        "eels": {
+          "outcome": "included",
+          "tx_hash": "0x13f20cee48b94a67de2d6ef74704ca878ecceef6fcb7fdd90f4a0d5f95641013",
+          "frames": [
+            1,
+            1
+          ],
+          "frame_gas": [
+            96875,
+            3000
+          ],
+          "frame_state_gas": [
+            0,
+            0
+          ]
+        },
+        "same": true
+      },
+      {
+        "nethermind": {
+          "outcome": "rejected",
+          "pool_error": "nonce too low"
+        },
+        "eels": {
+          "outcome": "rejected",
+          "error": "[TransactionException.NONCE_MISMATCH_TOO_LOW] Failed transaction: NonceMismatchError('nonce too low')"
+        },
+        "same": true
+      },
+      {
+        "nethermind": {
+          "outcome": "included",
+          "tx_hash": "0xde749e43e2f478e569d5f81b827f1a03e7211d9febd840b31513b789670e479f",
+          "frames": [
+            1,
+            1
+          ],
+          "frame_gas": [
+            90482,
+            3000
+          ],
+          "frame_state_gas": [
+            0,
+            0
+          ],
+          "rotated": []
+        },
+        "eels": {
+          "outcome": "included",
+          "tx_hash": "0xde749e43e2f478e569d5f81b827f1a03e7211d9febd840b31513b789670e479f",
+          "frames": [
+            1,
+            1
+          ],
+          "frame_gas": [
+            90482,
+            3000
+          ],
+          "frame_state_gas": [
+            0,
+            0
+          ]
+        },
+        "same": true
+      },
+      {
+        "nethermind": {
+          "outcome": "rejected",
+          "pool_error": "nonce too low"
+        },
+        "eels": {
+          "outcome": "rejected",
+          "error": "[TransactionException.NONCE_MISMATCH_TOO_LOW] Failed transaction: NonceMismatchError('nonce too low')"
+        },
+        "same": true
+      },
+      {
+        "nethermind": {
+          "outcome": "included",
+          "tx_hash": "0xc3567ed7d279dc53348c71767ba3ff46fccddb9775eeddb2d179e8406dbc1e65",
+          "frames": [
+            1,
+            1
+          ],
+          "frame_gas": [
+            88064,
+            3000
+          ],
+          "frame_state_gas": [
+            0,
+            0
+          ],
+          "rotated": []
+        },
+        "eels": {
+          "outcome": "included",
+          "tx_hash": "0xc3567ed7d279dc53348c71767ba3ff46fccddb9775eeddb2d179e8406dbc1e65",
+          "frames": [
+            1,
+            1
+          ],
+          "frame_gas": [
+            88064,
+            3000
+          ],
+          "frame_state_gas": [
+            0,
+            0
+          ]
+        },
+        "same": true
+      },
+      {
+        "nethermind": {
+          "outcome": "rejected",
+          "pool_error": "nonce too low"
+        },
+        "eels": {
+          "outcome": "rejected",
+          "error": "[TransactionException.NONCE_MISMATCH_TOO_LOW] Failed transaction: NonceMismatchError('nonce too low')"
+        },
+        "same": true
+      },
+      {
+        "nethermind": {
+          "outcome": "included",
+          "tx_hash": "0xeb557aa4b6c62461ee9c523352375ae2a8c997bc50cf9baa175ee3232eca3b49",
+          "frames": [
+            1,
+            1
+          ],
+          "frame_gas": [
+            90482,
+            3000
+          ],
+          "frame_state_gas": [
+            0,
+            0
+          ],
+          "rotated": []
+        },
+        "eels": {
+          "outcome": "included",
+          "tx_hash": "0xeb557aa4b6c62461ee9c523352375ae2a8c997bc50cf9baa175ee3232eca3b49",
+          "frames": [
+            1,
+            1
+          ],
+          "frame_gas": [
+            90482,
+            3000
+          ],
+          "frame_state_gas": [
+            0,
+            0
+          ]
+        },
+        "same": true
+      },
+      {
+        "nethermind": {
+          "outcome": "rejected",
+          "pool_error": "nonce too low"
+        },
+        "eels": {
+          "outcome": "rejected",
+          "error": "[TransactionException.NONCE_MISMATCH_TOO_LOW] Failed transaction: NonceMismatchError('nonce too low')"
+        },
+        "same": true
+      },
+      {
+        "nethermind": {
+          "outcome": "included",
+          "tx_hash": "0x7d5822698e532e7ad93dba4786909e4f6d246b0e793d02d6217e2abb269fecf7",
+          "frames": [
+            1,
+            1
+          ],
+          "frame_gas": [
+            90482,
+            3000
+          ],
+          "frame_state_gas": [
+            0,
+            0
+          ],
+          "rotated": []
+        },
+        "eels": {
+          "outcome": "included",
+          "tx_hash": "0x7d5822698e532e7ad93dba4786909e4f6d246b0e793d02d6217e2abb269fecf7",
+          "frames": [
+            1,
+            1
+          ],
+          "frame_gas": [
+            90482,
+            3000
+          ],
+          "frame_state_gas": [
+            0,
+            0
+          ]
+        },
+        "same": true
+      },
+      {
+        "nethermind": {
+          "outcome": "rejected",
+          "pool_error": "nonce too low"
+        },
+        "eels": {
+          "outcome": "rejected",
+          "error": "[TransactionException.NONCE_MISMATCH_TOO_LOW] Failed transaction: NonceMismatchError('nonce too low')"
+        },
+        "same": true
+      },
+      {
+        "nethermind": {
+          "outcome": "included",
+          "tx_hash": "0x8985663146ffe80ab8f320a5506317ed2cb05820dbba49688ef5327fb1b90cc4",
+          "frames": [
+            1,
+            1
+          ],
+          "frame_gas": [
+            97706,
+            3000
+          ],
+          "frame_state_gas": [
+            0,
+            0
+          ],
+          "rotated": []
+        },
+        "eels": {
+          "outcome": "included",
+          "tx_hash": "0x8985663146ffe80ab8f320a5506317ed2cb05820dbba49688ef5327fb1b90cc4",
+          "frames": [
+            1,
+            1
+          ],
+          "frame_gas": [
+            97706,
+            3000
+          ],
+          "frame_state_gas": [
+            0,
+            0
+          ]
+        },
+        "same": true
+      },
+      {
+        "nethermind": {
+          "outcome": "rejected",
+          "pool_error": "nonce too low"
+        },
+        "eels": {
+          "outcome": "rejected",
+          "error": "[TransactionException.NONCE_MISMATCH_TOO_LOW] Failed transaction: NonceMismatchError('nonce too low')"
+        },
+        "same": true
+      },
+      {
+        "nethermind": {
+          "outcome": "included",
+          "tx_hash": "0x495cb01739bb9ef3f9b050314e55c4550973e1fe27cd7abbb27ac77691912d9e",
+          "frames": [
+            1,
+            1
+          ],
+          "frame_gas": [
+            96188,
+            57926
+          ],
+          "frame_state_gas": [
+            0,
+            293760
+          ],
+          "rotated": [
+            [
+              9,
+              1
+            ]
+          ]
+        },
+        "eels": {
+          "outcome": "included",
+          "tx_hash": "0x495cb01739bb9ef3f9b050314e55c4550973e1fe27cd7abbb27ac77691912d9e",
+          "frames": [
+            1,
+            1
+          ],
+          "frame_gas": [
+            96188,
+            57926
+          ],
+          "frame_state_gas": [
+            0,
+            293760
+          ]
+        },
+        "same": true
+      }
+    ],
+    "agree": true
+  },
+  {
+    "case": "NEG_stale_rotation_names_the_retired_tree",
+    "account": "0x9a9b000000000000000000000000000000000904",
+    "expect": [
+      [
+        1,
+        1
+      ],
+      "rejected"
+    ],
+    "nethermind": [
+      [
+        1,
+        1
+      ],
+      "rejected"
+    ],
+    "steps_same": true,
+    "state_same": true,
+    "matches_expect": true,
+    "steps": [
+      {
+        "nethermind": {
+          "outcome": "included",
+          "tx_hash": "0x4b5fcba894a05e25d7d1d9cbde0d9615b6dc32ea763aeeddc1e3ef49fbfdde70",
+          "frames": [
+            1,
+            1
+          ],
+          "frame_gas": [
+            102608,
+            57926
+          ],
+          "frame_state_gas": [
+            0,
+            293760
+          ],
+          "rotated": [
+            [
+              2,
+              1
+            ]
+          ]
+        },
+        "eels": {
+          "outcome": "included",
+          "tx_hash": "0x4b5fcba894a05e25d7d1d9cbde0d9615b6dc32ea763aeeddc1e3ef49fbfdde70",
+          "frames": [
+            1,
+            1
+          ],
+          "frame_gas": [
+            102608,
+            57926
+          ],
+          "frame_state_gas": [
+            0,
+            293760
+          ]
+        },
+        "same": true
+      },
+      {
+        "nethermind": {
+          "outcome": "rejected",
+          "pool_error": "frame transaction validation-prefix simulation failed, validation prefix frame reverted"
+        },
+        "eels": {
+          "outcome": "rejected",
+          "error": "[TransactionException.TYPE_6_INVALID_FRAME_EXECUTION] Failed transaction: FrameTransactionExecutionError('VERIFY frame failed')"
+        },
+        "same": true
+      }
+    ],
+    "agree": true
+  },
+  {
+    "case": "CTRL_stale_rotation_resigned_for_the_new_tree",
+    "account": "0x9a9b000000000000000000000000000000000905",
+    "expect": [
+      [
+        1,
+        1
+      ],
+      [
+        1,
+        1
+      ]
+    ],
+    "nethermind": [
+      [
+        1,
+        1
+      ],
+      [
+        1,
+        1
+      ]
+    ],
+    "steps_same": true,
+    "state_same": true,
+    "matches_expect": true,
+    "steps": [
+      {
+        "nethermind": {
+          "outcome": "included",
+          "tx_hash": "0x8898cdffc2e62ce665af45056d86b5cc656741a556696f08b2b6cf427120a696",
+          "frames": [
+            1,
+            1
+          ],
+          "frame_gas": [
+            102608,
+            57926
+          ],
+          "frame_state_gas": [
+            0,
+            293760
+          ],
+          "rotated": [
+            [
+              2,
+              1
+            ]
+          ]
+        },
+        "eels": {
+          "outcome": "included",
+          "tx_hash": "0x8898cdffc2e62ce665af45056d86b5cc656741a556696f08b2b6cf427120a696",
+          "frames": [
+            1,
+            1
+          ],
+          "frame_gas": [
+            102608,
+            57926
+          ],
+          "frame_state_gas": [
+            0,
+            293760
+          ]
+        },
+        "same": true
+      },
+      {
+        "nethermind": {
+          "outcome": "included",
+          "tx_hash": "0x2626022559212674edb33ad4239dd5488b7a07df7507bb8f2ecb7053ef136950",
+          "frames": [
+            1,
+            1
+          ],
+          "frame_gas": [
+            99419,
+            57926
+          ],
+          "frame_state_gas": [
+            0,
+            97920
+          ],
+          "rotated": [
+            [
+              3,
+              2
+            ]
+          ]
+        },
+        "eels": {
+          "outcome": "included",
+          "tx_hash": "0x2626022559212674edb33ad4239dd5488b7a07df7507bb8f2ecb7053ef136950",
+          "frames": [
+            1,
+            1
+          ],
+          "frame_gas": [
+            99419,
+            57926
+          ],
+          "frame_state_gas": [
+            0,
+            97920
+          ]
+        },
+        "same": true
+      }
+    ],
+    "agree": true
+  },
+  {
+    "case": "NEG_max_fee_over_the_cap",
+    "account": "0x9a9b000000000000000000000000000000000906",
+    "expect": [
+      "rejected"
+    ],
+    "nethermind": [
+      "rejected"
+    ],
+    "steps_same": true,
+    "state_same": true,
+    "matches_expect": true,
+    "steps": [
+      {
+        "nethermind": {
+          "outcome": "rejected",
+          "pool_error": "frame transaction validation-prefix simulation failed, validation prefix frame reverted"
+        },
+        "eels": {
+          "outcome": "rejected",
+          "error": "[TransactionException.TYPE_6_INVALID_FRAME_EXECUTION] Failed transaction: FrameTransactionExecutionError('VERIFY frame failed')"
+        },
+        "same": true
+      }
+    ],
+    "agree": true
+  },
+  {
+    "case": "CTRL_max_fee_at_the_cap",
+    "account": "0x9a9b000000000000000000000000000000000907",
+    "expect": [
+      [
+        1,
+        1
+      ]
+    ],
+    "nethermind": [
+      [
+        1,
+        1
+      ]
+    ],
+    "steps_same": true,
+    "state_same": true,
+    "matches_expect": true,
+    "steps": [
+      {
+        "nethermind": {
+          "outcome": "included",
+          "tx_hash": "0xfc0fbc212c159c694405ed506aebcf8d625db1b81a1613f25493f74a91b2be74",
+          "frames": [
+            1,
+            1
+          ],
+          "frame_gas": [
+            105011,
+            57926
+          ],
+          "frame_state_gas": [
+            0,
+            293760
+          ],
+          "rotated": [
+            [
+              2,
+              1
+            ]
+          ]
+        },
+        "eels": {
+          "outcome": "included",
+          "tx_hash": "0xfc0fbc212c159c694405ed506aebcf8d625db1b81a1613f25493f74a91b2be74",
+          "frames": [
+            1,
+            1
+          ],
+          "frame_gas": [
+            105011,
+            57926
+          ],
+          "frame_state_gas": [
+            0,
+            293760
+          ]
+        },
+        "same": true
+      }
+    ],
+    "agree": true
+  },
+  {
+    "case": "NEG_field_changed_after_signing_new_key",
+    "account": "0x9a9b000000000000000000000000000000000908",
+    "expect": [
+      "rejected"
+    ],
+    "nethermind": [
+      "rejected"
+    ],
+    "steps_same": true,
+    "state_same": true,
+    "matches_expect": true,
+    "steps": [
+      {
+        "nethermind": {
+          "outcome": "rejected",
+          "pool_error": "frame transaction validation-prefix simulation failed, validation prefix frame reverted"
+        },
+        "eels": {
+          "outcome": "rejected",
+          "error": "[TransactionException.TYPE_6_INVALID_FRAME_EXECUTION] Failed transaction: FrameTransactionExecutionError('VERIFY frame failed')"
+        },
+        "same": true
+      }
+    ],
+    "agree": true
+  },
+  {
+    "case": "CTRL_field_changed_and_resigned_new_key",
+    "account": "0x9a9b000000000000000000000000000000000909",
+    "expect": [
+      [
+        1,
+        1
+      ]
+    ],
+    "nethermind": [
+      [
+        1,
+        1
+      ]
+    ],
+    "steps_same": true,
+    "state_same": true,
+    "matches_expect": true,
+    "steps": [
+      {
+        "nethermind": {
+          "outcome": "included",
+          "tx_hash": "0xf2f2dd6290b3c47ea51396b6f5838d2fd52de9abe3510bd84c786e3192dc3932",
+          "frames": [
+            1,
+            1
+          ],
+          "frame_gas": [
+            100205,
+            57926
+          ],
+          "frame_state_gas": [
+            0,
+            293760
+          ],
+          "rotated": [
+            [
+              2,
+              1
+            ]
+          ]
+        },
+        "eels": {
+          "outcome": "included",
+          "tx_hash": "0xf2f2dd6290b3c47ea51396b6f5838d2fd52de9abe3510bd84c786e3192dc3932",
+          "frames": [
+            1,
+            1
+          ],
+          "frame_gas": [
+            100205,
+            57926
+          ],
+          "frame_state_gas": [
+            0,
+            293760
+          ]
+        },
+        "same": true
+      }
+    ],
+    "agree": true
+  },
+  {
+    "case": "NEG_field_changed_after_signing_cap",
+    "account": "0x9a9b00000000000000000000000000000000090a",
+    "expect": [
+      "rejected"
+    ],
+    "nethermind": [
+      "rejected"
+    ],
+    "steps_same": true,
+    "state_same": true,
+    "matches_expect": true,
+    "steps": [
+      {
+        "nethermind": {
+          "outcome": "rejected",
+          "pool_error": "frame transaction validation-prefix simulation failed, validation prefix frame reverted"
+        },
+        "eels": {
+          "outcome": "rejected",
+          "error": "[TransactionException.TYPE_6_INVALID_FRAME_EXECUTION] Failed transaction: FrameTransactionExecutionError('VERIFY frame failed')"
+        },
+        "same": true
+      }
+    ],
+    "agree": true
+  },
+  {
+    "case": "CTRL_field_changed_and_resigned_cap",
+    "account": "0x9a9b00000000000000000000000000000000090b",
+    "expect": [
+      [
+        1,
+        1
+      ]
+    ],
+    "nethermind": [
+      [
+        1,
+        1
+      ]
+    ],
+    "steps_same": true,
+    "state_same": true,
+    "matches_expect": true,
+    "steps": [
+      {
+        "nethermind": {
+          "outcome": "included",
+          "tx_hash": "0xa0284b5b7838cf9eb16d498dd3701080fed7a288c9233ceead3878c5c0a8fc4b",
+          "frames": [
+            1,
+            1
+          ],
+          "frame_gas": [
+            102608,
+            57926
+          ],
+          "frame_state_gas": [
+            0,
+            293760
+          ],
+          "rotated": [
+            [
+              2,
+              1
+            ]
+          ]
+        },
+        "eels": {
+          "outcome": "included",
+          "tx_hash": "0xa0284b5b7838cf9eb16d498dd3701080fed7a288c9233ceead3878c5c0a8fc4b",
+          "frames": [
+            1,
+            1
+          ],
+          "frame_gas": [
+            102608,
+            57926
+          ],
+          "frame_state_gas": [
+            0,
+            293760
+          ]
+        },
+        "same": true
+      }
+    ],
+    "agree": true
+  },
+  {
+    "case": "NEG_field_changed_after_signing_rotate_gas_limit",
+    "account": "0x9a9b00000000000000000000000000000000090c",
+    "expect": [
+      "rejected"
+    ],
+    "nethermind": [
+      "rejected"
+    ],
+    "steps_same": true,
+    "state_same": true,
+    "matches_expect": true,
+    "steps": [
+      {
+        "nethermind": {
+          "outcome": "rejected",
+          "pool_error": "frame transaction validation-prefix simulation failed, validation prefix frame reverted"
+        },
+        "eels": {
+          "outcome": "rejected",
+          "error": "[TransactionException.TYPE_6_INVALID_FRAME_EXECUTION] Failed transaction: FrameTransactionExecutionError('VERIFY frame failed')"
+        },
+        "same": true
+      }
+    ],
+    "agree": true
+  },
+  {
+    "case": "CTRL_field_changed_and_resigned_rotate_gas_limit",
+    "account": "0x9a9b00000000000000000000000000000000090d",
+    "expect": [
+      [
+        1,
+        1
+      ]
+    ],
+    "nethermind": [
+      [
+        1,
+        1
+      ]
+    ],
+    "steps_same": true,
+    "state_same": true,
+    "matches_expect": true,
+    "steps": [
+      {
+        "nethermind": {
+          "outcome": "included",
+          "tx_hash": "0x74b4f09564bc13066119bdcc3a21cda8e771b339c59d6e7b72489c0de497117e",
+          "frames": [
+            1,
+            1
+          ],
+          "frame_gas": [
+            104210,
+            57926
+          ],
+          "frame_state_gas": [
+            0,
+            293760
+          ],
+          "rotated": [
+            [
+              2,
+              1
+            ]
+          ]
+        },
+        "eels": {
+          "outcome": "included",
+          "tx_hash": "0x74b4f09564bc13066119bdcc3a21cda8e771b339c59d6e7b72489c0de497117e",
+          "frames": [
+            1,
+            1
+          ],
+          "frame_gas": [
+            104210,
+            57926
+          ],
+          "frame_state_gas": [
+            0,
+            293760
+          ]
+        },
+        "same": true
+      }
+    ],
+    "agree": true
+  },
+  {
+    "case": "NEG_field_changed_after_signing_sponsor",
+    "account": "0x9a9b00000000000000000000000000000000090e",
+    "expect": [
+      "rejected"
+    ],
+    "nethermind": [
+      "rejected"
+    ],
+    "steps_same": true,
+    "state_same": true,
+    "matches_expect": true,
+    "steps": [
+      {
+        "nethermind": {
+          "outcome": "rejected",
+          "pool_error": "frame transaction validation-prefix simulation failed, validation prefix frame reverted"
+        },
+        "eels": {
+          "outcome": "rejected",
+          "error": "[TransactionException.TYPE_6_INVALID_FRAME_EXECUTION] Failed transaction: FrameTransactionExecutionError('VERIFY frame failed')"
+        },
+        "same": true
+      }
+    ],
+    "agree": true
+  },
+  {
+    "case": "CTRL_field_changed_and_resigned_sponsor",
+    "account": "0x9a9b00000000000000000000000000000000090f",
+    "expect": [
+      [
+        1,
+        1,
+        1
+      ]
+    ],
+    "nethermind": [
+      [
+        1,
+        1,
+        1
+      ]
+    ],
+    "steps_same": true,
+    "state_same": true,
+    "matches_expect": true,
+    "steps": [
+      {
+        "nethermind": {
+          "outcome": "included",
+          "tx_hash": "0xd611085a4d6d41964daf7d7b1209b59cbed6fcbbe5fac8ef92a3ca2790ac6b0a",
+          "frames": [
+            1,
+            1,
+            1
+          ],
+          "frame_gas": [
+            98455,
+            3132,
+            57926
+          ],
+          "frame_state_gas": [
+            0,
+            0,
+            293760
+          ],
+          "rotated": [
+            [
+              2,
+              1
+            ]
+          ]
+        },
+        "eels": {
+          "outcome": "included",
+          "tx_hash": "0xd611085a4d6d41964daf7d7b1209b59cbed6fcbbe5fac8ef92a3ca2790ac6b0a",
+          "frames": [
+            1,
+            1,
+            1
+          ],
+          "frame_gas": [
+            98455,
+            3132,
+            57926
+          ],
+          "frame_state_gas": [
+            0,
+            0,
+            293760
+          ]
+        },
+        "same": true
+      }
+    ],
+    "agree": true
+  },
+  {
+    "case": "K1_key_leaf_outside_the_K4_window",
+    "account": "0x9a9b000000000000000000000000000000000910",
+    "expect": [
+      "rejected"
+    ],
+    "nethermind": [
+      "rejected"
+    ],
+    "steps_same": true,
+    "state_same": true,
+    "matches_expect": true,
+    "steps": [
+      {
+        "nethermind": {
+          "outcome": "rejected",
+          "pool_error": "frame transaction validation-prefix simulation failed, validation prefix frame reverted"
+        },
+        "eels": {
+          "outcome": "rejected",
+          "error": "[TransactionException.TYPE_6_INVALID_FRAME_EXECUTION] Failed transaction: FrameTransactionExecutionError('VERIFY frame failed')"
+        },
+        "same": true
+      }
+    ],
+    "agree": true
+  }
+]

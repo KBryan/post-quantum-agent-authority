@@ -11,7 +11,7 @@
     "eels_error": "[TransactionException.TYPE_6_INVALID_FRAME_EXECUTION] Failed transaction: FrameTransactionExecutionError('VERIFY frame failed')",
     "agree": true,
     "control": "valid",
-    "control_block": "0xa0de0df386c7df088f3dd205a6c962d739e7206430d373e3425092149424ed5c",
+    "control_block": "0x171127dfd0bcbf76a0e0183d2fa574dfd499dc66ae8ebed1e13def07917bc1b8",
     "ok": true
   },
   {
@@ -26,7 +26,7 @@
     "eels_error": "[TransactionException.TYPE_6_INVALID_FRAME_EXECUTION] Failed transaction: FrameTransactionExecutionError('VERIFY frame failed')",
     "agree": false,
     "control": "other-invalid",
-    "control_block": "0x1943c901b9b71be228c11b0a8bbed155a35fd0d7bee95b568707bd94e5ef0a6a",
+    "control_block": "0xd480c17678c0cea7693a4913988777ec4fff804714d1791bc8788719b00920ea",
     "ok": true
   },
   {
@@ -41,7 +41,7 @@
     "eels_error": "[TransactionException.TYPE_6_INVALID_FRAME_EXECUTION] Failed transaction: FrameTransactionExecutionError('VERIFY frame failed')",
     "agree": false,
     "control": "other-invalid",
-    "control_block": "0x177b54681ccc431dc46c8247771ddaad76e50f7f657e79769c144094322ea39f",
+    "control_block": "0x82ac683edc0a78375cd8614a6548933f8569b1549693b7fcecae2a6491ba870e",
     "ok": true
   },
   {
@@ -56,7 +56,7 @@
     "eels_error": "[TransactionException.TYPE_6_INVALID_FRAME_EXECUTION] Failed transaction: FrameTransactionExecutionError('VERIFY frame failed')",
     "agree": false,
     "control": "other-invalid",
-    "control_block": "0xb7364dcb29aebef796b3f03391574ef9ff35a6f0fe890b5d0e0914c71e9f3462",
+    "control_block": "0xd6fd03ef8f9a899eb188bdbf2cd0101b397ebe39af713ce35c7e7906c4955d05",
     "ok": true
   },
   {
@@ -71,7 +71,7 @@
     "eels_error": "[TransactionException.TYPE_6_INVALID_FRAME_EXECUTION] Failed transaction: FrameTransactionExecutionError('VERIFY frame failed')",
     "agree": false,
     "control": "other-invalid",
-    "control_block": "0x5ff72d12138f4a2e9f2971301e039fad486f042c9788f8037883cc589dc8ea0a",
+    "control_block": "0x0eb590e216711a97425e4dbc1f17cba2833f007cd26653b381cfce7b8b8f3cb5",
     "ok": true
   },
   {
@@ -86,7 +86,7 @@
     "eels_error": "[TransactionException.TYPE_6_INVALID_FRAME_EXECUTION] Failed transaction: FrameTransactionExecutionError('VERIFY frame failed')",
     "agree": true,
     "control": "valid",
-    "control_block": "0x3b91be076f1092259de917c0cfd90995f1e02e7c9c8cacb25b1998bc90dd981a",
+    "control_block": "0xb92d041afefe6aeac1cb1908fec4d0864d81bc8406664b49e752cd737cbccd80",
     "ok": true
   },
   {

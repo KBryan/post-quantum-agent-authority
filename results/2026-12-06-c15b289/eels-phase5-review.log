@@ -1,0 +1,32 @@
+WARNING:T8N:Transaction 0 failed: FrameTransactionExecutionError('VERIFY frame failed')
+WARNING:T8N:Transaction 0 failed: FrameTransactionExecutionError('VERIFY frame failed')
+WARNING:T8N:Transaction 0 failed: FrameTransactionExecutionError('VERIFY frame failed')
+WARNING:T8N:Transaction 0 failed: FrameTransactionExecutionError('VERIFY frame failed')
+WARNING:T8N:Transaction 0 failed: FrameTransactionExecutionError('VERIFY frame failed')
+WARNING:T8N:Transaction 0 failed: FrameTransactionExecutionError('VERIFY frame failed')
+WARNING:T8N:Transaction 2 failed: FrameTransactionExecutionError('VERIFY frame failed')
+WARNING:T8N:Transaction 1 failed: FrameTransactionExecutionError('VERIFY frame failed')
+WARNING:T8N:Transaction 0 failed: FrameTransactionExecutionError('VERIFY frame failed')
+WARNING:T8N:Transaction 0 failed: FrameTransactionExecutionError('VERIFY frame failed')
+WARNING:T8N:Transaction 0 failed: FrameTransactionExecutionError('VERIFY frame failed')
+WARNING:T8N:Transaction 1 failed: NonceMismatchError('nonce too low')
+WARNING:T8N:Transaction 1 failed: FrameTransactionExecutionError('VERIFY frame failed')
+ok  A1_original_entry1 got ('rejected', None) expected ('rejected', None) 
+ok  A1_entry1_swapped_by_third_party_same_lms_sig got ('rejected', None) expected ('rejected', None) tx hashes differ: True
+ok  A2_entry0_explicit_msg got rejected expected rejected 
+ok  A3_lms_in_entry1_junk_entry0 got rejected expected rejected 
+ok  A4_nspk_1 got rejected expected rejected 
+ok  A5_payment_only_first got rejected expected rejected 
+ok  A6_split_exec_and_pay_same_entry got ('included', [1, 1, 1]) expected ('included', [1, 1, 1]) 
+ok  A7_verify_not_frame_0 got ('included', [1, 1, 1]) expected ('included', [1, 1, 1]) 
+ok  R1_T0_T1_T2_back_to_T0 got ([[1, 1], [1, 1], 'rejected'], True, 2) expected ([[1, 1], [1, 1], 'rejected'], True, 2) 
+ok  R2_retired_I_other_params got [[1, 1], 'rejected'] expected [[1, 1], 'rejected'] 
+ok  R3_recovery_I_other_params got ['rejected'] expected ['rejected'] 
+ok  R4_middle_verify_noop got ([[1, 1, 1]], True) expected ([[1, 1, 1]], True) 
+ok  R5_rotate_frame_with_flags3 got ([[1, 1]], True) expected ([[1, 1]], True) 
+ok  R6_extra_arbitrary_entry got ['rejected'] expected ['rejected'] 
+ok  R7_recovery_entry0_explicit_msg got ['rejected'] expected ['rejected'] 
+ok  R8_rotation_replayed got [[1, 1], 'rejected'] expected [[1, 1], 'rejected'] 
+ok  R9_old_tree_in_new_window got [[1, 1], 'rejected'] expected [[1, 1], 'rejected'] 
+ok  R10_rotate_explicit_target got ([[1, 1]], True) expected ([[1, 1]], True) 
+18/18 as expected

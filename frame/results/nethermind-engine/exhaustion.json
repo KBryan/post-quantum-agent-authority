@@ -1,7 +1,7 @@
 [
   {
     "step": "genesis: empty block 1",
-    "block": "0xa0de0df386c7df088f3dd205a6c962d739e7206430d373e3425092149424ed5c",
+    "block": "0x171127dfd0bcbf76a0e0183d2fa574dfd499dc66ae8ebed1e13def07917bc1b8",
     "nethermind": "VALID",
     "nethermind_error": "",
     "verdict": "valid",
@@ -15,7 +15,7 @@
   {
     "step": "operational: T0 nonce 7, leaf 31 (last leaf of the last window)",
     "number": 1,
-    "hash": "0xac415f244eec32189909e4ee7d6a7de7ddddc0b2d37414006b75843c63b54d60",
+    "hash": "0x4db8048244fbf481fb2cab99de59ed86bb7032d07de6c310331f12ebd6d9bb0a",
     "expect": "valid",
     "ok": true,
     "note": "",
@@ -31,7 +31,7 @@
   {
     "step": "operational: T0 nonce 8, leaf 28 (window [32, 36) is past the tree)",
     "number": 2,
-    "hash": "0xa80179da7b10f1e3d6c170dfbd08376157e903fcaf1f112e180e87a4b7213417",
+    "hash": "0xad3a64be55f5ae078597e0604d80c86b05f50d04307395fcdd4ff8432cb36669",
     "expect": "invalid",
     "ok": true,
     "note": "",
@@ -44,12 +44,12 @@
     "eels_error": "[TransactionException.TYPE_6_INVALID_FRAME_EXECUTION] Failed transaction: FrameTransactionExecutionError('VERIFY frame failed')",
     "agree": true,
     "control": "valid",
-    "control_block": "0x4771817beef4a16fcd8c0c5b7d0b8fb9cdc1ca8baf4b1a3077188d0bda9b0ed9"
+    "control_block": "0x6201840ffee457887cde18932fff223c26358ff619f2278941be2cc82c577fa9"
   },
   {
     "step": "operational: T0 nonce 8, leaf 31 (window [32, 36) is past the tree)",
     "number": 2,
-    "hash": "0x238c3ec53b5a00c764a955c6792a2ff0e265329f97cc94ceeb63399c17f8eae4",
+    "hash": "0xda7127c1348b008f70dca0e26f55472e8186d079f90cd66c605b54133bb02f7b",
     "expect": "invalid",
     "ok": true,
     "note": "",
@@ -62,12 +62,12 @@
     "eels_error": "[TransactionException.TYPE_6_INVALID_FRAME_EXECUTION] Failed transaction: FrameTransactionExecutionError('VERIFY frame failed')",
     "agree": true,
     "control": "valid",
-    "control_block": "0x4771817beef4a16fcd8c0c5b7d0b8fb9cdc1ca8baf4b1a3077188d0bda9b0ed9"
+    "control_block": "0x6201840ffee457887cde18932fff223c26358ff619f2278941be2cc82c577fa9"
   },
   {
     "step": "operational: recovery rotation T0 -> T1 at nonce 8",
     "number": 2,
-    "hash": "0x7bae209672ca1ceec318633bb35c566cb1673aeea2152f828c02ea938ae120bc",
+    "hash": "0x4685bdfab283da45dbf2f13edc7185801814d3393bb91bbe224a57820e63921e",
     "expect": "valid",
     "ok": true,
     "note": "",
@@ -83,7 +83,7 @@
   {
     "step": "operational: T1 nonce 9, leaf 0",
     "number": 3,
-    "hash": "0x6b9f0bdae430cc23839607aaec2834835f256f0db94750a8aacd0454ad8b069c",
+    "hash": "0x64b028034ae413160d3a9c13ad0ccae6ef3453caae7afe21e263b972e766c2c6",
     "expect": "valid",
     "ok": true,
     "note": "",
@@ -99,7 +99,7 @@
   {
     "step": "recovery: leaf 30, below the floor 31",
     "number": 1,
-    "hash": "0x5ac6719a4e85e74ef40cafc1902bcb786f1e38b5ccf726f35e583dae77e75bf7",
+    "hash": "0x82611270414fd29637bc2a07584cb17e30da5aa63cfae3a3fb4351f48636a3ae",
     "expect": "invalid",
     "ok": true,
     "note": "",
@@ -112,12 +112,12 @@
     "eels_error": "[TransactionException.TYPE_6_INVALID_FRAME_EXECUTION] Failed transaction: FrameTransactionExecutionError('VERIFY frame failed')",
     "agree": true,
     "control": "valid",
-    "control_block": "0xa0de0df386c7df088f3dd205a6c962d739e7206430d373e3425092149424ed5c"
+    "control_block": "0x171127dfd0bcbf76a0e0183d2fa574dfd499dc66ae8ebed1e13def07917bc1b8"
   },
   {
     "step": "recovery: leaf 31, the tree's last, rotates T0 -> T1 (floor becomes 32)",
     "number": 1,
-    "hash": "0xd84eafaab7ed32b45c33f06b031babc76e85a82f5c7d71391d13ac9194b04570",
+    "hash": "0x5773cca37cd3ad88ef11e35cd62e0787cee427c43c72c0d5d8b2ec7f2bbf27fa",
     "expect": "valid",
     "ok": true,
     "note": "",
@@ -133,7 +133,7 @@
   {
     "step": "recovery: leaf 31 again, for T1 -> T2 (below the floor 32; no leaf left)",
     "number": 2,
-    "hash": "0x6ac683f774d74a500dcaebb4cf2a1137bfdbd6487ad87ac3de38afbacc5e3f23",
+    "hash": "0x23bb7905d892d0f6e814c43f263895d945e680c4037f8a26c3040d2288c4d7c6",
     "expect": "invalid",
     "ok": true,
     "note": "",
@@ -146,12 +146,12 @@
     "eels_error": "[TransactionException.TYPE_6_INVALID_FRAME_EXECUTION] Failed transaction: FrameTransactionExecutionError('VERIFY frame failed')",
     "agree": true,
     "control": "valid",
-    "control_block": "0xe86af09a338018adbad2fc84c348058c35217e27c327983768fdac4248b22f3c"
+    "control_block": "0xa5770b6f582e0be7dce4f4fb413734c8aaf6d53a1682123ba61a0293f16455f8"
   },
   {
     "step": "recovery: the account still works with T1 (n0 = 2)",
     "number": 2,
-    "hash": "0xb341c05167a1978669ffd1f9bc830a3004e1dd76c584a35fa40922fba00d1497",
+    "hash": "0xc7afc2f6d9fd530e4b854431e377ec600e0f848eadf9acd8f1af975439d366ef",
     "expect": "valid",
     "ok": true,
     "note": "",

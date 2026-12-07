@@ -13,7 +13,7 @@ recovery_frame_32_bytes_refused,['rejected'],['rejected'],0,0,0,1,True
 rotate_authorised_by_operational_key,"[[1, 0]]","[[1, 0]]",0,0,0,2,True
 recovery_then_payment,['rejected'],['rejected'],0,0,0,1,True
 recovery_leaf_reused_after_rotation,"[[1, 1], 'rejected']","[[1, 1], 'rejected']",2,1,1,2,True
-rotate_back_to_retired_tree,"[[1, 1], [1, 0]]","[[1, 1], [1, 0]]",2,1,1,3,True
+rotate_back_to_retired_tree,"[[1, 1], 'rejected']","[[1, 1], 'rejected']",2,1,1,2,True
 new_tree_nonce_below_n0,['rejected'],['rejected'],4,1,0,3,True
 drained_eoa_sponsored_rotation_then_contract_sponsored_b,"[[1, 1, 1], [1, 1, 1]]","[[1, 1, 1], [1, 1, 1]]",2,1,1,3,True
 drained_sig_sponsored_rotation,"[[1, 1, 1]]","[[1, 1, 1]]",2,1,1,2,True
