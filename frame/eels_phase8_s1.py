@@ -154,7 +154,8 @@ for acct in ACCOUNTS:
     t2 = op_tx(acct, "explicit", BB, sig0=sig0)
     o1, l1, _ = run(acct, t1)
     o2, l2, _ = run(acct, t2)
-    report(f"{acct}_explicit_msg_entry_original_control", (o1, l1),
+    report(f"{acct}_explicit_msg_entry_original_control" if canonical else f"{acct}_S1b_explicit_msg_entry_original",
+           (o1, l1),
            ("included", "aaaaaaaa") if canonical else original("S1b"))
     if canonical:
         report(f"{acct}_explicit_msg_entry_rewritten_is_rejected_control", (o2, l2), ("rejected", None))
