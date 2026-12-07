@@ -50,7 +50,7 @@ object "PqaaFrameAccountRB" {
             if sigparam(0, 0x02) { revert(0, 0) }
             let len := sigparam(0, 0x03)
             if gt(len, 9328) { revert(0, 0) } // longest single-level signature (H25, W1)
-            refuse_unbound_entries() // S1: no rewritable entries after entry 0
+            refuse_arbitrary_entries() // S1, S1b: no ARBITRARY entry after entry 0
 
             // Admissible leaves: [lo, hi); the message: D (operational) or the canonical hash.
             let keySlot := 0

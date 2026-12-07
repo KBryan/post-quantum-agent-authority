@@ -29,6 +29,7 @@ from execution_testing.base_types.signer_types import FrameSignatureScheme  # no
 
 CODE_B = bytes.fromhex((ROOT / "out" / "PqaaFrameAccountB.hex").read_text().strip())
 CAP = 10**17
+UNUSED_EOA = EOA(key=0xB0B)  # a secp256k1 entry no frame checks (b_signature_entry_appended)
 VERIFY_GAS = er.VERIFY_GAS_LIMIT
 
 
@@ -54,24 +55,19 @@ _last_signers = []  # the signer objects of the last to_tx (tx.sign() replaces t
 
 
 def to_tx(j, sig: bytes, key, eoas=()) -> Transaction:
-    """The EELS transaction for JSON `j`; every empty-msg ARBITRARY entry carries `sig`, an
-    explicit-msg one its own `signature`. A
+    """The EELS transaction for JSON `j`; every empty-msg ARBITRARY entry carries `sig`. A
     secp256k1 (scheme 1) or P256 (scheme 2) entry is signed by the signer in `eoas` (EOA or
     P256Signer) whose address is its signer."""
     sigs = []
     _last_signers.clear()
     for s in j["signatures"]:
         if s["scheme"] in (1, 2):
-            (eoa,) = [e for e in eoas if str(e).lower() == s["signer"].lower()]
+            (eoa,) = [e for e in (*eoas, UNUSED_EOA) if str(e).lower() == s["signer"].lower()]
             assert int(eoa.signature_scheme) == s["scheme"], (eoa, s)
             assert s["msg"] == "0x" and s["signatureLength"] == eoa.signature_length
             sigs.append(eoa)
             continue
-        assert s["signer"] == "0x" and s["scheme"] == 0
-        if s["msg"] != "0x":  # an explicit-msg ARBITRARY entry carries its own bytes
-            sigs.append(FrameSignature(scheme=FrameSignatureScheme.ARBITRARY, msg=bytes.fromhex(s["msg"][2:]),
-                                       signature=bytes.fromhex(s["signature"][2:])))
-            continue
+        assert s["msg"] == "0x" and s["signer"] == "0x" and s["scheme"] == 0
         signer = er.LmsSigner(key, 0, fixed=sig, extra=s["signatureLength"] - key.signature_length())
         _last_signers.append(signer)
         sigs.append(FrameSignature(scheme=FrameSignatureScheme.ARBITRARY, signer=signer))
@@ -157,10 +153,10 @@ def negative_cases(sender=None, chain_id=er.CHAIN_ID, other=er.OTHER_SENDER) -> 
     dcase("b_verify_frame_execution_gas", mut(lambda j: j["frames"][0].update(executionGas=VERIFY_GAS - 1)))
     dcase("b_frame_appended", mut(lambda j: j["frames"].append(copy.deepcopy(j["frames"][1]))))
     dcase("b_frame_removed", mut(lambda j: j["frames"].pop()))
-    # An explicit-msg ARBITRARY entry: since the S1 fix the account refuses an appended empty-msg one
+    # A secp256k1 entry: since the S1/S1b fix the account refuses any appended ARBITRARY entry
     # outright, which would no longer isolate D's commitment to the entry list.
     dcase("b_signature_entry_appended", mut(lambda j: j["signatures"].append(
-        {"scheme": 0, "signer": "0x", "msg": "0x" + "11" * 32, "signature": "0x" + "cc" * 64})))
+        {"scheme": 1, "signer": str(UNUSED_EOA), "msg": "0x", "signatureLength": UNUSED_EOA.signature_length})))
     # Leaf range, as in strategy A.
     case("b_q_below_range_q7", "rejected", base, sign_d(key, 7, base))
     case("b_q_above_range_q12", "rejected", base, sign_d(key, 12, base))

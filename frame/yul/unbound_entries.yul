@@ -11,3 +11,13 @@
                 if iszero(or(sigparam(j, 0x01), sigparam(j, 0x02))) { revert(0, 0) }
             }
         }
+
+        // S1b: under D (strategy B, and RB's operational path) an explicit-msg ARBITRARY entry's bytes
+        // are not committed either (D holds its scheme, msg and length). PqaaFrameAccountB and RB
+        // therefore refuse every ARBITRARY entry after entry 0, whatever its msg.
+        function refuse_arbitrary_entries() {
+            let ns := txparam(0x0b) // signature count
+            for { let j := 1 } lt(j, ns) { j := add(j, 1) } {
+                if iszero(sigparam(j, 0x01)) { revert(0, 0) }
+            }
+        }
