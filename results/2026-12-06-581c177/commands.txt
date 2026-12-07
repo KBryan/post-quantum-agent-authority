@@ -1,0 +1,14 @@
+# Models and configurations at 581c177 (tla/KeyStoreG1.tla, tla/RotationBind.tla), plus G1_Burn_C3.cfg at 043ac13
+# (a new configuration; the models are unchanged). Configurations are generated, not hand-written:
+cd tla && python3 gen_g1.py && python3 gen_rb.py
+
+# Each configuration: tla/run.sh via a 30-minute cap (mandate §2.5), run from tla/ with
+#   TLA2TOOLS=<repo>/tla/tla2tools.jar  (TLC 2026.12.06.191047, rev 5073dc5)  and JDK 17 on PATH.
+# The cap kills the process group at 1800 s and appends "killed at the 30-minute budget (INCOMPLETE)"; no run hit it.
+python3 tlc_cap.py KeyStoreG1 <G1_*>       # the ten G1 configurations
+python3 tlc_cap.py RotationBind <RB_*>     # the nine RB configurations
+cd tla && python3 summarize.py             # regenerates tla/results/SUMMARY.md (in the worktree, not the main tree)
+
+# tlc_cap.py:
+#   p = subprocess.Popen(["./run.sh", module, config], env=env, start_new_session=True)
+#   p.wait(timeout=1800)  -> on timeout: os.killpg(p.pid, SIGKILL)
