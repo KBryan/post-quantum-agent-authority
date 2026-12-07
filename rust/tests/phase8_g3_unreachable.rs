@@ -50,7 +50,10 @@ fn attach(dirs: &[&PathBuf], away: &Path) {
     }
 }
 fn retire(v: &[&PathBuf]) -> OpenOptions {
-    OpenOptions { retire_replicas: v.iter().map(|p| p.to_path_buf()).collect(), ..Default::default() }
+    OpenOptions {
+        retire_replicas: v.iter().map(|p| p.to_path_buf()).collect(),
+        ..Default::default()
+    }
 }
 
 #[test]
@@ -73,7 +76,10 @@ fn g3u_retiring_unreachable_originals_forks_the_store() {
     // 1. The copy adds w2 and retires p while p cannot be reached: w (recorded, never the
     //    primary) survives, so R2 allows it; p is absent, so R3a marks nothing.
     detach(&[&p], &away);
-    drop(KeyStore::open_dir_with(&p2, &[w2.clone()], &retire(&[&p])).expect("copy: retire unreachable p"));
+    drop(
+        KeyStore::open_dir_with(&p2, std::slice::from_ref(&w2), &retire(&[&p]))
+            .expect("copy: retire unreachable p"),
+    );
     // 2. The copy drops w the same way: w2 is now recorded and survives.
     let kj = p2.join("key.json");
     let wc = std::fs::canonicalize(&w).unwrap();
@@ -88,7 +94,8 @@ fn g3u_retiring_unreachable_originals_forks_the_store() {
     attach(&[&p, &w], &away);
     detach(&[&p2, &w2], &away);
     assert!(matches!(KeyStore::open_dir(&p, &[]), Err(Error::ReplicaDropped { .. })));
-    let a = KeyStore::open_dir_with(&p, &[], &retire(&[&p2, &w2])).expect("original: retire unreachable copies");
+    let a = KeyStore::open_dir_with(&p, &[], &retire(&[&p2, &w2]))
+        .expect("original: retire unreachable copies");
     let (la, sa, _) = a.recovery_sign(0, &dg(100)).unwrap();
     drop(a);
 
