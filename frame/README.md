@@ -304,7 +304,8 @@ eels/.venv/bin/python frame/nethermind_engine.py SCENARIO --run-dir RUN   # writ
 # rust-signer needs unused pqaa stores: for a second run, delete RUN/rust and run chainspec again
 eels/.venv/bin/python frame/eels_phase5_review.py   # 18 adversarial cases of the Phase 5 review (docs/phase5-review-findings.md)
 eels/.venv/bin/python frame/eels_phase8_s1.py   # S1 on all four accounts and S1b on B and RB (both fixed)
-eels/.venv/bin/python frame/eels_phase8_g5.py   # G5: 32 lost races exhaust an H5 recovery tree (asserts the unsafe behaviour)
+eels/.venv/bin/python frame/eels_phase8_g5.py   # G5 (fixed, option 3: Drec): 32 lost races cost one recovery leaf; negative cases with controls
+eels/.venv/bin/python frame/recovery_digest_vectors.py   # Drec vectors for rust/tests (frame/recovery_digest.py)
 eels/.venv/bin/python frame/nethermind_g5.py chainspec --spaceneth SPACENETH --out DIR   # then cases, and race on a node without mining; writes only to DIR
 eels/.venv/bin/python frame/eels_window.py     # AP3: the Yul range check against W; writes frame/results/eels-window.csv (committed at EELS 52ca492: run it in a disposable worktree)
 eels/.venv/bin/python frame/eels_rotation_b.py   # PqaaFrameAccountRB; writes frame/results/eels-rotation-b*.csv
