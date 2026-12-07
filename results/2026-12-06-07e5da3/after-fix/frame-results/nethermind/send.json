@@ -1,0 +1,1413 @@
+[
+  {
+    "label": "h5w1-g1",
+    "h": 5,
+    "w": 1,
+    "grind": 1,
+    "nonce": 1,
+    "q": 4,
+    "verify_gas_limit": 290000,
+    "chain_hashes": 129,
+    "expect": "included",
+    "raw_bytes": 8783,
+    "pool": "accepted",
+    "tx_hash": "0x1c1f9f88acc3b3867cbef559b267581ee89c545c83c935583536a349afa849b3",
+    "receipt": {
+      "transactionHash": "0x1c1f9f88acc3b3867cbef559b267581ee89c545c83c935583536a349afa849b3",
+      "transactionIndex": "0x0",
+      "blockHash": "0xe687bdfec030323ea18cfbe454a8768bae7c5ae4b6107b512e542151c153aac5",
+      "blockNumber": "0x1",
+      "cumulativeGasUsed": "0x8c66a",
+      "gasUsed": "0x8c66a",
+      "effectiveGasPrice": "0x342770c1",
+      "from": "0x9a9a000000000000000000000000000000000051",
+      "to": null,
+      "contractAddress": null,
+      "logs": [
+        {
+          "removed": false,
+          "logIndex": "0x0",
+          "transactionIndex": "0x0",
+          "transactionHash": "0x1c1f9f88acc3b3867cbef559b267581ee89c545c83c935583536a349afa849b3",
+          "blockHash": "0xe687bdfec030323ea18cfbe454a8768bae7c5ae4b6107b512e542151c153aac5",
+          "blockNumber": "0x1",
+          "blockTimestamp": "0x6b16197f",
+          "address": "0xfffffffffffffffffffffffffffffffffffffffe",
+          "data": "0x0000000000000000000000000000000000000000000000000000000000000001",
+          "topics": [
+            "0xddf252ad1be2c89b69c2b068fc378daa952ba7f163c4a11628f55a4df523b3ef",
+            "0x0000000000000000000000009a9a000000000000000000000000000000000051",
+            "0x0000000000000000000000009a9a0000000000000000000000000000000000bb"
+          ]
+        }
+      ],
+      "logsBloom": "0x00100080000000000000000000000000000000040088000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000008000000000000000000000000000000000000000000000000000000002000000000000000000000000000000000000010000000400000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000002000000000008000000000000000000000000000000000000000000400000000000000000000000000000000000000000000000000000000000000000",
+      "status": "0x1",
+      "payer": "0x9a9a000000000000000000000000000000000051",
+      "frameReceipts": [
+        {
+          "status": "0x1",
+          "gasUsed": "0x182d3",
+          "executionGasUsed": "0x182d3",
+          "stateGasUsed": "0x0",
+          "logs": []
+        },
+        {
+          "status": "0x1",
+          "gasUsed": "0xbb8",
+          "executionGasUsed": "0xbb8",
+          "stateGasUsed": "0x0",
+          "logs": [
+            {
+              "removed": false,
+              "logIndex": "0x0",
+              "transactionIndex": "0x0",
+              "transactionHash": "0x1c1f9f88acc3b3867cbef559b267581ee89c545c83c935583536a349afa849b3",
+              "blockHash": "0xe687bdfec030323ea18cfbe454a8768bae7c5ae4b6107b512e542151c153aac5",
+              "blockNumber": "0x1",
+              "blockTimestamp": "0x6b16197f",
+              "address": "0xfffffffffffffffffffffffffffffffffffffffe",
+              "data": "0x0000000000000000000000000000000000000000000000000000000000000001",
+              "topics": [
+                "0xddf252ad1be2c89b69c2b068fc378daa952ba7f163c4a11628f55a4df523b3ef",
+                "0x0000000000000000000000009a9a000000000000000000000000000000000051",
+                "0x0000000000000000000000009a9a0000000000000000000000000000000000bb"
+              ]
+            }
+          ]
+        }
+      ],
+      "type": "0x6"
+    }
+  },
+  {
+    "label": "h5w1-g256",
+    "h": 5,
+    "w": 1,
+    "grind": 256,
+    "nonce": 2,
+    "q": 8,
+    "verify_gas_limit": 290000,
+    "chain_hashes": 111,
+    "expect": "included",
+    "raw_bytes": 8783,
+    "pool": "accepted",
+    "tx_hash": "0x5d7199fc9946093a013620fc75b46569eb8e97c0cfee339ac2e328b554e54b73",
+    "receipt": {
+      "transactionHash": "0x5d7199fc9946093a013620fc75b46569eb8e97c0cfee339ac2e328b554e54b73",
+      "transactionIndex": "0x0",
+      "blockHash": "0xf2cf25dbeff049fa7221d9acf5f6f1f5b8185900690cdb81500b8d6f3e547c12",
+      "blockNumber": "0x2",
+      "cumulativeGasUsed": "0x8c66a",
+      "gasUsed": "0x8c66a",
+      "effectiveGasPrice": "0x2e14ec91",
+      "from": "0x9a9a000000000000000000000000000000000051",
+      "to": null,
+      "contractAddress": null,
+      "logs": [
+        {
+          "removed": false,
+          "logIndex": "0x0",
+          "transactionIndex": "0x0",
+          "transactionHash": "0x5d7199fc9946093a013620fc75b46569eb8e97c0cfee339ac2e328b554e54b73",
+          "blockHash": "0xf2cf25dbeff049fa7221d9acf5f6f1f5b8185900690cdb81500b8d6f3e547c12",
+          "blockNumber": "0x2",
+          "blockTimestamp": "0x6b161980",
+          "address": "0xfffffffffffffffffffffffffffffffffffffffe",
+          "data": "0x0000000000000000000000000000000000000000000000000000000000000001",
+          "topics": [
+            "0xddf252ad1be2c89b69c2b068fc378daa952ba7f163c4a11628f55a4df523b3ef",
+            "0x0000000000000000000000009a9a000000000000000000000000000000000051",
+            "0x0000000000000000000000009a9a0000000000000000000000000000000000bb"
+          ]
+        }
+      ],
+      "logsBloom": "0x00100080000000000000000000000000000000040088000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000008000000000000000000000000000000000000000000000000000000002000000000000000000000000000000000000010000000400000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000002000000000008000000000000000000000000000000000000000000400000000000000000000000000000000000000000000000000000000000000000",
+      "status": "0x1",
+      "payer": "0x9a9a000000000000000000000000000000000051",
+      "frameReceipts": [
+        {
+          "status": "0x1",
+          "gasUsed": "0x1700d",
+          "executionGasUsed": "0x1700d",
+          "stateGasUsed": "0x0",
+          "logs": []
+        },
+        {
+          "status": "0x1",
+          "gasUsed": "0xbb8",
+          "executionGasUsed": "0xbb8",
+          "stateGasUsed": "0x0",
+          "logs": [
+            {
+              "removed": false,
+              "logIndex": "0x0",
+              "transactionIndex": "0x0",
+              "transactionHash": "0x5d7199fc9946093a013620fc75b46569eb8e97c0cfee339ac2e328b554e54b73",
+              "blockHash": "0xf2cf25dbeff049fa7221d9acf5f6f1f5b8185900690cdb81500b8d6f3e547c12",
+              "blockNumber": "0x2",
+              "blockTimestamp": "0x6b161980",
+              "address": "0xfffffffffffffffffffffffffffffffffffffffe",
+              "data": "0x0000000000000000000000000000000000000000000000000000000000000001",
+              "topics": [
+                "0xddf252ad1be2c89b69c2b068fc378daa952ba7f163c4a11628f55a4df523b3ef",
+                "0x0000000000000000000000009a9a000000000000000000000000000000000051",
+                "0x0000000000000000000000009a9a0000000000000000000000000000000000bb"
+              ]
+            }
+          ]
+        }
+      ],
+      "type": "0x6"
+    }
+  },
+  {
+    "label": "h5w2-g1",
+    "h": 5,
+    "w": 2,
+    "grind": 1,
+    "nonce": 1,
+    "q": 4,
+    "verify_gas_limit": 290000,
+    "chain_hashes": 192,
+    "expect": "included",
+    "raw_bytes": 4559,
+    "pool": "accepted",
+    "tx_hash": "0xcff062d2ebb08a3bfefa898ac39d8998579bba1cea86458aedca79670fa873cf",
+    "receipt": {
+      "transactionHash": "0xcff062d2ebb08a3bfefa898ac39d8998579bba1cea86458aedca79670fa873cf",
+      "transactionIndex": "0x0",
+      "blockHash": "0xe647b6508478efa5555c42a7e0f20ada0e643eaa30654ea6971af7345b01d069",
+      "blockNumber": "0x3",
+      "cumulativeGasUsed": "0x4a66a",
+      "gasUsed": "0x4a66a",
+      "effectiveGasPrice": "0x28b766aa",
+      "from": "0x9a9a000000000000000000000000000000000052",
+      "to": null,
+      "contractAddress": null,
+      "logs": [
+        {
+          "removed": false,
+          "logIndex": "0x0",
+          "transactionIndex": "0x0",
+          "transactionHash": "0xcff062d2ebb08a3bfefa898ac39d8998579bba1cea86458aedca79670fa873cf",
+          "blockHash": "0xe647b6508478efa5555c42a7e0f20ada0e643eaa30654ea6971af7345b01d069",
+          "blockNumber": "0x3",
+          "blockTimestamp": "0x6b161981",
+          "address": "0xfffffffffffffffffffffffffffffffffffffffe",
+          "data": "0x0000000000000000000000000000000000000000000000000000000000000001",
+          "topics": [
+            "0xddf252ad1be2c89b69c2b068fc378daa952ba7f163c4a11628f55a4df523b3ef",
+            "0x0000000000000000000000009a9a000000000000000000000000000000000052",
+            "0x0000000000000000000000009a9a0000000000000000000000000000000000bb"
+          ]
+        }
+      ],
+      "logsBloom": "0x00000000000000000000000000000000000000040080000000000000000000000000000002000000000000000000040000000000000000000000000000000000000000100000000000000008000000000000000000000000000000000000000000000000000000002000000000000000000000000000000000000010000000400000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000002000000000008000000000000000000000000000000000000000000400000000000000000000000000000000000000000000000000000000000000000",
+      "status": "0x1",
+      "payer": "0x9a9a000000000000000000000000000000000052",
+      "frameReceipts": [
+        {
+          "status": "0x1",
+          "gasUsed": "0x159b6",
+          "executionGasUsed": "0x159b6",
+          "stateGasUsed": "0x0",
+          "logs": []
+        },
+        {
+          "status": "0x1",
+          "gasUsed": "0xbb8",
+          "executionGasUsed": "0xbb8",
+          "stateGasUsed": "0x0",
+          "logs": [
+            {
+              "removed": false,
+              "logIndex": "0x0",
+              "transactionIndex": "0x0",
+              "transactionHash": "0xcff062d2ebb08a3bfefa898ac39d8998579bba1cea86458aedca79670fa873cf",
+              "blockHash": "0xe647b6508478efa5555c42a7e0f20ada0e643eaa30654ea6971af7345b01d069",
+              "blockNumber": "0x3",
+              "blockTimestamp": "0x6b161981",
+              "address": "0xfffffffffffffffffffffffffffffffffffffffe",
+              "data": "0x0000000000000000000000000000000000000000000000000000000000000001",
+              "topics": [
+                "0xddf252ad1be2c89b69c2b068fc378daa952ba7f163c4a11628f55a4df523b3ef",
+                "0x0000000000000000000000009a9a000000000000000000000000000000000052",
+                "0x0000000000000000000000009a9a0000000000000000000000000000000000bb"
+              ]
+            }
+          ]
+        }
+      ],
+      "type": "0x6"
+    }
+  },
+  {
+    "label": "h5w2-g256",
+    "h": 5,
+    "w": 2,
+    "grind": 256,
+    "nonce": 2,
+    "q": 8,
+    "verify_gas_limit": 290000,
+    "chain_hashes": 171,
+    "expect": "included",
+    "raw_bytes": 4559,
+    "pool": "accepted",
+    "tx_hash": "0xe0578a6ad2ab15b8f12ffb8ea530b950e639068fa697383b20a111c07fb04a47",
+    "receipt": {
+      "transactionHash": "0xe0578a6ad2ab15b8f12ffb8ea530b950e639068fa697383b20a111c07fb04a47",
+      "transactionIndex": "0x0",
+      "blockHash": "0xd07b9fb36ef0e2554d1c0464b1403b2e6ffae1618cd86a97d9940d6d54d51192",
+      "blockNumber": "0x4",
+      "cumulativeGasUsed": "0x4a66a",
+      "gasUsed": "0x4a66a",
+      "effectiveGasPrice": "0x23cfcf2e",
+      "from": "0x9a9a000000000000000000000000000000000052",
+      "to": null,
+      "contractAddress": null,
+      "logs": [
+        {
+          "removed": false,
+          "logIndex": "0x0",
+          "transactionIndex": "0x0",
+          "transactionHash": "0xe0578a6ad2ab15b8f12ffb8ea530b950e639068fa697383b20a111c07fb04a47",
+          "blockHash": "0xd07b9fb36ef0e2554d1c0464b1403b2e6ffae1618cd86a97d9940d6d54d51192",
+          "blockNumber": "0x4",
+          "blockTimestamp": "0x6b161982",
+          "address": "0xfffffffffffffffffffffffffffffffffffffffe",
+          "data": "0x0000000000000000000000000000000000000000000000000000000000000001",
+          "topics": [
+            "0xddf252ad1be2c89b69c2b068fc378daa952ba7f163c4a11628f55a4df523b3ef",
+            "0x0000000000000000000000009a9a000000000000000000000000000000000052",
+            "0x0000000000000000000000009a9a0000000000000000000000000000000000bb"
+          ]
+        }
+      ],
+      "logsBloom": "0x00000000000000000000000000000000000000040080000000000000000000000000000002000000000000000000040000000000000000000000000000000000000000100000000000000008000000000000000000000000000000000000000000000000000000002000000000000000000000000000000000000010000000400000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000002000000000008000000000000000000000000000000000000000000400000000000000000000000000000000000000000000000000000000000000000",
+      "status": "0x1",
+      "payer": "0x9a9a000000000000000000000000000000000052",
+      "frameReceipts": [
+        {
+          "status": "0x1",
+          "gasUsed": "0x143cf",
+          "executionGasUsed": "0x143cf",
+          "stateGasUsed": "0x0",
+          "logs": []
+        },
+        {
+          "status": "0x1",
+          "gasUsed": "0xbb8",
+          "executionGasUsed": "0xbb8",
+          "stateGasUsed": "0x0",
+          "logs": [
+            {
+              "removed": false,
+              "logIndex": "0x0",
+              "transactionIndex": "0x0",
+              "transactionHash": "0xe0578a6ad2ab15b8f12ffb8ea530b950e639068fa697383b20a111c07fb04a47",
+              "blockHash": "0xd07b9fb36ef0e2554d1c0464b1403b2e6ffae1618cd86a97d9940d6d54d51192",
+              "blockNumber": "0x4",
+              "blockTimestamp": "0x6b161982",
+              "address": "0xfffffffffffffffffffffffffffffffffffffffe",
+              "data": "0x0000000000000000000000000000000000000000000000000000000000000001",
+              "topics": [
+                "0xddf252ad1be2c89b69c2b068fc378daa952ba7f163c4a11628f55a4df523b3ef",
+                "0x0000000000000000000000009a9a000000000000000000000000000000000052",
+                "0x0000000000000000000000009a9a0000000000000000000000000000000000bb"
+              ]
+            }
+          ]
+        }
+      ],
+      "type": "0x6"
+    }
+  },
+  {
+    "label": "h5w4-g1",
+    "h": 5,
+    "w": 4,
+    "grind": 1,
+    "nonce": 1,
+    "q": 4,
+    "verify_gas_limit": 290000,
+    "chain_hashes": 510,
+    "expect": "included",
+    "raw_bytes": 2447,
+    "pool": "accepted",
+    "tx_hash": "0xe3148d055e89f013d964774474ffd3dde4291a1f809aa867a44dbdd520d59c24",
+    "receipt": {
+      "transactionHash": "0xe3148d055e89f013d964774474ffd3dde4291a1f809aa867a44dbdd520d59c24",
+      "transactionIndex": "0x0",
+      "blockHash": "0x1e1a2352e9aaec8d98751f14826d90114cd0886813eab512b9788beb2d839b27",
+      "blockNumber": "0x5",
+      "cumulativeGasUsed": "0x35941",
+      "gasUsed": "0x35941",
+      "effectiveGasPrice": "0x1f7f76fd",
+      "from": "0x9a9a000000000000000000000000000000000053",
+      "to": null,
+      "contractAddress": null,
+      "logs": [
+        {
+          "removed": false,
+          "logIndex": "0x0",
+          "transactionIndex": "0x0",
+          "transactionHash": "0xe3148d055e89f013d964774474ffd3dde4291a1f809aa867a44dbdd520d59c24",
+          "blockHash": "0x1e1a2352e9aaec8d98751f14826d90114cd0886813eab512b9788beb2d839b27",
+          "blockNumber": "0x5",
+          "blockTimestamp": "0x6b161983",
+          "address": "0xfffffffffffffffffffffffffffffffffffffffe",
+          "data": "0x0000000000000000000000000000000000000000000000000000000000000001",
+          "topics": [
+            "0xddf252ad1be2c89b69c2b068fc378daa952ba7f163c4a11628f55a4df523b3ef",
+            "0x0000000000000000000000009a9a000000000000000000000000000000000053",
+            "0x0000000000000000000000009a9a0000000000000000000000000000000000bb"
+          ]
+        }
+      ],
+      "logsBloom": "0x00000000000000000000000000000000000000040080000000000000100000000000000000000000000000000000008000000000000000000000000000000000000000000000000000000008000000000000000000000000000000000000000000000000000000002000000000000000000000000000000000000010000000400000000000000000000000000000000000000000000000000000000000000000000000000008000000000000000000000000000000000000000000000000000000000002000000000008000000000000000000000000000000000000000000400000000000000000000000000000000000000000000000000000000000000000",
+      "status": "0x1",
+      "payer": "0x9a9a000000000000000000000000000000000053",
+      "frameReceipts": [
+        {
+          "status": "0x1",
+          "gasUsed": "0x2701f",
+          "executionGasUsed": "0x2701f",
+          "stateGasUsed": "0x0",
+          "logs": []
+        },
+        {
+          "status": "0x1",
+          "gasUsed": "0xbb8",
+          "executionGasUsed": "0xbb8",
+          "stateGasUsed": "0x0",
+          "logs": [
+            {
+              "removed": false,
+              "logIndex": "0x0",
+              "transactionIndex": "0x0",
+              "transactionHash": "0xe3148d055e89f013d964774474ffd3dde4291a1f809aa867a44dbdd520d59c24",
+              "blockHash": "0x1e1a2352e9aaec8d98751f14826d90114cd0886813eab512b9788beb2d839b27",
+              "blockNumber": "0x5",
+              "blockTimestamp": "0x6b161983",
+              "address": "0xfffffffffffffffffffffffffffffffffffffffe",
+              "data": "0x0000000000000000000000000000000000000000000000000000000000000001",
+              "topics": [
+                "0xddf252ad1be2c89b69c2b068fc378daa952ba7f163c4a11628f55a4df523b3ef",
+                "0x0000000000000000000000009a9a000000000000000000000000000000000053",
+                "0x0000000000000000000000009a9a0000000000000000000000000000000000bb"
+              ]
+            }
+          ]
+        }
+      ],
+      "type": "0x6"
+    }
+  },
+  {
+    "label": "h5w4-g256",
+    "h": 5,
+    "w": 4,
+    "grind": 256,
+    "nonce": 2,
+    "q": 8,
+    "verify_gas_limit": 290000,
+    "chain_hashes": 435,
+    "expect": "included",
+    "raw_bytes": 2447,
+    "pool": "accepted",
+    "tx_hash": "0xf736c2014b08fb3e6e18cde75baf612eb3fd2ebbdcef5dddb3cda6d2b4d4d9df",
+    "receipt": {
+      "transactionHash": "0xf736c2014b08fb3e6e18cde75baf612eb3fd2ebbdcef5dddb3cda6d2b4d4d9df",
+      "transactionIndex": "0x0",
+      "blockHash": "0xb093e976b41d823e9f3be960cb5ead9129ea2c2ea2372b9f3a954c2e23773879",
+      "blockNumber": "0x6",
+      "cumulativeGasUsed": "0x30b08",
+      "gasUsed": "0x30b08",
+      "effectiveGasPrice": "0x1ba9e68b",
+      "from": "0x9a9a000000000000000000000000000000000053",
+      "to": null,
+      "contractAddress": null,
+      "logs": [
+        {
+          "removed": false,
+          "logIndex": "0x0",
+          "transactionIndex": "0x0",
+          "transactionHash": "0xf736c2014b08fb3e6e18cde75baf612eb3fd2ebbdcef5dddb3cda6d2b4d4d9df",
+          "blockHash": "0xb093e976b41d823e9f3be960cb5ead9129ea2c2ea2372b9f3a954c2e23773879",
+          "blockNumber": "0x6",
+          "blockTimestamp": "0x6b161984",
+          "address": "0xfffffffffffffffffffffffffffffffffffffffe",
+          "data": "0x0000000000000000000000000000000000000000000000000000000000000001",
+          "topics": [
+            "0xddf252ad1be2c89b69c2b068fc378daa952ba7f163c4a11628f55a4df523b3ef",
+            "0x0000000000000000000000009a9a000000000000000000000000000000000053",
+            "0x0000000000000000000000009a9a0000000000000000000000000000000000bb"
+          ]
+        }
+      ],
+      "logsBloom": "0x00000000000000000000000000000000000000040080000000000000100000000000000000000000000000000000008000000000000000000000000000000000000000000000000000000008000000000000000000000000000000000000000000000000000000002000000000000000000000000000000000000010000000400000000000000000000000000000000000000000000000000000000000000000000000000008000000000000000000000000000000000000000000000000000000000002000000000008000000000000000000000000000000000000000000400000000000000000000000000000000000000000000000000000000000000000",
+      "status": "0x1",
+      "payer": "0x9a9a000000000000000000000000000000000053",
+      "frameReceipts": [
+        {
+          "status": "0x1",
+          "gasUsed": "0x221e6",
+          "executionGasUsed": "0x221e6",
+          "stateGasUsed": "0x0",
+          "logs": []
+        },
+        {
+          "status": "0x1",
+          "gasUsed": "0xbb8",
+          "executionGasUsed": "0xbb8",
+          "stateGasUsed": "0x0",
+          "logs": [
+            {
+              "removed": false,
+              "logIndex": "0x0",
+              "transactionIndex": "0x0",
+              "transactionHash": "0xf736c2014b08fb3e6e18cde75baf612eb3fd2ebbdcef5dddb3cda6d2b4d4d9df",
+              "blockHash": "0xb093e976b41d823e9f3be960cb5ead9129ea2c2ea2372b9f3a954c2e23773879",
+              "blockNumber": "0x6",
+              "blockTimestamp": "0x6b161984",
+              "address": "0xfffffffffffffffffffffffffffffffffffffffe",
+              "data": "0x0000000000000000000000000000000000000000000000000000000000000001",
+              "topics": [
+                "0xddf252ad1be2c89b69c2b068fc378daa952ba7f163c4a11628f55a4df523b3ef",
+                "0x0000000000000000000000009a9a000000000000000000000000000000000053",
+                "0x0000000000000000000000009a9a0000000000000000000000000000000000bb"
+              ]
+            }
+          ]
+        }
+      ],
+      "type": "0x6"
+    }
+  },
+  {
+    "label": "h10w2-g1",
+    "h": 10,
+    "w": 2,
+    "grind": 1,
+    "nonce": 1,
+    "q": 4,
+    "verify_gas_limit": 290000,
+    "chain_hashes": 204,
+    "expect": "included",
+    "raw_bytes": 4719,
+    "pool": "accepted",
+    "tx_hash": "0x16fbe22e24b9871d89efe8fdc2e315a8012c151c4b4620f7c50b1fdb6c985684",
+    "receipt": {
+      "transactionHash": "0x16fbe22e24b9871d89efe8fdc2e315a8012c151c4b4620f7c50b1fdb6c985684",
+      "transactionIndex": "0x0",
+      "blockHash": "0x610d4406e572dd2b15cb8a93f0ed2075cc8b51b11cc8e1782ce4fae815e5a1cf",
+      "blockNumber": "0x7",
+      "cumulativeGasUsed": "0x4ce6a",
+      "gasUsed": "0x4ce6a",
+      "effectiveGasPrice": "0x1849b572",
+      "from": "0x9a9a000000000000000000000000000000000062",
+      "to": null,
+      "contractAddress": null,
+      "logs": [
+        {
+          "removed": false,
+          "logIndex": "0x0",
+          "transactionIndex": "0x0",
+          "transactionHash": "0x16fbe22e24b9871d89efe8fdc2e315a8012c151c4b4620f7c50b1fdb6c985684",
+          "blockHash": "0x610d4406e572dd2b15cb8a93f0ed2075cc8b51b11cc8e1782ce4fae815e5a1cf",
+          "blockNumber": "0x7",
+          "blockTimestamp": "0x6b161985",
+          "address": "0xfffffffffffffffffffffffffffffffffffffffe",
+          "data": "0x0000000000000000000000000000000000000000000000000000000000000001",
+          "topics": [
+            "0xddf252ad1be2c89b69c2b068fc378daa952ba7f163c4a11628f55a4df523b3ef",
+            "0x0000000000000000000000009a9a000000000000000000000000000000000062",
+            "0x0000000000000000000000009a9a0000000000000000000000000000000000bb"
+          ]
+        }
+      ],
+      "logsBloom": "0x00000000000000000000080000000000000000040080000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000008000000000000000000000000000000000000000000000004000000002200000000000000000000000000000000000010000000400000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000002000000000008000000000000000000000000000000000000000000400000000000000000000000000000000000000000000000000000000000000000",
+      "status": "0x1",
+      "payer": "0x9a9a000000000000000000000000000000000062",
+      "frameReceipts": [
+        {
+          "status": "0x1",
+          "gasUsed": "0x16f45",
+          "executionGasUsed": "0x16f45",
+          "stateGasUsed": "0x0",
+          "logs": []
+        },
+        {
+          "status": "0x1",
+          "gasUsed": "0xbb8",
+          "executionGasUsed": "0xbb8",
+          "stateGasUsed": "0x0",
+          "logs": [
+            {
+              "removed": false,
+              "logIndex": "0x0",
+              "transactionIndex": "0x0",
+              "transactionHash": "0x16fbe22e24b9871d89efe8fdc2e315a8012c151c4b4620f7c50b1fdb6c985684",
+              "blockHash": "0x610d4406e572dd2b15cb8a93f0ed2075cc8b51b11cc8e1782ce4fae815e5a1cf",
+              "blockNumber": "0x7",
+              "blockTimestamp": "0x6b161985",
+              "address": "0xfffffffffffffffffffffffffffffffffffffffe",
+              "data": "0x0000000000000000000000000000000000000000000000000000000000000001",
+              "topics": [
+                "0xddf252ad1be2c89b69c2b068fc378daa952ba7f163c4a11628f55a4df523b3ef",
+                "0x0000000000000000000000009a9a000000000000000000000000000000000062",
+                "0x0000000000000000000000009a9a0000000000000000000000000000000000bb"
+              ]
+            }
+          ]
+        }
+      ],
+      "type": "0x6"
+    }
+  },
+  {
+    "label": "h10w2-g256",
+    "h": 10,
+    "w": 2,
+    "grind": 256,
+    "nonce": 2,
+    "q": 8,
+    "verify_gas_limit": 290000,
+    "chain_hashes": 162,
+    "expect": "included",
+    "raw_bytes": 4719,
+    "pool": "accepted",
+    "tx_hash": "0x9459bb8969fa424ece3fb2a1b2d01f47413a10f503f87b056399220292c36b1c",
+    "receipt": {
+      "transactionHash": "0x9459bb8969fa424ece3fb2a1b2d01f47413a10f503f87b056399220292c36b1c",
+      "transactionIndex": "0x0",
+      "blockHash": "0xfba12385f8be7c2e3c546d593ba89026d25b92c017a5aa07830ef5004373efd8",
+      "blockNumber": "0x8",
+      "cumulativeGasUsed": "0x4ce6a",
+      "gasUsed": "0x4ce6a",
+      "effectiveGasPrice": "0x155dadd1",
+      "from": "0x9a9a000000000000000000000000000000000062",
+      "to": null,
+      "contractAddress": null,
+      "logs": [
+        {
+          "removed": false,
+          "logIndex": "0x0",
+          "transactionIndex": "0x0",
+          "transactionHash": "0x9459bb8969fa424ece3fb2a1b2d01f47413a10f503f87b056399220292c36b1c",
+          "blockHash": "0xfba12385f8be7c2e3c546d593ba89026d25b92c017a5aa07830ef5004373efd8",
+          "blockNumber": "0x8",
+          "blockTimestamp": "0x6b161986",
+          "address": "0xfffffffffffffffffffffffffffffffffffffffe",
+          "data": "0x0000000000000000000000000000000000000000000000000000000000000001",
+          "topics": [
+            "0xddf252ad1be2c89b69c2b068fc378daa952ba7f163c4a11628f55a4df523b3ef",
+            "0x0000000000000000000000009a9a000000000000000000000000000000000062",
+            "0x0000000000000000000000009a9a0000000000000000000000000000000000bb"
+          ]
+        }
+      ],
+      "logsBloom": "0x00000000000000000000080000000000000000040080000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000008000000000000000000000000000000000000000000000004000000002200000000000000000000000000000000000010000000400000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000002000000000008000000000000000000000000000000000000000000400000000000000000000000000000000000000000000000000000000000000000",
+      "status": "0x1",
+      "payer": "0x9a9a000000000000000000000000000000000062",
+      "frameReceipts": [
+        {
+          "status": "0x1",
+          "gasUsed": "0x14377",
+          "executionGasUsed": "0x14377",
+          "stateGasUsed": "0x0",
+          "logs": []
+        },
+        {
+          "status": "0x1",
+          "gasUsed": "0xbb8",
+          "executionGasUsed": "0xbb8",
+          "stateGasUsed": "0x0",
+          "logs": [
+            {
+              "removed": false,
+              "logIndex": "0x0",
+              "transactionIndex": "0x0",
+              "transactionHash": "0x9459bb8969fa424ece3fb2a1b2d01f47413a10f503f87b056399220292c36b1c",
+              "blockHash": "0xfba12385f8be7c2e3c546d593ba89026d25b92c017a5aa07830ef5004373efd8",
+              "blockNumber": "0x8",
+              "blockTimestamp": "0x6b161986",
+              "address": "0xfffffffffffffffffffffffffffffffffffffffe",
+              "data": "0x0000000000000000000000000000000000000000000000000000000000000001",
+              "topics": [
+                "0xddf252ad1be2c89b69c2b068fc378daa952ba7f163c4a11628f55a4df523b3ef",
+                "0x0000000000000000000000009a9a000000000000000000000000000000000062",
+                "0x0000000000000000000000009a9a0000000000000000000000000000000000bb"
+              ]
+            }
+          ]
+        }
+      ],
+      "type": "0x6"
+    }
+  },
+  {
+    "label": "h10w4-g1",
+    "h": 10,
+    "w": 4,
+    "grind": 1,
+    "nonce": 1,
+    "q": 4,
+    "verify_gas_limit": 290000,
+    "chain_hashes": 465,
+    "expect": "included",
+    "raw_bytes": 2607,
+    "pool": "accepted",
+    "tx_hash": "0x56f46af8be545b53a1392d28f32d06666531f601f614b24fb7de5581e31ac42a",
+    "receipt": {
+      "transactionHash": "0x56f46af8be545b53a1392d28f32d06666531f601f614b24fb7de5581e31ac42a",
+      "transactionIndex": "0x0",
+      "blockHash": "0x38f414a46e46f8db0a5983c25f21ec4d4aa82da6e718629165116476f084ccf1",
+      "blockNumber": "0x9",
+      "cumulativeGasUsed": "0x33d5b",
+      "gasUsed": "0x33d5b",
+      "effectiveGasPrice": "0x12cba454",
+      "from": "0x9a9a000000000000000000000000000000000063",
+      "to": null,
+      "contractAddress": null,
+      "logs": [
+        {
+          "removed": false,
+          "logIndex": "0x0",
+          "transactionIndex": "0x0",
+          "transactionHash": "0x56f46af8be545b53a1392d28f32d06666531f601f614b24fb7de5581e31ac42a",
+          "blockHash": "0x38f414a46e46f8db0a5983c25f21ec4d4aa82da6e718629165116476f084ccf1",
+          "blockNumber": "0x9",
+          "blockTimestamp": "0x6b161987",
+          "address": "0xfffffffffffffffffffffffffffffffffffffffe",
+          "data": "0x0000000000000000000000000000000000000000000000000000000000000001",
+          "topics": [
+            "0xddf252ad1be2c89b69c2b068fc378daa952ba7f163c4a11628f55a4df523b3ef",
+            "0x0000000000000000000000009a9a000000000000000000000000000000000063",
+            "0x0000000000000000000000009a9a0000000000000000000000000000000000bb"
+          ]
+        }
+      ],
+      "logsBloom": "0x00000000000000000000000000000000000000040080000000000000000000000000000100000000000000000000000000000000000000000000000000000000000000000000000000000008000000000000000000000000000000000000000000000000000000002000000000000000000000000000000000000010000000400000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000002000000000008000000000000000000000000000000010000040000400000000000000000000000000000000000000000000000000000000000000000",
+      "status": "0x1",
+      "payer": "0x9a9a000000000000000000000000000000000063",
+      "frameReceipts": [
+        {
+          "status": "0x1",
+          "gasUsed": "0x24a39",
+          "executionGasUsed": "0x24a39",
+          "stateGasUsed": "0x0",
+          "logs": []
+        },
+        {
+          "status": "0x1",
+          "gasUsed": "0xbb8",
+          "executionGasUsed": "0xbb8",
+          "stateGasUsed": "0x0",
+          "logs": [
+            {
+              "removed": false,
+              "logIndex": "0x0",
+              "transactionIndex": "0x0",
+              "transactionHash": "0x56f46af8be545b53a1392d28f32d06666531f601f614b24fb7de5581e31ac42a",
+              "blockHash": "0x38f414a46e46f8db0a5983c25f21ec4d4aa82da6e718629165116476f084ccf1",
+              "blockNumber": "0x9",
+              "blockTimestamp": "0x6b161987",
+              "address": "0xfffffffffffffffffffffffffffffffffffffffe",
+              "data": "0x0000000000000000000000000000000000000000000000000000000000000001",
+              "topics": [
+                "0xddf252ad1be2c89b69c2b068fc378daa952ba7f163c4a11628f55a4df523b3ef",
+                "0x0000000000000000000000009a9a000000000000000000000000000000000063",
+                "0x0000000000000000000000009a9a0000000000000000000000000000000000bb"
+              ]
+            }
+          ]
+        }
+      ],
+      "type": "0x6"
+    }
+  },
+  {
+    "label": "h10w4-g256",
+    "h": 10,
+    "w": 4,
+    "grind": 256,
+    "nonce": 2,
+    "q": 8,
+    "verify_gas_limit": 290000,
+    "chain_hashes": 435,
+    "expect": "included",
+    "raw_bytes": 2607,
+    "pool": "accepted",
+    "tx_hash": "0xb23dfdf839f2d19435de6687e269ab9f4f9c1940b2bf879048d0fe00a787dd43",
+    "receipt": {
+      "transactionHash": "0xb23dfdf839f2d19435de6687e269ab9f4f9c1940b2bf879048d0fe00a787dd43",
+      "transactionIndex": "0x0",
+      "blockHash": "0x6879c16dc80f6d02ffb43182c711390dba7a1c1acf226f2a03e0a0ca24256b13",
+      "blockNumber": "0xa",
+      "cumulativeGasUsed": "0x31e11",
+      "gasUsed": "0x31e11",
+      "effectiveGasPrice": "0x108168d3",
+      "from": "0x9a9a000000000000000000000000000000000063",
+      "to": null,
+      "contractAddress": null,
+      "logs": [
+        {
+          "removed": false,
+          "logIndex": "0x0",
+          "transactionIndex": "0x0",
+          "transactionHash": "0xb23dfdf839f2d19435de6687e269ab9f4f9c1940b2bf879048d0fe00a787dd43",
+          "blockHash": "0x6879c16dc80f6d02ffb43182c711390dba7a1c1acf226f2a03e0a0ca24256b13",
+          "blockNumber": "0xa",
+          "blockTimestamp": "0x6b161988",
+          "address": "0xfffffffffffffffffffffffffffffffffffffffe",
+          "data": "0x0000000000000000000000000000000000000000000000000000000000000001",
+          "topics": [
+            "0xddf252ad1be2c89b69c2b068fc378daa952ba7f163c4a11628f55a4df523b3ef",
+            "0x0000000000000000000000009a9a000000000000000000000000000000000063",
+            "0x0000000000000000000000009a9a0000000000000000000000000000000000bb"
+          ]
+        }
+      ],
+      "logsBloom": "0x00000000000000000000000000000000000000040080000000000000000000000000000100000000000000000000000000000000000000000000000000000000000000000000000000000008000000000000000000000000000000000000000000000000000000002000000000000000000000000000000000000010000000400000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000002000000000008000000000000000000000000000000010000040000400000000000000000000000000000000000000000000000000000000000000000",
+      "status": "0x1",
+      "payer": "0x9a9a000000000000000000000000000000000063",
+      "frameReceipts": [
+        {
+          "status": "0x1",
+          "gasUsed": "0x22aef",
+          "executionGasUsed": "0x22aef",
+          "stateGasUsed": "0x0",
+          "logs": []
+        },
+        {
+          "status": "0x1",
+          "gasUsed": "0xbb8",
+          "executionGasUsed": "0xbb8",
+          "stateGasUsed": "0x0",
+          "logs": [
+            {
+              "removed": false,
+              "logIndex": "0x0",
+              "transactionIndex": "0x0",
+              "transactionHash": "0xb23dfdf839f2d19435de6687e269ab9f4f9c1940b2bf879048d0fe00a787dd43",
+              "blockHash": "0x6879c16dc80f6d02ffb43182c711390dba7a1c1acf226f2a03e0a0ca24256b13",
+              "blockNumber": "0xa",
+              "blockTimestamp": "0x6b161988",
+              "address": "0xfffffffffffffffffffffffffffffffffffffffe",
+              "data": "0x0000000000000000000000000000000000000000000000000000000000000001",
+              "topics": [
+                "0xddf252ad1be2c89b69c2b068fc378daa952ba7f163c4a11628f55a4df523b3ef",
+                "0x0000000000000000000000009a9a000000000000000000000000000000000063",
+                "0x0000000000000000000000009a9a0000000000000000000000000000000000bb"
+              ]
+            }
+          ]
+        }
+      ],
+      "type": "0x6"
+    }
+  },
+  {
+    "label": "h5w8-limit-1.6M",
+    "h": 5,
+    "w": 8,
+    "grind": 1,
+    "nonce": 1,
+    "q": 4,
+    "verify_gas_limit": 1600000,
+    "chain_hashes": 4080,
+    "expect": "pool-rejected",
+    "raw_bytes": 1391,
+    "pool": "rejected",
+    "pool_error": "frame transaction validation prefix exceeds the node verification budget"
+  },
+  {
+    "label": "h5w2-q-out-of-range",
+    "h": 5,
+    "w": 2,
+    "grind": 1,
+    "nonce": 3,
+    "q": 16,
+    "verify_gas_limit": 290000,
+    "chain_hashes": 219,
+    "expect": "rejected",
+    "raw_bytes": 4559,
+    "pool": "rejected",
+    "pool_error": "frame transaction validation-prefix simulation failed, validation prefix frame reverted"
+  },
+  {
+    "label": "h5w2-payer-for-another-sender",
+    "h": 5,
+    "w": 2,
+    "nonce": 3,
+    "q": 12,
+    "expect": "rejected",
+    "pool": "rejected",
+    "pool_error": "frame transaction validation-prefix simulation failed, validation prefix frame reverted",
+    "tx_hash": null
+  },
+  {
+    "label": "h5w2-b-n1",
+    "strategy": "b",
+    "h": 5,
+    "w": 2,
+    "nonce": 1,
+    "q": 4,
+    "expect": "included",
+    "chain_hashes": 219,
+    "tx_json": {
+      "chainId": 99,
+      "nonce": 1,
+      "sender": "0x9a9a000000000000000000000000000000001052",
+      "frames": [
+        {
+          "mode": 1,
+          "flags": 3,
+          "target": null,
+          "executionGas": 290000,
+          "stateGas": 0,
+          "value": "0x0",
+          "data": "0x000000000000000000000000000000000000000000000000016345785d8a0000"
+        },
+        {
+          "mode": 2,
+          "flags": 0,
+          "target": "0x9a9a0000000000000000000000000000000000bb",
+          "executionGas": 30000,
+          "stateGas": 0,
+          "value": "0x1",
+          "data": "0x"
+        }
+      ],
+      "signatures": [
+        {
+          "scheme": 0,
+          "signer": "0x",
+          "msg": "0x",
+          "signatureLength": 4464
+        }
+      ],
+      "maxFee": "0x16345785d8a0000",
+      "maxPriorityFeePerGas": "0x1",
+      "blobVersionedHashes": []
+    },
+    "signature": "0x000000000000000400000002a4197d9e82862c2f795b6d6af8807cdbc38adaac9dcd1c4159c8be780d42c949f1060d8f386456851dd367de5adad4a044f1559b0d751d18883056a57562822577d96ed848c90819382bc8bb1d581b14f877fce5b82bc86b225fbf8789668505926c71a88ab7e400303a2ab0e5384ce9383c214c616dcf1bff41020e3b30062e18c88d23237b81149f21a7bef27a04e9df07dbfeebb9449f90cb95161363c7b19d097041a8eddd9ae97065c08fdb6c471530beec313adfc5b4df7a3254a4be98149b62580aefafdec6d45a7e857fc5cabb72adf8f7dd5ee523386756fc156592eae0e1e2b4d3591151b167567d0a3231a250a7835a38c8ae494a6db8d60813476a60c6fe01f0db41123b160adc7790a9f5138b06ad8ca96beff82b0ea5860bf88de0c8653a51e2ba644b2e5bd05673ecef6bd3d3965f32eafd36e06b650f551f4b0beff77efae4b55bc4a34369fe73f61251547451a44531561cc031cb772f7e063a0f989ab195013168aa909a8db97d59ea4f2705b13b59b310c519084d280988720294ed4eada9a37c27ada446c4408a037b273daa0005bab44058b6d3825d628f3952f26a516bc3a6fd70dd0e44d24d901066e136db3978c5d9d7dcbe6717e5e98998a624835ba83bbd81e39916adb4882dd49b0d645ad62ad6975ac04069e856cea9ae620dae6136e8d08fb8e34ccafbc4a112513925b1ed811d0c9aca7137433c0e6f8027fe3bb5524344db78142a2341f008668a7d4e52fc24cb158e54df8219f126b190386390674f82061f2c9dcff45ebe72b398b3cd7cc9eee0b653626fcab2ec04d1e78b955532bc037911a0c02e1f619c6d610d4a3c54f95bfaf974b740e4513ba2bf91dad89eeebeed4cc7a0f36e48397c324861e0d1a09d1a8f5fe17e22b1731cceaacec7d4f61cc91ec24404adec3a5a56fe7d5b9ac3b36c40ad68a1519d5410829a7a029ce2aaf7b2cae7f725424bf1fcfc9fdb7376cba846584615242402d9bf800dfb7113ea39b06b955663defa2796843e96020359c48113a836ef75de66c8f23ef53b54003a01b9ce935ba7680bebd091fdf210473d74913d4cae3f881a117b5bda8a93644a2cc9438d6a1d85e60b7cf7f754895eb03ceac616e69d2327e191882592af1def4151016fa19c5732619c40ab0c0f6ee5360c5db2c6321cf6f9736d93789ea6bc6f3a98f8eacd26f3aa24de97252b7852a4b12eea6520d0f798d04f29042279b1cb8bac8ecff226991adda49ce614c063ffbff260ffffcc53cf53e6e3b683d07bb59fa039311acbb97a6ea353e96e00e04f8dcffe2f0fc2bacb9d30aab60d0628748cc0c4c7242042e310b4483e16f5a37b6d7ebe017ae2bfdbe24739a2138d6748cb2a231c80b301311f034d8e9868fa5882b0e9f7215262ae1b1fbd9fd77ffdcdd5e76bc99ff6cce661dbcf8e6c7d685e0c3caf5fab5258ff80c9a8ca92513f73c242c0b720b4a659ff0df4c05851776f401ee0523c845b6d8943f86186a73fffa76e2abcfa6e23a87d7ed57dfbb5edc348e00dac7631a4dc3d6d16d156856524df9c4685c9537a5732685cd00f23522c3b9408506156167f4d8744ae1d92fdd048a5d1cfb9eeedfde52c8bace106da1625cc868530eda31e2b667fa0a5feaea04647874f416684a968d9d42fff28bbb1a22900805869bee89c1faa0426eb38a44207a7349899982e7b6f3d9e1ec68962a5967b29db28ca6e566cff38e63a168004b1f803e333242cc9c41352abc62f57038172039e2a532535bc4ab9156224436dd805ce490ac933ba62c072e1eee31f7ad82060fa4c8ee84af586212f90fd87405c8ade5b3f70e5d7e8ab9f81fad5889efcfed762ebc65ebdb32ec89521ba276b0116e09fc7e7b1711e0dd7508daed8c1f6a948d99c746d1318cfc7f5b41e6bbde33e6e0588cfc50faf09e25bfcefef1bc65053ad6eacb0e60e95b11952f8a5e4923dfa172b613f1616e50fc06fc2d0586e0e3b7832d072ea8db565975f69858798897f72701d406614c5411eebae8fa376177f261db7b5cca1597fa4c6801f8d15ee5c99077533ab38cbca5714b597a63b1433a0615058119e50a98191bc04af8c62d2cdb1ba4ed8f7e2797d8f8dfdb35f6c966adf600c8627815350dff590d2c36d6f6c81212f80e37b6f5e27b4e9848c4e45ba4034e1f19c689838424f4753d285c21846a0c1711b36d329eff348d62b528c8e2b1dc7f46c23b195f6b9308d0112f8a06842e4ea436034f4d2f8286d62ef58448b4c9b0c3868857250b8b8e507b05fde5e04b4d4aeb83ab1523b14a5abfb7ee139822796f7f10e6ba20997af8dfc1a66aabd2dceab7e6abaffeb645bb5061c6dc5a036559c6df310b79144c1b358ff015eafdc3fd8187aaf203680d27ef11abb9aa8f9db9e1b07801e78f15517320948d0438ce2fbe07d653f645155838e48be447412db07934cb84feb9f6cc65488889388c87906cd3e51e6639dc523ae01c67f0600e8eb9068ec24424c743b4097a099f8b7729fde71d86e8fc314a2e40ef698fba299c881b2d6aed5264f3b4f822eba25b300f58bae052c2a272f032d9b5854ddb73fc757b0a19d0d524f1baf416374eb4673bf0244cc2b210f746a66835142932c80a2942fc3bbeb1f7a6066b148e3897221685e3395f53c89a3c0acb32b4e27ea17a87cd2c1d50cf02a930acb56760783726827503e011979e66afd72cc9b83850a691dec0a655306b05331db3375d3a92033a5c942e9be10cff3c71e6151b06ff7957fa09433554fa3d0708667ac5fd6be90e71ed8bd0fc8b67678dc4aeaba9fc116b2b6c82dc207b7b4da2ef7cab8ca2d5f38b8c0040025baa99ce9432f8bc851758f0bd6bcf0e27da98d870d5280d16f19efe3e5accef2999236051efdc4940df4b95b8cce049ae854d9d8891c428036d7e788001f63822ed4c4add1d60a112c2f95ab19c93fcf5deea6225ad03d00495d26561a0232f427ca9e368a48306cd156dbbbb69bed5a9b08463b728a63f6aa959302ddf2dfe023a30ba3aa8743a5563e73949d5354b15446686cc88e715c19855dbeb8ebdb48f69b1a925c38b3eae165ef7d5beeb2a9c5c6e2e01f87b610e785345946d3eae01f0c2fd31f226e7025934d9c5f0ee5ffa8b53d3fa649182f55b253a6114fc998ac10e1f6a1b699bbe0cf03ac133b99f3830a7cbc9b05930dc15f452ca0d370b0f06ceafbdced5f53df72831ca165a1355268f37a2f6714f158f581cef81e69e016efa95925ad7d26283823a6f223af78f0e9f4a7618cc98de6b534d098b7a1f38f45aa153c794d0ae3a20998e19ca5813def8264bca88c02418068681c8ac9d46082650e152efe1b4ff28aaa67be669609dec56fbd1c2dabda8849e85e796da460686d0a412433aca3ed6945005ffcd38a36f573eda341ad800ba0260d38d17155d989ebeaec77935e8a89b407accd7f7068d48b81d68f6a52db4501e71d054ebc060fed33cf598501c19eb9ae5f8fda62aafb70120bbb2d8dc659197a1e9ea55eb1c7fb0c3e80ebc78d91556821986d279ff1685cfb9acafdc91144fb737f9402f827790c55413646929e485c9f17863208f3073a4299b5d97e94206a47eefc21d8c808f559f33efe5b06f0ac3d70d5740eb025086ad3d3850458c0aefe154c7936f6b49d4f29f8b38708f73496b81c1d6ee418bb7bbd2d62e665078b35d8304da920590291072b335260208d3947bd83996ed9a5d8b8f682530663387064cc8855befa7c6465e6ed05f66623f6ff9d72b116f3f355506dfd1fdaf6a41ecb626ffacffbb596109dca8cfd74bc99105129e9627083f29d06d48fe8171206ee8df501cea33b0236fd3cba0d176afef813f1057cbaa8f35ec3f843573888f035d44c9587b8ea670544231673ad31a54318bf7c023f8c5cacc09845079d24be8e4fcbabfce8a3081c0d86812f397521e42d8af38c6a4c6705feaa617e1f6ff30b732d4eeb38ca603c1375704d4190bf23e99ba0087cbdf8d1d7efb4324842279506d448adb5651d1cd5a8170df8d4eeed35eab6593a3154b9787d046d1e797e57cd01e625c93f721e54de5ba840464e717b53cf8390d773910271ae4eb963efe3bebfe2a48543c991bf90356c068a2cbeb4bd99b357598c2f60ae9e6722f231f39a6008c077ef907d9500196de82752a19c4cdf7a3682da9492e612b9855e187872153c3290bb0163979c566fc16c807818894c51cb169c8d28afa929e8b9036bdb51a6a9095b76ffaed9e9044059df28629f8120d7d6cfac34265d62099a4d73d633805baf564f21aa3852958990022eba184c60ffa516db5ccb3c3fb7717bf3d018ea9fd0f330078a60dacf41854023d59215106ee9bc759bdac5a39a3b93ec1e2f6a44eddc7e08b12573eb556920d182b7f8eb1abe60b75362c93523de42ab0ae6cf0ffff6cc79f3b7f02c480172dc4fc38ce334d4960318fa3c92cd2aca86a194a1ba63c708757e9b9769c288d8f82040e434b21aa83337092c668055fb5363fef79ac47fcb832aa830109c63f5dc51564769b953edfabc72b67d581028520d9bd2acfd61976fd689fd059bb6f270b713501c1834194ce4799140abf44f87d004d10c81e2f001beca9abb56718e27b49b61fdb507ca37a17c39e4d9474d61aa783dab28e05cdaee412e35871282963a868645c2645220d17b8b25901a88910ce1d6dd7fb6233ae41efab7fb1e06718a10fd2ff2be58c1beda228465fd7dad076c1442c58d7268479a273b2139225e507cdc4b9ecec30917c4b7784f9ff8239dfc646b03c03f4289d3f267494369e9aab5326bc1e41d902f693273c2738c2c34fcb9f7a91a36efd1a7cc612dd9c686f5b1c21b407bc5ce9fdff97145b3bca276612e17ec505231a313383369703a04059282efad4e84633b42b9f30efdf1093d531171f8844bba57367d09bdc7be0c294ba6670599dd72989a5cc2e342ffc359ff93024af6ed79e4267267dafb31bbc188eff30c75dd0890235498f44604066d5b2d6539c4e354faffd798ff164316ef217552615e05cd4f72eca1b72836d3f8390d5d724efa833d2894436ea84e172aa85b962950d8e914223dc524b764a6f969ae20710bd52bbd10c9eb4a3ed8b30fc7a7b1e6178befeb9745ac2ed4e44f0869c18de7f7efe462ca4347b47cf71fd831582e9a3df3523d78c10a46e6d7bba3d9c30057ac6755d5fb1ca0af69fdc23f236a00db47e96009ba4d0edb4c9cdde806ad1d436b7a867f5328c6cd4d3647b5018bf5875cb8c0fc3b68f87b63eb6521959f99cf99f81665c15c4ed485df5b9d6539bd30959256af17250d2d184383fb296e54dacacb8bc5e57a04a3cf425b188b50ab73378cf10fec5b9aa9eb0e3c61def9b02606bb749668d368d9a370233906d74e1cbb1e7badeefb5e687185f3e21f49ec57ee9f2ccd48c1bdebb3401a3b982d995b6eaad5c29a9ebf639038d294bfdaf0801a699de56bec4f58d1e06199a85dc25eee926b96ae437430ee9b785dee8ada56d4497077abe755f1a89621f9513be6dbcbbb69991152708f64ae7b3d8041df6f1b752211d660b2f0cf4d7ea31c48030bb5c1848ad40b0db779814208719c87d1dc761d3752e00596b36989303432c2c06ffcf6c169e4327c62637edfc073f8e3d291804aaed66ffde23ee7c7270eda0257108e5e4c8d6668e2ee0bcd913bba207a1a98ef1400c1e9161295f786b52602ca7bed8c50c674aa48e1d4aad8f3a683c675fd2291fb2215bb0d79757acd5e1f811470dcbbe7ae1b906741c42bb1bcb6c374e2f391d5f09bb2f454776b74c59abd6a661ebfd9ab2bf583972eaa821aff1175e94100e3fac9984ed7b89cf25980c97053d96ddd4cd460dc1c49c86880123fc3e8ef346af044fb8de360c4c71770391c267dfe5e4b32450bc7e13f47f289f8293e1a07a5062e394467a38cbadf04e4546cf2bd5c33398ce3ce523e8a4001f4517b202efc5142c582f634487a5ae9b46b77c31bd2c57703d8d46de14b2bdbc602bcadb550193cdf609a41a8244c616f7cb6d8a30e103d1155153800000005c4af4790982b70bdf9f75b5bebf0244d42ee845974f28c074b97095b58783ca3391999e8ba873cfb381ca67e7796a48949aea1994882bc097aea799fb2c763006d660b5298061d63c6254e27a2bd27553fdf2599a1050d94539bc64d8664b6e823c29ad007fd34236adf89a101df974a251c1a9066d966c94a561f71d364cb837d19566327693d1bd8de4c5e570de081c50ef4f42b2031a21c0a5c58c89e2cfd",
+    "pool": "accepted",
+    "tx_hash": "0x3e05965bf89afd2e59b1151956956343ee80bb84146cea57ba342c34f41f3d17",
+    "receipt": {
+      "transactionHash": "0x3e05965bf89afd2e59b1151956956343ee80bb84146cea57ba342c34f41f3d17",
+      "transactionIndex": "0x0",
+      "blockHash": "0xa980d3f471b9e590bb7c521f6dc09a65b201f59108a3b9c23bca968320e13a26",
+      "blockNumber": "0xb",
+      "cumulativeGasUsed": "0x4ae6a",
+      "gasUsed": "0x4ae6a",
+      "effectiveGasPrice": "0xe7e18d9",
+      "from": "0x9a9a000000000000000000000000000000001052",
+      "to": null,
+      "contractAddress": null,
+      "logs": [
+        {
+          "removed": false,
+          "logIndex": "0x0",
+          "transactionIndex": "0x0",
+          "transactionHash": "0x3e05965bf89afd2e59b1151956956343ee80bb84146cea57ba342c34f41f3d17",
+          "blockHash": "0xa980d3f471b9e590bb7c521f6dc09a65b201f59108a3b9c23bca968320e13a26",
+          "blockNumber": "0xb",
+          "blockTimestamp": "0x6b161989",
+          "address": "0xfffffffffffffffffffffffffffffffffffffffe",
+          "data": "0x0000000000000000000000000000000000000000000000000000000000000001",
+          "topics": [
+            "0xddf252ad1be2c89b69c2b068fc378daa952ba7f163c4a11628f55a4df523b3ef",
+            "0x0000000000000000000000009a9a000000000000000000000000000000001052",
+            "0x0000000000000000000000009a9a0000000000000000000000000000000000bb"
+          ]
+        }
+      ],
+      "logsBloom": "0x00000000000000000000000000000000000000040080000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000008000000000000000000000000800000004000000000000000000000002000000000000000000000000000000000000010000000400000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000400000000002000000000008000000000000000000000000000000000000000000400000000000000000000000000000000000000000000000000000000000000000",
+      "status": "0x1",
+      "payer": "0x9a9a000000000000000000000000000000001052",
+      "frameReceipts": [
+        {
+          "status": "0x1",
+          "gasUsed": "0x17b18",
+          "executionGasUsed": "0x17b18",
+          "stateGasUsed": "0x0",
+          "logs": []
+        },
+        {
+          "status": "0x1",
+          "gasUsed": "0xbb8",
+          "executionGasUsed": "0xbb8",
+          "stateGasUsed": "0x0",
+          "logs": [
+            {
+              "removed": false,
+              "logIndex": "0x0",
+              "transactionIndex": "0x0",
+              "transactionHash": "0x3e05965bf89afd2e59b1151956956343ee80bb84146cea57ba342c34f41f3d17",
+              "blockHash": "0xa980d3f471b9e590bb7c521f6dc09a65b201f59108a3b9c23bca968320e13a26",
+              "blockNumber": "0xb",
+              "blockTimestamp": "0x6b161989",
+              "address": "0xfffffffffffffffffffffffffffffffffffffffe",
+              "data": "0x0000000000000000000000000000000000000000000000000000000000000001",
+              "topics": [
+                "0xddf252ad1be2c89b69c2b068fc378daa952ba7f163c4a11628f55a4df523b3ef",
+                "0x0000000000000000000000009a9a000000000000000000000000000000001052",
+                "0x0000000000000000000000009a9a0000000000000000000000000000000000bb"
+              ]
+            }
+          ]
+        }
+      ],
+      "type": "0x6"
+    }
+  },
+  {
+    "label": "h5w2-b-n2-half-cap",
+    "strategy": "b",
+    "h": 5,
+    "w": 2,
+    "nonce": 2,
+    "q": 8,
+    "expect": "included",
+    "chain_hashes": 213,
+    "tx_json": {
+      "chainId": 99,
+      "nonce": 2,
+      "sender": "0x9a9a000000000000000000000000000000001052",
+      "frames": [
+        {
+          "mode": 1,
+          "flags": 3,
+          "target": null,
+          "executionGas": 290000,
+          "stateGas": 0,
+          "value": "0x0",
+          "data": "0x000000000000000000000000000000000000000000000000016345785d8a0000"
+        },
+        {
+          "mode": 2,
+          "flags": 0,
+          "target": "0x9a9a0000000000000000000000000000000000bb",
+          "executionGas": 30000,
+          "stateGas": 0,
+          "value": "0x1",
+          "data": "0x"
+        }
+      ],
+      "signatures": [
+        {
+          "scheme": 0,
+          "signer": "0x",
+          "msg": "0x",
+          "signatureLength": 4464
+        }
+      ],
+      "maxFee": "0xb1a2bc2ec50000",
+      "maxPriorityFeePerGas": "0x1",
+      "blobVersionedHashes": []
+    },
+    "signature": "0x0000000000000008000000024ff15ebee31b645a2cae893373ae5c3368e0bc50ab6da07e36a11ceeae16ee1b4796c2c245329a36284d601d408d66bd23e58b370466de0d1e31ef2cca2055d75d6d4943fc5f226c8e40f3e42f34f3c81070d92e8fc046d92dc28a29488137e5b0e51055b2080c5e3e754e2ea45821fb9a3d5de8001aecbee8697bdf26154b68fce107c200ab726181405770373b3a0ffee2b8090613070961028cfa313677292c2a4c592cab733c528da306ed86f95cf7bedb35df7c64bfbaf734ebccebfe25cbbf39b480974fd9d5e014280b6838e4f1cec5c6b65462d7db257aef2231de17f728d4401a66908b0170817b0faba90bbcb429e78e10676af940681137282f4df12fc99ee22d2f947a3249f3414dedc8010e72f4ac96bfd9c96bc83821fae578329d63c4e0dd95b4207fb2f15efbac58f7a56f8b40eefb71ddc0bb56cee7184e763c17b7de67766fe24a9078537e6534a288611f40747c3eb034da1b78c744d5a736bd7fcfdcdd5b614929450d851075605631176f98a8435488042beaaf87163bdcfa4adf33b78557de0cf02f0cb9dc92adaa2371e92e496b154edba07303ab43a78c710805d91d3ee99cffdaff60f5bb76776f6095d9ab2ce137475796b47d50dbd22eca1e6a3969204dd5ffa3cd1c3b93c984f043a5d0090094e0df99c2c27a0ec1b837d99ff5540672f93e001ca68fa15d3ed47c34fd05be98d36834336a39d2171ed9fad9b929dd7cce456bde41838438099e189748296586c13eda836513f8ede78501f845c7b26291da60445dd14a38aa4e8cac2e7826f1142389deb383838040b1d38d7c3b9d40f4206a6cef27741cc5d66d10b887256112365118df1871d05c2f4fb6f638c82add232519be2e694b5e10f9b8346ddcaba6452e567df1f1bf258a0ff38facb705cc01f2c57cb399d4bfa9b4bdb5a126bba40381dca2909b5a34c797e03b00596a0e961d96767758427e272c41873539e93146ed57eda08384389df4ef04603878f9fd61ca67c6d92993f32a345c1f7d0035c44769f89c063d2ecc5c04ab2801b2b35f1dc82d147ddbb238f119310e34682336e5bcf824f95854127f4f3390ee3f0d2b61ca3fcf957a13b7309c2c442af7871619d0e8ffd77e8c1f1fda3058029e0986643211c72332a3b4ccd66dc97e553802851134b7ceca0c2b3cc7b48e2555d4768ffda9d114a40bc08687ff2dda5d453e7c7ede6d87173c7c34b50fc0dfabc6f5ac7c2b0c4ea47a1252bedc8fbdd0515d6bf12d212be2a84750d8a2da2733a08b026e8cad41a40e1e8e22e3cb739fc5e242bc53012d1a87d32f38ec88e863bba69ee2c0598c03949bb1a39bb0b1a691eb0e4c0d6dc188aa78f8f89f2cea58bccd29a401437da2824edc99927848f6100403748c2f0eeb7cf9cd00851ed4a92e28dc88e022e8dbe40ddf7cbdaecf56787cf34c308b554c432260b0bd915a3850efcbcb608d30e822a53cf9a2fc921f10e28f0292e1c0f0fbdf740a4b186aa07853588875dce2715d007a05fb2c8e757af631b5a92735d68aaf0c5dcd9596cfc6758ed421bc7625a910c7f863b0d6c21a4949805fe7ca1a3918b45aedc7abe2c38243c6fb6241d410b921f5f3825ee0b20b364fc56ccd3ea6793c4bae68b70b48991f351a27564afa0cea41e2f0d8dc9c833e14f855f92afca6a84b865333cdbf6c5223c869d5d6850d796688d82dbb7dd55b53b5b81bf67427ca40f5d2f70cc8ce09f09135bf616dd541e0e1e9198c6c6b01dee2d0574ea061621759755828684785b062536b4a74b3cab88ea0a48fe394d0b56a88666eb76d72972bc91050b2573db0af61a4264723af845602c9549c87fa4b20052026df1fb80c73870ce71a1b32171b0d1e5dd5a89dcf23257a9f4bb26f0e6ad91b4e9260dc2a9e7d19b2d90c3a3a97743eb6ce3abcd6a5437e2a0f775a002336fa4d0dc39c6895395829738bd5000bb2bf17624ea076ed0f6c9714234fd4005752f3bef27c6dd37ddc80053f50d9aa2ff74d9f913e86643523609dd28317256ba92b78c6f4a668978a2f0b4bb982c04e6acb483be007bc607176c6c7fa444c33b52fd597216adf4210590792ffcd138c5bde3f15e4306ea0b337460fc2b3eaa60128917e1b6f5af753931f57606358a98e20515d0d094303f5d41815c50d3c76ec756289820f86ee48bf950765b892a3a2bce3f07e36b8d1c5eb6d72a6c972abd8117ef2df00fa908f20784463e48795b0728428605f5cb419c0e5b2ebbed15e3b2cd5bcdf256a028bb0249e73ac4563badbb1ef233c67657487ca4ef7de43d63201a14ad8cb5b261cd0ba42d850d5ff1d1dbd863dcef3a52d3e55f0b05dd01b6e1bbd4c4731ee356cb4d6ad8060bb771eaacd2bce43d52cf9a5f7fa186951b8faf9e22b450beafbd272ce7b2b0109e2c52df722ee0fb355c38f3dc719c0b9798dd315732987e8ae891226b2b728c74aed93c88360090780c18172f2d2715ac3bb7eed4570f65762b98971aba4c551686fa2d49b5011ad6a179e72bb64f47ba490f68b8390707f516c8290b641290b632a6eec4e6c3e2bc84f0aad6fd13e755fd91d9622495ae1b1446a5d13be3d8d1e4a647d3de51ea465bb6507224d8c35913013a95f1fe52e12f70d97cbc3fd27e1461e48b90f4edec5aef836675d41907627225b2a14d26094a974369b37f6b5952e128434785dc1ee7bd927a96d5049331810a82b48be4977cb1876cd6ffb3dc2c64b750d90c0bd6bf986c2663f42e4fb74c9bbf13f279bc6aa3961e23ff981682f606243dbc34e16db296f50788450c9c3623263c39eba7d09f2d543d0bbd1e7c82c4329e51630cb05f4c077b01b59cf0203ea598bb26cbdbca23ebfe37b7d97ebb4d34e213e8ca943881faa0937aef10c8f80ffa3075022896ab1ad4c6ba25c3a9340cbc4157a0d77597dcf10d8cc6dde5f3fcb4eca72a862a2fbba45a3b357b164926327a8f5742eecc85abc1f40b230abe7a83b30d439f904651fa3f29d1c7ada650c0a886c71f896b4892a83273ea8616a7cc0398682ddfdbeaba588b091e9abd94ea72a25796872cb3f9972f7ba821db726f83c009b3ed37fc14e27754bb1589f6d884bcc71985baa0d65163056b15040e6a723257dd61ac0ccdf526b2a03d64281a8b3ffe267165547b08d59503be5096261d9ac55fc88d25219be14578b47bc3bcfbb26c2a496f8a1459079743d3769d7db3c1c25c8a414694695dffc2f3185e3821d7ec7a2d0dc026c25a3a3fd61a966ff8b0d617ff7e9e75787baa1ad3ee631882cf8e0fd933f9797f52bd643f63d2285487eedc96550bc9616f1b3ec7371d6cd7c22bee4993e919da8f750f2801b814cb3a8f2f7dd016c7fe0a0bfef30a463250bc25b86a799d134979d15d6f4e62da1a12545455d715d0542e58a575f564fe4228f25dd2694f6492cf47b1d123492bdc9469ba7e481202ccd651f30a24543630556ca58e3910ac94a5ea79fcf87477649fe5eec6a790d5fbcb019640176b4be5c788d42ceed4ecfbc887634c78dcfbc5958e95506513701447c3d5ee670a9e2baf8bda6f75c32b0402b118afa26acd1d6888816d15803d9a29a2a835d9fef65c13188dd58cfc66ef4aa583323009e50a519a09deb0e696dff31560fc06c4424f5e8a2b7aac17f375f1a7000162085ccad63a30438706372dd5653ac29cd954f06fdb2711a8bab8ad21a74670165d0dddd78e08b2acfe548dd2fcbca48ddd6082d1db935a11cc92317733fa728e4fe5638bb7459ba1aa6dde5387d9317ec0d7869c649ce331de718e19f1efc9dffdd9b34c09d8847e711157a757a24c65cea0f3f290f6a2e7c7cca0a7877ab7b6e29709d4cdf81c7f6a568c37c034c34967ddb541e6434f5ada0228032e5a1943acbecb445295836197ffd34afc7c50c2ba7109afb801a042d301ffd517ff0bdcd54f48004ced9fe727d054f27923243a391024544786ce47e300463373b96736f8aa84cc4d3dbe25b92b93acb752b501c4b75d0573852fe3e7be69ceac8028616003d81fb95aa4d6cd1180c316610326272ea166aeadf07ac62a0918830500d59df501e6e9cfa9ae4f7d6ccc59d3f02dc5c69c9d2deda562d8431328c8bbf4ef0a9a8ec0d003d6fa16b5d1a429fc5eb5eaaef4d1e684f5591204809968e0f3dbac9934b964e933f7f1522356ca8844bd67645884fc982d201e16b5a420c07ba9e0ceeac11ec5d44d822ca8a590991154e47ce6d7e86115a9f975c90a7237d747edd4aa55c3e89e4eb4f79b80b84086f168aed5d9282ce90eb0a6f77467007df22f538c82dd077110269c6a0c3813d90e76ab948fad54002f8c53cbd19d3dd615f3a5c33de9a6a6872b8fb53220a4965517e65bb8c1a9fec2c6ae746fb0eaaa0815f6b29eb8e857d28b92c7a9f76f7b8b58bb5b9270e42f36d8d7512f3083c639017e38845dcf60876a7b5a7b8225cac5b452537cb9d39177b766b438c2c30985f625b8fb982622c4117d852b192651d67983157986b4fbfce1ffdb879963101cc3676497f1cc764fcfe6411b1ecc8b843a38cec1b41ce808409db1cb943a6f32377afcc990a067bab28d4f524a4b0efebb8c41fc1e9eb643bf8eba651b601f531ba743043e658d46bbce8d3dff4b334c0b1f335cc0d76c4cc3f5ef873a7a8554b5611318d19dd02eacebf570a936512f53876b6c3448ca7b765dfe755b9d37b28252928fe3c3e2db9f190992157f3f64466ec1941bd2e3df40243685d4d9d391c3c71f6d5c07bdbdba046bee3dca04e3c27025fd443f215ab24658ddd60d964bad6e618dfb658ccccf108713c5db975aef0019d9f0fe47e19924c7b7251696abb4f2f543d5a6c73e4a54eacf290ce2d474bf268b8e0184d1b25ee11739b66f08ffc16dd508a87c4b5865434558b0aa9d461a8a4f4d43e44531c85f216b1f142b41f69576cef401dcc415ab44a83c545961eaa33055ca9d0ef2018830193d5b27a9fddefbde12f1713354352f9fe897f0d75d8ac1e4c0af2a1a8ae15e020dc02ce14cf091657b0de2b38dd58135bf7d2c7140f8d7b955fab8a3c964f4921e225fe70c306e4a1b97b3958535fe7b052ca19c73f836da1860f3bafd3a139ae686fd950ebe3b5948a70d11859363926d4d557b330d885e27426e50b41d35f10b1b9614edfed5301f0447d977fe588d3ae09f630c3a32ffe876aab0d5850aea7f6099e5bd9ac36046823dc58fb0336f1c81e9b3be8175cea7e1c1ed9e2ee97a4d05e19a44dbcddfbce71bf2ffe28b38000eff0aaab5b55295f1b274f3ac99754e1b06039c818ca4cddccb5c6cefd79c5105ef199eed37e47b1aa26f1719b9021b1489d1dd4acd2a80654ee8412ac0ca6a1c63c5db4e73567860205d9ac142cfe52a56d46eadb5c34718f0965dc78edc89fd5ba2e5a9dcdbd27d422ee7d667b5f0ed3bda1e4f2c3cb82f6209bff55a3c6aefb1aad10dc9dfa9b6934298d1ab3a655032b0f5c7308f6f3d2f04b221f245d19d4b3c65fe1868b2661cb840e6becaa499f1ded423fa0a18fdcd89b35334650ed2a847ddedf79532cb27246ac9045603fab1268603317e5d4c0490d7c6c567c2a3dbdae63d0ce3505f8d43310f31013e8920ad4a7f9a4af99a9be9e3df77605a0d79c87e08bb2fb8b1771778d889b5906be62e94675e6ff060a3b2abac0e9670e1a5da9965f24ecead86e3a7fd4be66d0189012328c19b5a7afe1dd1762a3f347fdaa29ce3625b8a599465e27dbd0b0ee23a96d821c3280c62c9a7bbb3deb25c4185c185afe83aacedc71352fb04679831a850833391bf2265f6cc7823c9ee5934cad817da6b3990d359aa01640f922388efec10e66c16f2e96b4fa499f083ef0a3f07b6da1784d3df57c002b583a9b0f9f2eed28c803b59075e3a58b06457d14c7b68cc2aa669897d1e8cc479827674c082fd8a0a639df6755bc9945f886af9ff4b97f4bbddda4298e96911d16ba93d653e2fcd28029db7cc22499c27f0c11a76c0cfd63095842dcb8310caa3a6335edd69e52ece97c6e53f70f5cb9baa3963a72bbddc2e9770ff4b49557fb569a0000000575a36341a2ebb74d99bba88e655cdc2c3b1eb1b17b8256c3e1970ea756820b5cee66f38d18e7b5a0eb40090701cbbca07d3ce6af48c13296684de7b2b02b20531ef28589f825dd23f4eb03a278da0f1620be60bc49088302b38f08573949437ee6c610f354470edf5f0366a74bc9e320894179d82f4a1f6bbe66f7fbbd656ad67d19566327693d1bd8de4c5e570de081c50ef4f42b2031a21c0a5c58c89e2cfd",
+    "pool": "accepted",
+    "tx_hash": "0x4d6291a27bc1ed24c894328fc620232c25cd59c16bbe02e495e41bf86d6ebe66",
+    "receipt": {
+      "transactionHash": "0x4d6291a27bc1ed24c894328fc620232c25cd59c16bbe02e495e41bf86d6ebe66",
+      "transactionIndex": "0x0",
+      "blockHash": "0x06e39636fcf0baf317d7f4e6b0602d854ee410180396d6915511fec7175f806a",
+      "blockNumber": "0xc",
+      "cumulativeGasUsed": "0x4ae6a",
+      "gasUsed": "0x4ae6a",
+      "effectiveGasPrice": "0xcbf4bc5",
+      "from": "0x9a9a000000000000000000000000000000001052",
+      "to": null,
+      "contractAddress": null,
+      "logs": [
+        {
+          "removed": false,
+          "logIndex": "0x0",
+          "transactionIndex": "0x0",
+          "transactionHash": "0x4d6291a27bc1ed24c894328fc620232c25cd59c16bbe02e495e41bf86d6ebe66",
+          "blockHash": "0x06e39636fcf0baf317d7f4e6b0602d854ee410180396d6915511fec7175f806a",
+          "blockNumber": "0xc",
+          "blockTimestamp": "0x6b16198a",
+          "address": "0xfffffffffffffffffffffffffffffffffffffffe",
+          "data": "0x0000000000000000000000000000000000000000000000000000000000000001",
+          "topics": [
+            "0xddf252ad1be2c89b69c2b068fc378daa952ba7f163c4a11628f55a4df523b3ef",
+            "0x0000000000000000000000009a9a000000000000000000000000000000001052",
+            "0x0000000000000000000000009a9a0000000000000000000000000000000000bb"
+          ]
+        }
+      ],
+      "logsBloom": "0x00000000000000000000000000000000000000040080000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000008000000000000000000000000800000004000000000000000000000002000000000000000000000000000000000000010000000400000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000400000000002000000000008000000000000000000000000000000000000000000400000000000000000000000000000000000000000000000000000000000000000",
+      "status": "0x1",
+      "payer": "0x9a9a000000000000000000000000000000001052",
+      "frameReceipts": [
+        {
+          "status": "0x1",
+          "gasUsed": "0x174d6",
+          "executionGasUsed": "0x174d6",
+          "stateGasUsed": "0x0",
+          "logs": []
+        },
+        {
+          "status": "0x1",
+          "gasUsed": "0xbb8",
+          "executionGasUsed": "0xbb8",
+          "stateGasUsed": "0x0",
+          "logs": [
+            {
+              "removed": false,
+              "logIndex": "0x0",
+              "transactionIndex": "0x0",
+              "transactionHash": "0x4d6291a27bc1ed24c894328fc620232c25cd59c16bbe02e495e41bf86d6ebe66",
+              "blockHash": "0x06e39636fcf0baf317d7f4e6b0602d854ee410180396d6915511fec7175f806a",
+              "blockNumber": "0xc",
+              "blockTimestamp": "0x6b16198a",
+              "address": "0xfffffffffffffffffffffffffffffffffffffffe",
+              "data": "0x0000000000000000000000000000000000000000000000000000000000000001",
+              "topics": [
+                "0xddf252ad1be2c89b69c2b068fc378daa952ba7f163c4a11628f55a4df523b3ef",
+                "0x0000000000000000000000009a9a000000000000000000000000000000001052",
+                "0x0000000000000000000000009a9a0000000000000000000000000000000000bb"
+              ]
+            }
+          ]
+        }
+      ],
+      "type": "0x6"
+    }
+  },
+  {
+    "label": "h5w2-b-n3-above-cap",
+    "strategy": "b",
+    "h": 5,
+    "w": 2,
+    "nonce": 3,
+    "q": 12,
+    "expect": "rejected",
+    "chain_hashes": 177,
+    "tx_json": {
+      "chainId": 99,
+      "nonce": 3,
+      "sender": "0x9a9a000000000000000000000000000000001052",
+      "frames": [
+        {
+          "mode": 1,
+          "flags": 3,
+          "target": null,
+          "executionGas": 290000,
+          "stateGas": 0,
+          "value": "0x0",
+          "data": "0x000000000000000000000000000000000000000000000000016345785d8a0000"
+        },
+        {
+          "mode": 2,
+          "flags": 0,
+          "target": "0x9a9a0000000000000000000000000000000000bb",
+          "executionGas": 30000,
+          "stateGas": 0,
+          "value": "0x1",
+          "data": "0x"
+        }
+      ],
+      "signatures": [
+        {
+          "scheme": 0,
+          "signer": "0x",
+          "msg": "0x",
+          "signatureLength": 4464
+        }
+      ],
+      "maxFee": "0x16345785d8a0001",
+      "maxPriorityFeePerGas": "0x1",
+      "blobVersionedHashes": []
+    },
+    "signature": "0x000000000000000c0000000200393ea7464573aaa2df21518c3260d17d16e62ec699dd5086a6278a7b538020d8d2d833c529a5ed41e280d54d8f73fe3a71941b2d8e4f0749aa8cd3cac189c84c1343b90c9855d2e8d4e7e74aa96bf578711e46dfeb26a0beedb0d449b70735269d9f5622a305bb11038126619042e13719c8ec1e6b959cacd824eb27b8a3231c983f25b6b4478ab9d716a6cef2288991dadde909f53e4b21a3e0b742a7c2022a959ee6f5aaca69c94c416e4c92793f0e7eb122493f8670955dd644984b94c63015daccd95b152800645cbed1af316686a1991c63ae84ccecb23cf599155af44f272d585a41c30a5631ec000c1f54b91d3dc4a381b88c17c0923364e7d87e72f337138ec657336573386ec38a8021fcb6144dcc517542bf1f9c5147511b14ea125b23f8c16017cefc6127d6749820e243acefdd564a7ee339e7dc68e0f5e02368bb7c750c4bd7599a08a08cb7d88cc89a2549352d35afa88861165ad2cbd53d1b81b584a3655f6cefe696e7db979db8e64891e3ca4a80dc761ec2e9e4a0d80c1bef3921a513637e6e46fe0d31f134d0253507b2b0fad944f8e712b74da8dbd8e28b2f9840d6ded334f3bee790d10f920be3343bdc934e3577b7a7c07a8ebb9666ea8fa9b7382fbdaa68f7c24f610236c819c29f4899cd273ac5fc5384c75ff8c8afcbc526092c1c19a0160778837432acb430c2e5c518d584485172632b03c7fb5e2d29d0d4db6143c999221a7453c1db215ca40d1da920bc0c0a699f6fbb35536b0da1ea4b7794ba87dc54224910b8ab0ae4d5369e672b4703fbd7647410d2da94088c60ab439927b66d175441cd8edc2f52b61af30c1f5cf1e717f3e697cc63250c488abf63f92d7e1532609833a5524d51dd9b1943c85e08507dff5afb5e7afb5a6f872c236e3ed3e9d1d9421040476d8137dd91df49ff5bcdcd17265185407b90a133f9c7b9a90052ad57900c41db15b29235d349683e93587ae69efc82979f69e843c362348e4d3174701aecc1c799f30f6054f5284b29519a782e062ace8d031a4ee5a6e867db449197e075a673a20fd754ff94a4dcb5c06ca6278eeab1d08423bd54c72a389b505e971ad84fc349130bf141f97f14db3efe334a91cceb71ecbaa26b8836ea0cc5ef21cc9aded15b8a0619bd614bb1927e1f12c99eb97e691fa0a467503e3adab23c2dcf6c5d359f5cdee480516d06f21f287e8ac19d715e0446469e0ff9747a07337cfe6c322022ce3b1860f8be7c1f7970b11cac45e71f80653a9176ea2fdcaa6a42249313f62e95e2e94a04bd0727660fd75ad3222ffdc554ba4b4778fb6f99a343e872d979fc38e83a438dfec3c6476fb3fc3ee3db5cc77d32258379474a6690a2d339fbcc717bfab1a88f2eb1db8520bd40bc31f7b9549bb32aa9d2b79717787f3d7379b9b9694267628b2fe37ea4c26fc71c9fcd2f74fddabd1631565de058fb794ec87468cb5a20d8320053b8166371ea32ba69949b82e8834ee8d89f1b3a65185ad3d807871e75581e2db4470404ae61c5f0edc7c6666394c52190ffcc06dbfb5f13ccfd27fd478297ea4e484a1f36da1a151e7a4063b2385e8c74b2e61720572d794f6d04756a8888b3e78302cb4f76bf08027c9d812e2cc1cdfe2bbe27a0e0e69d328874ded8cf11d1f5445bfb082bd75ce049603d9a71f9335ce32fe827c1ae787fbcb2044cfe9d3421043d47ba26b5171de1aaa41bbe9cf1fbe449f89ac2fd49598702c9f015be9223c432b7713f9c061609050526288e7eefc633bf19920169fbc618c35e3551edfe8c0540bf2f86c8d457fa366bd6f2ae0993d753650a83488360eef1b5aeb470f0cdfdbc479bc36943579d4f4a5fe468a18ce83def96fc2b1062d958ec4f0dfb86dfdd92b0a7ac91e148318b9e154d2127222feeffe9f2a46d9eb9351d4c0c7bd2d11e5f4cbdb42037d66e9035476668ae9f12978d4b58254b3184753804bd8bc3ef5ae549006e8cb0b9a9db784a84682ebce3888a29194e0b238c703b069ea3a097226a48c3c6c3dc2ada242945106a4c7b183825d0d3417fa35cb4fd6fbf3eea9144660dc4e7aee267b9c4929bca3d582eb7a359a621a35825092be2ac8620f47da3be801d5182ef0fd5ddce72e760aadcf8859f5bdb5ec2af7fabe835632010dabb05c553aeb73eeddf35c996ffc7934d81e42877e56b098590059ce39c813c650ac22f3696e63ecd820c6cdbb285e92cd9ca3dec2d81ae931a510a5686ca1c19add26906810deda7b8d93712095a1570ae85cb89e8c6f212b67806ea43b9ab341d05b10765c78d930675c9075c574c8a75ebc500814d532c2a0d546a18881696fc76f9f7e29b858cf26d8c4134f382c776dd157689649f3828830c25313d541c305ee11e39088b67552d45e74a875617062372be9001f507d1deee9c86582ff1676f72fd608c790e22baa8fb0bf7c4cc15eabac2d1ec796993e06dec904ae9cbf66431b632d33b8cc58162aee7ef95e23d8b66790d21016ae79eb2db165ce6902db6406c34120812a70bc5d2856ae763f807d95bd56c0d380b8f33ac69999f48502b09bef9b906e34f9a7a0c764e901db8ef9f7b10252eddf4a5e3cc64891b877a1c517bc7391e9a743fbf347acf87a0a487d9e5cfb715d9f751aac1e0a6a02d34030fcd24b97335e2c23bbafe7ef0f40024f4a52604cb5fb69e84ee9c4300df9615625cd16433b79fa7615a0ead7dee5585642e68ad63ab4311dd793147e2ecf8a332a0e22d2cd8ef2dd2821fa4e580a34ccf9625c0750e999f37471cbcbabe29470a20dab3fe1fcd4f2ab8f6cb18d183c5941367777cb18f429163effdc2174de71c79ef81bc7df2bf01efb9cf0c89d19b31a151968ed3fd117983b3764843fe4777a477a63d1959d33efeb67f6ae58bda541a869598f11f7aab0ca1c7e0008ca7b57245476a10a2614daf5d3e7ef2150e05b61c17fa24837b6034aeada2f5e765d1d81f9f7c01aa3a3581f40b226cbbeb41dbd6e2d1f04ad30e9856dbd34549ec7f85ad9b1a374e6838e5e7c43ff150228aa56e2e75be7c07e6f1a2debc4a1f03033f50e5226721fbcb9c9fba112338acd86c1966f255244dd4226f06016da5568165ec4ab810404deda1aba8168224cd3f6a21bb2b67124ea0a121957dbaa0cbbea3a03e7f404804f16058cee2ed9e3beca5a315bdfa75ce56ed41ffe338109adf81166a15e5e756d4d7c23a1183af2ebf540095305d963d700b2e06e7e7c05af2776546f4bb4bf342c7675b700abe43e98264559336629038d68e582db7b50727667cf616b129d5329d619853490647132b01db4be4961b2fde832ae2a637018f2b1bf2a033ea3db0d0505940c4da2311fbe27aff99fdd467482b64708ed95e79ad33b1f1d2cdfce55c01970f3910167b4d6cc28d175cb121a14925d77a6e0d06261a6de0ad4d8af6bdb300f66aded58a90d04746d5d3d63fd846d23aba2445773e5438226e545cc425cf640733d8d9d56b586be0d73a22275e810eca65cd4c2e11e43eb5fefca6f0f4ea8030e811b029d3c07fc11e8ea5e82f09d0729545f43bd1182f7360d9a1dabbf72eebcb75261aa5a6e764bcb45a3805b79b44f2e9aaa713bceb61b611b549ea6600e2c9d95094a5a9aedbed5d6819072d385a1520d19e686204e026571c2607f4f64c3ef54e3cf14d58c30b3e7d7e52f05d3ba862d965f2ed10a49ff34b6111e8dbd8e6bf32979fe1e79c3ab4c53c6be4445ed1848b6dbaf86f8707d078517d865d569407f621cc8d20a93642e7205951266d0aa71600e0274814d7c5fd7e226171882bad198226e823640471d6a5cf98fafafe9278d1d10983cbb1f2548be6fd44db41c9d1da19d5fca7e865457d5556fea25b90bf0e92ded80a228a9b5f3980bf621183f697d992616677ebe36f96e98d2763bdb06a319e24c83affc9c37e8b3dd738fcbf00891f5d3676d3197606e63ff2e3a8d7654af4a3689fa5940cbf4fc338f11bda4d1f34df42c025a02626baf34402a82309af54853535ca15437c5950be0b30e280600b0b4ed7422b0b7cd50bfd10f946072f94d20a9a70d1572d63a11389b3a6388c7b6433f336606f4730a54f438aaf70cf1f355d91a2410706b66af55a6e04e84d47340d6767f6609f302a3faaa354055153d732b008778a246f10b37becb4143d81a8ed6a1996dc16b51c4f998154b60b92d4baaa817215327e18fd8570ba852c98ea21fb9c791d8a6a4e36821eea3e9863b5d7516f08bd556eab7a609ebb30e61d4535ff704fbfdb55d80a4b614141571aa8a55e6d5d907c1aeedf39a24af378a9269640f4a7cfeb43fa116061273e9e09a30c9c2da62267282007916b938f409ee3f811d90e929fa6ae8060d8013ac5dc61e7acf52918153e7955032ebe777ab0b5bd0da53139a391906076767ae2494769e597090182d66a11b353ac57fa7061ad278a4a0d1ae532792d5c27efb8a82616e7dc660086dd098e5ea1f92dabd7489dd2a005b1de6e39d1d83ff48953f9e2b304991ecfad299ff39149cebf354f384693662a76d24888a022be3720805b959974dceb077e8c168a1b1d208144c8d316963563eda28be913c8d7ec8f59cb88cf4698cdb59b96c4f1cc0b12fe3951846163a5f2658c1da72dec14e9c4fb86a2347666e7f58a29d95dde820679035ccfe974bf3ef73b29166cad0504ef3c9dd0ca9776addaf2ac843691d630cbab9ec9c2b9c9984c79f713cb7bd2f0864ed33d276dbe5a141ae05d3ae510ed137ca57b31a86d4f8a53bbba1120dda6a072026d417ee8f66d1d84a720459d5183ef2c5d40d68944c4d7ea0f519d869cd8674b05bc059f715e4ab3a87f18fee89cd999db4af3f58daa5a9f5df49520ed0dd7463bac8bf21cfaa621a14f1ae01bfad09c41176c558f770c3886fad93ba70c28d663e912e6f892598a3e8012cc727c158507a194a1acc371e70d18a9aae350a9a369bbd235ae55ed1c22789c985d6132ce0ea47d3c3587c88c6410460bc9ee5e05bb79a37f9d28851cb2f9f996a44f6f85b057982a06e8caa918c20282919fe3b0ae3deb3e2d96244b1eb944ad60030df8f4055cd992e506e98cbca06758b5a18e05edc3c79dedcf5b9afbd20e8cde86b7b500fe1e83811b7b1ab5b5160ed001b06188b8f9d90969a58bd6c01a52d1e85df4abd7c6498195aa0b1f0ea34506b85f283ec37cd901e5c6388972715c421a792a881616d9bda5c7711f37109c81fa185ee0ba0bd98a113e6c03ed734abbf3793d8a8631e02c4ad0c1e6875848f1034a7598fe9b813a921ae8159027fa85122c58abcfbfd0208614476a71dc96fb81803a46a2198bbdca458122f34a2efc858e58857c2017d84e1fac805c33dd3905d4509a9e094c5d340c9a50f2e80dd146c9e2e2a15ea7040843cb68e853d60b6577b13fcd85336b872f33a4646b8a372c18e77275032039c6e48f22f8a7e446140a4ba2b2a04f4441372611f87426ba55493bf2ff220e3d79b77a06b2de24ef89ada6319fc10949fb49b0ef363d715e711451a358338599e5296b1bec64b696c00b4a7c500e924bfd8042fa08cf415931cd08fbd140050b7d4fb83c261bd04b2c54045bc9f847b31418518d1d543b1f7d026b83c537e7da0204736ffebb89aa06a1e85bed457cc221eefd494d6bafd2697d3a519eb10db130ddb5959ed02393793188162eb772745175d90e76fc49e373acf55bec30f42674092821058e9d90d520468e5780cb91f7b9ae7a907964c3d0f35546a2f8194bea39fb8e597c6a313c002dfeff85cf4750fe12c8250f26c9e88982fe154d67547522a73a127a9874968dfe7d6a8683877bd8a872c8b266057daf5938ce4d1e86265f960522c158d9942b9bab9c15ee0d727ac64915dfce7f3b7aebb03c08e68d92d66240b76d69631811c9984bb1fcfad472cc486a59a933552749966110529e120628d99b427a50d8ae2eb3fdeb11e2760221dd8828e52eda16cffb75f6a61972df4d4ee18d53aed674c1c2a6274b3ba0c46ccdfc7674f1dccc8442bc456af78eece0aba5b2618dbd63fd5300000005ac6b70117602c5198f85f7077c7771003e3bedfdee4f99528f3b61174f854bb0e2a61c1414514b92b54b800864934b5556a1c7ad7f6be8c9a42cc253a2d7a100f3fb0e822c33d326dec5ffe59a258a2a9820561eaf05f684da29f30cce8f062be6c610f354470edf5f0366a74bc9e320894179d82f4a1f6bbe66f7fbbd656ad67d19566327693d1bd8de4c5e570de081c50ef4f42b2031a21c0a5c58c89e2cfd",
+    "pool": "rejected",
+    "pool_error": "frame transaction validation-prefix simulation failed, validation prefix frame reverted"
+  },
+  {
+    "label": "h10w4-b-n1",
+    "strategy": "b",
+    "h": 10,
+    "w": 4,
+    "nonce": 1,
+    "q": 4,
+    "expect": "included",
+    "chain_hashes": 480,
+    "tx_json": {
+      "chainId": 99,
+      "nonce": 1,
+      "sender": "0x9a9a000000000000000000000000000000001063",
+      "frames": [
+        {
+          "mode": 1,
+          "flags": 3,
+          "target": null,
+          "executionGas": 290000,
+          "stateGas": 0,
+          "value": "0x0",
+          "data": "0x000000000000000000000000000000000000000000000000016345785d8a0000"
+        },
+        {
+          "mode": 2,
+          "flags": 0,
+          "target": "0x9a9a0000000000000000000000000000000000bb",
+          "executionGas": 30000,
+          "stateGas": 0,
+          "value": "0x1",
+          "data": "0x"
+        }
+      ],
+      "signatures": [
+        {
+          "scheme": 0,
+          "signer": "0x",
+          "msg": "0x",
+          "signatureLength": 2512
+        }
+      ],
+      "maxFee": "0x16345785d8a0000",
+      "maxPriorityFeePerGas": "0x1",
+      "blobVersionedHashes": []
+    },
+    "signature": "0x00000000000000040000000365f5312b1a4f18f7c2e0789aaa96282db67e9179109d01518d00567fb2fd35e7196441231455f001fe015a516d60642c1c72146ecc0d65eedc066c50b99b086c6c811f66875cc2820f2076615a8fe1ccbdd62801c2731794294a0f825c5aa55db70db2d9649f980a0542900a356de62b53cc6ebafc77aeb61cf12237e4dc7912c47069cdf5f4a18fa89edc287e92a7f416cfb8367e8274d291781fc6a1abd124d7e018ed5035c27109baf75e9202777b6fd34fcd564890ded94f2b5ee89c11e21a57e143ebae397d226fe695b161b8ca076ac955580af27d31505141a622cfe791216477c0ac689430b5d4ab42cff403d457f3eb536f38c8df7b1fa391147aee42935c583306302adf49da92e0e26c67f1974362284fbbb475de638f9416414251280b9a646e79e4137bec031802463545e6d70a573d4e08a0519d0cbf678cdee0e17b6dfd2cfc302274b97f3df408803f451ecd9b21becf02f33531c0840c6c0b6344b0fb39901b29336eea3014d165f777f6931d90f5a4679be2a4b9fa7717428f330a87a070e6cb863829ed5595de52565c83680bba7bb8f5d8b53ae968f1f9337ec3c08ce016a764baf9157a7d4095fc6ab82169b187867400ff422ce4a3459bfc4916b52b18dea12e3258f0ea1f4969483d3330ef64fc19902f41503f2a7f41bef69942ee76fa933585ba04a0c435c6872eb754ea0a2323ddfbc7a61645e8ff067e763b36f85def00e332a10b99d786fc4920304a0348947bc523ba6e0203aff820430a9a847661d8164c08817270af2287fb806e56e39d2525a35bb44a6c879c46fdc9234acd1e2691f650441f6b334d613119521e7c5cc8c3b2d5f21b1bfb3dff63b8639ff4d2a17f38f01165bec480774fb9388b8ec205e071580cf138593ed5fa00b920506b8ce82a3f7ed84311db78aa731db5b11d2f986778ff7347e0c52e209a01674a67bc7a6a1b26d754ac5164a617c0c94e20bf6f0a7cbc098dc0f339eb7abf121fbf22faf9d21ca4b225480226fc0c42c35f04be293df85f46e8caddf969a3b9bcd94090162f98ba9c586a7fa38e94926c784852a5e0230fd740bc133a1e2b03dc47c6a18fc06df5da449380ba07f15ad1e7bbaff331155975ae779c2c47ce7d4a24e0bb327237acbf928110f27392f5e640d3e42b55a6f4f4e6165fd9da6f98964ee908db8c6b169e65a5ecc3c3604c0683bd717e90c261074434e924daaf0b242b6760c592b1931f21b64e213ae2fddff3210892d7cd493d823bcde22c8da50d3039e9484058778fc1c296b70ab1e664591c07c080f95ed24cdce02e4e2b314b8766f0890eda7b8833cf49fafb3e96bb714035a853b889630b03d3cd4c5084208a265dcbfc1b5dfdd015df07532c47ab89ce8acf3109145b891cbe50e41ab7c1a2c5cd423ada9e4d57021205028f08c639776278affd16e6e5e7e0355454d74c487b229e03cfe8339a6b721fc9eed7b3b44094eef58a6f22363185c1046817953bb29ca2c1b34155788d54ec9984501fdab217d596e049e6a8dc6325da178549c0b87a12a2d3e68b4c81aca046cdb8c4cab17a83e8e468b1f60386962a0b95027f58ac92d6553eed003a062395537adb1fbd5bbcf579a2943c16efbbec0fc5ba3bdface61dee92000899f44063b3e5bd113ddab9d98499c4398cef1c1ca2415da4341bc71f28a05b9c52235807f885cbe0386496308c0b43362ea40b3e3c0c7e2e073c1166432771683e1b9b69fcf8bfa400c328bc17422077b237af041cc22ed6c3273abc403c23e0e1668e8ee7c1aa752c2bcbaf8198063da0fe575d2bfc80fc69f5025aa6d0186ed2a8bc0e0ed2c34d80e008d500c3935568c19ab1a942438ade875e5087670bfa517c3c5f2f677c14f0f7da9786a2cc43b42a361666fbcf75c3c47e62ca72fd6e4a5505a5877441fd8757ea98ff139409a47590f273ca2e591605ac2fad2ddb9bbc945e810068e9b9a49773f0c80debcd8e8b13299308d4cad63f3237f91d48e27f55e4de81420988fdf7708c89d152df3aade87f213f134d6e2954ce1d421684a53a92514e3a16bb261ce47a4ba1e1412cb93f5fa6c5800ed44190664bce8abc06d49964c98e03f028a562566beab4992a931273fba2c1505148dd65dba2886a7d44eea1bf8645b9b9729c415a7e6ed81211f411dac96934ff0afcc3a024424ba4e11caa15ccef486ec31a02154f06b0f5aecbce21a198943bf44ce4e3dcebea759079dc4b5db72cbd7114e9c46346affb28bbd06ceae7ef5529a76d734268e3a6a6dcf384e5d3574dd5c5a67370fc8af3c191b1bf47e23502d373ca6283da88d1a18d9c58f84361303f5f5868dc4c72c9481e7280d3cdee94f75cae3917d37b1fe705a5a4362e21c6530d4272a12734a42a35f23a56e16c80cf3087cf05d8e30433e309b915d2ff40b3cb6dd3ec0a15bdedc76476a48d91b0f78891a94fbb6453f2cc9b7a355cbf64473e8d8b2140af21d9f2225f5dd9bd466b4a949d14af510d1007de44570ea6d0a0d5ca675c626e3596fc15a3c969a64b3c69b943e8f9262d6075d967bd246b12fb13e16463242e4f2c18c57db1f847c419e22c2c4236cd8ed6434e29dde235ce475c825a0f301737cd6b39288553838cbe9301824c2f7d727218a0394fb3a0eb05b5c92a92d53214779b650b7af022850f040949fc52fdcb1b6a8622869915e0c83cc19941518db805acef8ee2e21ecf91cf0037e8feba99e7941419a1234de671d0848c259813d0153011e6646d7122e6b5045a93e03c079ca03dc26e1941cf40224e5f64486a8c58037fb1aae9e3af31302708f0211225e11094fc2fbead5db83eab7e5fd05291dd03ec8cd82aca036836f7731c37ead68b8ead6b54fdfeea0fdbeafed7359df607257e1d9055e0d3620ebade42d5bd3b8f443f2026c57cfe173787e40663a4486623de878f2b570325c8c4efdd18cee55b0fb843e7d09ab90b8abae463ab185ca1ca1997d78c29a0541e6b8da2825cf11d46f8ce24080a6fa068fa50e780b4d44aec08a898384eff24fafc20b3e8aab136d91cf65dabe377d0ff44bc410000000645253e9824942e58a27d96d46e047048c95ebae1dfc70aa85dc3cfc0032e2b4d6339e90b0aafea81cb9c757787424d055599034c302a122dac81c38daaf052dfb4efa0e758deaf7cb963aa649b9bcd72ffdea7de5eff2e95b4f0ddec3c16c6d21ba3b7f408f3d3758dccc17619ddb69fb19889cb2e4cd620ffa1fb697b33f4fab9ebc34fc604a193ff302e2a52f8f2a229ef8585e98ba3f4fc96c66e7313297b02efd63e529b014923414d8dbcb01463bd250ee824e0843e3799aad50556fe76adb213ad02f963d26bcf04d1b889b962d83149d142a0e18e5a53081861cfabcd2399952a38ac435c902aa7b7597f5898aef6da8194cc4c603fde74e603908bf7d973febb3f6d2bf6f694c116c644e590affd84707e726a571e82ae9b7a22d46c457877f2ddfd59ea781150f1c3475cec294d58aeeaca5e35879910a782bc2f7f",
+    "pool": "accepted",
+    "tx_hash": "0x232a233e61096bc7c17980c9eb3dac826e3669a4717c266ef80a6b901b7c3136",
+    "receipt": {
+      "transactionHash": "0x232a233e61096bc7c17980c9eb3dac826e3669a4717c266ef80a6b901b7c3136",
+      "transactionIndex": "0x0",
+      "blockHash": "0x33b4cb0e144fcdc3f80709ccf8229bd0387406456e09064ba864dd9730516fd8",
+      "blockNumber": "0xd",
+      "cumulativeGasUsed": "0x35301",
+      "gasUsed": "0x35301",
+      "effectiveGasPrice": "0xb364d6c",
+      "from": "0x9a9a000000000000000000000000000000001063",
+      "to": null,
+      "contractAddress": null,
+      "logs": [
+        {
+          "removed": false,
+          "logIndex": "0x0",
+          "transactionIndex": "0x0",
+          "transactionHash": "0x232a233e61096bc7c17980c9eb3dac826e3669a4717c266ef80a6b901b7c3136",
+          "blockHash": "0x33b4cb0e144fcdc3f80709ccf8229bd0387406456e09064ba864dd9730516fd8",
+          "blockNumber": "0xd",
+          "blockTimestamp": "0x6b16198b",
+          "address": "0xfffffffffffffffffffffffffffffffffffffffe",
+          "data": "0x0000000000000000000000000000000000000000000000000000000000000001",
+          "topics": [
+            "0xddf252ad1be2c89b69c2b068fc378daa952ba7f163c4a11628f55a4df523b3ef",
+            "0x0000000000000000000000009a9a000000000000000000000000000000001063",
+            "0x0000000000000000000000009a9a0000000000000000000000000000000000bb"
+          ]
+        }
+      ],
+      "logsBloom": "0x00000000000000000000000000000000000000040080000000000000000000400000000000000000000000000000000000000000000000000000000000000000000000000000000000000008000000000000000000000000000000000000000000000000000000002000000000000000400000000000000000000010000000400000000000000000200000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000002000000000008000000000000000000000000000000000000000000400000000000000000000000000000000000000000000000000000000000000000",
+      "status": "0x1",
+      "payer": "0x9a9a000000000000000000000000000000001063",
+      "frameReceipts": [
+        {
+          "status": "0x1",
+          "gasUsed": "0x25f17",
+          "executionGasUsed": "0x25f17",
+          "stateGasUsed": "0x0",
+          "logs": []
+        },
+        {
+          "status": "0x1",
+          "gasUsed": "0xbb8",
+          "executionGasUsed": "0xbb8",
+          "stateGasUsed": "0x0",
+          "logs": [
+            {
+              "removed": false,
+              "logIndex": "0x0",
+              "transactionIndex": "0x0",
+              "transactionHash": "0x232a233e61096bc7c17980c9eb3dac826e3669a4717c266ef80a6b901b7c3136",
+              "blockHash": "0x33b4cb0e144fcdc3f80709ccf8229bd0387406456e09064ba864dd9730516fd8",
+              "blockNumber": "0xd",
+              "blockTimestamp": "0x6b16198b",
+              "address": "0xfffffffffffffffffffffffffffffffffffffffe",
+              "data": "0x0000000000000000000000000000000000000000000000000000000000000001",
+              "topics": [
+                "0xddf252ad1be2c89b69c2b068fc378daa952ba7f163c4a11628f55a4df523b3ef",
+                "0x0000000000000000000000009a9a000000000000000000000000000000001063",
+                "0x0000000000000000000000009a9a0000000000000000000000000000000000bb"
+              ]
+            }
+          ]
+        }
+      ],
+      "type": "0x6"
+    }
+  },
+  {
+    "label": "h10w4-b-n2-half-cap",
+    "strategy": "b",
+    "h": 10,
+    "w": 4,
+    "nonce": 2,
+    "q": 8,
+    "expect": "included",
+    "chain_hashes": 420,
+    "tx_json": {
+      "chainId": 99,
+      "nonce": 2,
+      "sender": "0x9a9a000000000000000000000000000000001063",
+      "frames": [
+        {
+          "mode": 1,
+          "flags": 3,
+          "target": null,
+          "executionGas": 290000,
+          "stateGas": 0,
+          "value": "0x0",
+          "data": "0x000000000000000000000000000000000000000000000000016345785d8a0000"
+        },
+        {
+          "mode": 2,
+          "flags": 0,
+          "target": "0x9a9a0000000000000000000000000000000000bb",
+          "executionGas": 30000,
+          "stateGas": 0,
+          "value": "0x1",
+          "data": "0x"
+        }
+      ],
+      "signatures": [
+        {
+          "scheme": 0,
+          "signer": "0x",
+          "msg": "0x",
+          "signatureLength": 2512
+        }
+      ],
+      "maxFee": "0xb1a2bc2ec50000",
+      "maxPriorityFeePerGas": "0x1",
+      "blobVersionedHashes": []
+    },
+    "signature": "0x000000000000000800000003909dffa483dec89bfbb0a14ece46d5cc4a2159a6d4c6eb90d70a2df270411bf1865ccbd8c37fb3d4377a27c6784ee7b1a99b746222f2264db332c3bdba9a844178227bf2a22b7bbf6e6f47fdf15d5eb83adbff435b4c9895f0033ea41d192027a9a9fcde08303cd8b9ba3922682fe0b312acb2ecbfabf6b9c27ec1913f0806e4c9986f225d17af77010805a85d37948e8affc36a74d682904e7097cca57504088edc90a650800e7b8aa0ad1d71568d0acfd36bde0e786acc9a12b19f27d7da4d4011351f91165d419b9e4f2a4577536770801b536f767296a8cd253f1809f1e41992544d3ff2e7eae788d10f1260b111aea662f197a18698e9cfb9fc9b2f75aa9466c6564b56eff215d2926fa7c8e2a1d3f790bc2666726d278cd09747ef393183d9a033342e35f994e63a89d0b73ecc140b854ff644d9bfdf1dfcd16636eaedb59758d35c88e3e0f24148c34c5785a47a6d344fde951d802098390590a30b463daf073a7af38109364fbc2800eddad21196a9958ce45ba95c34cc1f55b06f9d3f1390856f53308261467125c2ec48ac692ec6e6a22dbf5f7f2f0171d90d5504d3fed7add8bf6eb518fbd1d045d096addada8c0b0e18fbbbc446171d85b42e252afb859f50e893531a8a9cb650c45105ee356ef5d401f1c039210ef61643a03438af492d395152477cc312fe42befc15d4cf170fe6458875feced3f9b303346c9c021783b776b280b3d9a9952811809008ffe40c66f6f9d314a963f0ff647b134471922966430dbb3defad57e5bd7f596ba2aab0a956a04f8921870ad55dbeb6ee0c23becb7027849ea2eb0d0577ae0b4d76a0e07f51d2bfc09cc33f6e7ce57db2dacee8e81a0175fc64b8cb94f1fbfd86cc810f648dd2202d6e8c30e0e86d645748a93a7b63d6eacca8aa14fc37f7b047200370b8099b36a2a865c5fc8f1f621c7a3ce1d7a14bd527aed688df6f7259accb0a4a47a6030063944646632e882239ac8b026dfdb002dc15cd31f5aea4681975ed54800bc39a2d5ab8d142c2d71332c803bfd766bcac700d1a09d352607748359209e1a30447a5d99a6600455610ce29db7400f296272ac645aed675eef0047022299bac509e4aa5d0eb9916c85a8ce732a01d9a42a84ce7641295cc47294c83e6c78a1e9533963cd0d73942c38373ff8633e6db804118064b0cf5a3a265e5a005e8b6ffd5d19ec82d250755cbdf27833e53e1afc13a89f596715e108986dd5bd8718711056464e0de37ad21f2a7beea7535a79e6ddbe5017f8ca0a92af27587a81a26debb49b04675f6105a23d9542a77aaa8c9ff921eab099edf1ea7f4ddde3753c2e13a3a8d727fe9dc61e698c9d3b9582b5cedb3f00e82d7f653904b26b672196a04591f3dcc073f005a964974e6a6e0874807bee8272420109a73aee8685594c8d1e7b2ceda841ce62ba084b4a49e6d14e332d29857cf9a76b93091f5a813cfe0f7210e4d7436d2220b2a7f515dc954712ae33bafc94f2f5f5b1405ad72b7d422f71a6225b012c37cefca77af765a1126e804fc904a4bf647d5d25271032eb7394cdaee2666829346a637043df5d2c28a7248113fa6ab4f23c98bd903d2d024412a6a08408833c01630623ca7967c0c42255071f74b0cc15693641c0381c5243692c41f9570dfc5ec74c1cf8e76247ff54138f2089c3264d91829ead361f58cf317bb8efd79daa7182f1e4d10302188e857f6c8044031f516d6d6122873e45b0425814bb18925b4b8677227f175815819d24a08d35c650e7db03dc79882d3e411dbe936443851e76ebe761d0e182b060c84ff51a4609eda814d418df8ff32775b3c91d8fcbf3e53e2fe4ed73832da108b0e6e3978c7b3d7d5692ab045e727d5b9144f61c0baa78dcf4c8dfaedbc5ef4fc795438a676eb67e12901833261c5a5d3fce35db5d8a4ee01b2bc316b3644e46dca043a11b82caf6d1a62481700a9b1909a030cc50b57670237ea534907d1a75ac43463b8316572430c3d66ef58fee5b821070343fe10e881a74d08cdfeb69d7b8c13ffffc40945d6bd624f116ccb52b6c875f70c8f66fa9999ab79751c9e7d31ca83a5598145a3d84c2587c83ec46fc2b783e05870cfaf9e0a2359ce9b6233c6f0ab4301b8f9df0f7b46d8e48b3790e79e649d9a19ca9211139f5f4bb01f30a355923bd24e263a8e28f22162a1183eeb47f976a1635fa782ff408cbd7a4ee4af5108b4ca0e5bf62b657a3cd8b43a446a890e9b52dcb7fd5298e6b620b8a2121977e6c3ab6afb7c30a075b9dd3dd0fe8f05d3fd1da038d6a551428f6d62250e55eeaf71d78c291197a91c58d81d6da7fce41b73693faffcd08d53b499018f1dd9a8c67b24f171b68c540f8a19e14150c5078809138cf6830fb8c596227aa07c3d7e47b47d1947ba1f657b99c5dcea9360ebc6602fe38faebee322d556177adc640cc4419a6f8cefe8e3d6e01cb69a6f68e13dbe31632393c553b723d4147b10ad2afeddb1812e8ab82c94b8d9eb49e3c41e6da93bd537f0b0be5f0588a2ae1c8b5ba2b57c95b868fc1ef2a575ad1f9a33574bb133b7d165069f1611726f4b013701c3702ad3cc74b146c9618920427641edaa4d6b105ff8031407d6181e89de82a7f9667ee9989d4f1b497d0af9c19b154893c6b073273118916293aa2c26e7c064d3a7ed2f74dc045ec5c63dd4ab4334a8336d54c42326cfbaf3163237d9f7b2e3d34fb5038ba17a77580d5f0f256fa55e0ca3bb7a6584790ef2eeb5dca1727b1276bbe8f9aca0690c873438163939a91a85d2bb932ad2c8e6408f574631cacae92cdbba9c155ee4dc5de0bead83a34c48a80abf04921e1762ab6bddd632126971b672fa4c85bc30402a5c3b8147cc4ebc95c319423156912f9a473e759caa23a407fd1e79d1f2774b494d47920b01a101a9ffeb4bc9e6fcf63e22f0e34a8606a42dfc2911f81f70456c307c59418b95b2e4e5004fd7195f153a0db825e461501bd11a89aa62fbcd02f16204b0aa88656818b0586c78081215837e0789efaccdb92d38138a8a6ede0d44ca20978831e27695ab758265eede81e5bc000000061f262a17035e9e3456c5dc805707ae773e3164ce4e7734d1347cc16b98b716f8d62e6958df073fe0e16f172de369bb463f0bed2d2ae0a453cb1a094879cad0898940fe192d5b0aa33789209c95c7faf20641c81eac8ea80b538996f173486e0d26246563597c5bacb17b4c853f31f13d9a7f869f9fe64d7dda701b896c87fbbeb9ebc34fc604a193ff302e2a52f8f2a229ef8585e98ba3f4fc96c66e7313297b02efd63e529b014923414d8dbcb01463bd250ee824e0843e3799aad50556fe76adb213ad02f963d26bcf04d1b889b962d83149d142a0e18e5a53081861cfabcd2399952a38ac435c902aa7b7597f5898aef6da8194cc4c603fde74e603908bf7d973febb3f6d2bf6f694c116c644e590affd84707e726a571e82ae9b7a22d46c457877f2ddfd59ea781150f1c3475cec294d58aeeaca5e35879910a782bc2f7f",
+    "pool": "accepted",
+    "tx_hash": "0xe11dbd6d865f7a6b5ca139865182cd2d064241c2097344b2bcc368bfad79fade",
+    "receipt": {
+      "transactionHash": "0xe11dbd6d865f7a6b5ca139865182cd2d064241c2097344b2bcc368bfad79fade",
+      "transactionIndex": "0x0",
+      "blockHash": "0xfeb4434d5d23e7b0cdab30cd0f906b461fb66e86f94e29b2e358bbd69acf4011",
+      "blockNumber": "0xe",
+      "cumulativeGasUsed": "0x3146d",
+      "gasUsed": "0x3146d",
+      "effectiveGasPrice": "0x9d8d523",
+      "from": "0x9a9a000000000000000000000000000000001063",
+      "to": null,
+      "contractAddress": null,
+      "logs": [
+        {
+          "removed": false,
+          "logIndex": "0x0",
+          "transactionIndex": "0x0",
+          "transactionHash": "0xe11dbd6d865f7a6b5ca139865182cd2d064241c2097344b2bcc368bfad79fade",
+          "blockHash": "0xfeb4434d5d23e7b0cdab30cd0f906b461fb66e86f94e29b2e358bbd69acf4011",
+          "blockNumber": "0xe",
+          "blockTimestamp": "0x6b16198c",
+          "address": "0xfffffffffffffffffffffffffffffffffffffffe",
+          "data": "0x0000000000000000000000000000000000000000000000000000000000000001",
+          "topics": [
+            "0xddf252ad1be2c89b69c2b068fc378daa952ba7f163c4a11628f55a4df523b3ef",
+            "0x0000000000000000000000009a9a000000000000000000000000000000001063",
+            "0x0000000000000000000000009a9a0000000000000000000000000000000000bb"
+          ]
+        }
+      ],
+      "logsBloom": "0x00000000000000000000000000000000000000040080000000000000000000400000000000000000000000000000000000000000000000000000000000000000000000000000000000000008000000000000000000000000000000000000000000000000000000002000000000000000400000000000000000000010000000400000000000000000200000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000002000000000008000000000000000000000000000000000000000000400000000000000000000000000000000000000000000000000000000000000000",
+      "status": "0x1",
+      "payer": "0x9a9a000000000000000000000000000000001063",
+      "frameReceipts": [
+        {
+          "status": "0x1",
+          "gasUsed": "0x22083",
+          "executionGasUsed": "0x22083",
+          "stateGasUsed": "0x0",
+          "logs": []
+        },
+        {
+          "status": "0x1",
+          "gasUsed": "0xbb8",
+          "executionGasUsed": "0xbb8",
+          "stateGasUsed": "0x0",
+          "logs": [
+            {
+              "removed": false,
+              "logIndex": "0x0",
+              "transactionIndex": "0x0",
+              "transactionHash": "0xe11dbd6d865f7a6b5ca139865182cd2d064241c2097344b2bcc368bfad79fade",
+              "blockHash": "0xfeb4434d5d23e7b0cdab30cd0f906b461fb66e86f94e29b2e358bbd69acf4011",
+              "blockNumber": "0xe",
+              "blockTimestamp": "0x6b16198c",
+              "address": "0xfffffffffffffffffffffffffffffffffffffffe",
+              "data": "0x0000000000000000000000000000000000000000000000000000000000000001",
+              "topics": [
+                "0xddf252ad1be2c89b69c2b068fc378daa952ba7f163c4a11628f55a4df523b3ef",
+                "0x0000000000000000000000009a9a000000000000000000000000000000001063",
+                "0x0000000000000000000000009a9a0000000000000000000000000000000000bb"
+              ]
+            }
+          ]
+        }
+      ],
+      "type": "0x6"
+    }
+  },
+  {
+    "label": "h10w4-b-n3-above-cap",
+    "strategy": "b",
+    "h": 10,
+    "w": 4,
+    "nonce": 3,
+    "q": 12,
+    "expect": "rejected",
+    "chain_hashes": 510,
+    "tx_json": {
+      "chainId": 99,
+      "nonce": 3,
+      "sender": "0x9a9a000000000000000000000000000000001063",
+      "frames": [
+        {
+          "mode": 1,
+          "flags": 3,
+          "target": null,
+          "executionGas": 290000,
+          "stateGas": 0,
+          "value": "0x0",
+          "data": "0x000000000000000000000000000000000000000000000000016345785d8a0000"
+        },
+        {
+          "mode": 2,
+          "flags": 0,
+          "target": "0x9a9a0000000000000000000000000000000000bb",
+          "executionGas": 30000,
+          "stateGas": 0,
+          "value": "0x1",
+          "data": "0x"
+        }
+      ],
+      "signatures": [
+        {
+          "scheme": 0,
+          "signer": "0x",
+          "msg": "0x",
+          "signatureLength": 2512
+        }
+      ],
+      "maxFee": "0x16345785d8a0001",
+      "maxPriorityFeePerGas": "0x1",
+      "blobVersionedHashes": []
+    },
+    "signature": "0x000000000000000c00000003812968039cd8242799c398755c1206874829701a397827475d04bd4dbf51cf7351599d9a6520e85cb0d5376b3a2df740ca06fe8bd69f5ed53501464f6abbe29c4547fca3d6ab6dbb53d89bb628dbe7cac9a78a6a54fba63a1eb8f38b505c8f2eeda2a9f95c1e6b1273686d7ce9caf9832bcb63698870688ebc83d2a1778f712d62673d866482bce0af45744963498829aeb4367c9ee63aab6f26862166bd1dd11d476c38810ad77c9c759e2175b257d7d5f3d4d6ca2835fa4ee53b3fdddc00595d685d6610c218bfb0644bfed7c5961148c5e19c64a237ca72fde9f849037ac4db272db80b12fc26774a5a3e782eb3cd49463f1c6dda0c4509cf68ab2cfd77241b54dd61cbe4b95910529b681376a31747e7144d1de19bc6d3e8a01b0bccae0e6aa89d74b00d51a218d2d1bb87ea23528134e5418762ab80218a776fb5788c89b7c0caaa794619b5b9b90587669c6fe5eb296a34c3e4955113f544a8ce317b7c52aa062209a2399db66373809b1ed5f2f4a8427515aae5a29f59b5104e5f8b41c26c5231d5b14c34db3febd6fa34cf185bc3ed9b7ca890bd606e55f9ee90da0f01e4f44999c344c144394451d9fc182b1156ec83c19489fbb8d45bb4cacb1270c7b92d7764b03ebe2c364e10d12e88f64fd239446cdcad073621245a58fafba48aa88b0130ccbd22074d7179499ed6c9e0bd136a5181331a6e0068beb9465a542a5cfd7d02576947c19578233612aece100c8ea97b010981ca0cd99037c0b17555b17a74da3e1071f4c7cd223d41d03ceb676cbe3643d0265ed4771d625ce6bd8300e01ad0de652c55d5558f456652b4780dcb396ed9ca2b8447ac734e00cb844993f8883edea58672c3eb6ae2e0dbd90b994a933dfc3e203291904773cf1dcbd2ce19bf5409c66dd58d92987ff6a4e91b8ce9c0c0457f8f88652650baaf384dd120a8768cffaa1ab830e97f14cfdca8e105f3046cac74efc83c7debc1fb328680947810a05b0df865b64b3eab57c8bf8db511748d911da6b22b22070c95f8cb0511268f0f79632f3edc9b38468b787084fdb50ab74612b48e6559a0db9cf64faff89a8078e2dd8f4835b4d695615a008810ae5ac3b8e09e76c65c509961d9852d88b190996e302effe50d6134b52a5741f5c5df8af24c9d07115d85af05902e416bfb072e0f38241bb9cd0977f7aafc99029f8d7e50777d8c9ea0877e5e58aba7480a850983e32c039950e150d21dacc8bfa67cb39417514b1579e80b81a4c52428da39c8315bd0c27b916901588c9b16c08fea7fa037637c7ea13147e1c2c9ecb359d45f095be9c5c7fae87590addce8e10ae0129a6f192354c40a03a247cfeae1df6e2d830d07e55fc17aedf382c594ad62daf3e3890289a04290422f226f41f64dd7fb3812f7e77188466296d85ae427317d09ffeb5994fd052c373e9d74085a7b5be588405155a963f9cb02d8d999dc0c46e91e0eaa4ab3377207cf964ed058891056239f97b398cbf03f21d6e0329132da39390952afe8376f920042e412ba6acfd1db1eff1d17479e6d5095da19eeea69043e10d356608d2b60dfb5f52e7d5fc4e249230720413427907e6c79bf1dbaa61aad83734908bff40ac0d609ebeb38cc813d2f1155402d8576986ccf52c01d1def5ffe189c0b930d7dcf8e686e51c3058509219e134685465ca5bf78dad1841e7bd1d78da6b3a680f708fd2111554065c033023d833acc553602fbd35612907cc4141ed34bb43c4a71f49e336e549ce599bfb6a1e3458a2d3e2178e3ad811278913258eefe8a13ba2e1e2ce07a3320af5a50c9f9d49141d38ce303dc0a7181ca82cab2565668f838be1a30692cdbd13b5341e8d67b0e7ebe76e39d53adb04bd7c5201526f0406565c6898d34f746b05d8f634391cb45350cc77d908a6a717dc1056f3043a5befa6a737d2b5a4833089eac3345dc6e030721791c7158c48a3909a12ee3a5d509abd40f586c17723c78632b34d9da2e38bfa2c9998f7d066a08592a11b36ac7435a8f6c4cf75e48637b18fcf6103ff962fddfe763cb9b893b496353aa6ddd37402ca91c96d200db03d6effa3a55153f4de69b0dd80001f51c0670f12b68d8acbea5956cc33386cfde71f0c73d802a0eceecc0877a85b269f7093bce044cb3543513201fc47de7771d37cd12f508ee722db0e5dcad2bec37a9fef1da34e4d4f1ef706a27cae5e93f10c20eebb6f6f88ae548051a29769515673d464bab9b2788c697ed7548ed6bbd17e083cc2e32776599e6d2ecd91061c2fe0b225668c1c733a0e806e876e10c449bdff887c3d35be18f6d2fb9947969073a197b458188e9489bc9e3532417782b6596c84350287c432221a2c3378f01383dbfa15b4302dbaf789842e2392a3ecc5161e0576d66a69dc165f48d4701ab217c885aaa1650c06067cea6313395a63f1aa1009431f6a384ce8cd37b64e59ee05ce10dc2c71bfc1b976bc316fa5223ecf69ccb07a15de2139a4ccc0e6a8ee44c6cb1635b68cb48857e2335efe899f7cdf773ca959d4fa9389c5b083f5a1e6bdf1548a87c35d76c6bbd2784d92042511a487eb4adc0dc73183bd3ae3407c6b34d60f47a527d55cf7df8b5d090235fc85538660e5f1d951b32f5e821405f39cad202edf05f0faa9a7901519452f2e60caa86eb9c987d5287b14c0adf1503ce114868437e131b11be30974ebb061177bbc2c3cb2eb5ce2a106c3141200a3fb3754fd70e798963df0df55a58d7f370b9ebd2052f8a1f174af4c6f259fbd016f3561d0793d01f547c15eb25d34a31e92f9aa7a2478a970f541c83cf9127ffe24c75cd9073892ec742b3109655573b5740186594410e5ae88102d14a19a76cbe733a4aea84c6a0e37a350e60a64851e10f357c594eb254d3cf480c4d3228dedbf01caa7b660542387d086d5c96d21f502bbd84bfb5144a5847f336324a469d43d94684fb98a96fe49590a5e32f97c9d5159a6743f102490ddbdcce098bcba5117d86c31ae98cbc0cedbd6920401d13a09bb0a21782dd33bea91acfdabcad40529dd77e54cb579a97d78a88eebe4b72fa081d0000000619c73fbcebab28a50e639e6ce4dac6857fec227e742b9b0d1bc38298e7b3d5c307eb80324e818eb9abfa363aa51056ffbb7936a4846bbd870b1024565a47f16bf7ce138b5988ddf4b1d68b220f608fa571d77dc1f47d1b9344f3f295fc25f7df26246563597c5bacb17b4c853f31f13d9a7f869f9fe64d7dda701b896c87fbbeb9ebc34fc604a193ff302e2a52f8f2a229ef8585e98ba3f4fc96c66e7313297b02efd63e529b014923414d8dbcb01463bd250ee824e0843e3799aad50556fe76adb213ad02f963d26bcf04d1b889b962d83149d142a0e18e5a53081861cfabcd2399952a38ac435c902aa7b7597f5898aef6da8194cc4c603fde74e603908bf7d973febb3f6d2bf6f694c116c644e590affd84707e726a571e82ae9b7a22d46c457877f2ddfd59ea781150f1c3475cec294d58aeeaca5e35879910a782bc2f7f",
+    "pool": "rejected",
+    "pool_error": "frame transaction validation-prefix simulation failed, validation prefix frame reverted"
+  }
+]

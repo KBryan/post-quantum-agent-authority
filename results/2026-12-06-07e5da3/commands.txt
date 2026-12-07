@@ -1,0 +1,18 @@
+# Every suite ran in a disposable worktree (git worktree add --detach), never in the branch, so no
+# reference file under frame/results/ was overwritten; the files they rewrote are copied to after-fix/frame-results/.
+python3 frame/build.py                         # at b16c05d: byte-identical to frame/out (reproducible build); at 07e5da3: frame/out rebuilt
+
+# before-fix/: worktree at 821c064 (pre-fix bytecode). git status clean afterwards: every reference CSV reproduced.
+eels/.venv/bin/python frame/{eels_run,eels_strategy_b,eels_rotation,eels_rotation_b,eels_phase5_review,eels_phase8_s1}.py
+
+# negative-control/: the same worktree with eels_phase8_s1.py and eels_phase5_review.py from 07e5da3 (fixed
+# assertions) and the pre-fix bytecode: 13 cases fail, exactly the S1 ones.
+git checkout 07e5da3 -- frame/eels_phase8_s1.py frame/eels_phase5_review.py frame/eels_strategy_b.py
+eels/.venv/bin/python frame/eels_phase8_s1.py; eels/.venv/bin/python frame/eels_phase5_review.py
+
+# after-fix/: worktree at 07e5da3. EELS budget 60 min (used under 1 min); Nethermind budget 90 min (used under 2 min).
+(cd rust && cargo build --release)
+eels/.venv/bin/python frame/{eels_run,eels_strategy_b,eels_rotation,eels_rotation_b,eels_phase5_review,eels_phase8_s1,rust_signer_e2e}.py
+eels/.venv/bin/python frame/nethermind_run.py chainspec --spaceneth spaceneth.json
+docker run --rm -d --name pqaa-s1 -p 127.0.0.1:8546:8545 -v <worktree>/frame/results/nethermind:/pqaa nethermindeth/nethermind:master-71667a0 --config spaceneth --Init.ChainSpecPath /pqaa/chainspec.json --JsonRpc.Host 0.0.0.0 --JsonRpc.EnabledModules Eth,Net,Web3,TxPool,Debug,Trace
+eels/.venv/bin/python frame/nethermind_run.py send --rpc http://127.0.0.1:8546     # then compare, negatives, rotation, rotation --strategy b, sponsor-sig

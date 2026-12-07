@@ -42,6 +42,10 @@ per-gas price, so this single comparison bounds what the payer can be charged. T
   which fixes what the payer is charged for them. The canonical hash leaves out the bytes of
   empty-`msg` entries in the same way. Entry 0 is the account's own signature and cannot commit
   to itself. For a protocol-validated entry, see below.
+  Since the Phase 8 S1 fix the accounts refuse an empty-`msg` `ARBITRARY` entry after entry 0.
+  An explicit-`msg` `ARBITRARY` entry is still accepted, and under `D` its bytes are not
+  committed, so anyone can rewrite them (S1b, open; `eels_phase8_s1.py`). Under the canonical
+  hash (strategy A, the recovery path) they are committed.
 
 **Resolved values.** `D` holds the resolved target: an empty target is the sender. On chain the
 empty form and the explicit form are the same frame, and no opcode can tell them apart. The
@@ -118,6 +122,8 @@ differs, so no v1 signature is valid under v2.
 transaction valid.
 
 ## Cost
+
+**Since the S1 fix (Phase 8)** every VERIFY frame costs **59 gas more** than the figures below, which were measured before it and are kept as the reference output. With one signature entry the check is one `TXPARAM` and an empty loop; each further entry adds two `SIGPARAM`s. Measured: `results/2026-12-06-07e5da3/`.
 
 VERIFY gas, EELS, from `results/eels-strategy-b.csv` and `results/eels-strategy-b-scaling.csv`:
 - **About +1,340 gas over strategy A** for a two-frame transaction. Version 1 measured
