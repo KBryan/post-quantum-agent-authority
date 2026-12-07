@@ -55,7 +55,7 @@ object "PqaaFrameAccountRB" {
             if gt(len, 9328) { revert(0, 0) } // longest single-level signature (H25, W1)
             refuse_arbitrary_entries() // S1, S1b: no ARBITRARY entry after entry 0
 
-            // Admissible leaves: [lo, hi); the message: D (operational) or the canonical hash.
+            // Admissible leaves: [lo, hi); the message: D (operational) or Drec (recovery).
             let keySlot := 0
             let lo := 0
             let hi := 0
@@ -102,8 +102,11 @@ object "PqaaFrameAccountRB" {
             let sig := 0x80
             sigdatacopy(sig, 0, len, 0)
             let scr := add(sig, and(add(len, 63), not(31)))
-            let msg := recovery_digest(scr)
-            if operational { msg := fee_agnostic_digest(scr) }
+            // Only the path's own digest is computed (each costs about 1,300 gas).
+            let msg := 0
+            switch operational
+            case 0 { msg := recovery_digest(scr) }
+            default { msg := fee_agnostic_digest(scr) }
             let k0 := sload(keySlot)
             let ok, q := lms_verify(
                 shr(224, k0),
