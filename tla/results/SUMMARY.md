@@ -43,6 +43,7 @@ All results are [MC]: bounded model checking, not proofs.
 | G1_Bug_FreeConflict | P1 AP2 AP2Gen | VIOLATED: AP2 | 6443368 | 108s | 30 |
 | G1_Bug_PickDigest | TypeOKM P1 CrashWaste AP1 AP1BindB AP2 | VIOLATED: AP1BindB | 1637193 | 46s | 22 |
 | G1_Burn | TypeOKM P1 CrashWaste AP1 AP1BindB AP2 MonoNext AP2Gen BurnFinal | holds | 8645373 | 172s |  |
+| G1_Burn_C3 | TypeOKM P1 CrashWaste AP1 AP1BindB AP2 MonoNext AP2Gen BurnFinal | holds | 37055465 | 746s |  |
 | G1_Burn_R3 | TypeOKM P1 CrashWaste AP1 AP1BindB AP2 MonoNext AP2Gen BurnFinal | holds | 13806438 | 254s |  |
 | G1_Can_Repaired | Can_RepairedEquivocation | VIOLATED: Can_RepairedEquivocation | 2146214 | 51s | 23 |
 | G1_Can_SignedAbove | Can_SignedAboveBurnt | VIOLATED: Can_SignedAboveBurnt | 5950329 | 100s | 29 |

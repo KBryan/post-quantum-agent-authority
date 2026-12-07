@@ -64,6 +64,7 @@ and `AP2` (one generated value per leaf) are unchanged.
 |---|---|---|
 | `G1_Burn` | the design | **holds**: `P1`, `CrashWaste`, `AP1`, `AP1BindB`, `AP2`, `MonoNext`, `AP2Gen`, `BurnFinal`; 8,645,373 distinct states, depth 45, 2 min 52 s |
 | `G1_Burn_R3` | the design, three restores | **holds**: 13,806,438 distinct states, depth 46, 4 min 14 s |
+| `G1_Burn_C3` | the design, three crashes and three restores (the bounds of `G1_Bug_BurnNotSticky_C3`) | **holds**: 37,055,465 distinct states, depth 50, 12 min 26 s |
 | `G1_Can_Repaired` | canary | violated as expected, trace 23: an Equivocation is repaired and the store is ready |
 | `G1_Can_SignedAbove` | canary | violated as expected, trace 29: after the repair a higher leaf is released |
 | `G1_Bug_FreeConflict` | control: the conflicting leaf is cleared instead of burnt | **`AP2` violated**, trace 30: the cleared leaf is adopted and signed a second time |
@@ -74,8 +75,7 @@ and `AP2` (one generated value per leaf) are unchanged.
 
 Rule 2 is therefore needed, not defence in depth: without it a later merge brings one of the two digests back and
 the leaf is signed for it. The violation needs a third crash, which is why the two-crash configurations miss it.
-`G1_Burn` was checked at two crashes. The design at three crashes was not run; it is the next model run if the design is
-approved.
+The design holds at those bounds too (`G1_Burn_C3`).
 
 ## 2. G4 with G5 option 3: binding the new key to where the rotation lands
 

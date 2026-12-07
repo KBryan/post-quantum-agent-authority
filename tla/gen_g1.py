@@ -15,6 +15,7 @@ PROPS = "MonoNext AP2Gen BurnFinal"
 REUSE = "P1 AP2"  # one-time use only: a violation is a reused leaf, not a lost binding
 cfgs = {
  "G1_Burn": ("positive: the G1 design", {}, SAFE, PROPS),
+ "G1_Burn_C3": ("positive: the G1 design, three crashes and three restores", dict(MaxRestores='3', MaxCrashes='3'), SAFE, PROPS),
  "G1_Can_Repaired": ("canary: an Equivocation is repaired and the store is Ready", {}, "Can_RepairedEquivocation", None),
  "G1_Can_SignedAbove": ("canary: after the repair a higher leaf is released", {}, "Can_SignedAboveBurnt", None),
  "G1_Bug_FreeConflict": ("negative control: the conflicting leaf is cleared, not burnt", dict(BugFreeConflict='TRUE'), REUSE, "AP2Gen"),

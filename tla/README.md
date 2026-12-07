@@ -26,8 +26,8 @@ Running a check: `TLA2TOOLS=/path/tla2tools.jar ./run.sh KeyStore KS_AMONO` or
 `results/*.out` records the build:
 - 132 results: `Version 2026.12.03.193208 (rev: 5073dc5)`, the `tla2tools.jar` asset of the TLA+
   v1.8.0 release as of 2026-12-03;
-- 40 results, every `FS_*` configuration of `FrameSigner.tla`, `KS_SINGLE` (22), and the `G1_*` and `RB_*`
-  configurations of §17 (18):
+- 41 results, every `FS_*` configuration of `FrameSigner.tla`, `KS_SINGLE` (22), and the `G1_*` and `RB_*`
+  configurations of §17 (19):
   `Version 2026.12.06.191047 (rev: 5073dc5)`, the source build below, kept in the `tlc-5073dc5` release. The 22 were first produced
   with an earlier build, `2026.12.01.201816 (rev: faafd17)`, and re-run on 2026-12-06. Every one
   reproduced its earlier result: the same verdict and exit code; for the seven that hold, the same
@@ -934,6 +934,7 @@ outage or chain sync), unless the table says otherwise.
 |---|---|---|---|
 | `G1_Burn` | the design | `P1`, `CrashWaste`, `AP1`, `AP1BindB`, `AP2`, `MonoNext`, `AP2Gen`, `BurnFinal` hold | **holds** [MC]: 8,645,373 distinct states, depth 45, 2 min 52 s |
 | `G1_Burn_R3` | three restores | as `G1_Burn` | **holds** [MC]: 13,806,438 distinct states, depth 46, 4 min 14 s |
+| `G1_Burn_C3` | three crashes, three restores | as `G1_Burn` | **holds** [MC]: 37,055,465 distinct states, depth 50, 12 min 26 s |
 | `G1_Can_Repaired` | canary | `Can_RepairedEquivocation` violated | violated, 2,146,214 distinct states, trace 23 |
 | `G1_Can_SignedAbove` | canary | `Can_SignedAboveBurnt` violated | violated, 5,950,329 distinct states, trace 29 |
 | `G1_Bug_FreeConflict` | control: the leaf is cleared, not burnt; checks `P1`, `AP2`, `AP2Gen` only | `AP2` violated | violated, 6,443,368 distinct states, trace 30 |
