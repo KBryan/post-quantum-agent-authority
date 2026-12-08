@@ -62,11 +62,18 @@ See `docs/standards-analysis.md`. In short:
   signature statelessly in `isValidSignature` would re-accept it indefinitely, and after any signer
   reuse it would accept forgeries.
 - **ERC-4337** can enforce single use natively through its 2-D nonce, keyed by `H(keyId, q)`.
-- **EIP-8141** cannot write state in `VERIFY` frames. Leaves must be bound to `tx.nonce`, and fee
-  replacement then needs `K` leaves per nonce. A PQAA frame account was run on EELS and Nethermind
+- **EIP-8141** (at `dc5d5fa6`) cannot write state in `VERIFY` frames. Leaves must be bound to
+  `tx.nonce`, and fee replacement then needs `K` leaves per nonce. A PQAA frame account was run on EELS and Nethermind
   with identical results. Its `VERIFY` frame costs 87–96k at W2 and 150–174k at W4. That fits the
   `MAX_VERIFY_GAS` of 300,000 proposed in EIPs PR #12644. Under the current 100,000, only W2 fits,
   just (see `standards-analysis.md` and `frame/README.md`).
+  EIP-8141 has since changed (update, 2026-12-08). Proof frames replace the signature list
+  (`7188434f`), and an empty `nonce_keys` list is reserved for EIP-8250 keyed nonces
+  (`d44d2fd4`). The frame account does not run on these revisions as written.
+  Under keyed nonces, a leaf range bound to the nonce no longer confines a leaf to one
+  transaction. A fee-agnostic digest that binds the nonce but not `nonce_keys` can also be
+  replayed under another key set. Refusing non-empty `nonce_keys` closes both
+  (`stateful-signer-security.md` §2.1, `threat-model.md` T16).
 - Delegated, bounded authority is the category of ERC-7710/7715 (Drafts), whose permission
   context is implementation-defined. Safe's `signMessage` is a precedent for bind-then-verify.
 
