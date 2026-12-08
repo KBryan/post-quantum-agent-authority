@@ -181,6 +181,11 @@ limit), each of which is a new `D`.
     neither, but at `dc5d5fa6`, which has no `nonce_keys`, it does not need to, and at
     `d44d2fd4` the protocol requires the list to be empty. The refusal needs EIP-8250:
     `TXPARAM(0x0D)` is defined there, and on EIP-8141 alone it halts (`README.md` Caveats).
+    B and RB have no upgrade path, so an instance deployed before EIP-8250 cannot add the
+    refusal: it becomes replayable at activation and must be retired before then, in favour
+    of an account built for EIP-8250 (`docs/threat-model.md` T16). The open EIPs PR #12855
+    makes the same point for any immutable code that authorises on `TXPARAM(0x01)` without
+    binding the canonical signature hash.
   - **Proof frames.** `7188434f` replaces signature entries with proof frames, so the entry
     words (`SIGPARAM`) no longer exist. Under proof frames, `D` would cover the claims instead,
     and would have to leave out the claim that carries it (`docs/feedback-brief.md` §7,

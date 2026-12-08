@@ -352,6 +352,16 @@ No claim is [PROOF]. Details are in [assurance-ledger.md](assurance-ledger.md).
   which halts, so the check would invalidate every transaction. It is also not needed before
   EIP-8250, because EIP-8141 requires `nonce_keys` to be empty. The frame accounts therefore
   leave it out until there is an EIP-8250 target to build and test against.
+- *Residual, deployed accounts*: the frame accounts are deployed contracts with no upgrade path
+  (no `DELEGATECALL`, no code change). A strategy B account (B, RB) deployed before EIP-8250
+  cannot add the refusal later. When EIP-8250 activates, its signatures over `D` become
+  replayable under other key sets, so it has to be retired and replaced by an account built for
+  EIP-8250 before activation. A strategy A account is not exposed, because the canonical
+  signature hash covers `nonce_keys`; its range check still needs the refusal. The open EIPs PR
+  #12855 (EIP-8250 on EIP-8141's `nonce_keys`) states the general case: `TXPARAM` `0x0C`–`0x0F`
+  halt before activation, so "immutable code that must validate both before and after
+  activation cannot read them unconditionally", and code that authorises on `TXPARAM(0x01)`
+  without binding the canonical signature hash can be replayed under other key sets after it.
   [stateful-signer-security.md](stateful-signer-security.md) §2.1 asks the authors this
   ([feedback-brief.md](feedback-brief.md) §7, question 2).
 - *Threat, proof frames*: an LMS contract verifier in a proof frame is pure and cannot read the
