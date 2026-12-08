@@ -303,7 +303,10 @@ Paths are in the PQAA repository.
      `nonce_keys` (`TXPARAM(0x0D) == 0`, as EIP-8250 allows), which closes both. The
      alternative is to key the window and `D` by key set. Neither is built. The refusal can
      only be written for EIP-8250, since `TXPARAM(0x0D)` is undefined in EIP-8141 and halts
-     there; until then your required-empty `nonce_keys` covers it
+     there; until then your required-empty `nonce_keys` covers it. Our accounts cannot be
+     upgraded, so a strategy B account deployed before EIP-8250 would become replayable at
+     activation and would have to be retired first. Strategy A accounts are not exposed.
+     The open EIPs PR #12855 says the same of immutable code in general
      (`docs/stateful-signer-security.md` §2.1, `docs/threat-model.md` T16).
    - **The question:** is that the pattern you would expect, or is there a better way to bind
      something the proof contains to account state? And is refusing non-empty `nonce_keys` what
