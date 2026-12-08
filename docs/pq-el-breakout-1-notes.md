@@ -56,11 +56,15 @@ We only have observed values (7–8 signatures per row). We have not computed or
 theoretical worst case. Say exactly that.
 
 **Does H matter?**
-Barely. H10 adds 5 Merkle hashes, about 1.0k–1.3k gas (5 × 196–267; an interior-node hash is
-SHA-256 of 86 bytes, so 196 at the floor). The measured gaps in the means (W4 0.9k, W2 1.6k,
-W1 2.5k) are larger or smaller than that because the H5 and H10 rows sign different messages,
-so their chain-hash counts differ. Say: "about 1k from the Merkle path; the rest is digest
-variance across samples."
+Barely: H10 costs about 2.3k more than H5, the same at every W. That's measured, not
+estimated. In `frame/results/eels-frames.csv`, after taking out the chain-hash count
+difference at 267 gas per hash, the H10 − H5 gap is +2,321 (W1), +2,316 (W2) and +2,314 (W4).
+That matches the fit's fixed parts (37.2k → 39.5k at W2, 23.6k → 25.9k at W4). The raw gaps in
+the means (W1 2.5k, W2 1.6k, W4 0.9k) differ only because the H5 and H10 samples (7–8
+signatures each) had different chain-hash counts. Say: "about 2.3k for five more Merkle
+levels; the rest is chain-hash variance across samples."
+It works out to about 460 gas per level, more than one SHA-256 call (196 at the floor). We
+haven't broken down the rest (loop bookkeeping, the longer signature); don't explain it.
 
 **Does W8 fit at 300k? Should the cap go higher?**
 No. H5/W8 exceeded our 290k frame limit on EELS and was rejected. Nethermind's pool refused it even with
