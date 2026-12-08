@@ -35,11 +35,25 @@ changes:
   frame: only its verifier receives the proof." `SIGDATACOPY` and `SIGPARAM` are gone.
 - **A protocol verifier for leanSPHINCS**, a stateless hash-based scheme (§3).
 - **`PROOF_COMMIT_FLAG`**: a proof frame may have the canonical signature hash commit to its
-  proof's keccak256 digest, not only to its length.
+  proof's keccak256 digest, not only to its length. It has since been removed (below).
 
-`7188434f` is the latest change to EIP-8141 as of 2026-12-07; everything in this brief that cites
-the EIP cites `dc5d5fa6` or `7188434f`. Open EIPs pull requests would change parts of it, among them
-#12826 (leanSPHINCS specified by its leanVM crate, which may move the figures in §3).
+Two more changes were merged on 2026-12-07:
+- `6eb8de50` (EIPs PR #12848) removes `PROOF_COMMIT_FLAG`. The canonical signature hash again
+  commits only to each proof's length.
+- `d44d2fd4` (EIPs PR #12852) reserves a `nonce_keys` list before `nonce` in the payload, required
+  to be empty, for EIP-8250 keyed nonces. Transactions behave as before, but the encoding and
+  both hashes change.
+
+`d44d2fd4` is the latest change to EIP-8141 as of 2026-12-08. Everything in this brief that cites
+the EIP cites `dc5d5fa6` or `7188434f`, and neither of the two later changes alters what we say
+about those revisions. Open EIPs pull requests would change parts of it, among them:
+- #12826 (leanSPHINCS specified by its leanVM crate, which may move the figures in §3);
+- #12845, which moves the transaction and its receipt to SSZ with Keccak-256 tree hashes. The
+  signature hash becomes the EIP-6493 SSZ signature hash of the payload, and the transaction hash
+  covers the roots of the payload and of a separate list of proofs. A proof frame becomes its own
+  frame type: it names its verifier, carries no `value` or `data`, and holds its claim and its
+  proof's length as fields. Gas pricing is unchanged in substance. Our question 2 sketch (§7)
+  already assumes a separately named verifier, so it is not affected.
 
 EELS's default branch, `forks/bogota`, implements proof frames: the signature list was replaced
 on 2026-12-04 (`d62ed50`, execution-specs PR #4123, with the three protocol verifiers), and
