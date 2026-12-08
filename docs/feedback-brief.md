@@ -301,7 +301,9 @@ Paths are in the PQAA repository.
      "Nonce Introspection" section warns about. Strategy A is not affected: the canonical
      signature hash covers `nonce_keys`. Our plan is for the account to refuse non-empty
      `nonce_keys` (`TXPARAM(0x0D) == 0`, as EIP-8250 allows), which closes both. The
-     alternative is to key the window and `D` by key set. Neither is built
+     alternative is to key the window and `D` by key set. Neither is built. The refusal can
+     only be written for EIP-8250, since `TXPARAM(0x0D)` is undefined in EIP-8141 and halts
+     there; until then your required-empty `nonce_keys` covers it
      (`docs/stateful-signer-security.md` §2.1, `docs/threat-model.md` T16).
    - **The question:** is that the pattern you would expect, or is there a better way to bind
      something the proof contains to account state? And is refusing non-empty `nonce_keys` what

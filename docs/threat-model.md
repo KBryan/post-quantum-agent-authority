@@ -347,6 +347,11 @@ No claim is [PROOF]. Details are in [assurance-ledger.md](assurance-ledger.md).
     which cannot be installed again (T13).
 - *Mitigation (proposed)*: the account refuses non-empty `nonce_keys` (`TXPARAM(0x0D) == 0`,
   as EIP-8250 permits). The alternative is to key the range and `D` by the key set.
+  The refusal can only be written for EIP-8250. `TXPARAM(0x0D)` (`TXPARAM_NONCE_KEY_COUNT`) is
+  defined there, not in EIP-8141: at `dc5d5fa6` and at `d44d2fd4` it is an undefined `param`,
+  which halts, so the check would invalidate every transaction. It is also not needed before
+  EIP-8250, because EIP-8141 requires `nonce_keys` to be empty. The frame accounts therefore
+  leave it out until there is an EIP-8250 target to build and test against.
   [stateful-signer-security.md](stateful-signer-security.md) §2.1 asks the authors this
   ([feedback-brief.md](feedback-brief.md) §7, question 2).
 - *Threat, proof frames*: an LMS contract verifier in a proof frame is pure and cannot read the

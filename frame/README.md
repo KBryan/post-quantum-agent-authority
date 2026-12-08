@@ -351,7 +351,10 @@ eels/.venv/bin/python frame/nethermind_run.py sponsor-cap # one pending tx per c
 
   EELS `forks/bogota` implements proof frames. Nothing here has been run on it. Under EIP-8250
   keyed nonces (Nethermind's `FramesDevnet1`), the range check and strategy B's `D` would need
-  the account to refuse non-empty `nonce_keys`, and none of these accounts does
+  the account to refuse non-empty `nonce_keys`, and none of these accounts does. None can yet:
+  the count of nonce keys is `TXPARAM(0x0D)`, which only EIP-8250 defines. On EIP-8141 alone
+  that `param` is undefined and halts, which would invalidate every transaction. Until EIP-8250
+  is active the protocol requires `nonce_keys` to be empty, so no check is needed
   (`docs/stateful-signer-security.md` §2.1, `docs/threat-model.md` T16).
 - Grinding (`grind = 256`) is not allowed by PQAA spec §3.3 today. It would need a spec change and
   a security review.
