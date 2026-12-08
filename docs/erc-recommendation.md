@@ -35,7 +35,9 @@ identified in [standards-analysis.md §3](standards-analysis.md) is real, but it
   before `view`. Neither is visible at the interface.
 - Standardising now would freeze choices that the evidence says are still moving: the ML-DSA and
   Falcon precompiles (EIP-8051/8355/8052) will change the economics, and EIP-8141 may change
-  how validation can touch state.
+  how validation can touch state. It already has, three times since `dc5d5fa6`: proof frames,
+  a native leanSPHINCS verifier, and reserved `nonce_keys` (§3, item 3). None of this changes
+  the ERC-1271 boundary the recommendation rests on.
 
 ## 3. What to contribute instead (concrete, small, evidence-backed)
 
@@ -52,7 +54,8 @@ identified in [standards-analysis.md §3](standards-analysis.md) is real, but it
      path to every contract controller. Consider allowing a controller to opt into
      "ERC-1271 only" (for example via ERC-165) when it declares a PQ authority, and point to
      the ENS governance dependency ([quantum-dependencies.md](quantum-dependencies.md)).
-3. **EIP-8141 (Draft): feedback.**
+3. **EIP-8141 (Draft): feedback.** Written against `dc5d5fa6`. The feedback itself is
+   [feedback-brief.md](feedback-brief.md).
    - **Support raising `MAX_VERIFY_GAS` to `300,000` (EIPs PR #12644).** The PQAA frame account,
      run on EELS and Nethermind with identical results ([frame/README.md](../frame/README.md)),
      costs 87–96k in `VERIFY` at W2 and 150–174k at W4. Under 100k, W2 only just fits and W4
@@ -66,6 +69,20 @@ identified in [standards-analysis.md §3](standards-analysis.md) is real, but it
      liveness (all `K` leaves spent on transactions that never land leaves the account stuck at
      that nonce) and capacity (`2^h / K` transactions per tree). Ask for a note under Security
      Considerations.
+   - **Since `dc5d5fa6` (update, 2026-12-08).** Master is now `d44d2fd4`. The two requests above
+     stand, adjusted as follows:
+     - **`MAX_VERIFY_GAS`.** It is still `100,000`, and #12644 is still open. It now also covers
+       proof frames.
+     - **The stateful-signer note.** EIP-8141 now has a "leanSPHINCS Signature Limit" section,
+       which says the signer counts its signatures. A note on stateful schemes belongs beside it.
+       Proof frames replace the signature list (`7188434f`), so the nonce binding moves into
+       `VERIFY` code that tests claims (`HASCLAIM`). The note should describe that pattern.
+     - **Keyed nonces.** `nonce_keys` is reserved for EIP-8250 (`d44d2fd4`). The note should
+       say that a nonce-bound leaf range or fee-agnostic digest is sound only while the account
+       refuses non-empty `nonce_keys`, or binds the key set. Otherwise one leaf, or one
+       signature, can be included under several key sets. The EIP's "Nonce Introspection"
+       section states the general rule. The note would apply it to stateful signers
+       ([threat-model.md](threat-model.md) T16).
    - **Not requested:** allowing `SSTORE` in `VERIFY`. The authors require that removing every
      `VERIFY` frame leaves execution unchanged, so builders can aggregate PQ signatures
      (Magicians, post #152). Nonce binding already gives single use.
