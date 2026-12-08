@@ -259,6 +259,8 @@ Still open, or out of scope:
 
 ## 6. Where to look
 
+Paths are in the PQAA repository.
+
 | To check | Read |
 |---|---|
 | Every property and all its evidence | `docs/assurance-ledger.md` |
