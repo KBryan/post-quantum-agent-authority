@@ -437,3 +437,13 @@ includes it with that frame failing (found while testing).
   `D` v2 has had its own review (`STRATEGY_B.md`, "Open").
 - Recovery leaves and the floor are not in the TLA+ model. The model assumes the recovery key is
   safe (C3).
+- **Later EIP-8141 revisions** (update, 2026-12-08). The account is built for EIP-8141 at
+  `dc5d5fa6`.
+  - It verifies signature entry 0 with `SIGDATACOPY`, which `7188434f` removes along with the
+    signature list. It does not run on later revisions as written.
+  - **Keyed nonces (EIP-8250; `nonce_keys` reserved at `d44d2fd4`).** The operational window
+    `[K(n − n₀), K(n − n₀) + K)` assumes each nonce value is consumed once. On RB, so does
+    strategy B's `D`. Both would need the account to refuse non-empty `nonce_keys`
+    (`docs/threat-model.md` T16).
+  - `Drec` already omits the nonce. It is bound to slot 0, which the first included rotation
+    changes, so its recovery path does not depend on the nonce.

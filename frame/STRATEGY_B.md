@@ -172,3 +172,15 @@ limit), each of which is a new `D`.
   this digest through `yul/fee_agnostic_digest.yul`.
 - Mempool replacement of a strategy-B transaction is not tested on Nethermind: the dev chain
   seals each transaction immediately.
+- **Later EIP-8141 revisions** (update, 2026-12-08). `D` is defined for EIP-8141 at `dc5d5fa6`.
+  - **Keyed nonces.** `D` binds the nonce (`TXPARAM(0x01)`) but not `nonce_keys`, which
+    `d44d2fd4` reserves for EIP-8250. Under keyed nonces, a strategy B signature could be
+    included again under another key set, with the same nonce. EIP-8141's "Nonce
+    Introspection" section warns about this case. A later version would have to refuse
+    non-empty `nonce_keys` (`TXPARAM(0x0D) == 0`) or add the key set to `D`. Version 2 does
+    neither, but at `dc5d5fa6`, which has no `nonce_keys`, it does not need to.
+  - **Proof frames.** `7188434f` replaces signature entries with proof frames, so the entry
+    words (`SIGPARAM`) no longer exist. Under proof frames, `D` would cover the claims instead,
+    and would have to leave out the claim that carries it (`docs/feedback-brief.md` §7,
+    question 3).
+  - Neither is built (`docs/threat-model.md` T16).
