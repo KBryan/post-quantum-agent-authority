@@ -341,5 +341,17 @@ eels/.venv/bin/python frame/nethermind_run.py sponsor-cap # one pending tx per c
 - The Nethermind chain enables Nethermind's `Eip8141Prototype` set (Amsterdam + EIP-8141), not
   `FramesDevnet1` (which adds EIP-8250 keyed nonces, EIP-8272 and EIP-7906). The transactions
   carry no nonce keys.
+- **EIP-8141 revisions after `dc5d5fa6`** (update, 2026-12-08). EELS `52ca492` and Nethermind
+  `master-71667a0` implement EIP-8141 at `dc5d5fa6`, and every result here is at that revision.
+  EIP-8141 master is now `d44d2fd4`:
+  - `7188434f` replaces the signature list with proof frames and removes `SIGDATACOPY` and
+    `SIGPARAM`. The accounts here use both, so they do not run on it as written.
+  - `6eb8de50` removes `PROOF_COMMIT_FLAG`.
+  - `d44d2fd4` reserves an empty `nonce_keys` list for EIP-8250.
+
+  EELS `forks/bogota` implements proof frames. Nothing here has been run on it. Under EIP-8250
+  keyed nonces (Nethermind's `FramesDevnet1`), the range check and strategy B's `D` would need
+  the account to refuse non-empty `nonce_keys`, and none of these accounts does
+  (`docs/stateful-signer-security.md` §2.1, `docs/threat-model.md` T16).
 - Grinding (`grind = 256`) is not allowed by PQAA spec §3.3 today. It would need a spec change and
   a security review.
