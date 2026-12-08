@@ -135,6 +135,41 @@ On-chain facts were read from Ethereum mainnet at block ≈ 26,535,569 (Fusaka/B
   bans `GAS` in validation except immediately before a `*CALL`, so this form is allowed.
 - Reviewed against EIP-8141 at `dc5d5fa6` (2026-11-01) and EIPs PR #12644 (open, 2026-12-04).
 
+**Since `dc5d5fa6` (update, 2026-12-08).** EIP-8141 master is now `d44d2fd4`. The analysis above
+and the EIP-8141 column of the matrix (§2) stay at `dc5d5fa6`, where the measurements were made.
+Three merges followed:
+- `7188434f` (#12714, 2026-12-05): **proof frames replace the signature list.** A `PROOF`
+  frame asserts a claim `(verifier, key, msg)`, and other frames test it with `HASCLAIM`. No
+  frame can read a proof, and `SIGDATACOPY` is gone. An `ARBITRARY` scheme becomes a contract
+  verifier, run in a pure context.
+  - A protocol verifier for **leanSPHINCS**, a stateless hash-based scheme, is added. So a PQ
+    scheme is now enshrined.
+  - A proof is still priced by its length at the EIP-7976 floor.
+  - A contract verifier cannot read the nonce. The `q ∈ [K·nonce, K·nonce + K)` check therefore
+    moves to the account's `VERIFY` code, which can only test claims.
+  - The frame accounts in `frame/` do not run on this revision as written.
+- `6eb8de50` (#12848, 2026-12-07): removes `PROOF_COMMIT_FLAG`. The signature hash again
+  commits to each proof's length only.
+- `d44d2fd4` (#12852, 2026-12-07): reserves an empty `nonce_keys` list for EIP-8250 keyed
+  nonces. Once a fork allows non-empty `nonce_keys`, transactions with different key sets can
+  share one `TXPARAM(0x01)` value. Two things break:
+  - the nonce binding above, which then admits a leaf in more than one transaction;
+  - a fee-agnostic digest that binds the nonce but not `nonce_keys`, which can be replayed
+    under another key set.
+
+  The account must refuse non-empty `nonce_keys` (`TXPARAM(0x0D) == 0`), or bind its range
+  and digest to the key set ([stateful-signer-security.md](stateful-signer-security.md) §2.1,
+  [threat-model.md](threat-model.md) T16).
+
+Unchanged at `d44d2fd4`:
+- `MAX_VERIFY_GAS` is still `100,000`; #12644 and #12617 are still open;
+- one pending transaction per sender;
+- nonce consumption at a payment `APPROVE`;
+- no `SSTORE` in `VERIFY`.
+
+Open: #12845, which moves the transaction to SSZ with Keccak-256 tree hashes (`Commit_A` under
+it: [authority-properties.md](authority-properties.md) §8), and #12826.
+
 ### Other relevant drafts (as of 2026-12-01)
 | EIP | Scope | Status | Relevance |
 |---|---|---|---|
@@ -167,6 +202,12 @@ Legend: ✅ supported as-is, ⚠️ supported with a stated caveat, ❌ not supp
 | Replay across accounts/chains | ✅ domain | ✅ domain | n/a | ✅ | ✅ | ✅ domain + bitmap |
 | Relayer cannot burn authority | n/a | n/a | n/a | ⚠️ gas rules | ⚠️ | ✅ signed `callGas` |
 
+The EIP-8141 column is at `dc5d5fa6`. At `d44d2fd4` (§1, "Since `dc5d5fa6`"):
+- a PQ participant is accepted through a contract verifier in a proof frame, not `ARBITRARY`;
+- agility comes from naming the verifier by address, with three protocol verifiers, one of
+  them leanSPHINCS;
+- the `tx.nonce` binding holds only while `nonce_keys` is empty, or refused by the account.
+
 ## 3. The genuine gap
 
 1. **Identity, trust, coordination: no gap.** ERC-8001 and ERC-8107 work unchanged with a
@@ -185,6 +226,7 @@ Legend: ✅ supported as-is, ⚠️ supported with a stated caveat, ❌ not supp
    EIP-8141 cannot enforce it during validation and needs the `tx.nonce`-binding convention
    above. Both are conventions, not new interfaces. Separately, in-EVM LMS verification
    at W4 exceeds the public-mempool `MAX_VERIFY_GAS` of 100,000 in the current EIP text. It
-   fits under 300,000, the value proposed in EIPs PR #12644.
+   fits under 300,000, the value proposed in EIPs PR #12644. Under EIP-8250 keyed nonces the
+   binding also needs the account to refuse non-empty `nonce_keys` (§1, "Since `dc5d5fa6`").
 
 Whether gap 3 warrants an ERC is argued in [erc-recommendation.md](erc-recommendation.md).
