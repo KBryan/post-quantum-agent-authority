@@ -290,8 +290,16 @@ Still open, or out of scope:
    - (`msg` cannot carry `q` together with the signature hash: the signature hash commits to
      every claim's encoded `key` and `msg`, and a zero `msg` stands for the hash only because
      zero is what is encoded.)
+   - **Under keyed nonces.** The window comes from `TXPARAM(0x01)`, so it assumes each nonce
+     value is consumed once per chain history. Suppose a later fork allows non-empty
+     `nonce_keys` (EIP-8250). Then transactions with different key sets "may all be included
+     with the same `TXPARAM(0x01)` value" ("Nonce Introspection"), and one leaf could authorise
+     more than one included transaction. Our plan is for the account to refuse non-empty
+     `nonce_keys` (`TXPARAM(0x0D) == 0`, as EIP-8250 allows). The alternative is to key the
+     window by key set. Neither is built (`docs/stateful-signer-security.md` §2.1).
    - **The question:** is that the pattern you would expect, or is there a better way to bind
-     something the proof contains to account state?
+     something the proof contains to account state? And is refusing non-empty `nonce_keys` what
+     you would expect of an account whose authorisation is tied to the nonce?
 3. **Strategy B under proof frames.** Under proof frames, the account could compute its
    fee-agnostic digest `D` in `VERIFY` and test for a claim with `msg = D`. `D` would then have
    to leave out the claim that carries it. Do you expect accounts to use a fee-agnostic digest
