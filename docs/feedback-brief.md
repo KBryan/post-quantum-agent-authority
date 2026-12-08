@@ -296,9 +296,13 @@ Paths are in the PQAA repository.
      value is consumed once per chain history. Suppose a later fork allows non-empty
      `nonce_keys` (EIP-8250). Then transactions with different key sets "may all be included
      with the same `TXPARAM(0x01)` value" ("Nonce Introspection"), and one leaf could authorise
-     more than one included transaction. Our plan is for the account to refuse non-empty
-     `nonce_keys` (`TXPARAM(0x0D) == 0`, as EIP-8250 allows). The alternative is to key the
-     window by key set. Neither is built (`docs/stateful-signer-security.md` §2.1).
+     more than one included transaction. A strategy B signature could also be included again
+     under another key set. `D` commits the nonce but not `nonce_keys`, which is the case your
+     "Nonce Introspection" section warns about. Strategy A is not affected: the canonical
+     signature hash covers `nonce_keys`. Our plan is for the account to refuse non-empty
+     `nonce_keys` (`TXPARAM(0x0D) == 0`, as EIP-8250 allows), which closes both. The
+     alternative is to key the window and `D` by key set. Neither is built
+     (`docs/stateful-signer-security.md` §2.1, `docs/threat-model.md` T16).
    - **The question:** is that the pattern you would expect, or is there a better way to bind
      something the proof contains to account state? And is refusing non-empty `nonce_keys` what
      you would expect of an account whose authorisation is tied to the nonce?
