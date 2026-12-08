@@ -313,6 +313,18 @@ Upstream was compared with the repository's pins on 2026-12-05. Details and quot
 | NIST SP 800-208 | cited | Final, October 2020; no revision | — |
 | FIPS 205 | cited for sizes | Final, August 2024 | Public key / signature bytes: 128s 32/7,856; 128f 32/17,088; 192s 48/16,224; 192f 48/35,664; 256s 64/29,792; 256f 64/49,856 |
 
+**Update, 2026-12-08 (EIP-8141 and EELS only; the table above is the 2026-12-05 record and is unchanged).** EIP-8141 has changed three times since master `4ed64031` (2026-12-05 14:02 UTC). The repository pin is still `dc5d5fa6`, and no evidence in this baseline was produced against a later revision.
+
+| EIPs commit | PR | Merged | Change |
+|---|---|---|---|
+| `7188434f` | #12714 | 2026-12-05 | `PROOF` frames and `HASCLAIM` replace the signature list (`SIGDATACOPY` and `SIGPARAM` removed); adds a native leanSPHINCS protocol verifier and `PROOF_COMMIT_FLAG` |
+| `6eb8de50` | #12848 | 2026-12-07 | Removes `PROOF_COMMIT_FLAG`: the signature hash again commits only to each proof's length |
+| `d44d2fd4` | #12852 | 2026-12-07 | Reserves an empty `nonce_keys` list before `nonce` in the payload, for EIP-8250. The encoding and both hashes change |
+
+Still open: #12644 (`MAX_VERIFY_GAS` 100,000 → 300,000). Also open: #12845 (SSZ with Keccak-256 tree hashes for the transaction and receipt; `Commit_A` under it is described in `authority-properties.md` §8, SPEC only) and #12826 (leanSPHINCS specified by its leanVM crate).
+
+EELS: `eips/bogota/eip-8141` is still at `52ca4927`. The default branch `forks/bogota` implements proof frames (`d62ed50`, 2026-12-04; `PROOF` became mode 3 at `46827ec`, 2026-12-07) and is at `05a99ac9` as of this update. Nothing in this repository has run on it. The frame accounts read signature-list entries, so they do not run on `7188434f` or later as written (`feedback-brief.md` §2).
+
 Historical and adjacent work is pinned in `specs/specs-historical.md` (46 sources). Three are directly relevant and are cited nowhere in the repository:
 
 - **EIP-8310**, "Post-Quantum Keystore for Stateful Keys" (Draft): XMSS keystore state management and stale-state rollback;
