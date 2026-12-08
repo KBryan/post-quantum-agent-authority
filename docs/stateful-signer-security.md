@@ -1,6 +1,6 @@
 # Stateful post-quantum signers in EIP-8141 frame transactions
 
-Status: research note, 2026-12-04. Evidence labels follow `docs/assurance-ledger.md`:
+Status: research note, 2026-12-04; §2.1 added 2026-12-08 for later EIP-8141 revisions. Evidence labels follow `docs/assurance-ledger.md`:
 **[SPEC]** normative text, **[MC]** bounded TLC model checking (not a proof), **[TEST]** an
 executed test, **[INSP]** code or spec inspection, **[ASSUMED]** an explicit assumption.
 
@@ -33,13 +33,41 @@ counterexample or a failed test):
 
 | Source | Version |
 |---|---|
-| EIP-8141 | ethereum/EIPs master `dc5d5fa6` (2026-11-01). PR #12502 (committed signature length) is merged into it, at `46005d74`, 2026-10-22. PR #12644 (`MAX_VERIFY_GAS` 300k) is open. |
+| EIP-8141 | ethereum/EIPs master `dc5d5fa6` (2026-11-01). PR #12502 (committed signature length) is merged into it, at `46005d74`, 2026-10-22. PR #12644 (`MAX_VERIFY_GAS` 300k) is open. Later revisions: §2.1. |
 | EELS | ethereum/execution-specs `eips/bogota/eip-8141` @ `52ca492` |
 | Nethermind | `nethermindeth/nethermind:master-71667a0` |
 | Magicians | frame-transaction thread, post #152 (derek, 2026-05-12) |
 | RFC 8554 | LMS. §2 forbids signing two messages with one private key value. §5.4.1: two signatures on one LM-OTS key let an attacker "potentially generate a forged signature of a third message". |
 | NIST SP 800-208 | Stateful hash-based signatures (LMS, XMSS). Referenced in §9, not re-audited here. |
 | TLC | `tla/tla2tools.jar` (TLA+ v1.8.0 release), OpenJDK 17 |
+
+### 2.1 Later EIP-8141 revisions (update, 2026-12-08)
+
+Everything else in this note is at `dc5d5fa6`. Its evidence was produced there and is unchanged. Master is now `d44d2fd4`, after three merges:
+
+| EIPs commit | PR | Merged | Change |
+|---|---|---|---|
+| `7188434f` | #12714 | 2026-12-05 | `PROOF` frames and `HASCLAIM` replace the signature list (`SIGDATACOPY` and `SIGPARAM` removed); a native leanSPHINCS protocol verifier; `PROOF_COMMIT_FLAG` |
+| `6eb8de50` | #12848 | 2026-12-07 | `PROOF_COMMIT_FLAG` removed: the signature hash again commits only to each proof's length |
+| `d44d2fd4` | #12852 | 2026-12-07 | An empty `nonce_keys` list reserved before `nonce`, for EIP-8250; the encoding and both hashes change |
+
+**Unchanged at `d44d2fd4` [SPEC, INSP]:**
+- the nonce check before any frame runs;
+- nonce consumption by a payment `APPROVE`;
+- invalidation by a failing `VERIFY` frame;
+- the one-pending-per-sender and 10% replacement policy;
+- `MAX_VERIFY_GAS = 100,000`, which now also covers the proof frames.
+
+The consensus and mempool items of §3 therefore still hold.
+
+**What changes for this note:**
+- **§3, the signature-hash bullet.** Signature entries become proof frames. The hash covers each proof frame's verifier, `key`, `msg` and proof length, but not the proof bytes. It also covers `nonce_keys`. The accounts in `frame/yul/` read signature-list entries, so they do not run on `7188434f` or later as written.
+- **§1, requirement 3 (range check).** An `ARBITRARY` entry becomes a contract verifier in a proof frame. The verifier runs in the pure context and cannot read the nonce. The range check therefore has to move into the account's `VERIFY` code, which can only test claims (`HASCLAIM`). It needs the leaf index in the claim. `feedback-brief.md` §7, question 2, sketches how. This is not built.
+- **§1, requirement 3, under keyed nonces.** The new "Nonce Introspection" section says code "should not rely on `TXPARAM(0x01)` being the account nonce". Once a fork allows non-empty `nonce_keys` (EIP-8250), transactions from one sender with different key sets "may all be included with the same `TXPARAM(0x01)` value". The range check `q ∈ [K·n, K·n + K)` with `n = TXPARAM(0x01)` assumes each `n` is consumed once per chain history. Under keyed nonces, a leaf in the window of `n` could authorise more than one included transaction. The [MC] result in §1 would no longer apply. Before that fork, an account must refuse non-empty `nonce_keys`, as EIP-8250 permits (`TXPARAM(0x0D) == 0`), or key its leaf range by key set. While `nonce_keys` must be empty, as at `d44d2fd4`, the argument stands.
+- **§7, strategy B.** "The other signature entries and their schemes" becomes the other proof frames' claims. `D` would also have to leave out the claim that carries it (`feedback-brief.md` §7, question 3).
+- **§11, proposed text.** It is written for `ARBITRARY` entries and `VERIFY` frames. The EIP now has a "leanSPHINCS Signature Limit" section, which already says the signer, not the protocol, counts signatures. A note on stateful schemes would sit beside it, reworded for contract verifiers in proof frames (`feedback-brief.md` §7, question 1).
+
+**Open:** EIPs PR #12845 moves the transaction to SSZ with Keccak-256 tree hashes. Under it, the signature hash becomes the EIP-6493 SSZ signature hash of the payload. `authority-properties.md` §8 describes the fields it commits, as SPEC only.
 
 ## 3. What EIP-8141 guarantees, and what it does not
 
