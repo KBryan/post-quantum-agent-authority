@@ -16,6 +16,8 @@ The properties the mandate asks for, AP1–AP8, are stated formally in
 failure model and assumptions those statements rest on. Its baseline is B = `314953d`, plus the
 witness requirement of `bde372e`. Evidence and residuals are updated through Phase 6 (H = `336241e`).
 The current status of each property is in [assurance-ledger.md](assurance-ledger.md) §6.
+Statements about EIP-8141 are at ethereum/EIPs `dc5d5fa6`. The later revisions are covered by
+A-NONCE (§3) and T16 (2026-12-08).
 
 ## 1. Assets
 
@@ -70,6 +72,7 @@ A break of A-DET also gives a valid second value |
 | A-FAIR | An admissible honest or recovery transaction at a fee at or above the base fee is eventually included (weak fairness), and fees eventually fall back. Nothing is censored forever | Liveness claims (AP6, P9) fail. Safety is unaffected |
 | A-GAS | The rotation accounts' constants match the fork's gas schedule (EELS `52ca492`): `rotate_exec_min()` = 58,000 execution gas, against 57,926 measured, and 97,920 state gas per new slot. The frame accounts are deployed as contracts, not as an EIP-7702 delegation target: a delegated account's calls cost 100 more gas, and `rotate` then needs 58,026 (review finding R4; out of scope) | The recovery VERIFY accepts a rotation whose `rotate` runs out of gas; the rotation is included without rotating, and anyone can include the same signature again at later nonces (G5-R reopens). Safety of the operational and recovery keys is unaffected |
 | A-REC | The recovery key is uncompromised (C3 in `tla/FrameSigner.tla`) and has leaves left | Recovery (AP6) is not guaranteed. The recovery tree is finite and cannot itself be rotated |
+| A-NONCE | For a frame account, each `TXPARAM(0x01)` value is consumed at most once per chain history. This holds while `nonce_keys` must be empty: EIP-8141 at `dc5d5fa6`, which has no such field, and at `d44d2fd4`, which reserves it empty. It fails once a fork allows non-empty `nonce_keys` (EIP-8250), unless the account refuses them (T16) | The range check no longer confines a leaf to one included transaction. A strategy B signature over `D`, which commits the nonce but not `nonce_keys`, can be included again under another key set (T16) |
 
 ## 4. Threats, mitigations, evidence
 
@@ -320,6 +323,48 @@ No claim is [PROOF]. Details are in [assurance-ledger.md](assurance-ledger.md).
   - `VERIFY` with `SSTORE`, `TSTORE`, `LOG0` or a `CALL` with value makes the transaction invalid on EELS and Nethermind (AP8).
   - `sponsor-cap`, repeated on 10 fresh nodes, ran without a simulation timeout. The Phase 1 timeout did not recur.
 - *Residual*: one execution-client implementation besides EELS (no second frame-transaction client was available, `frame/README.md`). A block builder that skips the pool can include anything consensus-valid, as shown above.
+
+### T16. EIP-8141 revisions after `dc5d5fa6` (ADV-B, ADV-R) [AP3, AP7]
+- *Change*: EIP-8141 has moved on since the pinned `dc5d5fa6`. Master is now `d44d2fd4`
+  ([research-baseline.md](research-baseline.md) §7, update of 2026-12-08):
+  - `7188434f` (#12714): proof frames replace the signature list;
+  - `6eb8de50` (#12848): removes `PROOF_COMMIT_FLAG`;
+  - `d44d2fd4` (#12852): reserves `nonce_keys`.
+
+  The frame accounts read signature-list entries, so they do not run on these revisions as
+  written. The threats below apply to an account rebuilt on them. None is built or tested.
+- *Threat, keyed nonces*: EIP-8141 now says code "should not rely on `TXPARAM(0x01)` being the
+  account nonce". If a fork allows non-empty `nonce_keys`, transactions with different key sets
+  can be included with the same `TXPARAM(0x01)` value. A-NONCE fails in two ways:
+  - The range check `[K·n, K·n + K)` admits a leaf in more than one included transaction.
+  - A strategy B signature over `D` can be included again under another key set. `D` commits
+    the nonce, but not `nonce_keys` (`frame/STRATEGY_B.md`).
+
+  The EIP warns about exactly this: "An authorization bound to `nonce` but not to `nonce_keys`
+  could be replayed under other keys".
+  - Strategy A is not affected. The canonical signature hash covers `nonce_keys`.
+  - `Drec` already omits the nonce by design. It is bound to the operational tree it retires,
+    which cannot be installed again (T13).
+- *Mitigation (proposed)*: the account refuses non-empty `nonce_keys` (`TXPARAM(0x0D) == 0`,
+  as EIP-8250 permits). The alternative is to key the range and `D` by the key set.
+  [stateful-signer-security.md](stateful-signer-security.md) §2.1 asks the authors this
+  ([feedback-brief.md](feedback-brief.md) §7, question 2).
+- *Threat, proof frames*: an LMS contract verifier in a proof frame is pure and cannot read the
+  nonce. The range check has to move to the account's `VERIFY` code, which can only test claims
+  (`HASCLAIM`). Leaving it out removes the T12 mitigation.
+  - The S1 and S1b mitigations (refusing extra `ARBITRARY` entries) are specific to the
+    signature list.
+  - Under proof frames, no frame can read a proof, and the signature hash commits each proof's
+    length and claim.
+- *Unchanged at `d44d2fd4`* [SPEC, INSP]:
+  - the nonce check, and nonce consumption by a payment `APPROVE`;
+  - invalidation by a failing `VERIFY` frame;
+  - the mempool policy;
+  - `MAX_VERIFY_GAS = 100,000`.
+
+  T13–T15 still hold as stated.
+- *Open*: EIPs PR #12845 (SSZ signature hash). [authority-properties.md](authority-properties.md) §8
+  describes the fields it would commit.
 
 ## 5. Signer failure model
 
