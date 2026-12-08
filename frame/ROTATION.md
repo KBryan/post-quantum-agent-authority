@@ -443,7 +443,8 @@ includes it with that frame failing (found while testing).
     signature list. It does not run on later revisions as written.
   - **Keyed nonces (EIP-8250; `nonce_keys` reserved at `d44d2fd4`).** The operational window
     `[K(n − n₀), K(n − n₀) + K)` assumes each nonce value is consumed once. On RB, so does
-    strategy B's `D`. Both would need the account to refuse non-empty `nonce_keys`
-    (`docs/threat-model.md` T16).
+    strategy B's `D`. Both would need the account to refuse non-empty `nonce_keys`, a check
+    that needs EIP-8250's `TXPARAM(0x0D)` and so belongs in an EIP-8250 version of the account
+    (`README.md` Caveats, `docs/threat-model.md` T16).
   - `Drec` already omits the nonce. It is bound to slot 0, which the first included rotation
     changes, so its recovery path does not depend on the nonce.

@@ -115,6 +115,8 @@ The frame accounts do not run on these revisions as written, and no evidence her
 changes. One assumption is added, A-NONCE ([threat-model.md](threat-model.md) §3, T16): each nonce value is
 consumed at most once per chain history. AP3 rests on it, and so does AP7 under strategy B. It holds while
 `nonce_keys` must be empty, and fails under EIP-8250 keyed nonces unless the account refuses non-empty `nonce_keys`.
+The refusal reads `TXPARAM(0x0D)`, which only EIP-8250 defines, so it cannot be built or tested before there is an
+EIP-8250 target.
 
 **Not established for any AP:** [PROOF]. Every [MC] result is bounded with idealised cryptography. Cross-client
 evidence covers one execution client besides EELS (Nethermind `master-71667a0`); no second frame-transaction client
@@ -167,6 +169,7 @@ Measurements are [TEST]; figures derived from them are [INSP], as marked.
 - **Earlier documents with the old labels:** `docs/paper.md` still uses "[PROOF]" for paper proofs and "[ASSUMPTION]"; read them as [PAPER] and [ASSUMED]. The paper draft is not approved for Phase 7.
 - **Second execution client:** none available at the time of Phase 5.
 - **Later EIP-8141 revisions:** the frame accounts are not rebuilt on proof frames. The refusal of non-empty
-  `nonce_keys` that A-NONCE needs under EIP-8250 is not built (§6; [threat-model.md](threat-model.md) T16).
+  `nonce_keys` that A-NONCE needs under EIP-8250 is not built, and cannot be before an EIP-8250 target exists:
+  on EIP-8141 alone, `TXPARAM(0x0D)` halts (§6; [threat-model.md](threat-model.md) T16).
 - **Phase 7 drafts not approved:** standards impact assessment, draft EIP-8141 Security Considerations text, paper draft.
 - **Workstream B** (renewable post-quantum authority: `docs/authority-continuity.md`, `docs/renewable-recovery-analysis.md`) and deferred Workstreams E–G were not approved, and their documents do not exist.

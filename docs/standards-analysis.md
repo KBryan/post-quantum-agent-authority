@@ -157,8 +157,9 @@ Three merges followed:
   - a fee-agnostic digest that binds the nonce but not `nonce_keys`, which can be replayed
     under another key set.
 
-  The account must refuse non-empty `nonce_keys` (`TXPARAM(0x0D) == 0`), or bind its range
-  and digest to the key set ([stateful-signer-security.md](stateful-signer-security.md) §2.1,
+  Under EIP-8250 the account must refuse non-empty `nonce_keys` (`TXPARAM(0x0D) == 0`), or
+  bind its range and digest to the key set. `TXPARAM(0x0D)` is defined by EIP-8250 only; on
+  EIP-8141 alone it halts, and the empty list is enforced by the protocol ([stateful-signer-security.md](stateful-signer-security.md) §2.1,
   [threat-model.md](threat-model.md) T16).
 
 Unchanged at `d44d2fd4`:

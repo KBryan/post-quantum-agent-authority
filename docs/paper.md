@@ -72,7 +72,9 @@ See `docs/standards-analysis.md`. In short:
   (`d44d2fd4`). The frame account does not run on these revisions as written.
   Under keyed nonces, a leaf range bound to the nonce no longer confines a leaf to one
   transaction. A fee-agnostic digest that binds the nonce but not `nonce_keys` can also be
-  replayed under another key set. Refusing non-empty `nonce_keys` closes both
+  replayed under another key set. Refusing non-empty `nonce_keys` closes both. That check
+  reads `TXPARAM(0x0D)`, which EIP-8250 defines, so it belongs in an EIP-8250 version of the
+  account; until then EIP-8141 requires the list to be empty
   (`stateful-signer-security.md` §2.1, `threat-model.md` T16).
 - Delegated, bounded authority is the category of ERC-7710/7715 (Drafts), whose permission
   context is implementation-defined. Safe's `signMessage` is a precedent for bind-then-verify.

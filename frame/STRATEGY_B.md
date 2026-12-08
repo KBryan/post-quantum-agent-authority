@@ -178,7 +178,9 @@ limit), each of which is a new `D`.
     included again under another key set, with the same nonce. EIP-8141's "Nonce
     Introspection" section warns about this case. A later version would have to refuse
     non-empty `nonce_keys` (`TXPARAM(0x0D) == 0`) or add the key set to `D`. Version 2 does
-    neither, but at `dc5d5fa6`, which has no `nonce_keys`, it does not need to.
+    neither, but at `dc5d5fa6`, which has no `nonce_keys`, it does not need to, and at
+    `d44d2fd4` the protocol requires the list to be empty. The refusal needs EIP-8250:
+    `TXPARAM(0x0D)` is defined there, and on EIP-8141 alone it halts (`README.md` Caveats).
   - **Proof frames.** `7188434f` replaces signature entries with proof frames, so the entry
     words (`SIGPARAM`) no longer exist. Under proof frames, `D` would cover the claims instead,
     and would have to leave out the claim that carries it (`docs/feedback-brief.md` §7,
