@@ -147,8 +147,44 @@ What changed from `dc5d5fa6`:
   `SLOAD` of the verifier address, and the proof frame's entry charge is always cold.
 - W8 does not fit any cap discussed (about 1.1M–1.4M), as before.
 
-Not measured here: Nethermind, strategy B, rotation, and grinding (still not allowed by PQAA spec
-§3.3). The binding through the claim key is a design choice for this measurement, not reviewed.
+Not measured here: strategy B, rotation, and grinding (still not allowed by PQAA spec §3.3). The
+binding through the claim key is a design choice for this measurement, not reviewed.
+
+#### On Nethermind (`bogota-devnet-3` @ `3491aba`)
+
+Recorded 2026-12-09. `nethermind_proof.py`, `results/nethermind-proof/`. No Nethermind build
+implements `d44d2fd4`: `master` has no proof frames, and the `bogota-devnet-3` branch follows an
+earlier revision (EIPs#12714 @ `040e94a4`). Built from source (`docker build`, image
+`pqaa-nethermind:devnet3-3491aba`), on a local spaceneth chain with the EIPs of Nethermind's
+`Eip8141Prototype` fork, EIP-8250 off. Two encoding differences, which the script follows: PROOF is
+frame mode 4 (3 in `d44d2fd4`), and a plain-nonce payload has no `nonce_keys` field (`d44d2fd4`
+reserves an empty list). These proofs do not set `PROOF_COMMIT_FLAG`, so the signature hash
+elides them to `[claim, len]` in both.
+
+The same accounts, verifier and LMS keys as on EELS, at the limits EELS derived (p99.99 and worst
+case), one account per transaction. The signature hash differs from EELS's, so the signatures do
+too. **98 of 98 cases behave as expected:**
+
+- All 90 W1, W2 and W4 transactions are admitted by the pool and included, at both limits,
+  including H10/W4 at its worst case (prefix 298,715).
+- **Every transaction pays the gas EELS computes**, and every frame's charge matches (proof frame
+  = declared limit, VERIFY 4,529, SENDER 3,000).
+- **The verifier uses the same gas on both clients, signature by signature (90 of 90).** Nethermind's
+  `debug_traceTransaction` gives the gas left when the verifier stops. EELS runs the same verifier
+  on the same calldata: a proof frame with the same key and proof and `msg` set to Nethermind's
+  signature hash. The entry charge is 3,000 on both.
+- The pool refuses the three negative cases (a leaf from another window and a corrupted signature:
+  "PROOF frame claim does not hold"; a claim for another nonce: "validation prefix frame reverted")
+  and admits the control.
+- **The budget is a sum of declared limits.** A prefix of exactly 300,000 is admitted and 300,001
+  is refused ("frame transaction validation prefix exceeds the node verification budget"), as is
+  W8 (2.34M).
+
+Nethermind's budget is `Eip8141Constants.MaxVerifyGas = 300,000` on this branch, and
+`TxPool.FrameTxMaxVerifyGas` raises lower values to it, so a 100k budget cannot be set without a
+code change. The 100k findings above rest on the declared limits, which both clients charge
+identically. `eth_sendRawTransaction` took 2.2 ms (median; at most 10.7 ms) for
+the 90 measured transactions, round trip (the first transaction sent, the control, took 156 ms), on an Apple-silicon Mac in Docker: an indication, not a benchmark.
 
 ### Cross-client (Nethermind vs EELS)
 
@@ -383,6 +419,11 @@ eels/.venv/bin/python frame/eels_measure.py --results DIR   # eight rotations in
 git clone -b forks/bogota https://github.com/ethereum/execution-specs eels-bogota   # @ cd005b050 (EIP-8141 d44d2fd4)
 (cd eels-bogota && uvx uv@latest sync)
 eels-bogota/.venv/bin/python frame/eels_proof.py --results DIR   # LMS under proof frames; writes DIR/eels-proof-*.csv
+git clone -b bogota-devnet-3 https://github.com/NethermindEth/nethermind nm-devnet3   # @ 3491aba
+(cd nm-devnet3 && docker build --build-arg COMMIT_HASH=3491aba -t pqaa-nethermind:devnet3-3491aba .)
+eels-bogota/.venv/bin/python frame/nethermind_proof.py chainspec --spaceneth nm-devnet3/src/Nethermind/Chains/spaceneth.json --run-dir DIR
+# run the printed docker command (a fresh node: every case uses its account's nonce), then:
+eels-bogota/.venv/bin/python frame/nethermind_proof.py run --run-dir DIR   # writes DIR/nethermind-proof.json
 
 git clone https://github.com/NethermindEth/nethermind   # @ 71667a0, for Chains/spaceneth.json
 eels/.venv/bin/python frame/nethermind_run.py chainspec --spaceneth nethermind/src/Nethermind/Chains/spaceneth.json
