@@ -87,6 +87,69 @@ charges 64 gas per signature byte, because canonical-hash signature bytes are pr
 At W1 and W2 the floor binds, so verification cost does not change the price. **At Amsterdam
 pricing, H10/W4 (184k–236k) costs less per transaction than H10/W2 (315k).**
 
+### LMS under proof frames (EELS `forks/bogota`, EIP-8141 `d44d2fd4`)
+
+Recorded 2026-12-09 on `ethereum/execution-specs` branch `forks/bogota` @ `cd005b050`, which
+implements EIP-8141 at `d44d2fd4`: proof frames, no `PROOF_COMMIT_FLAG`, `nonce_keys` reserved.
+Everything else in this README is at `dc5d5fa6`. `eels_proof.py`, `results/eels-proof-frames.csv`,
+`results/eels-proof-negative.csv`.
+
+The LMS check moves out of the account. `yul/LmsProofVerifier.yul` is a contract verifier: it
+runs in a proof frame, in the pure context (no `SLOAD`, `TXPARAM` or `CALLER`), on
+`key || msg || k0 || T1 || sig`. `yul/PqaaProofAccount.yul` only tests the claim with `HASCLAIM`
+and approves. It is a measurement artifact like the others: not audited, no rotation, no strategy B.
+
+**Nonce binding.** The verifier cannot read the nonce, and no frame can read a proof. The leaf is
+bound to the nonce through the claim key instead: the verifier accepts only
+`key = keccak256(keccak256(k0 || T1) || floor(q / K))`, and the account tests
+`HASCLAIM(verifier, keccak256(pkHash || nonce), sig_hash)`. The claim holds only for
+`q ∈ [K·nonce, K·nonce + K)`, the same rule as `PqaaFrameAccount`. Three negative cases are rejected:
+a leaf from another window (the claim does not hold), a valid claim for another nonce (VERIFY
+reverts), and a corrupted signature. A control is included.
+
+**The declared limit is what counts.** A proof frame is charged its full `limits.execution`, and
+the mempool counts declared limits against `MAX_VERIFY_GAS`. The limit is covered by the signature
+hash, so the wallet fixes it before signing, and it cannot re-sign with another limit: that would
+sign a second message with the same one-time leaf. It must declare a bound for its parameter set.
+The worst case (every chain hash) is far above what signatures use. The table also gives the bound
+at the 99.99th percentile of chain hashes, over 200,000 random digests (seeded). A signature above
+it fails and costs that leaf, and the window holds `K = 4`.
+
+`Needed` is the smallest limit that admits the signature, read from a tracer (limit minus the gas
+left when the verifier stops); 7 signatures per H5 row, 8 per H10 row. It is linear in chain hashes,
+about 267 gas per hash (maximum residual 40 gas). The account's VERIFY frame uses 4,529 gas
+(declared 6,000). Prefix = proof limit + 6,000, as the mempool counts it.
+
+| LMS | Sig bytes | Needed, min–max | Worst case: limit / prefix / tx gas | p99.99: limit / prefix / tx gas | Fits 100k | Fits 300k |
+|---|---|---|---|---|---|---|
+| H5/W1 | 8,688 | 95,708–102,368 | 133,806 / 139,806 / 583,649 | 106,400 / 112,400 / 583,649 | no | yes |
+| H10/W1 | 8,848 | 99,822–104,421 | 136,361 / 142,361 / 593,889 | 108,721 / 114,721 / 593,889 | no | yes |
+| H5/W2 | 4,464 | 83,848–95,878 | 142,372 / 148,372 / 313,313 | 100,715 / 106,715 / 313,313 | no | yes |
+| H10/W2 | 4,624 | 88,491–96,531 | 144,670 / 150,670 / 323,553 | 102,979 / 108,979 / 323,553 | no | yes |
+| H5/W4 | 2,352 | 150,360–162,330 | 290,184 / 296,184 / 356,434 | 194,318 / 200,318 / 260,568 | no | yes |
+| H10/W4 | 2,512 | 144,558–176,613 | 292,715 / 298,715 / 361,513–361,525 | 196,645 / 202,645 / 265,443–265,455 | no | yes |
+| H5/W8 | 1,296 | 1,104,630–1,308,930 | 2,330,380 / 2,336,380 / 2,379,722–2,379,734 | n/a | no | no |
+| H10/W8 | 1,456 | 1,106,882–1,379,252 | 2,332,560 / 2,338,560 / 2,384,474 | n/a | no | no |
+
+What changed from `dc5d5fa6`:
+
+- **Nothing fits 100k.** Before, W2 and (sometimes) W1 fitted in one VERIFY frame. Now the declared
+  proof limit alone is above 100k at p99.99 for every set. A wallet that declares 94,000 (a 100k
+  prefix) gets 89% of H5/W2 and 72% of H10/W2 signatures through, about 2% at H5/W1 and 0.1% at
+  H10/W1; each one that does not fit costs a leaf. At 300k, W1, W2 and W4 fit at p99.99
+  (106k–203k), and W4 fits even at its worst case (296k–299k, with little room).
+- **W4 is still the cheapest, by less.** The proof frame charges the declared limit, not the gas
+  used, so W4 pays for its bound: 261k–265k per transaction at p99.99 against 313k–324k for W2
+  (calldata floor). At `dc5d5fa6`, H10/W4 cost 184k–236k. Declared at its worst case, W4 costs more
+  than W2 (356k–362k).
+- **Per-signature verification cost is about the same.** `Needed` is within a few thousand gas of
+  the old VERIFY figures, which included the account's own checks. The new account path adds a cold
+  `SLOAD` of the verifier address, and the proof frame's entry charge is always cold.
+- W8 does not fit any cap discussed (about 1.1M–1.4M), as before.
+
+Not measured here: Nethermind, strategy B, rotation, and grinding (still not allowed by PQAA spec
+§3.3). The binding through the claim key is a design choice for this measurement, not reviewed.
+
 ### Cross-client (Nethermind vs EELS)
 
 `nethermind_run.py send` submitted 19 transactions:
@@ -317,6 +380,10 @@ eels/.venv/bin/python frame/eels_rotation_b.py   # PqaaFrameAccountRB; writes fr
 eels/.venv/bin/python frame/rust_signer_e2e.py   # writes frame/results/rust-signer-e2e.json
 eels/.venv/bin/python frame/eels_measure.py --results DIR   # eight rotations in a row: gas and storage (docs/phase6-measurements.md §3.4)
 
+git clone -b forks/bogota https://github.com/ethereum/execution-specs eels-bogota   # @ cd005b050 (EIP-8141 d44d2fd4)
+(cd eels-bogota && uvx uv@latest sync)
+eels-bogota/.venv/bin/python frame/eels_proof.py --results DIR   # LMS under proof frames; writes DIR/eels-proof-*.csv
+
 git clone https://github.com/NethermindEth/nethermind   # @ 71667a0, for Chains/spaceneth.json
 eels/.venv/bin/python frame/nethermind_run.py chainspec --spaceneth nethermind/src/Nethermind/Chains/spaceneth.json
 # run the printed docker command (on macOS, mount a copy of the chainspec from outside ~/Documents)
@@ -349,7 +416,8 @@ eels/.venv/bin/python frame/nethermind_run.py sponsor-cap # one pending tx per c
   - `6eb8de50` removes `PROOF_COMMIT_FLAG`.
   - `d44d2fd4` reserves an empty `nonce_keys` list for EIP-8250.
 
-  EELS `forks/bogota` implements proof frames. Nothing here has been run on it. Under EIP-8250
+  EELS `forks/bogota` implements proof frames. Only the LMS gas measurement has been run on it
+  ([LMS under proof frames](#lms-under-proof-frames-eels-forksbogota-eip-8141-d44d2fd4)). Under EIP-8250
   keyed nonces (Nethermind's `FramesDevnet1`), the range check and strategy B's `D` would need
   the account to refuse non-empty `nonce_keys`, and none of these accounts does. None can yet:
   the count of nonce keys is `TXPARAM(0x0D)`, which only EIP-8250 defines. On EIP-8141 alone
