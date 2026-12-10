@@ -58,8 +58,10 @@ it, among them:
   signature hash becomes the EIP-6493 SSZ signature hash of the payload, and the transaction hash
   covers the roots of the payload and of a separate list of proofs. A proof frame becomes its own
   frame type: it names its verifier, carries no `value` or `data`, and holds its claim and its
-  proof's length as fields. Gas pricing is unchanged in substance. Our question 2 sketch (§7)
-  already assumes a separately named verifier, so it is not affected.
+  proof's length as fields. Gas pricing is unchanged (checked at PR head `2e99e895`): the claim's
+  64 bytes are still priced at the weighted rate and the proof uniformly, with the same constants
+  and `MAX_VERIFY_GAS`. Our question 2 sketch (§7) already assumes a separately named verifier,
+  so it is not affected.
 
 EELS's default branch, `forks/bogota`, implements proof frames: the signature list was replaced
 on 2026-12-04 (`d62ed50`, execution-specs PR #4123, with the three protocol verifiers), and
