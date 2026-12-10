@@ -98,5 +98,8 @@ earlier Solidity verifier (`test/utils/LmsVerifierReference.sol`) and checked ag
 vectors. Measured cost is ≈ 287 gas per hash against a ≈ 184 gas floor (100 for a warm
 `STATICCALL` + 84 for SHA-256 of 55 bytes), plus ≈ 150–190 gas of bookkeeping per chain, so little
 headroom remains in the verifier itself. Remaining options:
-- SHA-256/192 parameter sets (SP 800-208 `N24/M24`): 25% less calldata.
+- SHA-256/192 parameter sets (SP 800-208 `N24/M24`): 25% less calldata. **Rejected:** it
+  lowers second-preimage resistance to ≈2^96 under Grover, while Ethereum is debating moving
+  *above* 128 bits ([threat-model.md](threat-model.md) §3.1). The calldata saving does not
+  justify the smaller margin.
 - A Keccak-based LMS variant would be about 4× cheaper, but it is non-standard and not recommended.

@@ -62,6 +62,13 @@ it, among them:
   64 bytes are still priced at the weighted rate and the proof uniformly, with the same constants
   and `MAX_VERIFY_GAS`. Our question 2 sketch (§7) already assumes a separately named verifier,
   so it is not affected.
+  Under #12845 the binding of a transaction rests on SHA-256 collision resistance, which a 32-byte
+  output bounds at 128 bits. If the proposed 2027–28 move to SHA3-384 for blocks, receipts and
+  state happens, we read the SHA-256 hasher as transitional. EIP-6493 takes the hasher as a
+  parameter, but both hashers it defines return `Hash32`, and SSZ merkleizes 32-byte chunks.
+  A 48-byte hash would change the commitment, not only the choice of hasher
+  ([threat-model.md](threat-model.md) §3.1). Would #12845 say how it expects to move to a
+  hash wider than 32 bytes?
 
 EELS's default branch, `forks/bogota`, implements proof frames: the signature list was replaced
 on 2026-12-04 (`d62ed50`, execution-specs PR #4123, with the three protocol verifiers), and
