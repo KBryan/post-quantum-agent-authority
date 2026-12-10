@@ -50,10 +50,10 @@ A-NONCE (§3) and T16 (2026-12-08).
 | ID | Assumption | Consequence if false |
 |---|---|---|
 | A-HASH | SHA-256 is second-preimage and multi-target resistant at the RFC 8554 security level (≈128-bit post-quantum for M=N=32) | LMS forgeries |
-| A-KECCAK | Keccak-256 is collision resistant (EIP-712 digests, keyId, Merkle scope) | Message substitution |
+| A-KECCAK | Keccak-256 is collision resistant (EIP-712 digests, keyId, Merkle scope). A 32-byte output bounds this at ≈2^128 classical work (§3.1) | Message substitution |
 | A-MONO | Every key-store witness is never rolled back; a witness may be lost, which the store detects and refuses (spec §7.3, amended in Phase 8). A directory that was ever configured as a witness of the key (written to or not) stays covered after it is retired: it is never restored from a backup. The primary may be rolled back | Local leaf reuse, which enables forgery **until** the first use of that leaf lands on-chain in that account. A key registered in several accounts stays exposed in every account where the leaf is unused (spec §7.4) |
 | A-RNG | Seeds come from a CSPRNG | Key recovery |
-| A-ADDR | No adversary finds a secp256k1 key for a given contract address (160-bit preimage, ≈2^80 Grover) | ECDSA-first checks (ERC-8107) accept a forged controller signature |
+| A-ADDR | No adversary finds a secp256k1 key for a given contract address (160-bit preimage, ≈2^80 Grover). This is a preimage assumption; address *collisions* cost ≈2^80 classical work and are a separate matter (§3.1) | ECDSA-first checks (ERC-8107) accept a forged controller signature |
 | A-REORG | Reorg depth ≤ the deadline/expiry slack chosen by operators | A revocation could be reorged out after the operator acted on it |
 | A-EVM | Precompile 0x02 and the EVM behave per spec | Everything |
 | A-INDEP | Each witness is on a failure domain independent of the primary, for the rollback and failure model in §5. Two directories on one disk, or both replicas inside one VM image, are **not** independent. The store does not check this (Phase 0b scope) | A-MONO fails in practice: one restore rolls back every replica (AP1 boundary) |
@@ -73,6 +73,46 @@ A break of A-DET also gives a valid second value |
 | A-GAS | The rotation accounts' constants match the fork's gas schedule (EELS `52ca492`): `rotate_exec_min()` = 58,000 execution gas, against 57,926 measured, and 97,920 state gas per new slot. The frame accounts are deployed as contracts, not as an EIP-7702 delegation target: a delegated account's calls cost 100 more gas, and `rotate` then needs 58,026 (review finding R4; out of scope) | The recovery VERIFY accepts a rotation whose `rotate` runs out of gas; the rotation is included without rotating, and anyone can include the same signature again at later nonces (G5-R reopens). Safety of the operational and recovery keys is unaffected |
 | A-REC | The recovery key is uncompromised (C3 in `tla/FrameSigner.tla`) and has leaves left | Recovery (AP6) is not guaranteed. The recovery tree is finite and cannot itself be rotated |
 | A-NONCE | For a frame account, each `TXPARAM(0x01)` value is consumed at most once per chain history. This holds while `nonce_keys` must be empty: EIP-8141 at `dc5d5fa6`, which has no such field, and at `d44d2fd4`, which reserves it empty. It fails once a fork allows non-empty `nonce_keys` (EIP-8250), unless the account refuses them (T16) | The range check no longer confines a leaf to one included transaction. A strategy B signature over `D`, which commits the nonce but not `nonce_keys`, can be included again under another key set (T16) |
+
+### 3.1 Collision margin
+
+A-HASH and A-KECCAK differ in kind. A-HASH needs second-preimage and multi-target resistance
+only: RFC 8554 randomises each message with `C` so that LMS does not depend on collisions. At
+`M = N = 32` that is ≈2^256 classical work, ≈2^128 under Grover. A-KECCAK needs collision
+resistance, which a 32-byte output bounds at ≈2^128 classical work, whatever the attacker's
+hardware. (The quantum collision algorithm of Brassard, Høyer and Tapp needs ≈2^85 queries
+but as much quantum memory; costed realistically it does no better than classical parallel
+search.)
+
+There is a proposal to move Ethereum's block, receipt and state hashing to 48-byte SHA3-384
+(192-bit collision resistance) in one last round of changes in 2027–28, because those
+structures are the hardest to change later. If that happens, it affects this design in four
+places. None has been tested here:
+
+- **Scope trees.** A grant's `scopeRoot` (spec §5) binds authority through Keccak-256
+  collision resistance. Double hashing (`leaf = keccak(keccak(item))`) blocks leaf/node
+  confusion, not collisions. Collision resistance matters when an adversary chooses items that
+  another key then commits to, for example a delegate (ADV-A) proposing items for a grant the
+  master signs. The spec does not say who may propose scope items; at 128 bits this is not
+  a practical attack, but it is the part of the design that would not inherit a wider hash.
+- **EIPs PR #12845.** Under it, the frame-transaction commitment rests on SHA-256 collision
+  resistance as a Merkle tree, a new 128-bit collision assumption
+  ([authority-properties.md](authority-properties.md) §8). EIP-6493 takes its hasher as a
+  parameter, but it defines only `Hasher.sha256` and `Hasher.keccak256`, both returning
+  `Hash32`, and SSZ merkleizes 32-byte chunks. A 48-byte hasher would need a new `Hasher`
+  member, a wider hash type and SSZ merkleization over wider nodes, so the commitment would
+  change with it.
+- **Word size.** The frame accounts in `frame/` treat the signature hash and
+  `keccak256(keyId ‖ q)` as 32-byte words. The LMS verifier takes a message of any length and
+  would be unaffected; a 48-byte canonical signature hash would change how `VERIFY` reads it,
+  and the accounts would have to be rebuilt.
+- **Addresses.** A 160-bit address collision costs ≈2^80 classical work. Its known consequence
+  is an attacker who controls both an EOA key and a CREATE2 salt making the two addresses
+  equal. PQAA relies on this only if a deployment trusts a counterfactual address before the
+  account is deployed, which the v0.1 deployment does not do.
+
+These do not change any result in this repository; they record where its assumptions sit at
+the 128-bit collision bound.
 
 ## 4. Threats, mitigations, evidence
 
