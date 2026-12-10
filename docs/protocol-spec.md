@@ -149,6 +149,13 @@ typed messages of one type for one contract on one chain per approve item. It ca
 for example, a Permit2 transfer only if the grantor puts Permit2's `(domainSeparator, typeHash)`
 in its scope.
 
+The account never sees the item list: a `Grant` commits to `scopeRoot` alone, and each use
+proves one item against it. The grantor SHOULD build the scope tree itself, only from items it
+has checked, and SHOULD NOT sign a `scopeRoot` it received from another party, including the
+delegate the grant is for. A root built by someone else binds the grantor to whatever items
+hash to it, and that rests on the collision resistance of Keccak-256 (A-KECCAK,
+[threat-model.md](threat-model.md) §3.1).
+
 ## 6. Operations
 
 All operations are EIP-712 typed data under the domain
