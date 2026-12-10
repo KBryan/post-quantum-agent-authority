@@ -51,7 +51,9 @@ Everything else in this note is at `dc5d5fa6`. Its evidence was produced there a
 | `6eb8de50` | #12848 | 2026-12-07 | `PROOF_COMMIT_FLAG` removed: the signature hash again commits only to each proof's length |
 | `d44d2fd4` | #12852 | 2026-12-07 | An empty `nonce_keys` list reserved before `nonce`, for EIP-8250; the encoding and both hashes change |
 
-**Unchanged at `d44d2fd4` [SPEC, INSP]:**
+Since then (2026-12-09), master is `8f987970`. `1f9cc159` (#12826) specifies leanSPHINCS by its leanVM crate, with the same key, signature size and gas. #12867 (verifier-defined claims) was merged and reverted pending review, and is open again as #12882. Nothing below changes.
+
+**Unchanged at `d44d2fd4` and `8f987970` [SPEC, INSP]:**
 - the nonce check before any frame runs;
 - nonce consumption by a payment `APPROVE`;
 - invalidation by a failing `VERIFY` frame;
@@ -68,7 +70,7 @@ The consensus and mempool items of §3 therefore still hold.
 - **§7, strategy B.** "The other signature entries and their schemes" becomes the other proof frames' claims. `D` would also have to leave out the claim that carries it (`feedback-brief.md` §7, question 3).
 - **§11, proposed text.** It is written for `ARBITRARY` entries and `VERIFY` frames. The EIP now has a "leanSPHINCS Signature Limit" section, which already says the signer, not the protocol, counts signatures. A note on stateful schemes would sit beside it, reworded for contract verifiers in proof frames (`feedback-brief.md` §7, question 1).
 
-**Open:** EIPs PR #12845 moves the transaction to SSZ with Keccak-256 tree hashes. Under it, the signature hash becomes the EIP-6493 SSZ signature hash of the payload. `authority-properties.md` §8 describes the fields it commits, as SPEC only.
+**Open:** EIPs PR #12882 (verifier-defined claims, a claim/witness split) may change how a claim carries the leaf index (§1, requirement 3). EIPs PR #12845 moves the transaction to standard SSZ with SHA-256 tree hashes. Under it, the signature hash becomes the EIP-6493 SSZ signature hash of the payload. `authority-properties.md` §8 describes the fields it commits, as SPEC only.
 
 ## 3. What EIP-8141 guarantees, and what it does not
 

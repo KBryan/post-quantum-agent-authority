@@ -69,7 +69,8 @@ identified in [standards-analysis.md §3](standards-analysis.md) is real, but it
      liveness (all `K` leaves spent on transactions that never land leaves the account stuck at
      that nonce) and capacity (`2^h / K` transactions per tree). Ask for a note under Security
      Considerations.
-   - **Since `dc5d5fa6` (update, 2026-12-08).** Master is now `d44d2fd4`. The two requests above
+   - **Since `dc5d5fa6` (update, 2026-12-08; master `8f987970` on 2026-12-09 changes nothing
+     here).** Master was then `d44d2fd4`. The two requests above
      stand, adjusted as follows:
      - **`MAX_VERIFY_GAS`.** It is still `100,000`, and #12644 is still open. It now also covers
        proof frames.

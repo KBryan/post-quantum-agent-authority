@@ -111,6 +111,9 @@ that revision. EIP-8141 master is now `d44d2fd4`, after three merges:
 - `6eb8de50`: removes `PROOF_COMMIT_FLAG`;
 - `d44d2fd4`: reserves `nonce_keys`.
 
+As of 2026-12-09 master is `8f987970`: `1f9cc159` specifies leanSPHINCS by its leanVM crate, and #12867
+(verifier-defined claims) was merged, then reverted pending review. Neither touches a row here.
+
 The frame accounts do not run on these revisions as written, and no evidence here was produced on them. No status
 changes. One assumption is added, A-NONCE ([threat-model.md](threat-model.md) §3, T16): each nonce value is
 consumed at most once per chain history. AP3 rests on it, and so does AP7 under strategy B. It holds while

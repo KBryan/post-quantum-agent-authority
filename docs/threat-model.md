@@ -331,6 +331,9 @@ No claim is [PROOF]. Details are in [assurance-ledger.md](assurance-ledger.md).
   - `6eb8de50` (#12848): removes `PROOF_COMMIT_FLAG`;
   - `d44d2fd4` (#12852): reserves `nonce_keys`.
 
+  Since 2026-12-09 master is `8f987970`. `1f9cc159` (#12826) changes only the leanSPHINCS
+  reference; #12867 (verifier-defined claims) was merged and reverted, and is open as #12882.
+
   The frame accounts read signature-list entries, so they do not run on these revisions as
   written. The threats below apply to an account rebuilt on them. None is built or tested.
 - *Threat, keyed nonces*: EIP-8141 now says code "should not rely on `TXPARAM(0x01)` being the
@@ -371,14 +374,15 @@ No claim is [PROOF]. Details are in [assurance-ledger.md](assurance-ledger.md).
     signature list.
   - Under proof frames, no frame can read a proof, and the signature hash commits each proof's
     length and claim.
-- *Unchanged at `d44d2fd4`* [SPEC, INSP]:
+- *Unchanged at `d44d2fd4` and `8f987970`* [SPEC, INSP]:
   - the nonce check, and nonce consumption by a payment `APPROVE`;
   - invalidation by a failing `VERIFY` frame;
   - the mempool policy;
   - `MAX_VERIFY_GAS = 100,000`.
 
   T13–T15 still hold as stated.
-- *Open*: EIPs PR #12845 (SSZ signature hash). [authority-properties.md](authority-properties.md) §8
+- *Open*: EIPs PR #12882 (verifier-defined claims), which may change how the range check binds
+  the leaf index through a claim. EIPs PR #12845 (SSZ signature hash). [authority-properties.md](authority-properties.md) §8
   describes the fields it would commit.
 
 ## 5. Signer failure model

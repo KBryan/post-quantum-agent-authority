@@ -521,10 +521,11 @@ AP7_S == \A d : \A i \in 1 .. Len(chain[d]) : LET tx == chain[d][i] IN
 - `fees`: `max_fee`, `max_priority_fee_per_gas`;
 - `blob_versioned_hashes`.
 
-**`Commit_A` under the SSZ signature hash (SPEC only: EIPs PR #12845, open as of 2026-12-08, head `9f1c83c0`).** The definition above is what the evidence tests, and it stays the definition until the accounts are rebuilt on a later revision. Three later changes alter it. Since `dc5d5fa6`, EIP-8141 has replaced signature entries with proof frames (`7188434f`), removed `PROOF_COMMIT_FLAG` (`6eb8de50`) and reserved `nonce_keys` (`d44d2fd4`). If #12845 is merged, the canonical signature hash becomes the [EIP-6493](https://eips.ethereum.org/EIPS/eip-6493) SSZ signature hash of the transaction payload, tree-hashed with Keccak-256:
+**`Commit_A` under the SSZ signature hash (SPEC only: EIPs PR #12845, open as of 2026-12-09, head `2e99e895`).** The definition above is what the evidence tests, and it stays the definition until the accounts are rebuilt on a later revision. Three later changes alter it. Since `dc5d5fa6`, EIP-8141 has replaced signature entries with proof frames (`7188434f`), removed `PROOF_COMMIT_FLAG` (`6eb8de50`) and reserved `nonce_keys` (`d44d2fd4`). If #12845 is merged, the canonical signature hash becomes the [EIP-6493](https://eips.ethereum.org/EIPS/eip-6493) SSZ signature hash of the transaction payload, with `Hasher.sha256`: standard SSZ, tree-hashed with SHA-256 (`7a7ed504` on the PR branch; earlier heads used Keccak-256 and a `0x81` prefix):
 
 ```
-sig_hash = keccak(0x81 ‖ hash_tree_root(tx.payload) ‖ DOMAIN_FRAME_TX ‖ 0^28),  DOMAIN_FRAME_TX = 0x06000008
+sig_hash = sha256(hash_tree_root(tx.payload) ‖ DOMAIN_FRAME_TX ‖ 0^28),  DOMAIN_FRAME_TX = 0x06000008
+tx_hash  = keccak(FRAME_TX_TYPE ‖ sha256(hash_tree_root(tx.payload) ‖ hash_tree_root(tx.proofs)))
 ```
 
 Here `tx.payload` holds every field except the proofs, which are a list beside it. The hash then covers:
@@ -537,7 +538,7 @@ Here `tx.payload` holds every field except the proofs, which are a list beside i
 - `fees`: `max_fee`, `max_priority_fee_per_gas`;
 - `blob_versioned_hashes`.
 
-Not committed: the bytes of each proof, only its length. This replaces the elision of empty-`msg` signature entries above. No frame can read a proof, so the S1 limit has no counterpart: an uncommitted proof cannot reach execution. Because each frame type has its own selector, an empty target and an explicit `tx.sender` are different commitments. The binding still rests on A-KECCAK, now as the collision resistance of a Keccak-256 Merkle tree. EIP-8141 under #12845 never signs a root on its own: the signature hash adds the `0x81` prefix and the domain, and the transaction hash prefixes `FRAME_TX_TYPE`. None of this has been implemented or tested here.
+Not committed: the bytes of each proof, only its length. This replaces the elision of empty-`msg` signature entries above. No frame can read a proof, so the S1 limit has no counterpart: an uncommitted proof cannot reach execution. Because each frame type has its own selector, an empty target and an explicit `tx.sender` are different commitments. The binding no longer rests on A-KECCAK. It rests on the collision resistance of SHA-256, as a Merkle tree and in the signing hash. A-HASH assumes only SHA-256 second-preimage resistance, so this would be a new assumption, the one the consensus layer's signing roots already make. EIP-8141 under #12845 never signs a root on its own: the signature hash appends the domain, and the transaction hash prefixes `FRAME_TX_TYPE` and is the only Keccak-256 step. None of this has been implemented or tested here.
 
 **`Commit_B`: strategy B, the digest of `frame/STRATEGY_B.md` v1.** It covers:
 
