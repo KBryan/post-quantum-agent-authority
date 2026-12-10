@@ -191,6 +191,29 @@ it: [authority-properties.md](authority-properties.md) §8), and #12882.
 No precompile for LMS, XMSS or SLH-DSA has been proposed. LMS needs none, because
 `SHA256` (0x02) has been available since Frontier.
 
+### Deployments outside Ethereum (as of 2026-12-10)
+Algorand reports Falcon in production. This is a vendor blog post, not a specification, so
+every figure below is **[REPORTED]**
+([source](https://algorand.co/blog/how-algorand-uses-post-quantum-signatures), dated
+2026-11-02, updated 2026-11-16):
+- State proofs signed with Falcon since 2022.
+- Falcon accounts built on LogicSignatures since November 2025.
+- Native Falcon-1024 accounts on mainnet since August 2026 (v5.0.0). A signature is about
+  1,280 B, against 64 B for Ed25519.
+- Hybrid Ed25519 + Falcon accounts, so that a break in either scheme leaves the account
+  protected. The post does not say whether they are live.
+- "Cryptographic agility" (several signature schemes at once) in the Q3 2026 protocol release.
+- Still Ed25519: consensus keys (Falcon-1024, Falcon-512 or a hybrid under evaluation) and the
+  VRF (a post-quantum VRF paper is due in early 2027).
+
+The post gives no verification cost, public-key size, signing mode or hash function. It also
+gives no migration path for existing Ed25519 accounts. It is evidence that a major chain runs
+Falcon accounts in production, which supports keeping `ALG_FALCON_512` as a reserved slot
+([protocol-spec.md](protocol-spec.md)). It does not change the EVM cost picture, which still
+depends on EIP-8052 / EIP-7619. Its hybrid accounts and concurrent schemes are close to PQAA's
+`alg` byte, with one difference: PQAA's `keyId` commits to a single algorithm, while a hybrid
+account requires two signatures.
+
 ## 2. Compatibility matrix
 
 Legend: ✅ supported as-is, ⚠️ supported with a stated caveat, ❌ not supported.
