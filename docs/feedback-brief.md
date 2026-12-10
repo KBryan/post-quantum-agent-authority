@@ -44,11 +44,17 @@ Two more changes were merged on 2026-12-07:
   to be empty, for EIP-8250 keyed nonces. Transactions behave as before, but the encoding and
   both hashes change.
 
-`d44d2fd4` is the latest change to EIP-8141 as of 2026-12-08. Everything in this brief that cites
-the EIP cites `dc5d5fa6` or `7188434f`, and neither of the two later changes alters what we say
-about those revisions. Open EIPs pull requests would change parts of it, among them:
-- #12826 (leanSPHINCS specified by its leanVM crate, which may move the figures in §3);
-- #12845, which moves the transaction and its receipt to SSZ with Keccak-256 tree hashes. The
+On 2026-12-09, `1f9cc159` (EIPs PR #12826) specified leanSPHINCS by the `lean_sphincs` crate of
+leanEthereum/leanVM. The key, the 7,740-byte signature and the 13,200 gas are unchanged, so the
+figures in §3 stand. EIPs PR #12867 (verifier-defined claims, a claim/witness split) was merged the
+same day and reverted pending review (`8f987970`, the latest change as of 2026-12-09).
+
+Everything in this brief that cites the EIP cites `dc5d5fa6` or `7188434f`, and none of the later
+changes alters what we say about those revisions. Open EIPs pull requests would change parts of
+it, among them:
+- #12882, which resubmits #12867. It may change how a claim carries the leaf index, which is what
+  our question 2 (§7) asks about;
+- #12845, which moves the transaction and its receipt to standard SSZ with SHA-256 tree hashes. The
   signature hash becomes the EIP-6493 SSZ signature hash of the payload, and the transaction hash
   covers the roots of the payload and of a separate list of proofs. A proof frame becomes its own
   frame type: it names its verifier, carries no `value` or `data`, and holds its claim and its

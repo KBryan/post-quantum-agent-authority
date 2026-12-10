@@ -162,14 +162,18 @@ Three merges followed:
   EIP-8141 alone it halts, and the empty list is enforced by the protocol ([stateful-signer-security.md](stateful-signer-security.md) §2.1,
   [threat-model.md](threat-model.md) T16).
 
-Unchanged at `d44d2fd4`:
+Since then, to `8f987970` (2026-12-09): `1f9cc159` (#12826) specifies leanSPHINCS by its leanVM
+crate, with the same key, signature size and gas. #12867 (verifier-defined claims, claim/witness
+split) was merged and reverted pending review, and is open again as #12882.
+
+Unchanged at `d44d2fd4` and `8f987970`:
 - `MAX_VERIFY_GAS` is still `100,000`; #12644 and #12617 are still open;
 - one pending transaction per sender;
 - nonce consumption at a payment `APPROVE`;
 - no `SSTORE` in `VERIFY`.
 
-Open: #12845, which moves the transaction to SSZ with Keccak-256 tree hashes (`Commit_A` under
-it: [authority-properties.md](authority-properties.md) §8), and #12826.
+Open: #12845, which moves the transaction to SSZ with SHA-256 tree hashes (`Commit_A` under
+it: [authority-properties.md](authority-properties.md) §8), and #12882.
 
 ### Other relevant drafts (as of 2026-12-01)
 | EIP | Scope | Status | Relevance |

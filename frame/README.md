@@ -457,6 +457,9 @@ eels/.venv/bin/python frame/nethermind_run.py sponsor-cap # one pending tx per c
   - `6eb8de50` removes `PROOF_COMMIT_FLAG`.
   - `d44d2fd4` reserves an empty `nonce_keys` list for EIP-8250.
 
+  As of 2026-12-09 master is `8f987970`. `1f9cc159` specifies leanSPHINCS by its leanVM crate;
+  #12867 (verifier-defined claims) was merged and reverted. Neither affects anything here.
+
   EELS `forks/bogota` implements proof frames. Only the LMS gas measurement has been run on it
   ([LMS under proof frames](#lms-under-proof-frames-eels-forksbogota-eip-8141-d44d2fd4)). Under EIP-8250
   keyed nonces (Nethermind's `FramesDevnet1`), the range check and strategy B's `D` would need

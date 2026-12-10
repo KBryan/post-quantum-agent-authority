@@ -321,7 +321,15 @@ Upstream was compared with the repository's pins on 2026-12-05. Details and quot
 | `6eb8de50` | #12848 | 2026-12-07 | Removes `PROOF_COMMIT_FLAG`: the signature hash again commits only to each proof's length |
 | `d44d2fd4` | #12852 | 2026-12-07 | Reserves an empty `nonce_keys` list before `nonce` in the payload, for EIP-8250. The encoding and both hashes change |
 
-Still open: #12644 (`MAX_VERIFY_GAS` 100,000 → 300,000). Also open: #12845 (SSZ with Keccak-256 tree hashes for the transaction and receipt; `Commit_A` under it is described in `authority-properties.md` §8, SPEC only) and #12826 (leanSPHINCS specified by its leanVM crate).
+**Update, 2026-12-09.** Master is now `8f987970`. One normative change since `d44d2fd4`; nothing in this baseline is affected:
+
+| EIPs commit | PR | Merged | Change |
+|---|---|---|---|
+| `1f9cc159` | #12826 | 2026-12-09 | leanSPHINCS is specified by the `lean_sphincs` crate of leanEthereum/leanVM at `f26be5b1`, not EthLib's Sphincs module. Key (32 bytes), signature (7,740 bytes) and gas (13,200) are unchanged |
+| `a36836f9` | #12867 | 2026-12-09 | Verifier-defined claims and a claim/witness split |
+| `8f987970` | — | 2026-12-09 | Reverts #12867 "pending review". It is open again as #12882 |
+
+Still open: #12644 (`MAX_VERIFY_GAS` 100,000 → 300,000). Also open: #12845 (standard SSZ with SHA-256 tree hashes, since PR commit `7a7ed504`; Keccak-256 before it for the transaction and receipt; `Commit_A` under it is described in `authority-properties.md` §8, SPEC only) and #12882 (verifier-defined claims, resubmitting #12867).
 
 EELS: `eips/bogota/eip-8141` is still at `52ca4927`. The default branch `forks/bogota` implements proof frames (`d62ed50`, 2026-12-04; `PROOF` became mode 3 at `46827ec`, 2026-12-07) and is at `05a99ac9` as of this update. Nothing in this repository has run on it. The frame accounts read signature-list entries, so they do not run on `7188434f` or later as written (`feedback-brief.md` §2).
 
