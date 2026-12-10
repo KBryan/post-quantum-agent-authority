@@ -93,8 +93,22 @@ places. None has been tested here:
   collision resistance. Double hashing (`leaf = keccak(keccak(item))`) blocks leaf/node
   confusion, not collisions. Collision resistance matters when an adversary chooses items that
   another key then commits to, for example a delegate (ADV-A) proposing items for a grant the
-  master signs. The spec does not say who may propose scope items; at 128 bits this is not
-  a practical attack, but it is the part of the design that would not inherit a wider hash.
+  master signs. The account sees only `scopeRoot` and the per-level proofs, and the Rust signer
+  takes `--scope-root` as a finished value, so who builds the tree is outside the protocol and
+  the tooling. Spec §5 therefore says the grantor SHOULD build its scope tree only from items
+  it has checked. Two things narrow the exposure:
+  - *Sub-delegation is not the risk.* A hostile delegate builds its own child roots, but an
+    operation needs a proof against the root at every level up to the master (spec §6.2,
+    [proofs.md](proofs.md) P6). A colliding item in a child tree must also be in every
+    ancestor's tree, so it gains nothing. The case that matters is a grantor signing a root
+    over items it did not choose.
+  - *Items leave little free input.* Each item has a fixed tag and layout. An attacker can vary
+    ≈192 bits of a call item (target and selector), 160 bits of a transfer item and none of a
+    delegate item. An approve item leaves 512 bits (domain separator and type hash), the most
+    room for a collision search.
+
+  At 128 bits this is not a practical attack, but it is the part of the design that would not
+  inherit a wider hash.
 - **EIPs PR #12845.** Under it, the frame-transaction commitment rests on SHA-256 collision
   resistance as a Merkle tree, a new 128-bit collision assumption
   ([authority-properties.md](authority-properties.md) §8). EIP-6493 takes its hasher as a
