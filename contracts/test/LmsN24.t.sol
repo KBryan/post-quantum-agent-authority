@@ -2,20 +2,9 @@
 pragma solidity ^0.8.30;
 
 import {Test} from "forge-std/Test.sol";
-import {LmsVerifierN24} from "./utils/LmsVerifierN24.sol";
+import {LmsN24Harness} from "./utils/LmsN24Harness.sol";
 import {LmsHarness} from "./utils/LmsHarness.sol";
 import {LmsTestSigner} from "./utils/LmsTestSigner.sol";
-
-/// @dev Exposes the test-only N24 verifier over calldata.
-contract LmsN24Harness {
-    function verify(bytes calldata pub, bytes calldata sig, bytes calldata message)
-        external
-        view
-        returns (bool ok, uint256 q)
-    {
-        return LmsVerifierN24.verify(pub, sig, message);
-    }
-}
 
 /// SHA-256/192 LMS (RFC 9858), test-only verifier: specs/lms-sha256-192-measurement.md, ticket 2.
 /// Vectors come from three sources: RFC 9858 Appendix A, frame/lms.py and hbs-lms 0.1.1

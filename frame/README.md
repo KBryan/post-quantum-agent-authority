@@ -414,6 +414,7 @@ python3 frame/build.py                       # solc 0.8.30 --strict-assembly; wr
 git clone -b eips/bogota/eip-8141 https://github.com/ethereum/execution-specs eels   # @ 52ca492
 (cd eels && uvx uv@latest sync)              # EELS needs uv >= 0.13.4
 eels/.venv/bin/python frame/eels_run.py      # writes frame/results/eels-*.csv
+eels/.venv/bin/python frame/eels_proof.py --n24 --results DIR   # SHA-256/192 LMS, test-only (results/eels-proof-n24-4ac9c0fd/)
 eels/.venv/bin/python frame/eels_run.py --negative-only   # admissibility and replay cases only
 eels/.venv/bin/python frame/sighash_vectors.py   # EELS signature-hash vectors for rust/tests
 (cd rust && cargo build --release)
