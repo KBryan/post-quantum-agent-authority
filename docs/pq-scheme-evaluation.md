@@ -98,10 +98,14 @@ earlier Solidity verifier (`test/utils/LmsVerifierReference.sol`) and checked ag
 vectors. Measured cost is ≈ 287 gas per hash against a ≈ 184 gas floor (100 for a warm
 `STATICCALL` + 84 for SHA-256 of 55 bytes), plus ≈ 150–190 gas of bookkeeping per chain, so little
 headroom remains in the verifier itself. Remaining options:
-- SHA-256/192 parameter sets (SP 800-208 `N24/M24`): 25% less calldata. **Rejected:** it
-  lowers second-preimage resistance to ≈2^96 under Grover, while Ethereum is debating moving
-  *above* 128 bits ([threat-model.md](threat-model.md) §3.1). The calldata saving does not
-  justify the smaller margin.
+- SHA-256/192 parameter sets (RFC 9858 `LMS_SHA256_M24_*`/`LMOTS_SHA256_N24_*`, also in
+  SP 800-208). **Rejected on 2026-12-10, measured the same day; the decision is open again for
+  the owner** (§6.1). Measured with test-only code
+  ([specs/lms-sha256-192-measurement.md](../specs/lms-sha256-192-measurement.md)):
+  verification gas is 19–24% lower and signatures are 37–42% smaller [TEST], and an EIP-8141
+  transaction costs 21–39% less [EELS]. Against that, second-preimage resistance falls from
+  ≈2^128 to ≈2^96 under Grover, and to 96 bits *classically* against a signer that wants one
+  signature to verify for two messages (RFC 9858 §8).
 - A Keccak-based LMS variant would be about 4× cheaper, but it is non-standard and not recommended.
   SP 800-208 does standardise LMS over SHAKE256 (`LMS_SHAKE_M32_H*`, `LMOTS_SHAKE_N32_W*`), but
   the EVM cannot compute SHAKE256: the `KECCAK256` opcode uses the original Keccak padding, not
@@ -109,3 +113,51 @@ headroom remains in the verifier itself. Remaining options:
   SHA-3/SHAKE primitive to the EVM, the SHAKE256 parameter sets would be both standard and
   cheap, and this choice should be measured again ([threat-model.md](threat-model.md) §3.1).
   Untested.
+
+### 6.1 SHA-256/192: measured trade-off (decision pending)
+
+**Cost** (test-only verifier `contracts/test/utils/LmsVerifierN24.sol`, checked against
+RFC 9858 Appendix A, `frame/lms.py` and hbs-lms):
+
+| | N32 (today) | N24 | Evidence |
+|---|---|---|---|
+| H10/W4 verification gas, average | 166,659 | 135,283 (−18.8%) | [TEST] `bench/verify-matrix*.csv` |
+| H10/W4 signature | 2,512 B | 1,504 B | [TEST] |
+| H10/W2, tx gas under proof frames | 321,504 | 198,624 (−38%, calldata floor) | [EELS] `frame/results/eels-proof-n24-4ac9c0fd/` |
+| H10/W4, tx gas declared at p99.99 | 265,443–265,455 | 209,764–209,776 (−21%) | [EELS] |
+| H10/W4, tx gas declared at worst case | 361,513–361,525 | 277,800–277,812 (−23%) | [EELS] |
+| Cheapest set per transaction | W4 | W2 | [EELS] |
+| p99.99 validation prefix under 100k | none | W2 (85,977 at H5, 88,288 at H10) | [EELS] |
+
+The per-hash cost does not change (≈ 287 gas in Foundry, ≈ 267 on EELS). A chain step still fits
+one SHA-256 block, so the saving comes from fewer chains (p = 51 instead of 67 at W4) and fewer
+bytes, not cheaper hashes. The outside analysis that prompted the measurement had projected
+≈ 31% from precompile and calldata arithmetic alone. The measured figure is lower, and it holds
+only for the floor-bound W2 rows.
+
+**Security** (RFC 9858 §8 [INSP]):
+- Forgery by anyone but the signer: ≈2^192 classical work, ≈2^96 with Grover. The RFC argues
+  that Grover's serial depth makes the 2^96 figure optimistic for the attacker: limiting it to
+  2^t steps costs 2^(192−t) hashes in total.
+- **Signer collision: 96 bits classically.** The signer chooses `C`, so it can search for two
+  messages that give the same `Q`, and then one signature verifies for both. It cannot do better
+  than the signer can already do with two leaves, and the on-chain single-use rule (P2) still
+  admits at most one of the two messages. It matters where an honest party relies on a delegate's
+  signature binding it to exactly one message, as evidence against a hostile delegate (ADV-A),
+  for example off chain or through ERC-1271. [INSP; not modelled]
+- Multi-target: with 2^K public keys, up to K bits may be lost. PQAA uses many keys (masters,
+  delegates and rotations).
+
+**What argues against N24:** [threat-model.md](threat-model.md) §3.1. Ethereum is debating a
+move *above* 128-bit collision resistance, and N24 moves LMS the other way. RFC 9858 does not
+address that direction.
+
+**What argues for N24:** NSA's CNSA 2.0 is **[REPORTED]**, not yet checked against the NSA PDFs,
+to approve every LMS parameter set at all classification levels and to recommend SHA-256/192.
+If that is confirmed, it is strong evidence that 2^96 is acceptable. It is guidance for signing
+firmware and software, though, a narrower use than authorising transactions.
+
+**Owner decision needed.** Keep the rejection, or adopt N24 (for example H10/W2) as an option
+next to N32. Adopting it would be a separate R3 change to `contracts/src/LmsVerifier.sol`, the
+Rust key store and the frame accounts, with its own review.
+

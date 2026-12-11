@@ -405,3 +405,27 @@ and no migration.
   replacement is a dependency decision to raise with the owner.
 - The scratch script used for the audit is
   `/private/tmp/claude-501/s/012608088913/scratchpad/lms_n24.py` (not committed).
+
+## Outcome (2026-12-10)
+
+Tickets 1–4: PRs #108 (vectors), #109 (verifier), #110 (gas), and the docs PR.
+
+**Projection against measurement (AC7).**
+
+| Quantity | [ARITH] projection | Measured | Off by |
+|---|---|---|---|
+| H10/W4 average chain hashes, N24 | 382.5 | 404 (32 samples) [TEST] | +5.6%. Checksum digits are not uniform, so the projection's mean is low; N32 measured 496 against 502.5 |
+| H10/W4 chain-hash gas, N24 | ≈ 110k | 404 × 286 ≈ 115.5k [TEST] | +5% |
+| H10/W4 verification gas, N32 → N24 | ≈ −24% (chain work only) | −18.8% [TEST] | the fixed part shrinks less than the chains |
+| Floor-bound saving, 64 gas per byte | −64.5k (W4, 1,008 B) | W4 is not floor-bound. At W2: −122,880 = 64 × 1,920 B exactly [EELS] | the projection used the wrong W |
+| N24/W8 | ≈ 0.95 Mgas, not viable | 0.99–1.02M average [TEST]; 1.82M per transaction declared at worst case [EELS] | confirmed not viable |
+| The submitted analysis's headline (−31%) | — | −21% (W4, p99.99) to −39% (W2) per transaction [EELS] | its model was wrong, but its direction was right |
+
+**Not done:**
+- the SP 800-208 table cross-check (its PDF text was not extracted);
+- checking the CNSA 2.0 quotes against the NSA PDFs;
+- N24/W1 (no independent implementation);
+- differential fuzzing against `frame/lms.py` (fixed vectors only).
+
+**Decision:** for the owner (`docs/pq-scheme-evaluation.md` §6.1). The rejection stands until
+then.
