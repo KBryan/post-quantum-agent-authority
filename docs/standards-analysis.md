@@ -66,7 +66,7 @@ On-chain facts were read from Ethereum mainnet at block ≈ 26,535,569 (Fusaka/B
 - Bundlers are untrusted relayers. They can censor or delay, and the PQAA `callGas`
   rule (spec §6.3) stops them from griefing by under-funding gas.
 
-### EIP-8141 — Frame transactions (Core, Draft)
+### EIP-8141 — Frame transactions (Core, Draft; scheduled for Hegotá)
 - Native AA. `VERIFY` frames run with `STATICCALL` semantics plus `APPROVE`.
   **`SSTORE` is banned in the validation prefix**, and mempool validation may read only
   `tx.sender` storage.
@@ -166,7 +166,23 @@ Since then, to `8f987970` (2026-12-09): `1f9cc159` (#12826) specifies leanSPHINC
 crate, with the same key, signature size and gas. #12867 (verifier-defined claims, claim/witness
 split) was merged and reverted pending review, and is open again as #12882.
 
-Unchanged at `d44d2fd4` and `8f987970`:
+Since then, to `4ac9c0fd` (2026-12-10):
+- `3e077bf4` lets a codeless account set a delegate from a `SENDER` frame (EIP-7851). PQAA
+  accounts have code, so this does not affect them.
+- `4ac9c0fd` changes the calldata floor to
+  `FRAME_TX_INTRINSIC_COST + FLOOR_GAS_PER_BYTE × content_bytes`. `FLOOR_GAS_PER_BYTE` is 64,
+  and `content_bytes` is the RLP length of every frame. Before, the floor priced only frame
+  `data`, plus `FRAME_TX_PER_FRAME_COST` and `TX_VALUE_COST`, which now apply on the standard
+  side only. The proof bytes still dominate a leanSPHINCS transaction, so our estimate moves
+  from about 0.51 to about 0.52 Mgas ([feedback-brief.md](feedback-brief.md) §3).
+
+**Fork status.** The Hegotá meta EIP ([EIP-8081](https://github.com/ethereum/EIPs/blob/master/EIPS/eip-8081.md),
+last changed 2026-10-20) lists EIP-8141 as *Scheduled for Inclusion*, with no activation
+dates set. That decision came before the leanSPHINCS verifier was added (`7188434f`,
+2026-12-05), so scheduling does not by itself commit Hegotá to that verifier. The consensus
+layer's post-quantum EIPs (EIP-8450 and EIP-8530, both leanXMSS) are not listed for Hegotá.
+
+Unchanged at `d44d2fd4`, `8f987970` and `4ac9c0fd`:
 - `MAX_VERIFY_GAS` is still `100,000`; #12644 and #12617 are still open;
 - one pending transaction per sender;
 - nonce consumption at a payment `APPROVE`;
