@@ -33,6 +33,19 @@ verifier has also since moved its digit, checksum, chain and Merkle loops to ass
 `contracts/test/utils/LmsVerifierReference.sol`). Measured inside the call, H5/W2 averaged 196k
 before that rewrite and 93k after it.
 
+## 1a. SHA-256/192 verification matrix (`verify-matrix-n24.csv`, test-only)
+
+```
+cd contracts && forge test --match-contract GasBenchN24 -vv --gas-limit 9223372036854775807
+```
+
+The method is that of §1, applied to the test-only `contracts/test/utils/LmsVerifierN24.sol`
+(RFC 9858 `LMS_SHA256_M24_H*` × `LMOTS_SHA256_N24_W2/W4/W8`; W1 has no independent check and is
+left out). Signatures come from the synthetic-key `LmsTestSignerN24`, and each must verify.
+Every cell is 19–24% below the N32 row with the same height and W, and the cost per hash is the
+same 286–287 gas. Context and the security trade-off: `docs/pq-scheme-evaluation.md` §6.1.
+Nothing in `contracts/src` uses these parameter sets.
+
 ## 2. End-to-end receipts on a mainnet fork (`fork-execute-receipts.csv`)
 
 ```

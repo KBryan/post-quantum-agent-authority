@@ -46,7 +46,12 @@ size-constrained, and as one more data point for the cap.
 - Grinding the randomiser `C` (best of 256) brings W1 under 100k (93k–97k), but W4 only to
   122k–138k, which is still over. Grinding is not allowed by our spec §3.3: the owner decided
   on 2026-12-05 that `C` stays seed-derived.
-- SHA-256/192 (SP 800-208 N24/M24) would cut calldata by about 25%. We have not built it.
+- SHA-256/192 (RFC 9858 / SP 800-208 N24/M24), measured since with test-only code
+  (`frame/results/eels-proof-n24-4ac9c0fd/`): verification is about 20% cheaper, and N24/W2's
+  p99.99 validation prefix is 86k–88k, **under 100k**. Its worst case (116k–118k) is not, so a
+  signature above p99.99 costs a leaf. It lowers the security margin (≈2^96 with Grover, and 96
+  bits against a colliding signer), and we rejected it for that reason. It is
+  `docs/pq-scheme-evaluation.md` §6.1, and the owner has not decided yet.
 - A Keccak LMS would be about 4× cheaper, but it is non-standard and we don't recommend it.
 
 **Why do W1's numbers straddle 100k ("sometimes")?**
