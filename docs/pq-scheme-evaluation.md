@@ -152,10 +152,33 @@ only for the floor-bound W2 rows.
 move *above* 128-bit collision resistance, and N24 moves LMS the other way. RFC 9858 does not
 address that direction.
 
-**What argues for N24:** NSA's CNSA 2.0 is **[REPORTED]**, not yet checked against the NSA PDFs,
-to approve every LMS parameter set at all classification levels and to recommend SHA-256/192.
-If that is confirmed, it is strong evidence that 2^96 is acceptable. It is guidance for signing
-firmware and software, though, a narrower use than authorising transactions.
+**What argues for N24:** NSA recommends it under CNSA 2.0 **[INSP]**, checked word for word
+against both NSA PDFs on 2026-12-11:
+
+- *Announcing the Commercial National Security Algorithm Suite 2.0* (Cybersecurity Advisory
+  PP-22-1338, Sep 2022, Ver. 1.0), Table I, p. 3, LMS row: "All parameters approved for all
+  classification levels. SHA-256/192 recommended." Page 2 says: "NSA recommends Leighton-Micali
+  with SHA-256/192, but all NIST SP 800-208 algorithms are approved for this use case."
+- *CNSA 2.0 and Quantum Computing FAQ* (Cybersecurity Information Sheet U/OO/6072712-26,
+  PP-26-3194, Oct 2026, Ver. 2.2), p. 11: "NSA prefers the parameter set in Section 4.2, LMS
+  with SHA-256/192, but any choice of XMSS or LMS satisfies CNSA 2.0 requirements."
+
+That is strong evidence that NSA considers ≈2^96 Grover second-preimage work enough at every
+classification level. The same documents limit how far it carries here:
+
+- **Use case.** The approval covers digitally signing firmware and software (Table I's heading
+  and the FAQ's table, pp. 7–8). That is narrower than an account authorising transactions,
+  where a forgery takes effect immediately and needs no distribution channel.
+- **HSS is excluded.** FAQ p. 11: "From NIST SP 800-208, NSA has only approved LMS and XMSS for
+  use in NSS. The multi-tree algorithms HSS and XMSSMT are not allowed." PQAA uses the HSS
+  encoding with L=1, which wraps a single LMS tree. Whether that counts as LMS for CNSA purposes
+  is NSA's call, and the documents do not say.
+- **Hardware state.** The advisory (p. 3) requires meeting all of SP 800-208, "including the need
+  to manage state and implement signing in hardware". The FAQ (p. 12) asks for signing in
+  hardware such as an HSM, with backups that cannot reuse state.
+- **Not binding here.** FAQ p. 27: "Cryptocurrencies are typically not considered NSS", so their
+  operators may choose whether to follow the guidance. CNSA 2.0 is evidence for this decision,
+  not a requirement on it.
 
 **Owner decision needed.** Keep the rejection, or adopt N24 (for example H10/W2) as an option
 next to N32. Adopting it would be a separate R3 change to `contracts/src/LmsVerifier.sol`, the
