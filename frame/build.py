@@ -2,7 +2,7 @@
 """Build the Yul objects in frame/yul with solc 0.8.30 (strict assembly, optimiser on).
 
 Resolves `//@include <file>` lines, then writes the runtime bytecode of each object as hex to
-frame/out/<Name>.hex. The harness is also copied to contracts/test/vectors, where the Foundry
+frame/out/<Name>.hex. The harnesses are also copied to contracts/test/vectors, where the Foundry
 differential test reads it.
 
 Usage: python3 frame/build.py [--solc PATH]
@@ -20,7 +20,8 @@ ROOT = pathlib.Path(__file__).resolve().parent
 YUL = ROOT / "yul"
 OUT = ROOT / "out"
 VECTORS = ROOT.parent / "contracts" / "test" / "vectors"
-OBJECTS = ["PqaaFrameAccount", "PqaaFrameAccountB", "PqaaFrameAccountR", "PqaaFrameAccountRB", "SigSponsor", "P256Sponsor", "LmsMemHarness", "LmsProofVerifier", "PqaaProofAccount"]
+OBJECTS = ["PqaaFrameAccount", "PqaaFrameAccountB", "PqaaFrameAccountR", "PqaaFrameAccountRB", "SigSponsor", "P256Sponsor", "LmsMemHarness", "LmsProofVerifier", "PqaaProofAccount",
+           "LmsMemHarnessN24", "LmsProofVerifierN24"]  # N24: test-only, specs/lms-sha256-192-measurement.md
 DEFAULT_SOLC = pathlib.Path.home() / "Library/Application Support/svm/0.8.30/solc-0.8.30"
 
 
@@ -57,6 +58,7 @@ def main() -> None:
         digest = hashlib.sha256(bytes.fromhex(code)).hexdigest()[:16]
         print(f"{name}: {len(code) // 2} bytes, sha256 {digest}")
     shutil.copy(OUT / "LmsMemHarness.hex", VECTORS / "lms-mem-harness.hex")
+    shutil.copy(OUT / "LmsMemHarnessN24.hex", VECTORS / "lms-mem-harness-n24.hex")
 
 
 if __name__ == "__main__":

@@ -22,6 +22,10 @@ before it signs, so pass 2 re-signs each transaction at the worst case of its pa
 chain hashes, from a linear fit of pass 1) and records what the transaction then pays.
 
 Writes DIR/eels-proof-frames.csv and DIR/eels-proof-negative.csv. Nothing else.
+
+--n24 runs the same measurement for SHA-256/192 LMS (RFC 9858, H5 and H10 x W2, W4, W8) with
+yul/LmsProofVerifierN24.yul, which takes T1 as its high 24 bytes. Test-only:
+specs/lms-sha256-192-measurement.md. Without the flag nothing changes.
 """
 
 import argparse
@@ -33,7 +37,7 @@ import sys
 
 ROOT = pathlib.Path(__file__).resolve().parent
 sys.path.insert(0, str(ROOT))
-from lms import OTS, LmsKey, digits  # noqa: E402
+from lms import LmsKey, digits, ots_params  # noqa: E402
 import hashlib  # noqa: E402
 
 from ethereum.trace import EvmStop, EvmTracer, OpStart  # noqa: E402
@@ -45,6 +49,7 @@ from execution_testing.evm_tools.t8n.evm_trace.group import GroupTracer  # noqa:
 from execution_testing.forks import Bogota  # noqa: E402
 
 VERIFIER_CODE = bytes.fromhex((ROOT / "out" / "LmsProofVerifier.hex").read_text().strip())
+VERIFIER_CODE_N24 = bytes.fromhex((ROOT / "out" / "LmsProofVerifierN24.hex").read_text().strip())
 ACCOUNT_CODE = bytes.fromhex((ROOT / "out" / "PqaaProofAccount.hex").read_text().strip())
 VERIFIER = Address(0x9B9B000000000000000000000000000000000001)
 RECIPIENT = Address(0x9A9A0000000000000000000000000000000000BB)
@@ -56,6 +61,22 @@ SENDER_LIMIT = 30_000
 # (lmsType, otsType): H5 = 5, H10 = 6; W1, W2, W4, W8 = 1, 2, 3, 4. As in eels_run.py.
 CONFIGS = [(5, 1), (5, 2), (5, 3), (5, 4), (6, 1), (6, 2), (6, 3), (6, 4)]
 W_OF = {1: 1, 2: 2, 3: 4, 4: 8}
+# Type codes by (h, w), and the key the negative cases use. set_n24() switches all of these.
+LMS_OF_H = {5: 5, 10: 6}
+OTS_OF_W = {1: 1, 2: 2, 4: 3, 8: 4}
+NEGATIVE_KEY = (5, 2)
+
+
+def set_n24() -> None:
+    """Switch to SHA-256/192 (RFC 9858): H5 = 10, H10 = 11; W2, W4, W8 = 6, 7, 8. W1 is left out
+    (no independent implementation was available to check it)."""
+    global VERIFIER_CODE, CONFIGS, W_OF, LMS_OF_H, OTS_OF_W, NEGATIVE_KEY
+    VERIFIER_CODE = VERIFIER_CODE_N24
+    CONFIGS = [(10, 6), (10, 7), (10, 8), (11, 6), (11, 7), (11, 8)]
+    W_OF = {6: 2, 7: 4, 8: 8}
+    LMS_OF_H = {5: 10, 10: 11}
+    OTS_OF_W = {2: 6, 4: 7, 8: 8}
+    NEGATIVE_KEY = (10, 6)
 
 
 def keccak(b: bytes) -> bytes:
@@ -72,8 +93,13 @@ def k0_of(key: LmsKey) -> bytes:
     return key.lms_type.to_bytes(4, "big") + key.ots_type.to_bytes(4, "big") + key.I + bytes(8)
 
 
+def t1_of(key: LmsKey) -> bytes:
+    """T1 as a 32-byte word: an N24 root in its high 24 bytes, the low 8 zero."""
+    return key.root + bytes(32 - len(key.root))
+
+
 def pk_hash(key: LmsKey) -> bytes:
-    return keccak(k0_of(key) + key.root)
+    return keccak(k0_of(key) + t1_of(key))
 
 
 def claim_key(key: LmsKey, window: int) -> bytes:
@@ -107,7 +133,7 @@ class LmsProofSigner:
         assert self.key.verify(sig, msg)
         if self.corrupt:
             sig = self.corrupt(sig)
-        return Bytes(k0_of(self.key) + self.key.root + sig)
+        return Bytes(k0_of(self.key) + t1_of(self.key) + sig)
 
 
 class VerifierGas(EvmTracer):
@@ -188,7 +214,7 @@ def run_block(entries):
 
 
 def samples(lms_type: int):
-    return range(1, 8) if lms_type == 5 else range(1, 9)  # H5 has 32 leaves: nonces 1..7
+    return range(1, 8) if lms_type == LMS_OF_H[5] else range(1, 9)  # H5 has 32 leaves: nonces 1..7
 
 
 def pass_measure(proof_limit_of):
@@ -241,9 +267,9 @@ QUANTILE_SAMPLES = 200_000
 def hashes_quantile(ots_type: int) -> int:
     """Chain hashes at QUANTILE over uniformly random message digests (seeded, reproducible)."""
     rng = random.Random(ots_type)
-    w, p, ls = OTS[ots_type]
+    n, w, p, ls = ots_params(ots_type)
     top = (1 << w) - 1
-    hs = sorted(sum(top - a for a in digits(rng.randbytes(32), w, p, ls)) for _ in range(QUANTILE_SAMPLES))
+    hs = sorted(sum(top - a for a in digits(rng.randbytes(n), w, p, ls)) for _ in range(QUANTILE_SAMPLES))
     return hs[int(QUANTILE * QUANTILE_SAMPLES)]
 
 
@@ -259,7 +285,7 @@ def worst_case_limits(rows):
         b = sum((x - mx) * (y - my) for x, y in pts) / sum((x - mx) ** 2 for x, _ in pts)
         a = my - b * mx
         resid = max(abs(y - (a + b * x)) for x, y in pts)
-        key = make_key(5 if h == 5 else 6, {1: 1, 2: 2, 4: 3, 8: 4}[w])
+        key = make_key(LMS_OF_H[h], OTS_OF_W[w])
         max_hashes = key.p * ((1 << key.w) - 1)
         q_hashes = hashes_quantile(key.ots_type) if w != 8 else max_hashes
         out[(h, w)] = dict(a=a, b=b, resid=resid, max_hashes=max_hashes, q_hashes=q_hashes,
@@ -271,7 +297,7 @@ def worst_case_limits(rows):
 def negatives():
     """Each must be rejected. Also a control that must be included."""
     cases = []
-    key = make_key(5, 2)
+    key = make_key(*NEGATIVE_KEY)
 
     def flip(sig):
         s = bytearray(sig)
@@ -310,7 +336,10 @@ def write(path, rows):
 def main():
     ap = argparse.ArgumentParser()
     ap.add_argument("--results", required=True, type=pathlib.Path)
+    ap.add_argument("--n24", action="store_true", help="SHA-256/192 LMS (RFC 9858), test-only")
     args = ap.parse_args()
+    if args.n24:
+        set_n24()
     args.results.mkdir(parents=True, exist_ok=True)
 
     neg = negatives()
@@ -319,7 +348,7 @@ def main():
         print(f"negative {r['case']}: expect {r['expect']}, got {r['got']} {r['error']}")
     assert all(r["ok"] for r in neg), "a negative case did not behave as expected"
 
-    probe = pass_measure(lambda lt, ot: PROBE_LIMIT if ot == 4 else 600_000)
+    probe = pass_measure(lambda lt, ot: PROBE_LIMIT if W_OF[ot] == 8 else 600_000)
     for r in probe:
         r["pass"] = "probe"
     bad = [r for r in probe if r["status"] != "included"]
@@ -330,13 +359,13 @@ def main():
               f"worst case {f['max_hashes']} hashes -> limit {f['worst']}; "
               f"p{QUANTILE * 100:g} {f['q_hashes']} hashes -> limit {f['quantile']}")
 
-    by_type = {(5 if h == 5 else 6, {1: 1, 2: 2, 4: 3, 8: 4}[w]): f["worst"] for (h, w), f in fits.items()}
+    by_type = {(LMS_OF_H[h], OTS_OF_W[w]): f["worst"] for (h, w), f in fits.items()}
     declared = pass_measure(lambda lt, ot: by_type[(lt, ot)])
     for r in declared:
         r["pass"] = "declared_worst_case"
     bad = [r for r in declared if r["status"] != "included"]
     assert not bad, bad
-    by_q = {(5 if h == 5 else 6, {1: 1, 2: 2, 4: 3, 8: 4}[w]): f["quantile"]
+    by_q = {(LMS_OF_H[h], OTS_OF_W[w]): f["quantile"]
             for (h, w), f in fits.items() if w != 8}
     quant = pass_measure(lambda lt, ot: by_q.get((lt, ot)))
     for r in quant:
