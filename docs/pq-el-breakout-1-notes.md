@@ -25,6 +25,10 @@ down the 19,050; the receipts are the source (`frame/results/eels-frames.csv`). 
 We don't know. The accounts use SIGDATACOPY, which is gone at 7188434f, and we haven't rebuilt
 them. Leave it at that.
 
+*Since the call:* measured on EELS at d44d2fd4 (2026-12-09) and with the 4ac9c0fd floor
+(2026-12-10). Nothing fits 100k at the p99.99 declared limit. H10/W4 costs about 265k per
+transaction and H10/W2 about 322k–324k, so W4 is still the cheapest (`frame/README.md`).
+
 **Why a stateful scheme when leanSPHINCS is native (13,200 gas)?**
 We don't claim LMS is better for an account that can use leanSPHINCS. Statelessness decides
 it. On size, an H10/W4 LMS signature is about 2.5 KB, against 7,740 B for leanSPHINCS. By our

@@ -150,6 +150,27 @@ What changed from `dc5d5fa6`:
 Not measured here: strategy B, rotation, and grinding (still not allowed by PQAA spec §3.3). The
 binding through the claim key is a design choice for this measurement, not reviewed.
 
+**Re-run 2026-12-10, with the `4ac9c0fd` floor.** `forks/bogota` @ `ff8319abe` reproduces the two
+CSVs above byte for byte. EELS PR #4167 @ `bc50ba3c0` (open, not merged, based on `ff8319abe`)
+implements the `4ac9c0fd` floor, `12,000 + 64 × sum(len(rlp(frame)))`. On it, only the
+floor-bound rows change. Every W1 and W2 transaction at a declared limit costs 2,049 gas less:
+
+| LMS | p99.99 tx gas, `d44d2fd4` | p99.99 tx gas, `4ac9c0fd` floor |
+|---|---|---|
+| H5/W1 | 583,649 | 581,600 |
+| H10/W1 | 593,889 | 591,840 |
+| H5/W2 | 313,313 | 311,264 |
+| H10/W2 | 323,553 | 321,504 |
+| H5/W4 | 260,568 | 260,568 |
+| H10/W4 | 265,443–265,455 | 265,443–265,455 |
+
+The worst-case rows move the same way (W1 and W2 down 2,049; W4 and W8 unchanged). The
+2,049 is the change of formula: the floor drops 3 × 475 per-frame gas and the 6,000 value cost
+of the 1-wei `SENDER` frame (7,425), and adds 64 gas for each of the 84 frame bytes outside
+`data` (5,376). The 84 bytes are counted from the encoded frames of the measured transactions. Limits, `Needed`, prefixes and the negative cases are unchanged,
+so nothing above changes: nothing fits 100k, and W4 is still the cheapest (about 261k–265k
+against 311k–322k for W2). `results/eels-proof-4ac9c0fd/`.
+
 #### On Nethermind (`bogota-devnet-3` @ `3491aba`)
 
 Recorded 2026-12-09. `nethermind_proof.py`, `results/nethermind-proof/`. No Nethermind build

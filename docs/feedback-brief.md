@@ -111,8 +111,10 @@ that puts a leanSPHINCS transaction at about 0.51 Mgas, set by the floor. At `4a
 frame (an ETH transfer, or a call with 68 bytes of data), the frames encode to about
 7,890–7,950 bytes, so the floor is about 517k–521k, or
 roughly 0.52 Mgas. Our H10/W4
-transactions cost 184k–236k at `dc5d5fa6` [TEST]; on proof frames we expect a similar figure,
-but have not built or measured it. Cost aside, statelessness is the property that decides it:
+transactions cost 184k–236k at `dc5d5fa6` [TEST]. On proof frames (EELS, `d44d2fd4`) they cost
+265k at the 99.99th-percentile declared limit, against 324k for H10/W2 [TEST]: the proof frame
+charges its declared limit, not the gas used (`frame/README.md`). With the `4ac9c0fd` floor
+(EELS PR #4167, not yet merged) H10/W2 drops to 322k and W4 is unchanged. Cost aside, statelessness is the property that decides it:
 for an account that can use leanSPHINCS, we do not claim LMS is the better choice.
 
 Two points from this work may still be useful to you:
