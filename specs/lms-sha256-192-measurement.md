@@ -180,10 +180,8 @@ IMPORTANT: Execute every step in order, top to bottom.
 - From NIST SP 800-208, record: the `LMOTS_SHA256_N24_W{1,2,4,8}` and `LMS_SHA256_M24_H{5..25}`
   type codes, the truncation definition, `p` and `ls` for each W, and the stated security
   category of the 192-bit sets. Cite the section and table.
-- CNSA 2.0 on SHA-256/192 for LMS: the quotes are recorded in Notes as **[REPORTED]**. Read both
-  NSA PDFs, confirm each quote word for word with its table or page number, and record the
-  documents' dates. Until then they stay [REPORTED]. If either quote differs, use the PDF's
-  wording.
+- CNSA 2.0 on SHA-256/192 for LMS: done 2026-12-11. Both quotes match the NSA PDFs word for
+  word **[INSP]**. Notes record the documents, pages, dates and scope limits.
 - Inspect `hbs-lms 0.1.1` (in `~/.cargo/registry`) for a SHA-256/192 hasher. Record yes or no
   with a file and line.
 - Write this into the plan's Notes before step 2.
@@ -372,21 +370,31 @@ and no migration.
 - **Decision boundary.** This plan does not reverse the 2026-12-10 rejection. A reversal would
   be a separate R3 plan touching `contracts/src/`, the Rust key store and the frame accounts,
   and it needs the owner's written approval of the 2^96 margin.
-- **CNSA 2.0 (new input to the rejection, [REPORTED] 2026-12-10, not yet checked against the
-  PDFs).** The user supplied these quotes. An automated fetch of both `media.defense.gov` PDFs
-  returned HTTP 403, so they have not been checked against the source:
-  - *CNSA 2.0 Algorithms advisory* (`CSA_CNSA_2.0_ALGORITHMS_.PDF`, Table I), LMS row:
-    "All parameters approved for all classification levels. SHA-256/192 recommended."
-  - *CNSA 2.0 FAQ* (`CSI_CNSA_2.0_FAQ_.PDF`): "NSA prefers the parameter set in Section 4.2, LMS
+- **CNSA 2.0 (new input to the rejection, [INSP] 2026-12-11).** The user supplied these quotes on
+  2026-12-10. An automated fetch from `media.defense.gov` returned HTTP 403, so the user
+  downloaded both PDFs and each quote was checked word for word against them:
+  - *Announcing the Commercial National Security Algorithm Suite 2.0* (Cybersecurity Advisory
+    PP-22-1338, Sep 2022, Ver. 1.0), Table I "CNSA 2.0 algorithms for software and firmware
+    updates", p. 3, LMS row: "All parameters approved for all classification levels. SHA-256/192
+    recommended." Table IV (p. 9) repeats it, spelling it "SHA256/192".
+  - *CNSA 2.0 and Quantum Computing FAQ* (Cybersecurity Information Sheet U/OO/6072712-26,
+    PP-26-3194, Oct 2026, Ver. 2.2), p. 11: "NSA prefers the parameter set in Section 4.2, LMS
     with SHA-256/192, but any choice of XMSS or LMS satisfies CNSA 2.0 requirements."
 
-  If confirmed, this is the strongest argument against the rejection: NSA recommends the 192-bit
-  sets at every classification level, so it considers ≈2^96 Grover second-preimage work enough.
-  Two limits apply when the docs cite it:
+  This is the strongest argument against the rejection: NSA recommends the 192-bit sets at every
+  classification level, so it considers ≈2^96 Grover second-preimage work enough. Limits that
+  apply when the docs cite it:
   - (a) CNSA 2.0 lists LMS for signing firmware and software. That is a narrower use than an account
     authorising transactions, where a forgery is immediate and needs no distribution channel.
   - (b) The rejection's other reason, Ethereum's debate about moving above 128 bits, is a
     statement about where this ecosystem is heading. NSA's guidance does not answer it.
+  - (c) FAQ p. 11 excludes HSS: "The multi-tree algorithms HSS and XMSSMT are not allowed."
+    PQAA uses the HSS encoding with L=1 (one LMS tree). The documents do not say whether that
+    counts as LMS.
+  - (d) Both documents require stateful signing in hardware (advisory p. 3; FAQ p. 12, HSM, and
+    backups that cannot reuse state).
+  - (e) FAQ p. 27: "Cryptocurrencies are typically not considered NSS". CNSA 2.0 is evidence for
+    this decision, not a requirement on it.
 
   Step 7 sets both sides out for the owner.
 - **Interaction with §3.1.** The rejection argued from a possible move *above* 128 bits. N24
@@ -423,7 +431,6 @@ Tickets 1–4: PRs #108 (vectors), #109 (verifier), #110 (gas), and the docs PR.
 
 **Not done:**
 - the SP 800-208 table cross-check (its PDF text was not extracted);
-- checking the CNSA 2.0 quotes against the NSA PDFs;
 - N24/W1 (no independent implementation);
 - differential fuzzing against `frame/lms.py` (fixed vectors only).
 
