@@ -30,7 +30,10 @@ We don't claim LMS is better for an account that can use leanSPHINCS. Statelessn
 it. On size, an H10/W4 LMS signature is about 2.5 KB, against 7,740 B for leanSPHINCS. By our
 arithmetic (not measured), the floor puts a leanSPHINCS transaction at about 0.51 Mgas:
 7,740 × 64 + 19,050 ≈ 514k. That uses the same 19,050 offset as our measured rows, and assumes
-it carries over to a proof-frame transaction at 7188434f, which we haven't checked. LMS remains relevant where the signer is already stateful or
+it carries over to a proof-frame transaction at 7188434f, which we haven't checked. At
+4ac9c0fd (2026-12-10) the floor is 12,000 + 64 × the RLP bytes of all frames. A proof frame,
+a VERIFY frame and one SENDER frame come to about 7,890–7,950 bytes, so roughly 517k–521k
+(still about 0.52 Mgas, and still arithmetic, not measured). LMS remains relevant where the signer is already stateful or
 size-constrained, and as one more data point for the cap.
 
 **Could the verifier be optimised to fit 100k?**

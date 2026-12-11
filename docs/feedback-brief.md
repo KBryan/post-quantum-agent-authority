@@ -105,7 +105,12 @@ On cost: a native leanSPHINCS verifier takes a constant 13,200 gas of execution 
 bytes are priced too: an LMS H10/W4 signature is about 2.5 KB, a third the size of a
 leanSPHINCS signature. At `7188434f` a proof is priced by its length as non-zero calldata, so
 the EIP-7976 floor charges 64 gas per proof byte. By our arithmetic from the EIP's formulas,
-that puts a leanSPHINCS transaction at about 0.51 Mgas, set by the floor. Our H10/W4
+that puts a leanSPHINCS transaction at about 0.51 Mgas, set by the floor. At `4ac9c0fd`
+(2026-12-10) the floor prices every byte of every frame at 64 gas, plus
+`FRAME_TX_INTRINSIC_COST` (12,000). For a proof frame, a `VERIFY` frame and one `SENDER`
+frame (an ETH transfer, or a call with 68 bytes of data), the frames encode to about
+7,890–7,950 bytes, so the floor is about 517k–521k, or
+roughly 0.52 Mgas. Our H10/W4
 transactions cost 184k–236k at `dc5d5fa6` [TEST]; on proof frames we expect a similar figure,
 but have not built or measured it. Cost aside, statelessness is the property that decides it:
 for an account that can use leanSPHINCS, we do not claim LMS is the better choice.
