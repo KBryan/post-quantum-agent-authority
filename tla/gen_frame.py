@@ -5,9 +5,12 @@ BASE = dict(Domains='{"A"}', K=2, NPT=2, MaxTrees=2, MaxNonce=3, Frames='{"f1", 
             MaxReorgs=1, MaxDepth=2, MaxCrashes=1, MaxRestores=1, Strategy='"A"', DigestCommitsFrames='TRUE',
             CapCheck='TRUE', RangeCheck='TRUE', RotKeepsOld='FALSE', RotateWhenExhausted='FALSE',
             RotationOn='TRUE', SignerMode='"CORRECT"', SharedStore='TRUE', CompromiseRetired='TRUE',
-            LeakNeedsFinality='TRUE')
+            LeakNeedsFinality='TRUE', ProofLimits='{1}', SenderLimits='{1}', DigestCommitsProofLimit='TRUE',
+            DigestCommitsSenderLimit='TRUE')
 SAFE = ["TypeOK", "NoDoubleSign", "Authentic"]
 TWO = {"Domains": '{"A", "B"}', "MaxNonce": 2, "MaxReorgs": 0, "CompromiseRetired": "FALSE"}
+PL = {"Strategy": '"B"', "Frames": '{"f1"}', "ProofLimits": "{1, 2}", "SenderLimits": "{1, 2}"}
+SMALL = {"MaxNonce": 2, "MaxReorgs": 0}
 LIVE = {"MaxReorgs": 0, "MaxCrashes": 0, "CompromiseRetired": "FALSE", "Frames": '{"f1"}', "NPT": 1,
         "RotateWhenExhausted": "TRUE"}
 
@@ -31,6 +34,19 @@ CONFIGS = {
     "FS_Bug_RotKeepsOld": ({"RotKeepsOld": "TRUE"}, ["Authentic"], [], "Spec"),
     "FS_Bug_LeakBeforeFinal": ({"LeakNeedsFinality": "FALSE"}, ["Authentic"], [], "Spec"),
     "FS_Bug_TwoChains_SeparateStores": ({**TWO, "SharedStore": "FALSE"}, ["NoDoubleSign", "Authentic"], [], "Spec"),
+    # proof frames (specs/proof-frame-strategy-b.md §9): two proof limits and two SENDER limits;
+    # Frames is one value so that sl stands in for the execution choice and the state space stays
+    # near FS_Safe_B's.
+    "FS_Safe_B_PL": ({**PL, "DigestCommitsProofLimit": "FALSE"}, SAFE, ["ConsumedMonotone"], "Spec"),
+    "FS_Safe_A_PL": ({**PL, "Strategy": '"A"'}, SAFE, ["ConsumedMonotone"], "Spec"),
+    # Companions that complete: MaxNonce = 2 and no reorgs (the full-size runs above exceed the
+    # time budget; reorgs with a proof limit out of D are covered only by them).
+    "FS_Safe_B_PL_Small": ({**PL, **SMALL, "DigestCommitsProofLimit": "FALSE"}, SAFE, ["ConsumedMonotone"], "Spec"),
+    "FS_Safe_A_PL_Small": ({**PL, **SMALL, "Strategy": '"A"'}, SAFE, ["ConsumedMonotone"], "Spec"),
+    "FS_Bug_B_SenderLimitOut": ({**PL, "DigestCommitsProofLimit": "FALSE", "DigestCommitsSenderLimit": "FALSE"},
+                                ["Authentic"], [], "Spec"),
+    "FS_Bug_B_NoCap_PL": ({**PL, "DigestCommitsProofLimit": "FALSE", "CapCheck": "FALSE"}, ["Authentic"], [], "Spec"),
+    "FS_Can_B_PL_HighNeed": ({**PL, "DigestCommitsProofLimit": "FALSE"}, ["NoHighNeedIncluded"], [], "Spec"),
     # liveness
     "FS_Live_Rot": ({**LIVE, "MaxNonce": 3}, [], [], "LiveSpec"),
     "FS_Live_NoRot": ({**LIVE, "MaxNonce": 3, "RotationOn": "FALSE"}, [], [], "LiveSpec"),
