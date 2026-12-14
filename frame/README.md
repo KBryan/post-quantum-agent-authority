@@ -212,6 +212,24 @@ checked 2026-12-13). geth refuses an LMS H10/W4 proof-frame transaction at 100k 
 clients charge identically. `eth_sendRawTransaction` took 2.2 ms (median; at most 10.7 ms) for
 the 90 measured transactions, round trip (the first transaction sent, the control, took 156 ms), on an Apple-silicon Mac in Docker: an indication, not a benchmark.
 
+#### On geth (`hegota-devnet-0` @ `94a7e8fa45`)
+
+Recorded 2026-12-13. `geth_proof.py`, `results/geth-proof/`. geth in dev mode, built from source,
+accounts deployed by genesis. Its encoding is the EELS `forks/bogota` one (PROOF mode 3, empty
+`nonce_keys`, the `4ac9c0fd` floor): all 100 transactions are byte-identical to what EELS builds.
+**100 of 100 cases behave as expected** [TEST]:
+
+- **Every LMS set is refused at 100k**, at its p99.99 and its worst-case limit (90 transactions,
+  plus W8), with "frame validation prefix exceeds gas limit", on the declared limits alone.
+- **The boundary is the declared sum:** a prefix of 100,000 is admitted and 100,001 refused.
+  geth's `MaxVerifyGas = 100_000` is a constant in `core/txpool/framepool/prefix.go`, with no
+  flag or config, so no 300k run was possible [INSP].
+- At a 100,000 prefix the three negative cases are refused and the control admitted. The four
+  included H5/W2 transactions pay exactly EELS's gas (311,264, floor-bound), with the same frame
+  charges and the same verifier gas, signature by signature. Their signatures were picked by
+  varying `max_priority_fee_per_gas` until one fitted 94,000: grinding over a fee field, test-only,
+  outside PQAA spec §3.3.
+
 ### Cross-client (Nethermind vs EELS)
 
 `nethermind_run.py send` submitted 19 transactions:

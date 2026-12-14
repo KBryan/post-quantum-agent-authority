@@ -116,7 +116,11 @@ with the same leaf. At the 99.99th-percentile limit, the prefix (proof limit plu
 prefix gets 89% of H5/W2 and 72% of H10/W2 signatures through; each one that does not fit costs a
 leaf. geth enforces the 100k: ethereum-magicians #204 (2026-12-13) reports an LMS H10/W4
 proof-frame transaction refused by geth `hegota-devnet-0` at `eth_sendRawTransaction`, "frame
-validation prefix exceeds gas limit".
+validation prefix exceeds gas limit". We reproduced it on geth `hegota-devnet-0` @ `94a7e8fa45`
+in dev mode, with our accounts, verifier and limits: every W1, W2, W4 and W8 transaction is
+refused at both the p99.99 and the worst-case limit, a prefix of exactly 100,000 is admitted and
+100,001 is refused, and geth's budget is a constant with no flag to raise it
+(`frame/results/geth-proof/`) [TEST, INSP].
 
 We ran EELS, which has no mempool, at 290,000. **Nethermind admitted our transactions at its own
 default budget of 300,000**, not at the EIP's limit: `TxPoolConfig.DefaultFrameTxMaxVerifyGas` is
@@ -301,7 +305,7 @@ Safety rests on **A-MONO**: no witness is ever rolled back, though one may be lo
 - **Agreement between implementations [TEST]:** blocks were imported into Nethermind through
   the Engine API and computed independently by EELS. The two agreed on every case run,
   including a 2-block reorg that orphans a rotation. Only one execution client besides EELS
-  was available (`docs/assurance-ledger.md` §6). Nethermind's pool admitted these transactions
+  was available then (`docs/assurance-ledger.md` §6). Nethermind's pool admitted these transactions
   at its default budget of 300,000, which is Nethermind's choice; the EIP says 100,000, and
   other clients enforce it (§2).
 
@@ -340,7 +344,11 @@ Still open, or out of scope:
   - rotation, recovery and strategy B on proof frames: only the measurement account with the
     claim-key nonce binding exists there (§2), and it is not reviewed;
   - audits;
-  - a second independent execution client;
+  - a second client executing full blocks: geth `hegota-devnet-0` was run on proof frames, but
+    its pool refuses every LMS set at 100k, so only four H5/W2 transactions at a 100,000 prefix
+    were included (each matched EELS's gas, frame by frame and in the verifier) [TEST]; their
+    signatures were picked by varying the priority fee until one fitted, which is test-only
+    grinding (`frame/results/geth-proof/`);
   - side channels;
   - encryption of the seed at rest.
 
