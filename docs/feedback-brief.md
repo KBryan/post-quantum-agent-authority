@@ -17,8 +17,9 @@ built on LMS (RFC 8554), a stateful hash-based signature scheme. It has three pa
   verify an LMS signature in a `VERIFY` frame and target an earlier revision of EIP-8141 (§2):
   they run on EELS (`eips/bogota/eip-8141` @ `52ca492`) and on Nethermind (`master-71667a0`).
   A measurement account for proof frames (`PqaaProofAccount` with the contract verifier
-  `LmsProofVerifier`) runs on EELS `forks/bogota` and on Nethermind `bogota-devnet-3` (§2). The
-  Yul accounts are research artifacts and have not been audited.
+  `LmsProofVerifier`) runs on EELS `forks/bogota`, Nethermind `bogota-devnet-3` and geth
+  `hegota-devnet-0`, and a strategy B account for proof frames (`PqaaProofAccountB`) on EELS and
+  geth (§2). The Yul accounts are research artifacts and have not been audited.
 - **An ERC-1271 account** (`contracts/`) with scoped, revocable delegation: the original v0.1
   design (`docs/protocol-spec.md`). It is not needed for anything below.
 
@@ -141,7 +142,9 @@ default budget of 300,000**, not at the EIP's limit: `TxPoolConfig.DefaultFrameT
 300,000 (still so on master `9c9ec3a26b`, checked 2026-12-13) [INSP]. Nethermind PR #15762, which
 would have set that default to 100,000, was closed unmerged on 2026-11-10. Its description says
 that with the 300k default "the node admitted and gossiped prefixes up to 300k that Geth, Reth
-and Ethrex refuse". EIPs PR #12644 (300,000) is still open.
+and Ethrex refuse". EIPs PR #12644 (300,000) is still open. Thread post #206 (2026-12-14) reports
+that the `ethpandaops/nethermind:hegota-devnet-0` image defaults the pool budget to 100,000; we have
+not checked that image.
 
 Before proof frames, at `dc5d5fa6`, one `VERIFY` frame did all the work and was charged the gas it
 used. At 100,000 (ranges are the minimum and maximum execution gas of one `VERIFY` frame, over H5
