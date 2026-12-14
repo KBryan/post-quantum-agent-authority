@@ -228,7 +228,14 @@ IMPORTANT: Execute every step in order, top to bottom.
   contribute their data length and a zero limit, as in the table above. Export `TAG_V3`.
 - Self-test: each field in I1 changes `D`; fees, any proof frame's execution limit, and any proof
   frame's claim/proof bytes (same length) do not; the mode word separates a proof frame from a
-  non-proof frame with equal other words. Run with `python3 frame/strategy_b_proof.py`.
+  non-proof frame with equal other words. Run with the EELS venv, which provides `keccak256`, as
+  for `strategy_b.py`: `<eels>/.venv/bin/python frame/strategy_b_proof.py`.
+- **Done 2026-12-14 (ticket 1).** EELS `forks/bogota` @ `ab54779a2` (contains `8e378e1ca`, the
+  `4ac9c0fd` floor) reproduces `frame/results/eels-proof-4ac9c0fd/eels-proof-frames.csv` and
+  `eels-proof-negative.csv` byte for byte (I5). EIP-8141 master is still `2a8d5a46`; EIPs #12882,
+  #12845 and #12644 are open. The self-test runs 35 checks (18 fields `D` commits, 6 it leaves out,
+  9 refusals, mode separation, tag separation); an encoder that commits the proof limit, or one that
+  drops the `SENDER` limit, fails it.
 
 ### 3. Write the shared Yul digest
 - `frame/yul/proof_fee_agnostic_digest.yul`, modelled on `fee_agnostic_digest.yul`: seven words
@@ -382,7 +389,7 @@ IMPORTANT: Execute every step in order, top to bottom.
 Execute every command to validate the feature works correctly with zero regressions.
 
 - `python3 frame/build.py`
-- `python3 frame/strategy_b_proof.py` (self-test passes)
+- `eels/.venv/bin/python frame/strategy_b_proof.py` (self-test passes)
 - `(cd contracts && forge fmt --check && forge test --no-match-contract GasBench)`
 - `(cd contracts && forge test --match-contract LmsMemDifferential)`
 - `(cd rust && cargo fmt --check && cargo clippy --all-targets -- -D warnings && cargo test --release)`
