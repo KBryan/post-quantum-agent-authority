@@ -215,6 +215,25 @@ Two points from this work may still be useful to you:
   strategy A its transactions do not fit a 100,000 prefix, and under strategy B most W2 ones do
   (§2).
 
+**E-SHRINCS.** A separate Ethereum Magicians thread, "E-SHRINCS: Ephemeral-Key Post-Quantum
+Accounts for Ethereum" (topic 30740, jcp, 2026-12-12), proposes a design that sits between the two
+schemes above. We have read the post and its replies. We have not read its full specification (a
+linked gist) or run its proof-of-concept patches, so the figures below are the author's, not ours.
+- **Design.** The account's address is a hash of a leanSPHINCS public key. The first spend, and
+  any recovery, is signed with leanSPHINCS. After that, each spend is signed with a WOTS+C one-time
+  key (w=16: 546 bytes on L1) and commits the next key. The account keeps no on-chain index. The
+  wallet makes each next key from fresh randomness and deletes the used key before broadcasting.
+  When a key's state is in doubt (a restore, a reorg, a new device), the wallet falls back to one
+  stateless leanSPHINCS transaction. This avoids a signer counter, but our requirement 1 (§4)
+  still applies to the deletion step. Duplication through a full backup restore or a snapshot
+  rollback was raised in the thread, and the author called it rare.
+- **Cost, as posted.** The proposal uses a native transaction type `0x07` under Amsterdam
+  pricing, not frames: 55,624 gas for an ephemeral spend on L1 and 516,808 for a leanSPHINCS
+  spend. That second figure is close to our `1f9cc159` floor estimate of about 517k–521k above,
+  which used the older signature size of about 7.7 KB. We have not checked how it was
+  computed. The post also says that inside EIP-8141 the PROOF-frame features need an upgrade to
+  the account's `0xef07` default code.
+
 ## 4. The central claim
 
 From `docs/stateful-signer-security.md` §1:
