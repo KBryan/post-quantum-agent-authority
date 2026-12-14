@@ -11,6 +11,9 @@ of a nonce. The account is `yul/PqaaFrameAccountB.yul`, and the docs call this s
 
 This is a research artifact: not audited, and not part of any standard.
 
+Versions 1 and 2 (below, to "Open") are for EIP-8141 at `dc5d5fa6`, with signature entries.
+**Version 3** is for proof frames (EIP-8141 `2a8d5a46`): see "Version 3: proof frames" at the end.
+
 ## The digest
 
 `D` is `keccak256` over a sequence of 32-byte big-endian words:
@@ -187,7 +190,61 @@ limit), each of which is a new `D`.
     makes the same point for any immutable code that authorises on `TXPARAM(0x01)` without
     binding the canonical signature hash.
   - **Proof frames.** `7188434f` replaces signature entries with proof frames, so the entry
-    words (`SIGPARAM`) no longer exist. Under proof frames, `D` would cover the claims instead,
-    and would have to leave out the claim that carries it (`docs/feedback-brief.md` §7,
-    question 3).
-  - Neither is built (`docs/threat-model.md` T16).
+    words (`SIGPARAM`) no longer exist. Built as version 3 (below).
+  - The `nonce_keys` refusal is not built, in any version (`docs/threat-model.md` T16).
+
+## Version 3: proof frames
+
+For EIP-8141 `2a8d5a46` (EELS `forks/bogota` @ `ab54779a2`). Account `yul/PqaaProofAccountB.yul`
+(477 bytes), digest `yul/proof_fee_agnostic_digest.yul`, Python reference `strategy_b_proof.py`
+(with a self-test), plan `specs/proof-frame-strategy-b.md`.
+
+```
+D = keccak256(TAG_V3, chainid, sender, nonce,
+              F, F x [mode, flags, resolvedTarget, executionGas*, stateGas, value, dataWord],
+              B, B x blobVersionedHash)
+non-proof frame: executionGas* = limits.execution, dataWord = keccak256(data)
+proof frame:     executionGas* = 0,               dataWord = len(data)
+TAG_V3 = keccak256("PQAA frame transaction, fee-agnostic digest, v3 (proof frames)")
+```
+
+**Left out, and why:**
+- **The fees**, as in version 2; the VERIFY frame's 32-byte data is the signed cap, and the account
+  requires `max_fee ≤ cap`.
+- **Every proof frame's data** (its claim and proof): no frame can read proof-frame data, and the
+  claim that carries `D` cannot contain it. `D` commits the data's length instead.
+- **Every proof frame's declared execution limit**, on purpose: the wallet signs first, measures the
+  gas its signature needs, and declares just that. A limit that is too low makes the transaction
+  invalid without spending the leaf. Everything else about the frame (mode, flags, target, state
+  limit, value) is in `D`; proof frames must have zero flags, value and state limit.
+- The SENDER and VERIFY execution limits are **in** `D` (the signed call-gas check).
+
+**The proof-frame rule.** `D` cannot commit another proof frame's claim, so a contract verifier
+other than the account's own could let a relayer swap a claim that a later frame tests (the
+proof-frame counterpart of S1b). The account requires every proof frame to target its stored
+verifier (exactly once) or a protocol verifier (`0x81a1`, `0x81a3`).
+
+**Nonce binding:** unchanged from `PqaaProofAccount` (`README.md`, "Nonce binding"): the claim key is
+`keccak256(pkHash || floor(q / K))` and the account tests `keccak256(pkHash || nonce)`. Unreviewed.
+
+**Evidence** (source commits `3506d51`, `6d28d66`, `9f46d05`, `a17e78f`):
+
+| Claim | Evidence |
+|---|---|
+| The Yul `D` equals the Python `D` | [TEST] EELS: every signature is made over the Python `D` before the transaction exists, and every included transaction (47-case run, 45-sample measurement, geth's 12) verifies it |
+| Fees and proof limits are out of `D`; every other field is in it | [TEST] self-test: 18 field changes each change `D`, fee and proof-limit changes do not; 9 malformed inputs refused. EELS: 9 changes made after signing each rejected, each re-signed control included |
+| One leaf serves every fee variant and every sufficient proof limit | [TEST] EELS: the same bytes at three fees and three proof limits, H5/W2 and H10/W4; at `needed − 1` rejected, then included at `needed`. geth: one signature refused at prefix 100,001 and at `needed − 1`, included at exactly 100,000 |
+| Proof-frame rule | [TEST] EELS: a second contract verifier and a second proof frame to the stored verifier refused; a secp256k1 sponsor proof frame allowed |
+| No cross-strategy validity | [TEST] EELS: a strategy-A claim on `PqaaProofAccountB` and a v3 claim on `PqaaProofAccount` rejected |
+| What fits `MAX_VERIFY_GAS = 100,000` | [ARITH] 89.06% of H5/W2 and 72.39% of H10/W2 signatures; W1 under 2%; W4 0%. [TEST] EELS 7/7 and 8/8; geth 6/7 and 4/8 (other signatures) |
+| The proof limit is not part of what the signer authorises | [MC] `FS_Safe_B_PL_Small` holds; `FS_Bug_B_SenderLimitOut`, `FS_Bug_B_NoCap_PL` fail (`tla/README.md` §8.1). Small bounds only: no reorgs |
+
+**Cost** [TEST, EELS]: VERIFY 6,298 gas with three frames (4,529 under A), +439 for a fourth frame,
++467 for a sponsor's proof frame. The VERIFY limit is in `D`, so it is declared exactly before
+signing. Transaction gas at the exact proof limit: W4 218,918–243,717 (A at p99.99: 260,568–265,455);
+W1 and W2 at the calldata floor, 2,048 more than A (the cap).
+
+**Open:** not audited; the nonce binding and the proof-frame rule are unreviewed; Nethermind not
+run (no build implements `2a8d5a46`); fee bumps through a pool's replacement rules not tested on a
+client; the `nonce_keys` refusal is not built (T16); reorgs with the limit out of `D` are not
+model-checked.

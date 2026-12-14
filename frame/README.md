@@ -147,7 +147,8 @@ What changed from `dc5d5fa6`:
   `SLOAD` of the verifier address, and the proof frame's entry charge is always cold.
 - W8 does not fit any cap discussed (about 1.1M–1.4M), as before.
 
-Not measured here: strategy B, rotation, and grinding (still not allowed by PQAA spec §3.3). The
+Not measured here: strategy B (see "Strategy B on proof frames" below), rotation, and grinding
+(still not allowed by PQAA spec §3.3). The
 binding through the claim key is a design choice for this measurement, not reviewed.
 
 **Re-run 2026-12-10, with the `4ac9c0fd` floor.** `forks/bogota` @ `ff8319abe` reproduces the two
@@ -209,7 +210,9 @@ Nethermind PR #15762, which would have set the pool default to 100,000, was clos
 refuse". Master still defaults to 300,000 (`TxPoolConfig.DefaultFrameTxMaxVerifyGas`, `9c9ec3a26b`,
 checked 2026-12-13). geth refuses an LMS H10/W4 proof-frame transaction at 100k (ethereum-magicians
 #204, geth `hegota-devnet-0`). The 100k findings above rest on the declared limits, which both
-clients charge identically. `eth_sendRawTransaction` took 2.2 ms (median; at most 10.7 ms) for
+clients charge identically. Thread post #206 (2026-12-14) reports that the
+`ethpandaops/nethermind:hegota-devnet-0` image defaults `TxPool.FrameTxMaxVerifyGas` to 100,000; not
+checked here. `eth_sendRawTransaction` took 2.2 ms (median; at most 10.7 ms) for
 the 90 measured transactions, round trip (the first transaction sent, the control, took 156 ms), on an Apple-silicon Mac in Docker: an indication, not a benchmark.
 
 #### On geth (`hegota-devnet-0` @ `94a7e8fa45`)
@@ -229,6 +232,43 @@ accounts deployed by genesis. Its encoding is the EELS `forks/bogota` one (PROOF
   charges and the same verifier gas, signature by signature. Their signatures were picked by
   varying `max_priority_fee_per_gas` until one fitted 94,000: grinding over a fee field, test-only,
   outside PQAA spec §3.3.
+
+### Strategy B on proof frames (EELS `forks/bogota` @ `ab54779a2`; geth `hegota-devnet-0`)
+
+`yul/PqaaProofAccountB.yul` (477 bytes) tests the claim (`LmsProofVerifier`,
+`keccak256(pkHash || nonce)`, `D`), where `D` is the version 3 digest of `STRATEGY_B.md`: it leaves
+out the fees and every proof frame's claim and declared execution limit. With a signed fee cap, and
+a rule that every proof frame targets the stored verifier (exactly once) or a protocol verifier.
+Plan: `specs/proof-frame-strategy-b.md`. All [TEST] unless marked; source commits `3506d51`
+(account and cases), `6d28d66` (measurement), `a17e78f` (geth).
+
+- **47 of 47 EELS cases as expected** (`results/eels-proof-b/`). The same LMS bytes are included at
+  three fees and at three proof limits; at `needed − 1` the transaction is rejected ("proof frame
+  claim does not hold") and the same bytes are then included at `needed`, so no leaf is spent. Each
+  change after signing is rejected, with a re-signed control included.
+- **Declared exactly, W2 mostly fits 100k.** Prefix = the gas the signature needs + VERIFY (6,298,
+  against 4,529 under A):
+
+  | LMS | Prefix under B | Share ≤ 100,000 [ARITH] | EELS samples ≤ 100k | Tx gas under B (A at p99.99) |
+  |---|---|---|---|---|
+  | H5/W1 | 99,885–106,056 | 1.93% | 1/7 | 583,648 (581,600) |
+  | H5/W2 | 90,161–98,972 | 89.06% | 7/7 | 313,312 (311,264) |
+  | H5/W4 | 156,613–176,638 | 0% | 0/7 | 218,918–238,943 (260,568) |
+  | H10/W1 | 103,450–109,057 | 0.018% | 0/8 | 593,888 (591,840) |
+  | H10/W2 | 90,799–99,595 | 72.39% | 8/8 | 323,552 (321,504) |
+  | H10/W4 | 158,851–170,896 | 0% | 0/8 | 223,716–235,761 (265,443–265,455) |
+
+  The share is a fit of needed gas on chain hashes applied to 200,000 sampled digests. It equals
+  what A gets from a 94,000 limit: B does not fit more signatures, but one that does not fit stays
+  valid at a higher limit. W4 costs 8–16% less than A at p99.99; W1 and W2 cost 2,048 more (the cap).
+- **geth admits them** (`results/geth-proof-b/`): 24/24 as expected, 12/12 included with EELS's
+  gas. H5/W2 6/7 and H10/W2 4/8 (other signatures: chain id 1337) admitted and included at exactly
+  `needed`; every H5/W4 and H10/W1 sample refused. One H5/W2 signature is refused at prefix 100,001,
+  refused at `needed − 1` (at the pool: "proof frame claim does not hold"), then included at exactly
+  100,000.
+- **Model** [MC]: leaving the proof limit out of `D` keeps `NoDoubleSign`, `Authentic` and
+  `ConsumedMonotone` at small bounds (`MaxNonce = 2`, no reorgs; `tla/README.md` §8.1); leaving the
+  SENDER limit out, or the cap off, breaks `Authentic` (`9f46d05`).
 
 ### Cross-client (Nethermind vs EELS)
 
@@ -466,6 +506,11 @@ eels/.venv/bin/python frame/eels_measure.py --results DIR   # eight rotations in
 git clone -b forks/bogota https://github.com/ethereum/execution-specs eels-bogota   # @ cd005b050 (EIP-8141 d44d2fd4)
 (cd eels-bogota && uvx uv@latest sync)
 eels-bogota/.venv/bin/python frame/eels_proof.py --results DIR   # LMS under proof frames; writes DIR/eels-proof-*.csv
+eels-bogota/.venv/bin/python frame/strategy_b_proof.py   # v3 digest self-test (strategy B on proof frames)
+eels-bogota/.venv/bin/python frame/eels_proof_b.py --results DIR   # strategy B on proof frames: cases (DIR/eels-proof-b-cases.csv)
+eels-bogota/.venv/bin/python frame/eels_proof_b.py --measure --results DIR   # prefixes, B vs A (DIR/eels-proof-b-prefix.csv)
+eels-bogota/.venv/bin/python frame/geth_proof_b.py genesis --dev-genesis DEV --run-dir DIR   # then init and start geth as printed
+eels-bogota/.venv/bin/python frame/geth_proof_b.py run --run-dir DIR   # DIR/geth-proof-b.json
 git clone -b bogota-devnet-3 https://github.com/NethermindEth/nethermind nm-devnet3   # @ 3491aba
 (cd nm-devnet3 && docker build --build-arg COMMIT_HASH=3491aba -t pqaa-nethermind:devnet3-3491aba .)
 eels-bogota/.venv/bin/python frame/nethermind_proof.py chainspec --spaceneth nm-devnet3/src/Nethermind/Chains/spaceneth.json --run-dir DIR

@@ -343,8 +343,19 @@ IMPORTANT: Execute every step in order, top to bottom.
   `docs/stateful-signer-security.md` §7 and `docs/assurance-ledger.md` (AP7 row): new evidence with
   classes. Every number with its source commit and evidence class ([TEST], [MC], [ARITH], [PAPER]).
 
+- **Done 2026-12-14 (ticket 6).** `frame/STRATEGY_B.md` "Version 3", `frame/README.md` (results and
+  reproduce lines), `docs/feedback-brief.md` (§2, §3, §5.2, §5.4, Q3, Q4), `docs/post-204-notes.md`
+  (§3, §4 update, new §6 on post #206), `docs/stateful-signer-security.md` §7 and the AP7 row of
+  `docs/assurance-ledger.md`.
+
 ### 12. Run the Validation Commands
 - Run every command below; all must pass, and the strategy A CSVs must reproduce exactly.
+- **Done 2026-12-14 (ticket 6), on `main` @ `268f019` plus the docs.** `frame/build.py`: no change
+  to any bytecode. `strategy_b_proof.py`: 35 checks pass. `eels_proof.py`: strategy A's CSVs
+  identical to `eels-proof-4ac9c0fd/`. `eels_proof_b.py`: cases CSV identical. `forge fmt --check`;
+  `forge test --no-match-contract GasBench` 136 passed, 2 skipped; `LmsMemDifferential` 7 passed.
+  `cargo fmt --check`, `cargo clippy -D warnings`, `cargo test --release` 165 passed. TLC not re-run:
+  `tla/` is unchanged since ticket 4's runs (`ad4e57b`), recorded in `tla/README.md` §8.1.
 
 ## Testing Strategy
 

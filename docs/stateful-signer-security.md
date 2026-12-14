@@ -285,6 +285,21 @@ have no reorgs or crashes, one execution choice and one nonce per tree.
     Nethermind's pool.
   - **[TEST]** Four strategy-B transactions included on Nethermind with gas identical to
     EELS. All 33 strategy-B EELS cases give the same outcome on Nethermind.
+- **On proof frames (version 3, EIP-8141 `2a8d5a46`; update 2026-12-14):**
+  `frame/yul/PqaaProofAccountB.yul`, `frame/STRATEGY_B.md` "Version 3". The account tests the claim
+  `(verifier, keccak256(pkHash ‖ nonce), D)`. `D` leaves out each proof frame's claim (no frame can
+  read it; `D` commits its length) and, deliberately, each proof frame's declared execution limit:
+  an exception to "both `limits`" below, which applies to the frames that execute calls. The
+  account refuses proof frames to any contract verifier other than its own, since `D` cannot cover
+  their claims.
+  - **[TEST]** EELS `forks/bogota` @ `ab54779a2` (`3506d51`): 47/47 cases; the same bytes at three
+    fees and three proof limits; 9 post-signing changes rejected, each with a re-signed control.
+  - **[TEST]** geth `hegota-devnet-0` @ `94a7e8fa45` (`a17e78f`): 24/24; one signature refused at
+    prefix 100,001 and at one gas below its need, included at exactly 100,000.
+  - **[ARITH]** declared exactly, 89% of H5/W2 and 72% of H10/W2 signatures fit 100,000 (`6d28d66`).
+  - **[MC]** `FS_Safe_B_PL_Small` holds with the proof limit out of `D` (small bounds, no reorgs);
+    `FS_Bug_B_SenderLimitOut` and `FS_Bug_B_NoCap_PL` break `Authentic` (`9f46d05`,
+    `tla/README.md` §8.1).
 
 **What `D` must cover [SPEC + INSP]:**
 - `chain_id` (via `CHAINID`), `sender`, `nonce`.
