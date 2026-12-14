@@ -387,6 +387,10 @@ No claim is [PROOF]. Details are in [assurance-ledger.md](assurance-ledger.md).
 
   Since 2026-12-09 master is `8f987970`. `1f9cc159` (#12826) changes only the leanSPHINCS
   reference; #12867 (verifier-defined claims) was merged and reverted, and is open as #12882.
+  Since 2026-12-11 master is `2a8d5a46`: `4ac9c0fd` (#12559) changes the floor and `2a8d5a46`
+  (#12912) the leanSPHINCS verifier. Neither changes a threat below. Post #204 proposes one
+  EIP-8250 nonce key per one-time key, which T16's refusal of `nonce_keys` rules out
+  (`post-204-notes.md`).
 
   The frame accounts read signature-list entries, so they do not run on these revisions as
   written. The threats below apply to an account rebuilt on them. None is built or tested.

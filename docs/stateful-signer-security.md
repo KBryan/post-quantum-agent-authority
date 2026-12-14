@@ -1,6 +1,7 @@
 # Stateful post-quantum signers in EIP-8141 frame transactions
 
-Status: research note, 2026-12-04; §2.1 added 2026-12-08 for later EIP-8141 revisions. Evidence labels follow `docs/assurance-ledger.md`:
+Status: research note, 2026-12-04; §2.1 added 2026-12-08 for later EIP-8141 revisions, and
+updated with §2.2 (related work) on 2026-12-13. Evidence labels follow `docs/assurance-ledger.md`:
 **[SPEC]** normative text, **[MC]** bounded TLC model checking (not a proof), **[TEST]** an
 executed test, **[INSP]** code or spec inspection, **[ASSUMED]** an explicit assumption.
 
@@ -28,6 +29,10 @@ counterexample or a failed test):
 3. A range check in the verifier.
 4. Rotation that counts as effective only after finality.
 5. A recovery path that does not depend on the exhausted key set.
+
+Requirement 3 is the nonce-as-leaf-index construction that BlazePhoenix posted in the EIP-8141
+thread (#192, 2026-12-05; note at DOI 10.5281/zenodo.24808846). We reached it independently, as
+our reply (#194) says.
 
 ## 2. Pinned sources
 
@@ -64,13 +69,35 @@ The consensus and mempool items of §3 therefore still hold.
 
 **What changes for this note:**
 - **§3, the signature-hash bullet.** Signature entries become proof frames. The hash covers each proof frame's verifier, `key`, `msg` and proof length, but not the proof bytes. It also covers `nonce_keys`. The accounts in `frame/yul/` read signature-list entries, so they do not run on `7188434f` or later as written.
-- **§1, requirement 3 (range check).** An `ARBITRARY` entry becomes a contract verifier in a proof frame. The verifier runs in the pure context and cannot read the nonce. The range check therefore has to move into the account's `VERIFY` code, which can only test claims (`HASCLAIM`). It needs the leaf index in the claim. `feedback-brief.md` §7, question 2, sketches how. This is not built.
+- **§1, requirement 3 (range check).** An `ARBITRARY` entry becomes a contract verifier in a proof frame. The verifier runs in the pure context and cannot read the nonce. The range check therefore has to move into the account's `VERIFY` code, which can only test claims (`HASCLAIM`). It needs the leaf's window in the claim. A measurement account does this (`frame/README.md`, "LMS under proof frames"; `feedback-brief.md` §7, question 2): the verifier accepts only `key = keccak256(pkHash || floor(q / K))`, and the account tests `HASCLAIM(verifier, keccak256(pkHash || nonce), sig_hash)` [TEST, EELS and Nethermind]. It has no rotation or strategy B, and is not reviewed or model-checked.
 - **§1, requirement 3, under keyed nonces.** The new "Nonce Introspection" section says code "should not rely on `TXPARAM(0x01)` being the account nonce". Once a fork allows non-empty `nonce_keys` (EIP-8250), transactions from one sender with different key sets "may all be included with the same `TXPARAM(0x01)` value". The range check `q ∈ [K·n, K·n + K)` with `n = TXPARAM(0x01)` assumes each `n` is consumed once per chain history. Under keyed nonces, a leaf in the window of `n` could authorise more than one included transaction. The [MC] result in §1 would no longer apply. Under that fork, an account must refuse non-empty `nonce_keys`, as EIP-8250 permits (`TXPARAM(0x0D) == 0`), or key its leaf range by key set. The refusal cannot be added earlier: `TXPARAM(0x0D)` is defined by EIP-8250, and on EIP-8141 alone it is an undefined `param`, which halts and would invalidate every transaction. Nor is it needed earlier: while `nonce_keys` must be empty, as at `d44d2fd4`, the argument stands.
 - **§7, strategy B, under keyed nonces.** `D` commits the nonce (`TXPARAM(0x01)`) but not `nonce_keys` (`frame/STRATEGY_B.md`). Once a fork allows non-empty `nonce_keys`, a strategy B signature can therefore be included again under another key set, with the same nonce. The EIP's "Nonce Introspection" section names this case: "An authorization bound to `nonce` but not to `nonce_keys` could be replayed under other keys". Strategy A is not affected, because the canonical signature hash covers `nonce_keys`. `Drec` omits the nonce by design and is bound to the tree it retires, which cannot be installed again. Refusing non-empty `nonce_keys` closes this case too. So would binding `D` to the key set (`threat-model.md` T16).
 - **§7, strategy B.** "The other signature entries and their schemes" becomes the other proof frames' claims. `D` would also have to leave out the claim that carries it (`feedback-brief.md` §7, question 3).
 - **§11, proposed text.** It is written for `ARBITRARY` entries and `VERIFY` frames. The EIP now has a "leanSPHINCS Signature Limit" section, which already says the signer, not the protocol, counts signatures. A note on stateful schemes would sit beside it, reworded for contract verifiers in proof frames (`feedback-brief.md` §7, question 1).
 
+**Since 2026-12-09.** Master is `2a8d5a46` (2026-12-11, latest as of 2026-12-13). `4ac9c0fd` (#12559, 2026-12-10) prices every encoded frame byte at the floor. `2a8d5a46` (#12912) moves leanSPHINCS to ethereum/lean-sphincs: claim key `keccak256(pk)`, proof `pk (36 B) || signature (5,646 B)`, 21,200 gas, and a limit of 340,000 signatures (standard profile) or 32,610,000 (automated profile) per key. Neither changes the nonce rules, `MAX_VERIFY_GAS` or anything in §3 [SPEC, INSP]. Post #204 (2026-12-13) proposes one EIP-8250 nonce key per one-time key; why that conflicts with the window above and with refusing `nonce_keys`, and what binding it would need, is in `post-204-notes.md`.
+
 **Open:** EIPs PR #12882 (verifier-defined claims, a claim/witness split) may change how a claim carries the leaf index (§1, requirement 3). EIPs PR #12845 moves the transaction to standard SSZ with SHA-256 tree hashes. Under it, the signature hash becomes the EIP-6493 SSZ signature hash of the payload. `authority-properties.md` §8 describes the fields it commits, as SPEC only.
+
+### 2.2 Related work (2026-12-13)
+
+- **EIP-8310**, "Post-Quantum Keystore for Stateful Keys" (Draft, ethereum/EIPs `104f9902`). Its §4
+  makes commit-before-sign normative: the advanced high-water mark is durably persisted "before"
+  the signature is released, which is requirement 1. It also defines disjoint **reserved leaf
+  ranges** for concurrent signers (exhaustion "MUST cause the signer to refuse rather than wrap or
+  borrow"), a **counter mode** whose state is a dedicated store, and refusal to sign on a detected
+  high-water regression. It is written for validator keys (leanXMSS), not accounts. PQAA's store
+  adds: witness replicas, with safety resting on A-MONO (no witness rolled back) rather than on
+  detecting regression from one store; Equivocation, a state in which the store holds two bindings
+  for one leaf and fails closed, with an opt-in burn; and the fixes to operator procedures from the
+  G1–G5 review (G2 repair from a rolled-back primary, G3 retiring a replica that still exists)
+  (`assurance-ledger.md` §5, §7). EIP-8310 does not bind leaves to a nonce, since validators have
+  none; requirements 2–5 have no counterpart there.
+- **#192** (BlazePhoenix, 2026-12-05): the nonce-as-leaf-index construction (§1, requirement 3).
+- **EIP-8483**, "Post-Quantum Material Registration" (Draft, `c0a4ab4c`, 2026-12-13). A system
+  contract checks a leanXMSS proof of possession in EL bytecode, "at any leaf index", and says
+  preventing leaf reuse "belongs in registration and key management". Post #204 cites it in asking
+  whether a stateful scheme could get a protocol verifier (`post-204-notes.md` §5).
 
 ## 3. What EIP-8141 guarantees, and what it does not
 
