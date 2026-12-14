@@ -34,6 +34,20 @@
 (* canonical signature hash covers chain_id, nonce, frames and both fees.  *)
 (* Mempool policy is NOT modelled as a constraint: a builder may include   *)
 (* any valid transaction, so safety must not depend on it.                 *)
+(*                                                                         *)
+(* Proof frames (EIP-8141 2a8d5a46; specs/proof-frame-strategy-b.md §9):   *)
+(* a transaction also carries a declared proof-frame limit pl and a SENDER *)
+(* frame limit sl.  Each released signature has a need: the claim holds    *)
+(* only if pl >= need (a verifier that runs out of gas does not assert the *)
+(* claim).  The signer cannot choose need; it is fixed by the signature.   *)
+(* Gas is otherwise abstracted: the model shows whether pl is part of what *)
+(* the signer authorises, not what a limit costs.  Under A the canonical   *)
+(* hash commits pl and sl.  Under B, Msg commits pl only if                *)
+(* DigestCommitsProofLimit and sl only if DigestCommitsSenderLimit; a      *)
+(* field left out of Msg is the builder's to pick.  The intent covers sl   *)
+(* (part of the execution the signer authorises), never pl.  With the      *)
+(* default singletons ProofLimits = SenderLimits = {1} every earlier       *)
+(* configuration keeps its state space.                                    *)
 (***************************************************************************)
 EXTENDS Integers, FiniteSets, Sequences, TLC
 
@@ -58,7 +72,11 @@ CONSTANTS
                         \* | "UNCONSUME_ON_REORG" | "RESTORE" | "REUSE_OLD"
     SharedStore,        \* one consumed set across all domains (vs one per domain)
     CompromiseRetired,  \* adversary may learn retired trees' secrets
-    LeakNeedsFinality   \* ... only once the rotation is deeper than MaxDepth
+    LeakNeedsFinality,  \* ... only once the rotation is deeper than MaxDepth
+    ProofLimits,        \* declared proof-frame limits (and signature needs)
+    SenderLimits,       \* SENDER frame execution limits
+    DigestCommitsProofLimit,  \* B only: Msg covers pl (A: always)
+    DigestCommitsSenderLimit  \* B only: Msg covers sl (A: always)
 
 ASSUME Strategy \in {"A", "B"}
 ASSUME SignerMode \in {"CORRECT", "RELEASE_FIRST", "CHAIN_DERIVED",
@@ -71,6 +89,10 @@ Max(S) == CHOOSE x \in S : \A y \in S : y <= x
 Min(S) == CHOOSE x \in S : \A y \in S : x <= y
 MaxFee == Max(Fees)
 Caps   == IF Strategy = "A" THEN {0} ELSE Fees
+CommitsPL == Strategy = "A" \/ DigestCommitsProofLimit
+CommitsSL == Strategy = "A" \/ DigestCommitsSenderLimit
+\* The proof limits a signer picks before signing: only when Msg commits pl.
+SignPLs == IF CommitsPL THEN ProofLimits ELSE {Min(ProofLimits)}
 
 VARIABLES
     chain,      \* [Domains -> Seq(Tx)]   canonical chain per domain
@@ -78,8 +100,8 @@ VARIABLES
     U,          \* durable consumed set of store keys (signer, persistent)
     vol,        \* volatile consumed set (signer, lost on crash)
     backups,    \* snapshots of U
-    released,   \* every signature the signer released: [t, q, m]
-    intents,    \* what the signer meant to authorise: [d, n, fr, bound]
+    released,   \* every signature the signer released: [t, q, m, need]
+    intents,    \* what the signer meant to authorise: [d, n, fr, sl, bound]
     rotAuth,    \* rotations authorised by the recovery key: [d, n]
     leaked,     \* trees whose secret the adversary has
     reorgs, crashes, restores
@@ -100,16 +122,21 @@ InRange(d, n, q) == K * (n - N0(d)) <= q /\ q < K * (n - N0(d) + 1)
 SK(d, t, q) == IF SharedStore THEN <<"*", t, q>> ELSE <<d, t, q>>
 Used == U \cup vol
 
-Msg(d, n, fr, fee, cap) ==
-    IF Strategy = "A" THEN <<d, n, fr, fee>>
-    ELSE IF DigestCommitsFrames THEN <<d, n, fr, cap>> ELSE <<d, n, cap>>
+Msg(d, n, fr, fee, cap, pl, sl) ==
+    LET pls == IF CommitsPL THEN <<pl>> ELSE <<>>
+        sls == IF CommitsSL THEN <<sl>> ELSE <<>>
+    IN IF Strategy = "A" THEN <<d, n, fr, fee>> \o pls \o sls
+       ELSE IF DigestCommitsFrames THEN <<d, n, fr, cap>> \o pls \o sls
+       ELSE <<d, n, cap>> \o pls
 
 Forgeable(t, q) ==
     \E s1, s2 \in released : s1.t = t /\ s2.t = t /\ s1.q = q /\ s2.q = q
                              /\ s1.m # s2.m
 
 SigOK(tx) ==
-    \/ [t |-> tx.t, q |-> tx.q, m |-> Msg(tx.d, tx.n, tx.fr, tx.fee, tx.cap)] \in released
+    \/ \E s \in released : /\ s.t = tx.t /\ s.q = tx.q
+                          /\ s.m = Msg(tx.d, tx.n, tx.fr, tx.fee, tx.cap, tx.pl, tx.sl)
+                          /\ tx.pl >= s.need
     \/ Forgeable(tx.t, tx.q)
     \/ tx.t \in leaked
 
@@ -127,9 +154,10 @@ Admissible(d, tx) ==
               /\ SigOK(tx)
 
 OpTxs(d) == [d : {d}, n : {Nonce(d)}, rot : {FALSE}, t : Trees, q : Leaves,
-             fr : Frames, fee : Fees, cap : Caps]
+             fr : Frames, fee : Fees, cap : Caps, pl : ProofLimits, sl : SenderLimits]
 RotTx(d) == [d |-> d, n |-> Nonce(d), rot |-> TRUE, t |-> 0, q |-> 0,
-             fr |-> "rot", fee |-> MaxFee, cap |-> 0]
+             fr |-> "rot", fee |-> MaxFee, cap |-> 0,
+             pl |-> Min(ProofLimits), sl |-> Min(SenderLimits)]
 
 ----------------------------------------------------------------------------
 Init ==
@@ -154,13 +182,14 @@ Sign(d) ==
         t == ActiveTree(d)
         free == {q \in Leaves : InRange(d, n, q) /\ SK(d, t, q) \notin Used}
     IN /\ n < MaxNonce /\ free # {}
-       /\ \E fr \in Frames, f \in Fees, c \in Caps :
+       /\ \E fr \in Frames, f \in Fees, c \in Caps, p \in SignPLs, sl \in SenderLimits,
+             nd \in ProofLimits :
             LET q == Min(free)
-                m == Msg(d, n, fr, f, c)
+                m == Msg(d, n, fr, f, c, p, sl)
             IN /\ ~\E s \in released : s.m = m /\ s.t = t
-               /\ released' = released \cup {[t |-> t, q |-> q, m |-> m]}
+               /\ released' = released \cup {[t |-> t, q |-> q, m |-> m, need |-> nd]}
                /\ intents' = intents \cup
-                    {[d |-> d, n |-> n, fr |-> fr,
+                    {[d |-> d, n |-> n, fr |-> fr, sl |-> sl,
                       bound |-> IF Strategy = "A" THEN f ELSE c]}
                /\ IF SignerMode \in {"RELEASE_FIRST", "CHAIN_DERIVED"}
                     THEN vol' = vol \cup {SK(d, t, q)} /\ UNCHANGED U
@@ -200,11 +229,14 @@ ReuseOld(d) ==
     LET n == Nonce(d)
         t == ActiveTree(d)
     IN /\ SignerMode = "REUSE_OLD" /\ restores < MaxRestores /\ n < MaxNonce
-       /\ \E q \in Leaves, fr \in Frames, f \in Fees, c \in Caps :
+       /\ \E q \in Leaves, fr \in Frames, f \in Fees, c \in Caps, p \in SignPLs,
+             sl \in SenderLimits, nd \in ProofLimits :
             /\ SK(d, t, q) \in U /\ q < K * (n - N0(d))
-            /\ released' = released \cup {[t |-> t, q |-> q, m |-> Msg(d, n, fr, f, c)]}
+            /\ released' = released \cup
+                 {[t |-> t, q |-> q, m |-> Msg(d, n, fr, f, c, p, sl), need |-> nd]}
             /\ intents' = intents \cup
-                 {[d |-> d, n |-> n, fr |-> fr, bound |-> IF Strategy = "A" THEN f ELSE c]}
+                 {[d |-> d, n |-> n, fr |-> fr, sl |-> sl,
+                   bound |-> IF Strategy = "A" THEN f ELSE c]}
        /\ restores' = restores + 1
        /\ UNCHANGED <<chain, base, U, vol, backups, rotAuth, leaked, reorgs, crashes>>
 
@@ -275,13 +307,25 @@ LiveSpecNoFeeFairness == Spec /\ Fairness
 NoDoubleSign == \A t \in Trees, q \in Leaves : ~Forgeable(t, q)
 
 \* I-03 / I-06 / I-07: every included op on every chain history is something
-\* the signer meant for that domain and nonce: same execution, fee within the
-\* signed bound.
+\* the signer meant for that domain and nonce: same execution (frames and
+\* SENDER limit), fee within the signed bound.  The proof limit is not part
+\* of the intent: it changes only whether the claim holds.
 Authentic ==
     \A d \in Domains : \A i \in 1 .. Len(chain[d]) :
         LET tx == chain[d][i] IN
         tx.rot \/ \E it \in intents : /\ it.d = d /\ it.n = tx.n
-                                      /\ it.fr = tx.fr /\ tx.fee <= it.bound
+                                      /\ it.fr = tx.fr /\ it.sl = tx.sl
+                                      /\ tx.fee <= it.bound
+
+\* Canary (must be violated where ProofLimits has two values): a signature
+\* that needs the higher limit is included.  Shows need constrains inclusion
+\* and is not vacuous.
+NoHighNeedIncluded ==
+    \A d \in Domains : \A i \in 1 .. Len(chain[d]) :
+        LET tx == chain[d][i] IN
+        tx.rot \/ ~\E s \in released : /\ s.t = tx.t /\ s.q = tx.q
+                                       /\ s.need = Max(ProofLimits)
+                                       /\ s.need > Min(ProofLimits)
 
 \* I-01: the durable consumed set never shrinks.
 ConsumedMonotone == [][U \subseteq U']_vars

@@ -456,6 +456,41 @@ result is [MC], from `./run.sh FrameSigner <config>`, with configurations writte
 Liveness needs strong fairness on inclusion. With weak fairness, TLC finds a cycle in which the
 base fee keeps flipping, so the transaction is never continuously includable.
 
+### 8.1 Proof frames: the proof limit out of `D` (strategy B, `specs/proof-frame-strategy-b.md` §9)
+
+Each transaction also carries a declared proof-frame limit `pl` and a `SENDER` limit `sl`
+(`ProofLimits`, `SenderLimits`). Each released signature has a `need` that the signer cannot choose;
+its claim holds only if `pl ≥ need`. Under A the signed message covers `pl` and `sl`. Under B it
+covers `pl` only if `DigestCommitsProofLimit` and `sl` only if `DigestCommitsSenderLimit`; a field
+left out is the builder's to pick. `Authentic` requires the included `sl` to be the one the signer
+meant; it never constrains `pl`. The defaults (`ProofLimits = SenderLimits = {1}`, both commit flags
+`TRUE`) leave every earlier configuration's state space unchanged.
+
+The model abstracts gas. It shows that the proof limit is not part of what the signer authorises,
+so a builder that picks any `pl` can make a claim hold or fail but cannot include anything the signer
+did not mean. That a higher limit changes nothing else rests on EIP-8141's pure context for proof
+frames and on the cap check `max_fee ≤ cap` [SPEC, PAPER].
+
+The `PL` configurations use `Frames = {"f1"}`, `ProofLimits = SenderLimits = {1, 2}`, Strategy B.
+Recorded 2026-12-14 with the `5073dc5` TLC build.
+
+| Configuration | Expected | Result | Distinct states | Time |
+|---|---|---|---|---|
+| `FS_Safe_B_PL_Small` (`pl` out of `D`, `sl` in, cap on; `MaxNonce = 2`, `MaxReorgs = 0`) | holds | **holds** `NoDoubleSign`, `Authentic`, `ConsumedMonotone` | 631,506 | 524 s |
+| `FS_Safe_A_PL_Small` (strategy A, `pl` and `sl` signed; same bounds) | holds | **holds** | 2,260,110 | 932 s |
+| `FS_Bug_B_SenderLimitOut` (`sl` out of `D`) | violates `Authentic` | violated, trace 3: Sign, Include at another `sl` | 33 | 1 s |
+| `FS_Bug_B_NoCap_PL` (cap off) | violates `Authentic` | violated, trace 3 | 31 | 1 s |
+| `FS_Can_B_PL_HighNeed` (canary) | violates `NoHighNeedIncluded` | violated: a signature needing the higher limit is included | 108 | 0 s |
+| `FS_Safe_B` (I6, re-run) | holds | **holds**: the same 38,603,972 states generated, 18,430,626 distinct, depth 20, as recorded | 18,430,626 | 4,224 s (with other runs in parallel; 1,379 s alone before) |
+| `FS_Bug_B_NoFrames`, `FS_Bug_B_NoCap` (I6, re-run) | violate `Authentic` | violated, same trace lengths as before (3) | 21; 14 | 0–1 s |
+
+**Not run to completion:** `FS_Safe_B_PL` and `FS_Safe_A_PL`, at the full `FS_Safe_B` bounds
+(`MaxNonce = 3`, one reorg of depth ≤ 2). Both were stopped after 281 s with no violation found,
+at 0.4 M and 0.7 M distinct states and growing faster than `FS_Safe_B`; no result is recorded. So
+**reorgs together with a proof limit out of `D` are not model-checked**. `FS_Safe_B` covers reorgs
+under strategy B with the limit signed; leaving `pl` out changes only which `pl` a builder may
+declare for a released signature, not which leaves are spent.
+
 ## 9. KeyStoreFrame.tla (the Rust frame allocator)
 
 `KeyStoreFrame.tla` extends `KeyStore.tla` and replaces `Reserve` and the leaf-based chain sync

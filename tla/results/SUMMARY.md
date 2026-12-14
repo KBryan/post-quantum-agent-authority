@@ -16,8 +16,10 @@ All results are [MC]: bounded model checking, not proofs.
 | FSF_Bug_ReorgPastFinal | AP5 | VIOLATED: AP5 | 736206 | 18s | 12 |
 | FSF_Safe_A | AP5 | holds | 9002394 | 258s |  |
 | FSF_SharedStore_AP4Key | AP4Key | VIOLATED: AP4Key | 32 | 0s | 3 |
-| FS_Bug_B_NoCap | Authentic | VIOLATED: Authentic | 14 | 0s | 3 |
-| FS_Bug_B_NoFrames | Authentic | VIOLATED: Authentic | 21 | 1s | 3 |
+| FS_Bug_B_NoCap | Authentic | VIOLATED: Authentic | 14 | 1s | 3 |
+| FS_Bug_B_NoCap_PL | Authentic | VIOLATED: Authentic | 31 | 1s | 3 |
+| FS_Bug_B_NoFrames | Authentic | VIOLATED: Authentic | 21 | 0s | 3 |
+| FS_Bug_B_SenderLimitOut | Authentic | VIOLATED: Authentic | 33 | 1s | 3 |
 | FS_Bug_ChainDerived | TypeOK NoDoubleSign Authentic | VIOLATED: NoDoubleSign | 95 | 0s | 4 |
 | FS_Bug_LeakBeforeFinal | Authentic | VIOLATED: Authentic | 2854 | 1s | 6 |
 | FS_Bug_ReleaseFirst | TypeOK NoDoubleSign Authentic | VIOLATED: NoDoubleSign | 104 | 0s | 4 |
@@ -27,6 +29,7 @@ All results are [MC]: bounded model checking, not proofs.
 | FS_Bug_TwoChains_SeparateStores | NoDoubleSign Authentic | VIOLATED: NoDoubleSign | 32 | 0s | 3 |
 | FS_Bug_UnconsumeOnReorg | NoDoubleSign | VIOLATED: NoDoubleSign | 282 | 0s | 5 |
 | FS_Bug_UnconsumeOnReorg_Mono | ConsumedMonotone | VIOLATED: ConsumedMonotone | 74 | 1s | 4 |
+| FS_Can_B_PL_HighNeed | NoHighNeedIncluded | VIOLATED: NoHighNeedIncluded | 108 | 0s | 3 |
 | FS_Live_K1_FeeFairness | Progress | holds | 34 | 1s |  |
 | FS_Live_K2_NoFeeFairness | Progress | holds | 166 | 0s |  |
 | FS_Live_NoFeeFairness | Progress | VIOLATED: Progress | 34 | 0s | 3 |
@@ -35,7 +38,9 @@ All results are [MC]: bounded model checking, not proofs.
 | FS_ReuseOld_Range_NoReorg | Authentic | holds | 1778798 | 89s |  |
 | FS_ReuseOld_Range_Reorg | Authentic | VIOLATED: Authentic | 1934 | 0s | 6 |
 | FS_Safe_A | TypeOK NoDoubleSign Authentic ConsumedMonotone | holds | 8978458 | 660s |  |
-| FS_Safe_B | TypeOK NoDoubleSign Authentic ConsumedMonotone | holds | 18430626 | 1379s |  |
+| FS_Safe_A_PL_Small | TypeOK NoDoubleSign Authentic ConsumedMonotone | holds | 2260110 | 932s |  |
+| FS_Safe_B | TypeOK NoDoubleSign Authentic ConsumedMonotone | holds | 18430626 | 4224s |  |
+| FS_Safe_B_PL_Small | TypeOK NoDoubleSign Authentic ConsumedMonotone | holds | 631506 | 524s |  |
 | FS_TwoChains_SharedStore | TypeOK NoDoubleSign Authentic | holds | 2832898 | 256s |  |
 | G1_Bug_BurnNotSticky | P1 AP2 AP2Gen | holds | 8664549 | 148s |  |
 | G1_Bug_BurnNotSticky_C3 | P1 AP2 AP2Gen | VIOLATED: AP2 | 22588277 | 333s | 31 |

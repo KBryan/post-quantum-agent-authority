@@ -313,6 +313,16 @@ IMPORTANT: Execute every step in order, top to bottom.
 - State in the docs that the model abstracts gas: it shows the proof limit is not part of what the
   signer authorises, and the [PAPER] argument (pure context, `max_fee ≤ cap`) carries the rest.
 
+- **Done 2026-12-14 (ticket 4).** `FrameSigner.tla` gained `pl`, `sl`, a per-signature `need` and
+  the two commit flags (defaults keep every earlier state space). `FS_Safe_B_PL` and `FS_Safe_A_PL`
+  at full bounds did not finish in budget (stopped at 281 s, no violation, nothing recorded);
+  companions `FS_Safe_B_PL_Small` and `FS_Safe_A_PL_Small` (`MaxNonce = 2`, `MaxReorgs = 0`) hold
+  `NoDoubleSign`, `Authentic`, `ConsumedMonotone` (631,506 and 2,260,110 states).
+  `FS_Bug_B_SenderLimitOut` and `FS_Bug_B_NoCap_PL` violate `Authentic`; canary
+  `FS_Can_B_PL_HighNeed` violated as intended. I6: `FS_Safe_B` holds with the same 18,430,626
+  states; `FS_Bug_B_NoFrames` and `FS_Bug_B_NoCap` violated with the same trace lengths. Gap:
+  reorgs with `pl` out of `D` are not model-checked (`tla/README.md` §8.1).
+
 ### 10. geth admission run (optional, 90-minute box)
 - Add `--strategy b` to `frame/geth_proof.py` (or a sibling script if the change is large): the B
   account in genesis, the exact-declared transactions from step 8 whose prefix is ≤ 100,000, and one
