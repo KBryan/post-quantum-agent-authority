@@ -21,13 +21,24 @@ Negative cases: one per refusal in the spec's Contract, each with a control wher
 exist. The `mode` and `flags` fields are covered by strategy_b_proof.py's self-test only: no other
 value of them keeps this test transaction valid on EELS (as for v2, frame/STRATEGY_B.md).
 
-Writes DIR/eels-proof-b-cases.csv. Nothing else.
+--measure (ticket 3) runs, instead of the cases, the prefix measurement: for H5/H10 x W1/W2/W4
+(the samples of eels_proof.py: nonces 1..7 at H5, 1..8 at H10, leaf q = K*n + n%K), each
+transaction is signed once, run at a probe proof limit to find `needed`, then included with the
+same bytes at exactly `needed`. The VERIFY limit, which D commits, is fixed beforehand from one
+calibration transaction (VERIFY gas does not depend on the signature). Prefix = needed + VERIFY
+limit, as the mempool counts it. Strategy A's p99.99 rows come from
+results/eels-proof-4ac9c0fd/eels-proof-frames.csv. The share of signatures whose prefix fits
+100,000 is estimated from a fit of needed on chain hashes over the seeded chain-hash distribution
+eels_proof.py uses for its p99.99 bound (200,000 digests) [ARITH].
+
+Writes DIR/eels-proof-b-cases.csv, or with --measure DIR/eels-proof-b-prefix.csv. Nothing else.
 """
 
 import argparse
 import csv
 import dataclasses
 import pathlib
+import random
 import sys
 
 ROOT = pathlib.Path(__file__).resolve().parent
@@ -338,10 +349,122 @@ def negative_cases(rows):
                          verify_gas=r.get("verify_gas")))
 
 
+MEASURE_CONFIGS = [(5, 1), (5, 2), (5, 4), (10, 1), (10, 2), (10, 4)]  # (h, w)
+MEMPOOL_CAP = 100_000
+A_RESULTS = ROOT / "results" / "eels-proof-4ac9c0fd" / "eels-proof-frames.csv"
+
+
+def calibrate_verify() -> int:
+    """The VERIFY gas of the measured transaction shape, and a check that exactly it suffices."""
+    key = ep.make_key(*ep.NEGATIVE_KEY)
+    s = addr(0x9D9E, 1)
+    p = P(sender=s, nonce=2)
+    res, _ = run_block([(assemble(sign(key, 8, 2, p), p), s, 2, key, ACCOUNT_B_CODE)])
+    v = res[0]["verify_gas"]
+    s2 = addr(0x9D9E, 2)
+    p2 = P(sender=s2, nonce=2, verify_limit=v)
+    res2, _ = run_block([(assemble(sign(key, 8, 2, p2), p2), s2, 2, key, ACCOUNT_B_CODE)])
+    assert res2[0]["got"] == "included" and res2[0]["verify_gas"] == v, res2
+    return v
+
+
+def chain_hash_distribution(ots_type: int):
+    """eels_proof.hashes_quantile's seeded sample, as a list (200,000 digests)."""
+    rng = random.Random(ots_type)
+    n, w, p, ls = ep.ots_params(ots_type)
+    top = (1 << w) - 1
+    return [sum(top - a for a in ep.digits(rng.randbytes(n), w, p, ls)) for _ in range(ep.QUANTILE_SAMPLES)]
+
+
+def a_p9999():
+    """Strategy A at its p99.99 declared limit, per (h, w): prefix and tx gas range."""
+    out = {}
+    for r in csv.DictReader(open(A_RESULTS)):
+        if r["pass"] != "declared_p99.99":
+            continue
+        k = (int(r["h"]), int(r["w"]))
+        o = out.setdefault(k, dict(prefix=int(r["proof_limit"]) + ep.VERIFY_LIMIT, gas=[]))
+        o["gas"].append(int(r["tx_gas"]))
+    return out
+
+
+def measure(verify_limit: int):
+    rows = []
+    for h, w in MEASURE_CONFIGS:
+        lt, ot = ep.LMS_OF_H[h], ep.OTS_OF_W[w]
+        key = ep.make_key(lt, ot)
+        sigs, probe_entries = [], []
+        for n in ep.samples(lt):
+            q = ep.K * n + (n % ep.K)
+            s = ep.sender_of(lt, ot, n)
+            p = P(sender=s, nonce=n, verify_limit=verify_limit)
+            sig = sign(key, q, n, p)
+            sigs.append((n, q, s, p, sig))
+            probe_entries.append((assemble(sig, p), s, n, key, ACCOUNT_B_CODE))
+        probe, runs = run_block(probe_entries)
+        exact_entries, needs = [], []
+        for (n, q, s, p, sig), r in zip(sigs, probe):
+            assert r["got"] == "included", (h, w, n, r)
+            need = needed_from(runs, sig, p.proof_limit)
+            needs.append(need)
+            exact_entries.append((assemble(sig, p.but(proof_limit=need)), s, n, key, ACCOUNT_B_CODE))
+        exact, _ = run_block(exact_entries)
+        for (n, q, s, p, sig), need, r in zip(sigs, needs, exact):
+            assert r["got"] == "included", (h, w, n, r)
+            rows.append(dict(h=h, w=w, nonce=n, q=q, sig_bytes=key.signature_length(), chain_hashes=sig.hashes,
+                             needed=need, verify_gas=r["verify_gas"], verify_limit=verify_limit,
+                             prefix=need + verify_limit, fits_100k=need + verify_limit <= MEMPOOL_CAP,
+                             tx_gas=r["tx_gas"]))
+    return rows
+
+
+def summarise(rows, verify_limit: int):
+    a = a_p9999()
+    out = []
+    for h, w in MEASURE_CONFIGS:
+        rs = [r for r in rows if (r["h"], r["w"]) == (h, w)]
+        pts = [(r["chain_hashes"], r["needed"]) for r in rs]
+        mx = sum(x for x, _ in pts) / len(pts)
+        my = sum(y for _, y in pts) / len(pts)
+        b = sum((x - mx) * (y - my) for x, y in pts) / sum((x - mx) ** 2 for x, _ in pts)
+        a0 = my - b * mx
+        resid = max(abs(y - (a0 + b * x)) for x, y in pts)
+        dist = chain_hash_distribution(ep.OTS_OF_W[w])
+        budget = MEMPOOL_CAP - verify_limit
+        point = sum(1 for x in dist if a0 + b * x <= budget) / len(dist)
+        cons = sum(1 for x in dist if a0 + b * x + resid <= budget) / len(dist)
+        out.append(dict(h=h, w=w, samples=len(rs), sig_bytes=rs[0]["sig_bytes"],
+                        needed=(min(r["needed"] for r in rs), max(r["needed"] for r in rs)),
+                        prefix=(min(r["prefix"] for r in rs), max(r["prefix"] for r in rs)),
+                        fits=sum(r["fits_100k"] for r in rs),
+                        gas=(min(r["tx_gas"] for r in rs), max(r["tx_gas"] for r in rs)),
+                        fit=(a0, b, resid), share_point=point, share_cons=cons,
+                        a_prefix=a[(h, w)]["prefix"], a_gas=(min(a[(h, w)]["gas"]), max(a[(h, w)]["gas"]))))
+    return out
+
+
 def main():
     ap = argparse.ArgumentParser()
     ap.add_argument("--results", required=True, type=pathlib.Path)
+    ap.add_argument("--measure", action="store_true", help="ticket 3: per-signature prefixes, strategy B vs A")
     args = ap.parse_args()
+    if args.measure:
+        v = calibrate_verify()
+        rows = measure(v)
+        args.results.mkdir(parents=True, exist_ok=True)
+        with open(args.results / "eels-proof-b-prefix.csv", "w", newline="") as f:
+            wr = csv.DictWriter(f, fieldnames=list(rows[0]))
+            wr.writeheader()
+            wr.writerows(rows)
+        print(f"VERIFY limit (calibrated, exact): {v}")
+        for o in summarise(rows, v):
+            a0, b, resid = o["fit"]
+            print(f"H{o['h']}/W{o['w']} sig {o['sig_bytes']}: needed {o['needed'][0]}-{o['needed'][1]}, "
+                  f"B prefix {o['prefix'][0]}-{o['prefix'][1]}, fits 100k {o['fits']}/{o['samples']}, "
+                  f"B tx {o['gas'][0]}-{o['gas'][1]} | A p99.99 prefix {o['a_prefix']}, A tx {o['a_gas'][0]}-{o['a_gas'][1]} "
+                  f"| fit {a0:.1f} + {b:.2f}*h (resid {resid:.0f}); share <= 100k: point {o['share_point']:.4%}, "
+                  f"with residual {o['share_cons']:.4%}")
+        return
     rows = []
     positive_cases(rows)
     negative_cases(rows)
