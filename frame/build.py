@@ -20,7 +20,7 @@ ROOT = pathlib.Path(__file__).resolve().parent
 YUL = ROOT / "yul"
 OUT = ROOT / "out"
 VECTORS = ROOT.parent / "contracts" / "test" / "vectors"
-OBJECTS = ["PqaaFrameAccount", "PqaaFrameAccountB", "PqaaFrameAccountR", "PqaaFrameAccountRB", "SigSponsor", "P256Sponsor", "LmsMemHarness", "LmsProofVerifier", "PqaaProofAccount",
+OBJECTS = ["PqaaFrameAccount", "PqaaFrameAccountB", "PqaaFrameAccountR", "PqaaFrameAccountRB", "SigSponsor", "P256Sponsor", "LmsMemHarness", "LmsProofVerifier", "PqaaProofAccount", "PqaaProofAccountB",
            "LmsMemHarnessN24", "LmsProofVerifierN24"]  # N24: test-only, specs/lms-sha256-192-measurement.md
 DEFAULT_SOLC = pathlib.Path.home() / "Library/Application Support/svm/0.8.30/solc-0.8.30"
 
