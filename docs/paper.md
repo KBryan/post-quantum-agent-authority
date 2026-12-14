@@ -64,12 +64,28 @@ See `docs/standards-analysis.md`. In short:
 - **ERC-4337** can enforce single use natively through its 2-D nonce, keyed by `H(keyId, q)`.
 - **EIP-8141** (at `dc5d5fa6`) cannot write state in `VERIFY` frames. Leaves must be bound to
   `tx.nonce`, and fee replacement then needs `K` leaves per nonce. A PQAA frame account was run on EELS and Nethermind
-  with identical results. Its `VERIFY` frame costs 87–97k at W2 and 148–176k at W4 (H5 and H10). That fits the
-  `MAX_VERIFY_GAS` of 300,000 proposed in EIPs PR #12644. Under the current 100,000, only W2 fits,
+  with identical results. At `dc5d5fa6` its `VERIFY` frame cost 87–97k at W2 and 148–176k at W4 (H5 and H10). That fits the
+  `MAX_VERIFY_GAS` of 300,000 proposed in EIPs PR #12644. Under the 100,000 in the EIP, only W2 fitted,
   just (see `standards-analysis.md` and `frame/README.md`).
   EIP-8141 has since changed (update, 2026-12-08). Proof frames replace the signature list
   (`7188434f`), and an empty `nonce_keys` list is reserved for EIP-8250 keyed nonces
-  (`d44d2fd4`). The frame account does not run on these revisions as written.
+  (`d44d2fd4`). The full frame accounts do not run on these revisions as written.
+  **Under proof frames, no LMS set fits 100,000** (update, 2026-12-14; `frame/README.md`, "LMS
+  under proof frames"). A measurement account verifies LMS in a contract verifier's proof frame
+  and binds the leaf to the nonce through the claim key. A proof frame is charged its declared
+  limit, the mempool counts declared limits, and the limit is covered by the signature hash, so
+  the wallet must fix it before signing. A signature that needs more than its limit, or whose
+  transaction a pool refuses, has spent its leaf. At the 99.99th-percentile limit the validation
+  prefix is 106,715–114,721 gas at W1 and W2 and 200,318–202,645 at W4 [TEST, EELS at `d44d2fd4`].
+  A wallet that declares a 100k prefix gets 89% of H5/W2 and 72% of H10/W2 signatures through,
+  each failure costing a leaf. Under 300,000, W1, W2 and W4 fit at p99.99, and W4 fits even at its
+  worst case (296k–299k). geth `hegota-devnet-0` refuses every LMS set at 100k, at both limits; a
+  prefix of exactly 100,000 is admitted and 100,001 refused, and its four included H5/W2
+  transactions pay EELS's gas exactly [TEST] (`frame/results/geth-proof/`). Nethermind admitted
+  all of them only because its pool defaults to 300,000, its own choice; EIPs PR #12644 is still
+  open. A leanSPHINCS transaction, by contrast, has a prefix of about 27k and costs 385,056 gas,
+  set by the calldata floor, against 265k for LMS H10/W4 where admitted
+  (`frame/results/eels-leansphincs-4175/`, EIP-8141 `2a8d5a46`).
   Under keyed nonces, a leaf range bound to the nonce no longer confines a leaf to one
   transaction. A fee-agnostic digest that binds the nonce but not `nonce_keys` can also be
   replayed under another key set. Refusing non-empty `nonce_keys` closes both. That check
@@ -136,7 +152,9 @@ permission-context profile for ERC-7710/7715.
 - HSS (`L > 1`) needs on-chain bind-then-verify of child keys, and is not supported by the account.
 - Stateless algorithms (ML-DSA, Falcon, SLH-DSA) are reserved slots awaiting precompiles.
 - ERC-4337, EIP-8141 and ERC-7579 adapters are designed but not implemented. For EIP-8141 there
-  are only measurement accounts (`frame/`), with no general execution path and no grants.
+  are only measurement accounts (`frame/`), with no general execution path and no grants. On
+  proof frames there is one measurement account (`PqaaProofAccount`), without rotation or
+  strategy B, and no LMS set fits the 100,000 `MAX_VERIFY_GAS` there (§3).
   `PqaaFrameAccountR` and `PqaaFrameAccountRB` add key rotation: a recovery tree authorises a
   `rotate` call, run in a SENDER frame, that installs a new operational tree
   (`frame/ROTATION.md`).
