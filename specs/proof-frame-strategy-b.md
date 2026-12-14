@@ -329,6 +329,12 @@ IMPORTANT: Execute every step in order, top to bottom.
   just above. Record admitted/refused, the error, and gas against EELS in
   `frame/results/geth-proof-b/`. If geth cannot run it, record what blocked it and stop.
 
+- **Done 2026-12-14 (ticket 5).** `frame/geth_proof_b.py` on geth `hegota-devnet-0` @ `94a7e8fa45`:
+  24/24 cases as expected, 12/12 included with EELS's gas (`frame/results/geth-proof-b/`). Declared
+  exactly: H5/W2 6/7 and H10/W2 4/8 admitted and included, the rest and every H5/W4 and H10/W1 sample
+  refused by the 100k budget. One H5/W2 signature was refused at prefix 100,001, refused at
+  `needed − 1` (claim does not hold, at the pool), then included at prefix exactly 100,000: one leaf.
+
 ### 11. Docs
 - `frame/STRATEGY_B.md`: a "v3, proof frames" section (table, left-out fields and why, the
   proof-frame rule, evidence, cost); `frame/README.md`: results summary and reproduce lines.
