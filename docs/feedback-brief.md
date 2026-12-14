@@ -103,8 +103,8 @@ commits to the LMS public key, and the account tests
 `HASCLAIM(verifier, keccak256(pkHash || nonce), sig_hash)`. The claim holds only for
 `q ∈ [K·nonce, K·nonce + K)`. It is measured on EELS `forks/bogota` (EIP-8141 `d44d2fd4`, and with
 the `4ac9c0fd` floor) and on Nethermind `bogota-devnet-3`, with three negative cases and a control
-[TEST]. It has no rotation, no strategy B and no review. Questions 2 and 3 ask about the design
-before we build those.
+[TEST]. It has no rotation and no review. Strategy B on proof frames is now built and measured
+(below, and question 3).
 
 **`MAX_VERIFY_GAS` is 100,000 at every revision so far, and under proof frames nothing we
 measured fits it** (`frame/README.md`) [TEST, EELS]. A proof frame is charged its full declared
@@ -121,6 +121,20 @@ in dev mode, with our accounts, verifier and limits: every W1, W2, W4 and W8 tra
 refused at both the p99.99 and the worst-case limit, a prefix of exactly 100,000 is admitted and
 100,001 is refused, and geth's budget is a constant with no flag to raise it
 (`frame/results/geth-proof/`) [TEST, INSP].
+
+**With strategy B on proof frames, W2 mostly fits** (`frame/STRATEGY_B.md`, "Version 3"; EELS
+`forks/bogota` @ `ab54779a2`, geth `hegota-devnet-0` @ `94a7e8fa45`; source commits `3506d51`–`a17e78f`).
+The account's digest `D` leaves out the fees and the proof frame's declared limit, so the wallet
+signs first, measures the gas its signature needs, and declares just that. The prefix is then that
+gas plus 6,298 for `VERIFY`: 90,161–98,972 for the H5/W2 samples and 90,799–99,595 for H10/W2
+[TEST, EELS]. An estimated 89% of H5/W2 and 72% of H10/W2 signatures fit 100,000 [ARITH, a fit
+over 200,000 sampled digests]; W1 under 2%, W4 never (from 156,613). That is the share a signed
+94,000 limit already gets; what changes is the cost of a miss. A signature that does not fit stays
+valid at any higher limit, a limit that is too low makes the transaction invalid without spending
+the leaf, and a fee bump reuses the signature up to a signed cap. On geth, signatures declared
+exactly are admitted and included at H5/W2 (6 of 7) and H10/W2 (4 of 8), with EELS's gas, and one
+signature is refused at a prefix of 100,001 and included at exactly 100,000, with the same bytes
+[TEST]. W2 pays for it: 313k–324k gas per transaction, against 219k–244k for W4 declared exactly.
 
 We ran EELS, which has no mempool, at 290,000. **Nethermind admitted our transactions at its own
 default budget of 300,000**, not at the EIP's limit: `TxPoolConfig.DefaultFrameTxMaxVerifyGas` is
@@ -194,8 +208,9 @@ Two points from this work may still be useful to you:
 - **Stateful schemes as contract verifiers.** Our LMS verifier hashes only through the SHA-256
   precompile, and runs as a contract verifier in a proof frame (§2). The account cannot read the
   leaf index there, so the range check (§4, requirement 3) moves into the claim key, which binds
-  `floor(q / K)`. Question 2 asks about that design. As a contract verifier, it is valid but its
-  transactions do not fit a 100,000 prefix.
+  `floor(q / K)`. Question 2 asks about that design. As a contract verifier, it is valid; under
+  strategy A its transactions do not fit a 100,000 prefix, and under strategy B most W2 ones do
+  (§2).
 
 ## 4. The central claim
 
@@ -291,7 +306,8 @@ Safety rests on **A-MONO**: no witness is ever rolled back, though one may be lo
     in the digest and the cap checked; removing either gives a counterexample [MC]. Its digest
     (v2) also binds sponsors' signature entries, so EOA, secp256k1 and P256 sponsors can each
     re-sign a fee variant (`frame/STRATEGY_B.md`). It is implemented and tested on EELS and
-    Nethermind, but not audited.
+    Nethermind, but not audited. Version 3, for proof frames (`2a8d5a46`), is implemented and
+    tested on EELS and geth (§2, question 3).
 - **Rotation and recovery** (`frame/ROTATION.md`): a recovery tree installs a new operational
   tree, with strategy A or, in `PqaaFrameAccountRB`, strategy B. The recovery signature covers a
   digest without the nonce or the fees (`Drec`), bound to the operational key it retires and to a
@@ -341,14 +357,14 @@ Still open, or out of scope:
 - **Not built:** two planned AP3 controls (off-by-one window, wrapping subtraction), and for
   AP4 a two-namespace configuration and a cross-allocator control.
 - **Not done at all:**
-  - rotation, recovery and strategy B on proof frames: only the measurement account with the
-    claim-key nonce binding exists there (§2), and it is not reviewed;
+  - rotation and recovery on proof frames: there, the measurement account and the strategy B
+    account exist, with the claim-key nonce binding (§2), and none is reviewed;
   - audits;
-  - a second client executing full blocks: geth `hegota-devnet-0` was run on proof frames, but
-    its pool refuses every LMS set at 100k, so only four H5/W2 transactions at a 100,000 prefix
-    were included (each matched EELS's gas, frame by frame and in the verifier) [TEST]; their
-    signatures were picked by varying the priority fee until one fitted, which is test-only
-    grinding (`frame/results/geth-proof/`);
+  - a second client executing full blocks on proof frames: geth `hegota-devnet-0` was run, but its
+    pool refuses every LMS set at a signed p99.99 limit. Under strategy A only four H5/W2
+    transactions at a 100,000 prefix were included (signatures picked by test-only grinding of the
+    priority fee, `frame/results/geth-proof/`); under strategy B, 12 transactions declared
+    exactly, with no grinding (`frame/results/geth-proof-b/`). Each matched EELS's gas [TEST];
   - side channels;
   - encryption of the seed at rest.
 
@@ -413,15 +429,25 @@ Paths are in the PQAA repository.
      is there a better way to bind something the proof contains to account state? And is
      refusing non-empty `nonce_keys` what you would expect of an account whose authorisation is
      tied to the nonce?
-3. **Strategy B under proof frames.** Under proof frames, the account could compute its
-   fee-agnostic digest `D` in `VERIFY` and test for a claim with `msg = D`. `D` would then have
-   to leave out the claim that carries it. Do you expect accounts to use a fee-agnostic digest
-   with a signed fee cap? Or is there a reason to keep them on the canonical signature hash?
+3. **Strategy B under proof frames.** We built it (`frame/STRATEGY_B.md`, "Version 3"; research
+   code, not reviewed). The account computes `D` in `VERIFY` and tests the claim
+   `(verifier, keccak256(pkHash || nonce), D)`. `D` leaves out the fees, and each proof frame's
+   claim and declared execution limit; it commits the proof's length, and every other frame field.
+   Because `D` cannot commit another proof frame's claim, the account refuses any proof frame to a
+   contract verifier other than its own; protocol verifiers are allowed. On EELS and geth, fee
+   bumps and a too-low declared limit cost no leaf, and most W2 signatures fit 100,000 (§2) [TEST,
+   ARITH]. In the model, leaving the proof limit out of `D` lets no one include what the signer did
+   not mean, at small bounds [MC]. **The questions:** do you expect accounts to sign a digest of
+   their own with a signed fee cap, or is there a reason to keep them on the canonical signature
+   hash? Is refusing other contract verifiers the right way to stop a claim swap, or does the EIP
+   intend accounts to rely on something else? And is leaving a proof frame's declared limit
+   unsigned something you see a problem with?
 4. **Is a stateful scheme still of interest?** With leanSPHINCS native, do you see a role for
    stateful schemes such as LMS in frame accounts? Or should work like this target leanSPHINCS
    accounts, where the signer only has to count? The automated profile (32,610,000 signatures a
    key, `2a8d5a46`) covers most high-volume signers we had in mind, and a leanSPHINCS prefix fits
-   100,000 where no LMS set does (§2, §3).
+   100,000 where an LMS set fits only at W2, only under strategy B, and only most of the time (§2,
+   §3).
 5. **Recovery races (G5).** We stopped a race from costing recovery leaves by signing a
    digest without the nonce or the fees (§5.2). The race itself remains: the holder of the old
    key can still delay a rotation by taking nonces first. Is there an expected way for a

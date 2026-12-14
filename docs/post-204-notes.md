@@ -90,18 +90,30 @@ account stuck at that nonce"). Two existing designs already address it, at `dc5d
 - **Strategy B** (`frame/STRATEGY_B.md`): one leaf signs `D`, which leaves the fees out, and the
   account enforces a signed fee cap. Every fee variant up to the cap reuses the same signature, so a
   fee bump costs no leaf [TEST, EELS and Nethermind; MC]. The account is stuck only if the cap is too
-  low, and then one more leaf in the window can sign a higher cap. Not built under proof frames
-  (brief §7 Q3).
+  low, and then one more leaf in the window can sign a higher cap. **Now built under proof frames**
+  (update 2026-12-14; `frame/STRATEGY_B.md`, "Version 3"; EELS `forks/bogota` @ `ab54779a2`, geth
+  `hegota-devnet-0` @ `94a7e8fa45`; commits `3506d51`–`a17e78f`): `D` also leaves out the proof
+  frame's claim and declared limit. On EELS the same LMS bytes are included at three fees and three
+  proof limits, and at one gas below what the signature needs the transaction is rejected and the
+  same bytes are then included [TEST]. On geth one signature is refused at a prefix of 100,001 and
+  at one gas below its need, then included at exactly 100,000 [TEST].
 - **Recovery through `Drec`** (`frame/ROTATION.md`): the recovery signature covers neither the nonce
   nor the fees, so one recovery signature lands at whatever nonce is free (G5 option 3). An account
   whose operational leaves for nonce `n` are all spent can be moved on by a rotation at `n`, signed by
   the recovery tree, without operational leaves [TEST, EELS and Nethermind; MC]. The cost is a
   rotation (about 0.4 Mgas) and the rest of the old tree. Not built under proof frames.
 
-So PQAA does not need keyed nonces for liveness, and keeps one-variant-lands semantics. Neither
-design is yet on proof frames, which is where #204 runs.
+So PQAA does not need keyed nonces for liveness, and keeps one-variant-lands semantics. Strategy B
+is now on proof frames, where #204 runs; recovery through `Drec` is not.
 
 ## 4. The declared limit: the same concern as `tools/hegota.py`
+
+**Update 2026-12-14.** Under strategy B on proof frames (§3) the declared limit is not signed, so
+the concern below applies to strategy A only. A strategy B wallet signs, measures, and declares the
+exact gas; a signature that does not fit 100k stays valid at any higher limit. Declared exactly,
+an estimated 89% of H5/W2 and 72% of H10/W2 signatures fit 100,000 [ARITH]; W1 under 2%, W4 never
+(`frame/results/eels-proof-b/`). On geth, 6 of 7 H5/W2 and 4 of 8 H10/W2 signatures were admitted
+and included at exactly their need (`frame/results/geth-proof-b/`) [TEST].
 
 #204's `tools/hegota.py` "stops before spending a key when a transaction is over the limit". That is
 the finding in `frame/README.md` ("The declared limit is what counts"): under proof frames the
@@ -128,3 +140,17 @@ Not a PQAA decision. Two facts for the discussion:
   registration and key management" [SPEC]. It is a stateful verifier in EL code with no leaf binding
   at all, which is the same split PQAA argues for: the chain checks the signature, the signer keeps
   the state.
+
+## 6. Post #206 (ariutokintumi, 2026-12-14)
+
+Recorded from the thread; not verified here.
+- The `ethpandaops/nethermind:hegota-devnet-0` image defaults `TxPool.FrameTxMaxVerifyGas` to
+  100,000, so both clients refuse LMS sends by default. That corrects #205, which said Nethermind
+  defaults to 300k: our 300k came from a `bogota-devnet-3` build (`3491aba`, `frame/README.md`).
+- At 300,000, the H10/W4 sends were accepted and included, at 291,378 gas.
+- On fee bumps, two options: wait for an expiry before signing the next version, or bind a window of
+  `K` leaves to one nonce key. Under strategy B (§3) a fee bump needs no new leaf. A window of `K`
+  leaves per nonce key is the binding §2 describes per nonce; under EIP-8250 `D` would have to
+  commit the key set (§2, item 4). Not built.
+
+A follow-up to #205 with the strategy B results is drafted for the owner; not posted.
