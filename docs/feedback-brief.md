@@ -17,8 +17,9 @@ built on LMS (RFC 8554), a stateful hash-based signature scheme. It has three pa
   verify an LMS signature in a `VERIFY` frame and target an earlier revision of EIP-8141 (§2):
   they run on EELS (`eips/bogota/eip-8141` @ `52ca492`) and on Nethermind (`master-71667a0`).
   A measurement account for proof frames (`PqaaProofAccount` with the contract verifier
-  `LmsProofVerifier`) runs on EELS `forks/bogota` and on Nethermind `bogota-devnet-3` (§2). The
-  Yul accounts are research artifacts and have not been audited.
+  `LmsProofVerifier`) runs on EELS `forks/bogota`, Nethermind `bogota-devnet-3` and geth
+  `hegota-devnet-0`, and a strategy B account for proof frames (`PqaaProofAccountB`) on EELS and
+  geth (§2). The Yul accounts are research artifacts and have not been audited.
 - **An ERC-1271 account** (`contracts/`) with scoped, revocable delegation: the original v0.1
   design (`docs/protocol-spec.md`). It is not needed for anything below.
 
