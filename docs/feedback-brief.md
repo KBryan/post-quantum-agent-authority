@@ -13,14 +13,17 @@ built on LMS (RFC 8554), a stateful hash-based signature scheme. It has three pa
   requests and operator procedures, provided no witness replica is ever rolled back (A-MONO,
   §5.1). This is the part with the most evidence, and it does not
   depend on EIP-8141.
-- **EIP-8141 frame accounts** (`frame/`). They verify an LMS signature in a `VERIFY` frame,
-  and run on EELS (`eips/bogota/eip-8141` @ `52ca492`) and on Nethermind (`master-71667a0`).
-  They target an earlier revision of EIP-8141 (§2). The Yul accounts are research artifacts
-  and have not been audited.
+- **EIP-8141 frame accounts** (`frame/`). The full accounts (rotation, recovery, strategy B)
+  verify an LMS signature in a `VERIFY` frame and target an earlier revision of EIP-8141 (§2):
+  they run on EELS (`eips/bogota/eip-8141` @ `52ca492`) and on Nethermind (`master-71667a0`).
+  A measurement account for proof frames (`PqaaProofAccount` with the contract verifier
+  `LmsProofVerifier`) runs on EELS `forks/bogota` and on Nethermind `bogota-devnet-3` (§2). The
+  Yul accounts are research artifacts and have not been audited.
 - **An ERC-1271 account** (`contracts/`) with scoped, revocable delegation: the original v0.1
   design (`docs/protocol-spec.md`). It is not needed for anything below.
 
-Nothing here has been deployed to a public network.
+None of the frame accounts is deployed to a public network. The v0.1 ERC-1271 account is
+deployed on Sepolia, a testnet, and is not audited (`results/2026-12-06-sepolia-2884c03/`).
 
 ## 2. Which EIP-8141 we tested
 
@@ -45,13 +48,25 @@ Two more changes were merged on 2026-12-07:
   both hashes change.
 
 On 2026-12-09, `1f9cc159` (EIPs PR #12826) specified leanSPHINCS by the `lean_sphincs` crate of
-leanEthereum/leanVM. The key, the 7,740-byte signature and the 13,200 gas are unchanged, so the
-figures in §3 stand. EIPs PR #12867 (verifier-defined claims, a claim/witness split) was merged the
-same day and reverted pending review (`8f987970`, the latest change as of 2026-12-09).
+leanEthereum/leanVM, with the same 32-byte key, 7,740-byte signature and 13,200 gas. EIPs PR #12867
+(verifier-defined claims, a claim/witness split) was merged the same day and reverted pending
+review (`8f987970`).
 
-Everything in this brief that cites the EIP cites `dc5d5fa6` or `7188434f`, and none of the later
-changes alters what we say about those revisions. Open EIPs pull requests would change parts of
-it, among them:
+Two more changes since then:
+- `4ac9c0fd` (EIPs PR #12559, merged 2026-12-10) prices every byte of every frame at the EIP-7976
+  floor: `FRAME_TX_INTRINSIC_COST` (12,000) plus 64 gas per byte of the RLP encoding of all frames.
+- `2a8d5a46` (EIPs PR #12912, merged 2026-12-11) specifies leanSPHINCS by `formal/Scheme/Spec.lean`
+  of ethereum/lean-sphincs (`e03316df`). The claim's `key` becomes `keccak256(pk)`; the proof
+  becomes `pk (36 bytes) || signature (5,646 bytes)`, 5,682 bytes; the verifier costs **21,200 gas**
+  (830 Keccak-f[1600] permutations), up from 13,200. The "leanSPHINCS Signature Limit" section
+  now defines two profiles, fixed at key generation: **340,000 signatures** per key for the
+  standard profile and **32,610,000** for the automated profile (it said 2^30 before). The same
+  commit removes the P-256 protocol verifier. §3 uses these figures. `2a8d5a46` is the latest
+  change to EIP-8141 as of 2026-12-13.
+
+Each statement in this brief names the revision it was checked at: the signature-list results
+`dc5d5fa6`, the proof-frame results `d44d2fd4` and the `4ac9c0fd` floor, the leanSPHINCS figures
+`2a8d5a46`. Open EIPs pull requests would change parts of it, among them:
 - #12882, which resubmits #12867. It may change how a claim carries the leaf index, which is what
   our question 2 (§7) asks about;
 - #12845, which moves the transaction and its receipt to standard SSZ with SHA-256 tree hashes. The
@@ -72,23 +87,52 @@ it, among them:
 
 EELS's default branch, `forks/bogota`, implements proof frames: the signature list was replaced
 on 2026-12-04 (`d62ed50`, execution-specs PR #4123, with the three protocol verifiers), and
-`PROOF` became mode 3 on 2026-12-07 (`46827ec`). We have not run anything on it.
+`PROOF` became mode 3 on 2026-12-07 (`46827ec`). The `4ac9c0fd` floor was merged into it on
+2026-12-11 (`8e378e1ca`, execution-specs PR #4167). Our proof-frame measurement runs on it (below).
 
-Our frame accounts read signature-list entries, so they do not run on `7188434f` as written.
-That covers the `ARBITRARY` entry, `SIGDATACOPY`, and the strategy B digest, which binds
-signature entries. The key store, the central claim (§4) and the model results do not depend
-on the signature list. We have not re-implemented the accounts on proof frames, although EELS
-now makes that possible; questions 2 and 3 ask how you would expect it to look before we do.
+The full frame accounts read signature-list entries, so they do not run on `7188434f` or later as
+written. That covers the `ARBITRARY` entry, `SIGDATACOPY`, and the strategy B digest, which binds
+signature entries. The key store, the central claim (§4) and the model results do not depend on
+the signature list.
 
-One limit is the same at both revisions: `MAX_VERIFY_GAS` is 100,000. We ran at 290,000, and
-Nethermind at 300,000, following EIPs PR #12644, which is still open. At 100,000 (ranges are
-the minimum and maximum execution gas of one `VERIFY` frame, over H5 and H10, which give
-similar ranges):
+What exists on proof frames is a measurement account (`frame/README.md`, "LMS under proof
+frames"). `LmsProofVerifier` checks the LMS signature as a contract verifier in a `PROOF` frame,
+and `PqaaProofAccount` tests the claim in `VERIFY`. The leaf is bound to the nonce through the
+claim key: the verifier accepts only `key = keccak256(pkHash || floor(q / K))`, where `pkHash`
+commits to the LMS public key, and the account tests
+`HASCLAIM(verifier, keccak256(pkHash || nonce), sig_hash)`. The claim holds only for
+`q ∈ [K·nonce, K·nonce + K)`. It is measured on EELS `forks/bogota` (EIP-8141 `d44d2fd4`, and with
+the `4ac9c0fd` floor) and on Nethermind `bogota-devnet-3`, with three negative cases and a control
+[TEST]. It has no rotation, no strategy B and no review. Questions 2 and 3 ask about the design
+before we build those.
+
+**`MAX_VERIFY_GAS` is 100,000 at every revision so far, and under proof frames nothing we
+measured fits it** (`frame/README.md`) [TEST, EELS]. A proof frame is charged its full declared
+limit, the pool counts declared limits, and the limit is covered by the signature hash, so the
+wallet fixes it before signing. A signature that needs more than its limit, or whose transaction
+a pool refuses, has burnt its leaf: signing again with another limit would sign a second message
+with the same leaf. At the 99.99th-percentile limit, the prefix (proof limit plus 6,000 for
+`VERIFY`) is 106,715–114,721 at W1 and W2 and 200,318–202,645 at W4. A wallet that declares a 100k
+prefix gets 89% of H5/W2 and 72% of H10/W2 signatures through; each one that does not fit costs a
+leaf. geth enforces the 100k: ethereum-magicians #204 (2026-12-13) reports an LMS H10/W4
+proof-frame transaction refused by geth `hegota-devnet-0` at `eth_sendRawTransaction`, "frame
+validation prefix exceeds gas limit".
+
+We ran EELS, which has no mempool, at 290,000. **Nethermind admitted our transactions at its own
+default budget of 300,000**, not at the EIP's limit: `TxPoolConfig.DefaultFrameTxMaxVerifyGas` is
+300,000 (still so on master `9c9ec3a26b`, checked 2026-12-13) [INSP]. Nethermind PR #15762, which
+would have set that default to 100,000, was closed unmerged on 2026-11-10. Its description says
+that with the 300k default "the node admitted and gossiped prefixes up to 300k that Geth, Reth
+and Ethrex refuse". EIPs PR #12644 (300,000) is still open.
+
+Before proof frames, at `dc5d5fa6`, one `VERIFY` frame did all the work and was charged the gas it
+used. At 100,000 (ranges are the minimum and maximum execution gas of one `VERIFY` frame, over H5
+and H10, which give similar ranges) [TEST, EELS]:
 - W2 `VERIFY` frames fit (87k–97k gas);
-- W1 is at the edge (97k–106k). W1 needs fewer hash steps than W2 (about 133 against 200 on
+- W1 was at the edge (97k–106k). W1 needs fewer hash steps than W2 (about 133 against 200 on
   average) but has twice as many chains (265 against 133); by our estimate from the per-hash
   fit, the per-chain work, not copying the signature, is what pushes it to the edge;
-- W4 does not fit (148k–176k), although it is the cheapest per transaction (§5.2).
+- W4 did not fit (148k–176k), although it was the cheapest per transaction (§5.2).
 
 ## 3. Relation to leanSPHINCS
 
@@ -99,29 +143,44 @@ EIP-8141 at `7188434f` gives the reason for a stateless scheme in its own words:
 
 That is the problem PQAA's key store exists to solve.
 
-On cost: a native leanSPHINCS verifier takes a constant 13,200 gas of execution for a
-7,740-byte signature. Our LMS verification runs as EVM code in a `VERIFY` frame and takes
-87k–176k gas of execution (§2, §5.2). Per transaction the picture changes, because signature
-bytes are priced too: an LMS H10/W4 signature is about 2.5 KB, a third the size of a
-leanSPHINCS signature. At `7188434f` a proof is priced by its length as non-zero calldata, so
-the EIP-7976 floor charges 64 gas per proof byte. By our arithmetic from the EIP's formulas,
-that puts a leanSPHINCS transaction at about 0.51 Mgas, set by the floor. At `4ac9c0fd`
-(2026-12-10) the floor prices every byte of every frame at 64 gas, plus
-`FRAME_TX_INTRINSIC_COST` (12,000). For a proof frame, a `VERIFY` frame and one `SENDER`
-frame (an ETH transfer, or a call with 68 bytes of data), the frames encode to about
-7,890–7,950 bytes, so the floor is about 517k–521k, or
-roughly 0.52 Mgas. Our H10/W4
-transactions cost 184k–236k at `dc5d5fa6` [TEST]. On proof frames (EELS, `d44d2fd4`) they cost
-265k at the 99.99th-percentile declared limit, against 324k for H10/W2 [TEST]: the proof frame
-charges its declared limit, not the gas used (`frame/README.md`). With the `4ac9c0fd` floor
-(EELS PR #4167, not yet merged) H10/W2 drops to 322k and W4 is unchanged. Cost aside, statelessness is the property that decides it:
+On cost: at `2a8d5a46` the leanSPHINCS protocol verifier takes a constant 21,200 gas of
+execution for a 5,682-byte proof (a 36-byte public key and a 5,646-byte signature) [SPEC]. Our LMS
+verification runs as EVM code and takes 84k–177k gas, in a `VERIFY` frame at `dc5d5fa6` or in a
+contract verifier's proof frame at `d44d2fd4` (§2, §5.2) [TEST]. Per transaction the picture
+changes, because proof bytes are priced too. An LMS H10/W4 signature is 2,512 bytes, a little
+under half a leanSPHINCS signature (2,512 against 5,646; with the public keys the proofs are 2,576
+against 5,682 bytes, 45%). It was a third before `2a8d5a46`.
+
+With the `4ac9c0fd` floor (`FRAME_TX_INTRINSIC_COST` 12,000 plus 64 gas per byte of every encoded
+frame), the floor sets the price of a leanSPHINCS transaction. We measured one on EELS PR #4175
+(open; it implements `2a8d5a46` on a base that includes the `4ac9c0fd` floor): with a proof frame,
+a `VERIFY` frame and one `SENDER` frame, the frames encode to 5,829 bytes for an ETH transfer and
+5,899 for a call with 68 bytes of data, and the transaction costs **385,056 and 389,536 gas**,
+exactly the floor [TEST, EELS] (`frame/results/eels-leansphincs-4175/`). At `1f9cc159` the same
+frames came to about 7,890–7,950 bytes, a floor of about 517k–521k [ARITH]. The proof frame's data
+shrinks by 2,058 bytes, not 2,090: the claim still carries a 32-byte key, now `keccak256(pk)`. The
+proof frame also needs a declared limit of 21,300, not 21,200: the warm access to the verifier is
+paid from the frame's limit [TEST, INSP].
+
+Our H10/W4 transactions cost 265k on proof frames at the 99.99th-percentile declared limit, with or
+without the `4ac9c0fd` floor, against 322k–324k for H10/W2 [TEST, EELS]; the proof frame charges
+its declared limit, not the gas used (`frame/README.md`). At `dc5d5fa6` they cost 184k–236k
+[TEST]. So H10/W4 is about 1.45× cheaper than a leanSPHINCS transfer (385,056 / 265,443) [ARITH
+from TEST]; against the `1f9cc159` floor of about 517k–521k it was about 2×. That holds only where H10/W4 is admitted:
+its prefix (about 203k at p99.99) does not fit `MAX_VERIFY_GAS` = 100,000, and a leanSPHINCS
+prefix (27,300 in our run) does. Cost aside, statelessness is the property that decides it:
 for an account that can use leanSPHINCS, we do not claim LMS is the better choice.
 
 Two points from this work may still be useful to you:
 - **Signers have to count.** The EIP's "leanSPHINCS Signature Limit" section already puts a
   count on the signer: "The protocol does not count signatures: a high-volume signer … must
-  count its own and move to a new key before reaching the limit." The difference is in what
-  goes wrong:
+  count its own and move to a new key before reaching the limit." At `2a8d5a46` the limit is
+  340,000 signatures for a standard-profile key and 32,610,000 for an automated-profile key
+  [SPEC]. One LMS H10 tree signs 1,024 messages, or 256 transactions at `K = 4`. An agent that
+  signs often can stay on one automated-profile leanSPHINCS key for tens of millions of
+  signatures, keeping only a count, and the EIP describes passing the count as weakening the
+  key signature by signature, not breaking it at once (below). That weakens the case for LMS for high-volume agent signers, which this work was aimed at. The
+  difference is in what goes wrong:
   - For leanSPHINCS, the EIP says each further signature from a reused FORS instance weakens
     it.
   - For LMS, one reused one-time key can be enough: two signatures on one LM-OTS key let an
@@ -129,9 +188,10 @@ Two points from this work may still be useful to you:
 
   The evidence in §5.1 is about keeping that state correct.
 - **Stateful schemes as contract verifiers.** Our LMS verifier hashes only through the SHA-256
-  precompile, so it could run as a contract verifier in a proof frame. It would lose the range
-  check (§4, requirement 3), because the account can no longer read the leaf index, unless the
-  leaf index is carried in the claim. Question 2 sketches how.
+  precompile, and runs as a contract verifier in a proof frame (§2). The account cannot read the
+  leaf index there, so the range check (§4, requirement 3) moves into the claim key, which binds
+  `floor(q / K)`. Question 2 asks about that design. As a contract verifier, it is valid but its
+  transactions do not fit a 100,000 prefix.
 
 ## 4. The central claim
 
@@ -143,7 +203,9 @@ From `docs/stateful-signer-security.md` §1:
 
 The protocol and the account can bind each signature to one `(chain, sender, nonce, frames,
 fees)` and consume each nonce once per chain history [SPEC]. A verifier that admits only leaves
-in a range derived from the nonce confines each leaf to one nonce. Once that nonce is consumed
+in a range derived from the nonce confines each leaf to one nonce. (BlazePhoenix posted the same
+nonce-as-leaf-index construction in this thread, #192, 2026-12-05, with a note at
+DOI 10.5281/zenodo.24808846; we reached it independently, as #194 says.) Once that nonce is consumed
 on every fork the adversary can still produce (in practice, once it is final), a double-signed
 leaf authorises no further transaction, even if its two signatures let an attacker forge more
 [MC]. This holds within one `(chain, sender)` key namespace (requirement 2). Nothing on chain
@@ -239,7 +301,9 @@ Safety rests on **A-MONO**: no witness is ever rolled back, though one may be lo
 - **Agreement between implementations [TEST]:** blocks were imported into Nethermind through
   the Engine API and computed independently by EELS. The two agreed on every case run,
   including a 2-block reorg that orphans a rotation. Only one execution client besides EELS
-  was available (`docs/assurance-ledger.md` §6).
+  was available (`docs/assurance-ledger.md` §6). Nethermind's pool admitted these transactions
+  at its default budget of 300,000, which is Nethermind's choice; the EIP says 100,000, and
+  other clients enforce it (§2).
 
 ### 5.3 Cost of the signer
 
@@ -273,7 +337,8 @@ Still open, or out of scope:
 - **Not built:** two planned AP3 controls (off-by-one window, wrapping subtraction), and for
   AP4 a two-namespace configuration and a cross-allocator control.
 - **Not done at all:**
-  - the frame accounts on proof frames (§2);
+  - rotation, recovery and strategy B on proof frames: only the measurement account with the
+    claim-key nonce binding exists there (§2), and it is not reviewed;
   - audits;
   - a second independent execution client;
   - side channels;
@@ -301,16 +366,19 @@ Paths are in the PQAA repository.
    one-time key signing two messages, so that this protection lives entirely in the signer? Is
    there a mechanism we missed? Would a sentence on stateful schemes, next to "leanSPHINCS
    Signature Limit", be useful in Security Considerations?
-2. **The range check under proof frames.** With the signature list, our account reads the leaf
-   index `q` and admits only leaves in `[K·nonce, K·nonce + K)`. Under proof frames, the
+2. **The range check under proof frames.** With the signature list, our account read the leaf
+   index `q` and admitted only leaves in `[K·nonce, K·nonce + K)`. Under proof frames, the
    account sees only `(verifier, key, msg)`.
-   - **Our sketch** (not built or tested): carry `q` in the claim's `key`, as
-     `keccak256(keyId || q)`, where `keyId` commits to the LMS public key. `msg` stays the
-     canonical signature hash. The proof supplies the LMS public key, `q` and the signature;
-     the verifier derives `keyId` from the public key, checks that `keccak256(keyId || q)`
-     equals the claim's `key`, that the signature's leaf is `q`, and that it verifies. The
-     account, which stores `keyId`, tests `HASCLAIM` for each of the `K` values of `q` in its
-     window.
+   - **What we built** (measurement only, not reviewed; `frame/README.md`, "LMS under proof
+     frames"): the claim's `key` carries the window, not `q`. The verifier, a contract in a proof
+     frame, accepts only `key = keccak256(pkHash || floor(q / K))`, where
+     `pkHash = keccak256(k0 || T1)` commits to the LMS public key, which the proof supplies with
+     the signature. It checks that the signature's leaf is `q` and that it verifies over `msg`,
+     the canonical signature hash. The account stores `pkHash` and tests one claim,
+     `HASCLAIM(verifier, keccak256(pkHash || nonce), TXPARAM(0x08))`, so a claim holds only for a
+     leaf in its window. On EELS and Nethermind it rejects a leaf from another window, a valid
+     claim for another nonce and a corrupted signature, and admits the control [TEST].
+     One hash per window, not per leaf, means one `HASCLAIM` instead of `K`.
    - (`msg` cannot carry `q` together with the signature hash: the signature hash commits to
      every claim's encoded `key` and `msg`, and a zero `msg` stands for the hash only because
      zero is what is encoded.)
@@ -330,16 +398,22 @@ Paths are in the PQAA repository.
      activation and would have to be retired first. Strategy A accounts are not exposed.
      The open EIPs PR #12855 says the same of immutable code in general
      (`docs/stateful-signer-security.md` §2.1, `docs/threat-model.md` T16).
-   - **The question:** is that the pattern you would expect, or is there a better way to bind
-     something the proof contains to account state? And is refusing non-empty `nonce_keys` what
-     you would expect of an account whose authorisation is tied to the nonce?
+   - **Keyed by nonce key instead.** Post #204 proposes one EIP-8250 nonce key per one-time
+     key. That is incompatible with the window above and with refusing `nonce_keys`; the binding
+     it would need, and what it costs, are in `docs/post-204-notes.md` (not built).
+   - **The question:** is binding the window in the claim key the pattern you would expect, or
+     is there a better way to bind something the proof contains to account state? And is
+     refusing non-empty `nonce_keys` what you would expect of an account whose authorisation is
+     tied to the nonce?
 3. **Strategy B under proof frames.** Under proof frames, the account could compute its
    fee-agnostic digest `D` in `VERIFY` and test for a claim with `msg = D`. `D` would then have
    to leave out the claim that carries it. Do you expect accounts to use a fee-agnostic digest
    with a signed fee cap? Or is there a reason to keep them on the canonical signature hash?
 4. **Is a stateful scheme still of interest?** With leanSPHINCS native, do you see a role for
    stateful schemes such as LMS in frame accounts? Or should work like this target leanSPHINCS
-   accounts, where the signer only has to count?
+   accounts, where the signer only has to count? The automated profile (32,610,000 signatures a
+   key, `2a8d5a46`) covers most high-volume signers we had in mind, and a leanSPHINCS prefix fits
+   100,000 where no LMS set does (§2, §3).
 5. **Recovery races (G5).** We stopped a race from costing recovery leaves by signing a
    digest without the nonce or the fees (§5.2). The race itself remains: the holder of the old
    key can still delay a rotation by taking nonces first. Is there an expected way for a
@@ -357,4 +431,10 @@ These are outside EIP-8141. Answer them only if they are in your area.
 - **Witness-first.** Is writing the witnesses before the primary worth the change to the
   implementation, given it helps only while A-MONO holds (`tla/README.md` §15)?
 - **State growth.** The state file grows with every signature (§5.3). What bounded-state
-  designs have you seen work for LMS or XMSS signers?
+  designs have you seen work for LMS or XMSS signers? EIP-8310 (Draft, "Post-Quantum Keystore
+  for Stateful Keys", at `104f9902`) keeps a high-water mark, makes commit-before-sign normative
+  (our requirement 1), and offers disjoint reserved leaf ranges and a counter mode with a
+  dedicated store. It is written for validator keys, not accounts. PQAA's store adds witness
+  replicas under A-MONO, detection of Equivocation with an opt-in burn, and the fixes from our
+  G1–G5 review findings (§5.1, §5.4). Is a high-water mark plus reserved ranges what you would
+  expect an account signer to adopt?

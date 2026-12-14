@@ -1,0 +1,7 @@
+proof_limit,sender_frame,proof_bytes,frame_rlp_lengths,frame_rlp_total,floor_arith,prefix_declared,status,error,proof_frame_gas,verify_status,verify_gas,sender_status,sender_gas,tx_gas,floor_binds
+21200,transfer,5682,5781/14/34,5829,385056,27200,rejected,[TransactionException.TYPE_6_INVALID_FRAME_EXECUTION] Failed transaction: FrameTransactionExecutionError('proof frame claim does not hold'),,,,,,,
+21200,call68,5682,5781/14/104,5899,389536,27200,rejected,[TransactionException.TYPE_6_INVALID_FRAME_EXECUTION] Failed transaction: FrameTransactionExecutionError('proof frame claim does not hold'),,,,,,,
+21299,transfer,5682,5781/14/34,5829,385056,27299,rejected,[TransactionException.TYPE_6_INVALID_FRAME_EXECUTION] Failed transaction: FrameTransactionExecutionError('proof frame claim does not hold'),,,,,,,
+21299,call68,5682,5781/14/104,5899,389536,27299,rejected,[TransactionException.TYPE_6_INVALID_FRAME_EXECUTION] Failed transaction: FrameTransactionExecutionError('proof frame claim does not hold'),,,,,,,
+21300,transfer,5682,5781/14/34,5829,385056,27300,included,,21300,1,2242,1,3000,385056,True
+21300,call68,5682,5781/14/104,5899,389536,27300,included,,21300,1,2242,1,3000,389536,True

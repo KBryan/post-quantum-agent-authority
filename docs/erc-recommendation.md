@@ -58,8 +58,26 @@ identified in [standards-analysis.md §3](standards-analysis.md) is real, but it
    [feedback-brief.md](feedback-brief.md).
    - **Support raising `MAX_VERIFY_GAS` to `300,000` (EIPs PR #12644).** The PQAA frame account,
      run on EELS and Nethermind with identical results ([frame/README.md](../frame/README.md)),
-     costs 87–96k in `VERIFY` at W2 and 150–174k at W4. Under 100k, W2 only just fits and W4
-     does not. Under 300k both fit. Also note for EIPs PR #12617: the EIP-7976 calldata
+     costs 87–96k in `VERIFY` at W2 and 150–174k at W4 (at `dc5d5fa6`). Under 100k, W2 only just
+     fits and W4 does not. Under 300k both fit. (Nethermind admitted them at its own default
+     budget of 300,000; the EIP says 100,000, and geth, Reth and Ethrex enforce it, per the
+     description of Nethermind PR #15762, which would have lowered Nethermind's default to 100k
+     and was closed unmerged on 2026-11-10.)
+     - **The work behind 300k.** Nethermind's mempool DoS benchmark (De Angelis, Ankushin and
+       Arto, [ethresear.ch/t/26224](https://ethresear.ch/t/26224), 2026-11-06) finds 300,000
+       "a safe MAX_VERIFY_GAS, provided block import is protected": at 100 tx/s (30M gas/s) with
+       a pause of transaction validation during block import and a per-head CPU budget. Without
+       those protections, its slowest machine "brings the cap back to 100,000". The
+       privacy-applications post (mmjahanara, [ethresear.ch/t/25889](https://ethresear.ch/t/25889),
+       2026-09-02) asks for "at least 250k": a single-note spend needs 211,828 gas, and "nothing
+       fits in 100,000".
+     - **Where LMS lands** [TEST, EELS, proof frames at `d44d2fd4`; `frame/README.md`]. H10/W4's
+       prefix at the p99.99 declared limit (202,645, about 203k) fits 250k and 300k. Its worst
+       case (298,715, about 299k) fits only 300k, with little room. W1 and W2 (106,715–114,721
+       at p99.99) fit 250k and 300k but not 100k. SHA-256/192 N24/W2's p99.99 prefix
+       (86k–88k, `frame/results/eels-proof-n24-4ac9c0fd/`) fits 100k, but adopting that
+       parameter set is still the owner's decision
+       ([specs/lms-sha256-192-measurement.md](../specs/lms-sha256-192-measurement.md)). Also note for EIPs PR #12617: the EIP-7976 calldata
      floor, not verification, sets the price at W ≤ 2, so W4 is the cheaper transaction once
      it is admitted (table in [standards-analysis.md](standards-analysis.md)).
    - **Document the pattern for stateful signers.** A one-time key cannot be marked used inside
@@ -72,8 +90,9 @@ identified in [standards-analysis.md §3](standards-analysis.md) is real, but it
    - **Since `dc5d5fa6` (update, 2026-12-08; master `8f987970` on 2026-12-09 changes nothing
      here).** Master was then `d44d2fd4`. The two requests above
      stand, adjusted as follows:
-     - **`MAX_VERIFY_GAS`.** It is still `100,000`, and #12644 is still open. It now also covers
-       proof frames.
+     - **`MAX_VERIFY_GAS`.** It is still `100,000` (master `2a8d5a46`, 2026-12-13), and #12644
+       is still open. It now also covers proof frames, where the declared limit counts, so
+       nothing we measured fits 100k at p99.99 ([frame/README.md](../frame/README.md)).
      - **The stateful-signer note.** EIP-8141 now has a "leanSPHINCS Signature Limit" section,
        which says the signer counts its signatures. A note on stateful schemes belongs beside it.
        Proof frames replace the signature list (`7188434f`), so the nonce binding moves into

@@ -40,6 +40,13 @@ a VERIFY frame and one SENDER frame come to about 7,890–7,950 bytes, so roughl
 (still about 0.52 Mgas, and still arithmetic, not measured). LMS remains relevant where the signer is already stateful or
 size-constrained, and as one more data point for the cap.
 
+*Since the call (2026-12-13):* `2a8d5a46` (EIPs PR #12912, 2026-12-11) changes leanSPHINCS to a
+21,200-gas verifier with a 5,682-byte proof (36-byte public key, 5,646-byte signature) and a
+`keccak256(pk)` claim key. Measured on EELS PR #4175 (open) with the 4ac9c0fd floor, a
+leanSPHINCS transaction now costs 385,056 gas (ETH transfer) or 389,536 (68-byte call), set by
+the floor [TEST] (`frame/results/eels-leansphincs-4175/`). The H10/W4 signature is now a little
+under half the leanSPHINCS signature's size, and H10/W4's 265k is about 1.45× cheaper, not 2×.
+
 **Could the verifier be optimised to fit 100k?**
 - The cost is about 267 gas per chain hash. The floor is about 184 (warm STATICCALL plus
   SHA-256 of 55 bytes), so little headroom is left.

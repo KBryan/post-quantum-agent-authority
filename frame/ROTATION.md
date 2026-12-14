@@ -102,7 +102,9 @@ the recovery signature does not change.
 
 **Node limits.** Nethermind's mempool refuses a frame transaction whose VERIFY frames together
 budget more than `FrameTxMaxVerifyGas`, 300,000 gas by default (a propagation rule, not
-validity). A sponsored rotation must split that budget; the tests use 280,000 for the recovery
+validity). That default is Nethermind's: EIP-8141 sets `MAX_VERIFY_GAS` to 100,000, which geth,
+Reth and Ethrex enforce (description of Nethermind PR #15762; for geth, also ethereum-magicians
+#204), so these sponsored rotations would not propagate through them. A sponsored rotation must split that budget; the tests use 280,000 for the recovery
 VERIFY and 10,000 for the sponsor. The recovery VERIFY uses about 91,000 gas at H5/W2 and
 180,000 at H10/W4. An earlier run that budgeted 290,000 + 50,000 was refused by the pool while
 EELS included it.

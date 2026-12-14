@@ -108,7 +108,9 @@ On-chain facts were read from Ethereum mainnet at block ≈ 26,535,569 (Fusaka/B
 - **Public mempool: `W ≤ 4` fits under a 300,000 cap.** `MAX_VERIFY_GAS` caps the
   validation prefix's `limits.execution` plus signature validation. The EIP text at
   `dc5d5fa6` sets it to `100,000`. EIPs PR #12644 raises it to `300,000`. That PR is open,
-  with approvals from client teams, and Nethermind master already uses 300k. A PQAA frame
+  with approvals from client teams. Nethermind's pool budget defaults to 300k, its own choice:
+  Nethermind PR #15762, which would have set it to 100k, was closed unmerged on 2026-11-10, and
+  its description says geth, Reth and Ethrex refuse prefixes above 100k. A PQAA frame
   account was run on EELS and Nethermind ([frame/README.md](../frame/README.md)), with
   identical results on both. Its `VERIFY` frame, including the account's own work, cost:
 
@@ -173,8 +175,16 @@ Since then, to `4ac9c0fd` (2026-12-10):
   `FRAME_TX_INTRINSIC_COST + FLOOR_GAS_PER_BYTE × content_bytes`. `FLOOR_GAS_PER_BYTE` is 64,
   and `content_bytes` is the RLP length of every frame. Before, the floor priced only frame
   `data`, plus `FRAME_TX_PER_FRAME_COST` and `TX_VALUE_COST`, which now apply on the standard
-  side only. The proof bytes still dominate a leanSPHINCS transaction, so our estimate moves
-  from about 0.51 to about 0.52 Mgas ([feedback-brief.md](feedback-brief.md) §3).
+  side only. The proof bytes still dominate a leanSPHINCS transaction, so our estimate moved
+  from about 0.51 to about 0.52 Mgas [ARITH] (superseded below).
+
+Since then, to `2a8d5a46` (2026-12-11, the latest as of 2026-12-13): leanSPHINCS follows
+ethereum/lean-sphincs (`e03316df`). The claim key is `keccak256(pk)`, the proof is `pk` (36 bytes)
+‖ signature (5,646 bytes), the verifier costs 21,200 gas, and a key is specified for 340,000
+signatures (standard profile) or 32,610,000 (automated profile). Measured on EELS PR #4175 (open)
+with the `4ac9c0fd` floor, a leanSPHINCS transaction costs 385,056 gas (ETH transfer) or 389,536
+(68-byte call), set by the floor [TEST] ([feedback-brief.md](feedback-brief.md) §3,
+`frame/results/eels-leansphincs-4175/`).
 
 **Fork status.** The Hegotá meta EIP ([EIP-8081](https://github.com/ethereum/EIPs/blob/master/EIPS/eip-8081.md),
 last changed 2026-10-20) lists EIP-8141 as *Scheduled for Inclusion*, with no activation
@@ -182,7 +192,7 @@ dates set. That decision came before the leanSPHINCS verifier was added (`718843
 2026-12-05), so scheduling does not by itself commit Hegotá to that verifier. The consensus
 layer's post-quantum EIPs (EIP-8450 and EIP-8530, both leanXMSS) are not listed for Hegotá.
 
-Unchanged at `d44d2fd4`, `8f987970` and `4ac9c0fd`:
+Unchanged at `d44d2fd4`, `8f987970`, `4ac9c0fd` and `2a8d5a46`:
 - `MAX_VERIFY_GAS` is still `100,000`; #12644 and #12617 are still open;
 - one pending transaction per sender;
 - nonce consumption at a payment `APPROVE`;

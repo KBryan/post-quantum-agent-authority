@@ -329,13 +329,27 @@ Upstream was compared with the repository's pins on 2026-12-05. Details and quot
 | `a36836f9` | #12867 | 2026-12-09 | Verifier-defined claims and a claim/witness split |
 | `8f987970` | — | 2026-12-09 | Reverts #12867 "pending review". It is open again as #12882 |
 
+**Update, 2026-12-13.** Master is now `2a8d5a46`. Two normative changes since `8f987970`:
+
+| EIPs commit | PR | Merged | Change |
+|---|---|---|---|
+| `4ac9c0fd` | #12559 | 2026-12-10 | The EIP-7976 floor prices every encoded frame byte: `FRAME_TX_INTRINSIC_COST` (12,000) + 64 × the RLP length of all frames. Per-frame and value costs move to the standard side only |
+| `2a8d5a46` | #12912 | 2026-12-11 | leanSPHINCS follows `formal/Scheme/Spec.lean` of ethereum/lean-sphincs at `e03316df`. The claim key becomes `keccak256(pk)`; the proof is `pk` (36 bytes) ‖ signature (5,646 bytes), 5,682 bytes; gas 21,200 (830 Keccak-f permutations), up from 13,200. The "leanSPHINCS Signature Limit" section now gives 340,000 signatures (standard profile) and 32,610,000 (automated profile), where it said 2^30. The P-256 protocol verifier is removed |
+
+The `1f9cc159` row above is superseded on key, signature and gas by `2a8d5a46`. Evidence produced
+since: the proof-frame LMS measurement on EELS `forks/bogota` (`d44d2fd4`; with the `4ac9c0fd` floor
+through EELS PR #4167, merged 2026-12-11 as `8e378e1ca`) and on Nethermind `bogota-devnet-3`
+(`frame/README.md`), and one leanSPHINCS transaction on EELS PR #4175 (open) at `2a8d5a46`:
+385,056 gas for an ETH transfer, 389,536 for a 68-byte call, set by the floor [TEST]
+(`frame/results/eels-leansphincs-4175/`). Baseline B (§1) is unchanged.
+
 Still open: #12644 (`MAX_VERIFY_GAS` 100,000 → 300,000). Also open: #12845 (standard SSZ with SHA-256 tree hashes, since PR commit `7a7ed504`; Keccak-256 before it for the transaction and receipt; `Commit_A` under it is described in `authority-properties.md` §8, SPEC only) and #12882 (verifier-defined claims, resubmitting #12867).
 
 EELS: `eips/bogota/eip-8141` is still at `52ca4927`. The default branch `forks/bogota` implements proof frames (`d62ed50`, 2026-12-04; `PROOF` became mode 3 at `46827ec`, 2026-12-07) and is at `05a99ac9` as of this update. Nothing in this repository has run on it. The frame accounts read signature-list entries, so they do not run on `7188434f` or later as written (`feedback-brief.md` §2).
 
 Historical and adjacent work is pinned in `specs/specs-historical.md` (46 sources). Three are directly relevant and are cited nowhere in the repository:
 
-- **EIP-8310**, "Post-Quantum Keystore for Stateful Keys" (Draft): XMSS keystore state management and stale-state rollback;
+- **EIP-8310**, "Post-Quantum Keystore for Stateful Keys" (Draft): XMSS keystore state management and stale-state rollback (cited since 2026-12-13 in `stateful-signer-security.md` §2.2 and `feedback-brief.md`, appendix);
 - **ERC-8443**, "Quantum Bridge Shield" (Draft): LMS on the EVM, recording consumed leaves on-chain;
 - **McGrew et al.**, "State Management for Hash-Based Signatures" (IACR ePrint 2016/357).
 

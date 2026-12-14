@@ -203,8 +203,13 @@ too. **98 of 98 cases behave as expected:**
 
 Nethermind's budget is `Eip8141Constants.MaxVerifyGas = 300,000` on this branch, and
 `TxPool.FrameTxMaxVerifyGas` raises lower values to it, so a 100k budget cannot be set without a
-code change. The 100k findings above rest on the declared limits, which both clients charge
-identically. `eth_sendRawTransaction` took 2.2 ms (median; at most 10.7 ms) for
+code change. **"Admitted" above means admitted at Nethermind's 300k, not at the EIP's 100,000.**
+Nethermind PR #15762, which would have set the pool default to 100,000, was closed unmerged on
+2026-11-10; its description says the 300k default admitted prefixes "that Geth, Reth and Ethrex
+refuse". Master still defaults to 300,000 (`TxPoolConfig.DefaultFrameTxMaxVerifyGas`, `9c9ec3a26b`,
+checked 2026-12-13). geth refuses an LMS H10/W4 proof-frame transaction at 100k (ethereum-magicians
+#204, geth `hegota-devnet-0`). The 100k findings above rest on the declared limits, which both
+clients charge identically. `eth_sendRawTransaction` took 2.2 ms (median; at most 10.7 ms) for
 the 90 measured transactions, round trip (the first transaction sent, the control, took 156 ms), on an Apple-silicon Mac in Docker: an indication, not a benchmark.
 
 ### Cross-client (Nethermind vs EELS)
@@ -217,7 +222,8 @@ the 90 measured transactions, round trip (the first transaction sent, the contro
   pool, because the account's cap check reverted its VERIFY frame (`STRATEGY_B.md`).
 - **H5/W8 refused by the pool**: with a VERIFY limit of 1.6M it would execute, but the pool
   refused it with `frame transaction validation prefix exceeds the node verification budget`.
-  Nethermind's `MAX_VERIFY_GAS` is 300,000, following EIPs PR #12644, which is still open.
+  Nethermind's pool budget is 300,000 by default, Nethermind's own choice (EIPs PR #12644, which
+  would make it the EIP's value, is still open; the EIP says 100,000, which other clients enforce).
 - **Out-of-range `q` refused by the pool**: `frame transaction validation-prefix simulation failed,
   validation prefix frame reverted`.
 - **The account named as payer for another sender (M1) refused by the pool**: same error. The
@@ -415,6 +421,7 @@ git clone -b eips/bogota/eip-8141 https://github.com/ethereum/execution-specs ee
 (cd eels && uvx uv@latest sync)              # EELS needs uv >= 0.13.4
 eels/.venv/bin/python frame/eels_run.py      # writes frame/results/eels-*.csv
 eels/.venv/bin/python frame/eels_proof.py --n24 --results DIR   # SHA-256/192 LMS, test-only (results/eels-proof-n24-4ac9c0fd/)
+<eels PR #4175>/.venv/bin/python frame/eels_leansphincs.py --results DIR   # one leanSPHINCS transaction at EIP-8141 2a8d5a46 (results/eels-leansphincs-4175/)
 eels/.venv/bin/python frame/eels_run.py --negative-only   # admissibility and replay cases only
 eels/.venv/bin/python frame/sighash_vectors.py   # EELS signature-hash vectors for rust/tests
 (cd rust && cargo build --release)
@@ -481,6 +488,9 @@ eels/.venv/bin/python frame/nethermind_run.py sponsor-cap # one pending tx per c
 
   As of 2026-12-09 master is `8f987970`. `1f9cc159` specifies leanSPHINCS by its leanVM crate;
   #12867 (verifier-defined claims) was merged and reverted. Neither affects anything here.
+  As of 2026-12-13 master is `2a8d5a46`: `4ac9c0fd` changes the floor (re-run above) and `2a8d5a46`
+  changes leanSPHINCS (21,200 gas, 5,682-byte proof). One leanSPHINCS transaction is measured for
+  comparison (`results/eels-leansphincs-4175/`: 385,056 gas, set by the floor).
 
   EELS `forks/bogota` implements proof frames. Only the LMS gas measurement has been run on it
   ([LMS under proof frames](#lms-under-proof-frames-eels-forksbogota-eip-8141-d44d2fd4)). Under EIP-8250
