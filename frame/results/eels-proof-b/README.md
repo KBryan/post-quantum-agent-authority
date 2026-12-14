@@ -1,4 +1,4 @@
-# Strategy B on proof frames: cases (EELS `forks/bogota` @ `ab54779a2`)
+# Strategy B on proof frames: cases and prefixes (EELS `forks/bogota` @ `ab54779a2`)
 
 Recorded 2026-12-14 with `frame/eels_proof_b.py` (ticket 2 of `specs/proof-frame-strategy-b.md`), from
 `PqaaProofAccountB`, `PqaaProofAccount` and `LmsProofVerifier` in `frame/out` on this branch.
@@ -63,5 +63,53 @@ SENDER frame), 467 with a sponsor's proof frame, 83 with one blob hash, and 9 wi
 data. The declared VERIFY limit here is a generous 12,000; ticket 3 measures every parameter set and
 declares it tightly, since the mempool counts the declared limit.
 
-Not done here (ticket 3): the per-signature prefixes for every parameter set, against strategy A's
-p99.99 prefixes. The two rows above are single signatures, not a distribution.
+## Prefixes: exact declared limits under B against p99.99 under A (ticket 3)
+
+```sh
+<eels>/.venv/bin/python frame/eels_proof_b.py --measure --results frame/results/eels-proof-b
+```
+
+`eels-proof-b-prefix.csv`, recorded 2026-12-14 on the same EELS checkout. The samples are those of
+`eels_proof.py` (nonces 1–7 at H5, 1–8 at H10; leaf `q = K·n + n mod K`). Each transaction is signed
+once, run at a probe proof limit to find `needed`, then included **with the same bytes at exactly
+`needed`**. The VERIFY limit is in `D`, so it is fixed before signing: one calibration transaction
+gives 6,298, and a transaction declaring exactly 6,298 is included (VERIFY gas does not depend on the
+signature). Prefix = `needed` + 6,298, as the mempool counts it. Strategy A's p99.99 rows are from
+`../eels-proof-4ac9c0fd/` (prefix = p99.99 proof limit + 6,000).
+
+| LMS | Sig bytes | `needed` (B samples) | B prefix | Samples ≤ 100k [TEST] | Share ≤ 100k, estimated [ARITH] | B tx gas, exact limit [TEST] | A p99.99 prefix | A p99.99 tx gas |
+|---|---|---|---|---|---|---|---|---|
+| H5/W1 | 8,688 | 93,587–99,758 | 99,885–106,056 | 1 / 7 | 1.93% | 583,648 | 112,400 | 581,600 |
+| H5/W2 | 4,464 | 83,863–92,674 | 90,161–98,972 | 7 / 7 | **89.06%** | 313,312 | 106,715 | 311,264 |
+| H5/W4 | 2,352 | 150,315–170,340 | 156,613–176,638 | 0 / 7 | 0% | **218,918–238,943** | 200,318 | 260,568 |
+| H10/W1 | 8,848 | 97,152–102,759 | 103,450–109,057 | 0 / 8 | 0.018% | 593,888 | 114,721 | 591,840 |
+| H10/W2 | 4,624 | 84,501–93,297 | 90,799–99,595 | 8 / 8 | **72.39%** | 323,552 | 108,979 | 321,504 |
+| H10/W4 | 2,512 | 152,553–164,598 | 158,851–170,896 | 0 / 8 | 0% | **223,716–235,761** | 202,645 | 265,443–265,455 |
+
+The estimate fits `needed = a + b × chain hashes` per set on the B samples (265.9–267.4 gas per hash,
+largest residual 25–38 gas) and applies it to the seeded distribution of chain hashes that
+`eels_proof.py` uses for its p99.99 bound (200,000 digests). A signature fits when
+`a + b × hashes (+ residual) ≤ 100,000 − 6,298`; with and without the residual the shares agree to
+four decimals. With 7–8 samples per set, the measured counts are consistent with the estimates but do
+not pin them down.
+
+**What this shows:**
+- **The hypothesis holds only for W2, and only partly.** With the p99.99 margin gone, most W2
+  signatures fit 100,000 (an estimated 89% at H5, 72% at H10); W1 almost never does, and W4 never
+  does (its smallest prefix is 156,613).
+- **The share is the same as strategy A's with a 94,000 proof limit** (89% and 72%,
+  `frame/README.md`): B's budget for the proof, 100,000 − 6,298 = 93,702, is almost the same. So B
+  does not get more signatures under 100k. What changes is what happens to the others:
+  - under A, a signature that needs more than its declared limit is invalid, and its leaf is spent;
+  - under B, the wallet learns after signing whether the signature fits. One that does not is still
+    valid at any higher limit, so it can go to a node with a larger budget (Nethermind's default is
+    300,000) or directly to a builder, and the leaf is not wasted. Getting a transaction into a 100k
+    public mempool still takes another leaf when the first signature does not fit, as under A.
+- **B is cheaper where execution sets the price.** At W4, declaring exactly `needed` costs 218,918–
+  238,943 per transaction, against 260,568–265,455 for A at p99.99 (8–16% less). At W1 and W2
+  the calldata floor sets the price, and B costs exactly 2,048 gas more than A: the 32-byte cap at
+  64 gas per byte.
+- **Fee bumps cost no leaf under B** (ticket 2's cases), at either budget.
+
+Not measured: W8 (no cap discussed fits it); a node's admission of these prefixes (ticket 5, geth);
+signer-side behaviour (the Rust signer has no v3 encoder).

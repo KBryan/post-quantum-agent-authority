@@ -290,6 +290,14 @@ IMPORTANT: Execute every step in order, top to bottom.
 - Write `eels-proof-b-prefix.csv` and `frame/results/eels-proof-b/README.md` (EELS commit, EIP
   commit, commands, tables, what was not verified).
 
+- **Done 2026-12-14 (ticket 3).** `eels_proof_b.py --measure` (`frame/results/eels-proof-b/`):
+  VERIFY limit calibrated at exactly 6,298; every sample included with the same bytes at exactly
+  `needed`. Estimated share with a B prefix ≤ 100,000 [ARITH]: H5/W2 89.06%, H10/W2 72.39%, H5/W1
+  1.93%, H10/W1 0.018%, W4 0% (samples: 7/7, 8/8, 1/7, 0/8, 0/7, 0/8 [TEST]). The hypothesis holds
+  for W2 only, with the same share strategy A gets from a 94,000 limit; the difference is that a B
+  signature that does not fit stays valid at a higher limit. W4 is 8–16% cheaper than A at p99.99
+  (218,918–238,943 against 260,568–265,455); W1/W2 cost 2,048 more (the cap's calldata).
+
 ### 9. TLA+: the proof limit out of `D`
 - In `FrameSigner.tla`, add a transaction field `pl ∈ ProofLimits` (e.g. `{"lo", "hi"}`) and a
   per-leaf requirement that a claim holds only if `pl` covers it; add constants
