@@ -142,7 +142,9 @@ default budget of 300,000**, not at the EIP's limit: `TxPoolConfig.DefaultFrameT
 300,000 (still so on master `9c9ec3a26b`, checked 2026-12-13) [INSP]. Nethermind PR #15762, which
 would have set that default to 100,000, was closed unmerged on 2026-11-10. Its description says
 that with the 300k default "the node admitted and gossiped prefixes up to 300k that Geth, Reth
-and Ethrex refuse". EIPs PR #12644 (300,000) is still open.
+and Ethrex refuse". EIPs PR #12644 (300,000) is still open. Thread post #206 (2026-12-14) reports
+that the `ethpandaops/nethermind:hegota-devnet-0` image defaults the pool budget to 100,000; we have
+not checked that image.
 
 Before proof frames, at `dc5d5fa6`, one `VERIFY` frame did all the work and was charged the gas it
 used. At 100,000 (ranges are the minimum and maximum execution gas of one `VERIFY` frame, over H5
