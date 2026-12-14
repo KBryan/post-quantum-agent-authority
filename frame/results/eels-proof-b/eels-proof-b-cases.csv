@@ -1,0 +1,48 @@
+section,case,lms,expect,got,ok,error,proof_limit,max_fee,prio,tx_gas,verify_gas,needed,chain_hashes
+positive,"probe limit, max_fee = cap",H5/W2,included,included,True,,600000,100000000000000000,1,702395,6298,87838,195
+positive,max_fee = cap / 2,H5/W2,included,included,True,,600000,50000000000000000,1,702395,6298,87838,195
+positive,priority fee 7,H5/W2,included,included,True,,600000,100000000000000000,7,702395,6298,87838,195
+positive,proof limit = needed,H5/W2,included,included,True,,87838,100000000000000000,1,313312,6298,87838,195
+positive,"proof limit = needed + 1,000",H5/W2,included,included,True,,88838,100000000000000000,1,313312,6298,87838,195
+positive,proof limit = needed - 1,H5/W2,rejected,rejected,True,[TransactionException.TYPE_6_INVALID_FRAME_EXECUTION] Failed transaction: FrameTransactionExecutionError('proof frame claim does not hold'),87837,100000000000000000,1,,,,195
+positive,"proof limit = needed again, same bytes",H5/W2,included,included,True,,87838,100000000000000000,1,313312,6298,87838,195
+positive,"probe limit, max_fee = cap",H10/W4,included,included,True,,600000,100000000000000000,1,671139,6298,172578,555
+positive,max_fee = cap / 2,H10/W4,included,included,True,,600000,50000000000000000,1,671139,6298,172578,555
+positive,priority fee 7,H10/W4,included,included,True,,600000,100000000000000000,7,671139,6298,172578,555
+positive,proof limit = needed,H10/W4,included,included,True,,172578,100000000000000000,1,243717,6298,172578,555
+positive,"proof limit = needed + 1,000",H10/W4,included,included,True,,173578,100000000000000000,1,244717,6298,172578,555
+positive,proof limit = needed - 1,H10/W4,rejected,rejected,True,[TransactionException.TYPE_6_INVALID_FRAME_EXECUTION] Failed transaction: FrameTransactionExecutionError('proof frame claim does not hold'),172577,100000000000000000,1,,,,555
+positive,"proof limit = needed again, same bytes",H10/W4,included,included,True,,172578,100000000000000000,1,243717,6298,172578,555
+negative,control,H5/W2,included,included,True,,,,,702395,6298,,
+negative,max_fee = cap + 1,H5/W2,rejected,rejected,True,[TransactionException.TYPE_6_INVALID_FRAME_EXECUTION] Failed transaction: FrameTransactionExecutionError('VERIFY frame failed'),,,,,,,
+negative,SENDER execution limit changed,H5/W2,rejected,rejected,True,[TransactionException.TYPE_6_INVALID_FRAME_EXECUTION] Failed transaction: FrameTransactionExecutionError('VERIFY frame failed'),,,,,,,
+negative,"SENDER execution limit changed (control, re-signed)",H5/W2,included,included,True,,,,,702395,6298,,
+negative,SENDER state limit changed,H5/W2,rejected,rejected,True,[TransactionException.TYPE_6_INVALID_FRAME_EXECUTION] Failed transaction: FrameTransactionExecutionError('VERIFY frame failed'),,,,,,,
+negative,"SENDER state limit changed (control, re-signed)",H5/W2,included,included,True,,,,,702395,6298,,
+negative,SENDER target changed,H5/W2,rejected,rejected,True,[TransactionException.TYPE_6_INVALID_FRAME_EXECUTION] Failed transaction: FrameTransactionExecutionError('VERIFY frame failed'),,,,,,,
+negative,"SENDER target changed (control, re-signed)",H5/W2,included,included,True,,,,,702395,6298,,
+negative,SENDER value changed,H5/W2,rejected,rejected,True,[TransactionException.TYPE_6_INVALID_FRAME_EXECUTION] Failed transaction: FrameTransactionExecutionError('VERIFY frame failed'),,,,,,,
+negative,"SENDER value changed (control, re-signed)",H5/W2,included,included,True,,,,,702395,6298,,
+negative,SENDER data changed,H5/W2,rejected,rejected,True,[TransactionException.TYPE_6_INVALID_FRAME_EXECUTION] Failed transaction: FrameTransactionExecutionError('VERIFY frame failed'),,,,,,,
+negative,"SENDER data changed (control, re-signed)",H5/W2,included,included,True,,,,,702408,6307,,
+negative,VERIFY cap changed,H5/W2,rejected,rejected,True,[TransactionException.TYPE_6_INVALID_FRAME_EXECUTION] Failed transaction: FrameTransactionExecutionError('VERIFY frame failed'),,,,,,,
+negative,"VERIFY cap changed (control, re-signed)",H5/W2,included,included,True,,,,,702407,6298,,
+negative,VERIFY limit changed,H5/W2,rejected,rejected,True,[TransactionException.TYPE_6_INVALID_FRAME_EXECUTION] Failed transaction: FrameTransactionExecutionError('VERIFY frame failed'),,,,,,,
+negative,"VERIFY limit changed (control, re-signed)",H5/W2,included,included,True,,,,,702383,6298,,
+negative,frame added,H5/W2,rejected,rejected,True,[TransactionException.TYPE_6_INVALID_FRAME_EXECUTION] Failed transaction: FrameTransactionExecutionError('VERIFY frame failed'),,,,,,,
+negative,"frame added (control, re-signed)",H5/W2,included,included,True,,,,,709409,6737,,
+negative,blob hash added,H5/W2,rejected,rejected,True,[TransactionException.TYPE_6_INVALID_FRAME_EXECUTION] Failed transaction: FrameTransactionExecutionError('VERIFY frame failed'),,,,,,,
+negative,"blob hash added (control, re-signed)",H5/W2,included,included,True,,,,,702478,6381,,
+negative,proof padded by 32 bytes after signing,H5/W2,rejected,rejected,True,[TransactionException.TYPE_6_INVALID_FRAME_EXECUTION] Failed transaction: FrameTransactionExecutionError('proof frame claim does not hold'),,,,,,,
+negative,proof padded by 32 bytes and signed so (verifier refuses),H5/W2,rejected,rejected,True,[TransactionException.TYPE_6_INVALID_FRAME_EXECUTION] Failed transaction: FrameTransactionExecutionError('proof frame claim does not hold'),,,,,,,
+negative,extra proof frame to another contract verifier,H5/W2,rejected,rejected,True,[TransactionException.TYPE_6_INVALID_FRAME_EXECUTION] Failed transaction: FrameTransactionExecutionError('VERIFY frame failed'),,,,,,,
+negative,second proof frame to the stored verifier,H5/W2,rejected,rejected,True,[TransactionException.TYPE_6_INVALID_FRAME_EXECUTION] Failed transaction: FrameTransactionExecutionError('VERIFY frame failed'),,,,,,,
+negative,extra secp256k1 proof frame (sponsor claim),H5/W2,included,included,True,,,,,707961,6765,,
+negative,leaf from another window,H5/W2,rejected,rejected,True,[TransactionException.TYPE_6_INVALID_FRAME_EXECUTION] Failed transaction: FrameTransactionExecutionError('proof frame claim does not hold'),,,,,,,
+negative,valid claim for another nonce,H5/W2,rejected,rejected,True,[TransactionException.TYPE_6_INVALID_FRAME_EXECUTION] Failed transaction: FrameTransactionExecutionError('VERIFY frame failed'),,,,,,,
+negative,corrupted signature,H5/W2,rejected,rejected,True,[TransactionException.TYPE_6_INVALID_FRAME_EXECUTION] Failed transaction: FrameTransactionExecutionError('proof frame claim does not hold'),,,,,,,
+negative,"signed for one account, sent from another with the same key",H5/W2,rejected,rejected,True,[TransactionException.TYPE_6_INVALID_FRAME_EXECUTION] Failed transaction: FrameTransactionExecutionError('VERIFY frame failed'),,,,,,,
+negative,sent on chain id 2,H5/W2,rejected,rejected,True,[TransactionException.INVALID_CHAINID] Failed transaction: WrongChainIdError('expected chain_id `1` but got `2`'),,,,,,,
+negative,strategy-A claim on PqaaProofAccountB,H5/W2,rejected,rejected,True,[TransactionException.TYPE_6_INVALID_FRAME_EXECUTION] Failed transaction: FrameTransactionExecutionError('VERIFY frame failed'),,,,,,,
+negative,v3 claim on PqaaProofAccount,H5/W2,rejected,rejected,True,[TransactionException.TYPE_6_INVALID_FRAME_EXECUTION] Failed transaction: FrameTransactionExecutionError('VERIFY frame failed'),,,,,,,
+negative,strategy-A claim on PqaaProofAccount (control),H5/W2,included,included,True,,,,,311264,4529,,

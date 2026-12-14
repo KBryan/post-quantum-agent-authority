@@ -272,6 +272,12 @@ IMPORTANT: Execute every step in order, top to bottom.
   rule alone. Include the cross-strategy pair (I4) on `PqaaProofAccount` and `PqaaProofAccountB`.
 - Write `eels-proof-b-cases.csv` (case, expect, got, error, tx gas).
 
+- **Done 2026-12-14 (ticket 2).** Steps 3–7: `PqaaProofAccountB` (477 bytes) builds without
+  changing any existing bytecode; `frame/eels_proof_b.py` runs 47 cases on EELS `ab54779a2`, all as
+  expected (`frame/results/eels-proof-b/`). Two findings for later tickets: the B VERIFY frame uses
+  6,298 gas with three frames (A: 4,529); and `LmsProofVerifier` already refuses a padded proof,
+  so the padding refusal comes from the verifier before `D`'s length word is reached.
+
 ### 8. Measurement: exact-declared prefixes under B against A
 - For H5/H10 × W1/W2/W4 (7 signatures per H5 row, 8 per H10 row, the samples of `eels_proof.py`),
   record `needed`, the VERIFY gas and declared VERIFY limit of the B account, prefix = `needed` +
