@@ -54,8 +54,61 @@ every 10 epochs.
 
 ## 3. Results
 
-To be filled after the runs.
+| Commit | Holds | Raw output |
+|---|---|---|
+| `a2102ff` | `scripts/research/targeted.py` and `test_targeted.py` (3 tests; 67 in the directory, all passing) | `results/2026-12-16-a2102ff/target-episode-rate/` (`eh.json`, `eh.txt`, `COMMANDS.md`; about 1.8 minutes) |
+
+100 trials per configuration, cap 20,000 epochs, checked every 10.
+
+| | `p_r` | `p_t` | Target exclusion | Predicted | Median epochs | Range | Identified | Identified with `T` never excluded |
+|---|---|---|---|---|---|---|---|---|
+| A | 0 | 0.99 | Normal | about 990 | **710** | 20–1,120 | 100 | 90 |
+| B | 0.99 | 0 | Normal | about 711 | **730** | 410–1,160 | 100 | 0 |
+| C | 0.99 | 0.99 | Normal | about 3,466 + (4,405 before) | **3,735** | 70–19,950 | 95 | 0 |
+| D | 0 | — | Never | about 990 | **725** | 510–1,220 | 100 | **100** |
+| E | 0.99 | 0 | Suppressed to 2,000 | 2,000–3,067 | **2,690** | 2,360–3,140 | 100 | 0 |
+
+### 3.1 Hypotheses
+
+| ID | Result | Verdict |
+|---|---|---|
+| EH1 | A: 710, a factor of 1.39 below 990, and under half of C's 3,735 | **Holds** |
+| EH2 | B: 730 against 711 | **Holds** |
+| EH3 | C: 3,735 against 4,405, 15% lower | **Holds** |
+| EH4 | D: all 100 identified with `T` never excluded; 725 against 990, a factor of 1.37 | **Holds** |
+| EH5 | E: earliest identification at 2,360, after `W`; median 2,690, inside 2,000–3,067 | **Holds** |
+
+The elimination channel is faster than its estimate (710 and 725 against 990), by about the same
+factor of 1.4 that `non-checker-exclusion-study.md` XH7 found for its first estimate. The estimate
+counts only clean eliminations, and partial evidence from other epochs also helps.
 
 ## 4. What this means
 
-To be filled after the runs.
+1. **Identification takes about as long as the faster of two channels.** Rivals' fresh episodes rule
+   them out one by one. The target's own exclusions count against everyone present. When either
+   is fast, identification is fast (A, B, D: 710–730 epochs). Only when both are slow is it slow
+   (C: 3,735).
+2. **The earlier reading needs correcting.** `fresh-exclusions-study.md` found that identification
+   always came after the target's first exclusion, and suggested that this wait is the bottleneck.
+   That is true only when the rivals persist too, as in its experiment, where everyone shared one
+   `p`. In D the target is **never** excluded and is still identified in every trial. The earlier
+   observation was incidental: with fresh exclusions, the target is excluded early anyway.
+3. **A principal's own reliability does not protect it.** A principal that is never offline is
+   identified as fast as any other (D), through its rivals' exclusions: each time a rival is absent
+   while the behaviour appears, that rival is cleared. What protects a target is that **the whole
+   population's** exclusion episodes are rare, in particular those of the principals it hides
+   among.
+4. **For a deployment:** the leak from exclusion is set by the rate at which exclusion episodes
+   begin across the population, `s(1 − p)`, and not by any single principal's behaviour.
+   `heavy-correlated-outages-study.md` found that shared, heavy-tailed outages with light-tailed
+   individual ones never let the target be identified. That fits: there, individuals were never
+   excluded alone, so neither channel could single out a member of a group.
+
+### Limits
+
+- **A Markov exclusion model**, independent across principals, one `s` and `N`, a perfect behaviour
+  signal.
+- **The two-channel estimates** are approximate: the elimination estimate is about 1.4 times
+  pessimistic here.
+- **This study tests the account at its extremes** (`p` of 0 and 0.99); intermediate mixtures of
+  target and rival persistence were not run.

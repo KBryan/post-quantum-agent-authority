@@ -1,0 +1,61 @@
+{
+ "N": 1000,
+ "s": 0.02,
+ "configs": {
+  "A": {
+   "p_r": 0.0,
+   "p_t": 0.99,
+   "W": null,
+   "trials": 100,
+   "identified": 100,
+   "median_epochs": 710.0,
+   "min_epochs": 20,
+   "max_epochs": 1120,
+   "identified_with_target_never_excluded": 90
+  },
+  "B": {
+   "p_r": 0.99,
+   "p_t": 0.0,
+   "W": null,
+   "trials": 100,
+   "identified": 100,
+   "median_epochs": 730.0,
+   "min_epochs": 410,
+   "max_epochs": 1160,
+   "identified_with_target_never_excluded": 0
+  },
+  "C": {
+   "p_r": 0.99,
+   "p_t": 0.99,
+   "W": null,
+   "trials": 100,
+   "identified": 95,
+   "median_epochs": 3735.0,
+   "min_epochs": 70,
+   "max_epochs": 19950,
+   "identified_with_target_never_excluded": 0
+  },
+  "D": {
+   "p_r": 0.0,
+   "p_t": 0.0,
+   "W": "inf",
+   "trials": 100,
+   "identified": 100,
+   "median_epochs": 725.0,
+   "min_epochs": 510,
+   "max_epochs": 1220,
+   "identified_with_target_never_excluded": 100
+  },
+  "E": {
+   "p_r": 0.99,
+   "p_t": 0.0,
+   "W": "2000",
+   "trials": 100,
+   "identified": 100,
+   "median_epochs": 2690.0,
+   "min_epochs": 2360,
+   "max_epochs": 3140,
+   "identified_with_target_never_excluded": 0
+  }
+ }
+}

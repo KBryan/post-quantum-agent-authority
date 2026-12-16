@@ -41,6 +41,7 @@ it supports an existing ledger claim (§4).
 | [rerun-identification-study.md](rerun-identification-study.md) | Follow-up to the heavy correlated outages study | Counting re-run exclusions speeds identification in proportion to the extra exclusions (up to 2 times here); the provider-heavy case is still never identified |
 | [n1000-identification-study.md](n1000-identification-study.md) | Follow-up to the re-run identification study | At `N = 1,000`, re-runs speed identification 2.4 to 5.5 times, in proportion to the extra exclusions; persistent heavy-tailed outages slow it, because most exclusions repeat |
 | [fresh-exclusions-study.md](fresh-exclusions-study.md) | Follow-up to the N = 1,000 study | At fixed excluded share, persistence slows identification 7.6 times at 99% repeats, between the two accounts tested; post hoc, the wait for the target's own first exclusion is the bottleneck |
+| [target-episode-rate-study.md](target-episode-rate-study.md) | Follow-up to the fresh exclusions study | Identification takes as long as the faster of rival elimination and the target's own absences; a target that is never excluded is still identified through its rivals' exclusions |
 
 ## Relation to the research mandate
 
