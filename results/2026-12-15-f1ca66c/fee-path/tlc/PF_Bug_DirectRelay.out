@@ -1,0 +1,64 @@
+TLC2 Version 2026.12.06.191047 (rev: 5073dc5)
+Running breadth-first search Model-Checking with fp 118 and seed 2236678735669256133 with 2 workers on 15 cores with 2731MB heap and 64MB offheap memory [pid: 63838] (Mac OS X 26.6.2 aarch64, Homebrew 17.0.21.1 64bit, MSBDiskFPSet, DiskStateQueue).
+Parsing file /Users/archimedes/Documents/GitHub/post-quantum-agent-authority/tla/privacy/PrivacyFee.tla
+Parsing file /private/var/folders/j2/1d889q1n46x2bn9n3htbj15m0000gn/T/tlc-4251738618650448698/Naturals.tla (jar:file:/Users/archimedes/Documents/GitHub/post-quantum-agent-authority/tla/tla2tools.jar!/tla2sany/StandardModules/Naturals.tla)
+Parsing file /private/var/folders/j2/1d889q1n46x2bn9n3htbj15m0000gn/T/tlc-4251738618650448698/Sequences.tla (jar:file:/Users/archimedes/Documents/GitHub/post-quantum-agent-authority/tla/tla2tools.jar!/tla2sany/StandardModules/Sequences.tla)
+Semantic processing of module Naturals
+Semantic processing of module Sequences
+Semantic processing of module PrivacyFee
+Linting of module PrivacyFee
+Starting... (2026-12-15 21:00:51)
+Computing initial states...
+Finished computing initial states: 1 distinct state generated at 2026-12-15 21:00:51.
+Error: Invariant ObsEqual is violated.
+Error: The behavior up to this point is:
+State 1: <Initial predicate>
+/\ published = FALSE
+/\ requests = <<0, 0>>
+/\ served = [A |-> <<0, 0>>, B |-> <<0, 0>>]
+/\ billed = {}
+/\ obs = [A |-> <<>>, B |-> <<>>]
+
+State 2: <Bill("s1") line 81, col 3 to line 84, col 46 of module PrivacyFee>
+/\ published = FALSE
+/\ requests = <<0, 0>>
+/\ served = [A |-> <<0, 0>>, B |-> <<0, 0>>]
+/\ billed = {"s1"}
+/\ obs = [A |-> <<<<"bill", "s1", 1>>>>, B |-> <<<<"bill", "s1", 1>>>>]
+
+State 3: <Bill("s2") line 81, col 3 to line 84, col 46 of module PrivacyFee>
+/\ published = FALSE
+/\ requests = <<0, 0>>
+/\ served = [A |-> <<0, 0>>, B |-> <<0, 0>>]
+/\ billed = {"s1", "s2"}
+/\ obs = [ A |-> <<<<"bill", "s1", 1>>, <<"bill", "s2", 1>>>>,
+  B |-> <<<<"bill", "s1", 1>>, <<"bill", "s2", 1>>>> ]
+
+State 4: <Publish line 88, col 3 to line 92, col 43 of module PrivacyFee>
+/\ published = TRUE
+/\ requests = <<0, 0>>
+/\ served = [A |-> <<0, 0>>, B |-> <<0, 0>>]
+/\ billed = {"s1", "s2"}
+/\ obs = [ A |-> <<<<"bill", "s1", 1>>, <<"bill", "s2", 1>>, <<"roster", {1, 2}>>>>,
+  B |-> <<<<"bill", "s1", 1>>, <<"bill", "s2", 1>>, <<"roster", {1, 2}>>>> ]
+
+State 5: <Request(1) line 97, col 3 to line 107, col 36 of module PrivacyFee>
+/\ published = TRUE
+/\ requests = <<1, 0>>
+/\ served = [A |-> <<1, 0>>, B |-> <<1, 0>>]
+/\ billed = {"s1", "s2"}
+/\ obs = [ A |->
+      << <<"bill", "s1", 1>>,
+         <<"bill", "s2", 1>>,
+         <<"roster", {1, 2}>>,
+         <<"act", 1, "issuer", "s1", "none">> >>,
+  B |->
+      << <<"bill", "s1", 1>>,
+         <<"bill", "s2", 1>>,
+         <<"roster", {1, 2}>>,
+         <<"act", 1, "issuer", "s2", "none">> >> ]
+
+9 states generated, 9 distinct states found, 0 states left on queue.
+The depth of the complete state graph search is 5.
+Finished in 00s at (2026-12-15 21:00:51)
+exit=12 wall=0s

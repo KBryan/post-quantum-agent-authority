@@ -87,4 +87,92 @@ FP1 and FP2 reuse the roster.
 
 ## 4. Results
 
-Filled in after the runs.
+TLC runs at `f1ca66c` (TLC 2026.12.06 rev 5073dc5, OpenJDK 17). Raw output is in
+`results/2026-12-15-f1ca66c/fee-path/tlc/`. Bounds: 2 principals, 2 pseudonyms, at most 2 requests
+per pseudonym. The bound is tiny, and the model encodes its observation function directly. The
+checks confirm which conditions are needed within it; the argument for why they suffice is the
+reasoning in §5, not the state count.
+
+| Configuration | Expected | Observed | Distinct states | Shortest trace |
+|---|---|---|---|---|
+| `PF_Safe` | `TypeOK` and `ObsEqual` hold | Hold | 43 | — |
+| `PF_Can_ActBoth` | Canary reached: both pseudonyms are served | Violated | 15 | — |
+| `PF_Can_Refuse` | Canary reached: a quota refusal happens, and is equal in both copies | Violated | 13 | — |
+| `PF_Bug_Tiered` | `ObsEqual` violated | Violated | 13 | Bill both, publish, two requests for pseudonym 1: the second is refused in A (its owner bought 1 use) and served in B (its owner bought 2) |
+| `PF_Bug_PerActionBilling` | Violated | Violated | 9 | The first served action charges its owner |
+| `PF_Bug_DirectRelay` | Violated | Violated | 9 | The first request arrives from its owner's endpoint |
+| `PF_Bug_OwnerPays` | Violated | Violated | 9 | The first served action is paid by its owner |
+
+### Hypotheses
+
+| ID | Verdict | Evidence |
+|---|---|---|
+| FH1 | **Holds (bounded)** | [MC] `PF_Safe` |
+| FH2 | **Holds**: tiers link through quota behaviour even when the bill itself is identical in both copies | [MC] `PF_Bug_Tiered` |
+| FH3 | **Holds** | [MC] `PF_Bug_PerActionBilling` |
+| FH4 | **Holds** | [MC] `PF_Bug_DirectRelay` |
+| FH5 | **Holds** (S16 reproduced) | [MC] `PF_Bug_OwnerPays` |
+| FH6 | **Holds.** `execute` is not `payable`, and sends `r.value` from the account's own balance (`PQAuthorityAccount.sol:189`). ERC-8001 moves no value. Gas sponsorship covers pseudonymous ERC-8001 participation, which is value-free, but not value transfers | [INSP] |
+| FH7 | **Holds on the recorded evidence.** A contract sponsor cannot read state during validation, so it cannot check the roster or a quota on chain, and must rely on a per-transaction issuer signature. A shared contract sponsor admits one pending transaction on Nethermind. An EOA sponsor avoids the cap but is a classical key. FP2 gives no privacy over FP1, and loses throughput unless its sponsor is an EOA | [INSP] of the [TEST] results in `frame/ROTATION.md:113-140` |
+
+## 5. Answer to PA-FEE
+
+**Gas, yes. Value, no.**
+
+A roster pseudonym's gas can be paid without linking it to its principal, with no new cryptography
+and no protocol change, by FP1: **roster-entitled issuer relaying**. It rests on the assumptions CP1
+already needs (one honest mix and at least two principals per batch) plus four rules. Each rule is
+necessary: breaking any one of them gives a counterexample.
+
+| Rule | Broken by |
+|---|---|
+| R1. Bill every principal the same amount, at application time, never per action | `PF_Bug_Tiered`, `PF_Bug_PerActionBilling` |
+| R2. Give every pseudonym the same quota per epoch | `PF_Bug_Tiered` |
+| R3. Send requests to the relayer through the cascade, and return the transaction hash or a refusal by a Chaum return address, never directly | `PF_Bug_DirectRelay` |
+| R4. The issuer's relayer is the only payer for every pseudonym in its roster | `PF_Bug_OwnerPays` |
+
+**Does it reintroduce a trusted linker?** Not beyond the roster. The issuer holds both ends: it
+identifies and bills `P`, and it relays every request from `ψ`. But linking them needs one of three
+things:
+
+- breaking the roster's mix (PA-HONEST-MIX, PA-BATCH);
+- a side channel that R1–R3 forbid;
+- timing correlation, which is public anyway (threat model §6.4).
+
+So the brief's stopping rule is not triggered. There is one caveat: the issuer is the colluder with
+the most to gain. Its view is the worst case of PADV-COL, and every weakening of R1–R4 shows up
+there first.
+
+**What FP1 does to liveness and cost:**
+
+- **Censorship.** The issuer can refuse to relay, but it cannot tell whose pseudonym it is refusing.
+  It can censor by behaviour, not by principal. A pseudonym's fallback relayer is anyone, at the
+  price of a fee path that may link (FP0).
+- **Authority is untouched.** The relayer holds no authority (R-SEP; `threat-model.md:183-189`).
+- **Exposure is bounded.** The issuer's spend per pseudonym per epoch is at most the registration
+  cost (≈ 4.40 Mgas, `arch-b-gas-study.md` §4.2) plus the quota times the largest gas cost of one
+  operation. With a uniform fee that covers this worst case, unused quota is the issuer's margin.
+  Griefing (operations that pass simulation and then revert) is bounded by the same quota.
+- **Quantum.** The relayer's key is ECDSA: liveness and the relayer's own funds only
+  (`quantum-dependencies.md` §4). It does not touch authority, and it does not touch the
+  pseudonym–principal link.
+
+**What stays open:**
+
+1. **Value.** A pseudonym that must send value needs value it cannot get through FP1 (FH6). That
+   needs FP4 or FP5, which this study did not review.
+2. **Billing on chain.** If `P` pays the issuer from its own address, it is public that `P` belongs
+   to the issuer's population in that epoch. Off-chain or batched billing avoids that.
+3. **A post-quantum EIP-8141 sponsor.** The recorded sponsors decide by secp256k1 or P256
+   signatures. Whether a post-quantum authoriser is possible within the frame signature schemes is
+   not recorded here.
+4. **Bounds.** More principals, several epochs and request timing are not modelled.
+
+## 6. Effect on the brief
+
+PA-FEE moves from "unsolved" to **"solved for gas, under R1–R4 and the existing CP1 assumptions;
+open for value"**. The go/no-go is unchanged:
+
+- no implementation;
+- the conditional go for architecture B stands, and its stopping rule is not triggered for gas;
+- item (c), the larger privacy-model bounds, remains.
