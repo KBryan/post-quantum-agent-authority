@@ -25,6 +25,7 @@ it supports an existing ledger claim (§4).
 | `tla/privacy/` | 5 | TLA+ models: authority safety and a bounded self-composition of observations |
 | [privacy-architecture-assessment.md](privacy-architecture-assessment.md) | 6 | Architectures A, B and C against the current contracts |
 | [chaum-pqaa-research-brief.md](chaum-pqaa-research-brief.md) | 7 | Final brief and go/no-go recommendation |
+| [arch-b-gas-study.md](arch-b-gas-study.md) | Follow-up (a) | Gas cost of architecture B, measured with an ENS stand-in (`contracts/test/ArchBGasStudy.t.sol`) |
 
 ## Relation to the research mandate
 
