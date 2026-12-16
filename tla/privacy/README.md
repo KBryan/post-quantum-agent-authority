@@ -172,9 +172,42 @@ distinguishers.
 The full table is in the study, §3. Raw output is in
 `results/2026-12-15-b1fa6b3/privacy-epochs/tlc/`.
 
+## `PrivacyRoster.tla`: roster formation with cover (`docs/research/cover-check-study.md`)
+
+This module models one epoch of registration through the cascade, the path that
+`PrivateAuthority.tla`'s `Admit(p, k)` abstracts away:
+
+| Element | Behaviour |
+|---|---|
+| Applicants | Every principal applies, with a real letter or a dummy |
+| Corrupt mix | May replace any final item with an adversary key |
+| Issuer | Checks `entries + dummies = accepted`, then signs |
+| Senders | Check their own final item during a window, and publish a receipt on a mismatch |
+| Verifier | Installs the roster only when the window closes clean |
+
+Receipts are idealised as sound, as the Rust drop-proof tests exercise.
+
+Results at `bad57f2` (raw output in `results/2026-12-15-bad57f2/cover-check/tlc/`):
+
+| Configuration | Expected | Observed | Distinct states | Trace length |
+|---|---|---|---|---|
+| `PR_Safe` | Holds | Holds | 1,190 (depth 14) | — |
+| `PR_Safe_HonestNoChecks` | Holds | Holds | 78 | — |
+| `PR_Can_CoverInstall` | Canary violated | Violated | 1,078 | 12 |
+| `PR_Can_Discard` | Canary violated | Violated | 1,034 | 12 |
+| `PR_Bug_NoCoverCheck` | `RosterSound` violated | Violated | 502 | 9 |
+| `PR_Bug_NoRealCheck` | `RosterSound` violated | Violated | 315 | 9 |
+| `PR_Bug_InstallEarly` | `SybilNeverActs` violated | Violated | 294 | 9 |
+| `PR_Bug_ShortWindow` | `RosterSound` violated | Violated | 320 | 9 |
+
+The bound is 3 principals and 2 adversary keys. In each run every principal chooses real or cover
+nondeterministically.
+
 ## Not modelled
 
-- Timing beyond the order of events. Long-term intersection across epochs. Dummy traffic.
+- Timing beyond the order of events. Long-term intersection across epochs: see
+  `docs/research/intersection-study.md`, which uses Monte Carlo, not TLC. Dummy traffic's privacy
+  effect, as opposed to its integrity in `PrivacyRoster.tla`.
 - More than two honest principals, more than one pseudonym each, or more than one epoch in the
   cascade model.
 - Return addresses. Their single-use rule is covered by the Rust tests only.

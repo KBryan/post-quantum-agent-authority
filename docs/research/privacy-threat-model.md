@@ -169,6 +169,28 @@ and no privacy component can create or alter authority.
 - the verifier skips the roster check;
 - rotation to a new pseudonym without the issuer.
 
+*Amended 2026-12-15 (`cover-check-study.md`).* On the registration path, condition 1 also depends on
+sender inclusion checks. A registration letter carries a pseudonym key that nobody has signed, so a
+corrupt mix can replace one letter's key with its own and keep the issuer's count (S21, S22). The
+issuer then signs a roster containing that key.
+
+`PA_Safe` does not see this, because its `Admit(p, k)` abstracts the cascade out of registration.
+`PrivacyRoster.tla` models the path. CP3 holds there (bound in the study) only under all three of
+these conditions:
+
+- every sender checks its own final item: PA-REG-CHECK for real letters, PA-COVER-CHECK for dummies;
+- the check window stays open until every sender has checked;
+- the roster is installed only after the window closes with no receipt.
+
+Further failure conditions:
+
+- a sender of either kind does not check;
+- the window closes before every sender has checked;
+- the roster is installed before the window closes (S23).
+
+A corrupt mix can still force a roster to be discarded and the epoch re-run. That costs liveness,
+not authority, which is consistent with R-SEP.
+
 ### CP4 — Revocation correctness (safety, with stated latency)
 
 **Claim.** After a principal `P` is revoked at epoch `e`, no pseudonym of `P` has an action accepted
@@ -362,6 +384,9 @@ PA-BATCH:** each roster batch contains at least two honest principals, and prefe
 | S18 | A replay of the target's own item fills the batch threshold | CP1, CP2 | Found by TLA+ `PCU_Bug_NMinusOne` (shortest trace `Submit`, `Replay`, `Fire`): a threshold must count distinct accepted items. The Rust mix processes whatever batch it is given and has no threshold, so this is not tested there |
 | S19 | A mix splits one epoch's registrations across several batches, so the challenge pair sit in different batches | CP1 | TLA+ `PE_Bug_SplitBatch`, `PE_Bug_SplitBatch_NoneCorrupt` (found 2026-12-15). The rule is one batch per mix per epoch |
 | S20 | A mix empties its replay cache at the epoch boundary without changing its key, so an earlier epoch's item is replayed and its old pseudonym re-emerges | CP1, CP5 | TLA+ `PE_Bug_ResetWithoutRotate`, which also violates with every mix honest. The prototype empties the cache only in `Mix::rotate`, and binds the epoch into each layer's associated data ([TEST] `old_epoch_item_does_not_open_after_rotation`) |
+| S21 | A corrupt mix replaces a **dummy** letter's final item with its own pseudonym key. The count `entries + dummies = accepted` still holds, and the issuer signs the Sybil | CP3 | Rust `replaced_dummy_passes_the_count_but_its_sender_proves_it` (attack succeeds against the issuer; the receipt proves it). TLA+ `PR_Bug_NoCoverCheck`. Defence: PA-COVER-CHECK |
+| S22 | A corrupt mix replaces a **real** registration letter's key with its own. This is not specific to cover and was not modelled before 2026-12-15 | CP3 | TLA+ `PR_Bug_NoRealCheck`. Defence: PA-REG-CHECK |
+| S23 | The verifier installs a roster before the check window closes, or the window closes before every sender has checked | CP3 | TLA+ `PR_Bug_InstallEarly` (the Sybil acts before the receipt), `PR_Bug_ShortWindow` |
 
 ## 8. Status of the candidate properties
 
@@ -382,3 +407,6 @@ All are [ASSUMED].
 | PA-FEE | The pseudonym's fee path is unlinkable to its principal |
 | PA-PQ | ML-KEM-768 is IND-CCA2, ChaCha20-Poly1305 is a secure AEAD, and HKDF-SHA-256 is a secure KDF, against a quantum adversary |
 | PA-NOLEAK-NET | The principal's own network behaviour (timing, endpoints, RPC queries) does not link it to its pseudonym |
+| PA-REG-CHECK | *Added 2026-12-15 (S22).* Every principal that registers a real pseudonym checks, within the roster's check window, that its key is in the last mix's signed output list, and publishes a receipt (`proves_drop`) if it is not |
+| PA-COVER-CHECK | *Added 2026-12-15 (S21).* Every principal that sends a dummy letter checks, within the check window, that its own final item is in the last mix's signed output list, and publishes a receipt if it is not. A dummy's sender has nothing on the roster to look for, so this check is the only way a replaced dummy is detected. Publishing a receipt reveals that the sender was a cover sender in that epoch. The roster is discarded anyway, so the leak is confined to that discarded epoch |
+| PA-WINDOW | *Added 2026-12-15 (S23).* The verifier installs a roster only after a check window that stays open until every sender has checked, and only if no valid receipt was published. A sender that is offline for the whole window counts as not checking |

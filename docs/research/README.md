@@ -30,6 +30,7 @@ it supports an existing ledger claim (§4).
 | [privacy-epochs-study.md](privacy-epochs-study.md) | Follow-up (c) | Three principals and two epochs: single-batch rule, cross-epoch replay; model `tla/privacy/PrivacyEpochs.tla` |
 | [intersection-study.md](intersection-study.md) | Follow-up to (c) | Many-epoch intersection and behavioural linkage, by exact Bayesian Monte Carlo (`scripts/research/intersection.py`) |
 | [cover-cost-study.md](cover-cost-study.md) | Follow-up to the intersection study | Dummy-letter cover: no extra on-chain cost; every cover sender must check inclusion (PA-COVER-CHECK) |
+| [cover-check-study.md](cover-check-study.md) | Follow-up to the cover study | PA-COVER-CHECK, PA-REG-CHECK and PA-WINDOW; TLA+ `PrivacyRoster.tla`. A corrupt mix can plant a Sybil through any registration letter unless every sender checks before the roster is installed |
 
 ## Relation to the research mandate
 

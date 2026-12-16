@@ -63,4 +63,78 @@ This is the property that the Rust tests `dropped_item_is_provable_with_receipt`
 
 ## 4. Results
 
-Filled in after the runs.
+The model was committed at `bad57f2` and run there, with TLC 2026.12.06 (rev `5073dc5`) on
+OpenJDK 17. Raw output is in `results/2026-12-15-bad57f2/cover-check/tlc/`, and the table is in
+`tla/privacy/README.md`. Every run finished in about a second.
+
+### 4.1 Modelling errors found and fixed before the recorded runs
+
+1. **A sentinel type error.** A string sentinel was compared with tuple contents, and TLC stopped
+   with an exception. Fixed with a tuple sentinel, as in the epochs study.
+2. **The first safe design was wrong.** The window could close before any sender had checked.
+   - TLC returned a 9-step trace in `PR_Safe`: a real letter replaced, the issuer signs, the window
+     closes, the Sybil is installed.
+   - **This falsified KH1 as I first modelled it**, and it is a genuine finding, not an artefact:
+     the check has a timing part.
+   - The design now waits until every sender has checked, and `PR_Bug_ShortWindow` is the control
+     that keeps the old behaviour. The threat model records this as **PA-WINDOW**.
+3. **An editing slip made the safe run vacuous.** A bulk edit added `checked` to `Check`'s own
+   `UNCHANGED` list, so `Check` could never fire.
+   - It was caught because both canaries then held.
+   - Fixed before the commit. The recorded canaries are violated, as they must be.
+
+### 4.2 Hypotheses
+
+| ID | Result | Verdict |
+|---|---|---|
+| KH1 | `PR_Safe` holds: 1,190 distinct states, depth 14, a corrupt mix and both checks | **Holds, with the window condition** (see §4.1, item 2) |
+| KH2 | `PR_Bug_NoCoverCheck`: violated in 9 steps. Every principal sends a dummy, `p1`'s is replaced with `a1`, and `a1` is installed | **Holds** |
+| KH3 | `PR_Bug_NoRealCheck`: violated in 9 steps | **Holds.** The exposure predates the cover study |
+| KH4 | `PR_Bug_InstallEarly`: `Act(a1)` happens in step 9, before any check | **Holds** |
+| KH5 | `NoFalseDiscard` holds in `PR_Safe` | **Holds** (it rests on the idealised receipts, tested in Rust) |
+| KH6 | Both canaries are violated in 12 steps | **Holds** |
+| KH7 | `PR_Safe_HonestNoChecks` holds: 78 states | **Holds** |
+
+## 5. What changes
+
+### 5.1 Threat model (`privacy-threat-model.md`)
+
+| Section | Change |
+|---|---|
+| CP3 | A dated amendment: on the registration path, condition 1 depends on sender checks |
+| §7 | New scenarios: S21 (dummy replaced), S22 (real letter replaced) and S23 (installation before the window closes, or a window that closes too early) |
+| §9 | New assumptions: PA-COVER-CHECK, PA-REG-CHECK and PA-WINDOW |
+
+Nothing earlier is rewritten.
+
+### 5.2 Effect on R-SEP
+
+R-SEP holds on the registration path only with these three assumptions:
+
+- a corrupt mix cannot create authority;
+- it can force a roster to be discarded, which costs liveness and is what R-SEP allows.
+
+Without the checks, a mix can create authority: one Sybil per replaced letter.
+
+### 5.3 Costs of the defence
+
+| Cost | Detail |
+|---|---|
+| Liveness | Every sender, including idle cover senders, must be online and check during the window. A sender that misses the window weakens CP3 for everyone, not only for itself |
+| Delay | The roster is installed only after the window closes, so registration latency grows by the window's length |
+| Privacy | A complaint reveals the complainant's mode for that one discarded epoch |
+| Liveness, attacker-driven | A corrupt mix can force a re-run every epoch at the price of being caught every time. Expelling a mix proven to have replaced a letter is policy, not modelled |
+
+### 5.4 Is there a fix without sender checks?
+
+A letter that the issuer could check without linking would need a construction such as a blind
+signature on the pseudonym key. That is not in M79/9, and its post-quantum status would need its
+own evidence. It is out of scope, and nothing here claims it works.
+
+### Limits
+
+- **Bounded and symbolic:** 3 principals and 2 adversary keys, one epoch, idealised receipts.
+- **Not modelled:** the window's length, and sender availability, are not quantified; a sender
+  either checks or does not.
+- **Not checked against the code:** the correspondence with the Rust prototype is by inspection,
+  and the prototype has no check window.
