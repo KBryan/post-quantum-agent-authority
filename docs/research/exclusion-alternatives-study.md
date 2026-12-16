@@ -161,8 +161,9 @@ medians match `n1000-identification-study.md`'s first-run figures: 2,545–2,625
 
 ## 4. What this means
 
-1. **A bounded fail open removes the exclusion leak at honest absence rates.** With `b` about
-   three times the mean number of absences per window (H-20 for Lomax, H-10 for exponential), no
+1. **A bounded fail open removes the exclusion leak at honest absence rates.** With `b` three
+   to six times the mean number of absences per window (H-20 for Lomax, 2.8 times; H-10 for
+   exponential, 5.5 times), no
    trial identified the target in 20,000 epochs. That held passively and under single-target
    denial, which identifies under P1 in 20–85 epochs.
 2. **The price is unchecked letters in installed rosters: about `N·a(D)` of them** (6.9 and 1.8
