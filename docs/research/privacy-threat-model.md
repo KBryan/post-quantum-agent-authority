@@ -341,7 +341,7 @@ PA-BATCH:** each roster batch contains at least two honest principals, and prefe
 | S2 | n − 1 flooding of the honest mix | CP1, CP2 | Rust `n_minus_one_flooding_isolates_target`; TLA+ `PCU_Bug_NMinusOne` |
 | S3 | In-order forwarding (no batch) | CP2 | TLA+ `PCU_Bug_FIFO` |
 | S4 | Variable item size | CP2 | Rust `items_have_fixed_size`, `oversize_message_is_refused` |
-| S5 | Replay of an input item to a mix | CP2, CP5 | Rust `replayed_item_is_refused` |
+| S5 | Replay of an input item to a mix | CP2, CP5 | Rust `replayed_item_is_refused`; TLA+ `PCU_Bug_NoReplayCache` |
 | S6 | Reused return address | CP5, CP1 | Rust `return_address_is_single_use` |
 | S7 | Tagging: a corrupt mix modifies an item | CP2, CP3 | Rust `tampered_layer_is_rejected` |
 | S8 | A mix drops an item | CP6 | Rust `dropped_item_is_provable_with_receipt` |
@@ -352,12 +352,13 @@ PA-BATCH:** each roster batch contains at least two honest principals, and prefe
 | S13 | Replay of an accepted action | CP5 | Rust `action_replay_is_refused`; TLA+ `PA_Bug_NoConsumed` |
 | S14 | LMS tree as pseudonym links its uses | CP1 | Rust `lms_tree_links_uses`, `lms_leaf_index_leaks_use_count` |
 | S15 | Targeted revocation links principal to pseudonyms | CP1 | §6.2 [PAPER]; TLA+ `PCU_Bug_TargetedRevoke` |
-| S16 | Funding link | CP1 | Stated (PA-FEE); not exercised |
+| S16 | Funding link | CP1 | TLA+ `PCU_Bug_FeeLink` (symbolic: the payer is observed); no fee mechanism is modelled |
 | S17 | Harvest now, deanonymise later | CP7, CP1 | Stated; the prototype has no classical layer |
+| S18 | A replay of the target's own item fills the batch threshold | CP1, CP2 | Found by TLA+ `PCU_Bug_NMinusOne` (shortest trace `Submit`, `Replay`, `Fire`): a threshold must count distinct accepted items. The Rust mix processes whatever batch it is given and has no threshold, so this is not tested there |
 
 ## 8. Status of the candidate properties
 
-Filled in after Phases 4–5. The authoritative table is in
+Filled in after Phases 4–5 (2026-12-15). The authoritative table is in
 [chaum-pqaa-research-brief.md](chaum-pqaa-research-brief.md) §4.
 
 ## 9. Assumptions introduced by this track
