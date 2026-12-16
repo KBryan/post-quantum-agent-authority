@@ -27,6 +27,7 @@ it supports an existing ledger claim (§4).
 | [chaum-pqaa-research-brief.md](chaum-pqaa-research-brief.md) | 7 | Final brief and go/no-go recommendation |
 | [arch-b-gas-study.md](arch-b-gas-study.md) | Follow-up (a) | Gas cost of architecture B, measured with an ENS stand-in (`contracts/test/ArchBGasStudy.t.sol`) |
 | [fee-path-study.md](fee-path-study.md) | Follow-up (b) | How a pseudonym's gas can be paid without linking it to its principal (PA-FEE); model `tla/privacy/PrivacyFee.tla` |
+| [privacy-epochs-study.md](privacy-epochs-study.md) | Follow-up (c) | Three principals and two epochs: single-batch rule, cross-epoch replay; model `tla/privacy/PrivacyEpochs.tla` |
 
 ## Relation to the research mandate
 

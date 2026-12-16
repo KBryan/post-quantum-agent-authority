@@ -1,0 +1,492 @@
+TLC2 Version 2026.12.06.191047 (rev: 5073dc5)
+Running breadth-first search Model-Checking with fp 30 and seed 7845019410243912764 with 2 workers on 15 cores with 2731MB heap and 64MB offheap memory [pid: 72441] (Mac OS X 26.6.2 aarch64, Homebrew 17.0.21.1 64bit, MSBDiskFPSet, DiskStateQueue).
+Parsing file /Users/archimedes/Documents/GitHub/post-quantum-agent-authority/tla/privacy/PrivacyEpochs.tla
+Parsing file /private/var/folders/j2/1d889q1n46x2bn9n3htbj15m0000gn/T/tlc-3279134233563707409/Naturals.tla (jar:file:/Users/archimedes/Documents/GitHub/post-quantum-agent-authority/tla/tla2tools.jar!/tla2sany/StandardModules/Naturals.tla)
+Parsing file /private/var/folders/j2/1d889q1n46x2bn9n3htbj15m0000gn/T/tlc-3279134233563707409/Sequences.tla (jar:file:/Users/archimedes/Documents/GitHub/post-quantum-agent-authority/tla/tla2tools.jar!/tla2sany/StandardModules/Sequences.tla)
+Parsing file /private/var/folders/j2/1d889q1n46x2bn9n3htbj15m0000gn/T/tlc-3279134233563707409/FiniteSets.tla (jar:file:/Users/archimedes/Documents/GitHub/post-quantum-agent-authority/tla/tla2tools.jar!/tla2sany/StandardModules/FiniteSets.tla)
+Parsing file /private/var/folders/j2/1d889q1n46x2bn9n3htbj15m0000gn/T/tlc-3279134233563707409/TLC.tla (jar:file:/Users/archimedes/Documents/GitHub/post-quantum-agent-authority/tla/tla2tools.jar!/tla2sany/StandardModules/TLC.tla)
+Semantic processing of module Naturals
+Semantic processing of module Sequences
+Semantic processing of module FiniteSets
+Semantic processing of module TLC
+Semantic processing of module PrivacyEpochs
+Linting of module PrivacyEpochs
+Starting... (2026-12-15 21:48:52)
+Computing initial states...
+Finished computing initial states: 1 distinct state generated at 2026-12-15 21:48:52.
+Error: Invariant CanSecondRoster is violated.
+Error: The behavior up to this point is:
+State 1: <Initial predicate>
+/\ epoch = 1
+/\ blocked = {}
+/\ wire = {}
+/\ replays = 0
+/\ chaff = 0
+/\ submitted = {}
+/\ fired = <<FALSE, FALSE>>
+/\ buf = [A |-> <<<<>>, <<>>, <<>>>>, B |-> <<<<>>, <<>>, <<>>>>]
+/\ revoked = {}
+/\ obs = [A |-> <<>>, B |-> <<>>]
+/\ seen = [A |-> <<{}, {}>>, B |-> <<{}, {}>>]
+
+State 2: <Submit("s1") line 81, col 3 to line 87, col 71 of module PrivacyEpochs>
+/\ epoch = 1
+/\ blocked = {}
+/\ wire = {<<"s1", 1>>}
+/\ replays = 0
+/\ chaff = 0
+/\ submitted = {<<"s1", 1>>}
+/\ fired = <<FALSE, FALSE>>
+/\ buf = [ A |->
+      << << [ id |-> <<"s1", 1>>,
+              adv |-> FALSE,
+              kep |-> 1,
+              layers |-> <<1, 2>>,
+              payload |-> 1 ] >>,
+         <<>>,
+         <<>> >>,
+  B |->
+      << << [ id |-> <<"s1", 1>>,
+              adv |-> FALSE,
+              kep |-> 1,
+              layers |-> <<1, 2>>,
+              payload |-> 2 ] >>,
+         <<>>,
+         <<>> >> ]
+/\ revoked = {}
+/\ obs = [ A |-> <<<<"submit", "s1", 1, <<"opaque", 2>>>>>>,
+  B |-> <<<<"submit", "s1", 1, <<"opaque", 2>>>>>> ]
+/\ seen = [A |-> <<{}, {}>>, B |-> <<{}, {}>>]
+
+State 3: <Submit("s2") line 81, col 3 to line 87, col 71 of module PrivacyEpochs>
+/\ epoch = 1
+/\ blocked = {}
+/\ wire = {<<"s1", 1>>, <<"s2", 1>>}
+/\ replays = 0
+/\ chaff = 0
+/\ submitted = {<<"s1", 1>>, <<"s2", 1>>}
+/\ fired = <<FALSE, FALSE>>
+/\ buf = [ A |->
+      << << [ id |-> <<"s1", 1>>,
+              adv |-> FALSE,
+              kep |-> 1,
+              layers |-> <<1, 2>>,
+              payload |-> 1 ],
+            [ id |-> <<"s2", 1>>,
+              adv |-> FALSE,
+              kep |-> 1,
+              layers |-> <<1, 2>>,
+              payload |-> 2 ] >>,
+         <<>>,
+         <<>> >>,
+  B |->
+      << << [ id |-> <<"s1", 1>>,
+              adv |-> FALSE,
+              kep |-> 1,
+              layers |-> <<1, 2>>,
+              payload |-> 2 ],
+            [ id |-> <<"s2", 1>>,
+              adv |-> FALSE,
+              kep |-> 1,
+              layers |-> <<1, 2>>,
+              payload |-> 1 ] >>,
+         <<>>,
+         <<>> >> ]
+/\ revoked = {}
+/\ obs = [ A |->
+      << <<"submit", "s1", 1, <<"opaque", 2>>>>,
+         <<"submit", "s2", 1, <<"opaque", 2>>>> >>,
+  B |->
+      << <<"submit", "s1", 1, <<"opaque", 2>>>>,
+         <<"submit", "s2", 1, <<"opaque", 2>>>> >> ]
+/\ seen = [A |-> <<{}, {}>>, B |-> <<{}, {}>>]
+
+State 4: <RevokeBystander line 149, col 3 to line 153, col 84 of module PrivacyEpochs>
+/\ epoch = 1
+/\ blocked = {}
+/\ wire = {<<"s1", 1>>, <<"s2", 1>>}
+/\ replays = 0
+/\ chaff = 0
+/\ submitted = {<<"s1", 1>>, <<"s2", 1>>}
+/\ fired = <<FALSE, FALSE>>
+/\ buf = [ A |->
+      << << [ id |-> <<"s1", 1>>,
+              adv |-> FALSE,
+              kep |-> 1,
+              layers |-> <<1, 2>>,
+              payload |-> 1 ],
+            [ id |-> <<"s2", 1>>,
+              adv |-> FALSE,
+              kep |-> 1,
+              layers |-> <<1, 2>>,
+              payload |-> 2 ] >>,
+         <<>>,
+         <<>> >>,
+  B |->
+      << << [ id |-> <<"s1", 1>>,
+              adv |-> FALSE,
+              kep |-> 1,
+              layers |-> <<1, 2>>,
+              payload |-> 2 ],
+            [ id |-> <<"s2", 1>>,
+              adv |-> FALSE,
+              kep |-> 1,
+              layers |-> <<1, 2>>,
+              payload |-> 1 ] >>,
+         <<>>,
+         <<>> >> ]
+/\ revoked = {"s3"}
+/\ obs = [ A |->
+      << <<"submit", "s1", 1, <<"opaque", 2>>>>,
+         <<"submit", "s2", 1, <<"opaque", 2>>>>,
+         <<"revoke", "s3">> >>,
+  B |->
+      << <<"submit", "s1", 1, <<"opaque", 2>>>>,
+         <<"submit", "s2", 1, <<"opaque", 2>>>>,
+         <<"revoke", "s3">> >> ]
+/\ seen = [A |-> <<{}, {}>>, B |-> <<{}, {}>>]
+
+State 5: <Fire(1) line 134, col 3 to line 145, col 75 of module PrivacyEpochs>
+/\ epoch = 1
+/\ blocked = {}
+/\ wire = {<<"s1", 1>>, <<"s2", 1>>}
+/\ replays = 0
+/\ chaff = 0
+/\ submitted = {<<"s1", 1>>, <<"s2", 1>>}
+/\ fired = <<TRUE, FALSE>>
+/\ buf = [ A |->
+      << <<>>,
+         << [ id |-> <<"s1", 1>>,
+              adv |-> FALSE,
+              kep |-> 1,
+              layers |-> <<2>>,
+              payload |-> 1 ],
+            [ id |-> <<"s2", 1>>,
+              adv |-> FALSE,
+              kep |-> 1,
+              layers |-> <<2>>,
+              payload |-> 2 ] >>,
+         <<>> >>,
+  B |->
+      << <<>>,
+         << [ id |-> <<"s2", 1>>,
+              adv |-> FALSE,
+              kep |-> 1,
+              layers |-> <<2>>,
+              payload |-> 1 ],
+            [ id |-> <<"s1", 1>>,
+              adv |-> FALSE,
+              kep |-> 1,
+              layers |-> <<2>>,
+              payload |-> 2 ] >>,
+         <<>> >> ]
+/\ revoked = {"s3"}
+/\ obs = [ A |->
+      << <<"submit", "s1", 1, <<"opaque", 2>>>>,
+         <<"submit", "s2", 1, <<"opaque", 2>>>>,
+         <<"revoke", "s3">>,
+         <<"batch", 1, (<<"plain", 1>> :> 1 @@ <<"plain", 2>> :> 1)>> >>,
+  B |->
+      << <<"submit", "s1", 1, <<"opaque", 2>>>>,
+         <<"submit", "s2", 1, <<"opaque", 2>>>>,
+         <<"revoke", "s3">>,
+         <<"batch", 1, (<<"plain", 1>> :> 1 @@ <<"plain", 2>> :> 1)>> >> ]
+/\ seen = [ A |-> <<{<<"s1", 1>>, <<"s2", 1>>}, {}>>,
+  B |-> <<{<<"s1", 1>>, <<"s2", 1>>}, {}>> ]
+
+State 6: <Fire(2) line 134, col 3 to line 145, col 75 of module PrivacyEpochs>
+/\ epoch = 1
+/\ blocked = {}
+/\ wire = {<<"s1", 1>>, <<"s2", 1>>}
+/\ replays = 0
+/\ chaff = 0
+/\ submitted = {<<"s1", 1>>, <<"s2", 1>>}
+/\ fired = <<TRUE, TRUE>>
+/\ buf = [ A |->
+      << <<>>,
+         <<>>,
+         << [ id |-> <<"s1", 1>>,
+              adv |-> FALSE,
+              kep |-> 1,
+              layers |-> <<>>,
+              payload |-> 1 ],
+            [ id |-> <<"s2", 1>>,
+              adv |-> FALSE,
+              kep |-> 1,
+              layers |-> <<>>,
+              payload |-> 2 ] >> >>,
+  B |->
+      << <<>>,
+         <<>>,
+         << [ id |-> <<"s2", 1>>,
+              adv |-> FALSE,
+              kep |-> 1,
+              layers |-> <<>>,
+              payload |-> 1 ],
+            [ id |-> <<"s1", 1>>,
+              adv |-> FALSE,
+              kep |-> 1,
+              layers |-> <<>>,
+              payload |-> 2 ] >> >> ]
+/\ revoked = {"s3"}
+/\ obs = [ A |->
+      << <<"submit", "s1", 1, <<"opaque", 2>>>>,
+         <<"submit", "s2", 1, <<"opaque", 2>>>>,
+         <<"revoke", "s3">>,
+         <<"batch", 1, (<<"plain", 1>> :> 1 @@ <<"plain", 2>> :> 1)>>,
+         <<"corrupt", 2, <<<<"plain", 1>>, <<"plain", 2>>>>>> >>,
+  B |->
+      << <<"submit", "s1", 1, <<"opaque", 2>>>>,
+         <<"submit", "s2", 1, <<"opaque", 2>>>>,
+         <<"revoke", "s3">>,
+         <<"batch", 1, (<<"plain", 1>> :> 1 @@ <<"plain", 2>> :> 1)>>,
+         <<"corrupt", 2, <<<<"plain", 1>>, <<"plain", 2>>>>>> >> ]
+/\ seen = [ A |-> <<{<<"s1", 1>>, <<"s2", 1>>}, {<<"s1", 1>>, <<"s2", 1>>}>>,
+  B |-> <<{<<"s1", 1>>, <<"s2", 1>>}, {<<"s1", 1>>, <<"s2", 1>>}>> ]
+
+State 7: <NextEpoch line 159, col 3 to line 166, col 68 of module PrivacyEpochs>
+/\ epoch = 2
+/\ blocked = {}
+/\ wire = {<<"s1", 1>>, <<"s2", 1>>}
+/\ replays = 0
+/\ chaff = 0
+/\ submitted = {<<"s1", 1>>, <<"s2", 1>>}
+/\ fired = <<FALSE, FALSE>>
+/\ buf = [A |-> <<<<>>, <<>>, <<>>>>, B |-> <<<<>>, <<>>, <<>>>>]
+/\ revoked = {"s3"}
+/\ obs = [ A |->
+      << <<"submit", "s1", 1, <<"opaque", 2>>>>,
+         <<"submit", "s2", 1, <<"opaque", 2>>>>,
+         <<"revoke", "s3">>,
+         <<"batch", 1, (<<"plain", 1>> :> 1 @@ <<"plain", 2>> :> 1)>>,
+         <<"corrupt", 2, <<<<"plain", 1>>, <<"plain", 2>>>>>>,
+         <<"epoch", 2>> >>,
+  B |->
+      << <<"submit", "s1", 1, <<"opaque", 2>>>>,
+         <<"submit", "s2", 1, <<"opaque", 2>>>>,
+         <<"revoke", "s3">>,
+         <<"batch", 1, (<<"plain", 1>> :> 1 @@ <<"plain", 2>> :> 1)>>,
+         <<"corrupt", 2, <<<<"plain", 1>>, <<"plain", 2>>>>>>,
+         <<"epoch", 2>> >> ]
+/\ seen = [A |-> <<{}, {}>>, B |-> <<{}, {}>>]
+
+State 8: <Submit("s1") line 81, col 3 to line 87, col 71 of module PrivacyEpochs>
+/\ epoch = 2
+/\ blocked = {}
+/\ wire = {<<"s1", 1>>, <<"s1", 2>>, <<"s2", 1>>}
+/\ replays = 0
+/\ chaff = 0
+/\ submitted = {<<"s1", 1>>, <<"s1", 2>>, <<"s2", 1>>}
+/\ fired = <<FALSE, FALSE>>
+/\ buf = [ A |->
+      << << [ id |-> <<"s1", 2>>,
+              adv |-> FALSE,
+              kep |-> 2,
+              layers |-> <<1, 2>>,
+              payload |-> 4 ] >>,
+         <<>>,
+         <<>> >>,
+  B |->
+      << << [ id |-> <<"s1", 2>>,
+              adv |-> FALSE,
+              kep |-> 2,
+              layers |-> <<1, 2>>,
+              payload |-> 5 ] >>,
+         <<>>,
+         <<>> >> ]
+/\ revoked = {"s3"}
+/\ obs = [ A |->
+      << <<"submit", "s1", 1, <<"opaque", 2>>>>,
+         <<"submit", "s2", 1, <<"opaque", 2>>>>,
+         <<"revoke", "s3">>,
+         <<"batch", 1, (<<"plain", 1>> :> 1 @@ <<"plain", 2>> :> 1)>>,
+         <<"corrupt", 2, <<<<"plain", 1>>, <<"plain", 2>>>>>>,
+         <<"epoch", 2>>,
+         <<"submit", "s1", 2, <<"opaque", 2>>>> >>,
+  B |->
+      << <<"submit", "s1", 1, <<"opaque", 2>>>>,
+         <<"submit", "s2", 1, <<"opaque", 2>>>>,
+         <<"revoke", "s3">>,
+         <<"batch", 1, (<<"plain", 1>> :> 1 @@ <<"plain", 2>> :> 1)>>,
+         <<"corrupt", 2, <<<<"plain", 1>>, <<"plain", 2>>>>>>,
+         <<"epoch", 2>>,
+         <<"submit", "s1", 2, <<"opaque", 2>>>> >> ]
+/\ seen = [A |-> <<{}, {}>>, B |-> <<{}, {}>>]
+
+State 9: <Submit("s2") line 81, col 3 to line 87, col 71 of module PrivacyEpochs>
+/\ epoch = 2
+/\ blocked = {}
+/\ wire = {<<"s1", 1>>, <<"s1", 2>>, <<"s2", 1>>, <<"s2", 2>>}
+/\ replays = 0
+/\ chaff = 0
+/\ submitted = {<<"s1", 1>>, <<"s1", 2>>, <<"s2", 1>>, <<"s2", 2>>}
+/\ fired = <<FALSE, FALSE>>
+/\ buf = [ A |->
+      << << [ id |-> <<"s1", 2>>,
+              adv |-> FALSE,
+              kep |-> 2,
+              layers |-> <<1, 2>>,
+              payload |-> 4 ],
+            [ id |-> <<"s2", 2>>,
+              adv |-> FALSE,
+              kep |-> 2,
+              layers |-> <<1, 2>>,
+              payload |-> 5 ] >>,
+         <<>>,
+         <<>> >>,
+  B |->
+      << << [ id |-> <<"s1", 2>>,
+              adv |-> FALSE,
+              kep |-> 2,
+              layers |-> <<1, 2>>,
+              payload |-> 5 ],
+            [ id |-> <<"s2", 2>>,
+              adv |-> FALSE,
+              kep |-> 2,
+              layers |-> <<1, 2>>,
+              payload |-> 4 ] >>,
+         <<>>,
+         <<>> >> ]
+/\ revoked = {"s3"}
+/\ obs = [ A |->
+      << <<"submit", "s1", 1, <<"opaque", 2>>>>,
+         <<"submit", "s2", 1, <<"opaque", 2>>>>,
+         <<"revoke", "s3">>,
+         <<"batch", 1, (<<"plain", 1>> :> 1 @@ <<"plain", 2>> :> 1)>>,
+         <<"corrupt", 2, <<<<"plain", 1>>, <<"plain", 2>>>>>>,
+         <<"epoch", 2>>,
+         <<"submit", "s1", 2, <<"opaque", 2>>>>,
+         <<"submit", "s2", 2, <<"opaque", 2>>>> >>,
+  B |->
+      << <<"submit", "s1", 1, <<"opaque", 2>>>>,
+         <<"submit", "s2", 1, <<"opaque", 2>>>>,
+         <<"revoke", "s3">>,
+         <<"batch", 1, (<<"plain", 1>> :> 1 @@ <<"plain", 2>> :> 1)>>,
+         <<"corrupt", 2, <<<<"plain", 1>>, <<"plain", 2>>>>>>,
+         <<"epoch", 2>>,
+         <<"submit", "s1", 2, <<"opaque", 2>>>>,
+         <<"submit", "s2", 2, <<"opaque", 2>>>> >> ]
+/\ seen = [A |-> <<{}, {}>>, B |-> <<{}, {}>>]
+
+State 10: <Fire(1) line 134, col 3 to line 145, col 75 of module PrivacyEpochs>
+/\ epoch = 2
+/\ blocked = {}
+/\ wire = {<<"s1", 1>>, <<"s1", 2>>, <<"s2", 1>>, <<"s2", 2>>}
+/\ replays = 0
+/\ chaff = 0
+/\ submitted = {<<"s1", 1>>, <<"s1", 2>>, <<"s2", 1>>, <<"s2", 2>>}
+/\ fired = <<TRUE, FALSE>>
+/\ buf = [ A |->
+      << <<>>,
+         << [ id |-> <<"s1", 2>>,
+              adv |-> FALSE,
+              kep |-> 2,
+              layers |-> <<2>>,
+              payload |-> 4 ],
+            [ id |-> <<"s2", 2>>,
+              adv |-> FALSE,
+              kep |-> 2,
+              layers |-> <<2>>,
+              payload |-> 5 ] >>,
+         <<>> >>,
+  B |->
+      << <<>>,
+         << [ id |-> <<"s2", 2>>,
+              adv |-> FALSE,
+              kep |-> 2,
+              layers |-> <<2>>,
+              payload |-> 4 ],
+            [ id |-> <<"s1", 2>>,
+              adv |-> FALSE,
+              kep |-> 2,
+              layers |-> <<2>>,
+              payload |-> 5 ] >>,
+         <<>> >> ]
+/\ revoked = {"s3"}
+/\ obs = [ A |->
+      << <<"submit", "s1", 1, <<"opaque", 2>>>>,
+         <<"submit", "s2", 1, <<"opaque", 2>>>>,
+         <<"revoke", "s3">>,
+         <<"batch", 1, (<<"plain", 1>> :> 1 @@ <<"plain", 2>> :> 1)>>,
+         <<"corrupt", 2, <<<<"plain", 1>>, <<"plain", 2>>>>>>,
+         <<"epoch", 2>>,
+         <<"submit", "s1", 2, <<"opaque", 2>>>>,
+         <<"submit", "s2", 2, <<"opaque", 2>>>>,
+         <<"batch", 1, (<<"plain", 4>> :> 1 @@ <<"plain", 5>> :> 1)>> >>,
+  B |->
+      << <<"submit", "s1", 1, <<"opaque", 2>>>>,
+         <<"submit", "s2", 1, <<"opaque", 2>>>>,
+         <<"revoke", "s3">>,
+         <<"batch", 1, (<<"plain", 1>> :> 1 @@ <<"plain", 2>> :> 1)>>,
+         <<"corrupt", 2, <<<<"plain", 1>>, <<"plain", 2>>>>>>,
+         <<"epoch", 2>>,
+         <<"submit", "s1", 2, <<"opaque", 2>>>>,
+         <<"submit", "s2", 2, <<"opaque", 2>>>>,
+         <<"batch", 1, (<<"plain", 4>> :> 1 @@ <<"plain", 5>> :> 1)>> >> ]
+/\ seen = [ A |-> <<{<<"s1", 2>>, <<"s2", 2>>}, {}>>,
+  B |-> <<{<<"s1", 2>>, <<"s2", 2>>}, {}>> ]
+
+State 11: <Fire(2) line 134, col 3 to line 145, col 75 of module PrivacyEpochs>
+/\ epoch = 2
+/\ blocked = {}
+/\ wire = {<<"s1", 1>>, <<"s1", 2>>, <<"s2", 1>>, <<"s2", 2>>}
+/\ replays = 0
+/\ chaff = 0
+/\ submitted = {<<"s1", 1>>, <<"s1", 2>>, <<"s2", 1>>, <<"s2", 2>>}
+/\ fired = <<TRUE, TRUE>>
+/\ buf = [ A |->
+      << <<>>,
+         <<>>,
+         << [ id |-> <<"s1", 2>>,
+              adv |-> FALSE,
+              kep |-> 2,
+              layers |-> <<>>,
+              payload |-> 4 ],
+            [ id |-> <<"s2", 2>>,
+              adv |-> FALSE,
+              kep |-> 2,
+              layers |-> <<>>,
+              payload |-> 5 ] >> >>,
+  B |->
+      << <<>>,
+         <<>>,
+         << [ id |-> <<"s2", 2>>,
+              adv |-> FALSE,
+              kep |-> 2,
+              layers |-> <<>>,
+              payload |-> 4 ],
+            [ id |-> <<"s1", 2>>,
+              adv |-> FALSE,
+              kep |-> 2,
+              layers |-> <<>>,
+              payload |-> 5 ] >> >> ]
+/\ revoked = {"s3"}
+/\ obs = [ A |->
+      << <<"submit", "s1", 1, <<"opaque", 2>>>>,
+         <<"submit", "s2", 1, <<"opaque", 2>>>>,
+         <<"revoke", "s3">>,
+         <<"batch", 1, (<<"plain", 1>> :> 1 @@ <<"plain", 2>> :> 1)>>,
+         <<"corrupt", 2, <<<<"plain", 1>>, <<"plain", 2>>>>>>,
+         <<"epoch", 2>>,
+         <<"submit", "s1", 2, <<"opaque", 2>>>>,
+         <<"submit", "s2", 2, <<"opaque", 2>>>>,
+         <<"batch", 1, (<<"plain", 4>> :> 1 @@ <<"plain", 5>> :> 1)>>,
+         <<"corrupt", 2, <<<<"plain", 4>>, <<"plain", 5>>>>>> >>,
+  B |->
+      << <<"submit", "s1", 1, <<"opaque", 2>>>>,
+         <<"submit", "s2", 1, <<"opaque", 2>>>>,
+         <<"revoke", "s3">>,
+         <<"batch", 1, (<<"plain", 1>> :> 1 @@ <<"plain", 2>> :> 1)>>,
+         <<"corrupt", 2, <<<<"plain", 1>>, <<"plain", 2>>>>>>,
+         <<"epoch", 2>>,
+         <<"submit", "s1", 2, <<"opaque", 2>>>>,
+         <<"submit", "s2", 2, <<"opaque", 2>>>>,
+         <<"batch", 1, (<<"plain", 4>> :> 1 @@ <<"plain", 5>> :> 1)>>,
+         <<"corrupt", 2, <<<<"plain", 4>>, <<"plain", 5>>>>>> >> ]
+/\ seen = [ A |-> <<{<<"s1", 2>>, <<"s2", 2>>}, {<<"s1", 2>>, <<"s2", 2>>}>>,
+  B |-> <<{<<"s1", 2>>, <<"s2", 2>>}, {<<"s1", 2>>, <<"s2", 2>>}>> ]
+
+23440 states generated, 23440 distinct states found, 11891 states left on queue.
+The depth of the complete state graph search is 11.
+Finished in 00s at (2026-12-15 21:48:52)
+exit=12 wall=1s

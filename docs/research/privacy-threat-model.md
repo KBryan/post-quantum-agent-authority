@@ -91,6 +91,11 @@ Each property gives:
 
 1. The adversary chooses two principals `P₀` and `P₁`. Both must be eligible, non-revoked and
    admitted to the **same** roster batch `(I, e)`.
+
+   *Amended 2026-12-15 (`privacy-epochs-study.md` §3).* This experiment assumes the roster batch
+   is also a **single mix batch at every mix**. If a mix processes one epoch's registrations in
+   several batches, the anonymity set is the mix batch: `P₀` and `P₁` are hidden from each other
+   only if they share one. Counterexample: TLA+ `PE_Bug_SplitBatch`.
 2. The challenger runs registration for both.
 3. The challenger makes `P_b`'s pseudonym perform an action the adversary chose, and `P_{1−b}`'s
    pseudonym perform the same action, in the same batch.
@@ -355,6 +360,8 @@ PA-BATCH:** each roster batch contains at least two honest principals, and prefe
 | S16 | Funding link | CP1 | TLA+ `PCU_Bug_FeeLink` (symbolic: the payer is observed); no fee mechanism is modelled |
 | S17 | Harvest now, deanonymise later | CP7, CP1 | Stated; the prototype has no classical layer |
 | S18 | A replay of the target's own item fills the batch threshold | CP1, CP2 | Found by TLA+ `PCU_Bug_NMinusOne` (shortest trace `Submit`, `Replay`, `Fire`): a threshold must count distinct accepted items. The Rust mix processes whatever batch it is given and has no threshold, so this is not tested there |
+| S19 | A mix splits one epoch's registrations across several batches, so the challenge pair sit in different batches | CP1 | TLA+ `PE_Bug_SplitBatch`, `PE_Bug_SplitBatch_NoneCorrupt` (found 2026-12-15). The rule is one batch per mix per epoch |
+| S20 | A mix empties its replay cache at the epoch boundary without changing its key, so an earlier epoch's item is replayed and its old pseudonym re-emerges | CP1, CP5 | TLA+ `PE_Bug_ResetWithoutRotate`, which also violates with every mix honest. The prototype empties the cache only in `Mix::rotate`, and binds the epoch into each layer's associated data ([TEST] `old_epoch_item_does_not_open_after_rotation`) |
 
 ## 8. Status of the candidate properties
 
@@ -368,7 +375,7 @@ All are [ASSUMED].
 | ID | Assumption |
 |---|---|
 | PA-HONEST-MIX | At least one mix in the cascade is honest in every batch |
-| PA-BATCH | Every batch of the honest mix, and every roster batch, contains at least two honest items or principals |
+| PA-BATCH | Every batch of the honest mix, and every roster batch, contains at least two honest items or principals. *Amended 2026-12-15:* each mix processes an epoch's registrations as **one** batch, and the anonymity set for CP1 is the honest items of that batch (S19) |
 | PA-SIZE | Every item at a given hop has the same size |
 | PA-ISSUER | The issuer mails exactly the letters of accepted applications, with no additions, no marking and no selective treatment |
 | PA-ELIG | The issuer's eligibility policy admits at most one pseudonym per principal per epoch, if one-per-principal is required. This is policy, not cryptography (`chaum-1979-analysis.md` U9) |
