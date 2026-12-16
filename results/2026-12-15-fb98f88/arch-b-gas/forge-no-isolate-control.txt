@@ -1,0 +1,114 @@
+No files changed, compilation skipped
+
+Warning: the following cheatcode(s) are deprecated and will be removed in future versions:
+  lastCallGas(): replaced by `lastFrameGas`
+Ran 3 tests for test/ArchBGasStudy.t.sol:ArchBGasStudy
+[PASS] test_epoch_k1() (gas: 6706498)
+Logs:
+  ARCHB,standin,R1_deploy,0,3415504,0
+  ARCHB,standin,R2a_subname,0,273845,0
+  ARCHB,standin,R2b_setaddr,0,219418,0
+  ARCHB,standin,R3_approve,0,249146,0
+  ARCHB,standin,R4_batch_k1,1,56942,0
+  ARCHB,standin,V1_validate,0,29453,0
+  ARCHB,standin,A1_first_approval,0,239678,0
+
+[PASS] test_epoch_k16() (gas: 91169234)
+Logs:
+  ARCHB,standin,R1_deploy,0,3415504,0
+  ARCHB,standin,R2a_subname,0,273845,0
+  ARCHB,standin,R2b_setaddr,0,219418,0
+  ARCHB,standin,R3_approve,0,249146,0
+  ARCHB,standin,R1_deploy,1,3413004,0
+  ARCHB,standin,R2a_subname,1,222050,0
+  ARCHB,standin,R2b_setaddr,1,195408,0
+  ARCHB,standin,R3_approve,1,225071,0
+  ARCHB,standin,R1_deploy,2,3413004,0
+  ARCHB,standin,R2a_subname,2,226355,0
+  ARCHB,standin,R2b_setaddr,2,195408,0
+  ARCHB,standin,R3_approve,2,216461,0
+  ARCHB,standin,R1_deploy,3,3413004,0
+  ARCHB,standin,R2a_subname,3,217760,0
+  ARCHB,standin,R2b_setaddr,3,186813,0
+  ARCHB,standin,R3_approve,3,216476,0
+  ARCHB,standin,R1_deploy,4,3413004,0
+  ARCHB,standin,R2a_subname,4,226355,0
+  ARCHB,standin,R2b_setaddr,4,191103,0
+  ARCHB,standin,R3_approve,4,225071,0
+  ARCHB,standin,R1_deploy,5,3413004,0
+  ARCHB,standin,R2a_subname,5,226370,0
+  ARCHB,standin,R2b_setaddr,5,199728,0
+  ARCHB,standin,R3_approve,5,216476,0
+  ARCHB,standin,R1_deploy,6,3413004,0
+  ARCHB,standin,R2a_subname,6,226370,0
+  ARCHB,standin,R2b_setaddr,6,204033,0
+  ARCHB,standin,R3_approve,6,207866,0
+  ARCHB,standin,R1_deploy,7,3413004,0
+  ARCHB,standin,R2a_subname,7,239300,0
+  ARCHB,standin,R2b_setaddr,7,221268,0
+  ARCHB,standin,R3_approve,7,229406,0
+  ARCHB,standin,R1_deploy,8,3413004,0
+  ARCHB,standin,R2a_subname,8,230660,0
+  ARCHB,standin,R2b_setaddr,8,204018,0
+  ARCHB,standin,R3_approve,8,203546,0
+  ARCHB,standin,R1_deploy,9,3413004,0
+  ARCHB,standin,R2a_subname,9,222065,0
+  ARCHB,standin,R2b_setaddr,9,195423,0
+  ARCHB,standin,R3_approve,9,229391,0
+  ARCHB,standin,R1_deploy,10,3413004,0
+  ARCHB,standin,R2a_subname,10,222065,0
+  ARCHB,standin,R2b_setaddr,10,204033,0
+  ARCHB,standin,R3_approve,10,212171,0
+  ARCHB,standin,R1_deploy,11,3413004,0
+  ARCHB,standin,R2a_subname,11,226385,0
+  ARCHB,standin,R2b_setaddr,11,204048,0
+  ARCHB,standin,R3_approve,11,220796,0
+  ARCHB,standin,R1_deploy,12,3413004,0
+  ARCHB,standin,R2a_subname,12,226370,0
+  ARCHB,standin,R2b_setaddr,12,191118,0
+  ARCHB,standin,R3_approve,12,220781,0
+  ARCHB,standin,R1_deploy,13,3413004,0
+  ARCHB,standin,R2a_subname,13,213470,0
+  ARCHB,standin,R2b_setaddr,13,216963,0
+  ARCHB,standin,R3_approve,13,246626,0
+  ARCHB,standin,R1_deploy,14,3413004,0
+  ARCHB,standin,R2a_subname,14,230690,0
+  ARCHB,standin,R2b_setaddr,14,199743,0
+  ARCHB,standin,R3_approve,14,229406,0
+  ARCHB,standin,R1_deploy,15,3413004,0
+  ARCHB,standin,R2a_subname,15,217790,0
+  ARCHB,standin,R2b_setaddr,15,204063,0
+  ARCHB,standin,R3_approve,15,216506,0
+  ARCHB,standin,R4_batch_k16,16,576699,0
+  ARCHB,standin,V1_validate,0,29453,0
+  ARCHB,standin,A1_first_approval,0,239678,0
+  ARCHB,standin,V1_validate,1,13453,0
+  ARCHB,standin,A1_first_approval,1,243983,0
+
+[PASS] test_epoch_k4() (gas: 23867925)
+Logs:
+  ARCHB,standin,R1_deploy,0,3415504,0
+  ARCHB,standin,R2a_subname,0,273845,0
+  ARCHB,standin,R2b_setaddr,0,219418,0
+  ARCHB,standin,R3_approve,0,249146,0
+  ARCHB,standin,R1_deploy,1,3413004,0
+  ARCHB,standin,R2a_subname,1,222050,0
+  ARCHB,standin,R2b_setaddr,1,195408,0
+  ARCHB,standin,R3_approve,1,225071,0
+  ARCHB,standin,R1_deploy,2,3413004,0
+  ARCHB,standin,R2a_subname,2,226355,0
+  ARCHB,standin,R2b_setaddr,2,195408,0
+  ARCHB,standin,R3_approve,2,216461,0
+  ARCHB,standin,R1_deploy,3,3413004,0
+  ARCHB,standin,R2a_subname,3,217760,0
+  ARCHB,standin,R2b_setaddr,3,186813,0
+  ARCHB,standin,R3_approve,3,216476,0
+  ARCHB,standin,R4_batch_k4,4,160868,0
+  ARCHB,standin,V1_validate,0,29453,0
+  ARCHB,standin,A1_first_approval,0,239678,0
+  ARCHB,standin,V1_validate,1,13453,0
+  ARCHB,standin,A1_first_approval,1,243983,0
+
+Suite result: ok. 3 passed; 0 failed; 0 skipped; finished in 31.45ms (21.71ms CPU time)
+
+Ran 1 test suite in 31.90ms (31.45ms CPU time): 3 tests passed, 0 failed, 0 skipped (3 total tests)
