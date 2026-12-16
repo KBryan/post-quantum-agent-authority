@@ -258,3 +258,31 @@ fn action_encoding_round_trips_and_fits_the_payload() {
     assert_eq!(SignedAction::decode(&e).unwrap(), a);
     let _: [u8; ADDR_LEN] = fixture("unused", 0);
 }
+
+/// A pseudonym holder signs nonce 5 with leaf 0 (reusing its own leaf). The digest is valid,
+/// but the leaf is not the nonce, so the action is refused. Without this check one leaf could
+/// authorise any number of nonces, and the per-leaf bound on uses would not hold.
+#[test]
+fn leaf_reuse_for_another_nonce_is_refused() {
+    use chaum_privacy_research::roster::action_digest;
+    use pqaa_signer::lms::{LmsType, OtsType, PrivateKey};
+    let (issuer, mut v, _, mut mixes) = setup("leafreuse", 1);
+    let seed = fixture("leafreuse/rogue", 0);
+    let mut id = [0u8; 16];
+    id.copy_from_slice(&fixture("leafreuse/rogue", 1)[..16]);
+    let key = PrivateKey::new(LmsType::H5, OtsType::W4, seed, id);
+    let tree = key.build_tree(1);
+    let pk = key.public_key(&tree).to_bytes();
+    // Register this key as a pseudonym in the next epoch.
+    let mut issuer = issuer;
+    issuer.next_epoch();
+    let r = route(&mixes);
+    let (letters, _) = issuer.admit(vec![apply(0, &r, &issuer.addr, &pk).unwrap()]);
+    let finals = cascade::run_honest(&mut mixes, letters).unwrap();
+    v.install(&issuer.publish_roster(&finals).unwrap()).unwrap();
+    let e = issuer.epoch();
+    let d = action_digest(e, &pk, 5, b"x");
+    let s = key.sign_lms(&tree, 0, &d).unwrap();
+    let a = SignedAction { epoch: e, pseudonym: pk, nonce: 5, body: b"x".to_vec(), sig: s };
+    assert_eq!(v.verify_and_consume(&a), Err(Refusal::NonceMismatch));
+}

@@ -59,7 +59,8 @@ impl Pseudonym {
     }
 }
 
-fn action_digest(epoch: u32, pseudonym: &[u8], nonce: u32, body: &[u8]) -> [u8; 32] {
+/// The digest a pseudonym signs for an action.
+pub fn action_digest(epoch: u32, pseudonym: &[u8], nonce: u32, body: &[u8]) -> [u8; 32] {
     sha256(&[
         b"chaum-research/v1/action",
         &epoch.to_be_bytes(),
