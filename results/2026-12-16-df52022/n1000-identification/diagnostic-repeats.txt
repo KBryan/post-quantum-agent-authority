@@ -1,0 +1,4 @@
+Repeat-exclusion diagnostic: share of excluded principal-epochs (all runs) whose principal
+was also excluded in the previous epoch; N = 1,000, 2,000 epochs, one seed per case
+lomax 100.0 excluded principal-epochs: 44398 repeats: 40418 share: 0.910
+exp 4.0 excluded principal-epochs: 22032 repeats: 493 share: 0.022
