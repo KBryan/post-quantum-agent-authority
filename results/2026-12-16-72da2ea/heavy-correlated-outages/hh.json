@@ -1,0 +1,297 @@
+{
+ "hh1": [
+  {
+   "D": 0.0,
+   "formula": 0.1,
+   "observed": 0.09842,
+   "ci99": [
+    0.09755619182422189,
+    0.10244380817577813
+   ],
+   "inside": true
+  },
+  {
+   "D": 1.0,
+   "formula": 0.057735026918962574,
+   "observed": 0.05689,
+   "ci99": [
+    0.05583503362251421,
+    0.059635020215410936
+   ],
+   "inside": true
+  },
+  {
+   "D": 10.0,
+   "formula": 0.021821789023599242,
+   "observed": 0.02167,
+   "ci99": [
+    0.02063164361001933,
+    0.023011934437179155
+   ],
+   "inside": true
+  },
+  {
+   "D": 100.0,
+   "formula": 0.007053456158585983,
+   "observed": 0.00691,
+   "ci99": [
+    0.006371730282703717,
+    0.00773518203446825
+   ],
+   "inside": true
+  }
+ ],
+ "hh2": [
+  {
+   "case": "provider-heavy",
+   "rho": 0.5,
+   "N": 1000,
+   "G": 10,
+   "D": 10.0,
+   "trials": 200,
+   "events": 0.11149841510549541,
+   "mean_runs": 1.145,
+   "max_runs": 3,
+   "capped": 0,
+   "mean_latency_uncapped": 6.444787533882882,
+   "mean_excluded_share": 0.011075000000000003,
+   "max_excluded_share": 0.2,
+   "epochs_excluding_10pct": 20
+  },
+  {
+   "case": "provider-heavy",
+   "rho": 0.5,
+   "N": 1000,
+   "G": 10,
+   "D": 100.0,
+   "trials": 200,
+   "events": 0.035267280792929914,
+   "mean_runs": 1.03,
+   "max_runs": 2,
+   "capped": 0,
+   "mean_latency_uncapped": 8.434702146210276,
+   "mean_excluded_share": 0.0034999999999999996,
+   "max_excluded_share": 0.2,
+   "epochs_excluding_10pct": 6
+  },
+  {
+   "case": "provider-heavy",
+   "rho": 0.5,
+   "N": 1000,
+   "G": 10,
+   "D": 1000.0,
+   "trials": 200,
+   "events": 0.011177545850247397,
+   "mean_runs": 1.02,
+   "max_runs": 2,
+   "capped": 0,
+   "mean_latency_uncapped": 43.68904846477821,
+   "mean_excluded_share": 0.002,
+   "max_excluded_share": 0.1,
+   "epochs_excluding_10pct": 4
+  },
+  {
+   "case": "provider-heavy",
+   "rho": 0.9,
+   "N": 1000,
+   "G": 10,
+   "D": 10.0,
+   "trials": 200,
+   "events": 0.19689500153945347,
+   "mean_runs": 1.28,
+   "max_runs": 4,
+   "capped": 0,
+   "mean_latency_uncapped": 6.4318841328392145,
+   "mean_excluded_share": 0.025029999999999993,
+   "max_excluded_share": 0.3,
+   "epochs_excluding_10pct": 42
+  },
+  {
+   "case": "provider-heavy",
+   "rho": 0.9,
+   "N": 1000,
+   "G": 10,
+   "D": 100.0,
+   "trials": 200,
+   "events": 0.06348110542727385,
+   "mean_runs": 1.08,
+   "max_runs": 2,
+   "capped": 0,
+   "mean_latency_uncapped": 15.503323016295601,
+   "mean_excluded_share": 0.008000000000000002,
+   "max_excluded_share": 0.1,
+   "epochs_excluding_10pct": 16
+  },
+  {
+   "case": "provider-heavy",
+   "rho": 0.9,
+   "N": 1000,
+   "G": 10,
+   "D": 1000.0,
+   "trials": 200,
+   "events": 0.020119582530445317,
+   "mean_runs": 1.025,
+   "max_runs": 3,
+   "capped": 0,
+   "mean_latency_uncapped": 42.20140984695246,
+   "mean_excluded_share": 0.0025,
+   "max_excluded_share": 0.2,
+   "epochs_excluding_10pct": 4
+  },
+  {
+   "case": "both-heavy",
+   "rho": 0.0,
+   "N": 1000,
+   "G": 10,
+   "D": 10.0,
+   "trials": 200,
+   "events": 21.821789023599234,
+   "mean_runs": 46.67,
+   "max_runs": 50,
+   "capped": 159,
+   "mean_latency_uncapped": 336.313028755195,
+   "mean_excluded_share": 0.2679949999999998,
+   "max_excluded_share": 0.321,
+   "epochs_excluding_10pct": 195
+  },
+  {
+   "case": "both-heavy",
+   "rho": 0.0,
+   "N": 1000,
+   "G": 10,
+   "D": 100.0,
+   "trials": 200,
+   "events": 7.053456158585981,
+   "mean_runs": 9.54,
+   "max_runs": 38,
+   "capped": 0,
+   "mean_latency_uncapped": 929.0885582695712,
+   "mean_excluded_share": 0.025544999999999995,
+   "max_excluded_share": 0.093,
+   "epochs_excluding_10pct": 0
+  },
+  {
+   "case": "both-heavy",
+   "rho": 0.0,
+   "N": 1000,
+   "G": 10,
+   "D": 1000.0,
+   "trials": 200,
+   "events": 2.235509170049479,
+   "mean_runs": 2.63,
+   "max_runs": 8,
+   "capped": 0,
+   "mean_latency_uncapped": 2165.686209499449,
+   "mean_excluded_share": 0.0032200000000000024,
+   "max_excluded_share": 0.016,
+   "epochs_excluding_10pct": 0
+  },
+  {
+   "case": "both-heavy",
+   "rho": 0.9,
+   "N": 1000,
+   "G": 10,
+   "D": 10.0,
+   "trials": 200,
+   "events": 2.594394895014499,
+   "mean_runs": 3.16,
+   "max_runs": 18,
+   "capped": 0,
+   "mean_latency_uncapped": 26.498804525573405,
+   "mean_excluded_share": 0.03737999999999999,
+   "max_excluded_share": 0.301,
+   "epochs_excluding_10pct": 57
+  },
+  {
+   "case": "both-heavy",
+   "rho": 0.9,
+   "N": 1000,
+   "G": 10,
+   "D": 100.0,
+   "trials": 200,
+   "events": 0.8385861777993571,
+   "mean_runs": 1.735,
+   "max_runs": 6,
+   "capped": 0,
+   "mean_latency_uncapped": 105.34759297740773,
+   "mean_excluded_share": 0.008399999999999979,
+   "max_excluded_share": 0.102,
+   "epochs_excluding_10pct": 15
+  },
+  {
+   "case": "both-heavy",
+   "rho": 0.9,
+   "N": 1000,
+   "G": 10,
+   "D": 1000.0,
+   "trials": 200,
+   "events": 0.2657799308875301,
+   "mean_runs": 1.205,
+   "max_runs": 3,
+   "capped": 0,
+   "mean_latency_uncapped": 382.0447291024554,
+   "mean_excluded_share": 0.00272,
+   "max_excluded_share": 0.101,
+   "epochs_excluding_10pct": 5
+  }
+ ],
+ "hh3": [
+  {
+   "dist": "lomax",
+   "epochs": 200000,
+   "exclusion_rate": 0.018255,
+   "formula_rate": 0.019639610121239316,
+   "p_next_given_now": 0.27061079156395507,
+   "excluded_epochs": 3651
+  },
+  {
+   "dist": "exp",
+   "epochs": 200000,
+   "exclusion_rate": 1e-05,
+   "formula_rate": 4.085993678623637e-06,
+   "p_next_given_now": 0.0,
+   "excluded_epochs": 2
+  }
+ ],
+ "hh4": [
+  {
+   "case": "provider-heavy",
+   "rho": 0.9,
+   "trials": 200,
+   "cap": 4000,
+   "T": 100.0,
+   "D": 10.0,
+   "identified": 0,
+   "median_epochs_target": null,
+   "group_found": 200,
+   "median_epochs_group": 190.5,
+   "mean_excluded_share": 0.019803906250000003
+  },
+  {
+   "case": "both-heavy",
+   "rho": 0.9,
+   "trials": 200,
+   "cap": 4000,
+   "T": 100.0,
+   "D": 10.0,
+   "identified": 186,
+   "median_epochs_target": 2308.5,
+   "group_found": 200,
+   "median_epochs_group": 179.5,
+   "mean_excluded_share": 0.021988969952414405
+  },
+  {
+   "case": "both-heavy",
+   "rho": 0.0,
+   "trials": 200,
+   "cap": 4000,
+   "T": 100.0,
+   "D": 10.0,
+   "identified": 200,
+   "median_epochs_target": 361.5,
+   "group_found": 200,
+   "median_epochs_group": 335.0,
+   "mean_excluded_share": 0.021443936457595694
+  }
+ ]
+}
