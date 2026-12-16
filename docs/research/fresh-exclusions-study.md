@@ -72,8 +72,70 @@ Predictions at `s = 0.02`, `N = 1,000`:
 
 ## 3. Results
 
-To be filled after the runs.
+| Commit | Holds | Raw output |
+|---|---|---|
+| `4a8996d` | `scripts/research/fresh.py` and `test_fresh.py` (3 tests; 64 in the directory, all passing) | `results/2026-12-16-4a8996d/fresh-exclusions/` (`fh.json`, `fh.txt`, `diagnostic-first-episode.*`, `COMMANDS.md`; about 1.6 minutes) |
+
+`N = 1,000`, `s = 0.02` (measured 0.0200 at every `p`), 100 trials per `p`, cap 20,000 epochs.
+
+| `p` | Fresh share of exclusions | Median epochs | Ratio to `p = 0` | Strong claim, `1/(1 − p)` | Identified | Rivals ruled out at identification |
+|---|---|---|---|---|---|---|
+| 0 | 1.00 | 580 | 1.00 | 1 | 100 | 995.7 |
+| 0.5 | 0.50 | 660 | 1.14 | 2 | 100 | 968.6 |
+| 0.9 | 0.10 | 1,000 | 1.72 | 10 | 100 | 758.0 |
+| 0.97 | 0.030 | 1,375 | 2.37 | 33 | 100 | 556.0 |
+| 0.99 | 0.010 | 4,405 | **7.59** | 100 | **98** | 558.9 |
+
+### 3.1 Diagnostic, run afterwards with the same seeds (`diagnostic-first-episode.txt`)
+
+| `p` | Median epoch of `T`'s first exclusion | `ln 2 / (s (1 − p))` | Median identification (identified trials only) | Identified after `T`'s first exclusion |
+|---|---|---|---|---|
+| 0 | 28.5 | 34.7 | 580 | 100 of 100 |
+| 0.5 | 77.5 | 69.3 | 660 | 100 of 100 |
+| 0.9 | 308.5 | 346.6 | 1,000 | 100 of 100 |
+| 0.97 | 991.5 | 1,155.2 | 1,375 | 100 of 100 |
+| 0.99 | 4,037 | 3,465.7 | 4,280 | 98 of 98 |
+
+### 3.2 Hypotheses
+
+| ID | Result | Verdict |
+|---|---|---|
+| FH1 | 580 against 495: a factor of 1.17 | **Holds** |
+| FH2 | 580, 660, 1,000, 1,375, 4,405: rising at every step | **Holds** |
+| FH3 | 7.59 times at `p = 0.99`, and 2 trials reached the cap | **Falsified.** The slowdown does not level off by `p = 0.99`. It is, however, far below the strong claim's 100 times: the strong claim is false too |
+| FH4 | 4,405 against `k/s` = 711: a factor of 6.2 | **Falsified.** The two-channel account (§1.1) was wrong about the target's own channel. It assumed that channel runs at rate `s` whatever `p` is. It does run at `s` on average, but at high `p` the target's absences come in rare long episodes, starting at rate `s(1 − p)` |
+| FH5 | 558.9 at `p = 0.99` against 995.7 at `p = 0`: 0.56 | **Falsified**, narrowly: rival elimination is cut by 44%, not by more than half |
+
+**What the diagnostic suggests:** in every identified trial, at every `p`, identification came
+after the target's first exclusion. At high persistence, identification follows soon after it: at
+`p = 0.99`, a median first exclusion at epoch 4,037 and identification at 4,280; at `p = 0.97`,
+992 and 1,375. The median wait for the first exclusion is close to `ln 2 / (s(1 − p))`, as for a
+process that starts episodes at rate `s(1 − p)`. So the time is roughly the longer of two waits:
+the share-driven time, about `ln(20N)/s`, and the wait for the target's own first exclusion
+episode. This explanation was found after the run; it is not a tested hypothesis.
 
 ## 4. What this means
 
-To be filled after the runs.
+1. **Neither form of the claim survives.** "Only fresh exclusions count" predicts a 100-times
+   slowdown at 99% repeats; the measured figure is 7.6. "Repeats count as much as fresh ones once
+   the target's own channel takes over" predicts a levelling-off near 711 epochs; the measured
+   figure is 4,405.
+2. **What the data support instead (post hoc):** identification needs the target itself to be
+   excluded at least once. Under persistence, the target's exclusions come in rare long episodes,
+   so the wait for the first one, about `ln 2 / (s(1 − p))` epochs at the median, becomes the
+   bottleneck. Once the target is in an episode, identification follows within a few hundred
+   epochs here. Persistence therefore delays the leak, but does not prevent it.
+3. **For `n1000-identification-study.md`:** its heavy-tailed case had 91% repeats. The
+   Markov model at `p = 0.9` slows identification by 1.72 times, against about 1.9 there (2.47
+   against the exponential case's 1.27 times the rule). The two are consistent, and §2 of this
+   study replaces its conclusion about fresh exclusions.
+4. **For a deployment:** a principal that is rarely excluded, but then for long, is safe until its
+   first long exclusion and exposed soon after. The protective quantity is how rarely the target's
+   own exclusion episodes begin, `s(1 − p)`, more than the overall excluded share.
+
+### Limits
+
+- **The two-wait explanation is post hoc**, supported by one diagnostic; a test designed for it
+  would vary the target's own episode rate separately from the rivals'.
+- **A Markov exclusion model**, independent across principals, with one value of `s` and `N`.
+- **A perfect behaviour signal**, as throughout this line.
