@@ -56,9 +56,9 @@ Cases:
 
 | ID | Hypothesis | Evidence | Falsified if |
 |---|---|---|---|
-| RH1 | The **first** variant reproduces `heavy-correlated-outages-study.md` HH4 within sampling error: for both-heavy `ρ = 0` (HH4: 361.5) and `ρ = 0.9` (HH4: 2,308.5), medians within 20%; for provider-heavy `ρ = 0.9`, the target identified in no run | `rerun.py rh1` (= the first-variant rows) | Any of these fails |
-| RH2 | **Re-runs speed identification, in proportion to the extra exclusions.** For both-heavy `ρ = 0` and both-exp: the **all** variant identifies no later than **first** in at least 90% of paired trials, and the ratio of medians (first/all) is within a factor of 1.5 of the ratio of mean excluded shares (all/first) | `rerun.py rh2` | Either part fails |
-| RH3 | **Re-runs do not rescue individual identification when individuals are never excluded alone.** Provider-heavy, `ρ = 0.9`: the **all** variant still identifies `T` in no run within the cap, and finds the group no later than **first** in the median | `rerun.py rh3` | `T` is identified in any run, or the group median is later |
+| RH1 | The **first** variant reproduces `heavy-correlated-outages-study.md` HH4 within sampling error: for both-heavy `ρ = 0` (HH4: 361.5) and `ρ = 0.9` (HH4: 2,308.5), medians within 20%; for provider-heavy `ρ = 0.9`, the target identified in no run | `rerun.py` (the **first** rows) | Any of these fails |
+| RH2 | **Re-runs speed identification, in proportion to the extra exclusions.** For both-heavy `ρ = 0` and both-exp: the **all** variant identifies no later than **first** in at least 90% of paired trials, and the ratio of medians (first/all) is within a factor of 1.5 of the ratio of mean excluded shares (all/first) | `rerun.py` | Either part fails |
+| RH3 | **Re-runs do not rescue individual identification when individuals are never excluded alone.** Provider-heavy, `ρ = 0.9`: the **all** variant still identifies `T` in no run within the cap, and finds the group no later than **first** in the median | `rerun.py` | `T` is identified in any run, or the group median is later |
 
 Each case has 200 paired trials, capped at 4,000 epochs.
 
@@ -103,7 +103,7 @@ Each case has 200 paired trials, capped at 4,000 epochs.
 ### Limits
 
 - **`N = 40`**, so re-runs are fewer than at the `N = 1,000` of `deadline-length-study.md`, where
-  the excluded share reached 5.7 times `a(D)`. The ratio found here is expected to carry over;
-  identification at `N = 1,000` is not simulated.
+  the excluded share reached 5.7 times `a(D)`. The proportionality found here is expected to carry
+  over, but that is not tested: identification at `N = 1,000` is not simulated.
 - **Perfect behaviour signal**, one level of grouping, assumed availability, as before.
 - **The excluded share** averages over epochs that installed a roster; none reached the cap here.
