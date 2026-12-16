@@ -112,12 +112,17 @@ measured fits it** (`frame/README.md`) [TEST, EELS]. A proof frame is charged it
 limit, the pool counts declared limits, and the limit is covered by the signature hash, so the
 wallet fixes it before signing. A signature that needs more than its limit, or whose transaction
 a pool refuses, has burnt its leaf: signing again with another limit would sign a second message
-with the same leaf. At the 99.99th-percentile limit, the prefix (proof limit plus 6,000 for
-`VERIFY`) is 106,715–114,721 at W1 and W2 and 200,318–202,645 at W4. A wallet that declares a 100k
-prefix gets 89% of H5/W2 and 72% of H10/W2 signatures through; each one that does not fit costs a
-leaf. geth enforces the 100k: ethereum-magicians #204 (2026-12-13) reports an LMS H10/W4
-proof-frame transaction refused by geth `hegota-devnet-0` at `eth_sendRawTransaction`, "frame
-validation prefix exceeds gas limit". We reproduced it on geth `hegota-devnet-0` @ `94a7e8fa45`
+with the same leaf. That holds only for a signer that signs without counting first. Post #206's
+PR #12644 comment points out that the chain steps, and so the gas, follow from the message hash,
+which is fixed before the one-time signature is computed: a wallet can count them, raise the
+limit or change the message (the fee by one wei), and only then sign, so a miss costs a hash. That
+applies to our signer too, though it does not do it [INSP; not built]
+(`docs/post-204-notes.md` §6). At the 99.99th-percentile limit, the prefix (proof limit plus 6,000
+for `VERIFY`) is 106,715–114,721 at W1 and W2 and 200,318–202,645 at W4. A wallet that declares a
+100k prefix gets 89% of H5/W2 and 72% of H10/W2 signatures through; each one that does not fit
+costs a leaf, unless the wallet counts before signing (above). geth enforces the 100k:
+ethereum-magicians #204 (2026-12-13) reports an LMS H10/W4 proof-frame transaction refused by geth
+`hegota-devnet-0` at `eth_sendRawTransaction`, "frame validation prefix exceeds gas limit". We reproduced it on geth `hegota-devnet-0` @ `94a7e8fa45`
 in dev mode, with our accounts, verifier and limits: every W1, W2, W4 and W8 transaction is
 refused at both the p99.99 and the worst-case limit, a prefix of exactly 100,000 is admitted and
 100,001 is refused, and geth's budget is a constant with no flag to raise it
@@ -143,8 +148,13 @@ default budget of 300,000**, not at the EIP's limit: `TxPoolConfig.DefaultFrameT
 would have set that default to 100,000, was closed unmerged on 2026-11-10. Its description says
 that with the 300k default "the node admitted and gossiped prefixes up to 300k that Geth, Reth
 and Ethrex refuse". EIPs PR #12644 (300,000) is still open. Thread post #206 (2026-12-14) reports
-that the `ethpandaops/nethermind:hegota-devnet-0` image defaults the pool budget to 100,000; we have
-not checked that image.
+that the `ethpandaops/nethermind:hegota-devnet-0` image (`21bb37f`) defaults the pool budget to
+100,000 and refuses LMS H10/W4 sends, as geth does; with the budget set to 300,000 they are included
+at 291,378 gas. We have not checked that image; our 300k came from `bogota-devnet-3`, and #207
+accepted the correction. That Nethermind image also bounds prefix simulation by time (250 ms by
+default): the first LMS send on two of three freshly started nodes was refused as timed out and
+accepted when the same bytes were resent. A stateful wallet must resend, never re-sign
+(`docs/post-204-notes.md` §6).
 
 Before proof frames, at `dc5d5fa6`, one `VERIFY` frame did all the work and was charged the gas it
 used. At 100,000 (ranges are the minimum and maximum execution gas of one `VERIFY` frame, over H5
@@ -468,8 +478,10 @@ Paths are in the PQAA repository.
    stateful schemes such as LMS in frame accounts? Or should work like this target leanSPHINCS
    accounts, where the signer only has to count? The automated profile (32,610,000 signatures a
    key, `2a8d5a46`) covers most high-volume signers we had in mind, and a leanSPHINCS prefix fits
-   100,000 where an LMS set fits only at W2, only under strategy B, and only most of the time (§2,
-   §3).
+   100,000 where an LMS set fits only at W2, and then only most of the time unless the wallet
+   re-rolls a message that misses before signing it (§2, §3). Post #206 puts the case for W4 at
+   300k: W4 is the cheapest LMS setting, its sends cost about 25% less gas than a leanSPHINCS send,
+   whose calldata floor sets its price, and it never fits 100,000.
 5. **Recovery races (G5).** We stopped a race from costing recovery leaves by signing a
    digest without the nonce or the fees (§5.2). The race itself remains: the holder of the old
    key can still delay a rotation by taking nonces first. Is there an expected way for a
