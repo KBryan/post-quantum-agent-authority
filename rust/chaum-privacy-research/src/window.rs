@@ -10,6 +10,11 @@
 //!    issuer's mailed letters to the roster, records every applicant's check, and closes only
 //!    when every applicant has checked and no valid receipt was recorded;
 //! 3. the verifier installs only a [`CheckedRoster`], which only [`CheckWindow::close`] builds.
+//!
+//! Deadline (`docs/research/window-deadline-study.md`). Without one, the window waits for every
+//! applicant. With [`CheckWindow::with_deadline`], checks at or after the deadline are refused,
+//! and [`DeadlinePolicy`] decides what an unchecked applicant at the deadline means: fail closed
+//! (expire) or fail open within a bound (install, recording how many letters went unchecked).
 
 use crate::cascade::{self, proves_drop, ListKind, MixPublic, Prepared, SignedList};
 use crate::roster::{is_dummy, PrincipalId, SignedRoster};
@@ -80,15 +85,40 @@ pub enum WindowError {
     Discarded {
         hop: usize,
     },
+    /// The check arrived at or after the deadline.
+    TooLate,
+    /// The deadline passed with applicants unchecked, and the policy does not install.
+    Expired {
+        unchecked: usize,
+    },
 }
 
-/// A roster whose window closed with every applicant checked and no valid receipt.
+/// What an applicant still unchecked at the deadline means.
+#[derive(Clone, Copy, Debug, PartialEq, Eq)]
+pub enum DeadlinePolicy {
+    /// Expire the roster: soundness kept, liveness lost.
+    FailClosed,
+    /// Install if at most `max_unchecked` applicants are unchecked. Each unchecked letter may
+    /// carry a Sybil (study §1.1).
+    FailOpen { max_unchecked: usize },
+}
+
+/// A roster whose window closed with no valid receipt, and with every applicant checked, or,
+/// under [`DeadlinePolicy::FailOpen`], with at most the bound unchecked.
 #[derive(Clone, Debug)]
-pub struct CheckedRoster(SignedRoster);
+pub struct CheckedRoster {
+    roster: SignedRoster,
+    unchecked: usize,
+}
 
 impl CheckedRoster {
     pub fn roster(&self) -> &SignedRoster {
-        &self.0
+        &self.roster
+    }
+
+    /// How many letters went unchecked: an upper bound on the Sybils this roster can hold.
+    pub fn unchecked(&self) -> usize {
+        self.unchecked
     }
 }
 
@@ -99,6 +129,8 @@ pub struct CheckWindow {
     applicants: BTreeSet<PrincipalId>,
     pending: BTreeSet<PrincipalId>,
     discard: Option<usize>,
+    deadline: Option<(u64, DeadlinePolicy)>,
+    now: u64,
 }
 
 fn sorted_hashes(items: &[Vec<u8>]) -> Vec<[u8; 32]> {
@@ -169,7 +201,24 @@ impl CheckWindow {
             pending: applicants.clone(),
             applicants,
             discard: None,
+            deadline: None,
+            now: 0,
         })
+    }
+
+    /// Sets a deadline on the logical clock, and what to do with applicants unchecked by then.
+    pub fn with_deadline(mut self, deadline: u64, policy: DeadlinePolicy) -> Self {
+        self.deadline = Some((deadline, policy));
+        self
+    }
+
+    /// Advances the logical clock. It never goes back.
+    pub fn advance_to(&mut self, now: u64) {
+        self.now = self.now.max(now);
+    }
+
+    fn expired(&self) -> bool {
+        self.deadline.is_some_and(|(d, _)| self.now >= d)
     }
 
     /// The lists a sender needs for [`check_inclusion`].
@@ -178,7 +227,9 @@ impl CheckWindow {
     }
 
     fn may_check(&self, p: PrincipalId) -> Result<(), WindowError> {
-        if !self.applicants.contains(&p) {
+        if self.expired() {
+            Err(WindowError::TooLate)
+        } else if !self.applicants.contains(&p) {
             Err(WindowError::UnknownPrincipal)
         } else if !self.pending.contains(&p) {
             Err(WindowError::AlreadyChecked)
@@ -209,14 +260,23 @@ impl CheckWindow {
         Ok(())
     }
 
-    /// Closes the window (PA-WINDOW).
+    /// Closes the window (PA-WINDOW, with the deadline policy if one is set).
     pub fn close(self) -> Result<CheckedRoster, WindowError> {
         if let Some(hop) = self.discard {
             return Err(WindowError::Discarded { hop });
         }
-        if !self.pending.is_empty() {
-            return Err(WindowError::StillOpen(self.pending.len()));
+        let unchecked = self.pending.len();
+        if unchecked == 0 {
+            return Ok(CheckedRoster { roster: self.roster, unchecked });
         }
-        Ok(CheckedRoster(self.roster))
+        if !self.expired() {
+            return Err(WindowError::StillOpen(unchecked));
+        }
+        match self.deadline {
+            Some((_, DeadlinePolicy::FailOpen { max_unchecked })) if unchecked <= max_unchecked => {
+                Ok(CheckedRoster { roster: self.roster, unchecked })
+            }
+            _ => Err(WindowError::Expired { unchecked }),
+        }
     }
 }

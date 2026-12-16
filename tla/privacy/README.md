@@ -203,6 +203,26 @@ Results at `bad57f2` (raw output in `results/2026-12-15-bad57f2/cover-check/tlc/
 The bound is 3 principals and 2 adversary keys. In each run every principal chooses real or cover
 nondeterministically.
 
+### Deadline (`docs/research/window-deadline-study.md`)
+
+New constants: `Absent`, `Deadline`, `FailOpen`, `MaxUnchecked` and `BugOpenIgnoresReceipt`. At
+their defaults the module behaves as before, and the eight configurations above were re-run.
+
+Results at `175ba24` (raw output in `results/2026-12-16-175ba24/window-deadline/tlc/`). In every new
+configuration `p3` is absent.
+
+| Configuration | Expected | Observed | Distinct states | Trace length |
+|---|---|---|---|---|
+| `PR_Safe_DeadlineClosed` | Holds, including `SybilsOnlyUnchecked` | Holds | 755 (depth 12) | — |
+| `PR_Can_Expire` | Canary violated | Violated | — | 10 |
+| `PR_Open_RosterSound` | `RosterSound` violated (fail open's residual risk) | Violated | — | 11 |
+| `PR_Safe_DeadlineOpen` | `SybilsOnlyUnchecked` holds | Holds | 830 (depth 14) | — |
+| `PR_Bug_OpenIgnoresReceipt` | `SybilsOnlyUnchecked` violated | Violated | — | 11 |
+| `PR_Stall_NoDeadline` | `Stalled` holds: the window never closes | Holds | 651 | — |
+
+Distinct-state counts are given only for complete runs. A violation run stops at a point that
+varies between runs with 2 workers.
+
 ## Not modelled
 
 - Timing beyond the order of events. Long-term intersection across epochs: see

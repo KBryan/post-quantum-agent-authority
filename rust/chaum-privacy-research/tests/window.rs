@@ -1,14 +1,16 @@
-//! The roster check window (`docs/research/check-window-study.md` WH1–WH7).
+//! The roster check window (`docs/research/check-window-study.md` WH1–WH7) and its deadline
+//! (`docs/research/window-deadline-study.md` DH1–DH4).
 
 use chaum_privacy_research::cascade::{
-    encode_final, fixture_cascade, prepare, route, Behaviour, Mix, MixPublic, Prepared,
+    decode_final, encode_final, fixture_cascade, prepare, route, Behaviour, Mix, MixPublic,
+    Prepared,
 };
 use chaum_privacy_research::roster::{
     dummy_letter, Application, AuthorityVerifier, Issuer, Pseudonym, Refusal, RosterVerifier,
-    SignedRoster,
+    SignedRoster, DUMMY_MARKER,
 };
 use chaum_privacy_research::window::{
-    check_inclusion, CheckWindow, HopLists, Inclusion, Receipt, WindowError,
+    check_inclusion, CheckWindow, DeadlinePolicy, HopLists, Inclusion, Receipt, WindowError,
 };
 
 /// One registration round, with everything a window and a sender need.
@@ -254,4 +256,106 @@ fn lists_from_another_batch_break_the_chain() {
         .err(),
         Some(WindowError::BrokenChain)
     );
+}
+
+// ───────────────────── deadline (window-deadline-study.md DH1–DH4) ─────────────────────
+
+/// A window with a deadline at 10, where `present` confirm at time 0.
+fn with_deadline(r: &Round, policy: DeadlinePolicy, present: &[u32]) -> CheckWindow {
+    let mut w = open(r).with_deadline(10, policy);
+    for (p, prep, _) in &r.senders {
+        if present.contains(p) {
+            match check_inclusion(w.hops(), prep) {
+                Inclusion::Present => w.confirm(*p).unwrap(),
+                Inclusion::Missing(rc) => w.receipt(*p, &rc).unwrap(),
+                Inclusion::NotAccepted => panic!("not accepted"),
+            }
+        }
+    }
+    w
+}
+
+/// DH1.
+#[test]
+fn fail_closed_expires_with_an_absent_applicant() {
+    let r = round("dl-closed", 3, &[1], None);
+    let mut before = with_deadline(&r, DeadlinePolicy::FailClosed, &[0, 2]);
+    before.advance_to(9);
+    assert_eq!(before.close().err(), Some(WindowError::StillOpen(1)));
+    let mut after = with_deadline(&r, DeadlinePolicy::FailClosed, &[0, 2]);
+    after.advance_to(10);
+    assert_eq!(after.close().err(), Some(WindowError::Expired { unchecked: 1 }));
+    // Everyone present: the deadline changes nothing.
+    let mut all = with_deadline(&r, DeadlinePolicy::FailClosed, &[0, 1, 2]);
+    all.advance_to(10);
+    assert_eq!(all.close().unwrap().unchecked(), 0);
+}
+
+/// DH2.
+#[test]
+fn fail_open_installs_within_the_bound_only() {
+    let r = round("dl-open", 3, &[1], None);
+    let policy = DeadlinePolicy::FailOpen { max_unchecked: 1 };
+    let mut one = with_deadline(&r, policy, &[0, 2]);
+    one.advance_to(10);
+    let checked = one.close().unwrap();
+    assert_eq!(checked.unchecked(), 1);
+    let mut v = RosterVerifier::new(r.issuer.public_bytes());
+    assert_eq!(v.install_checked(&checked), Ok(()));
+    let mut two = with_deadline(&r, policy, &[0]);
+    two.advance_to(10);
+    assert_eq!(two.close().err(), Some(WindowError::Expired { unchecked: 2 }));
+    // Before the deadline, fail open still waits.
+    let mut early = with_deadline(&r, policy, &[0, 2]);
+    early.advance_to(9);
+    assert_eq!(early.close().err(), Some(WindowError::StillOpen(1)));
+}
+
+/// DH3.
+#[test]
+fn late_checks_refused_and_early_receipt_still_discards() {
+    let r = round("dl-late", 3, &[1], None);
+    let mut w = with_deadline(&r, DeadlinePolicy::FailOpen { max_unchecked: 3 }, &[0]);
+    w.advance_to(10);
+    assert_eq!(w.confirm(2), Err(WindowError::TooLate));
+    // The clock never goes back, so a stale time cannot reopen the window (mutant D7).
+    w.advance_to(5);
+    assert_eq!(w.confirm(2), Err(WindowError::TooLate));
+    let (_, prep, _) = &r.senders[1];
+    let rc = Receipt { hop: 2, m: prep.ms[2], expected: prep.layers[3].clone() };
+    assert_eq!(w.receipt(1, &rc), Err(WindowError::TooLate));
+
+    // The last mix swaps principal 0's letter; 0 is present and proves it before the deadline.
+    let r = round("dl-early", 3, &[1], Some((2, 0)));
+    let mut w = with_deadline(&r, DeadlinePolicy::FailOpen { max_unchecked: 2 }, &[0]);
+    w.advance_to(10);
+    assert_eq!(w.close().err(), Some(WindowError::Discarded { hop: 2 }));
+}
+
+/// DH4: the residual risk of fail open. The last mix sees final items in plaintext, so it can
+/// tell dummies from keys, and it swaps the dummy of a cover sender who is absent.
+#[test]
+fn fail_open_admits_a_sybil_through_an_absent_dummy() {
+    let honest = round("dl-see", 3, &[1], None);
+    let visible = honest
+        .finals
+        .iter()
+        .filter(|f| decode_final(f).unwrap().1.starts_with(DUMMY_MARKER))
+        .count();
+    assert_eq!(visible as u32, honest.roster.dummies, "the last mix can see which are dummies");
+
+    let mut r = round("dl-sybil", 3, &[1], Some((2, 1)));
+    let mut w = with_deadline(&r, DeadlinePolicy::FailOpen { max_unchecked: 1 }, &[0, 2]);
+    w.advance_to(10);
+    let checked = w.close().expect("fail open installs");
+    assert_eq!(checked.unchecked(), 1);
+    let mut v = RosterVerifier::new(r.issuer.public_bytes());
+    v.install_checked(&checked).unwrap();
+    let a = r.sybil.sign_action(r.issuer.epoch(), b"sybil").unwrap();
+    assert_eq!(v.verify_and_consume(&a), Ok(()), "the Sybil acts: the residual risk");
+
+    // Fail closed refuses the same roster.
+    let mut w = with_deadline(&r, DeadlinePolicy::FailClosed, &[0, 2]);
+    w.advance_to(10);
+    assert_eq!(w.close().err(), Some(WindowError::Expired { unchecked: 1 }));
 }
