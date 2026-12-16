@@ -260,6 +260,18 @@ impl CheckWindow {
         Ok(())
     }
 
+    /// The applicants still unchecked, once the window has expired with no valid receipt: the
+    /// principals an exclusion policy acts on (`docs/research/non-checker-exclusion-study.md`).
+    /// Empty while the window is open, after a receipt, or with no deadline: a discarded window
+    /// blames a mix, not an applicant.
+    pub fn non_checkers(&self) -> BTreeSet<PrincipalId> {
+        if self.expired() && self.discard.is_none() {
+            self.pending.clone()
+        } else {
+            BTreeSet::new()
+        }
+    }
+
     /// Closes the window (PA-WINDOW, with the deadline policy if one is set).
     pub fn close(self) -> Result<CheckedRoster, WindowError> {
         if let Some(hop) = self.discard {
