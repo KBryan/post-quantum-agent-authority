@@ -63,4 +63,96 @@ model, that rule was a bare implementation detail.
 
 ## 3. Results
 
-Filled in after the runs.
+TLC 2026.12.06 (rev 5073dc5) on OpenJDK 17, at `b1fa6b3`. Raw output is in
+`results/2026-12-15-b1fa6b3/privacy-epochs/tlc/`. Unless stated otherwise the bounds are: 3
+principals, 2 epochs, 2 mixes, threshold 2, 1 chaff item, 1 replay.
+
+### 3.1 The first run falsified EH1 as planned
+
+The model as first written let a mix fire whenever it held two items. Under the configuration meant
+to be safe, TLC found a violation at depth 4: `Submit(s1)`, `Submit(s3)`, `Fire(1)`.
+
+- Mix 1 batched `s1` with the bystander before `s2` had submitted.
+- Its output is the set `{ψ(s1), ψ(s3)}`. It is visible through the corrupt mix 2, and through the
+  final output even when every mix is honest.
+- That separates `s1` from `s2`. It is a real distinguisher, not an artefact of the fixed coupling:
+  in copy B, `s2` holds pseudonym 1, and no batch of `s1` and `s3` can output it.
+
+**Finding.** PA-BATCH, "at least two honest items per batch", is not enough once an epoch has more
+than two principals. CP1's anonymity set is the **mix batch**, not the roster batch the experiment
+assumed. The earlier model had only two principals, so it could not show this.
+
+**The rule.** Each mix processes an epoch's registrations as **one** batch at the epoch's deadline.
+Mix 1 fires once, after every non-revoked principal has submitted or been blocked; each later mix
+fires once, after the one before it. This is the `SingleBatch` knob, added after this run and set
+in every configuration except the split-batch controls.
+
+`privacy-threat-model.md` is amended visibly (CP1 experiment, PA-BATCH, scenarios S19 and S20).
+
+### 3.2 Runs
+
+| Configuration | Swap in epochs | Corrupt | Expected | Observed | Distinct states | Depth |
+|---|---|---|---|---|---|---|
+| `PE_Safe_Both_NoneCorrupt` | 1, 2 | — | Holds | Holds | 164,746 | 14 |
+| `PE_Safe_Both_FirstCorrupt` | 1, 2 | 1 | Holds | Holds | 164,746 | 14 |
+| `PE_Safe_Both_LastCorrupt` | 1, 2 | 2 | Holds | Holds | 164,746 | 14 |
+| `PE_Safe_Second` | 2 | 2 | Holds | Holds | 164,746 | 14 |
+| `PE_Safe_AdvBystander` | 1, 2 | 2 | Holds | Holds | 164,746 | 14 |
+| `PE_Safe_Big` (3 mixes, 2 chaff, 2 replays) | 1, 2 | 1, 3 | Holds | Holds | 53,554,359 | 18 |
+| `PE_Can_SecondRoster` | — | 2 | Canary reached | Reached | 23,440 | 11 |
+| `PE_Can_SecondRoster_Split` | — | 2 | Canary reached | Reached | 2,620 | 7 |
+| `PE_Bug_SplitBatch` | 1, 2 | 2 | Violated | Violated | 73 | 5 |
+| `PE_Bug_SplitBatch_NoneCorrupt` | 1, 2 | — | Violated | Violated | 324 | 6 |
+| `PE_Bug_ResetWithoutRotate` | 1, 2 | 2 | Violated | Violated | 23,009 | 11 |
+| `PE_Bug_ResetWithoutRotate_NoneCorrupt` | 1, 2 | — | Violated | Violated | 41,382 | 12 |
+| `PE_Bug_AllCorrupt` | 1, 2 | 1, 2 | Violated | Violated | 2 | 2 |
+| `PE_Bug_NMinusOne3` (adversarial bystander, `s2` blocked) | 1, 2 | 2 | Violated | Violated | 318 | 5 |
+
+For a violation, the state count is the count when TLC stopped. It depends on the order of the two
+workers, and differed slightly between the exploratory runs and these.
+
+The safe configurations all explore one state graph, because corruption and the coupling change
+only what is observed. The observation history is part of each state, so distinct states almost
+equal generated states: the graph is a tree of executions, and it grows quickly with the bounds.
+
+**The cross-epoch replay trace**, in full:
+
+1. Epoch 1 runs normally: `s1` and `s2` submit, the bystander is revoked, both mixes fire.
+2. `NextEpoch`.
+3. In epoch 2, `s1` and `s2` submit, and the adversary replays `s1`'s epoch-1 item.
+4. `Fire(1)`: with no key change, mix 1 opens the old item, and `s1`'s epoch-1 pseudonym re-emerges
+   (1 in copy A, 2 in copy B).
+
+The replay is tied to `s1`'s observed submission, so even all-honest mixes cannot hide it
+(`_NoneCorrupt`).
+
+### 3.3 Hypotheses
+
+| ID | Verdict | Evidence |
+|---|---|---|
+| EH1 | **Falsified as planned. Holds under the single-batch rule** (§3.1) | `PE_Bug_SplitBatch*` violate; `PE_Safe_Both_*` hold |
+| EH2 | **Holds**: epoch 1 does not help link epoch 2 | `PE_Safe_Second` |
+| EH3 | **Holds** | `PE_Safe_AdvBystander` |
+| EH4 | **Holds**: bystander revocation is enabled in every safe configuration, and the canary trace uses it | `PE_Safe_*`, `PE_Can_SecondRoster` |
+| EH5 | **Holds, and is stronger than predicted**: it violates even with every mix honest | `PE_Bug_ResetWithoutRotate*` |
+| EH6 | **Holds** | `PE_Bug_AllCorrupt`, `PE_Bug_NMinusOne3` |
+| EH7 | **Holds**: the largest run, `PE_Safe_Big`, finished in 15 min 38 s, within the 30-minute budget | `PE_Safe_Big` |
+
+## 4. What this changes
+
+1. **A new design rule for registration: one mix batch per epoch.** The roster's mix must process
+   every registration of an epoch together. This is the strongest finding of the follow-ups,
+   because the two-principal model could not have found it.
+   - The Rust prototype's roster tests already send each epoch through the cascade as one batch,
+     but nothing in the prototype enforces it.
+   - It makes the anonymity set the epoch's honest registrants, at the cost of registration latency
+     up to one epoch.
+2. **Cache reset must go with a key change.** This is already true in the prototype. It is now
+   backed by a privacy counterexample, not only by the replay test.
+3. **Cross-epoch unlinkability holds symbolically**, within these bounds, for fresh pseudonyms and
+   keys rotated every epoch.
+4. **Still open:** behavioural linkage and long-term intersection across epochs. They need
+   probabilistic analysis (§1).
+
+The go/no-go in the brief is unchanged: no implementation, and a conditional go for architecture B,
+now with the single-batch rule.

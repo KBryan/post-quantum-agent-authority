@@ -153,6 +153,25 @@ Results at `f1ca66c` (raw output in `results/2026-12-15-f1ca66c/fee-path/tlc/`):
 The bound (2 principals, 2 requests per pseudonym) is tiny. See the study, §4, for what the checks
 do and do not show.
 
+## `PrivacyEpochs.tla`: three principals, two epochs (`docs/research/privacy-epochs-study.md`)
+
+This module extends the cascade self-composition. It adds:
+
+- a challenge pair plus a bystander;
+- two epochs with fresh pseudonyms;
+- key rotation and cache reset at the boundary;
+- cross-epoch replays;
+- bystander revocation.
+
+`SwapIn` selects within-epoch (`{1, 2}`) or cross-epoch (`{2}`) unlinkability.
+
+**Finding.** It holds only if each mix processes an epoch's registrations as one batch
+(`SingleBatch`). Splitting the batch, or resetting caches without a key change, each give real
+distinguishers.
+
+The full table is in the study, §3. Raw output is in
+`results/2026-12-15-b1fa6b3/privacy-epochs/tlc/`.
+
 ## Not modelled
 
 - Timing beyond the order of events. Long-term intersection across epochs. Dummy traffic.
