@@ -150,7 +150,7 @@ The latency beyond `c · D` is the last run's time for everyone to come online, 
 | LH3 | Where `N · a ≤ 0.1`, mean runs 1.01 and 1.00. Where `N · a ≥ 5`, the cap was hit in most epochs at `N = 1,000` (100, 98, 99, 99 and 78 of 100), but **in none** at `N = 100` (exponential, `N · a` = 6.1; Lomax, 5.8) or at `N = 1,000` for Lomax at `D = 100` (`N · a` = 7.1). Those epochs finished in 4.6 to 8.9 runs on average | **Falsified** in its second part. The reasoning treated every run's miss rate as `a(D)`. It is not: a principal that checked in one run was online recently, so it rarely misses the next. Exclusion removes the principals in long offline periods first, and the misses dry up. Only when `N · a` is far larger (14 or more here) does the cascade run to the cap |
 | LH4 | Lomax at `N = 1,000`: mean runs 50.0, 46.1, 7.5 and 2.5 for `D` up to 1,000. Exponential reaches 1.00 at `D = 8` | **Holds** |
 | LH5 | In every epoch with no honest miss (99, 100 and 100), runs = `c + 1`. Latency `c · D` plus the last run, about 3 | **Holds** |
-| LH6 | Points with `R ≥ 2` and no cap: the honest share excluded is 0.39 to 0.84 of `R · a`, and inside the factor of 1.5 at only two of the eight points | **Falsified**, for the same reason as LH3. Later runs miss far less than `a(D)`. The share excluded is better read as a multiple of `a(D)` alone: 1.1 to 5.7 times where no epoch was capped (§3.2) |
+| LH6 | Points with `R ≥ 2` and no cap: the honest share excluded is 0.39 to 0.94 of `R · a`, and inside the factor of 1.5 at only two of the eight points | **Falsified**, for the same reason as LH3. Later runs miss far less than `a(D)`. The share excluded is better read as a multiple of `a(D)` alone: 0.9 to 5.7 times where no epoch was capped (§3.2) |
 
 ## 4. What this means
 
@@ -165,7 +165,7 @@ The latency beyond `c · D` is the last run's time for everyone to come online, 
 3. **The exclusion rate is a few times `a(D)`, not `a(D)`.** Re-runs add exclusions, but fewer
    than the number of runs suggests (LH3 and LH6 falsified). For the privacy studies, the `a` that
    matters (`non-checker-exclusion-study.md` XH7, `unequal-cover-rates-study.md` UH4) is this
-   per-epoch exclusion share: 1.1 to 5.7 times `a(D)` in the uncapped cases here.
+   per-epoch exclusion share: 0.9 to 5.7 times `a(D)` in the uncapped cases here.
 4. **A long deadline is cheap against honest absence, but not against corrupt holdouts.** When
    nobody misses, the epoch ends as soon as everyone has checked, whatever `D` is. Each corrupt
    holdout adds `D` (LH5). Under the heavy tail, the `D` that makes exclusions rare (thousands of
@@ -173,8 +173,8 @@ The latency beyond `c · D` is the last run's time for everyone to come online, 
    counts:** a short one leaks privacy and risks the cascade, a long one hands every corrupt
    applicant a long delay.
 5. **The recommendation, as a research finding and not a design decision:** measure the offline
-   distribution first. If it is light-tailed, a deadline of about `ln(N · π_off) + 2` mean offline
-   periods keeps `N · a` near 0.1; here that is 6.6 `μ_off` at `N = 1,000`. If it is heavy-tailed,
+   distribution first. If it is light-tailed, a deadline of `ln(10 · N · π_off)` mean offline periods
+   gives `N · a(D) = 0.1`; here that is 6.9 `μ_off` at `N = 1,000`. If it is heavy-tailed,
    the deadline alone cannot make exclusions rare, and the exclusion leaks (S25, S26) and the
    holdout delay have to be accepted or handled by another design.
 
