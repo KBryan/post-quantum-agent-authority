@@ -1,0 +1,376 @@
+# Privacy threat model for a Chaumian PQAA extension (research)
+
+Phase 3 of the Chaumian privacy track ([README](README.md)). Base `R0 = ac3a0f4`.
+
+This document **extends** the research threat model. It does not change `docs/threat-model.md`:
+
+- every adversary, assumption and threat there (ADV-Q … ADV-X, A-HASH … A-NONCE, T1–T16) applies
+  unchanged;
+- the identifiers here use new prefixes (`PADV-`, `PA-`, `CP`) so they cannot collide.
+
+The candidate properties CP1–CP7 are **candidates**:
+
+- none is established;
+- §8 gives the status of each after Phases 4–5.
+
+## 1. System model
+
+| Entity | Role |
+|---|---|
+| Principal `P` | Holds a PQAA account or an ENS identity; wants its agents to act without revealing `P` |
+| Agent `a` | Software acting for `P`; holds pseudonym keys |
+| Pseudonym `ψ` | A public key, and the address of the account it controls, under which `a` acts |
+| Issuer `I` | Decides eligibility, admits pseudonyms to a roster for epoch `e`, and attests them (architecture B) |
+| Mixes `M₁ … Mₙ` | A cascade: processing order 1 … n, independent operators, per-epoch keys |
+| Relayer / sponsor | Submits transactions and pays gas (ADV-R, ADV-B) |
+| Verifiers | The PQAA account, ERC-8001 coordination contracts and ERC-8107 registry: public code on a public chain |
+| Counterparty | Another participant in a coordination |
+
+A **roster** `Roster(I, e)` is the multiset of pseudonyms output by the cascade's final mix in issuer
+`I`'s batch for epoch `e`. It is a set when pseudonyms are distinct, which keys from a CSPRNG give
+with overwhelming probability.
+
+## 2. Adversaries
+
+| ID | Adversary | Capabilities | Not assumed |
+|---|---|---|---|
+| PADV-CHAIN | Public-chain observer | Reads every transaction, calldata, storage slot and log on every chain history, forever | — |
+| PADV-NET | Global passive network observer | Sees every packet between participants, mixes, relayers and RPC endpoints: sizes, timing, endpoints | Cannot read AEAD-protected contents without keys |
+| PADV-LINK | Correlator | Combines PADV-CHAIN and PADV-NET observations across epochs; intersection and long-term statistical disclosure | — |
+| PADV-MIX(k) | Mix controller | Controls `k` of `n` mixes: reads their keys and state, reorders, drops, delays, duplicates and injects items | Controls fewer than `n` mixes for any property that needs an honest mix |
+| PADV-COL | Colluder | The issuer, relayers, sponsors, counterparties or mixes share their views | The colluding set is stated for each claim |
+| PADV-ENS | ENS and trust observer | Reads ENS registrations, resolvers and every ERC-8107 edge, denial and gate | — |
+| PADV-ROT | Lifecycle exploiter | Watches key rotations, roster epochs, pseudonym exhaustion and revocations; correlates their timing | — |
+| PADV-Q | Quantum adversary (= ADV-Q) | Breaks every discrete-log or factoring primitive, **including on traffic recorded earlier** ("harvest now, deanonymise later") | Cannot break SHA-256, Keccak, ML-KEM or AEAD beyond generic bounds (PA-PQ) |
+| PADV-SEL | Selective-failure adversary | Drops, delays or blocks chosen items or participants, or floods a batch with its own items (the n − 1 attack), to shrink the anonymity set | — |
+
+## 3. Observations and leakage
+
+Fix an execution `σ`. The adversary's **view** is the tuple
+
+```
+View_A(σ) = ( Obs_chain(σ), Obs_net(σ), Obs_mix(σ, Corrupt), Obs_col(σ, Coll) )
+```
+
+- **`Obs_chain`**: the full chain history.
+- **`Obs_net`**: per link, the sequence of `(time, size, src, dst)`.
+- **`Obs_mix`**: for each corrupted mix, its full input, output, key material and the mapping
+  between them.
+- **`Obs_col`**: the internal state of every colluding non-mix party.
+
+A **leakage function** `L` names what the design concedes. A privacy claim has the form:
+
+> For any two executions `σ₀`, `σ₁` that differ only in the secret being protected and have
+> `L(σ₀) = L(σ₁)`, the views `View_A(σ₀)` and `View_A(σ₁)` are indistinguishable.
+
+"Indistinguishable" has two readings, and only the first is used in [MC]:
+
+- **(symbolic)** The views are equal as terms, treating each ciphertext under a key the adversary
+  lacks as an opaque atom of the right size.
+- **(computational)** No probabilistic polynomial-time adversary distinguishes them with
+  non-negligible advantage.
+
+This track establishes neither in general. Symbolic equality at small bounds is the most [MC] can
+give (§8).
+
+## 4. Candidate properties
+
+Each property gives:
+
+- the claim;
+- the experiment, or invariant;
+- the leakage `L`;
+- the failure conditions;
+- whether it is a safety property (checkable on one execution) or a relational one (needing two).
+
+### CP1 — Identity unlinkability (relational)
+
+**Claim.** An observer cannot link a pseudonym `ψ` to its principal `P` beyond `L₁`.
+
+**Experiment `Exp-CP1_b`.**
+
+1. The adversary chooses two principals `P₀` and `P₁`. Both must be eligible, non-revoked and
+   admitted to the **same** roster batch `(I, e)`.
+2. The challenger runs registration for both.
+3. The challenger makes `P_b`'s pseudonym perform an action the adversary chose, and `P_{1−b}`'s
+   pseudonym perform the same action, in the same batch.
+4. The adversary sees `View_A` and outputs `b'`. It wins if `b' = b`.
+
+The swap keeps the multiset of actions the same and changes only *who* performed *which*.
+
+**Leakage `L₁`:**
+
+- the issuer and epoch;
+- the roster;
+- the number of principals per batch;
+- each pseudonym's public actions, their times and their fee payer;
+- the size of the anonymity set (the number of honest applicants in the batch).
+
+**Failure conditions:**
+
+- every mix corrupted (PADV-MIX(n));
+- fewer than 2 honest applicants in the batch (n − 1, PADV-SEL);
+- the issuer colludes **and** sees the roster position of an applicant, for example by marking its
+  letter or by accepting it alone;
+- the fee payer of `ψ`'s first transaction is linked to `P`;
+- `ψ` reuses a key, `I` or LMS tree that `P` used elsewhere;
+- a classical KEM was used in any layer and PADV-Q opens recorded traffic;
+- targeted revocation (§6.2).
+
+### CP2 — Coordination unlinkability (relational)
+
+**Claim.** Transport metadata alone does not reveal which participant submitted which coordination
+message.
+
+**Experiment `Exp-CP2_b`.**
+
+1. Two senders `s₀` and `s₁` each submit one fixed-size item to the same batch of the first mix.
+2. The challenger swaps their messages if `b = 1`.
+3. The adversary sees `Obs_net` and the corrupted mixes' views, and guesses `b`.
+
+**Leakage `L₂`:**
+
+- the number of items each sender submitted per batch;
+- batch boundaries and timing;
+- the item size (constant);
+- the multiset of final outputs, including their **contents once they land on chain**.
+
+**Failure conditions:**
+
+- every mix corrupted;
+- variable item size;
+- in-order forwarding (no batch);
+- replay of an item, so one input is seen twice;
+- n − 1 flooding;
+- an output whose on-chain content names its sender (§6.1).
+
+### CP3 — Authority soundness (safety)
+
+**Claim.** No action is accepted for a pseudonym unless authority was explicitly established for it,
+and no privacy component can create or alter authority.
+
+**Invariant (stated in `tla/privacy/PrivateAuthority.tla` as `Sound`):** For every accepted action
+`(ψ, e, act)`, both of the following hold:
+
+1. **Roster membership.** `ψ ∈ Roster(I, e)`, and `ψ` was admitted from an application of a
+   principal that was eligible and not revoked when the epoch was issued.
+2. **Integrity.** `act` is exactly what the pseudonym's key signed. No mix, relayer or issuer action
+   changed it.
+
+**Failure conditions (broken controls):**
+
+- a self-created pseudonym is accepted;
+- a mix rewrites an action;
+- the verifier skips the roster check;
+- rotation to a new pseudonym without the issuer.
+
+### CP4 — Revocation correctness (safety, with stated latency)
+
+**Claim.** After a principal `P` is revoked at epoch `e`, no pseudonym of `P` has an action accepted
+under any epoch `e' > e`. That includes pseudonyms created by rotation after the revocation.
+
+**What CP4 deliberately does not claim** [PAPER, §6.2]. Under architecture B, pseudonyms that `P`
+already holds for epoch `e` stay valid until `e` ends. The revocation latency is one epoch. This is
+**weaker than `P5`**, which takes effect when `Revoke(g)` is included. Making it immediate without
+linking needs a new construction:
+
+- a zero-knowledge proof of non-revocation; or
+- an issuer-wide emergency epoch rotation that re-registers every non-revoked principal.
+
+**Failure conditions (broken controls):**
+
+- revocation keyed by principal, with no epoch change, while the verifier checks only the pseudonym;
+- self-rotation that carries authority into the next epoch.
+
+### CP5 — Replay resistance (safety)
+
+**Claim.** Each of the following is accepted at most once in its scope:
+
+| Object | Scope | Mechanism |
+|---|---|---|
+| Mix input item | Per mix key epoch | Replay cache of the item's hash; keys rotate per epoch (M79/9 countermeasures 1–2) |
+| Return address | Per mix key epoch | The address part's hash in the same cache |
+| Pseudonym action | Per pseudonym key and nonce | The account bitmap (`P2`) for PQAA operations, or a consumed set in the research verifier |
+| Roster pseudonym | Per epoch | A pseudonym admitted twice is refused |
+
+**Failure conditions:**
+
+- a cache keyed by the *output* rather than the input;
+- no cache;
+- acceptance without a consumed set.
+
+### CP6 — Accountability (safety; option 1 of `private-agent-authority.md` §3.7)
+
+**Claim.**
+
+- **Mixes.** A mix that drops an accepted item can be proven to have done so: a signed receipt over
+  the input's hash, plus the mix's signed output batch without the corresponding output.
+- **Pseudonyms.** A pseudonym's signed actions are attributable to the pseudonym.
+
+**Not claimed.** Identification of the principal behind a misbehaving pseudonym, or any form of
+universal deanonymisation. Options 2 (bonds) and 3 (escrow) are open.
+
+**Failure conditions:**
+
+- receipts that a mix can repudiate (unsigned, or signed with a key that is not bound to the mix's
+  published epoch key);
+- batches that are not signed.
+
+### CP7 — Post-quantum security (assessment, not a game)
+
+Every primitive and commitment in a candidate design needs a quantum-security assessment. For the
+Phase 4 prototype:
+
+| Primitive | Used for | Hardness | Quantum status | Evidence |
+|---|---|---|---|---|
+| ML-KEM-768 (FIPS 203), RustCrypto `ml-kem` | Per-layer key encapsulation | Module-LWE | Designed for PQ security; IND-CCA2 per FIPS 203 | [ASSUMED] PA-PQ; implementation not audited by us |
+| HKDF-SHA-256 | Derive layer keys from the KEM shared secret | Hash / PRF | Generic (Grover) bound | [ASSUMED] |
+| ChaCha20-Poly1305 | Authenticated encryption of each layer | 256-bit key | Grover: about 2¹²⁸ | [ASSUMED] |
+| SHA-256 | Replay tags, receipt digests | Preimage, second preimage | Generic | [ASSUMED] A-HASH |
+| LMS SHA-256/M32 (`pqaa_signer::lms`) | Pseudonym signatures, mix receipts and batch signatures | Hash-based | Ledger's A-HASH | [TEST] RFC 8554 vectors (ledger §3); statefulness unchanged |
+| **KEM–DEM composition per layer** | One layer = (ML-KEM ciphertext, AEAD ciphertext) | Standard hybrid-encryption composition | **Not assessed here** | No proof in this repository. The composition is the usual KEM–DEM pattern, not a new primitive, but its security in the nested cascade setting is [ASSUMED] |
+| Nested layering against tagging | Unlinkability under active mixes | — | **Not assessed** | Tests cover specific tagging cases only |
+| ENS names, ERC-8107 controllers | Architecture B identities | ECDSA if any controller is an EOA | **Broken by PADV-Q** | `docs/quantum-dependencies.md` §1: the issuer's and pseudonyms' names must be controlled by PQ accounts |
+| Relayer and sponsor keys, transport TLS | Delivery | Usually classical | Liveness only for authority; **privacy-relevant** if transport confidentiality protects metadata | [INSP] |
+
+**Harvest now, deanonymise later.** Every layer of a recorded mix item must be PQ when it is sent. A
+later migration does not protect traffic already recorded. The prototype uses ML-KEM only; a
+deployment should consider a hybrid KEM.
+
+The prototype is **not** claimed to be post-quantum secure: the last three rows are unassessed.
+
+## 5. Epochs, rotation and revocation
+
+| Event | Rule (architecture B) | Property |
+|---|---|---|
+| Epoch `e` begins | Mixes publish new keys signed by the previous ones. The issuer opens applications for `e` | CP5 (old items die with old keys) |
+| Registration | A principal applies with an un-mailed letter containing a fresh pseudonym. The issuer accepts per policy and mails the accepted letters as one batch. The final output is `Roster(I, e)` | CP1, CP3 |
+| Pseudonym rotation | Only by registering in a later epoch. A pseudonym cannot hand authority to a key the issuer did not admit | CP3, CP4 |
+| Revocation of `P` | The issuer refuses `P`'s applications from epoch `e + 1` onward. `P`'s epoch-`e` pseudonyms expire with `e` | CP4 with a one-epoch latency |
+| Emergency revocation | The issuer ends epoch `e` early and re-registers every principal except `P` | CP4 immediate; costs a full re-registration, and the timing reveals that a revocation happened |
+
+## 6. Is privacy incompatible with public Ethereum execution?
+
+### 6.1 Participation is always public
+
+ERC-8001 stores `participants` and emits each participant's acceptance (README §Phase 0).
+
+- **Any CP2 claim stops at the chain**: transport privacy cannot hide that `ψ` accepted intent `h`
+  at time `t`.
+- **CP2 adds nothing beyond CP1 for on-chain actions.** If `ψ` is linkable to `P`, mixing the
+  submission hides nothing that matters. If it is not, the mixing protects the network endpoint.
+- **Verdict** [PAPER]: hiding *participation itself* is **incompatible** with ERC-8001 as specified.
+  Only hiding *who is behind the participant* is possible.
+
+### 6.2 Targeted revocation versus unlinkability
+
+**Claim** [PAPER]. Suppose that, without a zero-knowledge mechanism:
+
+- an issuer can publicly invalidate exactly the pseudonyms of principal `P` before the epoch ends;
+  and
+- the fact that `P` was revoked is known to the observer, as it is when revocation is public policy
+  or visible to a counterparty.
+
+Then the observer links `P` to those pseudonyms, and CP1 fails for `P`.
+
+**Argument.**
+
+1. The invalidation is a public on-chain write naming the pseudonyms. That is the only way a public
+   verifier can learn of it.
+2. The observer knows that `P` was revoked.
+3. So the newly invalid pseudonyms belong to `P`, up to other revocations in the same window.
+
+**Ways out:**
+
+- (a) revoke only by epoch, with one-epoch latency (§5);
+- (b) emergency re-registration of everyone (§5);
+- (c) hide which pseudonym a revocation affects, which needs a zero-knowledge non-revocation proof on
+  every use (architecture C).
+
+Under (a) and (b), CP4 is weaker than `P5`. This is a **fundamental trade-off** for any
+public-verifier design without zero knowledge.
+
+**Scope of the claim.** It does not apply to a revoked principal whose revocation is itself secret.
+In that case the observer learns that *some* principal in the batch was revoked.
+
+### 6.3 Fee payment
+
+A transaction has a public payer.
+
+- If `ψ` pays from funds sent by `P`, CP1 fails.
+- A sponsor serving many pseudonyms is a PADV-COL candidate that sees all of them.
+- **Verdict** [PAPER]: CP1 for on-chain actions needs a fee path unlinkable to `P`. That is outside
+  Chaum's constructions and outside this track. It is a precondition stated as **PA-FEE**.
+
+### 6.4 Timing and volume
+
+Inclusion times are public. A pseudonym whose activity pattern matches its principal's known
+schedule is linkable (PADV-LINK).
+
+- Batching on the mix side does not batch block inclusion.
+- **Verdict:** CP1's leakage `L₁` must include action timing. No protection is claimed against
+  long-term intersection.
+
+### 6.5 Trust-graph exposure
+
+ERC-8107 paths are public (`private-agent-authority.md` §4). Under architecture B:
+
+- the path shows `issuer → ψ`;
+- the issuer's own edges show who the issuer is trusted by.
+
+If an issuer serves a single principal, the batch has size 1 and CP1 is void. **Precondition
+PA-BATCH:** each roster batch contains at least two honest principals, and preferably many.
+
+### 6.6 Summary
+
+| Property | Compatible with public execution? |
+|---|---|
+| CP1 | **Partly.** Pseudonymity within a roster batch, given PA-FEE, PA-BATCH and the leakage `L₁` |
+| CP2 | Only for transport metadata. Participation is public |
+| CP3 | Yes. It is ordinary public safety |
+| CP4 | Yes, with one-epoch latency. Immediate targeted revocation conflicts with CP1 (§6.2) |
+| CP5 | Yes |
+| CP6 | Yes, in its pseudonym-level form only |
+| CP7 | Depends on every primitive, including ENS controllers and fee paths |
+
+## 7. Attack scenarios and where they are exercised
+
+| # | Scenario | Property | Exercised by |
+|---|---|---|---|
+| S1 | Every mix in the cascade colludes | CP1, CP2 | Rust `all_mixes_corrupt_link_everything`; TLA+ `PCU_Bug_AllCorrupt` |
+| S2 | n − 1 flooding of the honest mix | CP1, CP2 | Rust `n_minus_one_flooding_isolates_target`; TLA+ `PCU_Bug_NMinusOne` |
+| S3 | In-order forwarding (no batch) | CP2 | TLA+ `PCU_Bug_FIFO` |
+| S4 | Variable item size | CP2 | Rust `items_have_fixed_size`, `oversize_message_is_refused` |
+| S5 | Replay of an input item to a mix | CP2, CP5 | Rust `replayed_item_is_refused` |
+| S6 | Reused return address | CP5, CP1 | Rust `return_address_is_single_use` |
+| S7 | Tagging: a corrupt mix modifies an item | CP2, CP3 | Rust `tampered_layer_is_rejected` |
+| S8 | A mix drops an item | CP6 | Rust `dropped_item_is_provable_with_receipt` |
+| S9 | Self-created pseudonym | CP3 | Rust `unregistered_pseudonym_is_refused`; TLA+ `PA_Bug_NoRosterCheck` |
+| S10 | A mix rewrites an action | CP3 | Rust `mix_cannot_alter_signed_action`; TLA+ `PA_Bug_MixAlters` |
+| S11 | Revocation without an epoch change | CP4 | TLA+ `PA_Bug_RevokeByPrincipal` |
+| S12 | Self-rotation past revocation | CP3, CP4 | TLA+ `PA_Bug_SelfRotate` |
+| S13 | Replay of an accepted action | CP5 | Rust `action_replay_is_refused`; TLA+ `PA_Bug_NoConsumed` |
+| S14 | LMS tree as pseudonym links its uses | CP1 | Rust `lms_tree_links_uses`, `lms_leaf_index_leaks_use_count` |
+| S15 | Targeted revocation links principal to pseudonyms | CP1 | §6.2 [PAPER]; TLA+ `PCU_Bug_TargetedRevoke` |
+| S16 | Funding link | CP1 | Stated (PA-FEE); not exercised |
+| S17 | Harvest now, deanonymise later | CP7, CP1 | Stated; the prototype has no classical layer |
+
+## 8. Status of the candidate properties
+
+Filled in after Phases 4–5. The authoritative table is in
+[chaum-pqaa-research-brief.md](chaum-pqaa-research-brief.md) §4.
+
+## 9. Assumptions introduced by this track
+
+All are [ASSUMED].
+
+| ID | Assumption |
+|---|---|
+| PA-HONEST-MIX | At least one mix in the cascade is honest in every batch |
+| PA-BATCH | Every batch of the honest mix, and every roster batch, contains at least two honest items or principals |
+| PA-SIZE | Every item at a given hop has the same size |
+| PA-ISSUER | The issuer mails exactly the letters of accepted applications, with no additions, no marking and no selective treatment |
+| PA-ELIG | The issuer's eligibility policy admits at most one pseudonym per principal per epoch, if one-per-principal is required. This is policy, not cryptography (`chaum-1979-analysis.md` U9) |
+| PA-FEE | The pseudonym's fee path is unlinkable to its principal |
+| PA-PQ | ML-KEM-768 is IND-CCA2, ChaCha20-Poly1305 is a secure AEAD, and HKDF-SHA-256 is a secure KDF, against a quantum adversary |
+| PA-NOLEAK-NET | The principal's own network behaviour (timing, endpoints, RPC queries) does not link it to its pseudonym |
