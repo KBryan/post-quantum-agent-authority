@@ -39,6 +39,7 @@ it supports an existing ledger claim (§4).
 | [correlated-outages-study.md](correlated-outages-study.md) | Follow-up to the deadline length study | Provider-correlated outages make the P1 cascade less likely, but exclude whole groups at once, and shift the exclusion leak from the individual to its provider group (S27) |
 | [heavy-correlated-outages-study.md](heavy-correlated-outages-study.md) | Follow-up to the correlated outages study | Heavy tails in shared provider outages, with light-tailed individual ones, keep both liveness and individual privacy at short deadlines; what leaks is the provider group |
 | [rerun-identification-study.md](rerun-identification-study.md) | Follow-up to the heavy correlated outages study | Counting re-run exclusions speeds identification in proportion to the extra exclusions (up to 2 times here); the provider-heavy case is still never identified |
+| [n1000-identification-study.md](n1000-identification-study.md) | Follow-up to the re-run identification study | At `N = 1,000`, re-runs speed identification 2.4 to 5.5 times, in proportion to the extra exclusions; persistent heavy-tailed outages slow it, because most exclusions repeat |
 
 ## Relation to the research mandate
 

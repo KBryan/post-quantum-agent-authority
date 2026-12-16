@@ -1,0 +1,122 @@
+{
+ "nh1": {
+  "n40": {
+   "N": 40,
+   "dist": "lomax",
+   "D": 10.0,
+   "a": 0.02182178902359924,
+   "trials": 200,
+   "cap": 4000,
+   "check_every": 1,
+   "first": {
+    "identified": 200,
+    "median_epochs": 399.5,
+    "mean_excluded_share": 0.021948424083869718,
+    "ln20N_over_s": 304.55998581604615,
+    "median_over_prediction": 1.3117284561514837
+   },
+   "all": {
+    "identified": 200,
+    "median_epochs": 315.0,
+    "mean_excluded_share": 0.02668837335175532,
+    "ln20N_over_s": 250.4690578014667,
+    "median_over_prediction": 1.257640375881014
+   },
+   "all_no_later": 0.935,
+   "median_ratio_first_over_all": 1.2682539682539682,
+   "share_ratio_all_over_first": 1.2159585239365351,
+   "mean_runs": 1.7470292577155713,
+   "capped_epochs": 0
+  },
+  "n1000_epochs": [
+   {
+    "N": 1000,
+    "dist": "lomax",
+    "D": 100.0,
+    "epochs": 1000,
+    "mean_runs": 7.93,
+    "mean_excluded_share": 0.020006999999999962,
+    "capped": 0
+   },
+   {
+    "N": 1000,
+    "dist": "exp",
+    "D": 4.0,
+    "epochs": 1000,
+    "mean_runs": 5.728,
+    "mean_excluded_share": 0.010073999999999972,
+    "capped": 0
+   }
+  ],
+  "reference": {
+   "n40_first": 386.5,
+   "n40_all": 308.5,
+   "lomax_D100": {
+    "mean_runs": 7.51,
+    "share": 0.02062
+   },
+   "exp_D4": {
+    "mean_runs": 6.07,
+    "share": 0.0105
+   }
+  }
+ },
+ "nh2": [
+  {
+   "N": 1000,
+   "dist": "lomax",
+   "D": 100.0,
+   "a": 0.0070534561585859825,
+   "trials": 100,
+   "cap": 20000,
+   "check_every": 10,
+   "first": {
+    "identified": 100,
+    "median_epochs": 2700.0,
+    "mean_excluded_share": 0.006990088614100821,
+    "ln20N_over_s": 1416.7899864042104,
+    "median_over_prediction": 1.905716461797246
+   },
+   "all": {
+    "identified": 100,
+    "median_epochs": 1110.0,
+    "mean_excluded_share": 0.022070129155317916,
+    "ln20N_over_s": 448.7281194795287,
+    "median_over_prediction": 2.473658217112554
+   },
+   "all_no_later": 0.99,
+   "median_ratio_first_over_all": 2.4324324324324325,
+   "share_ratio_all_over_first": 3.157346118731134,
+   "mean_runs": 8.549656300363958,
+   "capped_epochs": 90
+  },
+  {
+   "N": 1000,
+   "dist": "exp",
+   "D": 4.0,
+   "a": 0.0018315638888734178,
+   "trials": 100,
+   "cap": 20000,
+   "check_every": 10,
+   "first": {
+    "identified": 100,
+    "median_epochs": 6530.0,
+    "mean_excluded_share": 0.0018313097200644258,
+    "ln20N_over_s": 5407.87145070563,
+    "median_over_prediction": 1.2074991167084699
+   },
+   "all": {
+    "identified": 100,
+    "median_epochs": 1190.0,
+    "mean_excluded_share": 0.01058634968948775,
+    "ln20N_over_s": 935.495977652268,
+    "median_over_prediction": 1.2720525030865855
+   },
+   "all_no_later": 1.0,
+   "median_ratio_first_over_all": 5.487394957983193,
+   "share_ratio_all_over_first": 5.780753290118135,
+   "mean_runs": 5.959512163090235,
+   "capped_epochs": 6
+  }
+ ]
+}
