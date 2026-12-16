@@ -35,6 +35,7 @@ it supports an existing ledger claim (§4).
 | [window-deadline-study.md](window-deadline-study.md) | Follow-up to the check-window study | Deadline policies: fail closed keeps CP3 but lets any applicant block an epoch; fail open lets the last mix plant Sybils through absent cover senders (PA-DEADLINE, S24) |
 | [non-checker-exclusion-study.md](non-checker-exclusion-study.md) | Follow-up to the deadline study | Excluding non-checkers from an expired epoch's re-run (P1) bounds the runs per epoch, but brings back the participation signal cover removed: forced exclusion identifies a target in about 10 epochs (PA-EXCLUDE, S25) |
 | [unequal-cover-rates-study.md](unequal-cover-rates-study.md) | Follow-up to the exclusion study | With unequal cover rates, a principal's own registration rate sets its exposure; exclusion's status leak reveals every principal's rate within about 200 epochs (S26) |
+| [deadline-length-study.md](deadline-length-study.md) | Follow-up to the unequal cover rates study | Deadline length against assumed availability models: light-tailed outages allow rare exclusions at a few mean offline periods; heavy-tailed ones do not, and a long deadline makes corrupt holdouts costly |
 
 ## Relation to the research mandate
 
