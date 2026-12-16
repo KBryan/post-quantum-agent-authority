@@ -127,8 +127,8 @@ episode. This explanation was found after the run; it is not a tested hypothesis
    epochs here. Persistence therefore delays the leak, but does not prevent it.
 3. **For `n1000-identification-study.md`:** its heavy-tailed case had 91% repeats. The
    Markov model at `p = 0.9` slows identification by 1.72 times, against about 1.9 there (2.47
-   against the exponential case's 1.27 times the rule). The two are consistent, and §2 of this
-   study replaces its conclusion about fresh exclusions.
+   against the exponential case's 1.27 times the rule). The two are consistent, and item 2 above
+   replaces its conclusion about fresh exclusions.
 4. **For a deployment:** a principal that is rarely excluded, but then for long, is safe until its
    first long exclusion and exposed soon after. The protective quantity is how rarely the target's
    own exclusion episodes begin, `s(1 − p)`, more than the overall excluded share.
