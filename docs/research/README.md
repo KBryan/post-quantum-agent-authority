@@ -28,6 +28,7 @@ it supports an existing ledger claim (§4).
 | [arch-b-gas-study.md](arch-b-gas-study.md) | Follow-up (a) | Gas cost of architecture B, measured with an ENS stand-in (`contracts/test/ArchBGasStudy.t.sol`) |
 | [fee-path-study.md](fee-path-study.md) | Follow-up (b) | How a pseudonym's gas can be paid without linking it to its principal (PA-FEE); model `tla/privacy/PrivacyFee.tla` |
 | [privacy-epochs-study.md](privacy-epochs-study.md) | Follow-up (c) | Three principals and two epochs: single-batch rule, cross-epoch replay; model `tla/privacy/PrivacyEpochs.tla` |
+| [intersection-study.md](intersection-study.md) | Follow-up to (c) | Many-epoch intersection and behavioural linkage, by exact Bayesian Monte Carlo (`scripts/research/intersection.py`) |
 
 ## Relation to the research mandate
 

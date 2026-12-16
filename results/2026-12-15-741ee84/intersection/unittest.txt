@@ -1,0 +1,14 @@
+test_binomial_sums_to_one (test_intersection.Likelihoods) ... ok
+test_in_likelihood_sums_to_one (test_intersection.Likelihoods) ... ok
+test_no_behavioural_signal_means_equal_likelihoods (test_intersection.Likelihoods) ... ok
+test_identification_happens_with_a_strong_signal (test_intersection.Posterior) ... ok
+test_median_counts_capped_runs_as_infinite (test_intersection.Posterior) ... ok
+test_perfect_intersection_eliminates_absentees (test_intersection.Posterior) ... ok
+test_target_never_eliminated (test_intersection.Posterior) ... ok
+test_uniform_participation_keeps_uniform_posterior (test_intersection.Posterior) ... ok
+
+----------------------------------------------------------------------
+Ran 8 tests in 0.008s
+
+OK
+exit=0
