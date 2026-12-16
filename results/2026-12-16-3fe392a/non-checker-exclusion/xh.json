@@ -1,0 +1,151 @@
+{
+ "xh6": {
+  "N": 40,
+  "epochs": 200,
+  "trials": 50,
+  "max_dev": 0.0
+ },
+ "xh7": {
+  "perfect_signal": [
+   {
+    "N": 40,
+    "rate": 0.5,
+    "a": 0.02,
+    "k": 0,
+    "q": 1.0,
+    "r": 0.0,
+    "trials": 200,
+    "cap": 4000,
+    "identified": 200,
+    "median_epochs": 338.0,
+    "predicted": 668.4611727667927
+   },
+   {
+    "N": 40,
+    "rate": 0.5,
+    "a": 0.05,
+    "k": 0,
+    "q": 1.0,
+    "r": 0.0,
+    "trials": 200,
+    "cap": 4000,
+    "identified": 200,
+    "median_epochs": 136.0,
+    "predicted": 267.38446910671706
+   },
+   {
+    "N": 40,
+    "rate": 0.5,
+    "a": 0.1,
+    "k": 0,
+    "q": 1.0,
+    "r": 0.0,
+    "trials": 200,
+    "cap": 4000,
+    "identified": 200,
+    "median_epochs": 69.5,
+    "predicted": 133.69223455335853
+   },
+   {
+    "N": 40,
+    "rate": 0.5,
+    "a": 0.2,
+    "k": 0,
+    "q": 1.0,
+    "r": 0.0,
+    "trials": 200,
+    "cap": 4000,
+    "identified": 200,
+    "median_epochs": 39.5,
+    "predicted": 66.84611727667927
+   }
+  ],
+  "noisy_signal": {
+   "N": 40,
+   "rate": 0.5,
+   "a": 0.1,
+   "k": 0,
+   "q": 0.5,
+   "r": 0.05,
+   "trials": 200,
+   "cap": 4000,
+   "identified": 193,
+   "median_epochs": 1806.0
+  }
+ },
+ "xh8": [
+  {
+   "N": 40,
+   "rate": 0.5,
+   "a": 0.05,
+   "k": 0,
+   "q": 1.0,
+   "r": 0.0,
+   "trials": 200,
+   "cap": 4000,
+   "identified": 200,
+   "median_epochs": 138.5,
+   "speed_up": 1.0,
+   "excluded_fraction": 0.05
+  },
+  {
+   "N": 40,
+   "rate": 0.5,
+   "a": 0.05,
+   "k": 1,
+   "q": 1.0,
+   "r": 0.0,
+   "trials": 200,
+   "cap": 4000,
+   "identified": 200,
+   "median_epochs": 81.5,
+   "speed_up": 1.6993865030674846,
+   "excluded_fraction": 0.09523809523809523
+  },
+  {
+   "N": 40,
+   "rate": 0.5,
+   "a": 0.05,
+   "k": 3,
+   "q": 1.0,
+   "r": 0.0,
+   "trials": 200,
+   "cap": 4000,
+   "identified": 200,
+   "median_epochs": 54.0,
+   "speed_up": 2.564814814814815,
+   "excluded_fraction": 0.1739130434782609
+  },
+  {
+   "N": 40,
+   "rate": 0.5,
+   "a": 0.05,
+   "k": 7,
+   "q": 1.0,
+   "r": 0.0,
+   "trials": 200,
+   "cap": 4000,
+   "identified": 200,
+   "median_epochs": 39.5,
+   "speed_up": 3.5063291139240507,
+   "excluded_fraction": 0.2962962962962963
+  }
+ ],
+ "xh9": {
+  "N": 40,
+  "rate": 0.5,
+  "trials": 500,
+  "target_is_b": {
+   "identified": 500,
+   "median_forced_epochs": 10.0,
+   "min": 7,
+   "max": 12,
+   "predicted": 9.60733031374961
+  },
+  "target_not_b": {
+   "ruled_out": 500,
+   "median_forced_epochs": 2.0,
+   "ruled_out_at_first_observed_b": 500
+  }
+ }
+}

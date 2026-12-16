@@ -33,6 +33,7 @@ it supports an existing ledger claim (§4).
 | [cover-check-study.md](cover-check-study.md) | Follow-up to the cover study | PA-COVER-CHECK, PA-REG-CHECK and PA-WINDOW; TLA+ `PrivacyRoster.tla`. A corrupt mix can plant a Sybil through any registration letter unless every sender checks before the roster is installed |
 | [check-window-study.md](check-window-study.md) | Follow-up to the cover-check study | The check window in the Rust prototype (`src/window.rs`): per-hop sender checks, receipts, evidence chain, `install_checked` |
 | [window-deadline-study.md](window-deadline-study.md) | Follow-up to the check-window study | Deadline policies: fail closed keeps CP3 but lets any applicant block an epoch; fail open lets the last mix plant Sybils through absent cover senders (PA-DEADLINE, S24) |
+| [non-checker-exclusion-study.md](non-checker-exclusion-study.md) | Follow-up to the deadline study | Excluding non-checkers from an expired epoch's re-run (P1) bounds the runs per epoch, but brings back the participation signal cover removed: forced exclusion identifies a target in about 10 epochs (PA-EXCLUDE, S25) |
 
 ## Relation to the research mandate
 

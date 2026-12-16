@@ -157,6 +157,8 @@ pub enum AdmitReject {
     Revoked,
     /// One application per principal per epoch (PA-ELIG).
     AlreadyAdmitted,
+    /// Left unchecked at an expired window, and excluded from the epoch's remaining runs.
+    Excluded,
 }
 
 /// Prefix of a cover letter's message.
@@ -217,6 +219,7 @@ pub struct Issuer {
     eligible: BTreeSet<PrincipalId>,
     revoked: BTreeSet<PrincipalId>,
     admitted: BTreeSet<PrincipalId>,
+    excluded: BTreeSet<PrincipalId>,
     epoch: u32,
 }
 
@@ -231,6 +234,7 @@ impl Issuer {
             eligible: eligible.into_iter().collect(),
             revoked: BTreeSet::new(),
             admitted: BTreeSet::new(),
+            excluded: BTreeSet::new(),
             epoch: 1,
         }
     }
@@ -248,15 +252,25 @@ impl Issuer {
         self.revoked.insert(p);
     }
 
-    /// Starts the next epoch: new applications, and nothing admitted yet.
     /// The principals admitted this epoch: the applicants a check window waits for.
     pub fn applicants(&self) -> BTreeSet<PrincipalId> {
         self.admitted.clone()
     }
 
+    /// Starts the next epoch: new applications, nothing admitted yet, and no exclusions.
     pub fn next_epoch(&mut self) {
         self.epoch += 1;
         self.admitted.clear();
+        self.excluded.clear();
+    }
+
+    /// Re-runs this epoch's registration after an expired window (policy P1 of
+    /// `docs/research/non-checker-exclusion-study.md`): nothing admitted, and the `excluded`
+    /// principals refused until [`Issuer::next_epoch`]. Senders must prepare fresh letters, and
+    /// should use fresh keys and nonces (study E2, E3).
+    pub fn rerun(&mut self, excluded: impl IntoIterator<Item = PrincipalId>) {
+        self.admitted.clear();
+        self.excluded.extend(excluded);
     }
 
     /// Decides on applications. Returns the letters to mail as one batch, and the refusals.
@@ -271,6 +285,8 @@ impl Issuer {
                 Some(AdmitReject::NotEligible)
             } else if self.revoked.contains(&a.principal) {
                 Some(AdmitReject::Revoked)
+            } else if self.excluded.contains(&a.principal) {
+                Some(AdmitReject::Excluded)
             } else if self.admitted.contains(&a.principal) {
                 Some(AdmitReject::AlreadyAdmitted)
             } else {
