@@ -13,7 +13,7 @@ The adversary computes the exact posterior over which principal is the recurrent
   c not in A_e:  m_e ~ Binomial(|A_e|, r)
   c in A_e:      m_e ~ Bernoulli(q) + Binomial(|A_e| - 1, r)
 
-Usage: python3 -I scripts/research/intersection.py <outdir> [ch1]
+Usage: python3 -I scripts/research/intersection.py <outdir> [ch1 | xh]
 """
 
 import csv
@@ -197,6 +197,154 @@ def ch1(epochs=200, trials=50, seed0=8_000_000):
             "t_share_within_group_min": min(t_share), "t_share_within_group_max": max(t_share)}
 
 
+# ─────────── excluding non-checkers (non-checker-exclusion-study.md XH6–XH9) ───────────
+#
+# Dummy-letter cover with every principal at the same cover rate: each present principal is real
+# with probability `rate`. A principal left unchecked at an expired window is excluded from the
+# installed roster of that epoch (P1, k = 0) and of k further epochs (P2). Exclusions are
+# observed, so the adversary sees the present set P_e, n_e and m_e. Exclusion happens
+# independently of who is the B-principal, so it enters the likelihood only through P_e.
+
+def exclusion_likelihoods(n_present, rate, n, m, q, r):
+    """(L_present, L_excluded): P(n, m | c is the B-principal), with c present or excluded."""
+    l_ex = binom_pmf(n, n_present, rate) * binom_pmf(m, n, r)
+    if n_present == 0:
+        return 0.0, l_ex
+    others = n_present - 1
+    l_real = binom_pmf(n - 1, others, rate) * (
+        q * binom_pmf(m - 1, n - 1, r) + (1.0 - q) * binom_pmf(m, n - 1, r)) if n >= 1 else 0.0
+    l_cover = binom_pmf(n, others, rate) * binom_pmf(m, n, r)
+    return rate * l_real + (1.0 - rate) * l_cover, l_ex
+
+
+class ExclusionRun:
+    """A cover run with exclusions. Principal `b` is the B-principal; principal 0 is the target T.
+    Each epoch a principal not already excluded fails to check with probability `a`, and is then
+    excluded for this epoch and `k` more. If `force_t`, T is excluded every epoch."""
+
+    def __init__(self, n_principals, rate, q, r, a, k, seed, b=0, force_t=False):
+        self.n, self.rate, self.q, self.r, self.a, self.k = n_principals, rate, q, r, a, k
+        self.b, self.force_t = b, force_t
+        self.rng = random.Random(seed)
+        self.logpost = [0.0] * n_principals
+        self.remaining = [0] * n_principals
+        self.epochs = 0
+        self.last_m = 0
+
+    def step(self):
+        rng = self.rng
+        excluded = []
+        for c in range(self.n):
+            if self.remaining[c] > 0:
+                self.remaining[c] -= 1
+                excluded.append(True)
+            elif (self.force_t and c == 0) or rng.random() < self.a:
+                self.remaining[c] = self.k
+                excluded.append(True)
+            else:
+                excluded.append(False)
+        n = m = 0
+        for c in range(self.n):
+            if not excluded[c] and rng.random() < self.rate:
+                n += 1
+                m += rng.random() < (self.q if c == self.b else self.r)
+        size = self.n - sum(excluded)
+        l_in, l_out = exclusion_likelihoods(size, self.rate, n, m, self.q, self.r)
+        a, b = log_or_neg_inf(l_in), log_or_neg_inf(l_out)
+        for c in range(self.n):
+            self.logpost[c] += b if excluded[c] else a
+        self.epochs += 1
+        self.last_m = m
+
+    def posterior(self):
+        return normalise(self.logpost)
+
+
+def epochs_until(run, done, cap):
+    while run.epochs < cap:
+        run.step()
+        if done(run):
+            return run.epochs
+    return None
+
+
+def xh6(n=40, epochs=200, trials=50, seed0=9_000_000):
+    worst = 0.0
+    for t in range(trials):
+        run = ExclusionRun(n, 0.5, 1.0, 0.0, 0.0, 0, seed0 + t)
+        for _ in range(epochs):
+            run.step()
+        worst = max(worst, max(abs(x - 1.0 / n) for x in run.posterior()))
+    return {"N": n, "epochs": epochs, "trials": trials, "max_dev": worst}
+
+
+def xh_identify(n, a, k, q, r, trials, seed0, cap):
+    eps = []
+    for t in range(trials):
+        run = ExclusionRun(n, 0.5, q, r, a, k, seed0 + t)
+        e = epochs_until(run, lambda x: x.posterior()[0] >= 0.95, cap)
+        if e is not None:
+            eps.append(e)
+    return {"N": n, "rate": 0.5, "a": a, "k": k, "q": q, "r": r, "trials": trials, "cap": cap,
+            "identified": len(eps), "median_epochs": median_or_none(eps, trials)}
+
+
+def xh7(n=40, trials=200, cap=4000, seed0=9_100_000):
+    rows = []
+    for i, a in enumerate((0.02, 0.05, 0.1, 0.2)):
+        row = xh_identify(n, a, 0, 1.0, 0.0, trials, seed0 + i * 10_000, cap)
+        row["predicted"] = math.log(20 * n) / (a / 2)
+        rows.append(row)
+    noisy = xh_identify(n, 0.1, 0, 0.5, 0.05, trials, seed0 + 90_000, cap)
+    return {"perfect_signal": rows, "noisy_signal": noisy}
+
+
+def xh8(n=40, a=0.05, trials=200, cap=4000, seed0=9_200_000):
+    rows = []
+    for i, k in enumerate((0, 1, 3, 7)):
+        rows.append(xh_identify(n, a, k, 1.0, 0.0, trials, seed0 + i * 10_000, cap))
+    base = rows[0]["median_epochs"]
+    for row in rows:
+        row["speed_up"] = base / row["median_epochs"] if row["median_epochs"] else None
+        # Long-run fraction of principals excluded at any time.
+        row["excluded_fraction"] = a * (row["k"] + 1) / (1 + a * row["k"])
+    return rows
+
+
+def xh9(n=40, trials=500, cap=200, seed0=9_300_000):
+    # T is the B-principal and is forced out every epoch.
+    target = []
+    for t in range(trials):
+        run = ExclusionRun(n, 0.5, 1.0, 0.0, 0.0, 0, seed0 + t, b=0, force_t=True)
+        target.append(epochs_until(run, lambda x: x.posterior()[0] >= 0.95, cap))
+    # T is not the B-principal (principal 1 is): forced out until its posterior is zero.
+    ruled_out, at_first_b = [], 0
+    for t in range(trials):
+        run = ExclusionRun(n, 0.5, 1.0, 0.0, 0.0, 0, seed0 + 100_000 + t, b=1, force_t=True)
+        first_b = None
+
+        def done(x):
+            nonlocal first_b
+            if first_b is None and x.last_m > 0:
+                first_b = x.epochs
+            return x.posterior()[0] == 0.0
+        e = epochs_until(run, done, cap)
+        ruled_out.append(e)
+        at_first_b += e is not None and e == first_b
+    hit = [x for x in target if x is not None]
+    out = [x for x in ruled_out if x is not None]
+    return {"N": n, "rate": 0.5, "trials": trials,
+            "target_is_b": {"identified": len(hit), "median_forced_epochs": median_or_none(hit, trials),
+                            "min": min(hit), "max": max(hit),
+                            "predicted": math.log2(20 * (n - 1))},
+            "target_not_b": {"ruled_out": len(out), "median_forced_epochs": median_or_none(out, trials),
+                             "ruled_out_at_first_observed_b": at_first_b}}
+
+
+def xh():
+    return {"xh6": xh6(), "xh7": xh7(), "xh8": xh8(), "xh9": xh9()}
+
+
 # ───────────────────────────── experiments ─────────────────────────────
 
 def ih1(trials=2000, n=100, p=0.5, k_max=10, seed0=1_000_000):
@@ -249,6 +397,12 @@ def main(outdir):
     if len(sys.argv) > 2 and sys.argv[2] == "ch1":
         res = ch1()
         with open(f"{outdir}/ch1.json", "w") as f:
+            json.dump(res, f, indent=1)
+        print(json.dumps(res, indent=1))
+        return
+    if len(sys.argv) > 2 and sys.argv[2] == "xh":
+        res = xh()
+        with open(f"{outdir}/xh.json", "w") as f:
             json.dump(res, f, indent=1)
         print(json.dumps(res, indent=1))
         return
