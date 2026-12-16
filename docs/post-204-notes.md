@@ -188,6 +188,10 @@ exact message, raises the limit until it covers them, and only then signs
 ([`frametx-proof.js` L242–254](https://github.com/ariutokintumi/QRAC/blob/8084222/packages/sdk/src/frametx-proof.js#L242-L254)).
 A message that does not fit costs a hash, not a leaf, and a W2 signer that misses 100k can change
 the message (the fee by one wei) and count again.
+We posted the correction on the PR on 2026-12-16
+([comment](https://github.com/ethereum/EIPs/pull/12644#issuecomment-7772923028)): a W2 signature
+that misses 100k costs a hash, not a leaf, so W2 can work at 100k; W4, the cheapest LMS setting per
+send, never fits 100k, and that is the LMS case for 300k.
 
 This holds for PQAA's signer as well [INSP]: `C` is deterministic per leaf
 (`rust/src/lms.rs`, `randomiser`), so a re-roll has to change the message, not `C`, but `Q` and the
