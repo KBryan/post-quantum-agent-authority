@@ -318,6 +318,9 @@ fn late_checks_refused_and_early_receipt_still_discards() {
     let mut w = with_deadline(&r, DeadlinePolicy::FailOpen { max_unchecked: 3 }, &[0]);
     w.advance_to(10);
     assert_eq!(w.confirm(2), Err(WindowError::TooLate));
+    // The clock never goes back, so a stale time cannot reopen the window (mutant D7).
+    w.advance_to(5);
+    assert_eq!(w.confirm(2), Err(WindowError::TooLate));
     let (_, prep, _) = &r.senders[1];
     let rc = Receipt { hop: 2, m: prep.ms[2], expected: prep.layers[3].clone() };
     assert_eq!(w.receipt(1, &rc), Err(WindowError::TooLate));
