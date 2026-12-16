@@ -79,8 +79,66 @@ The metric is the fraction of runs in which the posterior on `T` is at least 0.9
 
 ## 3. Results
 
-To be filled after the runs.
+| Commit | Holds | Raw output |
+|---|---|---|
+| `7399593` | `scripts/research/unequal.py` and `test_unequal.py` (7 tests; 25 in the directory, all passing) | `results/2026-12-16-7399593/unequal-cover-rates/` (`uh.json`, `uh.txt`, `COMMANDS.md`; about 29 s) |
+
+The fractions below are of 100 runs, so each has a sampling error of up to about ±0.1 (95%).
+
+### 3.1 Fraction of runs identifying `T` (posterior ≥ 0.95), `a = 0.1`, perfect signal
+
+| Case | 25 | 50 | 100 | 200 | 400 |
+|---|---|---|---|---|---|
+| K, rates `(0.1, 0.9)`, `T` high | 0.59 | 0.98 | 1.00 | 1.00 | 1.00 |
+| K, rates `(0.1, 0.9)`, `T` low | 0.00 | 0.00 | 0.00 | 0.03 | 0.69 |
+| K, all rates 0.5 | 0.00 | 0.10 | 0.83 | 1.00 | 1.00 |
+| UH5, `(0.1, 0.9)`, `T` high: K | 0.60 | 0.98 | 1.00 | 1.00 | 1.00 |
+| UH5: U (rates unknown, mean plugged in) | 0.01 | 0.75 | 1.00 | 1.00 | 1.00 |
+| UH5: E (rates learnt from E2) | 0.51 | 0.96 | 1.00 | 1.00 | 1.00 |
+| K, rates `(0.3, 0.7)`, `T` high | 0.10 | 0.75 | 1.00 | 1.00 | 1.00 |
+| K, rates `(0.3, 0.7)`, `T` low | 0.00 | 0.01 | 0.37 | 0.91 | 1.00 |
+| K, all rates 0.5 (second seed set) | 0.00 | 0.11 | 0.91 | 1.00 | 1.00 |
+| UH6, `(0.3, 0.7)`, `T` high: K | 0.10 | 0.75 | 1.00 | 1.00 | 1.00 |
+| UH6: U | 0.00 | 0.31 | 0.96 | 1.00 | 1.00 |
+| UH6: E | 0.01 | 0.39 | 0.97 | 1.00 | 1.00 |
+
+### 3.2 Hypotheses
+
+| ID | Result | Verdict |
+|---|---|---|
+| UH1 | The grouped likelihood equals `exclusion_likelihoods` for equal rates and `cover_likelihoods` with everyone present, to 12 places; it sums to one; the scorer matches a direct accumulation | **Holds** |
+| UH2 | `a = 0`, 50 runs per group of 200 epochs: `T`'s group holds all the mass (minimum 1.0), and `T`'s share within it is 1/20 to within `1.4e-17` | **Holds**: CH1 is recovered through the new code |
+| UH3 | `T` high is identified at least as often as with equal rates at every checkpoint, and `T` low no more often (§3.1) | **Holds.** The gap is large: by 100 epochs, all runs for `T` high, 83% with equal rates, none for `T` low. `T` low reaches only 69% by 400 |
+| UH4 | `a = 0.1`: 89.0% of principals classified by 50 epochs, 0.28% of them wrongly; 100% by 200, none wrongly. `a = 0`: none classified | **Holds** |
+| UH5 | At 100, 200 and 400 epochs, K, U and E all identify `T` in at least 99 of 100 runs (E = U = K = 1.00) | **Holds, but the test chose checkpoints too late to separate the adversaries.** The difference shows at 25 and 50 epochs, which the hypothesis did not compare: E 0.51 and 0.96, against U 0.01 and 0.75 and K 0.60 and 0.98. This is an observation, not a tested claim |
+| UH6 | `(0.3, 0.7)`: the UH3 orderings hold at every checkpoint; E is at least U and at least half of K from 100 epochs | **Holds**, with smaller gaps: at 50 epochs E 0.39, U 0.31, K 0.75 |
 
 ## 4. What this means
 
-To be filled after the runs.
+1. **A principal's own propensity sets its exposure.** With exclusions observed, the B-principal
+   is found through the epochs in which it registers for real. A principal that registers 90% of
+   the time is found in all runs by 50–100 epochs; one that registers 10% of the time, in 69% of
+   runs by 400 (UH3). Cover, plus exclusion, protects the infrequent registrant best.
+2. **Exclusion with E2 makes every principal's propensity public.** At a 10% exclusion rate, 89%
+   of principals' rate groups are known by 50 epochs, and all by 200, from the E2 status samples
+   alone (UH4). Without exclusions, nothing is learnt. Under cover without exclusion, per-principal
+   activity was hidden (CH1 needed the rates to be known in advance); under P1 it leaks at a rate
+   set by how often each principal is excluded, about `a · t` samples after `t` epochs. **This is a
+   leak in its own right**, whatever any pseudonym does: who registers often is who is active.
+3. **For identification, learning the rates is a speed-up, not the main channel.** Even the
+   uninformed adversary U identifies a high-propensity target by 100 epochs, because the observed
+   present set does the work (`non-checker-exclusion-study.md` XH7). E2 brings that forward: at 25
+   epochs, 51% against 1% (observed, §3.2 UH5). With milder rates the gain is small (UH6).
+4. **What a deployment can do about it, within this model:** keep exclusions rare, since the E2
+   samples per principal grow as `a · t`. A generous deadline lowers `a`. Nothing here removes the
+   leak; `non-checker-exclusion-study.md` found no mitigation for E2 within R-SEP.
+
+### Limits
+
+- **Plug-in adversaries:** U and E are not Bayes-optimal, so their results show a leak and do not
+  bound one. E uses only E2; the observed present sets also carry per-principal rate information
+  through `n_e`, which it ignores.
+- **Two known rate values**, half the principals in each, and a perfect behaviour signal. Noisy
+  signals were not run here.
+- **100 runs per case**, so differences of under about 0.1 in §3.1 are within sampling error.
+- **UH5's checkpoints** were too late to separate the adversaries (§3.2).
