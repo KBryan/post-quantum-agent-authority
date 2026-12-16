@@ -18,7 +18,7 @@ JAVA=/opt/homebrew/opt/openjdk@17/bin/java ./run.sh PrivacyCascade PCU_Safe_Last
 
 `run.sh` uses the same TLC options as `tla/run.sh`: 2 workers, `-Xmx3g`, deadlock checking off. It
 reads `../tla2tools.jar` (the 5073dc5 source build, sha256 `2889a657…c77c`) and writes
-`results/<Config>.out` in this directory.
+`results/<Config>.out` in this directory (ignored by git). The recorded outputs are in `results/2026-12-15-5f7e3c0/chaum-privacy/tlc/`.
 
 ## `PrivateAuthority.tla`: authority safety (one execution)
 

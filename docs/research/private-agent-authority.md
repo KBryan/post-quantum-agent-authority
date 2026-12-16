@@ -69,7 +69,7 @@ For each relationship the table gives:
 | Repo | Nothing hides the link between keys. A delegate key is linked to its account by `GrantCreated`. A separate PQAA account per pseudonym (its own master key) has no on-chain link to the principal's account, but has no authority either, because nothing grants it any [INSP spec §4–§6] |
 | New | A way to give a pseudonym **authority** without a public edge to the principal. Options: (a) a Chaumian roster whose *issuer* vouches for the pseudonym (§4); (b) a zero-knowledge proof of a hidden credential (architecture C) |
 | Assumptions | Issuer honesty for eligibility; one honest mix; unlinkable funding of the pseudonym's first transaction; the principal's network behaviour does not link the pseudonym (CP2) |
-| Experiment | The prototype builds a roster through a 3-mix cascade and checks that the output set does not depend on the order of applicants (a symbolic property, `tla/privacy/`), and that the issuer's view of inputs is the same for any permutation of pseudonyms (Rust) |
+| Experiment | Done. The prototype builds a roster through a 3-mix cascade, and checks that the signed roster does not depend on the order of applications ([TEST] `roster_is_independent_of_application_order`). `tla/privacy/PrivacyCascade.tla` checks that every observation, the issuer's included, is unchanged when two principals' pseudonyms are swapped, given one honest mix ([MC] `PCU_Safe_*`, bounded and symbolic) |
 
 **Control the mapping must keep.** Controlling a key is not trust. ERC-8107 must not treat a
 pseudonym as trusted because it holds a key. It must treat it as trusted because a **trust path

@@ -1,0 +1,12 @@
+M1 compiles KILLED
+M2 compiles KILLED
+M3 compiles KILLED
+M4 compiles KILLED
+M5 compiles KILLED
+M6 compiles KILLED
+M7 compiles KILLED
+M8 compiles KILLED
+M9 compiles KILLED
+M10 compiles KILLED
+M11 compiles KILLED
+M12 compiles KILLED
