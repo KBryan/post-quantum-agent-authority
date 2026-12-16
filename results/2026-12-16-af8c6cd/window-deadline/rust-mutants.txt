@@ -1,0 +1,9 @@
+D1,compiles,killed by window::fail_closed_expires_with_an_absent_applicant
+D2,compiles,killed by window::fail_open_installs_within_the_bound_only
+D3,compiles,killed by window::late_checks_refused_and_early_receipt_still_discards
+D4,compiles,killed by window::late_checks_refused_and_early_receipt_still_discards
+D5,compiles,killed by window::fail_open_installs_within_the_bound_only
+D6,compiles,killed by window::fail_closed_expires_with_an_absent_applicant
+D7,compiles,killed by window::late_checks_refused_and_early_receipt_still_discards
+W2,compiles,killed by window::window_waits_for_every_sender
+W4,compiles,killed by window::last_mix_swaps_dummy_and_window_discards
