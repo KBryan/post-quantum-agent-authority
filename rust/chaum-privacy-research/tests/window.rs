@@ -1,7 +1,7 @@
 //! The roster check window (`docs/research/check-window-study.md` WH1–WH7).
 
 use chaum_privacy_research::cascade::{
-    encode_final, fixture_cascade, prepare, route, Behaviour, MixPublic, Prepared,
+    encode_final, fixture_cascade, prepare, route, Behaviour, Mix, MixPublic, Prepared,
 };
 use chaum_privacy_research::roster::{
     dummy_letter, Application, AuthorityVerifier, Issuer, Pseudonym, Refusal, RosterVerifier,
@@ -15,6 +15,7 @@ use chaum_privacy_research::window::{
 struct Round {
     route: Vec<MixPublic>,
     issuer: Issuer,
+    mixes: Vec<Mix>,
     roster: SignedRoster,
     hops: Vec<HopLists>,
     mailed: Vec<Vec<u8>>,
@@ -68,7 +69,7 @@ fn round(label: &str, n: u32, cover: &[u32], attack: Option<(usize, u32)>) -> Ro
         cur = out.outputs;
     }
     let roster = issuer.publish_roster(&cur).unwrap();
-    Round { route: r, issuer, roster, hops, mailed, finals: cur, senders, sybil }
+    Round { route: r, issuer, mixes, roster, hops, mailed, finals: cur, senders, sybil }
 }
 
 fn open(r: &Round) -> CheckWindow {
@@ -227,6 +228,30 @@ fn inconsistent_evidence_is_refused() {
     // Too few hops.
     assert_eq!(
         try_open(r.roster.clone(), r.hops[..2].to_vec(), &r.mailed, &r.finals),
+        Some(WindowError::BrokenChain)
+    );
+}
+
+/// WH7, middle link (added after mutant W1 survived at `e702724`). Mix 1's lists from another
+/// batch verify under its key, but they are not the lists of this registration: the window
+/// must refuse them rather than check senders against them.
+#[test]
+fn lists_from_another_batch_break_the_chain() {
+    let mut r = round("win-splice", 3, &[1], None);
+    let other = prepare(&r.route, &r.issuer.addr, b"another batch").unwrap();
+    let out = r.mixes[1].process(&[other.layers[1].clone()], Behaviour::Honest).unwrap();
+    let mut hops = r.hops.clone();
+    hops[1] = HopLists { accepted: out.accepted, outputs: out.output_list };
+    assert_eq!(
+        CheckWindow::open(
+            r.roster.clone(),
+            &r.route,
+            hops,
+            &r.mailed,
+            &r.finals,
+            r.issuer.applicants()
+        )
+        .err(),
         Some(WindowError::BrokenChain)
     );
 }
