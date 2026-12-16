@@ -13,7 +13,7 @@ The adversary computes the exact posterior over which principal is the recurrent
   c not in A_e:  m_e ~ Binomial(|A_e|, r)
   c in A_e:      m_e ~ Bernoulli(q) + Binomial(|A_e| - 1, r)
 
-Usage: python3 -I scripts/research/intersection.py <outdir>
+Usage: python3 -I scripts/research/intersection.py <outdir> [ch1]
 """
 
 import csv
@@ -111,6 +111,92 @@ def median_or_none(xs, trials):
     return statistics.median(full)
 
 
+# ──────────────────── dummy-letter cover (cover-cost-study.md CH1) ────────────────────
+#
+# Every principal applies every epoch, so participation is no longer observed. The adversary sees
+# only n_e, the number of real registrations (the roster size), and m_e. Principal c is real with
+# its own known rate rates[c]. The hypothesis "c is the B-principal" fixes c's behaviour rate at q
+# and everyone else's at r.
+
+def poisson_binomial(rates):
+    """pmf of the number of successes among independent Bernoulli(rates[i])."""
+    pmf = [1.0]
+    for x in rates:
+        nxt = [0.0] * (len(pmf) + 1)
+        for k, v in enumerate(pmf):
+            nxt[k] += v * (1.0 - x)
+            nxt[k + 1] += v * x
+        pmf = nxt
+    return pmf
+
+
+def cover_likelihoods(rates, n, m, q, r):
+    """P(n, m | c is the B-principal) for every c, with exact sums over who is real."""
+    out = []
+    for c, pc in enumerate(rates):
+        others = poisson_binomial(rates[:c] + rates[c + 1:])
+        others_n = others[n] if n < len(others) else 0.0
+        others_n1 = others[n - 1] if 1 <= n <= len(others) else 0.0
+        l_real = others_n1 * (q * binom_pmf(m - 1, n - 1, r) + (1.0 - q) * binom_pmf(m, n - 1, r)) if n >= 1 else 0.0
+        l_cover = others_n * binom_pmf(m, n, r)
+        out.append(pc * l_real + (1.0 - pc) * l_cover)
+    return out
+
+
+class CoverRun:
+    """Like Run, but under dummy-letter cover: the adversary sees (n_e, m_e) only."""
+
+    def __init__(self, rates, q, r, seed):
+        self.rates, self.q, self.r = rates, q, r
+        self.rng = random.Random(seed)
+        self.logpost = [0.0] * len(rates)
+        self.epochs = 0
+        # Likelihoods depend on c only through rates[c]: cache per (n, m).
+        self.cache = {}
+
+    def step(self):
+        rng = self.rng
+        real = [rng.random() < x for x in self.rates]
+        n = sum(real)
+        m = sum(rng.random() < (self.q if c == 0 else self.r) for c in range(len(real)) if real[c])
+        key = (n, m)
+        if key not in self.cache:
+            self.cache[key] = [log_or_neg_inf(x) for x in cover_likelihoods(self.rates, n, m, self.q, self.r)]
+        for c, l in enumerate(self.cache[key]):
+            self.logpost[c] += l
+        self.epochs += 1
+
+    def posterior(self):
+        return normalise(self.logpost)
+
+
+def ch1(epochs=200, trials=50, seed0=8_000_000):
+    """Equal rates: max deviation from uniform. Two rate groups: T's group mass, and T's share
+    of it (1/|group| means nothing beyond the group is learnt)."""
+    n = 40
+    worst = 0.0
+    for t in range(trials):
+        run = CoverRun([0.5] * n, 1.0, 0.0, seed0 + t)
+        for _ in range(epochs):
+            run.step()
+        worst = max(worst, max(abs(x - 1.0 / n) for x in run.posterior()))
+    group_mass, t_share = [], []
+    rates = [0.9] * 20 + [0.1] * 20  # T (index 0) is in the high-rate group
+    for t in range(trials):
+        run = CoverRun(rates, 1.0, 0.0, seed0 + 10_000 + t)
+        for _ in range(epochs):
+            run.step()
+        post = run.posterior()
+        g = sum(post[:20])
+        group_mass.append(g)
+        t_share.append(post[0] / g)
+    return {"N": n, "epochs": epochs, "trials": trials,
+            "equal_rates_max_dev": worst,
+            "two_groups_rates": [0.9, 0.1], "two_groups_sizes": [20, 20],
+            "t_group_mass_median": statistics.median(group_mass),
+            "t_share_within_group_min": min(t_share), "t_share_within_group_max": max(t_share)}
+
+
 # ───────────────────────────── experiments ─────────────────────────────
 
 def ih1(trials=2000, n=100, p=0.5, k_max=10, seed0=1_000_000):
@@ -160,6 +246,12 @@ def identification(n, p, p_t, q, r, trials, seed0, cap=400):
 
 
 def main(outdir):
+    if len(sys.argv) > 2 and sys.argv[2] == "ch1":
+        res = ch1()
+        with open(f"{outdir}/ch1.json", "w") as f:
+            json.dump(res, f, indent=1)
+        print(json.dumps(res, indent=1))
+        return
     out = {}
     out["ih1"] = ih1()
     out["ih2_formula"] = math.log((100 - 1) / math.log(2)) / math.log(1 / 0.5)

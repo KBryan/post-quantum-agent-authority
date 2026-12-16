@@ -61,5 +61,34 @@ class Posterior(unittest.TestCase):
         self.assertEqual(ix.median_or_none([1, 2, 3], trials=5), 3)  # [1, 2, 3, inf, inf]
 
 
+class Cover(unittest.TestCase):
+    def test_poisson_binomial_matches_binomial(self):
+        pb = ix.poisson_binomial([0.3] * 6)
+        for k in range(7):
+            self.assertAlmostEqual(pb[k], ix.binom_pmf(k, 6, 0.3), places=14)
+
+    def test_cover_likelihoods_sum_to_one(self):
+        rates = [0.9, 0.2, 0.5, 0.7]
+        for c in range(4):
+            tot = sum(ix.cover_likelihoods(rates, n, m, 0.6, 0.1)[c] for n in range(5) for m in range(n + 1))
+            self.assertAlmostEqual(tot, 1.0, places=12)
+
+    def test_equal_rates_keep_uniform_posterior(self):
+        run = ix.CoverRun([0.5] * 12, 1.0, 0.0, seed=5)
+        for _ in range(100):
+            run.step()
+        for x in run.posterior():
+            self.assertAlmostEqual(x, 1 / 12, places=12)
+
+    def test_equal_rates_within_a_group_stay_equal(self):
+        run = ix.CoverRun([0.9] * 4 + [0.1] * 4, 1.0, 0.0, seed=9)
+        for _ in range(100):
+            run.step()
+        post = run.posterior()
+        for x in post[1:4]:
+            self.assertAlmostEqual(x, post[0], places=12)
+        self.assertNotAlmostEqual(post[0], post[4], places=3)
+
+
 if __name__ == "__main__":
     unittest.main()
