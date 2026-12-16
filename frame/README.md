@@ -115,6 +115,17 @@ The worst case (every chain hash) is far above what signatures use. The table al
 at the 99.99th percentile of chain hashes, over 200,000 random digests (seeded). A signature above
 it fails and costs that leaf, and the window holds `K = 4`.
 
+That cost falls only on a signer that signs before counting. The chain steps, and so the gas,
+follow from `Q = H(I || q || D_MESG || C || message)`, which is fixed before the one-time
+signature is computed. A wallet can count them for the exact message, raise the limit until it
+covers them, or change the message (the fee by one wei) when it misses a cap, and only then sign:
+a miss then costs a hash, not a leaf (ethereum-magicians #206 and its
+[PR #12644 comment](https://github.com/ethereum/EIPs/pull/12644#issuecomment-7686193019)). This
+holds for PQAA's signer too: `C` is fixed per leaf (`rust/src/lms.rs`, `randomiser`), so a retry
+changes the message, but `Q` is known before `ots_sign` computes a chain [INSP]. PQAA's signer
+does not count today, and the exact map from step count to gas is not built
+(`docs/post-204-notes.md` §6).
+
 `Needed` is the smallest limit that admits the signature, read from a tracer (limit minus the gas
 left when the verifier stops); 7 signatures per H5 row, 8 per H10 row. It is linear in chain hashes,
 about 267 gas per hash (maximum residual 40 gas). The account's VERIFY frame uses 4,529 gas
@@ -136,7 +147,8 @@ What changed from `dc5d5fa6`:
 - **Nothing fits 100k.** Before, W2 and (sometimes) W1 fitted in one VERIFY frame. Now the declared
   proof limit alone is above 100k at p99.99 for every set. A wallet that declares 94,000 (a 100k
   prefix) gets 89% of H5/W2 and 72% of H10/W2 signatures through, about 2% at H5/W1 and 0.1% at
-  H10/W1; each one that does not fit costs a leaf. At 300k, W1, W2 and W4 fit at p99.99
+  H10/W1; each one that does not fit costs a leaf, unless the wallet counts the steps before
+  signing and re-rolls the message (above). At 300k, W1, W2 and W4 fit at p99.99
   (106k–203k), and W4 fits even at its worst case (296k–299k, with little room).
 - **W4 is still the cheapest, by less.** The proof frame charges the declared limit, not the gas
   used, so W4 pays for its bound: 261k–265k per transaction at p99.99 against 313k–324k for W2

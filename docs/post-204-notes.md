@@ -1,6 +1,6 @@
 # Notes on EIP-8141 thread post #204 (one EIP-8250 nonce key per one-time key)
 
-Status: design note, 2026-12-13. Nothing here is built or tested. Evidence classes as in
+Status: design note, 2026-12-13; §6 updated 2026-12-16. Nothing here is built or tested. Evidence classes as in
 `docs/assurance-ledger.md`, plus **[ARITH]** for figures computed but not measured.
 
 Source: ariutokintumi, [post #204](https://ethereum-magicians.org/t/eip-8141-frame-transaction/27617/204),
@@ -108,6 +108,10 @@ is now on proof frames, where #204 runs; recovery through `Drec` is not.
 
 ## 4. The declared limit: the same concern as `tools/hegota.py`
 
+**Update 2026-12-16.** "Burns its leaf" below is true only of a signer that signs before counting
+chain steps. A signer that counts first can raise the limit, or change the message, before any
+one-time signature exists (#206, §6).
+
 **Update 2026-12-14.** Under strategy B on proof frames (§3) the declared limit is not signed, so
 the concern below applies to strategy A only. A strategy B wallet signs, measures, and declares the
 exact gas; a signature that does not fit 100k stays valid at any higher limit. Declared exactly,
@@ -143,14 +147,81 @@ Not a PQAA decision. Two facts for the discussion:
 
 ## 6. Post #206 (ariutokintumi, 2026-12-14)
 
-Recorded from the thread; not verified here.
-- The `ethpandaops/nethermind:hegota-devnet-0` image defaults `TxPool.FrameTxMaxVerifyGas` to
-  100,000, so both clients refuse LMS sends by default. That corrects #205, which said Nethermind
-  defaults to 300k: our 300k came from a `bogota-devnet-3` build (`3491aba`, `frame/README.md`).
-- At 300,000, the H10/W4 sends were accepted and included, at 291,378 gas.
-- On fee bumps, two options: wait for an expiry before signing the next version, or bind a window of
-  `K` leaves to one nonce key. Under strategy B (§3) a fee bump needs no new leaf. A window of `K`
-  leaves per nonce key is the binding §2 describes per nonce; under EIP-8250 `D` would have to
-  commit the key set (§2, item 4). Not built.
+Sources: [post #206](https://ethereum-magicians.org/t/eip-8141-frame-transaction/27617/206)
+(2026-12-14 02:59 UTC) and the comment it points to for its numbers and caveat, on
+[EIPs PR #12644](https://github.com/ethereum/EIPs/pull/12644#issuecomment-7686193019) (2026-12-14 03:05 UTC).
+Their account: [`QRACProofAccountCore.sol`](https://github.com/ariutokintumi/QRAC/blob/main/contracts/hegota/QRACProofAccountCore.sol)
+and [`QRACLMSClaimVerifier.sol`](https://github.com/ariutokintumi/QRAC/blob/main/contracts/hegota/QRACLMSClaimVerifier.sol),
+LMS H10/W4, the signature in a `PROOF` frame and approval in `VERIFY` through `HASCLAIM`, as ours.
+Run on a single-node dev chain from the `ethpandaops/nethermind:hegota-devnet-0` image (`21bb37f`),
+and on geth `hegota-devnet-0`. Recorded from the thread; none of it is reproduced here.
 
-A follow-up to #205 with the strategy B results is drafted for the owner; not posted.
+**The default budget.** That Nethermind image defaults `TxPool.FrameTxMaxVerifyGas` to 100,000 and
+refuses the sends with "frame transaction validation prefix exceeds the node verification budget";
+geth refuses them too. So both clients refuse LMS H10/W4 by default. That corrects #205, which said
+Nethermind defaults to 300k: our 300k came from a `bogota-devnet-3` build (`3491aba`,
+`frame/README.md`), where the limit is hardcoded. #207 (the owner, 2026-12-14 05:25 UTC) accepts the
+correction. With `--TxPool.FrameTxMaxVerifyGas=300000` the sends are accepted and included.
+
+**Gas** [their TEST]:
+
+| | Prefix declared | Gas used, existing address | Gas used, new address |
+|---|---|---|---|
+| LMS H10/W4, contract verifier | 277,075 (`PROOF` 207,075, expiry 10,000, `VERIFY` 60,000) | 291,378 | 474,978 |
+| leanSPHINCS, `LEANSPHINCS_VERIFIER` | 71,300 | 390,112 | 573,712 |
+
+The 291,378 is `PROOF` charged at its declared 207,075, expiry 3,051, `VERIFY` 16,404 and
+`SENDER` 3,000; about 10% above our ~265k for H10/W4 at its p99.99 limit [TEST, EELS], the same
+range. The leanSPHINCS figures are set by the calldata floor of its 5,646-byte signature, on
+Nethermind and geth alike; so at 300k a W4 LMS send costs about 25% less gas than a leanSPHINCS
+send to an existing address, and 17% less to a new one. On geth the W4 claim alone measured
+181,653–212,188 gas over 8 signatures, so W4 never fits 100k, as in our tables.
+
+**Counting before signing: a correction to our claim.** Our
+[PR #12644 comment](https://github.com/ethereum/EIPs/pull/12644#issuecomment-7542013954) (2026-12-09) said
+"a stateful signer can't change that limit without risking one-time key reuse", and that at 100k
+"W2 gets only 72–89% of signatures through, with each failure consuming a leaf". #206's PR comment
+answers that the signer does not have to change the limit after signing. The number of chain steps,
+and so the verifier's gas, follows from `Q = H(I || q || D_MESG || C || message)`, which is fixed
+before the one-time signature is computed. Their wallet sets a limit, counts the steps for that
+exact message, raises the limit until it covers them, and only then signs
+([`frametx-proof.js` L242–254](https://github.com/ariutokintumi/QRAC/blob/8084222/packages/sdk/src/frametx-proof.js#L242-L254)).
+A message that does not fit costs a hash, not a leaf, and a W2 signer that misses 100k can change
+the message (the fee by one wei) and count again.
+
+This holds for PQAA's signer as well [INSP]: `C` is deterministic per leaf
+(`rust/src/lms.rs`, `randomiser`), so a re-roll has to change the message, not `C`, but `Q` and the
+step count are still known before `ots_sign` computes a chain. Computing `Q` for several candidate
+messages releases nothing: only the message actually signed is. So "each miss costs a leaf" is true
+only of a signer that signs without counting, which is what ours does today (§4). Consequences:
+- Under strategy A, a counting signer can re-roll the fee until a W2 message fits a 100k prefix, at
+  about one hash per try. With 72–89% of messages fitting [ARITH, §4], a few tries almost always
+  suffice. W1 (under 2%) would need on the order of 50–1,000 tries, and W4 never fits.
+- Under strategy B, `D` leaves out the fees, so a fee change does not re-roll `Q`; the re-roll is
+  another leaf in the window (#207's "about 0.6% for H10/W2 and 0.01% for H5/W2" that all four miss),
+  or another committed field. Strategy B's advantage is then fee bumps without a new leaf, not the
+  fit.
+- The mapping from step count to gas (about 267 gas per chain hash plus a fixed part per set,
+  `frame/README.md`) would have to be exact per verifier version. Not built.
+
+**Nethermind's time bound.** Nethermind also bounds prefix simulation by time,
+`TxPool.FrameTxSimulationTimeoutMs`, 250 ms by default. On two of three freshly started nodes (a
+laptop, under Docker) the first LMS send was refused with "validation-prefix simulation timed out";
+resending the same bytes was accepted, and every later send passed. They read it as a cold start. A
+stateful wallet must treat this refusal like any other: resend the same bytes, never sign again.
+PQAA's key store makes a retry for the same digest idempotent (`docs/protocol-spec.md` §3.3,
+`rust/src/keystore.rs`, `window_sign`); nothing tells the wallet that the refusal was transient.
+
+**Fee bumps.** Under distinct single-use nonce keys (#204's proposal) the versions of one operation
+become independent transactions, and both can land unless they share a nonce key. Two options, from
+the [EIP-8250 thread](https://ethereum-magicians.org/t/eip-8250-keyed-nonces-for-frame-transactions/28437):
+wait for an expiry deadline before signing the next version (their Daisugi accounts), or bind a fixed
+window of `K` leaves to one nonce key, so a fresh-leaf bump is an ordinary replacement. Their hegota
+account does the second on the legacy nonce, as PQAA's strategy A does. On their Nethermind node three
+versions of one send, each with a fresh leaf, replaced each other in the pool before the fourth was
+included [their TEST]. That is a pool replacement test we have not run; #207 says so. Under strategy B
+(§3) a fee bump needs no new leaf. A window of `K` leaves per nonce key is the binding §2 describes
+per nonce; under EIP-8250 `D` would have to commit the key set (§2, item 4). Not built.
+
+**Since then.** Posts #208–#211 (2026-12-14 to 2026-12-16) are about SLH-DSA-SHA2-128s, contract
+versus native verification, and are not recorded here.
