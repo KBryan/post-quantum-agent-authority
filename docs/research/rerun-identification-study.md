@@ -64,8 +64,46 @@ Each case has 200 paired trials, capped at 4,000 epochs.
 
 ## 3. Results
 
-To be filled after the runs.
+| Commit | Holds | Raw output |
+|---|---|---|
+| `2618848` | `scripts/research/rerun.py` and `test_rerun.py` (5 tests; 54 in the directory, all passing) | `results/2026-12-16-2618848/rerun-identification/` (`rh.json`, `rh.txt`, `COMMANDS.md`; about 3.4 minutes) |
+
+200 paired trials per case, capped at 4,000 epochs. No epoch reached the 50-run cap.
+
+| Case | `ρ` | `D` | Runs per epoch | Excluded share, first / all | Ratio | Median epochs to `T`, first / all | Ratio | **all** no later than **first** | Median epochs to group, first / all |
+|---|---|---|---|---|---|---|---|---|---|
+| both-heavy | 0 | 10 | 1.75 | 0.0218 / 0.0262 | 1.20 | 386.5 / 308.5 | 1.25 | 96% | 345 / 284 |
+| both-heavy | 0.9 | 10 | 1.17 | 0.0212 / 0.0222 | 1.05 | 2,407.5 / 2,298.5 (182 and 187 of 200 identified) | 1.05 | 92.5% | 199.5 / 188 |
+| provider-heavy | 0.9 | 10 | 1.08 | 0.0190 / 0.0194 | 1.02 | never / never (0 of 200 each) | — | 100% | 190.5 / 189 |
+| both-exp | 0 | 1 | 2.89 | 0.0369 / 0.0786 | 2.13 | 187 / 96 | 1.95 | 99% | 173.5 / 86.5 |
+
+### 3.1 Hypotheses
+
+| ID | Result | Verdict |
+|---|---|---|
+| RH1 | **first** variant: 386.5 against HH4's 361.5 (+7%); 2,407.5 against 2,308.5 (+4%); provider-heavy identified in no run | **Holds** |
+| RH2 | both-heavy `ρ = 0`: **all** no later in 96% of trials; median ratio 1.25 against share ratio 1.20. both-exp: 99%; 1.95 against 2.13. Both within a factor of 1.5 (1.04 and 0.91) | **Holds** |
+| RH3 | provider-heavy: **all** identifies `T` in no run; group median 189 against 190.5 | **Holds** |
 
 ## 4. What this means
 
-To be filled after the runs.
+1. **Identification speed follows the per-epoch exclusion share, counted over every run.**
+   Re-runs speed identification about in proportion to the extra exclusions they cause: twice as
+   fast where re-runs double the exclusions (both-exp, `D = 1`), 1.25 times where they add 20%.
+   The first-run model of HH4 therefore understated the leak by that ratio, and no more.
+2. **The qualitative findings stand.** With heavy-tailed shared outages and light-tailed
+   individual ones, re-runs add almost nothing (2% more exclusions) and the target is still never
+   identified. Only the group is found, in about 190 epochs (S27).
+3. **For the earlier studies:** the `a` that sets identification time in
+   `non-checker-exclusion-study.md` XH7 and `unequal-cover-rates-study.md` is the excluded share
+   over all runs. `deadline-length-study.md` measured that share as 0.9 to 5.7 times the
+   single-run miss rate `a(D)`, where no epoch reached the cap. Those multiples now translate
+   directly into identification speed.
+
+### Limits
+
+- **`N = 40`**, so re-runs are fewer than at the `N = 1,000` of `deadline-length-study.md`, where
+  the excluded share reached 5.7 times `a(D)`. The ratio found here is expected to carry over;
+  identification at `N = 1,000` is not simulated.
+- **Perfect behaviour signal**, one level of grouping, assumed availability, as before.
+- **The excluded share** averages over epochs that installed a roster; none reached the cap here.
