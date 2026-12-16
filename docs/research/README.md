@@ -37,6 +37,7 @@ it supports an existing ledger claim (§4).
 | [unequal-cover-rates-study.md](unequal-cover-rates-study.md) | Follow-up to the exclusion study | With unequal cover rates, a principal's own registration rate sets its exposure; exclusion's status leak reveals every principal's rate within about 200 epochs (S26) |
 | [deadline-length-study.md](deadline-length-study.md) | Follow-up to the unequal cover rates study | Deadline length against assumed availability models: light-tailed outages allow rare exclusions at a few mean offline periods; heavy-tailed ones do not, and a long deadline makes corrupt holdouts costly |
 | [correlated-outages-study.md](correlated-outages-study.md) | Follow-up to the deadline length study | Provider-correlated outages make the P1 cascade less likely, but exclude whole groups at once, and shift the exclusion leak from the individual to its provider group (S27) |
+| [heavy-correlated-outages-study.md](heavy-correlated-outages-study.md) | Follow-up to the correlated outages study | Heavy tails in shared provider outages, with light-tailed individual ones, keep both liveness and individual privacy at short deadlines; what leaks is the provider group |
 
 ## Relation to the research mandate
 
