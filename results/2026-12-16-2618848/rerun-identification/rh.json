@@ -1,0 +1,108 @@
+{
+ "cases": [
+  {
+   "case": "both-heavy",
+   "rho": 0.0,
+   "D": 10.0,
+   "trials": 200,
+   "cap": 4000,
+   "first": {
+    "identified": 200,
+    "median_epochs_target": 386.5,
+    "group_found": 200,
+    "median_epochs_group": 345.0,
+    "mean_excluded_share": 0.02184640086521166
+   },
+   "all": {
+    "identified": 200,
+    "median_epochs_target": 308.5,
+    "group_found": 200,
+    "median_epochs_group": 284.0,
+    "mean_excluded_share": 0.026245222834794347
+   },
+   "all_no_later_than_first": 0.96,
+   "mean_runs_per_epoch": 1.7475771010399583,
+   "capped_epochs": 0,
+   "median_ratio_first_over_all": 1.252836304700162,
+   "share_ratio_all_over_first": 1.2013522500444178
+  },
+  {
+   "case": "both-heavy",
+   "rho": 0.9,
+   "D": 10.0,
+   "trials": 200,
+   "cap": 4000,
+   "first": {
+    "identified": 182,
+    "median_epochs_target": 2407.5,
+    "group_found": 200,
+    "median_epochs_group": 199.5,
+    "mean_excluded_share": 0.02123154684421055
+   },
+   "all": {
+    "identified": 187,
+    "median_epochs_target": 2298.5,
+    "group_found": 200,
+    "median_epochs_group": 188.0,
+    "mean_excluded_share": 0.022189425178149893
+   },
+   "all_no_later_than_first": 0.925,
+   "mean_runs_per_epoch": 1.1686429947121666,
+   "capped_epochs": 0,
+   "median_ratio_first_over_all": 1.0474222318903632,
+   "share_ratio_all_over_first": 1.045115805314041
+  },
+  {
+   "case": "provider-heavy",
+   "rho": 0.9,
+   "D": 10.0,
+   "trials": 200,
+   "cap": 4000,
+   "first": {
+    "identified": 0,
+    "median_epochs_target": null,
+    "group_found": 200,
+    "median_epochs_group": 190.5,
+    "mean_excluded_share": 0.01904637499999999
+   },
+   "all": {
+    "identified": 0,
+    "median_epochs_target": null,
+    "group_found": 200,
+    "median_epochs_group": 189.0,
+    "mean_excluded_share": 0.019406375000000003
+   },
+   "all_no_later_than_first": 1.0,
+   "mean_runs_per_epoch": 1.0764337500000005,
+   "capped_epochs": 0,
+   "median_ratio_first_over_all": null,
+   "share_ratio_all_over_first": 1.0189012344868782
+  },
+  {
+   "case": "both-exp",
+   "rho": 0.0,
+   "D": 1.0,
+   "trials": 200,
+   "cap": 4000,
+   "first": {
+    "identified": 200,
+    "median_epochs_target": 187.0,
+    "group_found": 200,
+    "median_epochs_group": 173.5,
+    "mean_excluded_share": 0.03692239217815971
+   },
+   "all": {
+    "identified": 200,
+    "median_epochs_target": 96.0,
+    "group_found": 200,
+    "median_epochs_group": 86.5,
+    "mean_excluded_share": 0.07863144777855222
+   },
+   "all_no_later_than_first": 0.99,
+   "mean_runs_per_epoch": 2.885259172261591,
+   "capped_epochs": 0,
+   "median_ratio_first_over_all": 1.9479166666666667,
+   "share_ratio_all_over_first": 2.129641205237623
+  }
+ ]
+}
