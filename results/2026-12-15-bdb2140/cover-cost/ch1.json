@@ -1,0 +1,17 @@
+{
+ "N": 40,
+ "epochs": 200,
+ "trials": 50,
+ "equal_rates_max_dev": 0.0,
+ "two_groups_rates": [
+  0.9,
+  0.1
+ ],
+ "two_groups_sizes": [
+  20,
+  20
+ ],
+ "t_group_mass_median": 1.0000000000000002,
+ "t_share_within_group_min": 0.04999999999999999,
+ "t_share_within_group_max": 0.04999999999999999
+}

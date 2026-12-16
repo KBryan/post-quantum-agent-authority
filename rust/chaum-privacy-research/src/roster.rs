@@ -17,6 +17,12 @@
 //! Its actions are checked by [`AuthorityVerifier`], which never consults any privacy component.
 //! Revocation is by epoch: a revoked principal is refused in the next epoch, and its current
 //! pseudonyms stay valid until then (`docs/research/privacy-threat-model.md` CP4).
+//!
+//! Cover (`docs/research/cover-cost-study.md`). A principal that will not act this epoch may
+//! mail a [`dummy_letter`] instead of a pseudonym key, so that every eligible principal applies
+//! every epoch. The issuer counts dummies with real letters against accepted applications and
+//! leaves them out of the roster. A dummy's sender must check that its letter is in the last
+//! mix's signed output list: a mix that replaces a dummy keeps the count.
 
 use crate::cascade::{self, MixPublic, ADDR_LEN};
 use crate::sig::{self, Signer};
@@ -153,24 +159,40 @@ pub enum AdmitReject {
     AlreadyAdmitted,
 }
 
+/// Prefix of a cover letter's message.
+pub const DUMMY_MARKER: &[u8] = b"chaum-research/v1/dummy";
+
+/// A cover letter's message: the marker and a random nonce. The cascade pads every message to
+/// the same length, so a dummy item has the same size as a real one at every hop.
+pub fn dummy_letter(nonce: &[u8; 32]) -> Vec<u8> {
+    [DUMMY_MARKER, nonce.as_slice()].concat()
+}
+
+fn is_dummy(msg: &[u8]) -> bool {
+    msg.len() == DUMMY_MARKER.len() + 32 && msg.starts_with(DUMMY_MARKER)
+}
+
 /// A roster the issuer has signed.
 #[derive(Clone, Debug)]
 pub struct SignedRoster {
     pub epoch: u32,
     /// Sorted pseudonym public keys.
     pub entries: Vec<Vec<u8>>,
-    /// How many applications the issuer accepted. A roster longer than this shows added letters
-    /// (PA-ISSUER).
+    /// How many cover letters arrived. They are counted, never admitted.
+    pub dummies: u32,
+    /// How many applications the issuer accepted. Entries plus dummies must equal it: more shows
+    /// added letters (PA-ISSUER).
     pub accepted: u32,
     pub sig: Vec<u8>,
 }
 
 impl SignedRoster {
-    fn digest(epoch: u32, entries: &[Vec<u8>], accepted: u32) -> [u8; 32] {
+    fn digest(epoch: u32, entries: &[Vec<u8>], dummies: u32, accepted: u32) -> [u8; 32] {
         sha256(&[
             b"chaum-research/v1/roster",
             &epoch.to_be_bytes(),
             &accepted.to_be_bytes(),
+            &dummies.to_be_bytes(),
             &entries.concat(),
         ])
     }
@@ -182,9 +204,9 @@ pub enum RosterError {
     BadSignature,
     /// Not later than the installed epoch.
     StaleEpoch,
-    /// The number of entries differs from the number of accepted applications.
+    /// Entries plus dummies differ from the number of accepted applications.
     CountMismatch,
-    /// A final item not addressed to the issuer, malformed, or a duplicate pseudonym.
+    /// A final item not addressed to the issuer, malformed, or a duplicate pseudonym or dummy.
     BadEntry,
 }
 
@@ -263,22 +285,32 @@ impl Issuer {
     /// Builds and signs the roster from the cascade's final outputs.
     pub fn publish_roster(&mut self, finals: &[Vec<u8>]) -> Result<SignedRoster, RosterError> {
         let mut entries = BTreeSet::new();
+        let mut dummies = BTreeSet::new();
         for f in finals {
             let (a, msg) = cascade::decode_final(f).map_err(|_| RosterError::BadEntry)?;
-            if a != self.addr || sig::key_identifier(&msg).is_err() || !entries.insert(msg) {
+            if a != self.addr {
+                return Err(RosterError::BadEntry);
+            }
+            let fresh = if is_dummy(&msg) {
+                dummies.insert(msg)
+            } else {
+                sig::key_identifier(&msg).is_ok() && entries.insert(msg)
+            };
+            if !fresh {
                 return Err(RosterError::BadEntry);
             }
         }
         let accepted = self.admitted.len() as u32;
-        if entries.len() as u32 != accepted {
+        let dummies = dummies.len() as u32;
+        if entries.len() as u32 + dummies != accepted {
             return Err(RosterError::CountMismatch);
         }
         let entries: Vec<Vec<u8>> = entries.into_iter().collect();
         let (_, s) = self
             .signer
-            .sign(&SignedRoster::digest(self.epoch, &entries, accepted))
+            .sign(&SignedRoster::digest(self.epoch, &entries, dummies, accepted))
             .map_err(|_| RosterError::BadSignature)?;
-        Ok(SignedRoster { epoch: self.epoch, entries, accepted, sig: s })
+        Ok(SignedRoster { epoch: self.epoch, entries, dummies, accepted, sig: s })
     }
 }
 
@@ -325,10 +357,10 @@ impl RosterVerifier {
         if self.epoch.is_some_and(|e| r.epoch <= e) {
             return Err(RosterError::StaleEpoch);
         }
-        if r.entries.len() as u32 != r.accepted {
+        if r.entries.len() as u64 + r.dummies as u64 != r.accepted as u64 {
             return Err(RosterError::CountMismatch);
         }
-        let d = SignedRoster::digest(r.epoch, &r.entries, r.accepted);
+        let d = SignedRoster::digest(r.epoch, &r.entries, r.dummies, r.accepted);
         if sig::verify(&self.issuer_pub, &d, &r.sig).is_err() {
             return Err(RosterError::BadSignature);
         }

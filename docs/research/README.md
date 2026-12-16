@@ -29,6 +29,7 @@ it supports an existing ledger claim (§4).
 | [fee-path-study.md](fee-path-study.md) | Follow-up (b) | How a pseudonym's gas can be paid without linking it to its principal (PA-FEE); model `tla/privacy/PrivacyFee.tla` |
 | [privacy-epochs-study.md](privacy-epochs-study.md) | Follow-up (c) | Three principals and two epochs: single-batch rule, cross-epoch replay; model `tla/privacy/PrivacyEpochs.tla` |
 | [intersection-study.md](intersection-study.md) | Follow-up to (c) | Many-epoch intersection and behavioural linkage, by exact Bayesian Monte Carlo (`scripts/research/intersection.py`) |
+| [cover-cost-study.md](cover-cost-study.md) | Follow-up to the intersection study | Dummy-letter cover: no extra on-chain cost; every cover sender must check inclusion (PA-COVER-CHECK) |
 
 ## Relation to the research mandate
 
