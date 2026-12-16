@@ -98,8 +98,10 @@ counts only clean eliminations, and partial evidence from other epochs also help
    while the behaviour appears, that rival is cleared. What protects a target is that **the whole
    population's** exclusion episodes are rare, in particular those of the principals it hides
    among.
-4. **For a deployment:** the leak from exclusion is set by the rate at which exclusion episodes
-   begin across the population, `s(1 − p)`, and not by any single principal's behaviour.
+4. **For a deployment:** the leak from exclusion is set by the faster of two rates at which
+   exclusion episodes begin, `s(1 − p)`: the target's own, and its rivals'. A target is protected
+   only while both are slow; a frequent, short absence of its own (B) exposes it as surely as its
+   rivals' (A, D).
    `heavy-correlated-outages-study.md` found that shared, heavy-tailed outages with light-tailed
    individual ones never let the target be identified. That fits: there, individuals were never
    excluded alone, so neither channel could single out a member of a group.
