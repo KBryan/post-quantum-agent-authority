@@ -168,7 +168,7 @@ pub fn dummy_letter(nonce: &[u8; 32]) -> Vec<u8> {
     [DUMMY_MARKER, nonce.as_slice()].concat()
 }
 
-fn is_dummy(msg: &[u8]) -> bool {
+pub(crate) fn is_dummy(msg: &[u8]) -> bool {
     msg.len() == DUMMY_MARKER.len() + 32 && msg.starts_with(DUMMY_MARKER)
 }
 
@@ -249,6 +249,11 @@ impl Issuer {
     }
 
     /// Starts the next epoch: new applications, and nothing admitted yet.
+    /// The principals admitted this epoch: the applicants a check window waits for.
+    pub fn applicants(&self) -> BTreeSet<PrincipalId> {
+        self.admitted.clone()
+    }
+
     pub fn next_epoch(&mut self) {
         self.epoch += 1;
         self.admitted.clear();
@@ -352,7 +357,16 @@ impl RosterVerifier {
         }
     }
 
+    /// Installs a roster whose check window closed clean (PA-WINDOW).
+    pub fn install_checked(&mut self, r: &crate::window::CheckedRoster) -> Result<(), RosterError> {
+        self.install(r.roster())
+    }
+
     /// Installs a later roster. Every pseudonym of earlier rosters loses its authority.
+    ///
+    /// This is the **unchecked** path: it does not wait for a check window, so a roster with a
+    /// key substituted by a corrupt mix installs (S23, TLA+ `PR_Bug_InstallEarly`). Use
+    /// [`RosterVerifier::install_checked`]. Kept so that the earlier tests are unchanged.
     pub fn install(&mut self, r: &SignedRoster) -> Result<(), RosterError> {
         if self.epoch.is_some_and(|e| r.epoch <= e) {
             return Err(RosterError::StaleEpoch);

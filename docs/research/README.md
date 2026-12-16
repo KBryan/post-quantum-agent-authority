@@ -31,6 +31,7 @@ it supports an existing ledger claim (§4).
 | [intersection-study.md](intersection-study.md) | Follow-up to (c) | Many-epoch intersection and behavioural linkage, by exact Bayesian Monte Carlo (`scripts/research/intersection.py`) |
 | [cover-cost-study.md](cover-cost-study.md) | Follow-up to the intersection study | Dummy-letter cover: no extra on-chain cost; every cover sender must check inclusion (PA-COVER-CHECK) |
 | [cover-check-study.md](cover-check-study.md) | Follow-up to the cover study | PA-COVER-CHECK, PA-REG-CHECK and PA-WINDOW; TLA+ `PrivacyRoster.tla`. A corrupt mix can plant a Sybil through any registration letter unless every sender checks before the roster is installed |
+| [check-window-study.md](check-window-study.md) | Follow-up to the cover-check study | The check window in the Rust prototype (`src/window.rs`): per-hop sender checks, receipts, evidence chain, `install_checked` |
 
 ## Relation to the research mandate
 

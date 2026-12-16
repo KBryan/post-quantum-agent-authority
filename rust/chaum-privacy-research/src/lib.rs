@@ -10,6 +10,7 @@
 //! - [`reply`]: untraceable one-use return addresses (equations (5)–(8)).
 //! - [`roster`]: pseudonym rosters, and an isolated authority-verification interface.
 //! - [`sig`]: in-memory LMS signing, reusing the repository's RFC 8554 code read-only.
+//! - [`window`]: the roster check window: sender inclusion checks and receipts.
 //!
 //! What it is not:
 //!
@@ -26,6 +27,7 @@ pub mod layer;
 pub mod reply;
 pub mod roster;
 pub mod sig;
+pub mod window;
 
 use sha2::{Digest, Sha256};
 

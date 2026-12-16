@@ -1,0 +1,11 @@
+W1,compiles,SURVIVED
+W1b,compiles,killed by window::inconsistent_evidence_is_refused
+W1c,compiles,killed by window::inconsistent_evidence_is_refused
+W2,compiles,killed by window::window_waits_for_every_sender
+W3,compiles,killed by window::false_receipt_and_bad_checks_are_refused
+W4,compiles,killed by window::last_mix_swaps_dummy_and_window_discards
+W5,compiles,killed by window::inconsistent_evidence_is_refused
+W6,compiles,killed by window::false_receipt_and_bad_checks_are_refused
+W7,compiles,killed by window::middle_mix_swap_is_located_and_proven
+W8,compiles,killed by window::inconsistent_evidence_is_refused
+W9,compiles,killed by window::inconsistent_evidence_is_refused
