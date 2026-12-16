@@ -1,0 +1,25 @@
+TLC2 Version 2026.12.06.191047 (rev: 5073dc5)
+Running breadth-first search Model-Checking with fp 127 and seed 8430179589672192438 with 2 workers on 15 cores with 2731MB heap and 64MB offheap memory [pid: 48438] (Mac OS X 26.6.2 aarch64, Homebrew 17.0.21.1 64bit, MSBDiskFPSet, DiskStateQueue).
+Parsing file /Users/archimedes/Documents/GitHub/post-quantum-agent-authority/tla/privacy/PrivateAuthority.tla
+Parsing file /private/var/folders/j2/1d889q1n46x2bn9n3htbj15m0000gn/T/tlc-17272309849740722848/Naturals.tla (jar:file:/Users/archimedes/Documents/GitHub/post-quantum-agent-authority/tla/tla2tools.jar!/tla2sany/StandardModules/Naturals.tla)
+Parsing file /private/var/folders/j2/1d889q1n46x2bn9n3htbj15m0000gn/T/tlc-17272309849740722848/FiniteSets.tla (jar:file:/Users/archimedes/Documents/GitHub/post-quantum-agent-authority/tla/tla2tools.jar!/tla2sany/StandardModules/FiniteSets.tla)
+Parsing file /private/var/folders/j2/1d889q1n46x2bn9n3htbj15m0000gn/T/tlc-17272309849740722848/Sequences.tla (jar:file:/Users/archimedes/Documents/GitHub/post-quantum-agent-authority/tla/tla2tools.jar!/tla2sany/StandardModules/Sequences.tla)
+Semantic processing of module Naturals
+Semantic processing of module Sequences
+Semantic processing of module FiniteSets
+Semantic processing of module PrivateAuthority
+Linting of module PrivateAuthority
+Starting... (2026-12-15 19:49:03)
+Computing initial states...
+Finished computing initial states: 1 distinct state generated at 2026-12-15 19:49:03.
+Progress(10) at 2026-12-15 19:49:06: 1,200,451 states generated (1,200,451 s/min), 476,116 distinct states found (476,116 ds/min), 317,437 states left on queue.
+Model checking completed. No error has been found.
+  Estimates of the probability that TLC did not check all reachable states
+  because two distinct states had the same fingerprint:
+  calculated (optimistic):  val = 2.7E-6
+  based on the actual fingerprints:  val = 1.2E-5
+14517162 states generated, 5390171 distinct states found, 0 states left on queue.
+The depth of the complete state graph search is 17.
+The average outdegree of the complete state graph is 1 (minimum is 0, the maximum 15 and the 95th percentile is 4).
+Finished in 31s at (2026-12-15 19:49:34)
+exit=0 wall=32s

@@ -1,0 +1,64 @@
+TLC2 Version 2026.12.06.191047 (rev: 5073dc5)
+Running breadth-first search Model-Checking with fp 52 and seed -3562794924417319255 with 2 workers on 15 cores with 2731MB heap and 64MB offheap memory [pid: 48268] (Mac OS X 26.6.2 aarch64, Homebrew 17.0.21.1 64bit, MSBDiskFPSet, DiskStateQueue).
+Parsing file /Users/archimedes/Documents/GitHub/post-quantum-agent-authority/tla/privacy/PrivateAuthority.tla
+Parsing file /private/var/folders/j2/1d889q1n46x2bn9n3htbj15m0000gn/T/tlc-10713956632235480323/Naturals.tla (jar:file:/Users/archimedes/Documents/GitHub/post-quantum-agent-authority/tla/tla2tools.jar!/tla2sany/StandardModules/Naturals.tla)
+Parsing file /private/var/folders/j2/1d889q1n46x2bn9n3htbj15m0000gn/T/tlc-10713956632235480323/FiniteSets.tla (jar:file:/Users/archimedes/Documents/GitHub/post-quantum-agent-authority/tla/tla2tools.jar!/tla2sany/StandardModules/FiniteSets.tla)
+Parsing file /private/var/folders/j2/1d889q1n46x2bn9n3htbj15m0000gn/T/tlc-10713956632235480323/Sequences.tla (jar:file:/Users/archimedes/Documents/GitHub/post-quantum-agent-authority/tla/tla2tools.jar!/tla2sany/StandardModules/Sequences.tla)
+Semantic processing of module Naturals
+Semantic processing of module Sequences
+Semantic processing of module FiniteSets
+Semantic processing of module PrivateAuthority
+Linting of module PrivateAuthority
+Starting... (2026-12-15 19:48:52)
+Computing initial states...
+Finished computing initial states: 1 distinct state generated at 2026-12-15 19:48:52.
+Error: Invariant MixCannotAlter is violated.
+Error: The behavior up to this point is:
+State 1: <Initial predicate>
+/\ epoch = 1
+/\ owner = (k1 :> None @@ k2 :> None @@ k3 :> None)
+/\ rotations = {}
+/\ signed = {}
+/\ revEpoch = (p1 :> 0 @@ p2 :> 0 @@ a :> 0)
+/\ uses = (<<k1, 0>> :> 0 @@ <<k2, 0>> :> 0 @@ <<k3, 0>> :> 0)
+/\ accepted = {}
+/\ roster = <<{}, {}>>
+/\ acceptedRevoked = {}
+
+State 2: <Gen(p1,k1) line 75, col 3 to line 77, col 94 of module PrivateAuthority>
+/\ epoch = 1
+/\ owner = (k1 :> p1 @@ k2 :> None @@ k3 :> None)
+/\ rotations = {}
+/\ signed = {}
+/\ revEpoch = (p1 :> 0 @@ p2 :> 0 @@ a :> 0)
+/\ uses = (<<k1, 0>> :> 0 @@ <<k2, 0>> :> 0 @@ <<k3, 0>> :> 0)
+/\ accepted = {}
+/\ roster = <<{}, {}>>
+/\ acceptedRevoked = {}
+
+State 3: <Admit(p1,k1) line 82, col 3 to line 88, col 93 of module PrivateAuthority>
+/\ epoch = 1
+/\ owner = (k1 :> p1 @@ k2 :> None @@ k3 :> None)
+/\ rotations = {}
+/\ signed = {}
+/\ revEpoch = (p1 :> 0 @@ p2 :> 0 @@ a :> 0)
+/\ uses = (<<k1, 0>> :> 0 @@ <<k2, 0>> :> 0 @@ <<k3, 0>> :> 0)
+/\ accepted = {}
+/\ roster = <<{k1}, {}>>
+/\ acceptedRevoked = {}
+
+State 4: <Deliver([k |-> k1, e |-> 1, n |-> 0, b |-> b1]) line 128, col 3 to line 138, col 68 of module PrivateAuthority>
+/\ epoch = 1
+/\ owner = (k1 :> p1 @@ k2 :> None @@ k3 :> None)
+/\ rotations = {}
+/\ signed = {}
+/\ revEpoch = (p1 :> 0 @@ p2 :> 0 @@ a :> 0)
+/\ uses = (<<k1, 0>> :> 1 @@ <<k2, 0>> :> 0 @@ <<k3, 0>> :> 0)
+/\ accepted = {[k |-> k1, e |-> 1, n |-> 0, b |-> b1]}
+/\ roster = <<{k1}, {}>>
+/\ acceptedRevoked = {}
+
+247 states generated, 200 distinct states found, 182 states left on queue.
+The depth of the complete state graph search is 4.
+Finished in 00s at (2026-12-15 19:48:52)
+exit=12 wall=0s

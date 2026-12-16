@@ -1,0 +1,132 @@
+# Research track: Chaumian privacy for PQAA
+
+This directory holds a separate research investigation. The question is whether David Chaum's 1979
+mix-network and digital-pseudonym constructions can inform a privacy-preserving extension of
+Post-Quantum Agent Authority (PQAA).
+
+**Status: research only.** Nothing here changes, weakens or reinterprets:
+
+- ERC-8001 or ERC-8107;
+- the PQAA account, signer or key store;
+- the properties `P1`–`P9` (`docs/protocol-spec.md` §8) and `AP1`–`AP8` (`docs/authority-properties.md`);
+- the assurance ledger (`docs/assurance-ledger.md`).
+
+New evidence produced here stays in this directory. It is not added to the ledger, because none of
+it supports an existing ledger claim (§4).
+
+## Documents
+
+| File | Phase | Content |
+|---|---|---|
+| [chaum-1979-analysis.md](chaum-1979-analysis.md) | 1 | Reading of the primary source, equations (1)–(8), and which of its assumptions are obsolete |
+| [private-agent-authority.md](private-agent-authority.md) | 2 | Mapping Chaum's constructions onto PQAA, ERC-8001 and ERC-8107 |
+| [privacy-threat-model.md](privacy-threat-model.md) | 3 | Adversaries, leakage functions, games and failure conditions for the candidate properties CP1–CP7 |
+| `rust/chaum-privacy-research/` | 4 | Standalone experimental crate: mix cascade, return addresses, rosters, attack tests |
+| `tla/privacy/` | 5 | TLA+ models: authority safety and a bounded self-composition of observations |
+| [privacy-architecture-assessment.md](privacy-architecture-assessment.md) | 6 | Architectures A, B and C against the current contracts |
+| [chaum-pqaa-research-brief.md](chaum-pqaa-research-brief.md) | 7 | Final brief and go/no-go recommendation |
+
+## Relation to the research mandate
+
+`docs/PQAA-Research-Mandate-v2.5-Final.md` §2.6 freezes the mandate's scope. This track was started
+by a separate owner instruction (2026-12-15). It is **not** part of the mandate's A → C → D scope or
+of the deferred Workstreams B and E–G. It follows the mandate's evidence discipline (§2.2, §13):
+
+- labels;
+- no claims from memory about specifications;
+- budgets;
+- results under `results/`.
+
+## Phase 0: baseline record
+
+### Revisions
+
+| Item | Value | Source |
+|---|---|---|
+| Research-track base commit, `R0` | `ac3a0f47a62114504cce7e5de120961cdce6ca54` (`main` = `origin/main`, committed 2026-12-14 07:57 −0500) | `git rev-parse HEAD` after `git fetch origin`, 2026-12-15 |
+| Mandate baseline `B` | `314953d` | `docs/assurance-ledger.md`, `docs/threat-model.md` |
+| Latest head named by the AP evidence | H = `336241e` (Phase 6), plus Phase 8 changes on `main` at `b16c05d` | `docs/assurance-ledger.md` §6 |
+| ERC-8001, ERC-8107 | Vendored unmodified from ethereum/ERCs `d4ede02a59da8fcfda7017d8705c54a869729896` | `contracts/external/SOURCE.md` |
+| EIP-8141 | Repository pin `dc5d5fa6`; master recorded as `2a8d5a46` on 2026-12-13 | `docs/research-baseline.md` §7. **Not re-fetched for this track** |
+| Primary source | D. L. Chaum, *Untraceable Electronic Mail, Return Addresses, and Digital Pseudonyms*, UCB/ERL M79/9, 22 February 1979, 8 PDF pages | Provenance in [chaum-1979-analysis.md](chaum-1979-analysis.md) §1 |
+
+The workspace was clean apart from one untracked file belonging to other work,
+`specs/algorand-native-pq-baseline.md`. This track does not touch it.
+
+This track ran no upstream ERC or EIP text. Every statement here about ERC-8001 and ERC-8107 comes
+from the vendored contracts at `d4ede02` [INSP]. Normative text that moved after that commit is
+`NOT REVIEWED`.
+
+### Evidence labels
+
+The labels are the mandate's (§13), with one clarification:
+
+- **[PAPER]** means a written argument made *in this repository* that has not been machine-checked.
+  It never means "Chaum's paper says". What the 1979 memorandum says is cited as `(M79/9 p. N)`.
+  Reading it is [INSP] of the source.
+- **[MC]** results under `tla/privacy/` are bounded, use idealised (symbolic) cryptography, and are
+  never anonymity proofs.
+- **[TEST]** results under `rust/chaum-privacy-research/` demonstrate message transformations and
+  specific attacks. They are not evidence of anonymity in general.
+- No claim in this track is **[PROOF]**.
+
+Other works were located by web search on 2026-12-15 and read at abstract level only. They are
+marked `[NOT REVIEWED in full]` wherever they are cited.
+
+### Where privacy stands at `R0`
+
+| Area | Privacy at `R0` | Evidence |
+|---|---|---|
+| Threat model scope | **Explicitly out of scope:** "Privacy of coordination data" | `docs/threat-model.md` §7 [INSP] |
+| Message confidentiality | **Absent.** All operations are public calldata. `Auth` carries the public key and the signature | `docs/protocol-spec.md` §6 [INSP] |
+| Account events | **Absent.** The events expose: `Authorised(keyId, nonce, grantId, opType)`; `GrantCreated(grantId, parent, keyId, scopeRoot)`; `Executed(grantId, target, value, success)`; `TypedApproval(digest, grantId, expiry)`; `GrantRevoked`; `MasterRotated`; `LeafInvalidated` | `contracts/src/PQAuthorityAccount.sol` lines 123–129 [INSP] |
+| Delegation structure | **Public.** `parent`, `depth`, `keyId`, `scopeRoot`, budgets and windows of every grant are in storage and events. Scope items are hidden behind `scopeRoot` until used, but each use reveals one item through its Merkle proof | spec §4–§6 [INSP] |
+| Key identity | **Linkable by design.** `keyId = keccak(u8(alg) ‖ publicKeyBytes)`. Every LMS signature carries `I` and the leaf index `q`, so all signatures of one tree are linkable and `q` reveals how many leaves were used before | spec §3.1–§3.2 [INSP]; RFC 8554 encoding as implemented in `rust/src/lms.rs` [INSP] |
+| ERC-8001 | **Absent.** `participants` (sorted addresses) is stored and returned by `getCoordinationStatus`. `CoordinationProposed` names the proposer. `CoordinationAccepted` names each participant | `contracts/external/erc8001/contracts/IAgentCoordination.sol` [INSP] |
+| ERC-8107 | **Absent.** Every trust edge is an event (`TrustSet`, `TrustRevoked`, `DenialSet`) keyed by ENS namehash. `verifyPath` takes the whole path as calldata. Gate parameters are public (`IdentityGateSet`) | `contracts/external/erc8107/contracts/ITrustRegistry.sol` [INSP] |
+| Transport | Not specified. Relayers see every signed request (ADV-R, `threat-model.md` §2) | [INSP] |
+| Fee payment | The transaction sender (relayer) pays gas and is public. EIP-8141 sponsors are public | `docs/quantum-dependencies.md` §4 [INSP] |
+
+**Conclusion of Phase 0** [INSP]:
+
+- PQAA provides no privacy property today, and claims none.
+- Every authority relationship it enforces is publicly reconstructable from storage and logs.
+- That publicity is part of how `P5` (revocation) and `P9` (trust liveness) can be checked by
+  anyone. The tension is the subject of [privacy-threat-model.md](privacy-threat-model.md) §6.
+
+### Existing claims this track relies on, unchanged
+
+Read from `docs/assurance-ledger.md` at `R0`. Restated here only to name the dependency; the ledger
+is authoritative.
+
+| Claim | Status at `R0` | Why it matters here |
+|---|---|---|
+| `P2` on-chain single use | [PAPER] [MC] [TEST] | Replay resistance for anything a pseudonym signs through a PQAA account |
+| `P3` replay resistance | [PAPER] [MC] [TEST] | Cross-account and cross-chain separation of pseudonym accounts |
+| `P5` revocation correctness | [PAPER] [MC] [TEST]; rests on A-REORG | Revocation across pseudonyms (CP4) |
+| `P6` delegation monotonicity | [PAPER] [MC] [TEST] | Any pseudonymous grant must still narrow authority |
+| `P9` trust liveness | [MC] [TEST] under fairness | Privacy layers add new withholding points |
+| `AP2` one-time signing safety | Not met in full | One-time pseudonym keys inherit it |
+| `AP4` namespace isolation | Not met in full | A pseudonym key is a new signing purpose |
+| Quantum dependencies | [INSP] | ENS and participant EOAs bound what any PQ privacy layer can achieve |
+
+### Open findings that touch this track
+
+From `docs/assurance-ledger.md` §7 and §9 at `R0`:
+
+- R4 (EIP-7702 delegation) is out of scope.
+- R9–R11 are documented, not fixed.
+- AP1–AP4, AP6 and AP7 are "not met in full".
+- Several positive TLC runs are INCOMPLETE.
+
+None of these is changed here. Each pseudonym key added by any design inherits the AP1/AP2 residuals
+(A-MONO, A-ONESTORE, A-PRF, A-NOFAULT).
+
+### Toolchain used by this track
+
+| Tool | Version |
+|---|---|
+| Hardware | 15 cores, 24 GiB RAM, macOS 26.6.2 |
+| Rust | `rustc 1.98.0 (88d9e12ae 2026-08-18)`, `cargo 1.98.0` |
+| JDK | OpenJDK 17.0.21.1 (`/opt/homebrew/opt/openjdk@17/bin`) |
+| TLC | `tla/tla2tools.jar`, sha256 `2889a657…c77c`, the 5073dc5 source build documented in `tla/README.md` |
