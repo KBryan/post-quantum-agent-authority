@@ -137,6 +137,22 @@ Corruption changes only what is observed, not which states exist.
 | `TargetedRevoke` | `TargetedRevoke(s1)` | The public invalidation names `s1`'s pseudonym. That is §6.2 of the threat model |
 | `FeeLink` | `Act(1)` | The public payer of pseudonym 1's action is its owner |
 
+## `PrivacyFee.tla`: the fee path (`docs/research/fee-path-study.md`)
+
+Same two-copy self-composition, but registration is abstracted as an ideal roster (what
+`PCU_Safe_*` checks). It models billing, issuer relaying, per-pseudonym quotas and on-chain actions.
+
+Results at `f1ca66c` (raw output in `results/2026-12-15-f1ca66c/fee-path/tlc/`):
+
+| Configuration | Expected | Observed | Distinct states |
+|---|---|---|---|
+| `PF_Safe` | Holds | Holds | 43 |
+| `PF_Can_ActBoth` and `PF_Can_Refuse` | Canaries violated | Violated | 15 and 13 |
+| `PF_Bug_Tiered`, `PF_Bug_PerActionBilling`, `PF_Bug_DirectRelay`, `PF_Bug_OwnerPays` | `ObsEqual` violated | Violated | 13, 9, 9 and 9 |
+
+The bound (2 principals, 2 requests per pseudonym) is tiny. See the study, §4, for what the checks
+do and do not show.
+
 ## Not modelled
 
 - Timing beyond the order of events. Long-term intersection across epochs. Dummy traffic.

@@ -26,6 +26,7 @@ it supports an existing ledger claim (§4).
 | [privacy-architecture-assessment.md](privacy-architecture-assessment.md) | 6 | Architectures A, B and C against the current contracts |
 | [chaum-pqaa-research-brief.md](chaum-pqaa-research-brief.md) | 7 | Final brief and go/no-go recommendation |
 | [arch-b-gas-study.md](arch-b-gas-study.md) | Follow-up (a) | Gas cost of architecture B, measured with an ENS stand-in (`contracts/test/ArchBGasStudy.t.sol`) |
+| [fee-path-study.md](fee-path-study.md) | Follow-up (b) | How a pseudonym's gas can be paid without linking it to its principal (PA-FEE); model `tla/privacy/PrivacyFee.tla` |
 
 ## Relation to the research mandate
 
@@ -86,7 +87,7 @@ marked `[NOT REVIEWED in full]` wherever they are cited.
 | ERC-8001 | **Absent.** `participants` (sorted addresses) is stored and returned by `getCoordinationStatus`. `CoordinationProposed` names the proposer. `CoordinationAccepted` names each participant | `contracts/external/erc8001/contracts/IAgentCoordination.sol` [INSP] |
 | ERC-8107 | **Absent.** Every trust edge is an event (`TrustSet`, `TrustRevoked`, `DenialSet`) keyed by ENS namehash. `verifyPath` takes the whole path as calldata. Gate parameters are public (`IdentityGateSet`) | `contracts/external/erc8107/contracts/ITrustRegistry.sol` [INSP] |
 | Transport | Not specified. Relayers see every signed request (ADV-R, `threat-model.md` §2) | [INSP] |
-| Fee payment | The transaction sender (relayer) pays gas and is public. EIP-8141 sponsors are public | `docs/quantum-dependencies.md` §4 [INSP] |
+| Fee payment | The transaction sender (relayer) pays gas and is public (`docs/quantum-dependencies.md` §4). An EIP-8141 sponsor is visible as the target of a `VERIFY` frame in the public transaction (`frame/ROTATION.md:92`). *Corrected 2026-12-15: this row first cited §4 for both claims* | [INSP] |
 
 **Conclusion of Phase 0** [INSP]:
 
