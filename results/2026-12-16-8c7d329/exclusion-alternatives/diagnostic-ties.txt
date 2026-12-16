@@ -1,0 +1,9 @@
+case, epoch, mean rivals excluded in every epoch so far, share of trials with at least one
+lomax 10 7.5 0.97
+lomax 20 2.48 0.83
+lomax 50 0.99 0.58
+lomax 100 0.6 0.4
+exp 10 0 0.0
+exp 20 0 0.0
+exp 50 0 0.0
+exp 100 0 0.0

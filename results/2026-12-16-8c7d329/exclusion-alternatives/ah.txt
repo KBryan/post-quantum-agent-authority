@@ -1,0 +1,34 @@
+lomax: a(D) = 0.00705, N a = 7.05
+  passive/P1     identified 100  median 1040.0  fallback 0.99854  unchecked 0.000 (max 0)  excluded 0.02194  runs 8.487  capped 1046
+  single/P1      identified 100  median 85.0  fallback 0.99948  unchecked 0.000 (max 0)  excluded 0.02291  runs 8.480  capped 1036
+  passive/H-5    identified 100  median 3005.0  fallback 0.69153  unchecked 2.595 (max 5)  excluded 0.00578  runs 1.704  capped 0
+  single/H-5     identified 100  median 90.0  fallback 0.82097  unchecked 2.379 (max 5)  excluded 0.00725  runs 1.836  capped 0
+  passive/H-10   identified  84  median 15265.0  fallback 0.09360  unchecked 6.000 (max 10)  excluded 0.00112  runs 1.094  capped 0
+  single/H-10    identified 100  median 290.0  fallback 0.16209  unchecked 6.287 (max 10)  excluded 0.00197  runs 1.162  capped 0
+  passive/H-20   identified   0  median None  fallback 0.00001  unchecked 6.935 (max 20)  excluded 0.00000  runs 1.000  capped 0
+  single/H-20    identified   0  median None  fallback 0.00004  unchecked 7.928 (max 20)  excluded 0.00000  runs 1.000  capped 0
+  passive/FO     identified   0  median None  fallback 0.00000  unchecked 6.935 (max 24)  excluded 0.00000  runs 1.000  capped 0
+  single/FO      identified   0  median None  fallback 0.00000  unchecked 7.929 (max 25)  excluded 0.00000  runs 1.000  capped 0
+  decoys/H-5     identified 100  median 70.0  fallback 1.00000  unchecked 1.952 (max 5)  excluded 0.01301  runs 2.018  capped 0
+  corrupt/H-5    identified 100  median 2545.0  fallback 1.00000  unchecked 1.952 (max 5)  excluded 0.01300  runs 2.018  capped 0
+  decoys/H-10    identified 100  median 70.0  fallback 1.00000  unchecked 2.020 (max 10)  excluded 0.01786  runs 2.000  capped 0
+  corrupt/H-10   identified 100  median 2625.0  fallback 1.00000  unchecked 2.020 (max 10)  excluded 0.01786  runs 2.000  capped 0
+  decoys/H-20    identified 100  median 70.0  fallback 1.00000  unchecked 2.000 (max 12)  excluded 0.02779  runs 2.000  capped 0
+  corrupt/H-20   identified 100  median 2600.0  fallback 1.00000  unchecked 2.000 (max 12)  excluded 0.02779  runs 2.000  capped 0
+exp: a(D) = 0.00183, N a = 1.83
+  passive/P1     identified 100  median 1170.0  fallback 0.83967  unchecked 0.000 (max 0)  excluded 0.01062  runs 5.961  capped 82
+  single/P1      identified 100  median 20.0  fallback 0.99995  unchecked 0.000 (max 0)  excluded 0.01328  runs 6.900  capped 99
+  passive/H-5    identified   0  median None  fallback 0.01113  unchecked 1.779 (max 5)  excluded 0.00007  runs 1.011  capped 0
+  single/H-5     identified 100  median 380.0  fallback 0.03834  unchecked 2.650 (max 5)  excluded 0.00025  runs 1.039  capped 0
+  passive/H-10   identified   0  median None  fallback 0.00000  unchecked 1.830 (max 10)  excluded 0.00000  runs 1.000  capped 0
+  single/H-10    identified   0  median None  fallback 0.00002  unchecked 2.828 (max 10)  excluded 0.00000  runs 1.000  capped 0
+  passive/H-20   identified   0  median None  fallback 0.00000  unchecked 1.830 (max 12)  excluded 0.00000  runs 1.000  capped 0
+  single/H-20    identified   0  median None  fallback 0.00000  unchecked 2.828 (max 13)  excluded 0.00000  runs 1.000  capped 0
+  passive/FO     identified   0  median None  fallback 0.00000  unchecked 1.830 (max 12)  excluded 0.00000  runs 1.000  capped 0
+  single/FO      identified   0  median None  fallback 0.00000  unchecked 2.828 (max 13)  excluded 0.00000  runs 1.000  capped 0
+  decoys/H-5     identified 100  median 20.0  fallback 1.00000  unchecked 1.738 (max 5)  excluded 0.00788  runs 2.010  capped 0
+  corrupt/H-5    identified 100  median 6140.0  fallback 1.00000  unchecked 1.738 (max 5)  excluded 0.00788  runs 2.010  capped 0
+  decoys/H-10    identified 100  median 20.0  fallback 1.00000  unchecked 1.774 (max 10)  excluded 0.01281  runs 2.000  capped 0
+  corrupt/H-10   identified 100  median 6440.0  fallback 1.00000  unchecked 1.774 (max 10)  excluded 0.01281  runs 2.000  capped 0
+  decoys/H-20    identified 100  median 20.0  fallback 1.00000  unchecked 1.756 (max 12)  excluded 0.02279  runs 2.000  capped 0
+  corrupt/H-20   identified 100  median 6340.0  fallback 1.00000  unchecked 1.756 (max 12)  excluded 0.02279  runs 2.000  capped 0

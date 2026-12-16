@@ -96,8 +96,107 @@ matching limit: corrupt principals can switch the protection off.
 
 ## 3. Results
 
-To be filled after the runs.
+| Commit | Holds | Raw output |
+|---|---|---|
+| `8c7d329` | `scripts/research/alternatives.py` and `test_alternatives.py` (7 tests; 73 in the directory, all passing); Rust `tests/exclusion.rs` `hybrid_keeps_an_absentee_within_the_bound` (55 Rust tests, all passing) | `results/2026-12-16-8c7d329/exclusion-alternatives/` (`ah.json`, `ah.txt`, `rust-tests.txt`, `diagnostic-ties.*`, `COMMANDS.md`; about 2 minutes) |
+
+One pilot trial was run before the main run to time the script, after the hypotheses were
+committed. It hinted at AH4's Lomax failure. The hypotheses were not changed (`COMMANDS.md`).
+
+`N = 1,000`, 100 paired trials, a cap of 20,000 epochs. "Fallback" is the share of epochs that
+excluded anyone. "Unchecked" is the mean number of unchecked letters in an installed roster.
+
+### 3.1 Passive observation and exposure
+
+| Case | Policy | Identified | Median epochs | Fallback | Excluded share | Unchecked (max) |
+|---|---|---|---|---|---|---|
+| Lomax, `D = 100` | P1 | 100 | 1,040 | 0.999 | 0.0219 | 0 |
+| | H-5 | 100 | 3,005 | 0.692 | 0.0058 | 2.60 (5) |
+| | H-10 | 84 | 15,265 | 0.094 | 0.0011 | 6.00 (10) |
+| | H-20 | **0** | — | 0.00001 | 0.000001 | 6.94 (20) |
+| | FO | **0** | — | 0 | 0 | 6.94 (24) |
+| Exponential, `D = 4` | P1 | 100 | 1,170 | 0.840 | 0.0106 | 0 |
+| | H-5 | **0** | — | 0.011 | 0.00007 | 1.78 (5) |
+| | H-10, H-20, FO | **0** | — | 0 to 0.000002 | 0 | 1.83 (10 to 12) |
+
+### 3.2 Attacks
+
+| Case | Attack | P1 | H-5 | H-10 | H-20 | FO |
+|---|---|---|---|---|---|---|
+| Lomax | Single-target denial: median (fallback) | **85** (1.0) | 90 (0.82) | 290 (0.16) | none (0.00004) | none |
+| | Denial of `b + 1`, fresh decoys | — | 70 (1.0) | 70 (1.0) | 70 (1.0) | — |
+| | `b + 1` corrupt non-checkers | — | 2,545 (1.0) | 2,625 (1.0) | 2,600 (1.0) | — |
+| Exponential | Single-target denial | **20** (1.0) | 380 (0.038) | none (0.00002) | none | none |
+| | Denial of `b + 1`, fresh decoys | — | 20 (1.0) | 20 (1.0) | 20 (1.0) | — |
+| | `b + 1` corrupt non-checkers | — | 6,140 (1.0) | 6,440 (1.0) | 6,340 (1.0) | — |
+
+"None": no trial identified within 20,000 epochs. Every other cell identified all 100 trials.
+
+**Diagnostic, run afterwards with the same seeds (`diagnostic-ties.txt`).** Under P1 with the
+target denied, rivals in long outages are excluded alongside it in every epoch, and tie with it:
+
+| Epoch | Lomax: mean tied rivals | Lomax: trials with one or more | Exponential |
+|---|---|---|---|
+| 10 | 7.5 | 97% | none |
+| 20 | 2.48 | 83% | none |
+| 50 | 0.99 | 58% | none |
+| 100 | 0.60 | 40% | none |
+
+### 3.3 Hypotheses
+
+| ID | Result | Verdict |
+|---|---|---|
+| AH1 | Within the bound the roster installs with `unchecked() = 1`, and the absent sender's pseudonym acts; above it the window expires, names both absentees, and the re-run installs. A mutant that ignores the bound fails the test | **Holds** |
+| AH2 | P1: 1,040 against 1,110 (−6%) and 1,170 against 1,190 (−2%). FO: no exclusions, no identification. H-20: fallback 0.001% and 0%, and no trial identifies | **Holds** |
+| AH3 | FO unchecked: 6.94 against 7.05 (−1.6%) and 1.83 against 1.83. H-b's maximum never exceeds `b` | **Holds** |
+| AH4 | P1: 20 epochs (exponential) but **85 (Lomax)**, against at most 30. FO: no identification. H-b against `k/f'`: exponential H-5 380 against 371 (1.02 times); Lomax H-5 90 against 17.3 (5.2 times), H-10 290 against 87.7 (3.3 times) | **Falsified** for Lomax. The diagnostic shows why: persistent outages tie rivals with the target. The exponential case holds |
+| AH5 | Every epoch falls back. H-b medians 70 against P1's 85 (Lomax) and 20 against 20 (exponential) | **Holds** |
+| AH6 | Every epoch falls back, but the medians are 2.4–2.5 times P1's passive (Lomax) and 5.2–5.5 times (exponential) | **Falsified.** Corrupt non-checkers restore much less leak than predicted |
+
+**Why AH6 failed (post hoc).** Under H-b, the fallback excludes the first run's non-checkers, but
+the re-run then installs with up to `b` unchecked. So honest principals who miss only a later run
+are not excluded. The leak returns to the **first-run** level, not to P1's all-run level. The
+medians match `n1000-identification-study.md`'s first-run figures: 2,545–2,625 against 2,700
+(Lomax) and 6,140–6,440 against 6,530 (exponential).
 
 ## 4. What this means
 
-To be filled after the runs.
+1. **A bounded fail open removes the exclusion leak at honest absence rates.** With `b` about
+   three times the mean number of absences per window (H-20 for Lomax, H-10 for exponential), no
+   trial identified the target in 20,000 epochs. That held passively and under single-target
+   denial, which identifies under P1 in 20–85 epochs.
+2. **The price is unchecked letters in installed rosters: about `N·a(D)` of them** (6.9 and 1.8
+   here). Each is a slot in which a swapped item would go unnoticed. A corrupt last mix cannot aim
+   at these slots. A blind swap of a dummy goes unnoticed with probability about equal to the
+   absent share of cover senders, here 0.2–0.7%; otherwise the sender's receipt discards the roster
+   and proves which hop swapped. This rests on the measured unchecked counts and the argument in
+   §1.1; swaps were not simulated.
+3. **The bound turns the cost of forced identification from one denial into `b + 1`.** An
+   adversary that denies the target and `b` fresh decoys in every epoch identifies as fast as
+   single-target denial does under P1 (AH5). At `b = 20`, that is 21 principals held offline in
+   every check window.
+4. **Corrupt principals can switch the protection off, but only partly.** `b + 1` corrupt
+   non-checkers force every epoch to fall back, which restores the first-run leak: 2.5 times (Lomax)
+   to 5.4 times (exponential) slower than P1. Under P1 the same corrupt principals change nothing,
+   because P1 already leaks fully.
+5. **Under persistent outages, even P1's forced identification is slower than its estimate**
+   (85 epochs against about 15). Rivals in long outages are excluded alongside the target and tie
+   with it until they return. This is a property of heavy-tailed outages, not of H-b.
+6. **What H-b trades.** P1 is sound (CP3) and leaks identity. FO keeps privacy and gives up CP3 for
+   every unchecked letter. H-b sits between them: within the bound it is FO, and above it P1.
+   Choosing `b` sets how many Sybil slots per epoch the protocol accepts to stop the exclusion
+   leak. That is the owner's decision. This study provides the trade-off, not an approval.
+
+### Limits
+
+- **The Sybil cost is argued, not simulated.** A corrupt last mix that combines swaps with denial
+  of service was not modelled. Section 1.1 gives the argument: to make one swap go unnoticed with
+  probability one half, half of the senders of that kind must be held offline.
+- **An absent real sender's own pseudonym can be swapped.** Under fail open it then loses its
+  pseudonym for the epoch without recourse, because late receipts are refused (PA-DEADLINE). A
+  policy that accepts late receipts was not studied.
+- **Independent outages only.** Provider outages (`correlated-outages-study.md`) make many
+  absences coincide, so a fixed `b` falls back more often in exactly the epochs that leak a
+  provider group.
+- **The model has a perfect behaviour signal, one `N`, and two outage cases.** TLA+ was not changed:
+  `PR_Open_RosterSound` and `SybilsOnlyUnchecked` already cover fail open's soundness bound.

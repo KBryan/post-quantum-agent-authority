@@ -1,0 +1,336 @@
+{
+ "N": 1000,
+ "k": 14.212268381236004,
+ "a": {
+  "lomax": 0.0070534561585859825,
+  "exp": 0.0018315638888734178
+ },
+ "trials": 100,
+ "cap": 20000,
+ "cases": {
+  "lomax": {
+   "passive/P1": {
+    "identified": 100,
+    "median_epochs": 1040.0,
+    "fallback_rate": 0.9985385,
+    "capped_epochs": 1046,
+    "mean_runs": 8.4871425,
+    "mean_unchecked_installed": 0.0,
+    "max_unchecked_installed": 0,
+    "excluded_share": 0.021944334
+   },
+   "single/P1": {
+    "identified": 100,
+    "median_epochs": 85.0,
+    "fallback_rate": 0.999482,
+    "capped_epochs": 1036,
+    "mean_runs": 8.4799885,
+    "mean_unchecked_installed": 0.0,
+    "max_unchecked_installed": 0,
+    "excluded_share": 0.0229098465
+   },
+   "passive/H-5": {
+    "identified": 100,
+    "median_epochs": 3005.0,
+    "fallback_rate": 0.691528,
+    "capped_epochs": 0,
+    "mean_runs": 1.704155,
+    "mean_unchecked_installed": 2.595133,
+    "max_unchecked_installed": 5,
+    "excluded_share": 0.0057757655
+   },
+   "single/H-5": {
+    "identified": 100,
+    "median_epochs": 90.0,
+    "fallback_rate": 0.8209705,
+    "capped_epochs": 0,
+    "mean_runs": 1.8360205,
+    "mean_unchecked_installed": 2.3787635,
+    "max_unchecked_installed": 5,
+    "excluded_share": 0.0072543265
+   },
+   "passive/H-10": {
+    "identified": 84,
+    "median_epochs": 15265.0,
+    "fallback_rate": 0.0936,
+    "capped_epochs": 0,
+    "mean_runs": 1.093602,
+    "mean_unchecked_installed": 6.000248,
+    "max_unchecked_installed": 10,
+    "excluded_share": 0.0011244245
+   },
+   "single/H-10": {
+    "identified": 100,
+    "median_epochs": 290.0,
+    "fallback_rate": 0.1620885,
+    "capped_epochs": 0,
+    "mean_runs": 1.162092,
+    "mean_unchecked_installed": 6.2870995,
+    "max_unchecked_installed": 10,
+    "excluded_share": 0.001970408
+   },
+   "passive/H-20": {
+    "identified": 0,
+    "median_epochs": null,
+    "fallback_rate": 1e-05,
+    "capped_epochs": 0,
+    "mean_runs": 1.00001,
+    "mean_unchecked_installed": 6.9347935,
+    "max_unchecked_installed": 20,
+    "excluded_share": 2.15e-07
+   },
+   "single/H-20": {
+    "identified": 0,
+    "median_epochs": null,
+    "fallback_rate": 4.15e-05,
+    "capped_epochs": 0,
+    "mean_runs": 1.0000415,
+    "mean_unchecked_installed": 7.928039,
+    "max_unchecked_installed": 20,
+    "excluded_share": 8.865e-07
+   },
+   "passive/FO": {
+    "identified": 0,
+    "median_epochs": null,
+    "fallback_rate": 0.0,
+    "capped_epochs": 0,
+    "mean_runs": 1.0,
+    "mean_unchecked_installed": 6.9349815,
+    "max_unchecked_installed": 24,
+    "excluded_share": 0.0
+   },
+   "single/FO": {
+    "identified": 0,
+    "median_epochs": null,
+    "fallback_rate": 0.0,
+    "capped_epochs": 0,
+    "mean_runs": 1.0,
+    "mean_unchecked_installed": 7.9288335,
+    "max_unchecked_installed": 25,
+    "excluded_share": 0.0
+   },
+   "decoys/H-5": {
+    "identified": 100,
+    "median_epochs": 70.0,
+    "fallback_rate": 1.0,
+    "capped_epochs": 0,
+    "mean_runs": 2.0179805,
+    "mean_unchecked_installed": 1.9520565,
+    "max_unchecked_installed": 5,
+    "excluded_share": 0.013008487
+   },
+   "corrupt/H-5": {
+    "identified": 100,
+    "median_epochs": 2545.0,
+    "fallback_rate": 1.0,
+    "capped_epochs": 0,
+    "mean_runs": 2.017979,
+    "mean_unchecked_installed": 1.952295,
+    "max_unchecked_installed": 5,
+    "excluded_share": 0.013003534
+   },
+   "decoys/H-10": {
+    "identified": 100,
+    "median_epochs": 70.0,
+    "fallback_rate": 1.0,
+    "capped_epochs": 0,
+    "mean_runs": 2.0000085,
+    "mean_unchecked_installed": 2.020216,
+    "max_unchecked_installed": 10,
+    "excluded_share": 0.017859655
+   },
+   "corrupt/H-10": {
+    "identified": 100,
+    "median_epochs": 2625.0,
+    "fallback_rate": 1.0,
+    "capped_epochs": 0,
+    "mean_runs": 2.0000095,
+    "mean_unchecked_installed": 2.020112,
+    "max_unchecked_installed": 10,
+    "excluded_share": 0.017860113
+   },
+   "decoys/H-20": {
+    "identified": 100,
+    "median_epochs": 70.0,
+    "fallback_rate": 1.0,
+    "capped_epochs": 0,
+    "mean_runs": 2.0,
+    "mean_unchecked_installed": 1.9997655,
+    "max_unchecked_installed": 12,
+    "excluded_share": 0.027790498
+   },
+   "corrupt/H-20": {
+    "identified": 100,
+    "median_epochs": 2600.0,
+    "fallback_rate": 1.0,
+    "capped_epochs": 0,
+    "mean_runs": 2.0,
+    "mean_unchecked_installed": 1.999706,
+    "max_unchecked_installed": 12,
+    "excluded_share": 0.027790931
+   }
+  },
+  "exp": {
+   "passive/P1": {
+    "identified": 100,
+    "median_epochs": 1170.0,
+    "fallback_rate": 0.8396685,
+    "capped_epochs": 82,
+    "mean_runs": 5.9605855,
+    "mean_unchecked_installed": 0.0,
+    "max_unchecked_installed": 0,
+    "excluded_share": 0.0106230935
+   },
+   "single/P1": {
+    "identified": 100,
+    "median_epochs": 20.0,
+    "fallback_rate": 0.9999505,
+    "capped_epochs": 99,
+    "mean_runs": 6.8997335,
+    "mean_unchecked_installed": 0.0,
+    "max_unchecked_installed": 0,
+    "excluded_share": 0.013279924
+   },
+   "passive/H-5": {
+    "identified": 0,
+    "median_epochs": null,
+    "fallback_rate": 0.0111295,
+    "capped_epochs": 0,
+    "mean_runs": 1.0112425,
+    "mean_unchecked_installed": 1.7791115,
+    "max_unchecked_installed": 5,
+    "excluded_share": 7.11125e-05
+   },
+   "single/H-5": {
+    "identified": 100,
+    "median_epochs": 380.0,
+    "fallback_rate": 0.0383375,
+    "capped_epochs": 0,
+    "mean_runs": 1.0387095,
+    "mean_unchecked_installed": 2.6504195,
+    "max_unchecked_installed": 5,
+    "excluded_share": 0.0002470475
+   },
+   "passive/H-10": {
+    "identified": 0,
+    "median_epochs": null,
+    "fallback_rate": 4e-06,
+    "capped_epochs": 0,
+    "mean_runs": 1.000004,
+    "mean_unchecked_installed": 1.8301185,
+    "max_unchecked_installed": 10,
+    "excluded_share": 4.45e-08
+   },
+   "single/H-10": {
+    "identified": 0,
+    "median_epochs": null,
+    "fallback_rate": 2.35e-05,
+    "capped_epochs": 0,
+    "mean_runs": 1.0000235,
+    "mean_unchecked_installed": 2.8281055,
+    "max_unchecked_installed": 10,
+    "excluded_share": 2.63e-07
+   },
+   "passive/H-20": {
+    "identified": 0,
+    "median_epochs": null,
+    "fallback_rate": 0.0,
+    "capped_epochs": 0,
+    "mean_runs": 1.0,
+    "mean_unchecked_installed": 1.8301565,
+    "max_unchecked_installed": 12,
+    "excluded_share": 0.0
+   },
+   "single/H-20": {
+    "identified": 0,
+    "median_epochs": null,
+    "fallback_rate": 0.0,
+    "capped_epochs": 0,
+    "mean_runs": 1.0,
+    "mean_unchecked_installed": 2.828326,
+    "max_unchecked_installed": 13,
+    "excluded_share": 0.0
+   },
+   "passive/FO": {
+    "identified": 0,
+    "median_epochs": null,
+    "fallback_rate": 0.0,
+    "capped_epochs": 0,
+    "mean_runs": 1.0,
+    "mean_unchecked_installed": 1.8301565,
+    "max_unchecked_installed": 12,
+    "excluded_share": 0.0
+   },
+   "single/FO": {
+    "identified": 0,
+    "median_epochs": null,
+    "fallback_rate": 0.0,
+    "capped_epochs": 0,
+    "mean_runs": 1.0,
+    "mean_unchecked_installed": 2.828326,
+    "max_unchecked_installed": 13,
+    "excluded_share": 0.0
+   },
+   "decoys/H-5": {
+    "identified": 100,
+    "median_epochs": 20.0,
+    "fallback_rate": 1.0,
+    "capped_epochs": 0,
+    "mean_runs": 2.010056,
+    "mean_unchecked_installed": 1.73781,
+    "max_unchecked_installed": 5,
+    "excluded_share": 0.0078825265
+   },
+   "corrupt/H-5": {
+    "identified": 100,
+    "median_epochs": 6140.0,
+    "fallback_rate": 1.0,
+    "capped_epochs": 0,
+    "mean_runs": 2.0100335,
+    "mean_unchecked_installed": 1.737717,
+    "max_unchecked_installed": 5,
+    "excluded_share": 0.0078823825
+   },
+   "decoys/H-10": {
+    "identified": 100,
+    "median_epochs": 20.0,
+    "fallback_rate": 1.0,
+    "capped_epochs": 0,
+    "mean_runs": 2.0000015,
+    "mean_unchecked_installed": 1.7743465,
+    "max_unchecked_installed": 10,
+    "excluded_share": 0.0128102025
+   },
+   "corrupt/H-10": {
+    "identified": 100,
+    "median_epochs": 6440.0,
+    "fallback_rate": 1.0,
+    "capped_epochs": 0,
+    "mean_runs": 2.0000015,
+    "mean_unchecked_installed": 1.774353,
+    "max_unchecked_installed": 10,
+    "excluded_share": 0.0128100285
+   },
+   "decoys/H-20": {
+    "identified": 100,
+    "median_epochs": 20.0,
+    "fallback_rate": 1.0,
+    "capped_epochs": 0,
+    "mean_runs": 2.0,
+    "mean_unchecked_installed": 1.7564105,
+    "max_unchecked_installed": 12,
+    "excluded_share": 0.022791747
+   },
+   "corrupt/H-20": {
+    "identified": 100,
+    "median_epochs": 6340.0,
+    "fallback_rate": 1.0,
+    "capped_epochs": 0,
+    "mean_runs": 2.0,
+    "mean_unchecked_installed": 1.756459,
+    "max_unchecked_installed": 12,
+    "excluded_share": 0.022791577
+   }
+  }
+ }
+}
