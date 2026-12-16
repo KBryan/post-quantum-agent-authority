@@ -1,0 +1,137 @@
+TLC2 Version 2026.12.06.191047 (rev: 5073dc5)
+Running breadth-first search Model-Checking with fp 61 and seed -4657179779180533484 with 2 workers on 15 cores with 2731MB heap and 64MB offheap memory [pid: 92927] (Mac OS X 26.6.2 aarch64, Homebrew 17.0.21.1 64bit, MSBDiskFPSet, DiskStateQueue).
+Parsing file /Users/archimedes/Documents/GitHub/post-quantum-agent-authority/tla/privacy/PrivacyRoster.tla
+Parsing file /private/var/folders/j2/1d889q1n46x2bn9n3htbj15m0000gn/T/tlc-5459938828497681869/Naturals.tla (jar:file:/Users/archimedes/Documents/GitHub/post-quantum-agent-authority/tla/tla2tools.jar!/tla2sany/StandardModules/Naturals.tla)
+Parsing file /private/var/folders/j2/1d889q1n46x2bn9n3htbj15m0000gn/T/tlc-5459938828497681869/FiniteSets.tla (jar:file:/Users/archimedes/Documents/GitHub/post-quantum-agent-authority/tla/tla2tools.jar!/tla2sany/StandardModules/FiniteSets.tla)
+Parsing file /private/var/folders/j2/1d889q1n46x2bn9n3htbj15m0000gn/T/tlc-5459938828497681869/Sequences.tla (jar:file:/Users/archimedes/Documents/GitHub/post-quantum-agent-authority/tla/tla2tools.jar!/tla2sany/StandardModules/Sequences.tla)
+Semantic processing of module Naturals
+Semantic processing of module Sequences
+Semantic processing of module FiniteSets
+Semantic processing of module PrivacyRoster
+Linting of module PrivacyRoster
+Starting... (2026-12-15 23:41:40)
+Computing initial states...
+Finished computing initial states: 1 distinct state generated at 2026-12-15 23:41:40.
+Error: Invariant RosterSound is violated.
+Error: The behavior up to this point is:
+State 1: <Initial predicate>
+/\ checked = {}
+/\ final = (p1 :> <<"none">> @@ p2 :> <<"none">> @@ p3 :> <<"none">>)
+/\ acted = {}
+/\ mode = (p1 :> "none" @@ p2 :> "none" @@ p3 :> "none")
+/\ discarded = FALSE
+/\ signed = FALSE
+/\ dummies = 0
+/\ phase = "apply"
+/\ receipt = FALSE
+/\ installed = FALSE
+/\ roster = {}
+
+State 2: <Apply(p1,"real") line 85, col 3 to line 88, col 103 of module PrivacyRoster>
+/\ checked = {}
+/\ final = (p1 :> <<"none">> @@ p2 :> <<"none">> @@ p3 :> <<"none">>)
+/\ acted = {}
+/\ mode = (p1 :> "real" @@ p2 :> "none" @@ p3 :> "none")
+/\ discarded = FALSE
+/\ signed = FALSE
+/\ dummies = 0
+/\ phase = "apply"
+/\ receipt = FALSE
+/\ installed = FALSE
+/\ roster = {}
+
+State 3: <Apply(p2,"real") line 85, col 3 to line 88, col 103 of module PrivacyRoster>
+/\ checked = {}
+/\ final = (p1 :> <<"none">> @@ p2 :> <<"none">> @@ p3 :> <<"none">>)
+/\ acted = {}
+/\ mode = (p1 :> "real" @@ p2 :> "real" @@ p3 :> "none")
+/\ discarded = FALSE
+/\ signed = FALSE
+/\ dummies = 0
+/\ phase = "apply"
+/\ receipt = FALSE
+/\ installed = FALSE
+/\ roster = {}
+
+State 4: <Apply(p3,"cover") line 85, col 3 to line 88, col 103 of module PrivacyRoster>
+/\ checked = {}
+/\ final = (p1 :> <<"none">> @@ p2 :> <<"none">> @@ p3 :> <<"none">>)
+/\ acted = {}
+/\ mode = (p1 :> "real" @@ p2 :> "real" @@ p3 :> "cover")
+/\ discarded = FALSE
+/\ signed = FALSE
+/\ dummies = 0
+/\ phase = "apply"
+/\ receipt = FALSE
+/\ installed = FALSE
+/\ roster = {}
+
+State 5: <EndApply line 92, col 3 to line 96, col 95 of module PrivacyRoster>
+/\ checked = {}
+/\ final = (p1 :> <<"key", p1>> @@ p2 :> <<"key", p2>> @@ p3 :> <<"dummy", p3>>)
+/\ acted = {}
+/\ mode = (p1 :> "real" @@ p2 :> "real" @@ p3 :> "cover")
+/\ discarded = FALSE
+/\ signed = FALSE
+/\ dummies = 0
+/\ phase = "mix"
+/\ receipt = FALSE
+/\ installed = FALSE
+/\ roster = {}
+
+State 6: <Replace(p1,a1) line 100, col 3 to line 105, col 102 of module PrivacyRoster>
+/\ checked = {}
+/\ final = (p1 :> a1 @@ p2 :> <<"key", p2>> @@ p3 :> <<"dummy", p3>>)
+/\ acted = {}
+/\ mode = (p1 :> "real" @@ p2 :> "real" @@ p3 :> "cover")
+/\ discarded = FALSE
+/\ signed = FALSE
+/\ dummies = 0
+/\ phase = "mix"
+/\ receipt = FALSE
+/\ installed = FALSE
+/\ roster = {}
+
+State 7: <EndMix line 108, col 3 to line 110, col 102 of module PrivacyRoster>
+/\ checked = {}
+/\ final = (p1 :> a1 @@ p2 :> <<"key", p2>> @@ p3 :> <<"dummy", p3>>)
+/\ acted = {}
+/\ mode = (p1 :> "real" @@ p2 :> "real" @@ p3 :> "cover")
+/\ discarded = FALSE
+/\ signed = FALSE
+/\ dummies = 0
+/\ phase = "publish"
+/\ receipt = FALSE
+/\ installed = FALSE
+/\ roster = {}
+
+State 8: <Publish line 117, col 3 to line 127, col 66 of module PrivacyRoster>
+/\ checked = {}
+/\ final = (p1 :> a1 @@ p2 :> <<"key", p2>> @@ p3 :> <<"dummy", p3>>)
+/\ acted = {}
+/\ mode = (p1 :> "real" @@ p2 :> "real" @@ p3 :> "cover")
+/\ discarded = FALSE
+/\ signed = TRUE
+/\ dummies = 1
+/\ phase = "check"
+/\ receipt = FALSE
+/\ installed = FALSE
+/\ roster = {a1, <<"key", p2>>}
+
+State 9: <CloseWindow line 146, col 3 to line 154, col 80 of module PrivacyRoster>
+/\ checked = {}
+/\ final = (p1 :> a1 @@ p2 :> <<"key", p2>> @@ p3 :> <<"dummy", p3>>)
+/\ acted = {}
+/\ mode = (p1 :> "real" @@ p2 :> "real" @@ p3 :> "cover")
+/\ discarded = FALSE
+/\ signed = TRUE
+/\ dummies = 1
+/\ phase = "done"
+/\ receipt = FALSE
+/\ installed = TRUE
+/\ roster = {a1, <<"key", p2>>}
+
+396 states generated, 320 distinct states found, 129 states left on queue.
+The depth of the complete state graph search is 9.
+Finished in 00s at (2026-12-15 23:41:40)
+exit=12 wall=0s
