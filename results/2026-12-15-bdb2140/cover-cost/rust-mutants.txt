@@ -1,0 +1,5 @@
+C1,compiles,killed by cover::dummies_are_counted_and_never_admitted
+C2,compiles,killed by cover::dummies_are_counted_and_never_admitted
+C3,compiles,SURVIVED
+C4,compiles,killed by cover::duplicate_dummy_is_refused
+C5,compiles,SURVIVED
