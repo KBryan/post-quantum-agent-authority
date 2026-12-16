@@ -1,0 +1,6 @@
+p, median first T exclusion epoch, 1/(s(1-p)) * ln 2, median identification epoch, share of identified trials identified after T's first exclusion
+0.0 28.5 34.7 580.0 100/100
+0.5 77.5 69.3 660.0 100/100
+0.9 308.5 346.6 1000.0 100/100
+0.97 991.5 1155.2 1375.0 100/100
+0.99 4037.0 3465.7 4280.0 98/98

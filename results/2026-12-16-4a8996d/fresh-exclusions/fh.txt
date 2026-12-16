@@ -1,0 +1,63 @@
+{
+ "N": 1000,
+ "s": 0.02,
+ "ln20N_over_s": 495.17437762680635,
+ "k_over_s": 710.6134190618002,
+ "rows": [
+  {
+   "p": 0.0,
+   "trials": 100,
+   "identified": 100,
+   "median_epochs": 580.0,
+   "mean_ruled_out_at_identification": 995.71,
+   "mean_share": 0.020010709354615366,
+   "mean_fresh_fraction": 1.0,
+   "rival_elimination_rate": 0.01,
+   "ratio_to_p0": 1.0
+  },
+  {
+   "p": 0.5,
+   "trials": 100,
+   "identified": 100,
+   "median_epochs": 660.0,
+   "mean_ruled_out_at_identification": 968.57,
+   "mean_share": 0.020008388043901006,
+   "mean_fresh_fraction": 0.4999886060194699,
+   "rival_elimination_rate": 0.006666666666666667,
+   "ratio_to_p0": 1.1379310344827587
+  },
+  {
+   "p": 0.9,
+   "trials": 100,
+   "identified": 100,
+   "median_epochs": 1000.0,
+   "mean_ruled_out_at_identification": 757.97,
+   "mean_share": 0.02006113948052539,
+   "mean_fresh_fraction": 0.09968149264625666,
+   "rival_elimination_rate": 0.0018181818181818177,
+   "ratio_to_p0": 1.7241379310344827
+  },
+  {
+   "p": 0.97,
+   "trials": 100,
+   "identified": 100,
+   "median_epochs": 1375.0,
+   "mean_ruled_out_at_identification": 555.95,
+   "mean_share": 0.020080930784159054,
+   "mean_fresh_fraction": 0.03004128812223555,
+   "rival_elimination_rate": 0.0005825242718446608,
+   "ratio_to_p0": 2.3706896551724137
+  },
+  {
+   "p": 0.99,
+   "trials": 100,
+   "identified": 98,
+   "median_epochs": 4405.0,
+   "mean_ruled_out_at_identification": 558.9081632653061,
+   "mean_share": 0.019959586054616806,
+   "mean_fresh_fraction": 0.010066313151330586,
+   "rival_elimination_rate": 0.0001980198019801982,
+   "ratio_to_p0": 7.594827586206897
+  }
+ ]
+}

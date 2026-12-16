@@ -40,6 +40,7 @@ it supports an existing ledger claim (§4).
 | [heavy-correlated-outages-study.md](heavy-correlated-outages-study.md) | Follow-up to the correlated outages study | Heavy tails in shared provider outages, with light-tailed individual ones, keep both liveness and individual privacy at short deadlines; what leaks is the provider group |
 | [rerun-identification-study.md](rerun-identification-study.md) | Follow-up to the heavy correlated outages study | Counting re-run exclusions speeds identification in proportion to the extra exclusions (up to 2 times here); the provider-heavy case is still never identified |
 | [n1000-identification-study.md](n1000-identification-study.md) | Follow-up to the re-run identification study | At `N = 1,000`, re-runs speed identification 2.4 to 5.5 times, in proportion to the extra exclusions; persistent heavy-tailed outages slow it, because most exclusions repeat |
+| [fresh-exclusions-study.md](fresh-exclusions-study.md) | Follow-up to the N = 1,000 study | At fixed excluded share, persistence slows identification 7.6 times at 99% repeats, between the two accounts tested; post hoc, the wait for the target's own first exclusion is the bottleneck |
 
 ## Relation to the research mandate
 
