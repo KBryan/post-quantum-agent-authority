@@ -143,6 +143,9 @@ pub enum Behaviour {
         index: usize,
         with: Vec<u8>,
     },
+    /// Refuses the valid input at this index as if it failed to open, so it never enters the
+    /// accepted list (`docs/research/withheld-lists-study.md` W2).
+    RefuseInput(usize),
 }
 
 /// The result of one batch.
@@ -264,6 +267,10 @@ impl Mix {
                 rejected.push((i, Reject::Size));
                 continue;
             }
+            if matches!(behaviour, Behaviour::RefuseInput(idx) if idx == i) {
+                rejected.push((i, Reject::Open));
+                continue;
+            }
             let h = sha256(&[input]);
             if self.seen.contains(&h) || this_batch.contains(&h) {
                 rejected.push((i, Reject::Replay));
@@ -280,7 +287,7 @@ impl Mix {
         }
         self.seen.extend(this_batch);
         match behaviour {
-            Behaviour::Honest => {}
+            Behaviour::Honest | Behaviour::RefuseInput(_) => {}
             Behaviour::DropInput(idx) => outputs.retain(|(i, _)| *i != idx),
             Behaviour::ReplaceOutput { index, with } => {
                 for (i, o) in outputs.iter_mut() {
