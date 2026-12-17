@@ -1,0 +1,21 @@
+case, policy, m, successes dummy, successes real, ratio real/dummy, z
+lomax P1 0 0 0 None None
+lomax P1 5 0 0 None None
+lomax H-5 0 244 194 0.795 -2.39
+lomax H-5 5 0 0 None None
+lomax H-10 0 1231 1146 0.931 -1.74
+lomax H-10 10 1 6 6.0 1.89
+lomax H-20 0 1435 1418 0.988 -0.32
+lomax H-20 20 3 2 0.667 -0.45
+lomax FO 0 1442 1378 0.956 -1.21
+lomax FO 20 5409 5426 1.003 0.16
+exp P1 0 0 0 None None
+exp P1 5 0 0 None None
+exp H-5 0 334 358 1.072 0.91
+exp H-5 5 167 167 1.0 0.0
+exp H-10 0 385 389 1.01 0.14
+exp H-10 10 316 323 1.022 0.28
+exp H-20 0 358 332 0.927 -0.99
+exp H-20 20 676 694 1.027 0.49
+exp FO 0 362 382 1.055 0.73
+exp FO 20 4376 4312 0.985 -0.69
