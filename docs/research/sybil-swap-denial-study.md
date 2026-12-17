@@ -88,8 +88,89 @@ Python, `scripts/research/swap.py`:
 
 ## 3. Results
 
-To be filled after the runs.
+| Commit | Holds | Raw output |
+|---|---|---|
+| `7c22ccf` | `scripts/research/swap.py` and `test_swap.py` (7 tests; 80 in the directory, all passing) | `results/2026-12-16-7c22ccf/sybil-swap-denial/` (`sh.json`, `sh.txt`, `diagnostic-symmetry.*`, `COMMANDS.md`; about 1.4 minutes) |
+
+`N = 1,000`, 200,000 paired epochs per case, one dummy swap per epoch. Measured honest absences
+per window: 7.10 (Lomax) and 1.83 (exponential).
+
+### 3.1 Success probability `p_s` by denial budget `m`
+
+| Case | Policy | `m` = 0 | 2 | 5 | 10 | 15 | 20 | 100 | 250 | 500 |
+|---|---|---|---|---|---|---|---|---|---|---|
+| Lomax | P1 | 0 | | 0 | | | | | | |
+| | H-5 | 0.00122 | 0.00039 | 0 | | | | | | |
+| | H-10 | 0.00615 | 0.00547 | 0.00278 | 0.00001 | | | | | |
+| | H-20 | 0.00717 | 0.00853 | 0.01187 | **0.01443** | 0.00568 | 0.00002 | | | |
+| | FO | 0.00721 | 0.00941 | 0.01225 | 0.01703 | 0.02227 | 0.02704 | 0.108 | 0.256 | **0.503** |
+| Exponential | P1 | 0 | | 0 | | | | | | |
+| | H-5 | 0.00167 | **0.00294** | 0.00084 | | | | | | |
+| | H-10 | 0.00193 | 0.00377 | **0.00675** | 0.00158 | | | | | |
+| | H-20 | 0.00179 | 0.00378 | 0.00688 | 0.01188 | **0.01664** | 0.00338 | | | |
+| | FO | 0.00181 | 0.00394 | 0.00638 | 0.01218 | 0.01747 | 0.02188 | 0.103 | 0.251 | **0.500** |
+
+Bold marks the adversary's best budget under each bound, and `m = 500` under FO. Under H-b, raising
+`m` helps until honest absences plus `m` approach `b`, and then the run expires instead.
+
+### 3.2 Deterrence at the adversary's best budget
+
+| Case | Policy (best `m`) | `p_s` | K1: Sybils before detection | K2: discarded rosters per Sybil |
+|---|---|---|---|---|
+| Lomax | H-10 (0) | 0.00615 | 0.0062 | 161 |
+| | H-20 (10) | 0.01443 | 0.0147 | 68 |
+| | FO (500) | 0.503 | 1.01 | 1.0 |
+| Exponential | H-10 (5) | 0.00675 | 0.0068 | 147 |
+| | H-20 (15) | 0.01664 | 0.0169 | 59 |
+| | FO (500) | 0.500 | 1.00 | 1.0 |
+
+### 3.3 Hypotheses
+
+| ID | Result | Verdict |
+|---|---|---|
+| SH1 | FO, `m = 0`: 0.00721 against 0.00705 (+2.3%), 0.00181 against 0.00183 (−1.1%) | **Holds** |
+| SH2 | FO: every budget within 6.5% of `(m + N·a − m·a)/N` (largest: exponential `m = 5`, 0.00638 against 0.00682). `m = 500`: 0.503 and 0.500 | **Holds** |
+| SH3 | Largest H-b values: H-5 0.00294 (limit 0.006), H-10 0.00675 (0.012), H-20 0.01664 (0.024) | **Holds** |
+| SH4 | H-20 at the best budget: K1 0.0147 and 0.0169 (under 0.03); K2 68 and 59 (over 30) | **Holds** |
+| SH5 | P1: no success in 1.6 million attempts | **Holds** |
+| SH6 | 11 of 14 pairs within 15%. Outside: Lomax H-5 `m = 0`, real 194 against dummy 244 successes (ratio 0.795); Lomax H-10 `m = 10`, 6 against 1; Lomax H-20 `m = 20`, 2 against 3 | **Falsified as stated** |
+
+**SH6 diagnostic, run afterwards (`diagnostic-symmetry.txt`).** The criterion did not allow for
+sampling error. Of 14 pairs with any success, one differs by more than two standard errors
+(z = −2.39); the two other misses rest on 7 and 5 successes. That is in line with chance. The four
+Lomax pairs at `m = 0` share the same epochs, so their mostly negative signs are not independent
+evidence. Nothing in the mechanism separates the two kinds: absence is independent of kind. This
+supports symmetry, but the hypothesis as recorded failed.
 
 ## 4. What this means
 
-To be filled after the runs.
+1. **The bound caps the Sybil attack as well as the leak.** Under H-b, denial helps the adversary
+   only until honest absences plus denials approach `b`; beyond that the run expires and nothing
+   installs. The best it achieves is 0.72–0.83 of `b/N`: 1.4–1.7% per attempt at `b = 20`.
+   `exclusion-alternatives-study.md` §1.1 and its Limits assumed no bound when they said half of
+   the senders must be held offline. That figure is right for fail open (0.50 at `m = 500`) and
+   does not apply under H-b.
+2. **Under H-b, every attempt is far more likely to be caught than to succeed.** At `b = 20` and the
+   best budget, a mix is caught about 60–70 times for every Sybil installed. If a caught mix is
+   removed (K1), the expected number of Sybils it ever installs is under 0.02.
+3. **That deterrent needs a policy the design does not have.** CP6 makes a receipt a transferable
+   proof, but nothing acts on it. If detection costs the mix nothing (K2), it can keep trying: one
+   Sybil for every 60–70 discarded rosters at `b = 20`, or every 150–160 at `b = 10`. Each discard
+   forces a re-run for everyone. So **H-b's soundness argument depends on removing a proven mix**.
+4. **A smaller `b` buys soundness and costs privacy.** At `b = 10` the best `p_s` halves (0.0062
+   and 0.0068), but `exclusion-alternatives-study.md` found that Lomax H-10 still identified 84 of
+   100 targets passively. At `b = 20` there were none.
+5. **Each successful real-key swap is also a silent loss for an honest principal**: an absent real
+   sender loses its pseudonym for the epoch. The rate is the same as for dummies (SH6 diagnostic).
+6. **Denial also has a privacy cost for the adversary to weigh.** A budget that pushes past `b`
+   triggers expiry and exclusion, and so the S28 leak, but gives no Sybil.
+
+### Limits
+
+- **One swap per attempt, in the first run only.** More swaps per attempt lower `p_s` roughly
+  geometrically. Re-runs after an expiry were not attacked.
+- **Denial is blind.** It is drawn uniformly. An adversary that knew which principals send cover
+  more often (S26) could deny those and raise its dummy-swap odds. Under H-b with rare fallbacks,
+  S26's observations are rare too.
+- **Independent outages, one `N`, two outage cases.** The deterrence figures assume a rule that
+  removes a proven mix, which does not exist yet.
