@@ -118,3 +118,122 @@ binds by equality of bytes, so no hash assumption is involved. Design D therefor
 Keccak-256 from the leaf-to-nonce binding. Under a 160-bit target, that is one fewer place where
 a 32-byte hash sets the bound (`docs/threat-model.md` §3.1). The LMS signature itself is
 unchanged.
+
+## Results (recorded 2026-12-17)
+
+EELS PR #4209 @ `23830a199`. `frame/eels_claim_key.py`; data in
+`frame/results/eels-claim-key-4209/` (720 transaction rows, 17 soundness cases), summary from
+`frame/claim_key_summary.py`. Each comparison pairs the same parameter set, nonce and leaf `q`, so
+the leaf's Merkle path is the same in both rows. Every difference below is exact or varies by at
+most 12 gas across the 7–8 samples of a set. All rows are [TEST] on EELS.
+Pass 1 checked the 267-gas cost per chain hash: within every set, fixed costs spread by 60 gas,
+which is the variation between Merkle paths.
+
+**Which sets the floor binds.** At the declared worst-case limit, the floor binds for W1 and W2 at
+both H5 and H10. Execution gas binds for W4 and W8. This is the same split as `eels-proof-4ac9c0fd`.
+
+### Design D against design A (transaction gas, D − A)
+
+| Sets | Key and verifier in storage | Key and verifier in code |
+|---|---|---|
+| W1, W2 (floor binds), H5 and H10 | **−2,048** | **−2,048** |
+| W4, W8 (execution binds), H5 and H10 | **+1,332** | **−736** |
+
+The same at `m = 32` and `m = 40`. Relative to design A, design D's saving is 0.35% (W1), about
+0.65% (W2), 0.21% (W4) and 0.03% (W8) with the key in code.
+
+What makes up the execution-bound differences:
+
+| | Storage | Code |
+|---|---|---|
+| verifier: declared limit | −125 | −125 |
+| standard data tokens: −167 × 4 | −668 | −668 |
+| `VERIFY` frame | +2,125 (a third cold `SLOAD`) | +57 |
+| **total** | **+1,332** | **−736** |
+
+### Where the public key lives (transaction gas, code − storage, same design)
+
+| Sets | Design A | Design D |
+|---|---|---|
+| W1, W2 (floor binds) | 0 | 0 |
+| W4, W8 (execution binds) | **−4,138** | **−6,206** |
+
+`VERIFY` gas is 4,861 (A) and 6,986 (D) with storage, and 723 (A) and 780 (D) with code. Where the
+floor binds, the floor hides the difference completely.
+
+### 40-byte signature hash (transaction gas, `m = 40` − `m = 32`)
+
+The cost is +512 where the floor binds (8 bytes × 64) and +67 where execution binds, the same in
+every design and source. The verifier's fixed cost grows by 6 gas, from one more word of message
+copy, and its chain hashes do not change. `VERIFY` grows by 29 gas.
+
+### Hypotheses
+
+- **DH1 (bytes): confirmed.** Design D's encoded proof frame is exactly 32 bytes shorter in all
+  16 sets (overhead beyond the signature: A 130/138, D 98/106 at `m` = 32/40). Where the floor
+  binds, the saving is exactly 2,048.
+- **DH2 (verifier): confirmed.** Design D's fixed cost is exactly 125 gas lower in every set, and
+  so is its declared limit.
+- **DH3 (storage decides the account): confirmed for storage, falsified in its letter for code.**
+  - Storage: design D's `VERIFY` frame costs +2,125.
+  - Code: design D still costs 57 gas more than design A. It writes a 98-byte claim against
+    66 bytes, which is one more `HASCLAIM` word and more memory. It also copies two words from
+    code instead of one. These outweigh design A's `KECCAK256`.
+  - The direction holds: with the key in code, design D wins overall.
+- **DH4 (net): confirmed.**
+  - With the key in code, design D is cheaper in all 16 sets.
+  - With the key in storage, design D is cheaper only where the floor binds, and costs 1,332
+    more elsewhere.
+- **DH5 (40-byte message): confirmed.** The verifier does no extra SHA-256 compression
+  (+6 gas). The transaction pays +512 where the floor binds and +67 where execution binds.
+- **DH6 (soundness): confirmed.** All 17 cases behave as expected
+  (`claim-key-negative.csv`):
+  - Both designs include their controls at `m = 32` and `m = 40`.
+  - Both refuse a leaf from another window, a claim for another nonce, a corrupted signature, a
+    valid signature under another public key, and both cross-length mismatches (`m = 40` claim
+    with an `m = 32` account, and the reverse).
+  - Design D also refuses the same 96 bytes split as `k = 32, m = 64`.
+  - A refusal that depends on the account fails in `VERIFY`. One that depends on the verifier
+    fails as "proof frame claim does not hold".
+
+### What this means
+
+1. **Design D is a small gas improvement and a structural simplification. It is not a large
+   saving.**
+   - It saves 2,048 gas where the floor binds and 736 elsewhere, provided the public key is not
+     read from storage.
+   - It removes Keccak-256 from the binding between leaf and nonce: the key is compared byte for
+     byte, with no hash assumption.
+   - It moves the public key out of the proof and into the claim, which the signature hash
+     covers.
+2. **Where the public key is stored matters more than the claim design.**
+   - Reading the key and verifier address from code instead of storage saves 4,138 gas
+     (design A) or 6,206 gas (design D) wherever execution binds.
+   - The saving is larger than any difference between the designs, and it applies to the
+     existing `PqaaProofAccount` too.
+   - It fits the open decision-log item that the public key should be in the initcode.
+   - It conflicts with key rotation, which rewrites the stored key (`frame/ROTATION.md`). A
+     rotating account would need the new key in new code, by redeploying or redelegating,
+     which this study does not examine.
+3. **Under a 160-bit target, the 40-byte signature hash costs LMS almost nothing:** 512 gas at
+   most, and no extra verifier work.
+4. **Recommendation, for the owner:** if the accounts are ported to the #12931 claim format, use
+   design D with the public key in code where the account does not rotate. Keep design A only
+   for an account whose key stays in storage and whose sets are execution-bound (W4, W8). There,
+   design A is 1,332 gas cheaper.
+
+### Limits
+
+- **EELS only, on an open PR.** #4209 takes the 40-byte hash with SHAKE256 (EIPs #12954, open),
+  while master `17e50434` reads it from the Keccak-256 sponge. Gas is unaffected, because the
+  client computes the hash. Nothing has been run on Nethermind or geth: neither implements #12931.
+- **#12958 is not modelled.** It would drop `TXPARAM` 0x08/0x10 and make a zero `msg` the
+  sentinel in `HASCLAIM`. Both designs would write zero bytes instead of calling `TXPARAM`, which
+  saves the same few gas in each. The comparison would not change.
+- **`lms_mem_msg.yul` has not been through the Foundry differential test** that covers
+  `lms_mem.yul`. Its evidence is that EELS accepts signatures made by `frame/lms.py`
+  (720 transactions) and the soundness cases above.
+- **One configurable account serves all variants.** Its 4-byte tail and branches cost the same
+  in every variant, so they cancel in the differences. The absolute `VERIFY` gas is a few
+  hundred gas above a dedicated account's.
+- The production accounts (rotation, strategy B, `PqaaFrameAccount*`) are not ported.

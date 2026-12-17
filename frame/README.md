@@ -282,6 +282,27 @@ Plan: `specs/proof-frame-strategy-b.md`. All [TEST] unless marked; source commit
   `ConsumedMonotone` at small bounds (`MaxNonce = 2`, no reorgs; `tla/README.md` §8.1); leaving the
   SENDER limit out, or the cap off, breaks `Authentic` (`9f46d05`).
 
+### LMS claim designs on the 17e50434 claim format (EELS PR #4209)
+
+EIPs #12931 (merged as `17e50434`) lets a claim's key and message each be 32 to 64 bytes. Two
+designs are compared:
+- **Design D:** the 56-byte LMS public key plus a u64 window is the key.
+- **Design A:** today's binding, `keccak256(pkHash || window)`.
+
+Each is measured with the key in storage and in code, at `m` = 32 and 40.
+
+Findings:
+- Design D saves exactly 2,048 gas where the floor binds (W1, W2).
+- Where execution binds (W4, W8), design D saves 736 gas with the key in code and costs 1,332
+  more with it in storage.
+- Reading the key from code saves 4,138 to 6,206 gas wherever execution binds, more than the
+  choice of design.
+- The 40-byte hash costs 512 gas at most.
+- 17/17 soundness cases behave as expected.
+
+`eels_claim_key.py`, `yul/LmsClaimVerifier{A,D}.yul`, `yul/PqaaClaimAccount.yul`,
+`yul/lms_mem_msg.yul`, `results/eels-claim-key-4209/`. Study: `specs/lms-direct-key-claim.md`.
+
 ### Cross-client (Nethermind vs EELS)
 
 `nethermind_run.py send` submitted 19 transactions:
@@ -528,6 +549,11 @@ git clone -b bogota-devnet-3 https://github.com/NethermindEth/nethermind nm-devn
 eels-bogota/.venv/bin/python frame/nethermind_proof.py chainspec --spaceneth nm-devnet3/src/Nethermind/Chains/spaceneth.json --run-dir DIR
 # run the printed docker command (a fresh node: every case uses its account's nonce), then:
 eels-bogota/.venv/bin/python frame/nethermind_proof.py run --run-dir DIR   # writes DIR/nethermind-proof.json
+
+git clone -b feat/frames-40-byte-sig-hash https://github.com/spencer-tb/execution-specs eels-4209   # @ 23830a199 (EELS PR #4209, EIPs #12931)
+(cd eels-4209 && uvx uv@latest sync)
+eels-4209/.venv/bin/python frame/eels_claim_key.py --results DIR   # claim designs A and D (results/eels-claim-key-4209/)
+python3 -I frame/claim_key_summary.py DIR
 
 git clone https://github.com/NethermindEth/nethermind   # @ 71667a0, for Chains/spaceneth.json
 eels/.venv/bin/python frame/nethermind_run.py chainspec --spaceneth nethermind/src/Nethermind/Chains/spaceneth.json
