@@ -1,0 +1,134 @@
+{
+ "lomax H-20 m=10": {
+  "p_s": 0.01443,
+  "p_d": 0.983395,
+  "r0": {
+   "sybils": 5189,
+   "discards": 351550,
+   "capped": 4811,
+   "halted_epochs": 0,
+   "epochs_run": 10000,
+   "corrupt_left": 1,
+   "sybil_share": 0.5189,
+   "capped_share": 0.4811,
+   "predicted_sybil_share": 0.5165252790411272
+  },
+  "r1": {
+   "1": {
+    "mean_sybils": 0.01475,
+    "predicted_sybils": 0.014673656058857325,
+    "max_discards": 1,
+    "mean_discards": 1.0,
+    "trials_with_corrupt_left": 0,
+    "capped_epochs": 0,
+    "mean_epochs_until_clean": 2.01475
+   },
+   "3": {
+    "mean_sybils": 0.04645,
+    "predicted_sybils": 0.04402096817657198,
+    "max_discards": 3,
+    "mean_discards": 3.0,
+    "trials_with_corrupt_left": 0,
+    "capped_epochs": 0,
+    "mean_epochs_until_clean": 2.04645
+   },
+   "10": {
+    "mean_sybils": 0.1447,
+    "predicted_sybils": 0.14673656058857326,
+    "max_discards": 10,
+    "mean_discards": 10.0,
+    "trials_with_corrupt_left": 0,
+    "capped_epochs": 0,
+    "mean_epochs_until_clean": 2.1447
+   }
+  }
+ },
+ "exp H-20 m=15": {
+  "p_s": 0.01664,
+  "p_d": 0.983125,
+  "r0": {
+   "sybils": 5670,
+   "discards": 335426,
+   "capped": 4330,
+   "halted_epochs": 0,
+   "epochs_run": 10000,
+   "corrupt_left": 1,
+   "sybil_share": 0.567,
+   "capped_share": 0.433,
+   "predicted_sybil_share": 0.5678575509849164
+  },
+  "r1": {
+   "1": {
+    "mean_sybils": 0.0181,
+    "predicted_sybils": 0.01692561983471074,
+    "max_discards": 1,
+    "mean_discards": 1.0,
+    "trials_with_corrupt_left": 0,
+    "capped_epochs": 0,
+    "mean_epochs_until_clean": 2.0181
+   },
+   "3": {
+    "mean_sybils": 0.05095,
+    "predicted_sybils": 0.05077685950413222,
+    "max_discards": 3,
+    "mean_discards": 3.0,
+    "trials_with_corrupt_left": 0,
+    "capped_epochs": 0,
+    "mean_epochs_until_clean": 2.05095
+   },
+   "10": {
+    "mean_sybils": 0.16995,
+    "predicted_sybils": 0.16925619834710742,
+    "max_discards": 10,
+    "mean_discards": 10.0,
+    "trials_with_corrupt_left": 0,
+    "capped_epochs": 0,
+    "mean_epochs_until_clean": 2.16995
+   }
+  }
+ },
+ "lomax H-10 m=0": {
+  "p_s": 0.006155,
+  "p_d": 0.99254,
+  "r0": {
+   "sybils": 2611,
+   "discards": 430244,
+   "capped": 7389,
+   "halted_epochs": 0,
+   "epochs_run": 10000,
+   "corrupt_left": 1,
+   "sybil_share": 0.2611,
+   "capped_share": 0.7389,
+   "predicted_sybil_share": 0.2655996807176896
+  },
+  "r1": {
+   "1": {
+    "mean_sybils": 0.00625,
+    "predicted_sybils": 0.006201261410119492,
+    "max_discards": 1,
+    "mean_discards": 1.0,
+    "trials_with_corrupt_left": 0,
+    "capped_epochs": 0,
+    "mean_epochs_until_clean": 2.00625
+   },
+   "3": {
+    "mean_sybils": 0.02015,
+    "predicted_sybils": 0.018603784230358474,
+    "max_discards": 3,
+    "mean_discards": 3.0,
+    "trials_with_corrupt_left": 0,
+    "capped_epochs": 0,
+    "mean_epochs_until_clean": 2.02015
+   },
+   "10": {
+    "mean_sybils": 0.0623,
+    "predicted_sybils": 0.062012614101194914,
+    "max_discards": 10,
+    "mean_discards": 10.0,
+    "trials_with_corrupt_left": 0,
+    "capped_epochs": 0,
+    "mean_epochs_until_clean": 2.0623
+   }
+  }
+ }
+}
