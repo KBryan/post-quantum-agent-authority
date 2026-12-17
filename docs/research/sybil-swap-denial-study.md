@@ -146,7 +146,8 @@ supports symmetry, but the hypothesis as recorded failed.
 
 1. **The bound caps the Sybil attack as well as the leak.** Under H-b, denial helps the adversary
    only until honest absences plus denials approach `b`; beyond that the run expires and nothing
-   installs. The best it achieves is 0.72–0.83 of `b/N`: 1.4–1.7% per attempt at `b = 20`.
+   installs. At `b = 20` the best it achieves is 0.72–0.83 of `b/N`, or 1.4–1.7% per attempt;
+   at smaller `b` the fraction is lower (0.24–0.68).
    `exclusion-alternatives-study.md` §1.1 and its Limits assumed no bound when they said half of
    the senders must be held offline. That figure is right for fail open (0.50 at `m = 500`) and
    does not apply under H-b.
@@ -161,7 +162,8 @@ supports symmetry, but the hypothesis as recorded failed.
    and 0.0068), but `exclusion-alternatives-study.md` found that Lomax H-10 still identified 84 of
    100 targets passively. At `b = 20` there were none.
 5. **Each successful real-key swap is also a silent loss for an honest principal**: an absent real
-   sender loses its pseudonym for the epoch. The rate is the same as for dummies (SH6 diagnostic).
+   sender loses its pseudonym for the epoch. The rate is about the same as for dummies: SH6
+   failed as stated, and the diagnostic puts the gaps down to chance.
 6. **Denial also has a privacy cost for the adversary to weigh.** A budget that pushes past `b`
    triggers expiry and exclusion, and so the S28 leak, but gives no Sybil.
 
