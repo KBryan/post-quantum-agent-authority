@@ -45,6 +45,7 @@ it supports an existing ledger claim (§4).
 | [exclusion-alternatives-study.md](exclusion-alternatives-study.md) | Follow-up to the exclusion line | Fail open up to `b` unchecked, exclude above it: at `b` 3 to 6 times the mean absences, no identification in 20,000 epochs, passively or under single-target denial; costs about `N·a(D)` unchecked Sybil slots per roster; denial of `b + 1` or `b + 1` corrupt non-checkers restores the leak |
 | [sybil-swap-denial-study.md](sybil-swap-denial-study.md) | Follow-up to the exclusion alternatives study | A corrupt last mix with denial of service: under H-b the bound caps a swap's success at 1.4–1.7% per attempt (`b = 20`), against 50% under fail open with half the senders denied; the deterrent needs a rule that removes a mix proven by a receipt (S29) |
 | [mix-removal-study.md](mix-removal-study.md) | Follow-up to the Sybil swap study | A registry that removes a mix proven by a receipt: framing attempts refused, key rotation does not escape, and damage falls from a Sybil in about half of all epochs to about 0.015 per corrupt mix identity; a mix that withholds its lists is not covered (S30, PA-REMOVE) |
+| [withheld-lists-study.md](withheld-lists-study.md) | Follow-up to the mix removal study | A mix that refuses a valid input is now provable and removable; a silent mix is blamed by a board deadline, but removing on a deadline lets mix denial capture the cascade (mean 24.5 forced removals at 10 of 100 corrupt); no rule for silence avoids both stall and capture (S31, PA-BOARD) |
 
 ## Relation to the research mandate
 

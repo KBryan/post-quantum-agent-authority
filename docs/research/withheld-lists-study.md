@@ -89,8 +89,79 @@ expected number of forced removals is `3(M + 1)/(c + 1) − 3`. At `M = 100` and
 
 ## 3. Results
 
-To be filled after the runs.
+| Commit | Holds | Raw output |
+|---|---|---|
+| `7b19611` | `src/cascade.rs` (`Behaviour::RefuseInput`), `src/registry.rs` (`publish`, `accuse_refusal`, `Board`), `tests/withheld.rs` (4 tests; 64 Rust tests, all passing); `scripts/research/capture.py` and `test_capture.py` (5 tests; 90 in the directory, all passing) | `results/2026-12-16-7b19611/withheld-lists/` (`rust-tests.txt`, `wh5.json`, `wh5.txt`, `COMMANDS.md`) |
+
+### 3.1 Rust
+
+| ID | Result |
+|---|---|
+| WH1 | Hop 1 refused sender 0's valid input. The issuer refused to sign a roster one item short, so **no window exists to open**: the stall comes one step earlier than predicted. `proves_drop` failed against hop 0 (it output the item) and against hop 1 (it never accepted it) |
+| WH2 | `accuse_refusal` removed hop 1, and standby 9 took its place: route `[0, 9, 2]` |
+| WH3 | Refused, with `InvalidProof`: the replay from an earlier batch, the wrong-length encryption, the same-batch duplicate (both before and after that batch's lists were recorded), an item never sent, and a sender's accepted item. A refusal at hop 0 returned `FirstHop` |
+| WH4 | Honest: no blame at any time. Hop 1 silent: no blame before `1 + D`, hop 1 from then on, never hop 2 (whose posting was refused with `NoInput`). Mismatched items, a short item set and the wrong hop's lists were refused, and hop 1 was blamed |
+
+Mutants (`COMMANDS.md`): dropping check 1, check 4 or the board's item check is caught. Dropping
+check 3 **survived at first**, because check 4 covers it once the batch's lists are recorded. An
+assertion that accuses before they are recorded was added, and then the mutant was caught.
+
+### 3.2 Python: capture under denial
+
+`M = 100`, `c = 10`, a cascade of 3, 10,000 trials.
+
+| Policy | Captured | Forced removals: mean (predicted) | Median | 90th percentile | Captured with no removal |
+|---|---|---|---|---|---|
+| T-remove | **10,000** | 24.53 (24.55) | 23 | 42 | 6 |
+| T-stall | 9 | — | — | — | 9 |
+
+### 3.3 Hypotheses
+
+| ID | Result | Verdict |
+|---|---|---|
+| WH1 | No window opened (the issuer refused the roster first); neither drop proof was accepted | **Holds.** The stall comes before the window, not at `BrokenChain` |
+| WH2 | Hop 1 removed and replaced | **Holds** |
+| WH3 | All refused; mutants of checks 1 and 4 caught | **Holds** |
+| WH4 | As §3.1 | **Holds** |
+| WH5 | T-remove: every trial captured, mean within 0.1% of 24.5. T-stall: 9 trials captured | **Falsified as stated.** All 9 had a fully corrupt cascade from the first draw, before any denial: probability `C(10,3)/C(100,3)` = 0.074%, about 7 in 10,000. The criterion did not separate that baseline from capture by denial. No T-stall trial was captured by denial |
 
 ## 4. What this means
 
-To be filled after the runs.
+1. **Selective withholding is now provable.** A mix that refuses one valid input (W2) leaves no
+   drop receipt, but the refusal proof removes it. It needs a board that records every accepted
+   list the mix publishes, so that an honest mix's legitimate refusals (replays, wrong lengths,
+   duplicates) cannot be turned against it. Hop 0 is not covered: its inputs come from the issuer,
+   not from a mix's signed list.
+2. **Silence can be attributed, but acting on it is the problem.** On a board, a deadline blames
+   exactly the first silent hop and never an honest hop downstream of it. But the blame is only
+   as good as the board's liveness, and **removing on a deadline hands a mix-denial adversary the
+   cascade**. In this model, with 10 corrupt mixes in a pool of 100, about 24.5 forced removals on
+   average (23 median, 42 at the 90th percentile) give it a fully corrupt cascade, which links
+   every letter. Each forced removal costs it one denial of service against one mix, for one
+   deadline.
+3. **Not removing on a deadline keeps the cascade safe and the stall unsolved.** Under T-stall,
+   denial never changes the cascade, but one corrupt mix that stays silent stalls registration
+   indefinitely, as before.
+4. **So there is no free rule for silence.** The choice is between liveness and resistance to
+   capture. Options the owner could weigh, none of them evaluated here:
+   - a limit on deadline removals per period, which slows capture in proportion;
+   - replacements drawn only from a vetted set;
+   - removal after repeated blames;
+   - a person who decides.
+
+   Removal on **proof** (PA-REMOVE and the refusal proof) has no such cost, because only corrupt
+   mixes can be proven.
+5. **Halting is the safe failure.** A rule that runs out of standby mixes halts. That costs
+   liveness, but it does not capture the cascade.
+
+### Limits
+
+- **The board is an assumption** (PA-BOARD): it must not censor or delay an honest mix's posting
+  past the deadline. Its cost is not measured. Posting every item on a public chain is expensive,
+  and `arch-b-gas-study.md` measured per-epoch costs without it.
+- **Hop 0 refusals are not covered.**
+- **The capture model** draws replacements in a random order and lets the adversary deny one mix
+  per run with certainty. It does not model the adversary's cost of denial, or a limit on how
+  often it can deny.
+- **The framing tests cover the strategies listed.** The argument in §1.2 rests on the existing
+  assumptions (LMS, SHA-256, ML-KEM correctness).
