@@ -109,7 +109,8 @@ headroom remains in the verifier itself. Remaining options:
 - A Keccak-based LMS variant would be about 4× cheaper, but it is non-standard and not recommended.
   SP 800-208 does standardise LMS over SHAKE256 (`LMS_SHAKE_M32_H*`, `LMOTS_SHAKE_N32_W*`), but
   the EVM cannot compute SHAKE256: the `KECCAK256` opcode uses the original Keccak padding, not
-  the SHA-3/SHAKE padding. If the proposed 2027–28 move to SHA3-384 for blocks and state adds a
+  the SHA-3/SHAKE padding. The proposed 2027–28 move to wider hashes now targets SHAKE256/320
+  for SSZ (EIPs PR #12937, draft), which adds no EVM instruction. If a later change adds a
   SHA-3/SHAKE primitive to the EVM, the SHAKE256 parameter sets would be both standard and
   cheap, and this choice should be measured again ([threat-model.md](threat-model.md) §3.1).
   Untested.
