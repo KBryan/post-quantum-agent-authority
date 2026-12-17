@@ -93,8 +93,96 @@ epoch whatever the outages. Mix-level leak shares from `silent-mix-policy-study.
 
 ## 3. Results
 
-To be filled in after the runs.
+| Commit | Holds | Raw output |
+|---|---|---|
+| `65263de` | `scripts/research/providers.py` and `test_providers.py` (8 tests; 112 in the directory, all passing) | `results/2026-12-17-65263de/suspension-correlated-outages/` (`providers.json`, `providers.txt`, `COMMANDS.md`) |
+
+### 3.1 Passive outages, plain selection (exact, 200,000 orders per hosting)
+
+Mean share of epochs that leak. The orders with `H3 = 0` contribute 0.071% (equal) and 0.067%
+(concentrated) on their own.
+
+| Hosting | `π` | `ρ = 0` | `ρ = 0.5` | `ρ = 0.9` |
+|---|---|---|---|---|
+| Equal | 0.02 | 0.0747% | 0.0752% | 0.0756% |
+| Equal | 0.1 | 0.0953% | 0.0984% | 0.1012% |
+| Concentrated | 0.02 | 0.0713% | 0.0724% | 0.0733% |
+| Concentrated | 0.1 | 0.0943% | 0.1015% | 0.1086% |
+
+### 3.2 A capturer that takes down whole providers (exact, 200,000 orders per hosting)
+
+Share of deployments in which a capturer with a budget of `D_p` providers holds a fully corrupt
+cascade. The mix-level row is `P(H3 ≤ D)` with `D = D_p` mixes, from `silent-mix-policy-study.md`.
+
+| Selection | Hosting | `k_a` | `D_p = 0` | 1 | 2 | 3 | 5 |
+|---|---|---|---|---|---|---|---|
+| (mix-level, `D` mixes) | — | — | 0.074% | 0.28% | 0.66% | 1.26% | 3.14% |
+| Plain | Equal | any | 0.071% | 0.32% | 0.85% | 1.90% | 6.54% |
+| Plain | Concentrated | any | 0.067% | 0.40% | 1.22% | **3.16%** | **15.1%** |
+| Diverse | either | 1 | 0 | 0 | 0 | 0 | 0 |
+| Diverse | Equal | 3 | 0.022% | 0.10% | 0.29% | 0.65% | 2.46% |
+| Diverse | Concentrated | 3 | 0.018% | 0.12% | 0.40% | 1.13% | 6.48% |
+
+### 3.3 Epoch simulation (20,000 deployments × 52 epochs; concentrated, `π = 0.1`, `ρ = 0.9`)
+
+| Selection | `k_a` | Leaked epochs (simulated) | Exact, same orders | Stalled epochs | Failed runs per epoch: mean, max |
+|---|---|---|---|---|---|
+| Plain | 1 | 0.129% (SE 0.021%) | 0.127% | 0 | 0.35, 20 |
+| Diverse | 3 | 0.048% (SE 0.013%) | — | 0 | 0.42, 25 |
+
+### 3.4 Hypotheses
+
+| ID | Measured | Verdict |
+|---|---|---|
+| CH1 | 0.129% simulated against 0.127% exact: 0.1 standard errors | **Holds** |
+| CH2 | The highest is 0.109% (concentrated, `π = 0.1`, `ρ = 0.9`), below 0.148% | **Holds** |
+| CH3 | Concentrated, `D_p = 3`: 3.16%, below the predicted 5%. Equal: 1.90%, below 5% | **Falsified as stated.** Concentration does raise the leak (1.7 times at `D_p = 3`, 2.3 times at `D_p = 5`), but less than predicted at `D_p = 3`. Even concentrated, the top three providers host 65% of honest mixes, so all of the 24.5 honest mixes ahead are rarely in three providers. The effect grows with the budget: 15.1% at `D_p = 5`, against 6.5% for equal hosting and 3.1% for five mixes |
+| CH4 | `k_a = 1`: no deployment leaks at any budget. `k_a = 3`: diverse/plain ratios of 0.32–0.38 (equal) and 0.31–0.43 (concentrated) at `D_p` of 1, 2, 3 and 5 | **Holds** |
+| CH5 | No stall; 0.42 failed runs per epoch | **Holds** |
 
 ## 4. What this means
 
-To be filled in after the runs.
+1. **Passive correlated outages are not a threat to suspension.** Even with 10% of each mix's
+   epochs offline, 90% of it shared with its provider, and concentrated hosting, the leak rose
+   from 0.071% (the initial draws) to at most 0.109% of epochs. A leak needs every honest mix
+   ahead of the third corrupt one offline together, and a small set of such mixes is rare.
+2. **Provider-level denial is stronger than mix-level denial, but only by a modest factor.** One
+   provider outage removes all its mixes at once, so a budget of `D_p` providers is never weaker
+   than `D_p` mixes. At three providers, it leaked in 1.9% (equal) or 3.2% (concentrated) of
+   deployments, against 1.26% for three mixes; at five, 6.5% or 15.1%, against 3.1%. The
+   prediction that concentrated hosting would reach 5% at three providers was wrong; it does so
+   between three and five.
+3. **Concentration is what makes provider denial matter.** The gap between equal and concentrated
+   hosting grows with the budget. A deployment whose honest mixes sit on a few large providers is
+   exposed to an adversary that can take those providers down.
+4. **Choosing the cascade from distinct providers helps, under one condition.** If the adversary
+   has only one provider identity, a diverse cascade holds at most one corrupt mix, and nothing
+   leaked at any budget, including the initial draws. With three provider identities, diverse
+   selection cut the leak to between a third and under half of plain selection, at no cost in
+   stalls (0.42 failed runs per epoch). So the rule moves the problem to how hard it is to obtain
+   provider identities: diversity is worth exactly as much as provider identity is costly to
+   fake.
+5. **Suggestion for PA-SUSPEND, as a research finding and not a design decision:** if suspension
+   is adopted, select the cascade from distinct providers, and record each mix's provider in a
+   way that can be checked (for example, its network's autonomous system). Measuring how honest
+   mixes are spread over providers says how much a provider-level adversary gains.
+
+The provider-level capturer is recorded as S33 in the threat model, and diverse selection as a
+separate research proposal, PA-DIVERSE. PA-SUSPEND's row is not changed.
+
+### Limits
+
+- **Provider identity is assumed verifiable and costly.** The adversary is given 1 or 3
+  identities. If it can claim as many as it likes, diverse selection gives nothing. How to bind a
+  mix to a provider is not studied.
+- **The adversary's own providers never fail**, and it never hosts on honest providers. Hosting
+  corrupt mixes on an honest provider would expose them to that provider's outages, and to the
+  diverse rule's limit of one per provider; that is not modelled.
+- **One grouping level, two illustrative hostings.** Regions, networks and software monocultures
+  are other correlations.
+- **Outages last whole epochs and are independent between epochs.** Persistence would not change
+  the mean leak share but would cluster leaks in time.
+- **The capturer is counted in providers, not in cost.** Taking down a large provider is harder
+  than a small one; the model treats them alike.
+- **CH3 failed as stated.** Its verdict is recorded as run; no diagnostic was needed, as the exact
+  computation over 200,000 orders leaves no doubt about the value.
