@@ -42,6 +42,7 @@ it supports an existing ledger claim (§4).
 | [n1000-identification-study.md](n1000-identification-study.md) | Follow-up to the re-run identification study | At `N = 1,000`, re-runs speed identification 2.4 to 5.5 times, in proportion to the extra exclusions; persistent heavy-tailed outages slow it, because most exclusions repeat |
 | [fresh-exclusions-study.md](fresh-exclusions-study.md) | Follow-up to the N = 1,000 study | At fixed excluded share, persistence slows identification 7.6 times at 99% repeats, between the two accounts tested; post hoc, the wait for the target's own first exclusion is the bottleneck |
 | [target-episode-rate-study.md](target-episode-rate-study.md) | Follow-up to the fresh exclusions study | Identification takes as long as the faster of rival elimination and the target's own absences; a target that is never excluded is still identified through its rivals' exclusions |
+| [exclusion-alternatives-study.md](exclusion-alternatives-study.md) | Follow-up to the exclusion line | Fail open up to `b` unchecked, exclude above it: at `b` 3 to 6 times the mean absences, no identification in 20,000 epochs, passively or under single-target denial; costs about `N·a(D)` unchecked Sybil slots per roster; denial of `b + 1` or `b + 1` corrupt non-checkers restores the leak |
 
 ## Relation to the research mandate
 

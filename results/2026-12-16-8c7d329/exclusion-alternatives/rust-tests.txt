@@ -1,0 +1,1 @@
+rust passed 55 failed 0

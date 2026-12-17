@@ -103,6 +103,11 @@ impl Epoch {
 
     /// A fail-closed window in which only `present` check, closed at the deadline.
     fn window(&self, r: &Run, present: &[u32]) -> CheckWindow {
+        self.window_with(r, present, DeadlinePolicy::FailClosed)
+    }
+
+    /// As [`Epoch::window`], under the given deadline policy.
+    fn window_with(&self, r: &Run, present: &[u32], policy: DeadlinePolicy) -> CheckWindow {
         let mut w = CheckWindow::open(
             r.roster.clone(),
             &self.route,
@@ -112,7 +117,7 @@ impl Epoch {
             r.applicants.clone(),
         )
         .unwrap()
-        .with_deadline(DEADLINE, DeadlinePolicy::FailClosed);
+        .with_deadline(DEADLINE, policy);
         for (p, prep, _) in &r.senders {
             if present.contains(p) {
                 match check_inclusion(w.hops(), prep) {
@@ -299,4 +304,38 @@ fn reused_keys_link_the_excluded_sender() {
     // The identical onion is refused at hop 0.
     let out = e.mixes[0].process(&r1.mailed[..1], Behaviour::Honest).unwrap();
     assert!(matches!(out.rejected.as_slice(), [(0, Reject::Replay)]));
+}
+
+/// Exclusion alternatives (`docs/research/exclusion-alternatives-study.md` AH1): H-b, fail open up
+/// to `b` unchecked and P1 above it. Within the bound, an absent real sender keeps its pseudonym;
+/// above it, the unchecked are excluded and the re-run installs.
+#[test]
+fn hybrid_keeps_an_absentee_within_the_bound() {
+    let hybrid = DeadlinePolicy::FailOpen { max_unchecked: 1 };
+
+    // Within the bound: real sender 2 is absent. The roster installs with one unchecked letter.
+    let mut e = epoch("hy-within", 4);
+    let mut r = e.run(&letters(4, &[1], "r1"), None);
+    let checked = e.window_with(&r, &[0, 1, 3], hybrid).close().unwrap();
+    assert_eq!(checked.unchecked(), 1);
+    let mut v = RosterVerifier::new(e.issuer.public_bytes());
+    v.install_checked(&checked).unwrap();
+    let (p, _, ps) = &mut r.senders[2];
+    assert_eq!(*p, 2);
+    let a = ps.as_mut().unwrap().sign_action(e.issuer.epoch(), b"later").unwrap();
+    assert_eq!(v.verify_and_consume(&a), Ok(()), "the absentee keeps its pseudonym");
+
+    // Above the bound: real senders 2 and 3 are absent. The window expires and names both.
+    let mut e = epoch("hy-above", 4);
+    let r1 = e.run(&letters(4, &[1], "r1"), None);
+    let w = e.window_with(&r1, &[0, 1], hybrid);
+    let out = w.non_checkers();
+    assert_eq!(out, BTreeSet::from([2, 3]));
+    assert_eq!(w.close().err(), Some(WindowError::Expired { unchecked: 2 }));
+    e.issuer.rerun(out);
+    let r2 = e.run(&letters(4, &[1], "r2"), None);
+    assert_eq!(r2.applicants, BTreeSet::from([0, 1]));
+    let checked = e.window_with(&r2, &[0, 1], hybrid).close().unwrap();
+    assert_eq!(checked.unchecked(), 0);
+    RosterVerifier::new(e.issuer.public_bytes()).install_checked(&checked).unwrap();
 }
