@@ -84,10 +84,13 @@ hardware. (The quantum collision algorithm of Brassard, Høyer and Tapp needs �
 but as much quantum memory; costed realistically it does no better than classical parallel
 search.)
 
-There is a proposal to move Ethereum's block, receipt and state hashing to 48-byte SHA3-384
-(192-bit collision resistance) in one last round of changes in 2027–28, because those
-structures are the hardest to change later. If that happens, it affects this design in four
-places. None has been tested here:
+There is a proposal to move Ethereum's block, receipt and state hashing to a wider hash in one
+last round of changes in 2027–28, because those structures are the hardest to change later. It
+first named 48-byte SHA3-384 (192-bit collision resistance). The target has since become 160-bit
+security ("Why 160 bits should be Ethereum's long-term security level", 2026-12-14), so 40-byte
+hashes: EIPs PR #12937 (draft, head `2f8755bb`) defines SHAKE256/320 for SSZ, and the author of
+#12845 will move it there (below). If that happens, it affects this design in four places. None
+has been tested here:
 
 - **Scope trees.** A grant's `scopeRoot` (spec §5) binds authority through Keccak-256
   collision resistance. Double hashing (`leaf = keccak(keccak(item))`) blocks leaf/node
@@ -108,18 +111,24 @@ places. None has been tested here:
     room for a collision search.
 
   At 128 bits this is not a practical attack, but it is the part of the design that would not
-  inherit a wider hash.
+  inherit a wider hash, and it falls short of a 160-bit target.
 - **EIPs PR #12845.** Under it, the frame-transaction commitment rests on SHA-256 collision
   resistance as a Merkle tree, a new 128-bit collision assumption
   ([authority-properties.md](authority-properties.md) §8). EIP-6493 takes its hasher as a
-  parameter, but it defines only `Hasher.sha256` and `Hasher.keccak256`, both returning
-  `Hash32`, and SSZ merkleizes 32-byte chunks. A 48-byte hasher would need a new `Hasher`
-  member, a wider hash type and SSZ merkleization over wider nodes, so the commitment would
-  change with it.
+  parameter, but at #12845 head `03f379c3` both hashers return `Hash32`, and SSZ merkleizes
+  32-byte chunks. A wider hasher needs a new `Hasher` member, a wider hash type and SSZ
+  merkleization over wider nodes, so the commitment changes with it. The #12845 author
+  confirmed this direction on 2026-12-17
+  ([comment](https://github.com/ethereum/EIPs/pull/12845#issuecomment-7812119178)): #12845 will
+  be updated to #12937, whose `Hasher.shake256_320` has 40-byte chunks, nodes and `Root`, and
+  forbids a composite type from containing a composite type with another hasher; a SHA-256 root
+  is carried as a `Bytes32` and binds only at 128 bits.
 - **Word size.** The frame accounts in `frame/` treat the signature hash and
   `keccak256(keyId ‖ q)` as 32-byte words. The LMS verifier takes a message of any length and
-  would be unaffected; a 48-byte canonical signature hash would change how `VERIFY` reads it,
-  and the accounts would have to be rebuilt.
+  would be unaffected; a 40-byte (SHAKE256/320) or 48-byte canonical signature hash would not
+  fit one EVM word, would change how `VERIFY` reads it, and the accounts would have to be
+  rebuilt. The `KECCAK256` instruction does not compute SHAKE256/320 (#12937 says so), so an
+  account could not recompute such a root itself without a new opcode or precompile.
 - **Addresses.** A 160-bit address collision costs ≈2^80 classical work. Its known consequence
   is an attacker who controls both an EOA key and a CREATE2 salt making the two addresses
   equal. PQAA relies on this only if a deployment trusts a counterfactual address before the

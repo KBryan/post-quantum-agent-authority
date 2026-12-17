@@ -79,12 +79,17 @@ Each statement in this brief names the revision it was checked at: the signature
   and `MAX_VERIFY_GAS`. Our question 2 sketch (§7) already assumes a separately named verifier,
   so it is not affected.
   Under #12845 the binding of a transaction rests on SHA-256 collision resistance, which a 32-byte
-  output bounds at 128 bits. If the proposed 2027–28 move to SHA3-384 for blocks, receipts and
-  state happens, we read the SHA-256 hasher as transitional. EIP-6493 takes the hasher as a
-  parameter, but both hashers it defines return `Hash32`, and SSZ merkleizes 32-byte chunks.
-  A 48-byte hash would change the commitment, not only the choice of hasher
-  ([threat-model.md](threat-model.md) §3.1). Would #12845 say how it expects to move to a
-  hash wider than 32 bytes?
+  output bounds at 128 bits. We asked on the PR (2026-12-10) how it expects to move to a hash
+  wider than 32 bytes. The author answered on 2026-12-17
+  ([comment](https://github.com/ethereum/EIPs/pull/12845#issuecomment-7812119178)): the target
+  is now 160-bit collision resistance, so 40-byte hashes, and #12845 will be updated once EIPs
+  PR #12937 is ready. #12937 (a draft, head `2f8755bb`) rewrites EIP-8526 to define
+  `Hasher.shake256_320`, FIPS 202 SHAKE256 with a 40-byte output, as an SSZ hasher with
+  40-byte chunks and nodes and a 40-byte `Root`. (The comment says "SHA256/320"; the PR defines
+  SHAKE256/320.) So a wider hash does change the commitment, as we expected, and the signature
+  hash would no longer fit one EVM word ([threat-model.md](threat-model.md) §3.1). The author
+  lists what remains: EIP-7807 (everything but the state trie to SSZ), a future EIP moving the
+  consensus layer to SSZ, the state trie, and capacities such as an account's storage-slot space.
 
 EELS's default branch, `forks/bogota`, implements proof frames: the signature list was replaced
 on 2026-12-04 (`d62ed50`, execution-specs PR #4123, with the three protocol verifiers), and
