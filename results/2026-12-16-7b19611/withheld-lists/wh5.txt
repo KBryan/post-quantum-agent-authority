@@ -1,0 +1,21 @@
+{
+ "M": 100,
+ "c": 10,
+ "cascade": 3,
+ "trials": 10000,
+ "predicted_mean_removals": 24.545454545454547,
+ "T-remove": {
+  "captured": 10000,
+  "mean_removals": 24.5281,
+  "median_removals": 23.0,
+  "p90_removals": 42,
+  "captured_with_no_removal": 6
+ },
+ "T-stall": {
+  "captured": 9,
+  "mean_removals": 0,
+  "median_removals": 0,
+  "p90_removals": 0,
+  "captured_with_no_removal": 9
+ }
+}
