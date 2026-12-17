@@ -11,6 +11,7 @@
 //! - [`roster`]: pseudonym rosters, and an isolated authority-verification interface.
 //! - [`sig`]: in-memory LMS signing, reusing the repository's RFC 8554 code read-only.
 //! - [`window`]: the roster check window: sender inclusion checks and receipts.
+//! - [`registry`]: removing a mix proven by a receipt.
 //!
 //! What it is not:
 //!
@@ -24,6 +25,7 @@
 
 pub mod cascade;
 pub mod layer;
+pub mod registry;
 pub mod reply;
 pub mod roster;
 pub mod sig;
