@@ -1,0 +1,7 @@
+rust passed 60 failed 0
+test removed_mix_cannot_be_removed_again_and_empty_standby_halts ... ok
+test rotation_does_not_escape_removal ... ok
+test proven_mix_is_replaced_and_the_rerun_installs ... ok
+test sender_cannot_frame_an_honest_mix ... ok
+test upstream_collusion_cannot_frame_and_blames_itself ... ok
+test result: ok. 5 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.08s

@@ -79,8 +79,85 @@ strategies against them.
 
 ## 3. Results
 
-To be filled after the runs.
+| Commit | Holds | Raw output |
+|---|---|---|
+| `6d37733` | `rust/chaum-privacy-research/src/registry.rs`, `tests/removal.rs` (5 tests; 60 Rust tests, all passing); `scripts/research/removal.py` and `test_removal.py` (5 tests; 85 in the directory, all passing) | `results/2026-12-16-6d37733/mix-removal/` (`rust-tests.txt`, `mh.json`, `mh.txt`, `COMMANDS.md`) |
+
+### 3.1 Rust
+
+| ID | Test | Result |
+|---|---|---|
+| MH1 | `proven_mix_is_replaced_and_the_rerun_installs` | The receipt removed mix 2, standby 9 took hop 2, and the re-run through `[0, 1, 9]` installed |
+| MH2 | `sender_cannot_frame_an_honest_mix` | All seven accusations refused with `InvalidProof`: the true evidence, the wrong `m`, another sender's output, lists from two batches, run 2's lists against run 1's item, hop 0's lists, and another mix's lists relabelled. Nothing removed |
+| MH3 | `upstream_collusion_cannot_frame_and_blames_itself` | Crafted re-seal: both accusations against hop 1 refused. Garbage: hop 1 refused the input, both accusations against it were refused, and the sender's true evidence named hop 0, which was removed |
+| MH4 | `rotation_does_not_escape_removal` | After rotation, `proves_drop` under the current key fails, and the registry still removed the mix using the recorded announcement. An unknown mix's announcement and a tampered one were refused |
+| MH5 | `removed_mix_cannot_be_removed_again_and_empty_standby_halts` | With no standby the removal halted and `route()` returned `None`; a second accusation and one against a standby mix returned `NotActive` |
+
+Mutants of the registry (`COMMANDS.md`): skipping the proof (X1) fails MH2 and MH3; verifying
+against the current key (X2) fails MH4; never replacing (X3) fails MH1, MH3 and MH4.
+
+### 3.2 Python
+
+Per-attempt probabilities from `sybil-swap-denial-study.md`, at the adversary's best denial budget.
+R0 runs one corrupt mix for 10,000 epochs. R1 runs 20,000 trials per `c`, each stopping when no
+corrupt mix is left.
+
+| Setting | `p_s` | R0: Sybil epochs (predicted) | R0: capped epochs | R1 `c` = 1: Sybils (predicted) | `c` = 3 | `c` = 10 | R1: largest discards |
+|---|---|---|---|---|---|---|---|
+| Lomax H-20, `m` = 10 | 0.01443 | 51.9% (51.7%) | 48.1% | 0.0148 (0.0147) | 0.0465 (0.0440) | 0.145 (0.147) | `c` |
+| Exponential H-20, `m` = 15 | 0.01664 | 56.7% (56.8%) | 43.3% | 0.0181 (0.0169) | 0.0510 (0.0508) | 0.170 (0.169) | `c` |
+| Lomax H-10, `m` = 0 | 0.00615 | 26.1% (26.6%) | 73.9% | 0.0063 (0.0062) | 0.0202 (0.0186) | 0.0623 (0.0620) | `c` |
+
+Under R0, the single corrupt mix discarded 335,000–430,000 runs over 10,000 epochs. Under R1, every
+trial removed every corrupt mix, no epoch reached the cap, and the mean time to a clean cascade was
+2.0–2.2 epochs.
+
+### 3.3 Hypotheses
+
+| ID | Result | Verdict |
+|---|---|---|
+| MH1 | As §3.1 | **Holds** |
+| MH2 | As §3.1 | **Holds** |
+| MH3 | As §3.1 | **Holds** |
+| MH4 | As §3.1, and mutant X2 fails it | **Holds** |
+| MH5 | As §3.1 | **Holds** |
+| MH6 | Lomax H-20: 51.9% Sybil epochs against 51.7%, 48.1% capped against 48.3% | **Holds** |
+| MH7 | Largest discards exactly `c`; Sybils within 6% of `c·p_s/p_d` for `c` = 1, 3, 10 (+0.5%, +5.5%, −1.4%) | **Holds** |
 
 ## 4. What this means
 
-To be filled after the runs.
+1. **The rule turns the swap from a standing threat into a one-shot gamble.** Without removal, one
+   corrupt mix installs a Sybil in about half of all epochs at `b = 20` and blocks the rest; with
+   removal it is gone after its first detection, having installed about 0.015 Sybils on average.
+   This is what `sybil-swap-denial-study.md` called K1, and it now has a mechanism.
+2. **Removal is safe against framing, under the existing assumptions.** No sender, alone or with a
+   corrupt upstream mix, removed an honest mix in the strategies tested, and the argument in §1.3
+   says why: framing needs a forged LMS signature, a SHA-256 collision, or an ML-KEM failure that
+   the AEAD would also have to miss. A colluding mix that forwards garbage proves its own drop.
+   This is a set of tests and an argument, not a proof.
+3. **The registry must keep every key announcement.** Checking evidence only against a mix's
+   current key lets a corrupt mix escape by rotating (mutant X2). Announcements must be verified
+   against the mix's signing key, as `KeyAnnouncement::verify` does.
+4. **The damage now scales with the number of corrupt mix identities, not with time.** About 0.015
+   Sybils and one discarded run per identity at `b = 20`. So the rule deters only if mix identities
+   are scarce: a permissioned mix set, or a bond forfeited on removal. Admission of mixes is now the
+   open question, and it is outside this study.
+5. **Liveness depends on the standby supply.** Because only proven mixes are removed, and framing
+   fails, only corrupt mixes can drain the queue: halting needs more corrupt identities than there
+   are standby mixes.
+
+### Limits
+
+- **A mix that withholds its lists cannot be removed by this rule.** If a mix never publishes its
+  signed output list, the window cannot open (`BrokenChain`), and there is no receipt to present.
+  One corrupt mix can stall registration this way, with no proof against it. This is argued from
+  the code, not tested here; it needs a different rule, such as a deadline for publishing lists,
+  which proves nothing cryptographically and so cannot be framing-proof in the same way.
+- **Equivocation is not a ground for removal.** Two different signed lists for one batch prove
+  misbehaviour too; the registry does not accept them.
+- **The framing tests cover chosen strategies.** They do not exhaust what a corrupt sender could
+  try, and the assumptions behind §1.3 (LMS, SHA-256, ML-KEM correctness) are not re-examined here.
+- **Who runs the registry is not modelled.** On a public chain it would be a contract that verifies
+  LMS signatures and ML-KEM re-encapsulation, whose gas cost is not measured.
+- **Publishing a receipt reveals the accusing sender's link at that hop** (CP6, M79/9). Removal
+  adds nothing to what the window's discard already reveals.
