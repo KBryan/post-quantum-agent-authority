@@ -184,3 +184,31 @@ the summary is in `tla/results/PR_SUMMARY.md`. There are 24 configurations.
 The configurations added after the first run (the fresh-retry, Rpc canary and `_Large` configurations) had their expectations
 written before they ran. The model fix found during the run: RpcObserve's outer UNCHANGED listed `wrongMiss`, which its miss
 branch assigns. TLC warned about it, and the first PR_Rpc_A_M output was discarded and re-run.
+
+## Stage 6: gas, admission, signer cost, second client
+
+The full results are in `phase9-measurements.md`.
+
+- **#12966** (intrinsic 9,000) was measured on EELS with a one-line patch: −3,000 on all 720 rows,
+  and nothing else changes.
+- **#12617** has no executable effect.
+- **Admission at master's 100k:** only a wallet that counts chain hashes before signing gets anything in:
+  - W2: 61–99.9%, depending on the design and where the key is stored;
+  - W1: under 48%;
+  - W4 and W8: none.
+- **Counting:**
+  - 1 attempt on average when the wallet declares the cap and bumps the fee on a miss;
+  - 184–444 attempts (13–20 ms in Python) for the exact limit, which saves 54k gas at H5/W4 and
+    nothing at H5/W2, where the floor binds.
+- **Nethermind PR #17051 @ `a24e8a9956`:** 36/36 as expected; gas 8/8 equal to EELS; hashes 14/14 equal
+  to `txid.py`. On this pool, a same-fee proof swap is refused, and a replaced transaction's hash looks
+  up to `null` while its payload is on chain.
+- **Geth `hegota-devnet-0` @ `189a6185d5`:** pre-#12931. Blocked.
+
+Process notes:
+- The patched EELS tree was restored after the #12966 run (`git status` shows only the #12958 changes).
+- The Nethermind node ran on port 8546 as `pqaa-nm-claimz` and was stopped after the run.
+- The other session's container on 8545 was not touched.
+- One expectation was changed before the run: the two-proof-frame cases were moved to 140,000 per
+  frame, because 2 × 200,000 is over the node's 300,000 budget, which would have refused them for a
+  reason unrelated to claims.

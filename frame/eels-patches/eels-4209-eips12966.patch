@@ -1,0 +1,13 @@
+diff --git a/src/ethereum/forks/bogota/vm/gas.py b/src/ethereum/forks/bogota/vm/gas.py
+index bbf0c3cc8..7b57b58f5 100644
+--- a/src/ethereum/forks/bogota/vm/gas.py
++++ b/src/ethereum/forks/bogota/vm/gas.py
+@@ -166,7 +166,7 @@ class GasCosts:
+         + Uint(2) * WARM_ACCESS
+     )
+ 
+-    TX_FRAME_INTRINSIC: Final[ExecutionGas] = ExecutionGas(Uint(12000))
++    TX_FRAME_INTRINSIC: Final[ExecutionGas] = ExecutionGas(Uint(9000))
+     """
+     Base gas cost for [`FrameTransaction`][ftx]s, equal to [`TX_BASE`][tb].
+ 

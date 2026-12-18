@@ -1,0 +1,25 @@
+design,case,expect,got,ok,error
+A,control,included,included,True,
+A,accept_all_verifier,rejected,rejected,True,[TransactionException.TYPE_6_INVALID_FRAME_EXECUTION] Failed transaction: FrameTransactionExecutionError('VERIFY frame failed')
+A,other_design_verifier,rejected,rejected,True,[TransactionException.TYPE_6_INVALID_FRAME_EXECUTION] Failed transaction: FrameTransactionExecutionError('proof frame claim does not hold')
+A,missing_claim,rejected,rejected,True,[TransactionException.TYPE_6_INVALID_FRAME_EXECUTION] Failed transaction: FrameTransactionExecutionError('VERIFY frame failed')
+A,zero_key,rejected,rejected,True,[TransactionException.TYPE_6_INVALID_FRAME_FORMAT] Failed transaction: InvalidFrameError('proof frame key cannot be zero')
+A,k_below_32,rejected,rejected,True,[TransactionException.TYPE_6_INVALID_FRAME_FORMAT] Failed transaction: InvalidFrameError('claim field length out of range')
+A,m_above_64,rejected,rejected,True,[TransactionException.TYPE_6_INVALID_FRAME_FORMAT] Failed transaction: InvalidFrameError('claim field length out of range')
+A,truncated_proof,rejected,rejected,True,[TransactionException.TYPE_6_INVALID_FRAME_EXECUTION] Failed transaction: FrameTransactionExecutionError('proof frame claim does not hold')
+A,padded_proof_1_zero_byte,rejected,rejected,True,[TransactionException.TYPE_6_INVALID_FRAME_EXECUTION] Failed transaction: FrameTransactionExecutionError('proof frame claim does not hold')
+A,empty_signature,rejected,rejected,True,[TransactionException.TYPE_6_INVALID_FRAME_EXECUTION] Failed transaction: FrameTransactionExecutionError('proof frame claim does not hold')
+A,valid_signature_other_key_stored_verifier,rejected,rejected,True,[TransactionException.TYPE_6_INVALID_FRAME_EXECUTION] Failed transaction: FrameTransactionExecutionError('VERIFY frame failed')
+A,two_proof_frames_same_claim_leaves_8_9,included,included,True,
+D,control,included,included,True,
+D,accept_all_verifier,rejected,rejected,True,[TransactionException.TYPE_6_INVALID_FRAME_EXECUTION] Failed transaction: FrameTransactionExecutionError('VERIFY frame failed')
+D,other_design_verifier,rejected,rejected,True,[TransactionException.TYPE_6_INVALID_FRAME_EXECUTION] Failed transaction: FrameTransactionExecutionError('proof frame claim does not hold')
+D,missing_claim,rejected,rejected,True,[TransactionException.TYPE_6_INVALID_FRAME_EXECUTION] Failed transaction: FrameTransactionExecutionError('VERIFY frame failed')
+D,zero_key,rejected,rejected,True,[TransactionException.TYPE_6_INVALID_FRAME_FORMAT] Failed transaction: InvalidFrameError('proof frame key cannot be zero')
+D,k_below_32,rejected,rejected,True,[TransactionException.TYPE_6_INVALID_FRAME_FORMAT] Failed transaction: InvalidFrameError('claim field length out of range')
+D,m_above_64,rejected,rejected,True,[TransactionException.TYPE_6_INVALID_FRAME_FORMAT] Failed transaction: InvalidFrameError('claim field length out of range')
+D,truncated_proof,rejected,rejected,True,[TransactionException.TYPE_6_INVALID_FRAME_EXECUTION] Failed transaction: FrameTransactionExecutionError('proof frame claim does not hold')
+D,padded_proof_1_zero_byte,rejected,rejected,True,[TransactionException.TYPE_6_INVALID_FRAME_EXECUTION] Failed transaction: FrameTransactionExecutionError('proof frame claim does not hold')
+D,empty_signature,rejected,rejected,True,[TransactionException.TYPE_6_INVALID_FRAME_EXECUTION] Failed transaction: FrameTransactionExecutionError('proof frame claim does not hold')
+D,valid_signature_other_key_stored_verifier,rejected,rejected,True,[TransactionException.TYPE_6_INVALID_FRAME_EXECUTION] Failed transaction: FrameTransactionExecutionError('VERIFY frame failed')
+D,two_proof_frames_same_claim_leaves_8_9,included,included,True,

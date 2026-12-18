@@ -1,0 +1,131 @@
+1. Verifier fixed cost (needed - 267 * chain hashes), probe pass, D - A paired by (H, W, m, nonce)
+  H5/W1 m32: A 63279-63339, D 63154-63214, D - A = [-125]
+  H5/W1 m40: A 63285-63345, D 63160-63220, D - A = [-125]
+  H5/W2 m32: A 35931-35991, D 35806-35866, D - A = [-125]
+  H5/W2 m40: A 35937-35997, D 35812-35872, D - A = [-125]
+  H5/W4 m32: A 22297-22357, D 22172-22232, D - A = [-125]
+  H5/W4 m40: A 22303-22363, D 22178-22238, D - A = [-125]
+  H5/W8 m32: A 15427-15487, D 15302-15362, D - A = [-125]
+  H5/W8 m40: A 15433-15493, D 15308-15368, D - A = [-125]
+  H10/W1 m32: A 65540-65600, D 65415-65475, D - A = [-125]
+  H10/W1 m40: A 65546-65606, D 65421-65481, D - A = [-125]
+  H10/W2 m32: A 38187-38247, D 38062-38122, D - A = [-125]
+  H10/W2 m40: A 38193-38253, D 38068-38128, D - A = [-125]
+  H10/W4 m32: A 24550-24610, D 24425-24485, D - A = [-125]
+  H10/W4 m40: A 24556-24616, D 24431-24491, D - A = [-125]
+  H10/W8 m32: A 17678-17738, D 17553-17613, D - A = [-125]
+  H10/W8 m40: A 17684-17744, D 17559-17619, D - A = [-125]
+  m40 - m32 fixed cost, same design and leaf: [6]
+
+2. Encoded proof-frame data bytes and VERIFY gas
+  A m32 storage: data - signature = [130] bytes; VERIFY gas [4852]
+  A m32 code   : data - signature = [130] bytes; VERIFY gas [714]
+  A m40 storage: data - signature = [138] bytes; VERIFY gas [4852]
+  A m40 code   : data - signature = [138] bytes; VERIFY gas [714]
+  D m32 storage: data - signature = [98] bytes; VERIFY gas [6977]
+  D m32 code   : data - signature = [98] bytes; VERIFY gas [771]
+  D m40 storage: data - signature = [106] bytes; VERIFY gas [6977]
+  D m40 code   : data - signature = [106] bytes; VERIFY gas [771]
+
+3. Transaction gas at the declared worst-case limit: D - A, paired by (H, W, nonce, m, source)
+   (median, min..max over the samples; tx gas of A for scale)
+  H5 /W1 m32 storage: D - A    -2048 (-2048 .. -2048); A median 578,728; limits A 134,094 D 133,969
+  H5 /W1 m32 code   : D - A    -2048 (-2048 .. -2048); A median 578,728; limits A 134,094 D 133,969
+  H5 /W1 m40 storage: D - A    -2048 (-2048 .. -2048); A median 579,240; limits A 134,100 D 133,975
+  H5 /W1 m40 code   : D - A    -2048 (-2048 .. -2048); A median 579,240; limits A 134,100 D 133,975
+  H5 /W2 m32 storage: D - A    -2048 (-2048 .. -2048); A median 308,392; limits A 142,524 D 142,399
+  H5 /W2 m32 code   : D - A    -2048 (-2048 .. -2048); A median 308,392; limits A 142,524 D 142,399
+  H5 /W2 m40 storage: D - A    -2048 (-2048 .. -2048); A median 308,904; limits A 142,530 D 142,405
+  H5 /W2 m40 code   : D - A    -2048 (-2048 .. -2048); A median 308,904; limits A 142,530 D 142,405
+  H5 /W4 m32 storage: D - A    +1332 (+1332 .. +1332); A median 354,297; limits A 290,692 D 290,567
+  H5 /W4 m32 code   : D - A     -736 (-736 .. -736); A median 350,159; limits A 290,692 D 290,567
+  H5 /W4 m40 storage: D - A    +1332 (+1332 .. +1332); A median 354,335; limits A 290,698 D 290,573
+  H5 /W4 m40 code   : D - A     -736 (-736 .. -736); A median 350,197; limits A 290,698 D 290,573
+  H5 /W8 m32 storage: D - A    +1332 (+1332 .. +1344); A median 2,377,086; limits A 2,330,377 D 2,330,252
+  H5 /W8 m32 code   : D - A     -736 (-736 .. -724); A median 2,372,948; limits A 2,330,377 D 2,330,252
+  H5 /W8 m40 storage: D - A    +1332 (+1332 .. +1344); A median 2,377,124; limits A 2,330,383 D 2,330,258
+  H5 /W8 m40 code   : D - A     -736 (-736 .. -724); A median 2,372,986; limits A 2,330,383 D 2,330,258
+  H10/W1 m32 storage: D - A    -2048 (-2048 .. -2048); A median 588,968; limits A 136,355 D 136,230
+  H10/W1 m32 code   : D - A    -2048 (-2048 .. -2048); A median 588,968; limits A 136,355 D 136,230
+  H10/W1 m40 storage: D - A    -2048 (-2048 .. -2048); A median 589,480; limits A 136,361 D 136,236
+  H10/W1 m40 code   : D - A    -2048 (-2048 .. -2048); A median 589,480; limits A 136,361 D 136,236
+  H10/W2 m32 storage: D - A    -2048 (-2048 .. -2048); A median 318,632; limits A 144,780 D 144,655
+  H10/W2 m32 code   : D - A    -2048 (-2048 .. -2048); A median 318,632; limits A 144,780 D 144,655
+  H10/W2 m40 storage: D - A    -2048 (-2048 .. -2048); A median 319,144; limits A 144,786 D 144,661
+  H10/W2 m40 code   : D - A    -2048 (-2048 .. -2048); A median 319,144; limits A 144,786 D 144,661
+  H10/W4 m32 storage: D - A    +1332 (+1332 .. +1344); A median 359,110; limits A 292,945 D 292,820
+  H10/W4 m32 code   : D - A     -736 (-736 .. -724); A median 354,972; limits A 292,945 D 292,820
+  H10/W4 m40 storage: D - A    +1332 (+1332 .. +1344); A median 359,148; limits A 292,951 D 292,826
+  H10/W4 m40 code   : D - A     -736 (-736 .. -724); A median 355,010; limits A 292,951 D 292,826
+  H10/W8 m32 storage: D - A    +1332 (+1332 .. +1332); A median 2,381,897; limits A 2,332,628 D 2,332,503
+  H10/W8 m32 code   : D - A     -736 (-736 .. -736); A median 2,377,759; limits A 2,332,628 D 2,332,503
+  H10/W8 m40 storage: D - A    +1332 (+1332 .. +1332); A median 2,381,935; limits A 2,332,634 D 2,332,509
+  H10/W8 m40 code   : D - A     -736 (-736 .. -736); A median 2,377,797; limits A 2,332,634 D 2,332,509
+
+4. Key in code against key in storage, same design and m: tx gas, code - storage (paired)
+  A m32 H5/W1: [0]
+  A m32 H5/W2: [0]
+  A m32 H5/W4: [-4138]
+  A m32 H5/W8: [-4138]
+  A m32 H10/W1: [0]
+  A m32 H10/W2: [0]
+  A m32 H10/W4: [-4138]
+  A m32 H10/W8: [-4138]
+  A m40 H5/W1: [0]
+  A m40 H5/W2: [0]
+  A m40 H5/W4: [-4138]
+  A m40 H5/W8: [-4138]
+  A m40 H10/W1: [0]
+  A m40 H10/W2: [0]
+  A m40 H10/W4: [-4138]
+  A m40 H10/W8: [-4138]
+  D m32 H5/W1: [0]
+  D m32 H5/W2: [0]
+  D m32 H5/W4: [-6206]
+  D m32 H5/W8: [-6206]
+  D m32 H10/W1: [0]
+  D m32 H10/W2: [0]
+  D m32 H10/W4: [-6206]
+  D m32 H10/W8: [-6206]
+  D m40 H5/W1: [0]
+  D m40 H5/W2: [0]
+  D m40 H5/W4: [-6206]
+  D m40 H5/W8: [-6206]
+  D m40 H10/W1: [0]
+  D m40 H10/W2: [0]
+  D m40 H10/W4: [-6206]
+  D m40 H10/W8: [-6206]
+
+5. 40-byte against 32-byte signature hash, same design and source: tx gas, m40 - m32 (paired)
+  A storage H5/W1: [512]
+  A storage H5/W2: [512]
+  A storage H5/W4: [38]
+  A storage H5/W8: [38]
+  A storage H10/W1: [512]
+  A storage H10/W2: [512]
+  A storage H10/W4: [38]
+  A storage H10/W8: [38]
+  A code    H5/W1: [512]
+  A code    H5/W2: [512]
+  A code    H5/W4: [38]
+  A code    H5/W8: [38]
+  A code    H10/W1: [512]
+  A code    H10/W2: [512]
+  A code    H10/W4: [38]
+  A code    H10/W8: [38]
+  D storage H5/W1: [512]
+  D storage H5/W2: [512]
+  D storage H5/W4: [38]
+  D storage H5/W8: [38]
+  D storage H10/W1: [512]
+  D storage H10/W2: [512]
+  D storage H10/W4: [38]
+  D storage H10/W8: [38]
+  D code    H5/W1: [512]
+  D code    H5/W2: [512]
+  D code    H5/W4: [38]
+  D code    H5/W8: [38]
+  D code    H10/W1: [512]
+  D code    H10/W2: [512]
+  D code    H10/W4: [38]
+  D code    H10/W8: [38]
