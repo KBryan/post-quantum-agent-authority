@@ -202,7 +202,7 @@ The full results are in `phase9-measurements.md`.
     nothing at H5/W2, where the floor binds.
 - **Nethermind PR #17051 @ `a24e8a9956`:** 36/36 as expected; gas 8/8 equal to EELS; hashes 14/14 equal
   to `txid.py`. On this pool, a same-fee proof swap is refused, and a replaced transaction's hash looks
-  up to `null` while its payload is on chain.
+  up to `null` while its nonce is consumed by the replacement (corrected in stage 8).
 - **Geth `hegota-devnet-0` @ `189a6185d5`:** pre-#12931. Blocked.
 
 Process notes:
@@ -212,3 +212,29 @@ Process notes:
 - One expectation was changed before the run: the two-proof-frame cases were moved to 140,000 per
   frame, because 2 × 200,000 is over the node's 300,000 budget, which would have refused them for a
   reason unrelated to claims.
+
+## Stage 8: upstream feedback preparation (2026-12-18)
+
+Read the #12845 and #12974 threads (read-only `gh api`, about 21:00 UTC):
+- **#12845** `63e36f07`: the open question is Ben Adams's review 6409573710, on what a wallet tracks
+  when a proof is replaced.
+- **#12974** `8fa14ad8`: a draft with no comments. Its text already explains why announcements use
+  the full hash. It says JSON-RPC uses only the signature hash.
+
+Written: [`phase9-upstream-feedback.md`](phase9-upstream-feedback.md).
+- A brief.
+- A draft comment for #12845 (about 570 words, three questions).
+- A draft for #12974 (about 180 words, one question), held while #12974 is a draft.
+- A checklist before posting: push, pin links to a commit, re-check heads, re-run vectors if they
+  moved. Links carry a `PIN` placeholder, because the branch is not pushed.
+
+**Nothing was posted, submitted or sent.**
+
+**Correction made while drafting.** Stage 6's R2 had been described in four documents as Nethermind
+returning `null` "for a replaced transaction whose payload was included". In R2 the replacement is a
+re-signed fee bump, a different payload. R2 shows a lookup miss with the nonce consumed. The
+same-payload case is [MC] only, and Nethermind refuses the same-fee swap that would show it. Fixed in:
+- `phase9-report.md`, `phase9-measurements.md`, `phase9-agent-authority.md`;
+- `phase9-specification-matrix.md`, `threat-model.md`, `assurance-ledger.md`.
+
+The report gained §1a, answering the mandate's eight questions.

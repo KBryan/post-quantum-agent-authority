@@ -34,8 +34,9 @@ Account and verifiers: `PqaaClaimAccountZ`, `LmsClaimVerifierA/D` (stage 3). Evi
    It also shows two things about proof replacement on a live pool:
    - a same-payload proof swap is refused as an underpriced replacement;
    - after a re-signed fee bump replaces a transaction, the replaced hash returns `null` while its
-     payload is on chain. That is the `PayloadInference` failure of `ProofReplacement.tla`, on a real
-     client.
+     nonce is consumed by the replacement. The replacement is a different payload (new fees), so this
+     is the lookup miss a weakened signer acts on (`PR_Rpc_*`), not the same-payload case of
+     `PayloadInference`, which the pool's swap refusal prevents here.
 6. **Geth cannot run this revision.** `hegota-devnet-0` @ `189a6185d5` (2026-12-17) still has 32-byte
    claims and a Keccak signature hash. Blocked, not compared.
 
@@ -181,9 +182,11 @@ What the replacement cases add to stage 5:
   (R3). Only the key holder can replace, by signing again, and that spends a new leaf, as
   `ProofReplacement.tla` found. This is one pool's policy, not a protocol rule. A builder or another
   node's pool may hold another variant (stage 4, case 2).
-- **Under master's identifier, a lookup miss is not evidence that the payload was not included**
-  (R2). A signer that releases X's leaf on that miss would sign a second message with it. That is the
-  `PR_Rpc_*` counterexample.
+- **A lookup miss with a consumed nonce is an ordinary outcome on a real pool** (R2). X's leaf has
+  signed X's message, and X's signature was public. A signer that releases X's leaf on that miss
+  would sign a second message with it. That is the `PR_Rpc_*` counterexample. (That a miss can also
+  hide the *same* payload under another proof is [MC] `PR_Infer_Payload_M`; this pool refuses the
+  same-fee swap that would show it.)
 
 **Not compared.** Gas at master's 9,000 intrinsic (the client has 12,000); admission at 100,000 (the
 client cannot be configured below 300,000); RLP-74 or SSZ identities (the client implements

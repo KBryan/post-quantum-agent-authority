@@ -469,8 +469,9 @@ Added in Phase 9 (EIP-8141 master `d2bd6d42`; profiles in
   leaf when a lookup of its transaction ID misses signs two messages with one leaf, under every
   identifier [MC `PR_Rpc_A_M`, `PR_Rpc_A_74`, `PR_Rpc_B_74`].
   - This needs no relayer and no reorg: two payloads competing for one nonce are enough.
-  - Under RLP-M the miss happens even though the payload was included [MC `PR_Infer_Payload_M`;
-    TEST Nethermind R2: the replaced hash looks up to `null`].
+  - Under RLP-M the miss can happen even though the payload was included with another proof
+    [MC `PR_Infer_Payload_M`]. A miss with a consumed nonce occurs on a real pool [TEST Nethermind R2:
+    a hash replaced by a re-signed fee bump looks up to `null`].
   - *Mitigation*: P3. The key store never reads an identifier and never releases a leaf
     [INSP `keystore.rs`; MC `PR_Safe_*`, the same state counts under M and 74].
 - *Threat, random randomiser*: a signer that follows RFC 8554 §4.5 (random `C`) and re-signs the same

@@ -30,9 +30,11 @@ under all of them [MC].
    - The repository's signer never does this [INSP], and its rule holds in all profiles [MC
      `PR_Safe_*`, identical state counts under M and 74].
 2. **The two identifier designs fail in opposite directions.**
-   - Under master and #12845, a lookup **miss** does not mean "my payload is not on chain". Seen on a
-     real client: Nethermind returned `null` for a replaced transaction whose payload was included
-     [MC `PR_Infer_Payload_M`; TEST].
+   - Under master and #12845, a lookup **miss** does not mean "my payload is not on chain": the same
+     payload can be included with another proof [MC `PR_Infer_Payload_M`]. On a real client the miss
+     itself was seen: Nethermind returned `null` for a transaction replaced by a re-signed fee bump,
+     its nonce consumed by the replacement [TEST, R2]. That case is a different payload. The
+     same-payload case was not executed on a pool, because Nethermind refuses a same-fee swap.
    - Under #12974 and SSZ-45B, a **hit** does not say which proof is on chain, and an invalid variant
      shares the valid one's ID [MC `PR_Infer_Proof_74`; TEST stage 4 case 3].
    - Neither is a safety problem for a signer that follows (1). Both are API facts that wallets,
@@ -74,6 +76,19 @@ under all of them [MC].
    - `Digest32` cannot hold a 40-byte `D`.
    - The signer does not count chain hashes, so it cannot target master's admission limit.
 
+## 1a. The mandate's questions
+
+| Question | Answer |
+|---|---|
+| What changed? | Upstream, master's claim format, the SHAKE256 signature hash, the removal of `TXPARAM`, intrinsic 9,000, and data cost outside `MAX_VERIFY_GAS`. Proposals would change the identity (#12974) and the encoding (#12845). Here, the claim accounts no longer read `TXPARAM` (stage 3). |
+| What remains compatible? | Designs A and D, unchanged in verifier cost (finding 5). The key store's rule, under every identifier (finding 1). Every earlier result that does not depend on the identity or on `TXPARAM`. |
+| Which assumptions were invalidated? | That an account can read the signature hash by `TXPARAM`, which is now removed. That an RPC-ID miss means "not included", which fails under master and #12845. That an RPC-ID hit names the proof, which fails under #12974. Neither identifier assumption was used by PQAA's signer. |
+| Which existing results remain valid? | The key-store models and tests, A/D gas (moved by exactly −3,000), and strategy B's digest. B's proof-frame rule still has to be restated for claims. |
+| What new evidence was produced? | Identities 198/198, the 25-case matrix, 24 TLA+ configurations, EELS runs at #12958 and #12966, a Nethermind run, admission and counting arithmetic (§5). |
+| What remains unresolved? | Large TLA+ bounds. RLP-74 and SSZ identities on a client. Admission at 100k on a node. Geth. Strategy B on claims. The claim layout, if variable lengths are removed (§6). |
+| Does Ethereum require a specification clarification? | No normative change is needed for signer safety. Two non-normative clarifications would help, and are drafted as questions, not proposals: what a lookup miss means once the nonce is used, and a stateful-signer note in Proof Malleability ([`phase9-upstream-feedback.md`](phase9-upstream-feedback.md)). |
+| Does PQAA require an architectural change? | No. Three implementation gaps in the Rust signer, if the frame path is adopted (finding 8). |
+
 ## 2. Assurance
 
 What is established, and how far each result reaches, is in
@@ -95,6 +110,7 @@ What is established, and how far each result reaches, is in
 | [`phase9-measurements.md`](phase9-measurements.md) | gas at master, admission, counting, Nethermind, Geth status |
 | [`phase9-cryptographic-dependencies.md`](phase9-cryptographic-dependencies.md) | which primitive each property rests on |
 | [`phase9-agent-authority.md`](phase9-agent-authority.md) | ERC-8001 / ERC-8107 and agent runtimes (both read, not modified) |
+| [`phase9-upstream-feedback.md`](phase9-upstream-feedback.md) | brief and local draft comments for #12845 and #12974 (not posted) |
 | `threat-model.md` T17, `assurance-ledger.md` §8a | updates |
 
 Code and data:
@@ -151,7 +167,7 @@ Machine: Apple M5 Pro, 24 GiB, macOS 26.6. TLC: `tla2tools.jar` sha256 `2889a657
   Design D relies on a 64-byte key, so it would need rework. Design A and every identity result
   would not.
 - **#12974 is in draft; #12845 is being re-based.** The analysis covers either outcome. The upstream
-  responses (stage 8) are drafted to stay valid whichever way they go.
+  drafts (stage 8) are written to stay valid whichever way they go.
 - **The second client is an open PR.** Its agreement holds for that commit only.
 - **Assumptions:** strong unforgeability of LMS against third parties [ASSUMED]; A-PRF and A-NOFAULT
   for deterministic `C`; A-ONESTORE for agents sharing a key.
@@ -159,7 +175,8 @@ Machine: Apple M5 Pro, 24 GiB, macOS 26.6. TLC: `tla2tools.jar` sha256 `2889a657
 
 ## 7. Next steps (the owner decides)
 
-1. **Stage 8:** local drafts of responses for EIPs #12845 and #12974. Not posted.
+1. **Upstream:** decide whether to post the #12845 draft. Hold the #12974 one while it is a draft
+   ([`phase9-upstream-feedback.md`](phase9-upstream-feedback.md) §4 lists the steps before posting).
 2. **Signer, if adopted:**
    - compute master's signature hash in `pqaa frame-sign`;
    - widen `Digest32` to bind a 40-byte `D`;

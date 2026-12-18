@@ -41,8 +41,9 @@ This is guidance for applications. It is not a change to ERC-8001.
 
 **H3. Tracking completion: by nonce, not by hash.** An orchestrator that waits for "my transaction"
 and retries when it cannot find it is the `Rpc` signer of `ProofReplacement.tla`:
-- under RLP-M and SSZ-45, a miss does not mean the payload is not on chain. Nethermind returned
-  `null` for a replaced transaction whose payload was included (stage 6, R2);
+- under RLP-M and SSZ-45, a miss does not mean the payload is not on chain: it may be included with
+  another proof [MC]. Nethermind returned `null` for a transaction replaced by a re-signed fee bump
+  (stage 6, R2), so a miss with a consumed nonce is an ordinary pool outcome;
 - under RLP-74 and SSZ-45B, a hit does not say which proof is on chain;
 - releasing a leaf on either inference loses one-time use (`PR_Rpc_*`, all profiles).
 

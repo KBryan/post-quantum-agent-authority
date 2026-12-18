@@ -174,7 +174,7 @@ Branch `research/phase9-proof-replacement`, EIP-8141 master `d2bd6d42`. Report:
 |---|---|---|---|
 | The key store's rule (keyed by `D`, durable before release, never released) keeps one-time use under RLP-M, RLP-74, strategies A and B, with fee replacement, proof replacement, a reorg and guarded restore | [MC] | `tla/ProofReplacement.tla`, `PR_Safe_*` (4 + 2 configurations hold; negative controls `PR_Bug_*` violated) | 2 agents, 2 nonces, `K = 2`; the 3-nonce `_Large` runs are INCOMPLETE (30-minute budget, no violation in 54 M / 58 M states) |
 | Deciding consumption from transaction-ID lookups loses one-time use under every identifier | [MC] | `PR_Rpc_A_M`, `PR_Rpc_A_74`, `PR_Rpc_B_74` | bounded |
-| RLP-M IDs support proof inference but not payload inference; RLP-74 the reverse | [MC] [TEST] | `PR_Infer_*`; Nethermind R2 | — |
+| RLP-M IDs support proof inference but not payload inference; RLP-74 the reverse | [MC] [TEST] | `PR_Infer_*`; Nethermind R2 shows a miss with a consumed nonce (different payload) | the same-payload miss is [MC] only |
 | Identities of all four profiles computed independently match upstream vectors | [TEST] | `frame/txid.py`, 198/198 fields | SSZ-45B has no vectors |
 | Proof-only changes keep the signature hash, `D` and `D_B`; payload changes change all | [TEST] | 25-case matrix, 24 as expected (case 17's expectation was wrong) | EELS 4209 + #12958 patch |
 | Designs A and D work under #12958 with a zero `msg`; TXPARAM accounts are refused | [TEST] | EELS 4209+12958: controls 8/8, extra negatives 24/24, DH6 17/17; Nethermind #17051: 36/36 | EELS and Nethermind PRs are open and unmerged |

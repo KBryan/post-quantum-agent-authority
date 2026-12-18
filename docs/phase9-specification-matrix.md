@@ -56,7 +56,7 @@ Notes:
 | Observation | RLP-M / SSZ-45 | RLP-74 / SSZ-45B | Evidence |
 |---|---|---|---|
 | Lookup of my submitted ID hits | my exact proof was included | the payload I signed was included, with *some* proof of the same lengths | [SPEC], [MC] `PR_Infer_*` |
-| Lookup of my submitted ID misses, and the nonce is consumed | another transaction, **possibly my payload with another proof**, took the nonce | another payload took the nonce | [MC] `PR_Infer_Payload_M`; [TEST] Nethermind R2 |
+| Lookup of my submitted ID misses, and the nonce is consumed | another transaction, **possibly my payload with another proof**, took the nonce | another payload took the nonce | [MC] `PR_Infer_Payload_M`; [TEST] Nethermind R2 (a miss with the nonce consumed, by another payload) |
 | Two pending variants with equal ID | impossible | same payload, different proofs; possibly one invalid (case 3) | [TEST] stage 4 matrix |
 | A leaf is reusable | **never, from any of these** | **never** | [MC] `PR_Rpc_*` |
 
