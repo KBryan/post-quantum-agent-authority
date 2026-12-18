@@ -165,6 +165,25 @@ Measurements are [TEST]; figures derived from them are [INSP], as marked.
 - **Losses:** a crash costs at most one leaf, and none if the request is retried; out-of-order signing of one account's nonces refuses about 80% of 16 concurrent requests and burns K leaves per refused nonce.
 - **On chain:** a rotation costs about 0.4 Mgas after the first (about 0.59 Mgas) and adds one storage slot that is never freed [TEST, EELS]; at most 2^h_R rotations [INSP].
 
+## 8a. Phase 9: proof replacement and transaction identity
+
+Branch `research/phase9-proof-replacement`, EIP-8141 master `d2bd6d42`. Report:
+[phase9-report.md](phase9-report.md).
+
+| Claim | Label | Evidence | Limits |
+|---|---|---|---|
+| The key store's rule (keyed by `D`, durable before release, never released) keeps one-time use under RLP-M, RLP-74, strategies A and B, with fee replacement, proof replacement, a reorg and guarded restore | [MC] | `tla/ProofReplacement.tla`, `PR_Safe_*` (4 + 2 configurations hold; negative controls `PR_Bug_*` violated) | 2 agents, 2 nonces, `K = 2`; the 3-nonce `_Large` runs are INCOMPLETE (30-minute budget, no violation in 54 M / 58 M states) |
+| Deciding consumption from transaction-ID lookups loses one-time use under every identifier | [MC] | `PR_Rpc_A_M`, `PR_Rpc_A_74`, `PR_Rpc_B_74` | bounded |
+| RLP-M IDs support proof inference but not payload inference; RLP-74 the reverse | [MC] [TEST] | `PR_Infer_*`; Nethermind R2 | — |
+| Identities of all four profiles computed independently match upstream vectors | [TEST] | `frame/txid.py`, 198/198 fields | SSZ-45B has no vectors |
+| Proof-only changes keep the signature hash, `D` and `D_B`; payload changes change all | [TEST] | 25-case matrix, 24 as expected (case 17's expectation was wrong) | EELS 4209 + #12958 patch |
+| Designs A and D work under #12958 with a zero `msg`; TXPARAM accounts are refused | [TEST] | EELS 4209+12958: controls 8/8, extra negatives 24/24, DH6 17/17; Nethermind #17051: 36/36 | EELS and Nethermind PRs are open and unmerged |
+| Second client agrees with EELS on gas and identity | [TEST] | Nethermind #17051 @ `a24e8a9956`: gas 8/8 frame by frame, tx hashes 14/14 | intrinsic 12,000 on both; Geth blocked (pre-#12931) |
+| Master's intrinsic 9,000 moves every transaction by −3,000 and nothing else | [TEST] | 720/720 rows | EELS with a one-line patch |
+| Admission at `MAX_VERIFY_GAS = 100,000` needs counting before signing | [ARITH] on [TEST] | `phase9_verify_budget.py`, `phase9_limit_search.py` | 100k not tested on a node (Nethermind floor is 300k) |
+| Random-`C` re-signing of the same `D` is OTS reuse | [TEST] | stage 4 case 2c | no forgery demonstrated |
+| LMS strong unforgeability against parties without the key | [ASSUMED] | — | no reduction written |
+
 ## 9. Outstanding (not done, or not approved)
 
 - **INCOMPLETE TLC runs:** the AP1/AP2 positive `KSS_*` configurations, `KSF_AMONO` (121M states) and `FSA_LeakBeforeFinal_AP5` reached the 30-minute budget. Complete runs need approval (mandate §2.5).
@@ -172,7 +191,7 @@ Measurements are [TEST]; figures derived from them are [INSP], as marked.
 - **Phase 5 open findings** (§7).
 - **Missing [MC] controls:** AP3's two new controls; AP4's two-namespace `KeyStoreFrame` configuration and cross-allocator control (§6).
 - **Earlier documents with the old labels:** `docs/paper.md` still uses "[PROOF]" for paper proofs and "[ASSUMPTION]"; read them as [PAPER] and [ASSUMED]. The paper draft is not approved for Phase 7.
-- **Second execution client:** none available at the time of Phase 5.
+- **Second execution client:** none available at the time of Phase 5. Phase 9 used Nethermind PR #17051 (open) for the claim accounts (§8a); Geth's frame branch predates the claim format.
 - **Later EIP-8141 revisions:** the frame accounts are not rebuilt on proof frames. The refusal of non-empty
   `nonce_keys` that A-NONCE needs under EIP-8250 is not built, and cannot be before an EIP-8250 target exists:
   on EIP-8141 alone, `TXPARAM(0x0D)` halts (§6; [threat-model.md](threat-model.md) T16).

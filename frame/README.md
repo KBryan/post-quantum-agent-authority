@@ -303,6 +303,32 @@ Findings:
 `eels_claim_key.py`, `yul/LmsClaimVerifier{A,D}.yul`, `yul/PqaaClaimAccount.yul`,
 `yul/lms_mem_msg.yul`, `results/eels-claim-key-4209/`. Study: `specs/lms-direct-key-claim.md`.
 
+### Phase 9: master `d2bd6d42`, proof replacement and transaction identity
+
+Report: `docs/phase9-report.md`. All of these run without changing the files above.
+
+- **`yul/PqaaClaimAccountZ.yul`**: `PqaaClaimAccount` with the claim's `msg` written as zeros
+  instead of read from `TXPARAM`, which #12958 removed. `HASCLAIM` resolves a zero `msg` to the
+  signature hash.
+- **`eels_claim_z.py`**: runs on EELS 4209 with `eels-patches/eels-4209-eips12958.patch`, and
+  optionally `eels-4209-eips12966.patch`. It covers:
+  - cross-profile controls;
+  - 24 further negative cases;
+  - then the 720-row measurement of `eels_claim_key.py` on `PqaaClaimAccountZ`.
+
+  Results: `results/eels-claim-z-4209-12958[-12966]/`.
+- **`txid.py`**: every identity of RLP-M, RLP-74, SSZ-45 and SSZ-45B, from the field definitions,
+  using hashlib only. `identity_vectors.py` checks it against the upstream vectors pinned in `upstream/`.
+- **`proof_replacement.py`**: the 25-case replacement matrix and the OTS-reuse experiment.
+  Results: `results/phase9-identity/`.
+- **`phase9_verify_budget.py`, `phase9_limit_search.py`, `phase9_limit_gas.py`**: admission at
+  `MAX_VERIFY_GAS`, and the count-before-sign limit search. Results: `results/phase9-gas/`.
+- **`nethermind_claim_z.py`**: the claim accounts on Nethermind PR #17051.
+  Results: `results/nethermind-claim-z-pr17051/`.
+
+`txid.py` needs a `hashlib` with Keccak-256: run it with the EELS virtualenv's Python. The system
+Python 3.9 lacks it.
+
 ### Cross-client (Nethermind vs EELS)
 
 `nethermind_run.py send` submitted 19 transactions:
