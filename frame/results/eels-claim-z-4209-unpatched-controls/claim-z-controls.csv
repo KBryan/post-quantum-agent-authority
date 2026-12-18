@@ -1,0 +1,9 @@
+account,design,m,expect,got,ok,error
+Z,A,32,rejected,rejected,True,[TransactionException.TYPE_6_INVALID_FRAME_EXECUTION] Failed transaction: FrameTransactionExecutionError('VERIFY frame failed')
+Z,A,40,rejected,rejected,True,[TransactionException.TYPE_6_INVALID_FRAME_EXECUTION] Failed transaction: FrameTransactionExecutionError('VERIFY frame failed')
+Z,D,32,rejected,rejected,True,[TransactionException.TYPE_6_INVALID_FRAME_EXECUTION] Failed transaction: FrameTransactionExecutionError('VERIFY frame failed')
+Z,D,40,rejected,rejected,True,[TransactionException.TYPE_6_INVALID_FRAME_EXECUTION] Failed transaction: FrameTransactionExecutionError('VERIFY frame failed')
+orig,A,32,included,included,True,
+orig,A,40,included,included,True,
+orig,D,32,included,included,True,
+orig,D,40,included,included,True,
