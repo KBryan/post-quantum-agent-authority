@@ -1,0 +1,546 @@
+{
+ "PR_Safe_A_M": {
+  "constants": {
+   "Agents": "{a1, a2}",
+   "NumNonces": 2,
+   "K": 2,
+   "Contents": "{c1, c2}",
+   "MaxFee": 2,
+   "Profile": "\"M\"",
+   "Signer": "\"Safe\"",
+   "Strategy": "\"A\"",
+   "AllowReplace": "TRUE",
+   "MaxReorgs": 1,
+   "RestoreMode": "\"monotone\"",
+   "ReleaseFirst": "FALSE",
+   "RetryFreshLeaf": "FALSE",
+   "MaxRequests": 4
+  },
+  "invariants": [
+   "TypeOK",
+   "OneTimeUse",
+   "AuthBinding"
+  ],
+  "expected": "holds"
+ },
+ "PR_Safe_A_74": {
+  "constants": {
+   "Agents": "{a1, a2}",
+   "NumNonces": 2,
+   "K": 2,
+   "Contents": "{c1, c2}",
+   "MaxFee": 2,
+   "Profile": "\"74\"",
+   "Signer": "\"Safe\"",
+   "Strategy": "\"A\"",
+   "AllowReplace": "TRUE",
+   "MaxReorgs": 1,
+   "RestoreMode": "\"monotone\"",
+   "ReleaseFirst": "FALSE",
+   "RetryFreshLeaf": "FALSE",
+   "MaxRequests": 4
+  },
+  "invariants": [
+   "TypeOK",
+   "OneTimeUse",
+   "AuthBinding"
+  ],
+  "expected": "holds"
+ },
+ "PR_Safe_B_M": {
+  "constants": {
+   "Agents": "{a1, a2}",
+   "NumNonces": 2,
+   "K": 2,
+   "Contents": "{c1, c2}",
+   "MaxFee": 2,
+   "Profile": "\"M\"",
+   "Signer": "\"Safe\"",
+   "Strategy": "\"B\"",
+   "AllowReplace": "TRUE",
+   "MaxReorgs": 1,
+   "RestoreMode": "\"monotone\"",
+   "ReleaseFirst": "FALSE",
+   "RetryFreshLeaf": "FALSE",
+   "MaxRequests": 4
+  },
+  "invariants": [
+   "TypeOK",
+   "OneTimeUse",
+   "AuthBinding"
+  ],
+  "expected": "holds"
+ },
+ "PR_Safe_B_74": {
+  "constants": {
+   "Agents": "{a1, a2}",
+   "NumNonces": 2,
+   "K": 2,
+   "Contents": "{c1, c2}",
+   "MaxFee": 2,
+   "Profile": "\"74\"",
+   "Signer": "\"Safe\"",
+   "Strategy": "\"B\"",
+   "AllowReplace": "TRUE",
+   "MaxReorgs": 1,
+   "RestoreMode": "\"monotone\"",
+   "ReleaseFirst": "FALSE",
+   "RetryFreshLeaf": "FALSE",
+   "MaxRequests": 4
+  },
+  "invariants": [
+   "TypeOK",
+   "OneTimeUse",
+   "AuthBinding"
+  ],
+  "expected": "holds"
+ },
+ "PR_Safe_A_74_FreshRetry": {
+  "constants": {
+   "Agents": "{a1, a2}",
+   "NumNonces": 2,
+   "K": 2,
+   "Contents": "{c1, c2}",
+   "MaxFee": 2,
+   "Profile": "\"74\"",
+   "Signer": "\"Safe\"",
+   "Strategy": "\"A\"",
+   "AllowReplace": "TRUE",
+   "MaxReorgs": 1,
+   "RestoreMode": "\"monotone\"",
+   "ReleaseFirst": "FALSE",
+   "RetryFreshLeaf": "TRUE",
+   "MaxRequests": 4
+  },
+  "invariants": [
+   "TypeOK",
+   "OneTimeUse",
+   "AuthBinding"
+  ],
+  "expected": "holds"
+ },
+ "PR_Safe_A_M_FreshRetry": {
+  "constants": {
+   "Agents": "{a1, a2}",
+   "NumNonces": 2,
+   "K": 2,
+   "Contents": "{c1, c2}",
+   "MaxFee": 2,
+   "Profile": "\"M\"",
+   "Signer": "\"Safe\"",
+   "Strategy": "\"A\"",
+   "AllowReplace": "TRUE",
+   "MaxReorgs": 1,
+   "RestoreMode": "\"monotone\"",
+   "ReleaseFirst": "FALSE",
+   "RetryFreshLeaf": "TRUE",
+   "MaxRequests": 4
+  },
+  "invariants": [
+   "TypeOK",
+   "OneTimeUse",
+   "AuthBinding"
+  ],
+  "expected": "holds"
+ },
+ "PR_Canary_SwapIncluded_FreshRetry": {
+  "constants": {
+   "Agents": "{a1, a2}",
+   "NumNonces": 2,
+   "K": 2,
+   "Contents": "{c1}",
+   "MaxFee": 1,
+   "Profile": "\"M\"",
+   "Signer": "\"Safe\"",
+   "Strategy": "\"A\"",
+   "AllowReplace": "TRUE",
+   "MaxReorgs": 0,
+   "RestoreMode": "\"none\"",
+   "ReleaseFirst": "FALSE",
+   "RetryFreshLeaf": "TRUE",
+   "MaxRequests": 4
+  },
+  "invariants": [
+   "NoSwapIncluded"
+  ],
+  "expected": "VIOLATED: NoSwapIncluded"
+ },
+ "PR_Safe_A_74_Large": {
+  "constants": {
+   "Agents": "{a1, a2}",
+   "NumNonces": 3,
+   "K": 2,
+   "Contents": "{c1, c2}",
+   "MaxFee": 2,
+   "Profile": "\"74\"",
+   "Signer": "\"Safe\"",
+   "Strategy": "\"A\"",
+   "AllowReplace": "TRUE",
+   "MaxReorgs": 2,
+   "RestoreMode": "\"monotone\"",
+   "ReleaseFirst": "FALSE",
+   "RetryFreshLeaf": "TRUE",
+   "MaxRequests": 6
+  },
+  "invariants": [
+   "TypeOK",
+   "OneTimeUse",
+   "AuthBinding"
+  ],
+  "expected": "holds"
+ },
+ "PR_Safe_B_M_Large": {
+  "constants": {
+   "Agents": "{a1, a2}",
+   "NumNonces": 3,
+   "K": 2,
+   "Contents": "{c1, c2}",
+   "MaxFee": 2,
+   "Profile": "\"M\"",
+   "Signer": "\"Safe\"",
+   "Strategy": "\"B\"",
+   "AllowReplace": "TRUE",
+   "MaxReorgs": 2,
+   "RestoreMode": "\"monotone\"",
+   "ReleaseFirst": "FALSE",
+   "RetryFreshLeaf": "TRUE",
+   "MaxRequests": 6
+  },
+  "invariants": [
+   "TypeOK",
+   "OneTimeUse",
+   "AuthBinding"
+  ],
+  "expected": "holds"
+ },
+ "PR_Bug_ReleaseFirst": {
+  "constants": {
+   "Agents": "{a1, a2}",
+   "NumNonces": 2,
+   "K": 2,
+   "Contents": "{c1, c2}",
+   "MaxFee": 1,
+   "Profile": "\"M\"",
+   "Signer": "\"Safe\"",
+   "Strategy": "\"A\"",
+   "AllowReplace": "TRUE",
+   "MaxReorgs": 0,
+   "RestoreMode": "\"none\"",
+   "ReleaseFirst": "TRUE",
+   "RetryFreshLeaf": "FALSE",
+   "MaxRequests": 4
+  },
+  "invariants": [
+   "OneTimeUse"
+  ],
+  "expected": "VIOLATED: OneTimeUse"
+ },
+ "PR_Bug_NaiveRestore": {
+  "constants": {
+   "Agents": "{a1, a2}",
+   "NumNonces": 2,
+   "K": 2,
+   "Contents": "{c1, c2}",
+   "MaxFee": 1,
+   "Profile": "\"M\"",
+   "Signer": "\"Safe\"",
+   "Strategy": "\"A\"",
+   "AllowReplace": "TRUE",
+   "MaxReorgs": 0,
+   "RestoreMode": "\"naive\"",
+   "ReleaseFirst": "FALSE",
+   "RetryFreshLeaf": "FALSE",
+   "MaxRequests": 4
+  },
+  "invariants": [
+   "OneTimeUse"
+  ],
+  "expected": "VIOLATED: OneTimeUse"
+ },
+ "PR_Rpc_A_M": {
+  "constants": {
+   "Agents": "{a1, a2}",
+   "NumNonces": 2,
+   "K": 2,
+   "Contents": "{c1, c2}",
+   "MaxFee": 1,
+   "Profile": "\"M\"",
+   "Signer": "\"Rpc\"",
+   "Strategy": "\"A\"",
+   "AllowReplace": "FALSE",
+   "MaxReorgs": 0,
+   "RestoreMode": "\"none\"",
+   "ReleaseFirst": "FALSE",
+   "RetryFreshLeaf": "FALSE",
+   "MaxRequests": 4
+  },
+  "invariants": [
+   "OneTimeUse"
+  ],
+  "expected": "VIOLATED: OneTimeUse"
+ },
+ "PR_Rpc_A_74": {
+  "constants": {
+   "Agents": "{a1, a2}",
+   "NumNonces": 2,
+   "K": 2,
+   "Contents": "{c1, c2}",
+   "MaxFee": 1,
+   "Profile": "\"74\"",
+   "Signer": "\"Rpc\"",
+   "Strategy": "\"A\"",
+   "AllowReplace": "FALSE",
+   "MaxReorgs": 0,
+   "RestoreMode": "\"none\"",
+   "ReleaseFirst": "FALSE",
+   "RetryFreshLeaf": "FALSE",
+   "MaxRequests": 4
+  },
+  "invariants": [
+   "OneTimeUse"
+  ],
+  "expected": "VIOLATED: OneTimeUse"
+ },
+ "PR_Rpc_B_74": {
+  "constants": {
+   "Agents": "{a1, a2}",
+   "NumNonces": 2,
+   "K": 2,
+   "Contents": "{c1, c2}",
+   "MaxFee": 1,
+   "Profile": "\"74\"",
+   "Signer": "\"Rpc\"",
+   "Strategy": "\"B\"",
+   "AllowReplace": "FALSE",
+   "MaxReorgs": 0,
+   "RestoreMode": "\"none\"",
+   "ReleaseFirst": "FALSE",
+   "RetryFreshLeaf": "FALSE",
+   "MaxRequests": 4
+  },
+  "invariants": [
+   "OneTimeUse"
+  ],
+  "expected": "VIOLATED: OneTimeUse"
+ },
+ "PR_Infer_Payload_M": {
+  "constants": {
+   "Agents": "{a1, a2}",
+   "NumNonces": 2,
+   "K": 2,
+   "Contents": "{c1}",
+   "MaxFee": 1,
+   "Profile": "\"M\"",
+   "Signer": "\"Rpc\"",
+   "Strategy": "\"A\"",
+   "AllowReplace": "TRUE",
+   "MaxReorgs": 0,
+   "RestoreMode": "\"none\"",
+   "ReleaseFirst": "FALSE",
+   "RetryFreshLeaf": "FALSE",
+   "MaxRequests": 4
+  },
+  "invariants": [
+   "PayloadInference"
+  ],
+  "expected": "VIOLATED: PayloadInference"
+ },
+ "PR_Infer_Payload_74": {
+  "constants": {
+   "Agents": "{a1, a2}",
+   "NumNonces": 2,
+   "K": 2,
+   "Contents": "{c1}",
+   "MaxFee": 1,
+   "Profile": "\"74\"",
+   "Signer": "\"Rpc\"",
+   "Strategy": "\"A\"",
+   "AllowReplace": "TRUE",
+   "MaxReorgs": 0,
+   "RestoreMode": "\"none\"",
+   "ReleaseFirst": "FALSE",
+   "RetryFreshLeaf": "FALSE",
+   "MaxRequests": 4
+  },
+  "invariants": [
+   "PayloadInference"
+  ],
+  "expected": "holds"
+ },
+ "PR_Infer_Proof_M": {
+  "constants": {
+   "Agents": "{a1, a2}",
+   "NumNonces": 2,
+   "K": 2,
+   "Contents": "{c1}",
+   "MaxFee": 1,
+   "Profile": "\"M\"",
+   "Signer": "\"Rpc\"",
+   "Strategy": "\"A\"",
+   "AllowReplace": "TRUE",
+   "MaxReorgs": 0,
+   "RestoreMode": "\"none\"",
+   "ReleaseFirst": "FALSE",
+   "RetryFreshLeaf": "FALSE",
+   "MaxRequests": 4
+  },
+  "invariants": [
+   "ProofInference"
+  ],
+  "expected": "holds"
+ },
+ "PR_Infer_Proof_74": {
+  "constants": {
+   "Agents": "{a1, a2}",
+   "NumNonces": 2,
+   "K": 2,
+   "Contents": "{c1}",
+   "MaxFee": 1,
+   "Profile": "\"74\"",
+   "Signer": "\"Rpc\"",
+   "Strategy": "\"A\"",
+   "AllowReplace": "TRUE",
+   "MaxReorgs": 0,
+   "RestoreMode": "\"none\"",
+   "ReleaseFirst": "FALSE",
+   "RetryFreshLeaf": "FALSE",
+   "MaxRequests": 4
+  },
+  "invariants": [
+   "ProofInference"
+  ],
+  "expected": "VIOLATED: ProofInference"
+ },
+ "PR_Infer_Payload_M_NoReplace": {
+  "constants": {
+   "Agents": "{a1, a2}",
+   "NumNonces": 2,
+   "K": 2,
+   "Contents": "{c1}",
+   "MaxFee": 1,
+   "Profile": "\"M\"",
+   "Signer": "\"Rpc\"",
+   "Strategy": "\"A\"",
+   "AllowReplace": "FALSE",
+   "MaxReorgs": 0,
+   "RestoreMode": "\"none\"",
+   "ReleaseFirst": "FALSE",
+   "RetryFreshLeaf": "FALSE",
+   "MaxRequests": 4
+  },
+  "invariants": [
+   "PayloadInference"
+  ],
+  "expected": "holds"
+ },
+ "PR_Infer_Proof_74_NoReplace": {
+  "constants": {
+   "Agents": "{a1, a2}",
+   "NumNonces": 2,
+   "K": 2,
+   "Contents": "{c1}",
+   "MaxFee": 1,
+   "Profile": "\"74\"",
+   "Signer": "\"Rpc\"",
+   "Strategy": "\"A\"",
+   "AllowReplace": "FALSE",
+   "MaxReorgs": 0,
+   "RestoreMode": "\"none\"",
+   "ReleaseFirst": "FALSE",
+   "RetryFreshLeaf": "FALSE",
+   "MaxRequests": 4
+  },
+  "invariants": [
+   "ProofInference"
+  ],
+  "expected": "holds"
+ },
+ "PR_Canary_SwapIncluded": {
+  "constants": {
+   "Agents": "{a1, a2}",
+   "NumNonces": 2,
+   "K": 2,
+   "Contents": "{c1, c2}",
+   "MaxFee": 1,
+   "Profile": "\"M\"",
+   "Signer": "\"Safe\"",
+   "Strategy": "\"A\"",
+   "AllowReplace": "TRUE",
+   "MaxReorgs": 0,
+   "RestoreMode": "\"none\"",
+   "ReleaseFirst": "FALSE",
+   "RetryFreshLeaf": "FALSE",
+   "MaxRequests": 4
+  },
+  "invariants": [
+   "NoSwapIncluded"
+  ],
+  "expected": "VIOLATED: NoSwapIncluded"
+ },
+ "PR_Canary_SwapIncluded_Rpc": {
+  "constants": {
+   "Agents": "{a1, a2}",
+   "NumNonces": 2,
+   "K": 2,
+   "Contents": "{c1}",
+   "MaxFee": 1,
+   "Profile": "\"M\"",
+   "Signer": "\"Rpc\"",
+   "Strategy": "\"A\"",
+   "AllowReplace": "TRUE",
+   "MaxReorgs": 0,
+   "RestoreMode": "\"none\"",
+   "ReleaseFirst": "FALSE",
+   "RetryFreshLeaf": "FALSE",
+   "MaxRequests": 4
+  },
+  "invariants": [
+   "NoSwapIncluded"
+  ],
+  "expected": "VIOLATED: NoSwapIncluded"
+ },
+ "PR_Canary_Exhaust_A": {
+  "constants": {
+   "Agents": "{a1, a2}",
+   "NumNonces": 2,
+   "K": 2,
+   "Contents": "{c1}",
+   "MaxFee": 3,
+   "Profile": "\"M\"",
+   "Signer": "\"Safe\"",
+   "Strategy": "\"A\"",
+   "AllowReplace": "TRUE",
+   "MaxReorgs": 0,
+   "RestoreMode": "\"none\"",
+   "ReleaseFirst": "FALSE",
+   "RetryFreshLeaf": "FALSE",
+   "MaxRequests": 4
+  },
+  "invariants": [
+   "NoExhaustion"
+  ],
+  "expected": "VIOLATED: NoExhaustion"
+ },
+ "PR_Exhaust_B": {
+  "constants": {
+   "Agents": "{a1, a2}",
+   "NumNonces": 2,
+   "K": 2,
+   "Contents": "{c1}",
+   "MaxFee": 3,
+   "Profile": "\"M\"",
+   "Signer": "\"Safe\"",
+   "Strategy": "\"B\"",
+   "AllowReplace": "TRUE",
+   "MaxReorgs": 0,
+   "RestoreMode": "\"none\"",
+   "ReleaseFirst": "FALSE",
+   "RetryFreshLeaf": "FALSE",
+   "MaxRequests": 4
+  },
+  "invariants": [
+   "NoExhaustion"
+  ],
+  "expected": "holds"
+ }
+}

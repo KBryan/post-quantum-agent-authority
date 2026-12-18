@@ -169,3 +169,18 @@ imported (`claim-z-profile.json`) and runs cross-profile controls, so a run on t
 
 Not measured here: #12966 (intrinsic 9,000) and #12617 (calldata out of `MAX_VERIFY_GAS`), which
 master also has. #4209 implements neither. Their effect is in Stage 6.
+
+## Stage 5: TLA+ (`tla/ProofReplacement.tla`)
+
+The full write-up is in `phase9-proof-replacement.md` §5 and `tla/README.md` §23. Raw output is in `tla/results/PR_*.out`;
+the summary is in `tla/results/PR_SUMMARY.md`. There are 24 configurations.
+
+- **Matched their expectations:** 19.
+- **Expectations were wrong:** 3, kept as written:
+  - The Safe swap canary holds. The Safe signer never makes a second proof of a message.
+  - Both no-replacement inference controls fail. A weakened signer's own retries act as the relayer.
+- **Hit the 30-minute budget:** 2 (`_Large`). No violation was found in 54 M and 58 M distinct states. These runs are incomplete.
+
+The configurations added after the first run (the fresh-retry, Rpc canary and `_Large` configurations) had their expectations
+written before they ran. The model fix found during the run: RpcObserve's outer UNCHANGED listed `wrongMiss`, which its miss
+branch assigns. TLC warned about it, and the first PR_Rpc_A_M output was discarded and re-run.
