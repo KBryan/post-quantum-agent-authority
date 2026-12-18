@@ -1,0 +1,26 @@
+{
+ "H5/W2": {
+  "key": "H5/W2",
+  "leaf": 8,
+  "D": "4a1a8044a9d64c37a2981d3293c73aeb41ec57ce918e07e7e1f7a955665e136d",
+  "both_verify": true,
+  "signatures_differ": true,
+  "chains": 133,
+  "chains_revealed_lower_than_one_signature": 100,
+  "p_clear_estimate": 0.0
+ },
+ "H5/W8": {
+  "key": "H5/W8",
+  "leaf": 8,
+  "D": "fb8184ddca9d7f5abe37c61c00053da8b7825b8151f1175f58e5232cf93f6aa1",
+  "both_verify": true,
+  "signatures_differ": true,
+  "chains": 34,
+  "chains_revealed_lower_than_one_signature": 34,
+  "p_clear_estimate": 0.0,
+  "forgery_target": "same nonce, recipient changed, value 7",
+  "trials": 20000000,
+  "found": false
+ },
+ "note": "PQAA derives C from (SEED, q) (spec 3.3), so its re-sign of the same D at the same leaf is identical bytes (case 2b) and this pair cannot arise from the PQAA signer."
+}
