@@ -200,7 +200,7 @@ fn opening_commands<'a>(
         vec!["reserve", "--dir", plain],
         vec!["sign", "--dir", plain, "--leaf", "0", "--digest", DIGEST],
         vec!["sync", "--dir", plain, "--max-used-nonce", "0"],
-        vec!["frame-sign", "--dir", frame, "--nonce", "0", "--sig-hash", DIGEST],
+        vec!["frame-sign", "--dir", frame, "--nonce", "1", "--sig-hash", DIGEST],
         vec![
             "frame-sign",
             "--dir",
@@ -223,7 +223,9 @@ fn cli_every_opening_command_refuses_then_accepts_the_opt_in() {
     let (plain, frame, rec) = (tmp.path().join("p"), tmp.path().join("f"), tmp.path().join("r"));
     let (ps, fs, rs) = (plain.to_str().unwrap(), frame.to_str().unwrap(), rec.to_str().unwrap());
     let rot = rotation_file(tmp.path());
-    for (d, extra) in [(ps, &[][..]), (fs, &["--frame-k", "4"]), (rs, &["--recovery"])] {
+    for (d, extra) in
+        [(ps, &[][..]), (fs, &["--frame-k", "4", "--frame-n0", "1"]), (rs, &["--recovery"])]
+    {
         let mut args = vec!["keygen", "--dir", d, "--lms", "H5", "--ots", "W2"];
         args.extend_from_slice(extra);
         args.push("--insecure-no-witness");

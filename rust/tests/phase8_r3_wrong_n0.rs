@@ -98,7 +98,16 @@ impl Key {
         t[24..].copy_from_slice(&n0.to_be_bytes());
         let topic = pqaa_signer::frame::rotated_topic();
         json!({"address": address, "topics": [h(&topic), h(&t), h(&[0u8; 32])],
-               "data": h(&[self.word, self.root].concat()), "removed": false})
+               "data": h(&[self.word, self.root].concat()), "removed": false,
+               "blockNumber": "0x64", "blockHash": h(&[0xbb; 32])})
+    }
+
+    /// `sign` with a log from a final block (review finding R14, `phase8_r14_r17.rs`).
+    fn sign_final(&self, extra: &[&str]) -> (i32, Value) {
+        let b = self.file("block.json", &json!({"number": "0x64", "hash": h(&[0xbb; 32])}));
+        let mut a = extra.to_vec();
+        a.extend_from_slice(&["--rotation-block", &b, "--finalized-block", "100"]);
+        self.sign(&a)
     }
 }
 
@@ -121,7 +130,7 @@ fn r3_n0_never_binds_the_log_does() {
         "--n0 does not bind",
     );
     let log = k.file("log.json", &k.log(ACCOUNT, 6));
-    let (rc, v) = k.sign(&["--tx", &tx6, "--rotated-log", &log]);
+    let (rc, v) = k.sign_final(&["--tx", &tx6, "--rotated-log", &log]);
     assert_eq!((rc, v["n0"].as_u64(), v["leaf"].as_u64()), (0, Some(6), Some(0)), "{v}");
     // Bound: --n0 is a check again, and so is the log.
     refused(k.sign(&["--tx", &k.tx(7, 1), "--n0", "5"]), "n0 mismatch");
@@ -140,7 +149,7 @@ fn r3_a_receipt_binds() {
     let unrelated = json!({"address": ACCOUNT, "topics": [h(&[7; 32])], "data": "0x"});
     let receipt = json!({"status": "0x1", "logs": [unrelated, k.log(ACCOUNT, 3)]});
     let r = k.file("receipt.json", &receipt);
-    let (rc, v) = k.sign(&["--tx", &k.tx(3, 1), "--rotated-log", &r]);
+    let (rc, v) = k.sign_final(&["--tx", &k.tx(3, 1), "--rotated-log", &r]);
     assert_eq!((rc, v["n0"].as_u64(), v["leaf"].as_u64()), (0, Some(3), Some(0)), "{v}");
 }
 
@@ -195,7 +204,7 @@ fn r3_rotated_log_refusals_use_no_leaf() {
     refused(k.sign(&["--tx", &tx, "--rotated-log", &f, "--n0", "6"]), "not both");
     // Without either, an unbound key refuses and names --rotated-log.
     refused(k.sign(&["--tx", &tx]), "--rotated-log");
-    let (rc, v) = k.sign(&["--tx", &tx, "--rotated-log", &f]);
+    let (rc, v) = k.sign_final(&["--tx", &tx, "--rotated-log", &f]);
     assert_eq!((rc, v["n0"].as_u64(), v["leaf"].as_u64()), (0, Some(6), Some(0)), "{v}");
 }
 

@@ -132,8 +132,8 @@ fn r1_check_rotation_refuses_what_the_account_rejects() {
         }
         *counts.entry(cat.to_string()).or_insert(0) += 1;
     }
-    assert_eq!(counts["reject"], 21);
-    assert_eq!(counts["accept"], 5);
+    assert_eq!(counts["reject"], 31);
+    assert_eq!(counts["accept"], 9);
 }
 
 /// R1 through the CLI: the rotations are refused, and no leaf is used; a rotation the account
