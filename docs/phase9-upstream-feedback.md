@@ -4,7 +4,8 @@ Stage 8. The owner decides whether and when to post.
 
 - **#12845:** posted on the owner's instruction on 2026-12-19 at 01:39 UTC as
   [issuecomment-7858569262](https://github.com/ethereum/EIPs/pull/12845#issuecomment-7858569262).
-  The text is in §2a.
+  The text is in §2a. Etan answered, and a second comment was posted on the owner's instruction at 2026-12-19T20:38:20Z as
+  [issuecomment-7874316317](https://github.com/ethereum/EIPs/pull/12845#issuecomment-7874316317). The text is in §6.
 - **#12974:** the draft (§3) is held and has not been posted.
 - **#12991:** posted on the owner's instruction at 2026-12-19T18:39:56Z as
   [issuecomment-7872630867](https://github.com/ethereum/EIPs/pull/12991#issuecomment-7872630867). The text is in §5.
@@ -235,3 +236,26 @@ If it's better left for later, a short note in the mempool section would help wa
 - The comment offers to test the narrower payer rule. That is open work if the authors ask for it.
 - Not mentioned: LMS through a contract verifier would be excluded too, which the draft intends; and our accounts refuse
   plain transfers, which is our design.
+
+## 6. Second comment as posted on EIPs #12845
+
+Posted 2026-12-19T20:38:20Z by KBryan: [issuecomment-7874316317](https://github.com/ethereum/EIPs/pull/12845#issuecomment-7874316317),
+against head `0bbcebe8`. It answers [Etan's reply](https://github.com/ethereum/EIPs/pull/12845#issuecomment-7873918120)
+to our three questions, which also asked for feedback on the SSZ types.
+
+```markdown
+Thanks, this helps a lot. With the hash covering only the payload, swapping a proof no longer makes a transaction look like it went missing. That was our main worry.
+
+We ran our own code against the new vectors at `0bbcebe8`, including the `partial` one, and everything matches.
+
+One small thing on lookup misses: the nonce may also have been used by a different transaction. That's the case a wallet has to watch for.
+
+On the types, I like having the proofs next to the payload. You can drop or swap one without touching what was signed.
+
+The bit I wasn't sure about is the proof length sitting at the end of `data`, after the claim. Anyone who wants to prove which key was used has to parse `data` to find it. Would a separate proof frame type be cleaner, with the verifier, key, message and proof length as their own fields? You may have already tried that and dropped it for a reason. It could also wait, since the union leaves room to add it later.
+```
+
+**Notes:**
+- "Everything matches" means the transaction vectors: roots, hashes, resolved claims and the `partial` vector. The
+  receipt root was not checked.
+- The separate proof frame type is a question, not a request. An earlier head of the PR had one.

@@ -56,6 +56,10 @@ only. It uses no EELS and no remerkleable; no remerkleable release has the 40-by
 | RLP-74 | the same file @ #12974 `8fa14ad8` | 48 | **48** |
 | SSZ-45 | the same file @ #12845 `63e36f07` (incl. raw serialization, partial reconstruction) | 90 | **90** |
 
+A later head of #12845, `0bbcebe8` (2026-12-19), was checked the same way: 97 of 97 fields
+(`--profile SSZ-45R`, `frame/results/phase9-identity-12845-0bbcebe8/`). It hashes only the payload into the transaction
+hash. The matrix in §3 was not re-run for it.
+
 Output: `frame/results/phase9-identity/upstream-crosscheck.csv`. In addition, every RLP transaction
 built in §3 has txid's signature hash asserted equal to EELS's.
 
