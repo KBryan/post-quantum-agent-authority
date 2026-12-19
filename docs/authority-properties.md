@@ -521,6 +521,22 @@ AP7_S == \A d : \A i \in 1 .. Len(chain[d]) : LET tx == chain[d][i] IN
 - `fees`: `max_fee`, `max_priority_fee_per_gas`;
 - `blob_versioned_hashes`.
 
+**`Commit_A` on EIP-8141 master `d2bd6d42`** (merged, 2026-12-18) [SPEC]. The canonical signature hash is
+
+```
+elided   = tx with each proof frame's data replaced by [claim, len(proof)]
+sig_hash = shake256(FRAME_TX_TYPE ‖ rlp(elided), 40);  its 32-byte form is the first 32 bytes
+```
+
+It covers `chain_id`, `nonce_keys` (required to be empty), `nonce`, `sender`, every frame, `fees` and
+`blob_versioned_hashes`. For a proof frame it covers the verifier, the claim and the proof's length,
+but not the proof's bytes. No frame can read a proof, so the S1 limit has no counterpart here either.
+An account cannot read the hash (#12958 removed it from `TXPARAM`); it tests a claim whose zero `msg`
+of 32 or 40 bytes stands for it. The binding rests on the collision resistance of SHAKE256 at that
+output length, not on A-KECCAK: 160 bits for the 40-byte form, 128 for the 32-byte form. The claim
+accounts of Phase 9 were tested against this rule ([phase9-measurements.md](phase9-measurements.md)). The accounts behind the
+AP7 evidence still use `dc5d5fa6`, so the definition above stands for them.
+
 **`Commit_A` under the SSZ signature hash (SPEC only: EIPs PR #12845, open as of 2026-12-09, head `2e99e895`).** The definition above is what the evidence tests, and it stays the definition until the accounts are rebuilt on a later revision. Three later changes alter it. Since `dc5d5fa6`, EIP-8141 has replaced signature entries with proof frames (`7188434f`), removed `PROOF_COMMIT_FLAG` (`6eb8de50`) and reserved `nonce_keys` (`d44d2fd4`). If #12845 is merged, the canonical signature hash becomes the [EIP-6493](https://eips.ethereum.org/EIPS/eip-6493) SSZ signature hash of the transaction payload, with `Hasher.sha256`: standard SSZ, tree-hashed with SHA-256 (`7a7ed504` on the PR branch; earlier heads used Keccak-256 and a `0x81` prefix):
 
 ```
@@ -539,6 +555,18 @@ Here `tx.payload` holds every field except the proofs, which are a list beside i
 - `blob_versioned_hashes`.
 
 Not committed: the bytes of each proof, only its length. This replaces the elision of empty-`msg` signature entries above. No frame can read a proof, so the S1 limit has no counterpart: an uncommitted proof cannot reach execution. Because each frame type has its own selector, an empty target and an explicit `tx.sender` are different commitments. The binding no longer rests on A-KECCAK. It rests on the collision resistance of SHA-256, as a Merkle tree and in the signing hash. A-HASH assumes only SHA-256 second-preimage resistance, so this would be a new assumption, the one the consensus layer's signing roots already make. EIP-8141 under #12845 never signs a root on its own: the signature hash appends the domain, and the transaction hash prefixes `FRAME_TX_TYPE` and is the only Keccak-256 step. None of this has been implemented or tested here.
+
+*Update, 2026-12-19.* #12845 is still open. At head `28729d6a` it uses `Hasher.shake256_320` throughout,
+so the two formulas above are superseded by
+
+```
+sig_hash = shake256(0x81 ‖ hash_tree_root(tx.payload) ‖ DOMAIN_FRAME_TX ‖ 0^36, 40)
+tx_hash  = keccak(FRAME_TX_TYPE ‖ hash_tree_root(tx))
+```
+
+with 40-byte roots. The fields covered are the same. The assumption becomes SHAKE256/320 collision
+resistance instead of SHA-256's. `frame/txid.py` reproduces all 90 fields of its vectors [TEST]; no account has been
+built on it.
 
 **`Commit_B`: strategy B, the digest of `frame/STRATEGY_B.md` v1.** It covers:
 

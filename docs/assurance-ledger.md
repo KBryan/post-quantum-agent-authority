@@ -115,6 +115,9 @@ As of 2026-12-09 master is `8f987970`: `1f9cc159` specifies leanSPHINCS by its l
 (verifier-defined claims) was merged, then reverted pending review. Neither touches a row here.
 As of 2026-12-13 master is `2a8d5a46`: `4ac9c0fd` (frame-byte floor) and `2a8d5a46` (leanSPHINCS at
 21,200 gas with a 5,682-byte proof) touch no row either.
+As of 2026-12-19 master is `d2bd6d42`: a 40-byte SHAKE256 signature hash, a new claim format, no signature hash in
+`TXPARAM`, and an intrinsic cost of 9,000 ([research-baseline.md](research-baseline.md) §7). No status in this table changes, because
+its evidence stays at `dc5d5fa6`. The evidence on the new rules is in the Phase 9 rows below.
 
 The frame accounts do not run on these revisions as written, and no evidence here was produced on them. No status
 changes. One assumption is added, A-NONCE ([threat-model.md](threat-model.md) §3, T16): each nonce value is
