@@ -1,4 +1,4 @@
-# Phase 9: upstream feedback (#12845 posted; #12974 draft held)
+# Phase 9: upstream feedback (#12845 posted; #12974 and #12991 drafts not posted)
 
 Stage 8. The owner decides whether and when to post.
 
@@ -6,6 +6,7 @@ Stage 8. The owner decides whether and when to post.
   [issuecomment-7858569262](https://github.com/ethereum/EIPs/pull/12845#issuecomment-7858569262).
   The text is in §2a.
 - **#12974:** the draft (§3) is held and has not been posted.
+- **#12991:** the draft (§5, written 2026-12-19) has not been posted.
 
 No pull request was opened upstream, and no contributor was contacted by any other route.
 
@@ -205,3 +206,36 @@ About 180 words.
 4. **Leave out** "first", "novel" or any priority claim, and any security claim stronger than the
    labels in [`assurance-ledger.md`](assurance-ledger.md) §8a.
 5. **No tool or AI attribution** in the comment (repository rule).
+
+## 5. Draft comment for EIPs #12991 (not posted)
+
+Written 2026-12-19 against head `4e6d4ef7`, a draft by lightclient with no comments. The evidence links are pinned to
+`2134c16`, which is on `main`. Unlike #12974, this one is useful while the PR is a draft, because it is about the scope being decided.
+
+```markdown
+One case to weigh against dropping sponsored transactions: **recovering an account whose key was stolen and whose balance is gone.**
+
+Our account keeps a second, recovery key that can only replace the everyday key. If the everyday key leaks, the thief can empty the account in one transaction, and the account can then no longer pay for its own key change. Sending it ETH first doesn't fix that in general: the thief holds the same key and can race to spend it. (Our account refuses plain transfers anyway, which is our own choice.) So the recovery key approves execution and someone else approves payment: `[only_verify, pay, rotate]`.
+
+We ran this on EELS and Nethermind, on the revision before proof frames (`dc5d5fa6`):
+- With a zero balance, the key change without a sponsor is rejected.
+- With an ordinary EOA as sponsor, it is included on both clients, and Nethermind's pool accepts it.
+
+([cases](https://github.com/KBryan/post-quantum-agent-authority/blob/2134c161982610f164a743ec495cb6b9793727cc/frame/ROTATION.md), [EELS results](https://github.com/KBryan/post-quantum-agent-authority/blob/2134c161982610f164a743ec495cb6b9793727cc/frame/results/eels-rotation.csv), [Nethermind pool results](https://github.com/KBryan/post-quantum-agent-authority/blob/2134c161982610f164a743ec495cb6b9793727cc/frame/results/nethermind/sponsor-cap.json))
+
+Under this draft that transaction stays valid but has to reach a builder privately, at the moment the owner is racing a thief.
+
+I understand the reason for the rule: a shared payer can invalidate many senders' transactions. Would a narrower shape keep that property?
+- the payer is an account without code, approving through the default code with a claim checked by a protocol verifier;
+- each payer backs at most one pending transaction, and that uses up the payer's own slot as a sender.
+
+One balance change would then still invalidate at most one pending transaction. We haven't built or tested this rule.
+
+If sponsorship stays out for day one, could the Public mempool scope section name recovery of a drained account as a known consequence? Wallet authors could then plan a private route before they need it.
+```
+
+**Left out on purpose:**
+- LMS through a contract verifier would be excluded too. The draft intends that, and leanSPHINCS covers most users.
+- The expiry frame. Our accounts refuse a rotation with an expiry at the front (review finding R19), which is our design.
+
+**Before posting:** re-read the head and the thread, and check that the draft still excludes separate payment approvals.

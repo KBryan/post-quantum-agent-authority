@@ -64,7 +64,7 @@ Two more changes since then:
   standard profile and **32,610,000** for the automated profile (it said 2^30 before). The same
   commit removes the P-256 protocol verifier. §3 uses these figures.
 
-**Update, 2026-12-19.** Master is `d2bd6d42`. Since `2a8d5a46`:
+**Update, 2026-12-19.** Master is `cb3cde07`. Since `2a8d5a46`:
 - `17e50434` (#12931): the signature hash is 40 bytes, and a claim is `k || m || key || msg` with a
   key and a message of 32 to 64 bytes each. The leanSPHINCS claim key is the 36-byte public key
   itself, no longer its Keccak-256 hash. `HASCLAIM` reads the claim from memory.
@@ -76,6 +76,8 @@ Two more changes since then:
   the rest].
 - `d2bd6d42` (#12617): frame-data cost is stated to be outside `MAX_VERIFY_GAS`, which is how we
   already counted it. `c1574728` (#12946) bans `SELFDESTRUCT`.
+- `cb3cde07` (#12919): the calldata floor prices a protocol verifier's proof bytes at 48 gas, not 64. A contract
+  verifier's proof, such as ours, stays at 64. This narrows LMS's cost advantage over leanSPHINCS (§3).
 
 `PqaaProofAccount` and `LmsProofVerifier` (below) do not run on `17e50434` or later as written. New
 claim accounts do, and were measured on EELS and Nethermind PR builds
@@ -86,6 +88,10 @@ signing gets 61–99.9% of W2 signatures in, and none at W4 or W8 [ARITH on TEST
 Each statement in this brief names the revision it was checked at: the signature-list results
 `dc5d5fa6`, the proof-frame results `d44d2fd4` and the `4ac9c0fd` floor, the leanSPHINCS figures
 `2a8d5a46`. Open EIPs pull requests would change parts of it, among them:
+- #12991 (a draft, head `4e6d4ef7`, opened 2026-12-19), which limits the public mempool to transactions whose
+  sender approves execution and payment in one frame, with proofs only from protocol verifiers. Two parts of
+  this work would then be valid in a block but not publicly propagated: LMS checked by a contract verifier, at any
+  `MAX_VERIFY_GAS`, and a sponsored rotation, which a drained account needs (§7, question 6);
 - #12882, which resubmitted #12867. It has since been rewritten (head `74a131cd`, a draft): claims
   stay as on master, and the transaction hash no longer depends on proof bytes. It therefore no
   longer bears on our question 2 (§7), but on transaction identity, as #12974 does
@@ -223,7 +229,14 @@ Our H10/W4 transactions cost 265k on proof frames at the 99.99th-percentile decl
 without the `4ac9c0fd` floor, against 322k–324k for H10/W2 [TEST, EELS]; the proof frame charges
 its declared limit, not the gas used (`frame/README.md`). At `dc5d5fa6` they cost 184k–236k
 [TEST]. So H10/W4 is about 1.45× cheaper than a leanSPHINCS transfer (385,056 / 265,443) [ARITH
-from TEST]; against the `1f9cc159` floor of about 517k–521k it was about 2×. That holds only where H10/W4 is admitted:
+from TEST]; against the `1f9cc159` floor of about 517k–521k it was about 2×.
+
+**On master (`cb3cde07`) the gap is smaller.** #12919 brings the leanSPHINCS transfer to **289,800 gas**, and the 68-byte
+call to 294,280. H10/W4 costs 262,443 at the 99.99th-percentile limit, so it is **1.10× cheaper**. A wallet that counts
+chain hashes before signing and declares the exact limit pays 210,041–238,903, which is 1.21–1.38× cheaper
+[ARITH on TEST: `frame/phase9_floor_12919.py`; no EELS revision we have runs #12919].
+
+Either way, that holds only where H10/W4 is admitted:
 its prefix (about 203k at p99.99) does not fit `MAX_VERIFY_GAS` = 100,000, and a leanSPHINCS
 prefix (27,300 in our run) does. Cost aside, statelessness is the property that decides it:
 for an account that can use leanSPHINCS, we do not claim LMS is the better choice.
@@ -507,14 +520,19 @@ Paths are in the PQAA repository.
    100,000 where an LMS set fits only at W2, and then only most of the time unless the wallet
    re-rolls a message that misses before signing it (§2, §3). Post #206 puts the case for W4 at
    300k: W4 is the cheapest LMS setting, its sends cost about 25% less gas than a leanSPHINCS send,
-   whose calldata floor sets its price, and it never fits 100,000.
+   whose calldata floor sets its price, and it never fits 100,000. Two changes since then weaken that case: #12919
+   cuts the leanSPHINCS floor (§3), and under the open #12991 no contract verifier is publicly propagated,
+   whatever the limit.
 5. **Recovery races (G5).** We stopped a race from costing recovery leaves by signing a
    digest without the nonce or the fees (§5.2). The race itself remains: the holder of the old
    key can still delay a rotation by taking nonces first. Is there an expected way for a
    recovery transaction to avoid that, other than sending it privately to a builder?
 6. **Sponsors.** At `dc5d5fa6`, Nethermind's pool refused contract sponsors that read their
    own state, and held one pending transaction per contract paymaster (`frame/ROTATION.md`,
-   "Choosing a sponsor"). Is that the intended policy across clients?
+   "Choosing a sponsor"). Is that the intended policy across clients? The draft #12991 would
+   answer it: no sponsor at all in the public mempool. That leaves a drained account no public way
+   to rotate its key. Could one payer without code, with one pending transaction, be admitted
+   for that case? ([phase9-upstream-feedback.md](phase9-upstream-feedback.md) §5)
 
 ## Appendix: questions for key-management readers
 
