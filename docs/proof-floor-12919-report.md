@@ -27,9 +27,21 @@ calculated; [SPEC] read in the EIP; [REASONED] argued, not tested. Earlier bench
 - The commit we were asked to review, `80b7bf10`, **did not introduce the constant and is not on `master`**. #12845
   is open. The constant itself is merged.
 - The first drafts of #12919 used 44. #12973, an alternative with the same 48, was closed.
-- The gas rule is the same in both versions, but not the byte count. #12845 counts SSZ bytes, so its floors differ
-  slightly (the EIP text says about 300,000 for a leanSPHINCS transfer there, 290,000 on `master`). Everything below
-  is for `master`.
+- The gas rule is the same in both versions, but not the byte count. At `80b7bf10`, #12845 counted SSZ bytes. Everything
+  below is for `master`.
+
+**Update, later on 2026-12-19.** #12845 moved to `0bbcebe8`. Transactions are RLP on the wire again, and SSZ is used only
+for hashing. The floor now counts 70 bytes per frame plus its data, whatever the encoding. Calculated for the
+transactions we measured (`frame/floor_12845.py`), not run on a client:
+
+| Floor [ARITH] | `master` | #12845 @ `0bbcebe8` |
+|---|---|---|
+| leanSPHINCS transfer | 289,800 | 297,928 |
+| LMS H10/W2 transfer | 316,584 | 324,648 |
+| LMS H10/W4 transfer (execution sets its price) | 181,416 | 189,480 |
+| leanSPHINCS sponsored recovery, without state gas | 305,592 | 318,584 |
+
+The order of the schemes does not change, and neither do the conclusions below.
 
 ## 2. The rule
 
@@ -148,7 +160,7 @@ EIP, and give criteria for a verifier's rate (fixed length, one encoding, bounde
 ## 8. Not covered
 
 - EELS, geth, Besu, Reth and Erigon at 48. Nethermind is the only client we ran.
-- Admission at 100,000, the p99.99 limit at 48, #12845's SSZ byte counts, or a port of our real recovery account.
+- Admission at 100,000, the p99.99 limit at 48, a client with #12845's floor, or a port of our real recovery account.
 - The race against a key thief during recovery.
 
 Data: `frame/results/nethermind-proof-floor-12919/` and `frame/results/nethermind-recovery-floor-12919/`. The draft reply

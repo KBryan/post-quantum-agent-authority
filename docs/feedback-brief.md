@@ -117,6 +117,10 @@ Each statement in this brief names the revision it was checked at: the signature
   hash no longer fits one EVM word, as on master since `17e50434` ([threat-model.md](threat-model.md) §3.1). The author
   lists what remains: EIP-7807 (everything but the state trie to SSZ), a future EIP moving the
   consensus layer to SSZ, the state trie, and capacities such as an account's storage-slot space.
+  **At head `0bbcebe8` (2026-12-19) much of this changed.** Transactions stay RLP on the wire, and SSZ is used only for
+  hashing. A proof frame is an ordinary frame again, with its proof's length after the claim in `data`. The transaction
+  hash covers the payload and not the proofs, so swapping a proof does not change it. The floor counts 70 bytes per
+  frame plus its data. Our code matches its vectors, 97/97 (`frame/results/phase9-identity-12845-0bbcebe8/`).
 
 EELS's default branch, `forks/bogota`, implements proof frames: the signature list was replaced
 on 2026-12-04 (`d62ed50`, execution-specs PR #4123, with the three protocol verifiers), and

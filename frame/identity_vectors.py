@@ -4,12 +4,15 @@ The vectors are pinned copies, with their sources, in frame/upstream/ (CC0, from
     eip-8141-d2bd6d42-transaction-hash-vectors.json   master d2bd6d42           -> profile RLP-M
     eip-8141-pr12974-8fa14ad8-transaction-hash-vectors.json  PR #12974 head     -> profile RLP-74
     eip-8141-pr12845-63e36f07-transaction-hash-vectors.json  PR #12845 head     -> profile SSZ-45
+    eip-8141-pr12845-0bbcebe8-transaction-hash-vectors.json  PR #12845, 2026-12-19 -> profile SSZ-45R
+SSZ-45R: RLP on the wire, the SSZ tree only for hashing, and a transaction hash over the payload root alone.
+It runs with --profile SSZ-45R; the default is the three profiles of Phase 9.
 
 For RLP-M and RLP-74 each raw transaction is decoded and every hash recomputed. For SSZ-45 the
 scenarios of #12845's vectors.py are rebuilt here (no remerkleable: no release has the SHAKE256/320
 hasher) and the raw serialization is compared too. Each comparison is one row of the output.
 
-    python3 frame/identity_vectors.py --results DIR     # needs hashlib keccak-256 (OpenSSL >= 3.2)
+    python3 frame/identity_vectors.py --results DIR [--profile P ...]     # needs hashlib keccak-256 (OpenSSL >= 3.2)
 
 Writes DIR/upstream-crosscheck.csv and exits non-zero if any comparison fails.
 """
@@ -30,7 +33,9 @@ FILES = {
     "RLP-M": "eip-8141-d2bd6d42-transaction-hash-vectors.json",
     "RLP-74": "eip-8141-pr12974-8fa14ad8-transaction-hash-vectors.json",
     "SSZ-45": "eip-8141-pr12845-63e36f07-transaction-hash-vectors.json",
+    "SSZ-45R": "eip-8141-pr12845-0bbcebe8-transaction-hash-vectors.json",
 }
+PHASE9 = ["RLP-M", "RLP-74", "SSZ-45"]
 
 
 def hx(b: bytes) -> str:
@@ -141,6 +146,55 @@ def check_ssz(vectors, rows):
             rows.append(row("SSZ-45", v["name"], field, want, got.get(field, "NOT COMPUTED")))
 
 
+def num(x) -> int:
+    return x if isinstance(x, int) else int.from_bytes(x, "big")
+
+
+def ssz_from_rlp(tx: RlpTx) -> SszTx:
+    """The SSZ object of an RLP transaction (#12845 @ 0bbcebe8, ssz_transaction)."""
+    frames, proofs = [], []
+    for mode, flags, target, limits, value, data in tx.frames:
+        if num(mode) == PROOF:
+            end = txid.claim_length(data)
+            proofs.append(data[end:])
+            data = data[:end] + len(data[end:]).to_bytes(4, "big")
+        assert len(target) == 20, "a frame's target is explicit in this revision"
+        frames.append((num(mode), num(flags), target, (num(limits[0]), num(limits[1])), num(value), data))
+    return SszTx(num(tx.chain_id), [num(k) for k in tx.nonce_keys], num(tx.nonce), tx.sender, frames,
+                 [num(f) for f in tx.fees], tx.blobs, proofs)
+
+
+def payload_tx_hash(payload_root: bytes) -> bytes:
+    return txid.keccak(bytes([txid.FRAME_TX_TYPE]) + payload_root)
+
+
+def check_ssz_rlp(vectors, rows):
+    for v in vectors:
+        raw = bytes.fromhex(v["rawTransaction"][2:])
+        rtx = RlpTx.decode(raw)
+        tx = ssz_from_rlp(rtx)
+        s40 = txid.ssz_sig_hash_40(tx)
+        got = {
+            "rawTransaction": hx(rtx.encode()), "payloadRoot": hx(tx.payload_root()), "sigHash": hx(s40[:32]),
+            "wideSigHash": hx(s40), "proofRoots": [hx(r) for r in tx.proof_roots()], "proofsRoot": hx(tx.proofs_root()),
+            "txRoot": hx(tx.tx_root()), "txHash": hx(payload_tx_hash(tx.payload_root())),
+            "resolvedClaims": [hx(txid.resolve_claim(f[5], s40)) for f in rtx.frames if num(f[0]) == PROOF],
+        }
+        for field, want in v.items():
+            if field == "partial":  # rebuild every hash from the preimage, a stripped proof's root and the other proof
+                pre = bytes.fromhex(want["signingPreimage"][2:])
+                roots = [bytes.fromhex(x["root"][2:]) if "root" in x
+                         else txid.progressive_bytes_root(bytes.fromhex(x["proof"][2:])) for x in want["proofInputs"]]
+                proofs_root = tx.proofs_root(roots)
+                for f, w, g in (("signingPreimage", want["signingPreimage"], txid.ssz_signing_preimage(tx)),
+                                ("payloadRoot", v["payloadRoot"], pre[1:41]), ("wideSigHash", v["wideSigHash"], txid.shake320(pre)),
+                                ("proofsRoot", v["proofsRoot"], proofs_root), ("txRoot", v["txRoot"], txid.h(pre[1:41], proofs_root)),
+                                ("txHash", v["txHash"], payload_tx_hash(pre[1:41]))):
+                    rows.append(row("SSZ-45R", v["name"], f"partial.{f}", w, hx(g)))
+            elif field != "name":
+                rows.append(row("SSZ-45R", v["name"], field, want, got.get(field, "NOT COMPUTED")))
+
+
 def row(profile, name, field, want, got):
     return dict(profile=profile, vector=name, field=field, ok=want == got,
                 upstream=json.dumps(want) if isinstance(want, list) else want,
@@ -150,17 +204,23 @@ def row(profile, name, field, want, got):
 def main():
     ap = argparse.ArgumentParser()
     ap.add_argument("--results", required=True, type=pathlib.Path)
+    ap.add_argument("--profile", nargs="+", choices=list(FILES), default=PHASE9)
     args = ap.parse_args()
     args.results.mkdir(parents=True, exist_ok=True)
     rows = []
-    for profile, f in FILES.items():
-        vectors = json.loads((UP / f).read_text())
-        (check_ssz(vectors, rows) if profile == "SSZ-45" else check_rlp(profile, vectors, rows))
+    for profile in args.profile:
+        vectors = json.loads((UP / FILES[profile]).read_text())
+        if profile == "SSZ-45":
+            check_ssz(vectors, rows)
+        elif profile == "SSZ-45R":
+            check_ssz_rlp(vectors, rows)
+        else:
+            check_rlp(profile, vectors, rows)
     with open(args.results / "upstream-crosscheck.csv", "w", newline="") as fh:
         w = csv.DictWriter(fh, fieldnames=list(rows[0]))
         w.writeheader()
         w.writerows(rows)
-    for p in FILES:
+    for p in args.profile:
         sel = [r for r in rows if r["profile"] == p]
         print(f"{p}: {sum(r['ok'] for r in sel)}/{len(sel)} fields agree")
     bad = [r for r in rows if not r["ok"]]
