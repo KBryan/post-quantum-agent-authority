@@ -1,4 +1,4 @@
-# Phase 9: upstream feedback (#12845 posted; #12974 and #12991 drafts not posted)
+# Phase 9: upstream feedback (#12845 and #12991 posted; #12974 draft held)
 
 Stage 8. The owner decides whether and when to post.
 
@@ -6,7 +6,8 @@ Stage 8. The owner decides whether and when to post.
   [issuecomment-7858569262](https://github.com/ethereum/EIPs/pull/12845#issuecomment-7858569262).
   The text is in §2a.
 - **#12974:** the draft (§3) is held and has not been posted.
-- **#12991:** the draft (§5, written 2026-12-19) has not been posted.
+- **#12991:** posted on the owner's instruction at 2026-12-19T18:39:56Z as
+  [issuecomment-7872630867](https://github.com/ethereum/EIPs/pull/12991#issuecomment-7872630867). The text is in §5.
 
 No pull request was opened upstream, and no contributor was contacted by any other route.
 
@@ -207,37 +208,30 @@ About 180 words.
    labels in [`assurance-ledger.md`](assurance-ledger.md) §8a.
 5. **No tool or AI attribution** in the comment (repository rule).
 
-## 5. Draft comment for EIPs #12991 (not posted)
+## 5. Comment as posted on EIPs #12991
 
-Written 2026-12-19 against head `4e6d4ef7`, a draft by lightclient with no comments. The evidence links are pinned to
-`2134c16`, which is on `main`. Unlike #12974, this one is useful while the PR is a draft, because it is about the scope being decided.
+Posted 2026-12-19T18:39:56Z by KBryan: [issuecomment-7872630867](https://github.com/ethereum/EIPs/pull/12991#issuecomment-7872630867), against head `4e6d4ef7`, a draft by
+lightclient with no comments then. The link is pinned to `2134c16`.
 
 ```markdown
-One case to weigh against dropping sponsored transactions: **recovering an account whose key was stolen and whose balance is gone.**
+I think removing sponsors leaves one case without a good answer: recovering an account after it's been robbed.
 
-Our account keeps a second, recovery key that can only replace the everyday key. If the everyday key leaks, the thief can empty the account in one transaction, and the account can then no longer pay for its own key change. Sending it ETH first doesn't fix that in general: the thief holds the same key and can race to spend it. (Our account refuses plain transfers anyway, which is our own choice.) So the recovery key approves execution and someone else approves payment: `[only_verify, pay, rotate]`.
+If the main key is stolen, the thief empties the account. The owner still has a recovery key, but there's no ETH left to pay for the key change. Send some in, and the thief can spend it first. So someone else has to pay.
 
-We ran this on EELS and Nethermind, on the revision before proof frames (`dc5d5fa6`):
-- With a zero balance, the key change without a sponsor is rejected.
-- With an ordinary EOA as sponsor, it is included on both clients, and Nethermind's pool accepts it.
+We tried this on EELS and Nethermind, before proof frames. With no balance, the key change is rejected. With an EOA paying, it goes through ([details](https://github.com/KBryan/post-quantum-agent-authority/blob/2134c161982610f164a743ec495cb6b9793727cc/frame/ROTATION.md)). Our test used LMS, which is over the 100k limit, but you'd hit the same problem with any signature scheme.
 
-([cases](https://github.com/KBryan/post-quantum-agent-authority/blob/2134c161982610f164a743ec495cb6b9793727cc/frame/ROTATION.md), [EELS results](https://github.com/KBryan/post-quantum-agent-authority/blob/2134c161982610f164a743ec495cb6b9793727cc/frame/results/eels-rotation.csv), [Nethermind pool results](https://github.com/KBryan/post-quantum-agent-authority/blob/2134c161982610f164a743ec495cb6b9793727cc/frame/results/nethermind/sponsor-cap.json))
+Under this draft, the owner would need a private route to a builder while racing the thief.
 
-Those tests used LMS signatures and declared 290,000 gas of validation, under Nethermind's 300,000 default, so that exact transaction is over the 100,000 limit here anyway. The problem doesn't depend on LMS: an account with a leanSPHINCS recovery key fits the limit and needs a sponsor just the same.
+I see why you don't want one payer to be able to invalidate many transactions. Maybe limiting each payer to one pending transaction is enough, if the payer has no code and uses a protocol verifier? We haven't tested that, but I'm happy to if it would help. I may also be missing a reason it doesn't work.
 
-Under this draft such a recovery stays valid but has to reach a builder privately, at the moment the owner is racing a thief.
-
-I understand the reason for the rule: a shared payer can invalidate many senders' transactions. Would a narrower shape keep that property?
-- the payer is an account without code, approving through the default code with a claim checked by a protocol verifier;
-- each payer backs at most one pending transaction, and that uses up the payer's own slot as a sender.
-
-One balance change would then still invalidate at most one pending transaction. We haven't built or tested this rule.
-
-If sponsorship stays out for day one, could the Public mempool scope section name recovery of a drained account as a known consequence? Wallet authors could then plan a private route before they need it.
+If it's better left for later, a short note in the mempool section would help wallet authors plan for it.
 ```
 
-**Left out on purpose:**
-- LMS through a contract verifier would be excluded too. The draft intends that, and leanSPHINCS covers most users.
-- The expiry frame. Our accounts refuse a rotation with an expiry at the front (review finding R19), which is our design.
-
-**Before posting:** re-read the head and the thread, and check that the draft still excludes separate payment approvals.
+**Notes:**
+- The test is `drained_rotation_eoa_sponsored` (EELS and Nethermind, EIP-8141 `dc5d5fa6`). It declared 290,000 gas of
+  validation, under Nethermind's 300,000 default.
+- "Any signature scheme" is reasoning, not a test: the missing balance does not depend on the scheme. No leanSPHINCS
+  recovery was run.
+- The comment offers to test the narrower payer rule. That is open work if the authors ask for it.
+- Not mentioned: LMS through a contract verifier would be excluded too, which the draft intends; and our accounts refuse
+  plain transfers, which is our design.
