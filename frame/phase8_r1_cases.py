@@ -29,7 +29,7 @@ sys.path.insert(0, str(ROOT))
 import eels_rotation as E  # noqa: E402
 import eels_run as er  # noqa: E402
 from ethereum.crypto.hash import keccak256 as k256  # noqa: E402
-from execution_testing import Frame  # noqa: E402
+from execution_testing import Address, Frame, Hash  # noqa: E402
 
 OUT = ROOT.parent / "rust" / "tests" / "data" / "phase8_r1_rotations.json"
 CODE_RB = bytes.fromhex((ROOT / "out" / "PqaaFrameAccountRB.hex").read_text().strip())
@@ -43,15 +43,18 @@ def retired_slot(key: E.LmsKey) -> int:
 
 
 def rotation(new_word, new_root, *, flags=3, gas=58_000, sgas=3 * SLOT, sponsor=False, q=0,
-             retiring=None, sponsor_flags=1, rotate_flags=0):
-    frames = [E.verify_frame(E.REC, flags=flags)]
+             retiring=None, sponsor_flags=1, rotate_flags=0, sponsor_target=None, sponsor_value=0, sponsor_data=b"",
+             recovery_value=0, blobs=None, verify_gas=None):
+    v = E.verify_frame(E.REC, flags=flags)
+    frames = [Frame(mode=v.mode, flags=v.flags, target=None, gas_limit=verify_gas or v.gas_limit, state_gas_limit=0,
+                    data=v.data, value=recovery_value)]
     if sponsor:
         f = E.sponsor_frame()
-        frames.append(Frame(mode=f.mode, flags=sponsor_flags, target=f.target, gas_limit=f.gas_limit,
-                            state_gas_limit=0))
+        frames.append(Frame(mode=f.mode, flags=sponsor_flags, target=sponsor_target or f.target,
+                            gas_limit=f.gas_limit, state_gas_limit=0, value=sponsor_value, data=sponsor_data))
     frames.append(Frame(mode=2, flags=rotate_flags, target=None, gas_limit=gas, state_gas_limit=sgas,
                         data=E.rotate_data(key_word=new_word, root_word=new_root)))
-    return E.tx(er.LmsSigner(R, q), 1, frames, retiring=retiring)
+    return E.tx(er.LmsSigner(R, q), 1, frames, retiring=retiring, blobs=blobs)
 
 
 def low(key):  # word0 with lmsType, otsType replaced
@@ -62,6 +65,11 @@ def low(key):  # word0 with lmsType, otsType replaced
 
 
 W, Rt = E.word0(T1), E.root(T1)
+EXPIRY_VERIFIER = Address(0x81413F0CF12E9B6A49B1D0439E081C577D57FFFF)
+# The rotate frame's execution gas at which the transaction is exactly at EIP-7825's 2^24 cap:
+# alone, and with the sponsor frame.
+GAS_CAP, GAS_CAP_S = 16_401_110, 16_390_635
+BLOB = [Hash(b"\x01" + bytes(31))]
 FIRST = dict(n0=0, floor=0)        # before any rotation: slots 2 and 5 are zero
 LATER = dict(n0=5, floor=3)        # after a rotation: both non-zero
 
@@ -95,6 +103,23 @@ CASES = [
     ("frame0_flags_7_atomic_batch", "reject", FIRST, dict(new_word=W, new_root=Rt, flags=7)),
     ("sponsor_flags_0", "reject", FIRST, dict(new_word=W, new_root=Rt, flags=2, sponsor=True, sponsor_flags=0)),
     ("rotate_frame_atomic_batch", "reject", FIRST, dict(new_word=W, new_root=Rt, rotate_flags=4)),
+    # the protocol's static rules (R16), each with the nearest transaction that is valid
+    ("sponsor_flags_2", "reject", FIRST, dict(new_word=W, new_root=Rt, flags=2, sponsor=True, sponsor_flags=2)),
+    ("sponsor_flags_3", "reject", FIRST, dict(new_word=W, new_root=Rt, flags=2, sponsor=True, sponsor_flags=3)),
+    ("sponsor_is_expiry_verifier", "reject", FIRST,
+     dict(new_word=W, new_root=Rt, flags=2, sponsor=True, sponsor_target=EXPIRY_VERIFIER)),
+    ("sponsor_frame_value", "reject", FIRST, dict(new_word=W, new_root=Rt, flags=2, sponsor=True, sponsor_value=1)),
+    ("recovery_frame_value", "reject", FIRST, dict(new_word=W, new_root=Rt, recovery_value=1)),
+    ("blobs_1", "accept", FIRST, dict(new_word=W, new_root=Rt, blobs=BLOB)),
+    ("blobs_6", "accept", FIRST, dict(new_word=W, new_root=Rt, blobs=BLOB * 6)),
+    ("blobs_7", "reject", FIRST, dict(new_word=W, new_root=Rt, blobs=BLOB * 7)),
+    ("blob_version_2", "reject", FIRST, dict(new_word=W, new_root=Rt, blobs=[Hash(b"\x02" + bytes(31))])),
+    ("state_gas_total_64_bits", "reject", FIRST, dict(new_word=W, new_root=Rt, sgas=2**64 - 1)),
+    ("gas_cap", "accept", FIRST, dict(new_word=W, new_root=Rt, gas=GAS_CAP)),
+    ("gas_cap_plus_1", "reject", FIRST, dict(new_word=W, new_root=Rt, gas=GAS_CAP + 1)),
+    ("gas_cap_sponsored", "accept", FIRST, dict(new_word=W, new_root=Rt, flags=2, sponsor=True, gas=GAS_CAP_S)),
+    ("gas_cap_sponsored_plus_1", "reject", FIRST,
+     dict(new_word=W, new_root=Rt, flags=2, sponsor=True, gas=GAS_CAP_S + 1)),
     # --retiring-key (R5): Drec names slot 0
     ("retiring_key_zero", "reject", FIRST, dict(new_word=W, new_root=Rt, retiring=0)),
     ("retiring_key_lms_type_1", "reject", FIRST, dict(new_word=W, new_root=Rt, retiring=low(T0)(lms=1))),

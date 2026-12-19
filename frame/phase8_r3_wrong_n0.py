@@ -84,7 +84,8 @@ def main():
     rot_only, _, _ = erot.run_block([rot_tx], st, account_nonce=1, account=account)
     lg = [x for x in rot_only[0]["logs"] if bytes(x.topics[0]) == erot.ROTATED_TOPIC][0]
     log = {"address": "0x" + bytes(lg.address).hex(), "topics": ["0x" + bytes(t).hex() for t in lg.topics],
-           "data": "0x" + bytes(lg.data).hex(), "removed": False}
+           "data": "0x" + bytes(lg.data).hex(), "removed": False,
+           "blockNumber": "0x1", "blockHash": "0x" + "bb" * 32}  # the harness has no block hash: a placeholder
 
     def file(name, v):
         p = work / name
@@ -96,7 +97,9 @@ def main():
     rc_right, right = sign(t1_dirs, op2, "--n0", 2)
     rc_acct, acct = sign(t1_dirs, op2, "--rotated-log",
                          file("other.json", dict(log, address="0x" + "00" * 19 + "b4")))
-    rc2, out2 = sign(t1_dirs, op2, "--rotated-log", file("log.json", log))
+    rc_open, unfinal = sign(t1_dirs, op2, "--rotated-log", file("log.json", log))  # R14: no final block given
+    final = ("--rotation-block", file("block.json", {"number": "0x1", "hash": log["blockHash"]}), "--finalized-block", 1)
+    rc2, out2 = sign(t1_dirs, op2, "--rotated-log", file("log.json", log), *final)
     assert rc2 == 0, out2
     op3 = tx(t1, 3, op_frames)
     rc3, out3 = sign(t1_dirs, op3, "--rotated-log", file("receipt.json", {"status": "0x1", "logs": [log]}))
@@ -124,6 +127,7 @@ def main():
              and out["rotatedLog"]["keyIsT1"] and out["rotatedLog"]["rootIsT1"]
              and rc_wrong == 1 and "--n0 does not bind" in (wrong.get("error") or "")
              and rc_right == 1 and "--n0 does not bind" in (right.get("error") or "")
+             and rc_open == 1 and "--finalized-block" in (unfinal.get("error") or "")
              and rc_acct == 1 and "not the transaction's sender" in (acct.get("error") or "")
              and (out2["n0"], out2["leaf"], out3["n0"], out3["leaf"]) == (2, 0, 2, 4)
              and all(r["outcome"] == "included" and all(r["frames"]) for r in res) and nonce == 4)

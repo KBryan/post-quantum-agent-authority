@@ -97,7 +97,7 @@ def is_recovery_frame(data) -> bool:
 
 
 def tx(signer, nonce, frames, chain_id=er.CHAIN_ID, sender=ACCOUNT, extra_sigs=(), retiring=None,
-       max_fee=10**17, prio=1) -> Transaction:
+       max_fee=10**17, prio=1, blobs=None) -> Transaction:
     """`extra_sigs`: further signature entries, e.g. an EOA sponsor's secp256k1 entry at index 1.
 
     When frame 0 is the recovery frame (RECOVERY_TAG || cap), entry 0's LMS signer signs Drec
@@ -111,6 +111,7 @@ def tx(signer, nonce, frames, chain_id=er.CHAIN_ID, sender=ACCOUNT, extra_sigs=(
         signatures=[FrameSignature(scheme=FrameSignatureScheme.ARBITRARY, signer=signer), *extra_sigs],
         max_fee=max_fee,
         max_priority_fee_per_gas=prio,
+        blob_versioned_hashes=blobs,
     )
     if frames and is_recovery_frame(frames[0].data) and isinstance(signer, er.LmsSigner) and signer.fixed is None:
         r = word0(T0) if retiring is None else retiring

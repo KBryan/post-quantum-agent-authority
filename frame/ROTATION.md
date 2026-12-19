@@ -309,7 +309,10 @@ pqaa frame-sign --dir REC --recovery-floor F --retiring-key K0 --tx rotation.jso
                                                   # F = the account's slot 5, K0 = its slot 0
 pqaa frame-sync --dir REC --recovery-floor F'                       # F' = slot 5 once final
 # once the rotation is final: its receipt (or its Rotated log), e.g. cast receipt --json
-pqaa frame-sign --dir OP1 --rotated-log receipt.json --tx next.json # binds OP1's n0 from the log
+# N = a finalized block's number at or above the receipt's; then B = the chain's block at the receipt's height,
+# e.g. cast block --json HEIGHT
+pqaa frame-sign --dir OP1 --rotated-log receipt.json --rotation-block B.json --finalized-block N --tx next.json
+                                                  # binds OP1's n0 from the log
 ```
 
 `frame-sign --recovery-floor` signs the rotation's `Drec` and refuses, before using a leaf, a
@@ -319,7 +322,9 @@ entry after entry 0. Since review finding R1 (`docs/phase8-r1-design.md`) it als
 the recovery VERIFY refuses and the signer can see: a new key `check_new_key` rejects or whose
 `I` is the retiring or the recovery key's, a rotate frame below 58,000 execution gas or below
 97,920 × (2 + [F = 0]) state gas (the account may need one slot less: the signer cannot see
-n0), approval flags no payer can satisfy, a malformed `--retiring-key`, and `--n0`. The same rotation sent again at another nonce or fee, after a lost race or
+n0), approval flags no payer can satisfy, a malformed `--retiring-key`, and `--n0`. Since R16 it also
+refuses what the protocol rejects before execution (the gas cap, blob hashes, value on a VERIFY frame, a sponsor that
+approves execution). It does not check frame 0's execution gas (R20, open): budget for it. The same rotation sent again at another nonce or fee, after a lost race or
 for a re-bid, is the same `Drec`: the store returns the same leaf and bytes (`reused`). There
 is no `--sig-hash` form for a recovery key: a raw hash cannot be checked against the shape.
 `Drec` holds each frame's resolved target, so a relayer can write an empty target as the sender's
@@ -342,7 +347,8 @@ signer requires exactly one `Rotated` log that names the key's word and root and
 sender, and takes `n₀` from its `n0` topic (review finding R3, `docs/phase8-r3-design.md`: a bare
 number bound before, and the easy off-by-one, the rotation's own nonce, lost the key). That
 signature binds `n₀`, durably and in the same write as its leaf, and the key refuses any other
-value from then on. `--n0` never binds: an unbound key refuses it, and a bound key, like one
+value from then on. Since review finding R14 the signer also requires the chain's block at the log's height, with the
+log's block hash, and a finalized block number at or above it. `--n0` never binds: an unbound key refuses it, and a bound key, like one
 generated with `--frame-n0 N` (bound at keygen), checks it, or `--rotated-log`, against its `n₀`
 and refuses a mismatch before using a leaf. Binding before the rotation
 is final risks a reorg that moves it, after which the key is in today's G4 state: its signatures

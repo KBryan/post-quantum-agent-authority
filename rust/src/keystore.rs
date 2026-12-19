@@ -450,7 +450,7 @@ pub enum Warning {
     EquivocatingLeavesBurnt { leaves: Vec<(u32, Digest32, Digest32)> },
     /// Review finding R8 (`docs/phase8-r8-r12-notes.md`): a replica binds a leaf that another
     /// replica records as burnt, to the digest named. The leaf stays burnt (G1 rule 2) and the
-    /// binding is dropped when the replica is rewritten, so this is the only record of it. A
+    /// binding is dropped when the replica is rewritten; `burnt_leaf_digests` keeps it (R15). A
     /// digest other than the two a burn named is evidence that the leaf may have signed it too.
     BurntLeafBound { bindings: Vec<(u32, Digest32, PathBuf)> },
     /// [`OpenOptions::retire_destroyed_replicas`]: these replicas were retired on the
@@ -1020,6 +1020,12 @@ fn decode_seed(b: &[u8]) -> Option<PrivateKey> {
 
 fn state_file(dir: &Path, key_id: &Digest32) -> PathBuf {
     dir.join(format!("state-{}.bin", hex::encode(key_id)))
+}
+
+/// What was seen bound to leaves that are burnt, one JSON object per line (review finding R15).
+/// Evidence only: nothing in the store reads it to decide anything.
+fn burnt_file(dir: &Path, key_id: &Digest32) -> PathBuf {
+    dir.join(format!("burnt-{}.jsonl", hex::encode(key_id)))
 }
 
 fn threads() -> usize {
@@ -1965,6 +1971,16 @@ impl KeyStore {
         // G3 when the originals are reachable). A retire that cannot mark fails closed.
         let mut primaries = known_primaries;
         primaries.insert(self.primary_name()?);
+        // R15: the writes below drop what the replicas bind to burnt leaves. Record it first, so
+        // that a command that fails, or is killed, after them does not lose it.
+        // `evidence` is the configured replicas in order, then the ones being retired.
+        let path = |i: usize| match self.replicas.get(i) {
+            Some(p) => p.clone(),
+            None => retiring[i - self.replicas.len()].clone(),
+        };
+        let burnt_bound: Vec<(u32, Digest32, PathBuf)> =
+            burnt_bound.into_iter().map(|(n, d, i)| (n, d, path(i))).collect();
+        self.record_burnt(&newly_burnt, &burnt_bound)?;
         // Before any tombstone: persist the merge, which includes the retiring replicas'
         // state, to every configured replica, still recording the retiring replicas. A crash
         // after a tombstone then loses nothing, and the retry still finds them recorded
@@ -2018,15 +2034,8 @@ impl KeyStore {
         if !newly_burnt.is_empty() {
             warnings.push(Warning::EquivocatingLeavesBurnt { leaves: newly_burnt });
         }
-        // R8: `evidence` is the configured replicas in order, then the ones being retired.
         if !burnt_bound.is_empty() {
-            let path = |i: usize| match self.replicas.get(i) {
-                Some(p) => p.clone(),
-                None => retiring[i - self.replicas.len()].clone(),
-            };
-            warnings.push(Warning::BurntLeafBound {
-                bindings: burnt_bound.into_iter().map(|(n, d, i)| (n, d, path(i))).collect(),
-            });
+            warnings.push(Warning::BurntLeafBound { bindings: burnt_bound }); // R8
         }
         // Reported once the tombstones and the new replica set are written.
         if !retired_as_destroyed.is_empty() {
@@ -2038,6 +2047,53 @@ impl KeyStore {
             self.write_all(&st)?;
         }
         Ok(r)
+    }
+
+    /// Adds these bindings of burnt leaves to every replica's [`burnt_file`].
+    fn record_burnt(
+        &self,
+        pairs: &[(u32, Digest32, Digest32)],
+        bound: &[(u32, Digest32, PathBuf)],
+    ) -> Result<(), Error> {
+        let line = |n: &u32, d: &Digest32, p: Option<&PathBuf>| {
+            let d = format!("0x{}", hex::encode(d));
+            serde_json::json!({"leaf": n, "digest": d, "replica": p.map(|p| p.display().to_string())})
+                .to_string()
+        };
+        let new: BTreeSet<String> = pairs
+            .iter()
+            .flat_map(|(n, a, b)| [line(n, a, None), line(n, b, None)])
+            .chain(bound.iter().map(|(n, d, p)| line(n, d, Some(p))))
+            .collect();
+        if new.is_empty() {
+            return Ok(());
+        }
+        for dir in &self.replicas {
+            let mut lines = self.burnt_lines(dir)?;
+            lines.extend(new.iter().cloned());
+            let text: String = lines.iter().flat_map(|l| [l.as_str(), "\n"]).collect();
+            let p = burnt_file(dir, &self.key_id);
+            durable_write(self.fs.as_ref(), &p, text.as_bytes(), 0o600)
+                .map_err(io(format!("writing {}", p.display())))?;
+        }
+        Ok(())
+    }
+
+    fn burnt_lines(&self, dir: &Path) -> Result<BTreeSet<String>, Error> {
+        let p = burnt_file(dir, &self.key_id);
+        let b = self.fs.read(&p).map_err(io(format!("reading {}", p.display())))?;
+        let text = String::from_utf8_lossy(&b.unwrap_or_default()).into_owned();
+        Ok(text.lines().map(str::to_owned).collect())
+    }
+
+    /// Every digest the store has seen bound to a burnt leaf: one JSON object per entry, with
+    /// `leaf`, `digest` and `replica` (null for the pair that a burn named). R8, R15.
+    pub fn burnt_leaf_digests(&self) -> Result<Vec<String>, Error> {
+        let mut all = BTreeSet::new();
+        for dir in &self.replicas {
+            all.extend(self.burnt_lines(dir)?);
+        }
+        Ok(all.into_iter().collect())
     }
 
     fn write_all(&self, st: &State) -> Result<(), Error> {

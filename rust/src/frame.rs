@@ -575,7 +575,7 @@ pub fn rotated_n0(
     v: &serde_json::Value,
     account: &Address,
     pk: &crate::lms::LmsPublicKey,
-) -> Result<u64, String> {
+) -> Result<RotatedLog, String> {
     let logs: Vec<&serde_json::Value> = if let Some(logs) = v.get("logs") {
         if let Some(st) = v.get("status").and_then(|x| x.as_str()) {
             if matches!(st, "0x0" | "0x00" | "0") {
@@ -623,17 +623,20 @@ pub fn rotated_n0(
             return Err("a log's address is not 20 bytes".into());
         }
         if addr == account {
-            here.push(topics[1]);
+            here.push((topics[1], log));
         } else {
             elsewhere.push(addr);
         }
     }
     match here.as_slice() {
-        [n0] => {
+        [(n0, log)] => {
             if n0[..24].iter().any(|&b| b != 0) {
                 return Err("the Rotated log's n0 does not fit in 64 bits".into());
             }
-            Ok(u64::from_be_bytes(n0[24..].try_into().unwrap()))
+            Ok(RotatedLog {
+                n0: u64::from_be_bytes(n0[24..].try_into().unwrap()),
+                block: Block::from_json(log, "blockNumber", "blockHash"),
+            })
         }
         [] if !elsewhere.is_empty() => Err(format!(
             "the Rotated log for this key is from 0x{}, not the transaction's sender 0x{}",
@@ -642,6 +645,66 @@ pub fn rotated_n0(
         )),
         [] => Err("no Rotated log names this key (its word and root)".into()),
         _ => Err("more than one Rotated log names this key on this account".into()),
+    }
+}
+
+/// A block's number and hash, as an RPC node names them in a log or a block.
+#[derive(Clone, Copy, Debug, PartialEq, Eq)]
+pub struct Block {
+    pub number: u64,
+    pub hash: [u8; 32],
+}
+
+impl Block {
+    fn from_json(v: &serde_json::Value, number: &str, hash: &str) -> Result<Self, String> {
+        let n = v.get(number).and_then(|x| x.as_str()).and_then(|s| s.strip_prefix("0x"));
+        let number = n
+            .and_then(|s| u64::from_str_radix(s, 16).ok())
+            .ok_or_else(|| format!("no {number:?} (a 0x-hex string)"))?;
+        let hash =
+            json_hex(v, hash)?.try_into().map_err(|_| format!("{hash:?} is not 32 bytes"))?;
+        Ok(Self { number, hash })
+    }
+}
+
+/// The `Rotated` log that installed a key: the account's `n0`, and the block the log names.
+#[derive(Clone, Debug, PartialEq, Eq)]
+pub struct RotatedLog {
+    pub n0: u64,
+    block: Result<Block, String>,
+}
+
+impl RotatedLog {
+    /// `Ok` if the log is in the canonical chain at a final height (review finding R14): `block`
+    /// is the block the chain now has at the log's height (`eth_getBlockByNumber`), fetched once
+    /// `finalized`, the number of a finalized block, had reached that height. The number alone
+    /// is not enough: a block that a reorg removed has the same number as the one in its place.
+    pub fn check_final(&self, block: &serde_json::Value, finalized: u64) -> Result<(), String> {
+        let log = self.block.as_ref().map_err(|e| format!("the Rotated log has {e}"))?;
+        let chain = Block::from_json(block, "number", "hash")
+            .map_err(|e| format!("--rotation-block has {e}"))?;
+        if chain.number != log.number {
+            return Err(format!(
+                "--rotation-block is block {}, but the Rotated log is from block {}",
+                chain.number, log.number
+            ));
+        }
+        if chain.hash != log.hash {
+            return Err(format!(
+                "the Rotated log is from block 0x{}, but the chain's block {} is 0x{}: the log's \
+                 block was reorganised out",
+                hex::encode(log.hash),
+                log.number,
+                hex::encode(chain.hash)
+            ));
+        }
+        if log.number > finalized {
+            return Err(format!(
+                "the Rotated log's block {} is not final: the finalized block is {finalized}",
+                log.number
+            ));
+        }
+        Ok(())
     }
 }
 
@@ -654,6 +717,16 @@ pub const STATE_GAS_PER_SLOT: u64 = 97_920;
 const APPROVE_PAYMENT: u8 = 1;
 const APPROVE_EXECUTION: u8 = 2;
 const ATOMIC_BATCH: u8 = 4;
+/// The protocol's static rules a rotation can break (review finding R16): EELS `52ca492`
+/// `validate_frame_transaction` and `GasCosts`. `tests/data/phase8_r1_rotations.json` (from
+/// EELS) ties the gas cap to the gas unit, and each other rule to a rejected transaction.
+const TX_MAX_GAS_LIMIT: u128 = 16_777_216;
+const BLOB_COUNT_LIMIT: usize = 6;
+const VERSIONED_HASH_VERSION_KZG: u8 = 1;
+const EXPIRY_VERIFIER: Address = [
+    0x81, 0x41, 0x3f, 0x0c, 0xf1, 0x2e, 0x9b, 0x6a, 0x49, 0xb1, 0xd0, 0x43, 0x9e, 0x08, 0x1c, 0x57,
+    0x7d, 0x57, 0xff, 0xff,
+];
 
 /// What a recovery signer knows of the account a rotation is for (review finding R1,
 /// `docs/phase8-r1-design.md`): its slot 0 (`--retiring-key`), its recovery floor (slot 5,
@@ -684,6 +757,41 @@ pub fn check_key_word(w: &[u8; 32]) -> Result<(), String> {
 }
 
 impl FrameTx {
+    /// The gas that the per-transaction cap bounds (EIP-7825; EELS `52ca492`
+    /// `calculate_frame_transaction_intrinsic_cost` and `validate_frame_transaction`): the
+    /// larger of the intrinsic cost plus the frames' execution gas, and the calldata floor.
+    /// For a transaction whose frames carry no value (a value transfer costs more).
+    fn capped_gas(&self) -> u128 {
+        let tokens = |b: &[u8]| b.iter().map(|&x| if x == 0 { 1 } else { 4 }).sum::<u128>();
+        let (mut std, mut bytes, mut gas) = (0u128, 0u128, 12_000u128);
+        for f in &self.frames {
+            std += tokens(&f.data);
+            bytes += f.data.len() as u128;
+            gas += 475;
+        }
+        for s in &self.signatures {
+            gas += match s.scheme {
+                1 => 2_800,
+                2 => 6_700,
+                _ => 100,
+            };
+            let length = match &s.signature {
+                SignatureBytes::Elided { length } => {
+                    std += 4 * *length as u128; // priced as if no byte is zero
+                    *length
+                }
+                SignatureBytes::Raw(b) => {
+                    std += tokens(b);
+                    b.len()
+                }
+            };
+            std += tokens(&s.signer) + tokens(&s.msg);
+            bytes += (s.signer.len() + s.msg.len() + length) as u128;
+        }
+        let execution: u128 = self.frames.iter().map(|f| f.execution_gas as u128).sum();
+        (gas + 4 * std + execution).max(gas + 16 * 4 * bytes)
+    }
+
     /// `Ok` if `PqaaFrameAccountR` and `RB` would accept this transaction from their recovery
     /// key, as far as the signer can see (review finding R1, `docs/phase8-r1-design.md`). A
     /// recovery signer refuses anything else rather than spend a leaf on it.
@@ -703,6 +811,13 @@ impl FrameTx {
     /// The protocol's approval rules (EIP-8141, EELS `attempt_approval`): frame 0 approves
     /// execution, and payment is approved once: by frame 0 (flags 3) with no sponsor, or by the
     /// sponsor (frame 0's flags 2, the sponsor's include `APPROVE_PAYMENT`). No `ATOMIC_BATCH`.
+    ///
+    /// The protocol's static rules, which reject a transaction before execution (review finding
+    /// R16): the sponsor does not approve execution, no frame carries value, the sponsor is not the
+    /// protocol's expiry verifier (which takes no flags), the blob hashes are at most 6 and of
+    /// version 1, the frames' gas fits in 64 bits, and the transaction is within the gas cap.
+    /// `Drec` commits to all of these, so the leaf would be lost. Not checked: the nonce and
+    /// fee bounds, which `Drec` leaves out, and a sponsor's signature.
     ///
     /// `--retiring-key` must have the key layout too (R5): `Drec` names slot 0.
     ///
@@ -789,6 +904,40 @@ impl FrameTx {
         }
         if last.flags & ATOMIC_BATCH != 0 {
             return Err("the rotate frame has ATOMIC_BATCH".into());
+        }
+
+        // The protocol's static rules (R16). The rotate frame's value is checked above.
+        if let Some(s) = self.frames[1..self.frames.len() - 1].first() {
+            if s.flags & APPROVE_EXECUTION != 0 {
+                return Err(format!(
+                    "the sponsor frame's flags are {}: only a frame on the sender may approve \
+                     execution",
+                    s.flags
+                ));
+            }
+            if s.target == Some(EXPIRY_VERIFIER) {
+                return Err("the sponsor is the expiry verifier, which cannot pay".into());
+            }
+        }
+        if self.frames.iter().any(|f| f.value != [0; 32]) {
+            return Err("a VERIFY frame carries value".into());
+        }
+        if self.blob_versioned_hashes.len() > BLOB_COUNT_LIMIT {
+            return Err(format!("more than {BLOB_COUNT_LIMIT} blob hashes"));
+        }
+        if self.blob_versioned_hashes.iter().any(|h| h[0] != VERSIONED_HASH_VERSION_KZG) {
+            return Err("a blob hash's version is not 1".into());
+        }
+        let total = |f: &Frame| f.execution_gas as u128 + f.state_gas as u128;
+        if self.frames.iter().map(total).sum::<u128>() > u64::MAX as u128 {
+            return Err("the frames' gas does not fit in 64 bits".into());
+        }
+        let gas = self.capped_gas();
+        if gas > TX_MAX_GAS_LIMIT {
+            return Err(format!(
+                "the transaction's execution gas {gas} is above the protocol's cap \
+                 {TX_MAX_GAS_LIMIT}"
+            ));
         }
 
         // The new key (check_new_key).

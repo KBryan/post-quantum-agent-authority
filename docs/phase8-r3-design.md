@@ -129,7 +129,8 @@ Option A already prints the window.
 
 ## 5. Residuals (option A)
 
-- **A log the operator fabricates, or one from a block later reorganised out.** The signer cannot tell. This is
+- *(Narrowed by review finding R14: the log's block must now be the chain's at a final height;
+  `docs/phase5-review-findings.md`.)* **A log the operator fabricates, or one from a block later reorganised out.** The signer cannot tell. This is
   today's "once it is final" assumption, which moves from a number to a log: the log must come from a final block.
 - **A key installed on two accounts.** The address check binds the account of the first signature's transaction.
   Signing for the other account afterwards is out of the key's design; the existing check refuses it only if its

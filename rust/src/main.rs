@@ -48,11 +48,15 @@ usage:
   pqaa frame-hash --tx FILE [--strategy a|b]    (a: EIP-8141 canonical signature hash;
                                                 b: fee-agnostic digest, frame/STRATEGY_B.md)
   pqaa frame-sign --dir D (--tx FILE [--strategy a|b] | --nonce N --sig-hash 0x<32 bytes>)
-                  [--n0 N | --rotated-log FILE] [--witness W]...
+                  [--n0 N | --rotated-log FILE [--rotation-block FILE --finalized-block N]]
+                  [--witness W]...
                                      (--rotated-log, with --tx: the Rotated log, or the receipt,
                                       of the rotation that installed this key, from a final block.
                                       The first signature of a --frame-n0-at-first-signature key
-                                      binds n0 from it; review finding R3. --n0 N, the account's
+                                      binds n0 from it, for good, so it also needs
+                                      --finalized-block N, the number of a finalized block, and
+                                      then --rotation-block, the chain's block at the log's
+                                      height (eth_getBlockByNumber). --n0 N, the account's
                                       storage slot 2, and --rotated-log on a bound key are checked
                                       against the key's n0 before any leaf is used; --n0 never
                                       binds)
@@ -196,7 +200,30 @@ fn with_warnings(mut v: Value, ks: &KeyStore) -> Value {
     v
 }
 
-fn open(a: &Args) -> Result<KeyStore, Fail> {
+thread_local! {
+    /// Warnings of a store whose command failed before it could print them.
+    static UNPRINTED: std::cell::RefCell<Vec<String>> = const { std::cell::RefCell::new(Vec::new()) };
+}
+
+/// An open store. Whatever warnings it still holds when it is dropped, because the command
+/// failed, are printed with the error (review finding R15).
+struct Opened(KeyStore);
+
+impl std::ops::Deref for Opened {
+    type Target = KeyStore;
+    fn deref(&self) -> &KeyStore {
+        &self.0
+    }
+}
+
+impl Drop for Opened {
+    fn drop(&mut self) {
+        let w = self.0.take_warnings();
+        UNPRINTED.with(|u| u.borrow_mut().extend(w.iter().map(Warning::to_string)));
+    }
+}
+
+fn open(a: &Args) -> Result<Opened, Fail> {
     let opts = OpenOptions {
         repair_missing_replicas: a.all("repair-missing-replica"),
         retire_replicas: a.all("retire-replica"),
@@ -207,7 +234,7 @@ fn open(a: &Args) -> Result<KeyStore, Fail> {
     let ks =
         KeyStore::open_with(store_fs(), &PathBuf::from(a.req("dir")?), &a.all("witness"), &opts)?;
     warn_if_insecure(&ks);
-    Ok(ks)
+    Ok(Opened(ks))
 }
 
 /// The store runs on its primary alone (only possible with --insecure-no-witness): say so on
@@ -259,6 +286,12 @@ fn read_tx(a: &Args) -> Result<FrameTx, Fail> {
     let path = a.req("tx")?;
     let s = std::fs::read_to_string(path).map_err(|e| Fail::Run(format!("reading {path}: {e}")))?;
     FrameTx::from_json(&s).map_err(usage)
+}
+
+fn read_json(option: &str, path: &str) -> Result<Value, Fail> {
+    let text =
+        std::fs::read_to_string(path).map_err(|e| Fail::Run(format!("--{option} {path}: {e}")))?;
+    serde_json::from_str(&text).map_err(|e| Fail::Run(format!("--{option} {path}: {e}")))
 }
 
 fn run(argv: &[String]) -> Result<Value, Fail> {
@@ -353,7 +386,7 @@ fn run(argv: &[String]) -> Result<Value, Fail> {
                 .into_iter()
                 .map(|(p, st)| json!({"path": p, "next": st.map(|s| s.next)}))
                 .collect();
-            let v = json!({
+            let mut v = json!({
                 "keyId": hx(&ks.key_id()),
                 "next": s.next,
                 "capacity": s.capacity,
@@ -365,6 +398,14 @@ fn run(argv: &[String]) -> Result<Value, Fail> {
                 "replicas": replicas,
                 "insecure_no_witness": ks.insecure_no_witness(),
             });
+            let seen: Vec<Value> = ks
+                .burnt_leaf_digests()?
+                .into_iter()
+                .map(|l| serde_json::from_str(&l).unwrap_or(Value::String(l)))
+                .collect();
+            if !seen.is_empty() {
+                v["burntLeafDigests"] = json!(seen);
+            }
             Ok(with_warnings(v, &ks))
         }
         "reserve" => {
@@ -419,6 +460,8 @@ fn run(argv: &[String]) -> Result<Value, Fail> {
                     "nonce",
                     "n0",
                     "rotated-log",
+                    "rotation-block",
+                    "finalized-block",
                     "sig-hash",
                     "strategy",
                     "recovery-floor",
@@ -440,6 +483,16 @@ fn run(argv: &[String]) -> Result<Value, Fail> {
                     "--rotated-log needs --tx: the log's account is checked against its sender",
                 ));
             }
+            let finality =
+                match (a.get("rotation-block"), a.get("finalized-block")) {
+                    (None, None) => None,
+                    (Some(f), Some(_)) if a.get("rotated-log").is_some() => {
+                        Some((f, a.uint("finalized-block", 64)?))
+                    }
+                    _ => return Err(usage(
+                        "--rotation-block and --finalized-block go together, with --rotated-log",
+                    )),
+                };
             let mut sender = None;
             let (nonce, digest, committed) = match (a.get("tx"), a.get("sig-hash")) {
                 (Some(_), None) => {
@@ -522,13 +575,26 @@ fn run(argv: &[String]) -> Result<Value, Fail> {
                 }
                 (Some(_), _, _) => Some(a.uint("n0", 64)?),
                 (None, Some(path), Some(sender)) => {
-                    let text = std::fs::read_to_string(path)
-                        .map_err(|e| Fail::Run(format!("--rotated-log {path}: {e}")))?;
-                    let v: serde_json::Value = serde_json::from_str(&text)
-                        .map_err(|e| Fail::Run(format!("--rotated-log {path}: {e}")))?;
-                    let n0 = pqaa_signer::frame::rotated_n0(&v, &sender, &ks.lms_public_key())
+                    let v = read_json("rotated-log", path)?;
+                    let log = pqaa_signer::frame::rotated_n0(&v, &sender, &ks.lms_public_key())
                         .map_err(|e| Fail::Run(format!("--rotated-log: {e}")))?;
-                    Some(n0)
+                    // R14: n0 is bound for good, so only from a log in a final block.
+                    match finality {
+                        Some((file, finalized)) => log
+                            .check_final(&read_json("rotation-block", file)?, finalized)
+                            .map_err(Fail::Run)?,
+                        None if unbound => {
+                            return Err(Fail::Run(
+                                "this log would bind the key's n0 for good: also give \
+                                 --finalized-block N, the number of a finalized block, and \
+                                 --rotation-block FILE, the block the chain then has at the \
+                                 log's height (eth_getBlockByNumber)"
+                                    .into(),
+                            ))
+                        }
+                        None => {}
+                    }
+                    Some(log.n0)
                 }
                 _ => None,
             };
@@ -575,12 +641,34 @@ fn run(argv: &[String]) -> Result<Value, Fail> {
                     "the key to install must be an operational frame key (keygen --frame-k)".into(),
                 ));
             }
-            Ok(with_warnings(
+            let later = fp.is_some_and(|f| f.n0_at_first_signature);
+            let n0 = ks.frame_start_nonce()?;
+            // R17: rotate sets the account's n0 to the rotation's nonce + 1.
+            if !later && n0 == Some(0) {
+                return Err(Fail::Run(
+                    "this key's n0 was fixed at 0 by keygen, and a rotation sets the account's n0 \
+                     to at least 1: the account could never accept its signatures. Generate the \
+                     key with --frame-n0-at-first-signature"
+                        .into(),
+                ));
+            }
+            let mut v = with_warnings(
                 json!({"data": hx(&pqaa_signer::frame::rotate_data(&pk)),
-                       "startNonce": ks.frame_start_nonce()?,
-                       "n0AtFirstSignature": fp.is_some_and(|f| f.n0_at_first_signature)}),
+                       "startNonce": n0, "n0AtFirstSignature": later}),
                 &ks,
-            ))
+            );
+            if let (false, Some(n0)) = (later, n0) {
+                let w = format!(
+                    "FixedStartNonce: n0 was fixed at {n0} by keygen: this key works only if the \
+                     rotation lands at nonce {}; --frame-n0-at-first-signature has no such limit",
+                    n0 - 1
+                );
+                match v["warnings"].as_array_mut() {
+                    Some(a) => a.push(json!(w)),
+                    None => v["warnings"] = json!([w]),
+                }
+            }
+            Ok(v)
         }
         "verify" => {
             let a = Args::parse(rest, &["public-key", "digest", "message", "signature"])?;
@@ -633,10 +721,13 @@ fn recovery_sign(a: &Args) -> Result<Value, Fail> {
         || a.get("nonce").is_some()
         || a.get("sig-hash").is_some()
         || a.get("n0").is_some()
+        || a.get("rotated-log").is_some()
+        || a.get("rotation-block").is_some()
+        || a.get("finalized-block").is_some()
     {
         return Err(usage(
             "--recovery-floor signs the rotation's Drec from --tx; no --strategy, --nonce, \
-             --sig-hash or --n0",
+             --sig-hash, --n0, --rotated-log, --rotation-block or --finalized-block",
         ));
     }
     let floor = a.uint("recovery-floor", 32)? as u32;
@@ -768,6 +859,13 @@ fn digest(argv: &[String]) -> Result<Value, Fail> {
 
 fn main() -> ExitCode {
     let argv: Vec<String> = std::env::args().skip(1).collect();
+    let fail = |mut v: Value| {
+        let w = UNPRINTED.with(|u| u.take());
+        if !w.is_empty() {
+            v["warnings"] = json!(w);
+        }
+        eprintln!("{v}");
+    };
     match run(&argv) {
         Ok(v) => {
             println!("{v}");
@@ -775,11 +873,11 @@ fn main() -> ExitCode {
             ExitCode::SUCCESS
         }
         Err(Fail::Usage(m)) => {
-            eprintln!("{}", json!({"error": m, "usage": USAGE}));
+            fail(json!({"error": m, "usage": USAGE}));
             ExitCode::from(2)
         }
         Err(Fail::Run(m)) => {
-            eprintln!("{}", json!({"error": m}));
+            fail(json!({"error": m}));
             ExitCode::FAILURE
         }
     }

@@ -50,7 +50,7 @@ pqaa status  --dir D            pqaa sync --dir D --max-used-nonce N            
 pqaa vectors --out FILE
 pqaa digest execute|approve|grant|revoke|rotate --chain-id N --account 0x.. --grant-id N --nonce N --deadline N <op fields>
 pqaa frame-hash --tx FILE [--strategy a|b]                                        -> {sigHash,strategy}
-pqaa frame-sign --dir D (--tx FILE [--strategy a|b] | --nonce N --sig-hash 0x..) [--n0 N | --rotated-log FILE] [--witness W]...
+pqaa frame-sign --dir D (--tx FILE [--strategy a|b] | --nonce N --sig-hash 0x..) [--n0 N | --rotated-log FILE [--rotation-block FILE --finalized-block N]] [--witness W]...
                                                                                   -> {nonce,n0,sigHash,leaf,reused,signature}
 pqaa frame-sign --dir D --recovery-floor F --retiring-key 0x.. --tx FILE [--witness W]...  (recovery key)
                                                                                   -> {recoveryFloor,retiringKey,nonce,recoveryDigest,leaf,reused,signature}
@@ -325,8 +325,12 @@ as written before recovery keys existed.
   signer requires exactly one `Rotated` log naming `NEW`'s key word and root, from `T`'s
   sender, and binds `n₀` to its `n0` topic (review finding R3, `docs/phase8-r3-design.md`). A
   bare `--n0` never binds: on an unbound key it is refused; on a bound key it, like
-  `--rotated-log`, is checked against `n₀`. The signer cannot tell a fabricated log, or one from
-  a block later reorganised out, from a real one. Tests: `tests/phase8_r3_wrong_n0.rs`.
+  `--rotated-log`, is checked against `n₀`. Binding also needs `--finalized-block N`, the number of a
+  finalized block, and `--rotation-block B`, the block the chain then has at the log's height
+  (`eth_getBlockByNumber`, fetched after `N`): `B`'s number and hash must be the log's, and the
+  height at most `N` (review finding R14). The signer is offline, so it trusts both.
+  `frame-rotate-data` refuses a key whose `n₀` keygen fixed at 0, and warns for any other fixed `n₀` (R17). Tests:
+  `tests/phase8_r3_wrong_n0.rs`, `tests/phase8_r14_r17.rs`.
 
 Editing `windowBy` or `K` in `key.json` cannot reuse a leaf, for the same reason as an edited
 `K` or `n₀`: `next` only grows.
@@ -463,7 +467,9 @@ What to do:
    relies on the witness never having been rolled back (A-MONO). After the burn, a replica
    that comes back binding a burnt leaf is named in a `BurntLeafBound` warning, with the
    leaf, the digest and the replica: the leaf stays burnt and the binding is dropped when the
-   replica is rewritten, so the warning is the only record. A digest other than the two the
+   replica is rewritten. Every such digest, and the pair the burn named, is first recorded in
+   `burnt-<keyId>.jsonl` on every replica, and `status` lists them as `burntLeafDigests` (review
+   finding R15). A digest other than the two the
    burn named is evidence that the leaf may have signed it too; keep that replica's backups
    (review finding R8, `docs/phase8-r8-r12-notes.md`).
 
