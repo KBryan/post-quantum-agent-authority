@@ -320,6 +320,8 @@ Report: `docs/phase9-report.md`. All of these run without changing the files abo
 - **`txid.py`**: every identity of RLP-M, RLP-74, SSZ-45 and SSZ-45B, from the field definitions,
   using hashlib only. `identity_vectors.py` checks it against the upstream vectors pinned in `upstream/`.
   `--profile SSZ-45R` checks #12845 @ `0bbcebe8`; `floor_12845.py` calculates that revision's floor.
+- **`frame_layout_proofs.py`**: Merkle proof sizes for a proof frame's key, message and proof length, under #12845's
+  single frame type and two separate types. Results: `results/frame-layout-12845/`.
 - **`proof_replacement.py`**: the 25-case replacement matrix and the OTS-reuse experiment.
   Results: `results/phase9-identity/`.
 - **`phase9_verify_budget.py`, `phase9_limit_search.py`, `phase9_limit_gas.py`**: admission at
