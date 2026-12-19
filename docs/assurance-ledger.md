@@ -160,7 +160,7 @@ G1 (G1-a), G4 (G4-a), G5 (option 3), G5-R (option 1), S1 with S1b, and the indep
 | R14, R16, R17 | low, **fixed in Phase 8** | AP6 (liveness) | A `Rotated` log from a block later reorganised out bound a wrong `n0` for good (R14: now needs the canonical block at its height and a finalized number); the recovery signer spent a leaf on rotations the protocol rejects before execution (R16: now refused); rotation data was built for a key the account can never use (R17: now refused) [TEST `phase8_r14_r17.rs`; EELS `frame/phase8_r1_cases.py`, `frame/phase8_r16_cases.py`]. Residual: the signer trusts the block and number it is given |
 | R15 | medium, **fixed in Phase 8** | none (R8's evidence) | The burnt-leaf warning was lost when the command failed after the open. Now the digest is recorded on every replica before the rewrite, and `status` lists it [TEST `phase8_r14_r17.rs`] |
 | R20 | low, **fixed in Phase 8** | AP6 (liveness) | The recovery signer did not check frame 0's execution gas, so a rotation that can never land spent a leaf. Now it computes the gas that signature's VERIFY uses, before the leaf is bound, and refuses less [TEST `phase8_r20.rs`; EELS `frame/phase8_r20_cases.py`, exact on 45 runs and at the boundary]. Rests on A-GAS |
-| R19 | info; **open** | AP6 | The signer refuses rotations with a VERIFY frame that approves nothing; a scope decision |
+| R19 | info; **closed, refusal kept** | AP6 | The signer refuses rotations with a VERIFY frame that approves nothing, so a rotation cannot carry an expiry. The accounts accept one only without a sponsor, and only where the public mempool does not [TEST `frame/phase8_r19_cases.py`; SPEC for the mempool] |
 
 ## 8. Cost and capacity (Phase 6)
 

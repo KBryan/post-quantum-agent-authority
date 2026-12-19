@@ -160,8 +160,9 @@ EELS included it.
   and the new tree's first transaction, both paid by an EOA sponsor, are included on both
   clients with identical gas and state; entry 1 signed by another key, or missing, is
   rejected. Or send the rotation privately to a builder, which avoids the mempool entirely.
-- Requiring the recovery VERIFY at frame 0 rules out an expiry frame, which Nethermind accepts
-  only at index 0. A public-mempool rotation cannot carry an expiry.
+- Requiring the recovery VERIFY at frame 0 rules out an expiry frame, which the EIP's mempool
+  rules and Nethermind accept only at the front. A public-mempool rotation cannot carry an expiry. The account
+  would accept one at frame 1, in the sponsor's place; the signer refuses it (review finding R19).
 
 ### Why each rule
 

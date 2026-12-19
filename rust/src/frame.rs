@@ -877,12 +877,16 @@ impl FrameTx {
     /// sponsor (frame 0's flags 2, the sponsor's include `APPROVE_PAYMENT`). No `ATOMIC_BATCH`.
     ///
     /// The protocol's static rules, which reject a transaction before execution (review finding
-    /// R16): the sponsor does not approve execution, no frame carries value, the sponsor is not the
-    /// protocol's expiry verifier (which takes no flags), the blob hashes are at most 6 and of
+    /// R16): the sponsor does not approve execution, no frame carries value, the blob hashes are at most 6 and of
     /// version 1, the frames' gas fits in 64 bits, and the transaction is within the gas cap.
     /// `Drec` commits to all of these, so the leaf would be lost. Not checked: the nonce and
     /// fee bounds, which `Drec` leaves out, and a sponsor's signature. Frame 0's gas is checked
     /// apart, once the leaf is known: [`FrameTx::check_recovery_verify_gas`] (R20).
+    ///
+    /// Stricter than the account (review finding R19): the accounts accept the protocol's expiry
+    /// verifier in the sponsor's place, with no flags. The signer refuses it there. The public
+    /// mempool takes an expiry only at the front, where the accounts refuse a rotation, it
+    /// leaves no room for a sponsor, and at the deadline the leaf is lost.
     ///
     /// `--retiring-key` must have the key layout too (R5): `Drec` names slot 0.
     ///
@@ -913,6 +917,12 @@ impl FrameTx {
             2 => {}
             3 => {
                 let s = &self.frames[1];
+                if s.target == Some(EXPIRY_VERIFIER) {
+                    return Err("the frame between the recovery VERIFY and rotate is the expiry \
+                         verifier: a rotation with a deadline is not supported (it cannot use \
+                         the public mempool, and its leaf is lost at the deadline)"
+                        .into());
+                }
                 if s.mode != 1 || on_sender(s) {
                     return Err(
                         "the frame between the recovery VERIFY and rotate must be a sponsor's \
@@ -979,9 +989,6 @@ impl FrameTx {
                      execution",
                     s.flags
                 ));
-            }
-            if s.target == Some(EXPIRY_VERIFIER) {
-                return Err("the sponsor is the expiry verifier, which cannot pay".into());
             }
         }
         if self.frames.iter().any(|f| f.value != [0; 32]) {

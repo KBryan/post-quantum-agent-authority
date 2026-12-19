@@ -482,7 +482,7 @@ Checked again at `4c13beb` [INSP]; none affects an authority property.
 - **R12.** The recovery output omitted the chain, account, cap and new key. Fixed: it names them, and the sponsor
   [TEST].
 
-### R13 to R19 (Phase 8 stage 2, second independent review; R13 to R18 fixed)
+### R13 to R19 (Phase 8 stage 2, second independent review; all closed)
 
 On 2026-12-07 three reviewers, each in its own worktree and without our reasoning, reviewed `b413067..a89995a`: the
 fixes to R1–R3, R8, R10 and R12, and the models `StoreForkEvidence` and `RotationBindFrom`. Until 2026-12-19 only R13
@@ -518,8 +518,19 @@ and R18 were recorded in this repository. All seven were reproduced again that d
 - **R17 (low, AP6). Fixed.** `frame-rotate-data` built the rotation to a key whose `n0` was fixed at 0 by keygen, which
   is unusable once installed (`rotate` sets `n0` to at least 1). Now it refuses that key, and warns for any other
   fixed `n0`, which works only if the rotation lands at one nonce.
-- **R19 (info). Open.** The signer refuses a rotation that has a VERIFY frame approving nothing (flags 0, the shape of
-  an expiry verifier). The reviewer's EELS run had R and RB accept it. Whether to support it is a scope decision.
+- **R19 (info, AP6). Closed: the refusal stays, now with its own message.** The signer refuses a rotation that has a
+  VERIFY frame approving nothing (flags 0). The one such frame with a use is EIP-8141's expiry verifier, which would
+  give a rotation a deadline. On EELS, R and RB accept it only at frame 1 and with no sponsor. Not supported, because:
+  - *No public mempool.* The EIP lets an expiry frame come only first (after any `PROOF` frames), and no VERIFY frame
+    follow the validation prefix. The accounts need the recovery VERIFY at frame 0. So it would need a private builder.
+  - *No sponsor.* The expiry takes the sponsor's place, and a drained account needs the sponsor to recover.
+  - *A lost leaf.* `Drec` commits to the deadline. A rotation that misses it can never land, and its leaf is spent.
+  - *Little gain.* A signed rotation can already be withdrawn by landing another one: each names the key it retires.
+
+  Supporting it properly means changing the accounts (an expiry at frame 0, the recovery VERIFY at 1). Before, the signer
+  told the user to change frame 0's flags as for a sponsor; now it says that a deadline is not supported. [TEST]
+  `frame/phase8_r19_cases.py` (9 shapes, R and RB; the mempool rule is from the EIP's text, not run) and the
+  `expiry_verifier_frame` case of `phase8_r1_signer_gap.rs`.
 
 [TEST] `rust/tests/phase8_r14_r17.rs`. Negative controls: 19 mutations of the four fixes, each failing a test. No
 model was added; `RBF_Log` (`tla/RotationBindFrom.tla`) assumes the log is from the landed rotation, which R14's check

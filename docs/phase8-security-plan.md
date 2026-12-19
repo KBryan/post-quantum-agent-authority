@@ -2,7 +2,7 @@
 
 Status: **stage 1 landed; stage 2 closed** (2026-12-07, PRs #55–#78, from B = `b16c05d`). The independent review of
 stage 2's own fixes (§8) is done and found R13–R19. R13–R18 and R20 (found since) are
-fixed; R19, §6 item 4 and §7 remain; see §9.
+fixed, and R19 is closed with no change of scope; §6 item 4 and §7 remain; see §9.
 
 - Stage 1 is on `main`:
   - the §2 amendment and R2/R3a (PR #32, `ababf0d`);
@@ -253,7 +253,7 @@ Status at the close of stage 2, 2026-12-07 [INSP]. Items 1–6 are as at B = `b1
 | 5 | `processes_frame_sign_under_kills`: make the kill window adaptive (kill at a signalled boundary, not after a sleep), so the test does not depend on the host | Small test-only PR | **Done (Phase 8 stage 2, PR #61):** targets pause at `crash-points` boundaries and are killed there; the test moved to `tests/kill_boundaries.rs` |
 | 6 | Correct the "both clients" wording outside AP8 | Docs PR | **Done** (PR #36, `6ca1d42`) |
 | 7 | G5 counterexample (EELS, more operational nonces than recovery leaves) | Next investigation step | **Done**: reproduced in PR #56, fixed in PRs #62, #63 (§3) |
-| 8 | Independent review of the fixes to R1–R3, R8 and R12 (PRs #70, #72, #74, #78), same setup as §8 | Next step | **Review done** (2026-12-07, `b413067..a89995a`, three reviewers); it found R13–R19: **R13–R18 fixed, R19 open** (`docs/phase5-review-findings.md`) |
+| 8 | Independent review of the fixes to R1–R3, R8 and R12 (PRs #70, #72, #74, #78), same setup as §8 | Next step | **Review done** (2026-12-07, `b413067..a89995a`, three reviewers); it found R13–R19: **R13–R18 fixed, R19 closed (refusal kept)** (`docs/phase5-review-findings.md`) |
 | 9 | §6 item 4: AP3 off-by-one and wrapping-subtraction controls; AP4 two-namespace `KeyStoreFrame` with a cross-allocator control | Design and model, 30-minute TLC budget | **Open** |
 | 10 | §7 Workstream D: bounded signer state, design assessment only. R2/R3 have settled the replica lifecycle | Design | **Open** |
 
