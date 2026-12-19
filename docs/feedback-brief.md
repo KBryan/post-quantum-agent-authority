@@ -62,15 +62,36 @@ Two more changes since then:
   (830 Keccak-f[1600] permutations), up from 13,200. The "leanSPHINCS Signature Limit" section
   now defines two profiles, fixed at key generation: **340,000 signatures** per key for the
   standard profile and **32,610,000** for the automated profile (it said 2^30 before). The same
-  commit removes the P-256 protocol verifier. §3 uses these figures. `2a8d5a46` is the latest
-  change to EIP-8141 as of 2026-12-13.
+  commit removes the P-256 protocol verifier. §3 uses these figures.
+
+**Update, 2026-12-19.** Master is `d2bd6d42`. Since `2a8d5a46`:
+- `17e50434` (#12931): the signature hash is 40 bytes, and a claim is `k || m || key || msg` with a
+  key and a message of 32 to 64 bytes each. The leanSPHINCS claim key is the 36-byte public key
+  itself, no longer its Keccak-256 hash. `HASCLAIM` reads the claim from memory.
+- `c97a3d15` (#12954): the signature hash is SHAKE256 with a 40-byte output.
+- `e20631d9` (#12958): `TXPARAM` no longer returns the signature hash. A zero `msg` of 32 or 40 bytes
+  in a claim stands for it.
+- `cd68a8f7` (#12966): `FRAME_TX_INTRINSIC_COST` is 9,000. Every transaction cost below that was
+  taken at 12,000 falls by 3,000 on master [TEST for our claim accounts, 720 of 720 rows; ARITH for
+  the rest].
+- `d2bd6d42` (#12617): frame-data cost is stated to be outside `MAX_VERIFY_GAS`, which is how we
+  already counted it. `c1574728` (#12946) bans `SELFDESTRUCT`.
+
+`PqaaProofAccount` and `LmsProofVerifier` (below) do not run on `17e50434` or later as written. New
+claim accounts do, and were measured on EELS and Nethermind PR builds
+([phase9-measurements.md](phase9-measurements.md)). The conclusion on `MAX_VERIFY_GAS` is unchanged: no LMS
+parameter set fits 100,000 at a fixed declared limit. A wallet that counts chain hashes before
+signing gets 61–99.9% of W2 signatures in, and none at W4 or W8 [ARITH on TEST costs].
 
 Each statement in this brief names the revision it was checked at: the signature-list results
 `dc5d5fa6`, the proof-frame results `d44d2fd4` and the `4ac9c0fd` floor, the leanSPHINCS figures
 `2a8d5a46`. Open EIPs pull requests would change parts of it, among them:
-- #12882, which resubmits #12867. It may change how a claim carries the leaf index, which is what
-  our question 2 (§7) asks about;
-- #12845, which moves the transaction and its receipt to standard SSZ with SHA-256 tree hashes. The
+- #12882, which resubmitted #12867. It has since been rewritten (head `74a131cd`, a draft): claims
+  stay as on master, and the transaction hash no longer depends on proof bytes. It therefore no
+  longer bears on our question 2 (§7), but on transaction identity, as #12974 does
+  ([phase9-proof-replacement.md](phase9-proof-replacement.md));
+- #12845, which moves the transaction and its receipt to standard SSZ. It used SHA-256 tree hashes
+  when we first read it and uses SHAKE256/320 at head `28729d6a` (2026-12-19). The
   signature hash becomes the EIP-6493 SSZ signature hash of the payload, and the transaction hash
   covers the roots of the payload and of a separate list of proofs. A proof frame becomes its own
   frame type: it names its verifier, carries no `value` or `data`, and holds its claim and its
@@ -78,16 +99,16 @@ Each statement in this brief names the revision it was checked at: the signature
   64 bytes are still priced at the weighted rate and the proof uniformly, with the same constants
   and `MAX_VERIFY_GAS`. Our question 2 sketch (§7) already assumes a separately named verifier,
   so it is not affected.
-  Under #12845 the binding of a transaction rests on SHA-256 collision resistance, which a 32-byte
+  At `2e99e895` the binding of a transaction rested on SHA-256 collision resistance, which a 32-byte
   output bounds at 128 bits. We asked on the PR (2026-12-10) how it expects to move to a hash
   wider than 32 bytes. The author answered on 2026-12-17
   ([comment](https://github.com/ethereum/EIPs/pull/12845#issuecomment-7812119178)): the target
-  is now 160-bit collision resistance, so 40-byte hashes, and #12845 will be updated once EIPs
-  PR #12937 is ready. #12937 (a draft, head `2f8755bb`) rewrites EIP-8526 to define
+  is now 160-bit collision resistance, so 40-byte hashes, and #12845 would be updated once EIPs
+  PR #12937 was ready; it since has been. #12937 (merged 2026-12-18 as `d80f23fc`) rewrites EIP-8526 to define
   `Hasher.shake256_320`, FIPS 202 SHAKE256 with a 40-byte output, as an SSZ hasher with
   40-byte chunks and nodes and a 40-byte `Root`. (The comment says "SHA256/320"; the PR defines
   SHAKE256/320.) So a wider hash does change the commitment, as we expected, and the signature
-  hash would no longer fit one EVM word ([threat-model.md](threat-model.md) §3.1). The author
+  hash no longer fits one EVM word, as on master since `17e50434` ([threat-model.md](threat-model.md) §3.1). The author
   lists what remains: EIP-7807 (everything but the state trie to SSZ), a future EIP moving the
   consensus layer to SSZ, the state trie, and capacities such as an account's storage-slot space.
 

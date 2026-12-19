@@ -618,6 +618,9 @@ eels/.venv/bin/python frame/nethermind_run.py sponsor-cap # one pending tx per c
   As of 2026-12-13 master is `2a8d5a46`: `4ac9c0fd` changes the floor (re-run above) and `2a8d5a46`
   changes leanSPHINCS (21,200 gas, 5,682-byte proof). One leanSPHINCS transaction is measured for
   comparison (`results/eels-leansphincs-4175/`: 385,056 gas, set by the floor).
+  As of 2026-12-19 master is `d2bd6d42`. Its claim format and signature hash differ, so
+  `PqaaProofAccount` and `LmsProofVerifier` do not run on it as written; the claim accounts above do
+  (`results/eels-claim-z-4209-12958-12966/`).
 
   EELS `forks/bogota` implements proof frames. Only the LMS gas measurement has been run on it
   ([LMS under proof frames](#lms-under-proof-frames-eels-forksbogota-eip-8141-d44d2fd4)). Under EIP-8250

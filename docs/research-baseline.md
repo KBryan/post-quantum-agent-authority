@@ -343,6 +343,28 @@ through EELS PR #4167, merged 2026-12-11 as `8e378e1ca`) and on Nethermind `bogo
 385,056 gas for an ETH transfer, 389,536 for a 68-byte call, set by the floor [TEST]
 (`frame/results/eels-leansphincs-4175/`). Baseline B (§1) is unchanged.
 
+**Update, 2026-12-19.** Master is now `d2bd6d42`. Changes since `2a8d5a46`:
+
+| EIPs commit | PR | Merged | Change |
+|---|---|---|---|
+| `17e50434` | #12931 | 2026-12-17 | 40-byte signature hash. A claim is `k ‖ m ‖ key ‖ msg`, with `key` and `msg` of 32 to 64 bytes each. `HASCLAIM(verifier, offset, length)` reads the claim from memory. The leanSPHINCS claim key is the 36-byte public key itself, no longer `keccak256(pk)`; the proof is the 5,646-byte signature |
+| `c1574728` | #12946 | 2026-12-17 | `SELFDESTRUCT` is banned in frame transactions |
+| `c97a3d15` | #12954 | 2026-12-17 | The signature hash is `shake256(preimage, 40)`; its 32-byte form is the first 32 bytes |
+| `e20631d9` | #12958 | 2026-12-17 | `TXPARAM` 0x08 and 0x10 (the signature hash) are removed. In a claim, a `msg` of 32 or 40 zero bytes stands for the signature hash of that length |
+| `cd68a8f7` | #12966 | 2026-12-18 | `FRAME_TX_INTRINSIC_COST` is 9,000, down from 12,000 |
+| `d2bd6d42` | #12617 | 2026-12-18 | The text says that frame-data cost does not count against `MAX_VERIFY_GAS`. Nothing executable changes |
+
+`PqaaProofAccount` and `LmsProofVerifier` use the fixed 64-byte claim and the stack form of
+`HASCLAIM`, so they do not run on `17e50434` or later as written. The claim accounts of
+`specs/lms-direct-key-claim.md` and Phase 9 do: they were run on EELS PR #4209 with the #12958 and
+#12966 patches, and on Nethermind PR #17051 ([phase9-measurements.md](phase9-measurements.md)).
+Baseline B (§1) is unchanged.
+
+Still open on 2026-12-19: #12644, #12845 (now SHAKE256/320, head `28729d6a`), #12974 and #12882. #12882
+has been rewritten: it no longer proposes verifier-defined claims, and now makes the transaction hash
+independent of proof bytes (head `74a131cd`, draft). Merged outside EIP-8141: #12937 (EIP-8526, `d80f23fc`) and
+#12977 (EIP-6493, `dbc45695`), both moving to SHAKE256/320. The next two paragraphs are as of 2026-12-13.
+
 Still open: #12644 (`MAX_VERIFY_GAS` 100,000 → 300,000). Also open: #12845 (standard SSZ with SHA-256 tree hashes, since PR commit `7a7ed504`; Keccak-256 before it for the transaction and receipt; `Commit_A` under it is described in `authority-properties.md` §8, SPEC only) and #12882 (verifier-defined claims, resubmitting #12867).
 
 EELS: `eips/bogota/eip-8141` is still at `52ca4927`. The default branch `forks/bogota` implements proof frames (`d62ed50`, 2026-12-04; `PROOF` became mode 3 at `46827ec`, 2026-12-07) and is at `05a99ac9` as of this update. Nothing in this repository has run on it. The frame accounts read signature-list entries, so they do not run on `7188434f` or later as written (`feedback-brief.md` §2).

@@ -90,7 +90,7 @@ identified in [standards-analysis.md §3](standards-analysis.md) is real, but it
    - **Since `dc5d5fa6` (update, 2026-12-08; master `8f987970` on 2026-12-09 changes nothing
      here).** Master was then `d44d2fd4`. The two requests above
      stand, adjusted as follows:
-     - **`MAX_VERIFY_GAS`.** It is still `100,000` (master `2a8d5a46`, 2026-12-13), and #12644
+     - **`MAX_VERIFY_GAS`.** It is still `100,000` (master `d2bd6d42`, 2026-12-18), and #12644
        is still open. It now also covers proof frames, where the declared limit counts, so
        nothing we measured fits 100k at p99.99 ([frame/README.md](../frame/README.md)).
      - **The stateful-signer note.** EIP-8141 now has a "leanSPHINCS Signature Limit" section,

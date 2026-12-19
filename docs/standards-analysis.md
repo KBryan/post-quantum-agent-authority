@@ -192,14 +192,21 @@ dates set. That decision came before the leanSPHINCS verifier was added (`718843
 2026-12-05), so scheduling does not by itself commit Hegotá to that verifier. The consensus
 layer's post-quantum EIPs (EIP-8450 and EIP-8530, both leanXMSS) are not listed for Hegotá.
 
-Unchanged at `d44d2fd4`, `8f987970`, `4ac9c0fd` and `2a8d5a46`:
-- `MAX_VERIFY_GAS` is still `100,000`; #12644 and #12617 are still open;
+**Update, 2026-12-19.** Master is `d2bd6d42`. The signature hash is a 40-byte SHAKE256 output (#12931,
+#12954); claims carry a key and a message of 32 to 64 bytes; `TXPARAM` no longer returns the
+signature hash (#12958); the intrinsic cost is 9,000 (#12966); and frame-data cost is stated to be
+outside `MAX_VERIFY_GAS` (#12617). The leanSPHINCS claim key is the 36-byte public key itself. The
+table is in [research-baseline.md](research-baseline.md) §7.
+
+Unchanged at `d44d2fd4`, `8f987970`, `4ac9c0fd`, `2a8d5a46` and `d2bd6d42`:
+- `MAX_VERIFY_GAS` is still `100,000`; #12644 is still open;
 - one pending transaction per sender;
 - nonce consumption at a payment `APPROVE`;
 - no `SSTORE` in `VERIFY`.
 
-Open: #12845, which moves the transaction to SSZ with SHA-256 tree hashes (`Commit_A` under
-it: [authority-properties.md](authority-properties.md) §8), and #12882.
+Open: #12845, which moves the transaction to SSZ, with SHAKE256/320 tree hashes since head `28729d6a`
+(`Commit_A` under it: [authority-properties.md](authority-properties.md) §8), and #12974 and #12882, which
+both make the transaction hash independent of proof bytes.
 
 ### Other relevant drafts (as of 2026-12-01)
 | EIP | Scope | Status | Relevance |

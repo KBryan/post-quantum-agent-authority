@@ -88,9 +88,10 @@ There is a proposal to move Ethereum's block, receipt and state hashing to a wid
 last round of changes in 2027–28, because those structures are the hardest to change later. It
 first named 48-byte SHA3-384 (192-bit collision resistance). The target has since become 160-bit
 security ("Why 160 bits should be Ethereum's long-term security level", 2026-12-14), so 40-byte
-hashes: EIPs PR #12937 (draft, head `2f8755bb`) defines SHAKE256/320 for SSZ, and the author of
-#12845 will move it there (below). If that happens, it affects this design in four places. None
-has been tested here:
+hashes. Part of this has happened (2026-12-19): EIP-8141's signature hash is a 40-byte SHAKE256
+output on master (#12931 `17e50434`, #12954 `c97a3d15`), EIP-8526 defines SHAKE256/320 for SSZ
+(#12937, merged as `d80f23fc`), and #12845 uses it (below). A wider hash affects this design in
+four places. Only the third, word size, has been tested here:
 
 - **Scope trees.** A grant's `scopeRoot` (spec §5) binds authority through Keccak-256
   collision resistance. Double hashing (`leaf = keccak(keccak(item))`) blocks leaf/node
@@ -112,22 +113,25 @@ has been tested here:
 
   At 128 bits this is not a practical attack, but it is the part of the design that would not
   inherit a wider hash, and it falls short of a 160-bit target.
-- **EIPs PR #12845.** Under it, the frame-transaction commitment rests on SHA-256 collision
+- **EIPs PR #12845.** As first read, the frame-transaction commitment rested on SHA-256 collision
   resistance as a Merkle tree, a new 128-bit collision assumption
   ([authority-properties.md](authority-properties.md) §8). EIP-6493 takes its hasher as a
-  parameter, but at #12845 head `03f379c3` both hashers return `Hash32`, and SSZ merkleizes
-  32-byte chunks. A wider hasher needs a new `Hasher` member, a wider hash type and SSZ
-  merkleization over wider nodes, so the commitment changes with it. The #12845 author
+  parameter, but at #12845 head `03f379c3` both hashers returned `Hash32`, and SSZ merkleized
+  32-byte chunks. A wider hasher needed a new `Hasher` member, a wider hash type and SSZ
+  merkleization over wider nodes, so the commitment changed with it. The #12845 author
   confirmed this direction on 2026-12-17
-  ([comment](https://github.com/ethereum/EIPs/pull/12845#issuecomment-7812119178)): #12845 will
-  be updated to #12937, whose `Hasher.shake256_320` has 40-byte chunks, nodes and `Root`, and
+  ([comment](https://github.com/ethereum/EIPs/pull/12845#issuecomment-7812119178)): #12845 would
+  be updated to #12937. At head `28729d6a` it has been: the assumption there is SHAKE256/320
+  collision resistance, at 160 bits. #12937's `Hasher.shake256_320` has 40-byte chunks, nodes and `Root`. It
   forbids a composite type from containing a composite type with another hasher; a SHA-256 root
   is carried as a `Bytes32` and binds only at 128 bits.
 - **Word size.** The frame accounts in `frame/` treat the signature hash and
   `keccak256(keyId ‖ q)` as 32-byte words. The LMS verifier takes a message of any length and
-  would be unaffected; a 40-byte (SHAKE256/320) or 48-byte canonical signature hash would not
-  fit one EVM word, would change how `VERIFY` reads it, and the accounts would have to be
-  rebuilt. The `KECCAK256` instruction does not compute SHAKE256/320 (#12937 says so), so an
+  is unaffected. Master's 40-byte signature hash does not fit one EVM word, and since #12958
+  (`e20631d9`) `VERIFY` cannot read it at all: the account tests a claim whose zero `msg` stands for
+  it. The accounts had to be rebuilt for this. The claim accounts in `frame/` accept both the 32-byte
+  and the 40-byte form, on EELS and Nethermind PR builds [TEST]
+  ([phase9-measurements.md](phase9-measurements.md)); the full frame accounts have not been ported. The `KECCAK256` instruction does not compute SHAKE256/320 (#12937 says so), so an
   account could not recompute such a root itself without a new opcode or precompile.
 - **Addresses.** A 160-bit address collision costs ≈2^80 classical work. Its known consequence
   is an attacker who controls both an EOA key and a CREATE2 salt making the two addresses
@@ -397,7 +401,11 @@ No claim is [PROOF]. Details are in [assurance-ledger.md](assurance-ledger.md).
   Since 2026-12-09 master is `8f987970`. `1f9cc159` (#12826) changes only the leanSPHINCS
   reference; #12867 (verifier-defined claims) was merged and reverted, and is open as #12882.
   Since 2026-12-11 master is `2a8d5a46`: `4ac9c0fd` (#12559) changes the floor and `2a8d5a46`
-  (#12912) the leanSPHINCS verifier. Neither changes a threat below. Post #204 proposes one
+  (#12912) the leanSPHINCS verifier. Neither changes a threat below.
+  Since 2026-12-18 master is `d2bd6d42`. `17e50434` (#12931), `c97a3d15` (#12954) and `e20631d9`
+  (#12958) change the claim format, the signature hash and how an account tests it; T17 covers what
+  follows for identity and proof replacement. The nonce rules the threats below rest on are
+  unchanged [SPEC, INSP]. Post #204 proposes one
   EIP-8250 nonce key per one-time key, which T16's refusal of `nonce_keys` rules out
   (`post-204-notes.md`).
 
@@ -448,8 +456,8 @@ No claim is [PROOF]. Details are in [assurance-ledger.md](assurance-ledger.md).
   - `MAX_VERIFY_GAS = 100,000`.
 
   T13–T15 still hold as stated.
-- *Open*: EIPs PR #12882 (verifier-defined claims), which may change how the range check binds
-  the leaf index through a claim. EIPs PR #12845 (SSZ signature hash). [authority-properties.md](authority-properties.md) §8
+- *Open*: EIPs PR #12882 no longer proposes verifier-defined claims, so it no longer affects the
+  range check; it now removes proofs from the transaction hash (T17). EIPs PR #12845 (SSZ signature hash). [authority-properties.md](authority-properties.md) §8
   describes the fields it would commit.
 
 ### T17. Proof replacement and transaction identity (ADV-R, ADV-B, ADV-OP) [AP2, AP3, AP7]
