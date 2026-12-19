@@ -1,7 +1,8 @@
 # Feature: Algorand native post-quantum verification as a measured baseline
 
 > **Status, 2026-12-19.** Steps 1–6 are done: [`algorand/README.md`](../algorand/README.md). Step 8 is done:
-> `docs/pq-scheme-evaluation.md` §7. Step 7 (verified-solidity) is open.
+> `docs/pq-scheme-evaluation.md` §7. Step 7 (verified-solidity) is open;
+> [`docs/algorand-outreach.md`](../docs/algorand-outreach.md) records a first test of its output on the AVM.
 >
 > Step 8 found one claim below too strong, that R1 to R18 exist "only because LMS keeps state": of the 14 findings
 > recorded in this repository, 3 would remain without it. The facts below were read on `master` on 2026-12-11; the

@@ -226,6 +226,10 @@ EVM: [MEASURED], `bench/verify-matrix.csv` and `bench/verify-matrix-n24.csv` (N2
 - **On the AVM, bytes decide the group for Falcon and W2.** A logic signature argument pool holds 1,000 bytes per
   transaction. Falcon needs two transactions for its 1,229–1,234 byte signature although its units fit in one.
 
+**These are AVM v13 costs.** Under v14, which is not live, the same LMS H10/W4 N32 averages 13,765 units and Falcon-1024
+takes 1,418–1,419 [SIM], so Falcon's lead is about 10 times instead of 15, and W8's worst case fits a group
+([algorand/README.md](../algorand/README.md) §6). The order does not change.
+
 ### 7.2 What state costs, and what a stateless scheme would remove
 
 Verification cost is the smaller difference. LMS's one-time keys need machinery that a stateless scheme does not: the

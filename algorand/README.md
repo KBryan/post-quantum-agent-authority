@@ -35,6 +35,8 @@ units per transaction in its group, so 320,000 at most. Full table:
 
 Units are AVM opcode units. They are not gas, and nothing here converts between them.
 
+**These are v13 costs, the ones live today.** AVM v14 changes several of the conclusions above: see §6.
+
 ## 2. What this does not show
 
 - **LMS here is only a signature check.** A logic signature cannot write state, so nothing consumes a leaf or
@@ -120,3 +122,29 @@ address would otherwise be a point on the Ed25519 curve (`data/transactions/logi
 | `falcon-vectors/` | deterministic Falcon keys and signatures, with the library go-algorand pins (v0.2.0) |
 | `vectors/falcon-det1024.json` | its output |
 | `results/v5.1.2-stable/` | `falcon.csv`, `lms-matrix.csv`, `refusals.csv` |
+| `results/v14-b0c7623/` | the same three files under AVM v14, and `harness.patch`, which makes this harness produce them |
+
+## 6. AVM v14 (not live)
+
+Measured 2026-12-19 on go-algorand master `b0c76239` (image `sha256:eaaee411…2035efa`), protocol `future`, with the same
+checks: 66 accepted, 157 refused, 14 that do not fit, 6 of 6 mutants, 9 of 9 Falcon refusals. v14 can still change.
+
+| Per verification | v13 average (worst case) | v14 average (worst case) [SIM; worst ARITH] |
+|---|---|---|
+| Falcon-DET1024 | 1,703–1,704 | 1,418–1,419 |
+| LMS H10/W4, N32 | 25,285 (44,156) | 13,765 (22,083) |
+| LMS H10/W4, N24 | 19,771 (34,476) | 11,263 (17,667) |
+| LMS H10/W2, N24 | 13,795 (19,824) | 10,376 (12,935) |
+| LMS H10/W8, N32 | 204,598 (415,769, does not fit) | 118,097 (230,328, 12 transactions) |
+
+- **Falcon's lead falls from about 15 times to about 10 times** at H10/W4 N32.
+- **W8's worst case fits a group.** The warning in §1 that W8 is not dependable holds for v13 only.
+- **W2/N32 still does not fit.** The 4,096-byte value limit is unchanged.
+- **Signature bytes no longer set the group size.** `future` lets a group pay for argument bytes beyond 1,000 per
+  transaction (`data/transactions/verify/txn.go:303`). Our groups keep two transactions because a separate account pays
+  the fee. The extra fee was not measured.
+- **Why:** `sha256` goes from 35 units to 8 + 1 per 64 bytes (go-algorand #6817), so 9 for a chain step. `replace2` goes
+  from 1 to 3 on our 55-byte buffer (#6805), and a chain step uses it twice. A step costs 17 units instead of 39. Building
+  the buffer with `concat` instead costs 14 [SIM]; the program here was not changed to do so.
+
+To reproduce: `git apply algorand/results/v14-b0c7623/harness.patch`, then the commands in §5 with `--out results/v14-b0c7623`.
