@@ -1,0 +1,171 @@
+TLC2 Version 2026.12.06.191047 (rev: 5073dc5)
+Running breadth-first search Model-Checking with fp 110 and seed 7865250181376152901 with 2 workers on 15 cores with 2731MB heap and 64MB offheap memory [pid: 54853] (Mac OS X 26.6.2 aarch64, Homebrew 17.0.21.1 64bit, MSBDiskFPSet, DiskStateQueue).
+Parsing file /Users/archimedes/Documents/GitHub/post-quantum-agent-authority/tla/ProofReplacement.tla
+Parsing file /private/var/folders/j2/1d889q1n46x2bn9n3htbj15m0000gn/T/tlc-7078164402434490541/Naturals.tla (jar:file:/Users/archimedes/Documents/GitHub/post-quantum-agent-authority/tla/tla2tools.jar!/tla2sany/StandardModules/Naturals.tla)
+Parsing file /private/var/folders/j2/1d889q1n46x2bn9n3htbj15m0000gn/T/tlc-7078164402434490541/Sequences.tla (jar:file:/Users/archimedes/Documents/GitHub/post-quantum-agent-authority/tla/tla2tools.jar!/tla2sany/StandardModules/Sequences.tla)
+Parsing file /private/var/folders/j2/1d889q1n46x2bn9n3htbj15m0000gn/T/tlc-7078164402434490541/FiniteSets.tla (jar:file:/Users/archimedes/Documents/GitHub/post-quantum-agent-authority/tla/tla2tools.jar!/tla2sany/StandardModules/FiniteSets.tla)
+Semantic processing of module Naturals
+Semantic processing of module Sequences
+Semantic processing of module FiniteSets
+Semantic processing of module ProofReplacement
+Linting of module ProofReplacement
+Starting... (2026-12-18 11:57:31)
+Computing initial states...
+Finished computing initial states: 1 distinct state generated at 2026-12-18 11:57:31.
+Error: Invariant OneTimeUse is violated.
+Error: The behavior up to this point is:
+State 1: <Initial predicate>
+/\ sigs = {}
+/\ requests = 0
+/\ pending = {}
+/\ wrongMiss = FALSE
+/\ swapped = {}
+/\ pool = {}
+/\ chain = <<>>
+/\ used = {}
+/\ fin = 0
+/\ reorgs = 0
+/\ belief = (a1 :> [none |-> TRUE] @@ a2 :> [none |-> TRUE])
+/\ published = {}
+/\ subs = {}
+/\ backup = [none |-> TRUE]
+
+State 2: <Request(a1,[n |-> 0, c |-> c1, f |-> 1]) line 133, col 5 to line 137, col 75 of module ProofReplacement>
+/\ sigs = {}
+/\ requests = 1
+/\ pending = {}
+/\ wrongMiss = FALSE
+/\ swapped = {}
+/\ pool = { [ p |-> [n |-> 0, c |-> c1, f |-> 1],
+    pi |-> [q |-> 0, d |-> [n |-> 0, c |-> c1]] ] }
+/\ chain = <<>>
+/\ used = {0}
+/\ fin = 0
+/\ reorgs = 0
+/\ belief = (a1 :> [none |-> TRUE] @@ a2 :> [none |-> TRUE])
+/\ published = {[q |-> 0, d |-> [n |-> 0, c |-> c1]]}
+/\ subs = { [ p |-> [n |-> 0, c |-> c1, f |-> 1],
+    pi |-> [q |-> 0, d |-> [n |-> 0, c |-> c1]],
+    a |-> a1,
+    id |-> [n |-> 0, c |-> c1, f |-> 1] ] }
+/\ backup = [none |-> TRUE]
+
+State 3: <Request(a1,[n |-> 0, c |-> c2, f |-> 1]) line 133, col 5 to line 137, col 75 of module ProofReplacement>
+/\ sigs = {}
+/\ requests = 2
+/\ pending = {}
+/\ wrongMiss = FALSE
+/\ swapped = {}
+/\ pool = { [ p |-> [n |-> 0, c |-> c1, f |-> 1],
+    pi |-> [q |-> 0, d |-> [n |-> 0, c |-> c1]] ],
+  [ p |-> [n |-> 0, c |-> c2, f |-> 1],
+    pi |-> [q |-> 1, d |-> [n |-> 0, c |-> c2]] ] }
+/\ chain = <<>>
+/\ used = {0, 1}
+/\ fin = 0
+/\ reorgs = 0
+/\ belief = (a1 :> [none |-> TRUE] @@ a2 :> [none |-> TRUE])
+/\ published = {[q |-> 0, d |-> [n |-> 0, c |-> c1]], [q |-> 1, d |-> [n |-> 0, c |-> c2]]}
+/\ subs = { [ p |-> [n |-> 0, c |-> c1, f |-> 1],
+    pi |-> [q |-> 0, d |-> [n |-> 0, c |-> c1]],
+    a |-> a1,
+    id |-> [n |-> 0, c |-> c1, f |-> 1] ],
+  [ p |-> [n |-> 0, c |-> c2, f |-> 1],
+    pi |-> [q |-> 1, d |-> [n |-> 0, c |-> c2]],
+    a |-> a1,
+    id |-> [n |-> 0, c |-> c2, f |-> 1] ] }
+/\ backup = [none |-> TRUE]
+
+State 4: <Next line 211, col 8 to line 211, col 33 of module ProofReplacement>
+/\ sigs = {}
+/\ requests = 2
+/\ pending = {}
+/\ wrongMiss = FALSE
+/\ swapped = {}
+/\ pool = { [ p |-> [n |-> 0, c |-> c2, f |-> 1],
+    pi |-> [q |-> 1, d |-> [n |-> 0, c |-> c2]] ] }
+/\ chain = << [ p |-> [n |-> 0, c |-> c1, f |-> 1],
+     pi |-> [q |-> 0, d |-> [n |-> 0, c |-> c1]] ] >>
+/\ used = {0, 1}
+/\ fin = 0
+/\ reorgs = 0
+/\ belief = (a1 :> [none |-> TRUE] @@ a2 :> [none |-> TRUE])
+/\ published = {[q |-> 0, d |-> [n |-> 0, c |-> c1]], [q |-> 1, d |-> [n |-> 0, c |-> c2]]}
+/\ subs = { [ p |-> [n |-> 0, c |-> c1, f |-> 1],
+    pi |-> [q |-> 0, d |-> [n |-> 0, c |-> c1]],
+    a |-> a1,
+    id |-> [n |-> 0, c |-> c1, f |-> 1] ],
+  [ p |-> [n |-> 0, c |-> c2, f |-> 1],
+    pi |-> [q |-> 1, d |-> [n |-> 0, c |-> c2]],
+    a |-> a1,
+    id |-> [n |-> 0, c |-> c2, f |-> 1] ] }
+/\ backup = [none |-> TRUE]
+
+State 5: <Next line 209, col 8 to line 209, col 36 of module ProofReplacement>
+/\ sigs = {}
+/\ requests = 2
+/\ pending = {}
+/\ wrongMiss = FALSE
+/\ swapped = {}
+/\ pool = { [ p |-> [n |-> 0, c |-> c2, f |-> 1],
+    pi |-> [q |-> 1, d |-> [n |-> 0, c |-> c2]] ] }
+/\ chain = << [ p |-> [n |-> 0, c |-> c1, f |-> 1],
+     pi |-> [q |-> 0, d |-> [n |-> 0, c |-> c1]] ] >>
+/\ used = {0, 1}
+/\ fin = 0
+/\ reorgs = 0
+/\ belief = (a1 :> [q |-> 0, d |-> [n |-> 0, c |-> c1]] @@ a2 :> [none |-> TRUE])
+/\ published = {[q |-> 0, d |-> [n |-> 0, c |-> c1]], [q |-> 1, d |-> [n |-> 0, c |-> c2]]}
+/\ subs = { [ p |-> [n |-> 0, c |-> c2, f |-> 1],
+    pi |-> [q |-> 1, d |-> [n |-> 0, c |-> c2]],
+    a |-> a1,
+    id |-> [n |-> 0, c |-> c2, f |-> 1] ] }
+/\ backup = [none |-> TRUE]
+
+State 6: <Next line 209, col 8 to line 209, col 36 of module ProofReplacement>
+/\ sigs = {}
+/\ requests = 2
+/\ pending = {}
+/\ wrongMiss = FALSE
+/\ swapped = {}
+/\ pool = { [ p |-> [n |-> 0, c |-> c2, f |-> 1],
+    pi |-> [q |-> 1, d |-> [n |-> 0, c |-> c2]] ] }
+/\ chain = << [ p |-> [n |-> 0, c |-> c1, f |-> 1],
+     pi |-> [q |-> 0, d |-> [n |-> 0, c |-> c1]] ] >>
+/\ used = {0}
+/\ fin = 0
+/\ reorgs = 0
+/\ belief = (a1 :> [q |-> 0, d |-> [n |-> 0, c |-> c1]] @@ a2 :> [none |-> TRUE])
+/\ published = {[q |-> 0, d |-> [n |-> 0, c |-> c1]], [q |-> 1, d |-> [n |-> 0, c |-> c2]]}
+/\ subs = {}
+/\ backup = [none |-> TRUE]
+
+State 7: <Request(a1,[n |-> 0, c |-> c1, f |-> 1]) line 133, col 5 to line 137, col 75 of module ProofReplacement>
+/\ sigs = {}
+/\ requests = 3
+/\ pending = {}
+/\ wrongMiss = FALSE
+/\ swapped = {}
+/\ pool = { [ p |-> [n |-> 0, c |-> c1, f |-> 1],
+    pi |-> [q |-> 1, d |-> [n |-> 0, c |-> c1]] ],
+  [ p |-> [n |-> 0, c |-> c2, f |-> 1],
+    pi |-> [q |-> 1, d |-> [n |-> 0, c |-> c2]] ] }
+/\ chain = << [ p |-> [n |-> 0, c |-> c1, f |-> 1],
+     pi |-> [q |-> 0, d |-> [n |-> 0, c |-> c1]] ] >>
+/\ used = {0, 1}
+/\ fin = 0
+/\ reorgs = 0
+/\ belief = (a1 :> [q |-> 0, d |-> [n |-> 0, c |-> c1]] @@ a2 :> [none |-> TRUE])
+/\ published = { [q |-> 0, d |-> [n |-> 0, c |-> c1]],
+  [q |-> 1, d |-> [n |-> 0, c |-> c1]],
+  [q |-> 1, d |-> [n |-> 0, c |-> c2]] }
+/\ subs = { [ p |-> [n |-> 0, c |-> c1, f |-> 1],
+    pi |-> [q |-> 1, d |-> [n |-> 0, c |-> c1]],
+    a |-> a1,
+    id |-> [n |-> 0, c |-> c1, f |-> 1] ] }
+/\ backup = [none |-> TRUE]
+
+12592 states generated, 3876 distinct states found, 2500 states left on queue.
+The depth of the complete state graph search is 7.
+Finished in 00s at (2026-12-18 11:57:31)
+exit=12 wall=0s

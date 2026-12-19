@@ -1,0 +1,18 @@
+design,case,expect,got,ok,error
+A,control_m32,included,included,True,
+A,control_m40,included,included,True,
+A,q_in_other_window,rejected,rejected,True,[TransactionException.TYPE_6_INVALID_FRAME_EXECUTION] Failed transaction: FrameTransactionExecutionError('proof frame claim does not hold')
+A,claim_for_other_nonce,rejected,rejected,True,[TransactionException.TYPE_6_INVALID_FRAME_EXECUTION] Failed transaction: FrameTransactionExecutionError('VERIFY frame failed')
+A,corrupt_signature,rejected,rejected,True,[TransactionException.TYPE_6_INVALID_FRAME_EXECUTION] Failed transaction: FrameTransactionExecutionError('proof frame claim does not hold')
+A,other_public_key,rejected,rejected,True,[TransactionException.TYPE_6_INVALID_FRAME_EXECUTION] Failed transaction: FrameTransactionExecutionError('VERIFY frame failed')
+A,claim_m40_account_m32,rejected,rejected,True,[TransactionException.TYPE_6_INVALID_FRAME_EXECUTION] Failed transaction: FrameTransactionExecutionError('VERIFY frame failed')
+A,claim_m32_account_m40,rejected,rejected,True,[TransactionException.TYPE_6_INVALID_FRAME_EXECUTION] Failed transaction: FrameTransactionExecutionError('VERIFY frame failed')
+D,control_m32,included,included,True,
+D,control_m40,included,included,True,
+D,q_in_other_window,rejected,rejected,True,[TransactionException.TYPE_6_INVALID_FRAME_EXECUTION] Failed transaction: FrameTransactionExecutionError('proof frame claim does not hold')
+D,claim_for_other_nonce,rejected,rejected,True,[TransactionException.TYPE_6_INVALID_FRAME_EXECUTION] Failed transaction: FrameTransactionExecutionError('VERIFY frame failed')
+D,corrupt_signature,rejected,rejected,True,[TransactionException.TYPE_6_INVALID_FRAME_EXECUTION] Failed transaction: FrameTransactionExecutionError('proof frame claim does not hold')
+D,other_public_key,rejected,rejected,True,[TransactionException.TYPE_6_INVALID_FRAME_EXECUTION] Failed transaction: FrameTransactionExecutionError('VERIFY frame failed')
+D,claim_m40_account_m32,rejected,rejected,True,[TransactionException.TYPE_6_INVALID_FRAME_EXECUTION] Failed transaction: FrameTransactionExecutionError('VERIFY frame failed')
+D,claim_m32_account_m40,rejected,rejected,True,[TransactionException.TYPE_6_INVALID_FRAME_EXECUTION] Failed transaction: FrameTransactionExecutionError('VERIFY frame failed')
+D,resplit_k32_m64,rejected,rejected,True,[TransactionException.TYPE_6_INVALID_FRAME_EXECUTION] Failed transaction: FrameTransactionExecutionError('proof frame claim does not hold')

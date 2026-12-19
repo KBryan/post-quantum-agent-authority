@@ -452,6 +452,49 @@ No claim is [PROOF]. Details are in [assurance-ledger.md](assurance-ledger.md).
   the leaf index through a claim. EIPs PR #12845 (SSZ signature hash). [authority-properties.md](authority-properties.md) §8
   describes the fields it would commit.
 
+### T17. Proof replacement and transaction identity (ADV-R, ADV-B, ADV-OP) [AP2, AP3, AP7]
+
+Added in Phase 9 (EIP-8141 master `d2bd6d42`; profiles in
+[phase9-specification-matrix.md](phase9-specification-matrix.md)). Analysis:
+[phase9-proof-replacement.md](phase9-proof-replacement.md); measurements:
+[phase9-measurements.md](phase9-measurements.md).
+
+- *Threat, relayer*: proof bytes are unsigned, so a relayer or builder that holds two valid proofs
+  of one claim can carry either. It cannot make one [ASSUMED: LMS strong unforgeability against
+  parties without the key; bit flips and padding are rejected, TEST stage 4 cases 3, 5, 5b].
+  - On the Nethermind pool tested, it cannot swap a pending transaction's proof either: the swap has
+    the same fees and is refused as a replacement [TEST stage 6, R1].
+  - A swap changes no `D`, no `D_B` and no gas, so it does not change what executes [TEST].
+- *Threat, signer that reasons from identifiers* (ADV-OP): a signer or agent runtime that releases a
+  leaf when a lookup of its transaction ID misses signs two messages with one leaf, under every
+  identifier [MC `PR_Rpc_A_M`, `PR_Rpc_A_74`, `PR_Rpc_B_74`].
+  - This needs no relayer and no reorg: two payloads competing for one nonce are enough.
+  - Under RLP-M the miss can happen even though the payload was included with another proof
+    [MC `PR_Infer_Payload_M`]. A miss with a consumed nonce occurs on a real pool [TEST Nethermind R2:
+    a hash replaced by a re-signed fee bump looks up to `null`].
+  - *Mitigation*: P3. The key store never reads an identifier and never releases a leaf
+    [INSP `keystore.rs`; MC `PR_Safe_*`, the same state counts under M and 74].
+- *Threat, random randomiser*: a signer that follows RFC 8554 §4.5 (random `C`) and re-signs the same
+  `D` on the same leaf produces two valid proofs of one claim from one leaf, which is OTS reuse
+  [TEST stage 4 case 2c: both included; 100 of 133 chains revealed lower at W2].
+  - *Mitigation*: deterministic `C` (spec §3.3; AP2 over values), or retransmission of stored bytes.
+  - No forgery was demonstrated [TEST, 2 × 10⁷ trials at W8]. Safety does not rest on that.
+- *Threat, several proofs per transaction*: the account checks the claim it needs, not how many proof
+  frames prove it. A transaction with two proofs of one claim (leaves 8 and 9) is accepted
+  [TEST EELS and Nethermind]. Only the key holder can build it, and it spends two leaves of the window.
+- *Threat, admission* (liveness): at master's `MAX_VERIFY_GAS = 100,000`, no LMS parameter set is
+  admitted at a fixed declared limit.
+  - A wallet that counts chain hashes before signing gets 61–99.9% of W2 signatures in, and none at
+    W4 or W8 [ARITH on TEST costs].
+  - Others need a builder's private channel, or #12644.
+- *Residual*:
+  - the variable-length claim format may be removed (EELS #4209 author, 2026-12-18), which would
+    affect design D;
+  - the Rust key store cannot sign a 40-byte `D`;
+  - `pqaa frame-sign` still computes the `dc5d5fa6` signature hash;
+  - #12974 is undecided: either outcome is safe for a signer that follows P3; neither is safe for
+    one that does not.
+
 ## 5. Signer failure model
 
 The fault classes of the mandate's §5, and how each is handled at B, with the changes of Phases 4–6 marked:

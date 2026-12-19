@@ -1192,3 +1192,28 @@ number does not, even with no attacker. The rotation transaction's nonce + 1 wor
 message that G5 option 3 replaced. **Not modelled:** a fabricated or reorganised log (the design's residual), and
 more than one rotation.
 
+
+## 23. ProofReplacement.tla (Phase 9: proof replacement and transaction identity)
+
+The analysis is in `docs/phase9-proof-replacement.md` §5. Two agents share one LMS key, `K` leaves per nonce.
+A proof is `(q, D)` with deterministic bytes. A relayer may swap any published valid proof of the same payload.
+The model also has a builder, bounded reorgs and finality, crash, and backup/restore. Two parameters:
+
+- `Profile`: `"M"` makes the RPC ID cover the proof (EIP-8141 master, #12845); `"74"` makes it the
+  signature hash only (#12974, SSZ-45B).
+- `Signer`: `"Safe"` is the repository's rule (keyed by `D`, durable before release, never released);
+  `"Rpc"` is a weakened signer that dedups and releases leaves by RPC lookups.
+
+Configurations come from `gen_proof_replacement.py`. Expected verdicts are in `PR_expected.json`, written
+before each run. Run with `./run.sh ProofReplacement <config>`. `summarize_pr.py` writes
+`results/PR_SUMMARY.md`, which marks every result that differs from its expectation.
+
+**What it shows, at these bounds.**
+- **The Safe signer.** `OneTimeUse` and `AuthBinding` hold in both profiles and both strategies, with
+  fee replacement, a reorg, A-MONO restore and proof replacement. Its negative controls fail:
+  release-before-persist, and naive restore.
+- **The Rpc signer** loses one-time use in every profile, without needing any replacement.
+- **The two profiles invert what an RPC ID lets a signer infer.**
+  - Under M, a miss does not mean "my payload is not on chain".
+  - Under 74, a hit does not mean "my proof is on chain".
+- The two `_Large` configurations hit the 30-minute budget without finishing: incomplete.

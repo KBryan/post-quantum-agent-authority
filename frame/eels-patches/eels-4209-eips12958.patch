@@ -1,0 +1,61 @@
+diff --git a/src/ethereum/forks/bogota/transactions/frame_transaction.py b/src/ethereum/forks/bogota/transactions/frame_transaction.py
+index bd3f5151b..9fcb13474 100644
+--- a/src/ethereum/forks/bogota/transactions/frame_transaction.py
++++ b/src/ethereum/forks/bogota/transactions/frame_transaction.py
+@@ -499,7 +499,17 @@ def proves_claim(
+         )
+         if verifier != frame_verifier:
+             continue
+-        if claim == resolve_claim(frame.data, signature_hash_40):
++        # EIPs #12958 (EIP-8141 e20631d9): the slice is resolved like the
++        # frame's claim, so a zero msg of 32 or 40 bytes in memory stands
++        # for the signature hash. A slice that holds no claim matches none.
++        try:
++            if claim_length(claim) != len(claim):
++                return False
++        except InvalidFrameError:
++            return False
++        if resolve_claim(claim, signature_hash_40) == resolve_claim(
++            frame.data, signature_hash_40
++        ):
+             return True
+     return False
+ 
+diff --git a/src/ethereum/forks/bogota/vm/instructions/frame.py b/src/ethereum/forks/bogota/vm/instructions/frame.py
+index 2ce3d8fd0..bc9ee59da 100644
+--- a/src/ethereum/forks/bogota/vm/instructions/frame.py
++++ b/src/ethereum/forks/bogota/vm/instructions/frame.py
+@@ -45,11 +45,9 @@ class TransactionParameter(UintEnum):
+     MAX_PRIORITY_FEE_PER_GAS = Uint(0x03)
+     MAX_FEE = Uint(0x04)
+     BLOB_COUNT = Uint(0x07)
+-    SIG_HASH = Uint(0x08)
+     FRAME_COUNT = Uint(0x09)
+     CURRENT_FRAME_INDEX = Uint(0x0A)
+     STATE_GAS_LEFT = Uint(0x0B)
+-    SIG_HASH_LAST32 = Uint(0x10)
+ 
+ 
+ @final
+@@ -159,10 +157,6 @@ def txparam(evm: Evm) -> None:
+         value = U256(tx.fees.max_fee)
+     elif param == TransactionParameter.BLOB_COUNT:
+         value = U256(len(tx.blob_versioned_hashes))
+-    elif param == TransactionParameter.SIG_HASH:
+-        # The canonical signature hash: the first 32 bytes of the 40-byte
+-        # signature hash.
+-        value = U256.from_be_bytes(frame_context.signature_hash_40[:32])
+     elif param == TransactionParameter.FRAME_COUNT:
+         value = U256(len(tx.frames))
+     elif param == TransactionParameter.CURRENT_FRAME_INDEX:
+@@ -170,10 +164,6 @@ def txparam(evm: Evm) -> None:
+     elif param == TransactionParameter.STATE_GAS_LEFT:
+         # State gas remaining in the executing frame's pool.
+         value = U256(frame_context.state_gas_left)
+-    elif param == TransactionParameter.SIG_HASH_LAST32:
+-        # The last 32 bytes of the 40-byte signature hash, which overlap
+-        # the canonical signature hash in all but its first eight bytes.
+-        value = U256.from_be_bytes(frame_context.signature_hash_40[8:40])
+     else:
+         raise InvalidParameter("undefined TXPARAM parameter")
+ 

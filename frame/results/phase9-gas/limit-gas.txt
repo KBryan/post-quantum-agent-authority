@@ -1,0 +1,10 @@
+H5/W2: EELS tx gas at declared 142,399 = 306,344; floor 306,344; E0 92,648
+  cap 100,000 cap      admitted 2000/2000  tx gas mean 306,344 min 306,344 max 306,344
+  cap 100,000 ascend   admitted 2000/2000  tx gas mean 306,344 min 306,344 max 306,344
+  cap 300,000 cap      admitted 2000/2000  tx gas mean 391,877 min 391,877 max 391,877
+  cap 300,000 ascend   admitted 2000/2000  tx gas mean 306,344 min 306,344 max 306,344
+  cap 300,000 nocount  admitted 1998/2000  tx gas mean 306,344 min 306,344 max 306,344
+H5/W4: EELS tx gas at declared 290,567 = 349,423; floor 171,176; E0 58,856
+  cap 300,000 cap      admitted 2000/2000  tx gas mean 358,085 min 358,085 max 358,085
+  cap 300,000 ascend   admitted 2000/2000  tx gas mean 199,238 min 177,208 max 210,850
+  cap 300,000 nocount  admitted 2000/2000  tx gas mean 253,303 min 253,303 max 253,303
