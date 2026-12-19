@@ -1,4 +1,4 @@
-# Phase 9: upstream feedback (#12845 posted; #12974 draft held)
+# Phase 9: upstream feedback (#12845 and #12991 posted; #12974 draft held)
 
 Stage 8. The owner decides whether and when to post.
 
@@ -6,6 +6,8 @@ Stage 8. The owner decides whether and when to post.
   [issuecomment-7858569262](https://github.com/ethereum/EIPs/pull/12845#issuecomment-7858569262).
   The text is in §2a.
 - **#12974:** the draft (§3) is held and has not been posted.
+- **#12991:** posted on the owner's instruction at 2026-12-19T18:39:56Z as
+  [issuecomment-7872630867](https://github.com/ethereum/EIPs/pull/12991#issuecomment-7872630867). The text is in §5.
 
 No pull request was opened upstream, and no contributor was contacted by any other route.
 
@@ -205,3 +207,31 @@ About 180 words.
 4. **Leave out** "first", "novel" or any priority claim, and any security claim stronger than the
    labels in [`assurance-ledger.md`](assurance-ledger.md) §8a.
 5. **No tool or AI attribution** in the comment (repository rule).
+
+## 5. Comment as posted on EIPs #12991
+
+Posted 2026-12-19T18:39:56Z by KBryan: [issuecomment-7872630867](https://github.com/ethereum/EIPs/pull/12991#issuecomment-7872630867), against head `4e6d4ef7`, a draft by
+lightclient with no comments then. The link is pinned to `2134c16`.
+
+```markdown
+I think removing sponsors leaves one case without a good answer: recovering an account after it's been robbed.
+
+If the main key is stolen, the thief empties the account. The owner still has a recovery key, but there's no ETH left to pay for the key change. Send some in, and the thief can spend it first. So someone else has to pay.
+
+We tried this on EELS and Nethermind, before proof frames. With no balance, the key change is rejected. With an EOA paying, it goes through ([details](https://github.com/KBryan/post-quantum-agent-authority/blob/2134c161982610f164a743ec495cb6b9793727cc/frame/ROTATION.md)). Our test used LMS, which is over the 100k limit, but you'd hit the same problem with any signature scheme.
+
+Under this draft, the owner would need a private route to a builder while racing the thief.
+
+I see why you don't want one payer to be able to invalidate many transactions. Maybe limiting each payer to one pending transaction is enough, if the payer has no code and uses a protocol verifier? We haven't tested that, but I'm happy to if it would help. I may also be missing a reason it doesn't work.
+
+If it's better left for later, a short note in the mempool section would help wallet authors plan for it.
+```
+
+**Notes:**
+- The test is `drained_rotation_eoa_sponsored` (EELS and Nethermind, EIP-8141 `dc5d5fa6`). It declared 290,000 gas of
+  validation, under Nethermind's 300,000 default.
+- "Any signature scheme" is reasoning, not a test: the missing balance does not depend on the scheme. No leanSPHINCS
+  recovery was run.
+- The comment offers to test the narrower payer rule. That is open work if the authors ask for it.
+- Not mentioned: LMS through a contract verifier would be excluded too, which the draft intends; and our accounts refuse
+  plain transfers, which is our design.
