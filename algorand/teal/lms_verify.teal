@@ -1,0 +1,167 @@
+#pragma version 13
+// LMS verifier for one HSS level (L = 1), RFC 8554 Algorithm 6: SHA-256 (M = N = 32) and
+// SHA-256/192 (M = N = 24, RFC 9858). TEST ONLY: a measurement and cross-check vehicle for
+// docs/pq-scheme-evaluation.md, ported from verify_hss in frame/lms.py. It does not consume leaves, so
+// on its own it is not a safe way to authorise anything.
+//
+// arg 0: HSS signature (u32 Nspk = 0 || LMS signature). TMPL_PUB: the HSS public key.
+// TMPL_MSG: "txn TxID" for a logic signature over its own transaction, or "arg 1" for the vectors.
+// Every malformed input fails an assert. There is no path to success except the last comparison.
+//
+// Scratch: 0 n, 1 w, 2 p, 3 ls, 4 h, 5 LMS type, 6 signature, 7 q, 8 Q || checksum, 9 i, 10 input of K,
+// 11 j, 12 2^w - 1, 13 node, 14 OTS type, 15 chain block, 16 tmp, 17 checksum sum, 18 path offset,
+// 19 digits of Q (8n / w), 20 public key, 21 I || q
+
+pushbytes TMPL_PUB; store 20
+arg 0; store 6
+
+// Public key: L = 1, known types, one hash width, exact length.
+load 20; len; pushint 28; >=; assert
+load 20; pushint 0; extract_uint32; pushint 1; ==; assert
+load 20; pushint 4; extract_uint32; store 5
+load 5; pushint 5; >=; assert
+load 5; pushint 14; <=; assert
+load 5; pushint 10; <; bnz m32
+pushint 24; store 0
+load 5; pushint 9; -; pushint 5; *; store 4
+b m_done
+m32:
+pushint 32; store 0
+load 5; pushint 4; -; pushint 5; *; store 4
+m_done:
+load 20; pushint 8; extract_uint32; store 14
+load 14; pushint 1; >=; assert
+load 14; pushint 8; <=; assert
+// Types 1-4 are N32 and 5-8 are N24.
+load 14; pushint 4; <=; load 0; pushint 32; ==; ==; assert
+load 20; len; pushint 28; load 0; +; ==; assert
+pushint 1; load 14; pushint 1; -; pushint 4; %; shl; store 1
+pushbytes 0x010900850043002200c800650033001a; load 14; pushint 1; -; pushint 2; *; extract_uint16; store 2
+pushbytes 0x0706040008060400; load 14; pushint 1; -; getbyte; store 3
+pushint 1; load 1; shl; pushint 1; -; store 12
+load 0; pushint 8; *; load 1; /; store 19
+
+// Signature: exact length, then Nspk = 0, types equal to the key's, q in range.
+load 6; len; pushint 16; load 0; load 2; pushint 1; +; load 4; +; *; +; ==; assert
+load 6; pushint 0; extract_uint32; !; assert
+load 6; pushint 8; extract_uint32; load 14; ==; assert
+pushint 12; load 0; load 2; pushint 1; +; *; +; dup; pushint 4; +; store 18
+load 6; swap; extract_uint32; load 5; ==; assert
+load 6; pushint 4; extract_uint32; store 7
+load 7; pushint 1; load 4; shl; <; assert
+
+// Q = H(I || q || D_MESG || C || message)
+load 20; extract 12 16; load 6; extract 4 4; concat; store 21
+load 21; pushbytes 0x8181; concat
+load 6; pushint 12; load 0; extract3; concat
+TMPL_MSG
+concat; sha256; pushint 0; load 0; extract3; store 8
+load 21; pushbytes 0x8080; concat; store 10
+
+// Which chain code to run: 0 loop N32, 1 loop N24, 2 W4/N32, 3 W4/N24, 4 W2/N24.
+load 0; pushint 24; ==; store 15
+load 1; pushint 4; ==; bz not_w4
+load 15; pushint 2; +; store 15
+not_w4:
+load 1; pushint 2; ==; load 0; pushint 24; ==; &&; bz chains
+pushint 4; store 15
+
+chains:
+// After the digits of Q, append the 16-bit checksum.
+load 9; load 19; ==; bz digit
+load 8; load 17; load 3; shl; itob; extract 6 2; concat; store 8
+digit:
+// buffer = I || q || u16(i) || u8(0) || y[i]
+load 21; load 9; itob; extract 6 2; concat; pushbytes 0x00; concat
+load 6; pushint 12; load 0; load 9; pushint 1; +; *; +; load 0; extract3; concat
+// a = coef(Q || checksum, i, w)
+load 8; load 9; load 1; *; dup; store 13; pushint 3; shr; getbyte
+pushint 8; load 13; pushint 7; &; -; load 1; -; shr; load 12; &
+dup; load 12; swap; -; load 17; +; store 17
+load 15; switch loop32 loop24 w4n32 w4n24 w2n24
+err
+
+loop32:
+  store 11
+loop32_next:
+  load 11; load 12; ==; bnz chain_done
+  pushint 22; load 11; setbyte; dup; sha256; replace2 23
+  load 11; pushint 1; +; store 11
+  b loop32_next
+loop24:
+  store 11
+loop24_next:
+  load 11; load 12; ==; bnz chain_done
+  pushint 22; load 11; setbyte; dup; sha256; extract 0 24; replace2 23
+  load 11; pushint 1; +; store 11
+  b loop24_next
+w4n32:
+  switch w4n32_0 w4n32_1 w4n32_2 w4n32_3 w4n32_4 w4n32_5 w4n32_6 w4n32_7 w4n32_8 w4n32_9 w4n32_10 w4n32_11 w4n32_12 w4n32_13 w4n32_14
+  b chain_done
+w4n32_0: pushbytes 0x00; replace2 22; dup; sha256; replace2 23
+w4n32_1: pushbytes 0x01; replace2 22; dup; sha256; replace2 23
+w4n32_2: pushbytes 0x02; replace2 22; dup; sha256; replace2 23
+w4n32_3: pushbytes 0x03; replace2 22; dup; sha256; replace2 23
+w4n32_4: pushbytes 0x04; replace2 22; dup; sha256; replace2 23
+w4n32_5: pushbytes 0x05; replace2 22; dup; sha256; replace2 23
+w4n32_6: pushbytes 0x06; replace2 22; dup; sha256; replace2 23
+w4n32_7: pushbytes 0x07; replace2 22; dup; sha256; replace2 23
+w4n32_8: pushbytes 0x08; replace2 22; dup; sha256; replace2 23
+w4n32_9: pushbytes 0x09; replace2 22; dup; sha256; replace2 23
+w4n32_10: pushbytes 0x0a; replace2 22; dup; sha256; replace2 23
+w4n32_11: pushbytes 0x0b; replace2 22; dup; sha256; replace2 23
+w4n32_12: pushbytes 0x0c; replace2 22; dup; sha256; replace2 23
+w4n32_13: pushbytes 0x0d; replace2 22; dup; sha256; replace2 23
+w4n32_14: pushbytes 0x0e; replace2 22; dup; sha256; replace2 23
+  b chain_done
+w4n24:
+  switch w4n24_0 w4n24_1 w4n24_2 w4n24_3 w4n24_4 w4n24_5 w4n24_6 w4n24_7 w4n24_8 w4n24_9 w4n24_10 w4n24_11 w4n24_12 w4n24_13 w4n24_14
+  b chain_done
+w4n24_0: pushbytes 0x00; replace2 22; dup; sha256; extract 0 24; replace2 23
+w4n24_1: pushbytes 0x01; replace2 22; dup; sha256; extract 0 24; replace2 23
+w4n24_2: pushbytes 0x02; replace2 22; dup; sha256; extract 0 24; replace2 23
+w4n24_3: pushbytes 0x03; replace2 22; dup; sha256; extract 0 24; replace2 23
+w4n24_4: pushbytes 0x04; replace2 22; dup; sha256; extract 0 24; replace2 23
+w4n24_5: pushbytes 0x05; replace2 22; dup; sha256; extract 0 24; replace2 23
+w4n24_6: pushbytes 0x06; replace2 22; dup; sha256; extract 0 24; replace2 23
+w4n24_7: pushbytes 0x07; replace2 22; dup; sha256; extract 0 24; replace2 23
+w4n24_8: pushbytes 0x08; replace2 22; dup; sha256; extract 0 24; replace2 23
+w4n24_9: pushbytes 0x09; replace2 22; dup; sha256; extract 0 24; replace2 23
+w4n24_10: pushbytes 0x0a; replace2 22; dup; sha256; extract 0 24; replace2 23
+w4n24_11: pushbytes 0x0b; replace2 22; dup; sha256; extract 0 24; replace2 23
+w4n24_12: pushbytes 0x0c; replace2 22; dup; sha256; extract 0 24; replace2 23
+w4n24_13: pushbytes 0x0d; replace2 22; dup; sha256; extract 0 24; replace2 23
+w4n24_14: pushbytes 0x0e; replace2 22; dup; sha256; extract 0 24; replace2 23
+  b chain_done
+w2n24:
+  switch w2n24_0 w2n24_1 w2n24_2
+  b chain_done
+w2n24_0: pushbytes 0x00; replace2 22; dup; sha256; extract 0 24; replace2 23
+w2n24_1: pushbytes 0x01; replace2 22; dup; sha256; extract 0 24; replace2 23
+w2n24_2: pushbytes 0x02; replace2 22; dup; sha256; extract 0 24; replace2 23
+  b chain_done
+
+chain_done:
+pushint 23; load 0; extract3; load 10; swap; concat; store 10
+load 9; pushint 1; +; dup; store 9
+load 2; <; bnz chains
+
+// Leaf, then the path to the root.
+pushint 1; load 4; shl; load 7; +; store 13
+load 20; extract 12 16; load 13; itob; extract 4 4; concat; pushbytes 0x8282; concat
+load 10; sha256; pushint 0; load 0; extract3; concat
+sha256; pushint 0; load 0; extract3; store 16
+path:
+load 6; load 18; load 0; extract3
+load 16
+load 13; pushint 1; &; bnz ordered
+swap
+ordered:
+concat
+load 20; extract 12 16; load 13; pushint 1; shr; dup; store 13; itob; extract 4 4; concat
+pushbytes 0x8383; concat; swap; concat
+sha256; pushint 0; load 0; extract3; store 16
+load 18; load 0; +; store 18
+load 13; pushint 1; >; bnz path
+
+load 16; load 20; pushint 28; load 0; extract3; ==
