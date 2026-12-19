@@ -163,6 +163,8 @@ are new) and check `NoFork` and `Reached` (violated when the script completes).
 | `SFI_Can_Moved` | `StoreForkIdentity` | options I and H; canary | reachable | violated as intended (`Can_Moved`), 37,413 distinct states, trace 7 |
 
 `SFI_Can_Moved` stops at its first trace; the other violations are the ones expected. Run 2026-12-19, 2 to 5 workers.
+The machine slept for about 4 of the 6.2 hours that the two capped runs record as wall time (22,292 s), so they ran for about
+2 hours.
 
 **Correction.** The module as first merged left out a rule that the code has: a retire needs a recorded witness that no
 state records as a former primary. Without it `SFI_RuleId` violated `NoFork` (13,330,365 distinct states, trace 12, 7
