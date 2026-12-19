@@ -482,15 +482,20 @@ Checked again at `4c13beb` [INSP]; none affects an authority property.
 - **R12.** The recovery output omitted the chain, account, cap and new key. Fixed: it names them, and the sponsor
   [TEST].
 
-### R13 to R19 (Phase 8 stage 2, second independent review; R14 to R17 fixed)
+### R13 to R19 (Phase 8 stage 2, second independent review; R13 to R18 fixed)
 
 On 2026-12-07 three reviewers, each in its own worktree and without our reasoning, reviewed `b413067..a89995a`: the
 fixes to R1–R3, R8, R10 and R12, and the models `StoreForkEvidence` and `RotationBindFrom`. Until 2026-12-19 only R13
 and R18 were recorded in this repository. All seven were reproduced again that day, before the fixes below.
 
-- **R13 (medium, AP2)** and **R18 (low, AP2). Open.** A retire can mark a directory other than the replica's, so a
-  copied store and the original each sign one leaf. `docs/phase8-r13-r18-design.md`, awaiting the owner's choice. [TEST]
-  `phase8_r13_r18.rs`, which asserts the fork. Needs a copy of the key (A-ONESTORE).
+- **R13 (medium, AP2)** and **R18 (low, AP2). Fixed** (options I and H of `docs/phase8-r13-r18-design.md`). A retire
+  could mark a directory other than the replica's, so a copied store and the original each signed one leaf. Both need a
+  copy of the key (A-ONESTORE). Now the state files (format v6) record the inode of each replica's directory when the
+  store first writes it, and never change it, also not at a repair. A plain retire of any other directory is refused
+  (`RetireWrongDirectory`). The retired directory is opened once, then checked, read and marked through that handle. [TEST]
+  `phase8_r13_r18.rs`: both reproductions, flipped (R18 at either end of its window); a repair made in the mount point; files that
+  disagree; a key of an earlier version. Negative controls: 15 mutations, each failing a test.
+  *Residuals:* section 7 of the design.
 - **R14 (low, AP6). Fixed.** `--rotated-log` did not check that the log's block is final. `Drec` commits to no nonce,
   so after a reorg the same rotation can land at another nonce, and a log from the removed block bound a wrong `n0`
   for good. R3 recorded this as a residual. Now a log binds only with `--finalized-block N` and `--rotation-block FILE`,

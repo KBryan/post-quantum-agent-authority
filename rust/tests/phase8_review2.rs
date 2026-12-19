@@ -102,6 +102,8 @@ fn review2_a3_v1_files_never_count_a_witness_as_surviving() {
     // The replica section, the primaries section (the primary only), the empty burnt set (v4)
     // and the unbound n0 (v5, one byte).
     let section: usize = 4 + 4 + canon_len(&p) + 4 + canon_len(&w) + 4 + 4 + canon_len(&p) + 4 + 1;
+    // And the two identity records (v6): path, count and one inode each.
+    let section = section + 4 + (4 + canon_len(&p) + 12) + (4 + canon_len(&w) + 12);
     for f in [&pp, &wp] {
         let b = std::fs::read(f).unwrap();
         let mut v1 = b[..b.len() - 32 - section].to_vec();

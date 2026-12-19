@@ -115,7 +115,7 @@ decimal string because for L > 1 it can reach 200 bits.
 | primary | `seed.bin` | `"PQAASD01" ‖ u32 lms ‖ u32 ots ‖ I ‖ SEED` | 0600 |
 | primary | `key.json` | `version` (2), the signing `context`, params, publicKey, keyId, reservedTail, witness paths, and for a frame key `frame: {keysPerNonce, startNonce[, windowBy][, n0AtFirstSignature]}`. Written **last** at keygen | 0644 |
 | primary | `tree.cache` | `"PQAATR01" ‖ u32 lms ‖ I ‖ nodes[1..2^(h+1))` | 0600 |
-| every replica | `state-<keyId>.bin` | `"PQAAST05" ‖ keyId ‖ u32 next ‖ reserved set ‖ bound map ‖ replica set ‖ recorded primaries ‖ burnt set ‖ u8 has_n0 ‖ (u64 n0)? ‖ SHA-256 checksum` (v5, Phase 8 G4: the `n₀` a first-signature frame key bound). v1 (`"PQAAST01"`, no replica set), v2 (`"PQAAST02"`, no recorded primaries), v3 (`"PQAAST03"`, no burnt set) and v4 (`"PQAAST04"`, no `n₀`) are still read and rewritten as v5. In the merge a recorded `n₀` wins over none, and two different values are refused (`StartNonceConflict`), on every open. Two values need two stores for one seed or an edited file; the way out is a recovery rotation to a new key. Do not edit a state file to choose one (review finding R11) | 0600 |
+| every replica | `state-<keyId>.bin` | `"PQAAST06" ‖ keyId ‖ u32 next ‖ reserved set ‖ bound map ‖ replica set ‖ recorded primaries ‖ burnt set ‖ u8 has_n0 ‖ (u64 n0)? ‖ directory identities ‖ SHA-256 checksum` (v6, Phase 8 R13: the inode number of each replica's directory, as first written). v1 (`"PQAAST01"`, no replica set), v2 (`"PQAAST02"`, no recorded primaries), v3 (`"PQAAST03"`, no burnt set), v4 (`"PQAAST04"`, no `n₀`: the one a first-signature frame key bound) and v5 (`"PQAAST05"`, no identities) are still read and rewritten as v6; an older `pqaa` refuses v6 files. In the merge a recorded `n₀` wins over none, and two different values are refused (`StartNonceConflict`), on every open. Two values need two stores for one seed or an edited file; the way out is a recovery rotation to a new key. Do not edit a state file to choose one (review finding R11) | 0600 |
 | every replica | `.pqaa.lock` | `flock` target | |
 
 Witness directories are recorded in `key.json` at keygen, and every later open uses
@@ -167,6 +167,18 @@ These rules make retiring safe (Phase 8, R2, R3a, G3 option A and review finding
   (`r2_retiring_an_empty_mount_point_is_refused`). Make the replica reachable at its path and
   retry. A tombstone counts, so a retire interrupted after its tombstones completes when it
   is repeated.
+- **And only its own directory** (review findings R13 and R18, `docs/phase8-r13-r18-design.md`). A stale
+  copy of a replica beneath its mount point holds the same files. So the state files record the inode
+  of each replica's directory when the store first writes it, and `--retire-replica DIR` is refused
+  with `RetireWrongDirectory` for any other directory. The check and the tombstone use one
+  handle, so an unmount in between cannot misplace the tombstone.
+  - The record never changes while `DIR` is a replica, also not when it is repaired. To retire a
+    replica whose directory was destroyed and then repaired in a new one, empty that directory and
+    use `--retire-destroyed-replica` (below).
+  - A key from an earlier version has no records until this version has opened it with that replica
+    configured. Do that once, with every disk mounted, before retiring anything: the first open
+    records whatever directory the path then shows.
+  - On a file system without stable inode numbers (some network and FUSE ones) plain retires are refused.
 - **A destroyed medium takes an explicit statement.** Only if its medium is destroyed, create
   an empty directory at exactly its recorded path (`pqaa status` lists it) and retire it with
   `--retire-destroyed-replica DIR`. The directory must hold nothing of this key (one that does
@@ -551,7 +563,7 @@ The crash test catches this (see "Sabotage checks" below).
 
 ## What is tested vs assumed
 
-`cargo test --release` runs 158 tests. G1 and G4 are fixed (Phase 8, G1-a and G4-a): their tests are regression tests (`g1_recovery_equivocation_repaired_by_burning_the_leaf`, `g4_rotation_key_binds_n0_at_its_first_signature`, `tests/phase5_open_findings.rs`). G2, G2b and G3 (for reachable originals) are fixed (Phase 8, R2 and R3a): their tests are regression tests (`g3_copy_and_retire_is_refused`, and the review's `review_f1_*`/`review_f2_*`) (`g2_repair_from_a_rolled_back_primary_is_refused`, `tests/phase8_g2_generalisation.rs`, `tests/phase8_review2.rs`, `tests/phase8_review3.rs`, `tests/phase8_review4.rs`), and `residual_backup_from_before_the_first_witness_is_not_detected` and `review2_a1_residual_restored_former_witness_vouches_for_a_repair` pin the documented residuals. Two bound G3 (`tests/phase8_g3_bounds.rs`): a copy that keeps the original witness fails closed, and a whole-host clone cannot be detected locally. Each property test counts
+`cargo test --release` runs 180 tests. G1 and G4 are fixed (Phase 8, G1-a and G4-a): their tests are regression tests (`g1_recovery_equivocation_repaired_by_burning_the_leaf`, `g4_rotation_key_binds_n0_at_its_first_signature`, `tests/phase5_open_findings.rs`). G2, G2b and G3 (for reachable originals) are fixed (Phase 8, R2 and R3a): their tests are regression tests (`g3_copy_and_retire_is_refused`, and the review's `review_f1_*`/`review_f2_*`) (`g2_repair_from_a_rolled_back_primary_is_refused`, `tests/phase8_g2_generalisation.rs`, `tests/phase8_review2.rs`, `tests/phase8_review3.rs`, `tests/phase8_review4.rs`), and `residual_backup_from_before_the_first_witness_is_not_detected` and `review2_a1_residual_restored_former_witness_vouches_for_a_repair` pin the documented residuals. Two bound G3 (`tests/phase8_g3_bounds.rs`): a copy that keeps the original witness fails closed, and a whole-host clone cannot be detected locally. Each property test counts
 once. The real-process kill tests need a test-only feature and add 4:
 `cargo test --release --features crash-points --target-dir target/crash-points --test kill_boundaries` (its own target directory, so that the
 pausing build never replaces `target/release/pqaa`).

@@ -62,7 +62,7 @@
 use crate::eip712::key_id;
 use crate::frame::{FrameParams, WindowBy};
 use crate::lms::{self, LmsPublicKey, LmsType, OtsType, PrivateKey, Tree};
-use crate::vfs::{create_dir_durable, durable_write, LockGuard, RealFs, Vfs};
+use crate::vfs::{create_dir_durable, durable_write, durable_write_at, LockGuard, RealFs, Vfs};
 use serde::{Deserialize, Serialize};
 use sha2::{Digest, Sha256};
 use std::collections::{BTreeMap, BTreeSet};
@@ -89,8 +89,11 @@ const STATE_MAGIC_V3: &[u8; 8] = b"PQAAST03";
 /// read; rewritten as v5.
 const STATE_MAGIC_V4: &[u8; 8] = b"PQAAST04";
 /// State file format v5: v4 plus the `n0` a frame key bound at its first signature (Phase 8,
-/// G4), if any.
-const STATE_MAGIC: &[u8; 8] = b"PQAAST05";
+/// G4), if any. Still read; rewritten as v6.
+const STATE_MAGIC_V5: &[u8; 8] = b"PQAAST05";
+/// State file format v6: v5 plus the identity (inode number) of each replica's directory, as
+/// first seen (Phase 8, R13): a retire must mark that directory and no other.
+const STATE_MAGIC: &[u8; 8] = b"PQAAST06";
 /// A retired replica's state file is overwritten with `RETIRED_MAGIC ‖ keyId` (Phase 8 R3a):
 /// the replica can never be used again, and deleting the file only makes it a lost replica.
 const RETIRED_MAGIC: &[u8; 8] = b"PQAARTRD";
@@ -175,6 +178,14 @@ pub enum Error {
     /// with [`OpenOptions::retire_destroyed_replicas`].
     RetireNoEvidence {
         replica: PathBuf,
+    },
+    /// The directory at a replica's path (to retire) is not the one the store first wrote as that
+    /// replica (review finding R13), or no state file records which one that is (`recorded`
+    /// empty). Nothing was written.
+    RetireWrongDirectory {
+        replica: PathBuf,
+        recorded: Vec<u64>,
+        found: u64,
     },
     /// The replica set has no witness: only the primary. Spec §7.2 requires a primary and at
     /// least one witness on an independent medium, because a single replica can be rolled
@@ -344,6 +355,27 @@ impl fmt::Display for Error {
                  seed when it comes back). No state file or tombstone was written (only the \
                  primary's tree cache may have been rebuilt). Make the replica reachable at \
                  that path and retry. Only if its medium is destroyed, use \
+                 --retire-destroyed-replica: if the original survives anywhere, the key forks",
+                replica.display()
+            ),
+            Self::RetireWrongDirectory { replica, recorded, found } if recorded.is_empty() => {
+                write!(
+                    f,
+                    "no state file records which directory replica {} (to retire) is (the one \
+                     there has inode {found}): no open by this version has had it configured. \
+                     Refusing. No state file or tombstone was written. Open the key once with \
+                     that replica configured and reachable, then retire it",
+                    replica.display()
+                )
+            }
+            Self::RetireWrongDirectory { replica, recorded, found } => write!(
+                f,
+                "the directory at {} (to retire) is not the one this key's replica was written \
+                 to: its inode is {found}, recorded {recorded:?}. It may be a copy that an \
+                 unmounted disk had hidden; refusing (marking it would leave the replica \
+                 unmarked, a second store for the seed when it comes back). No state file or \
+                 tombstone was written. Make the replica reachable at that path and retry. Only \
+                 if the original directory is destroyed, empty this one and use \
                  --retire-destroyed-replica: if the original survives anywhere, the key forks",
                 replica.display()
             ),
@@ -595,6 +627,10 @@ struct State {
     /// The `n0` a frame key bound at its first signature (G4; `None` before v5, and until
     /// that signature).
     start_nonce: Option<u64>,
+    /// Per replica path, the identity of its directory when the store first wrote it (R13;
+    /// empty before v6). Never changed while the path stays a replica. More than one if the
+    /// files disagree; the path then cannot be retired.
+    replica_ids: BTreeMap<String, BTreeSet<u64>>,
 }
 
 impl State {
@@ -619,7 +655,8 @@ impl State {
 
     /// `magic ‖ keyId ‖ u32 next ‖ u32 #reserved ‖ u32* ‖ u32 #bound ‖ (u32 ‖ digest)*
     /// ‖ u32 #replicas ‖ (u32 len ‖ utf8 path)* ‖ u32 #primaries ‖ (u32 len ‖ utf8 path)*
-    /// ‖ u32 #burnt ‖ u32* ‖ u8 has_n0 ‖ (u64 n0)? ‖ sha256` (v5)
+    /// ‖ u32 #burnt ‖ u32* ‖ u8 has_n0 ‖ (u64 n0)?
+    /// ‖ u32 #ids ‖ (u32 len ‖ utf8 path ‖ u32 #inodes ‖ u64*)* ‖ sha256` (v6)
     fn encode(&self, key_id: &Digest32) -> Vec<u8> {
         let mut b = Vec::with_capacity(84 + 4 * self.reserved.len() + 36 * self.bound.len());
         b.extend_from_slice(STATE_MAGIC);
@@ -656,6 +693,15 @@ impl State {
                 b.extend_from_slice(&n0.to_be_bytes());
             }
         }
+        b.extend_from_slice(&(self.replica_ids.len() as u32).to_be_bytes());
+        for (r, ids) in &self.replica_ids {
+            b.extend_from_slice(&(r.len() as u32).to_be_bytes());
+            b.extend_from_slice(r.as_bytes());
+            b.extend_from_slice(&(ids.len() as u32).to_be_bytes());
+            for id in ids {
+                b.extend_from_slice(&id.to_be_bytes());
+            }
+        }
         let sum: [u8; 32] = Sha256::digest(&b).into();
         b.extend_from_slice(&sum);
         b
@@ -670,7 +716,8 @@ impl State {
             return Err("checksum mismatch".into());
         }
         let version = match &body[..8] {
-            m if m == STATE_MAGIC => 5,
+            m if m == STATE_MAGIC => 6,
+            m if m == STATE_MAGIC_V5 => 5,
             m if m == STATE_MAGIC_V4 => 4,
             m if m == STATE_MAGIC_V3 => 3,
             m if m == STATE_MAGIC_V2 => 2,
@@ -764,10 +811,31 @@ impl State {
         } else {
             None
         };
+        let mut replica_ids = BTreeMap::new();
+        if version >= 6 {
+            for _ in 0..u32_at(&mut off)? {
+                let len = u32_at(&mut off)? as usize;
+                let r = String::from_utf8(take(&mut off, len)?.to_vec())
+                    .map_err(|_| "replica path not UTF-8")?;
+                let mut ids = BTreeSet::new();
+                for _ in 0..u32_at(&mut off)? {
+                    let id = u64::from_be_bytes(take(&mut off, 8)?.try_into().expect("8 bytes"));
+                    if ids.last().is_some_and(|p| *p >= id) {
+                        return Err("directory identities not sorted".into());
+                    }
+                    ids.insert(id);
+                }
+                let sorted = replica_ids.last_key_value().is_none_or(|(p, _)| *p < r);
+                if !sorted || ids.is_empty() || !replicas.contains(&r) {
+                    return Err("identity records empty, not sorted, or not of a replica".into());
+                }
+                replica_ids.insert(r, ids);
+            }
+        }
         if off != body.len() {
             return Err("trailing bytes".into());
         }
-        Ok(Self { next, reserved, bound, replicas, primaries, burnt, start_nonce })
+        Ok(Self { next, reserved, bound, replicas, primaries, burnt, start_nonce, replica_ids })
     }
 }
 
@@ -929,7 +997,14 @@ fn merge(
             _ => {}
         }
     }
-    Ok((State { next, reserved, bound, replicas, primaries, burnt, start_nonce }, newly, dropped))
+    // R13: united, so a disagreement is kept (and refuses a retire of that path).
+    let mut replica_ids: BTreeMap<String, BTreeSet<u64>> = BTreeMap::new();
+    for (r, ids) in present.iter().flat_map(|s| &s.replica_ids) {
+        replica_ids.entry(r.clone()).or_default().extend(ids);
+    }
+    let merged =
+        State { next, reserved, bound, replicas, primaries, burnt, start_nonce, replica_ids };
+    Ok((merged, newly, dropped))
 }
 
 // ---------------------------------------------------------------------------------------
@@ -1021,8 +1096,11 @@ fn decode_seed(b: &[u8]) -> Option<PrivateKey> {
     Some(PrivateKey::new(lms, ots, b[32..64].try_into().ok()?, b[16..32].try_into().ok()?))
 }
 
+fn state_name(key_id: &Digest32) -> String {
+    format!("state-{}.bin", hex::encode(key_id))
+}
 fn state_file(dir: &Path, key_id: &Digest32) -> PathBuf {
-    dir.join(format!("state-{}.bin", hex::encode(key_id)))
+    dir.join(state_name(key_id))
 }
 
 /// What was seen bound to leaves that are burnt, one JSON object per line (review finding R15).
@@ -1288,7 +1366,9 @@ impl KeyStore {
             inner: Mutex::new(Vec::new()),
         };
         let primaries = Some(BTreeSet::from([store.primary_name()?]));
-        store.write_all(&State { replicas: names, primaries, ..State::default() })?;
+        let mut st = State { replicas: names, primaries, ..State::default() };
+        store.record_identities(&mut st)?;
+        store.write_all(&st)?;
         let meta = Meta {
             version: META_VERSION,
             context: signing_context(opts.lms, opts.ots),
@@ -1791,7 +1871,27 @@ impl KeyStore {
     /// Reads one replica's state file: `Ok(Err(()))` if it is a retirement tombstone.
     fn load_dir(&self, dir: &Path) -> Result<Result<Option<State>, ()>, Error> {
         let p = state_file(dir, &self.key_id);
-        let bytes = self.fs.read(&p).map_err(io(format!("reading {}", p.display())))?;
+        self.parse_state(&p, self.fs.read(&p))
+    }
+
+    /// Records the identity of every configured replica's directory that has none (R13).
+    fn record_identities(&self, st: &mut State) -> Result<(), Error> {
+        for (dir, name) in self.replicas.iter().filter_map(|d| Some((d, d.to_str()?))) {
+            if !st.replica_ids.contains_key(name) {
+                let id = self.fs.open_dir(dir).and_then(|d| d.identity());
+                let id = id.map_err(io(format!("identifying {}", dir.display())))?;
+                st.replica_ids.insert(name.to_string(), BTreeSet::from([id]));
+            }
+        }
+        Ok(())
+    }
+
+    fn parse_state(
+        &self,
+        p: &Path,
+        read: std::io::Result<Option<Vec<u8>>>,
+    ) -> Result<Result<Option<State>, ()>, Error> {
+        let bytes = read.map_err(io(format!("reading {}", p.display())))?;
         if let Some(b) = &bytes {
             if b.len() == 40 && &b[..8] == RETIRED_MAGIC && b[8..] == self.key_id[..] {
                 return Ok(Err(()));
@@ -1800,7 +1900,7 @@ impl KeyStore {
         let st = bytes
             .map(|b| State::decode(&b, &self.key_id, self.capacity()))
             .transpose()
-            .map_err(|reason| Error::Corrupt { path: p.clone(), reason })?;
+            .map_err(|reason| Error::Corrupt { path: p.to_path_buf(), reason })?;
         Ok(Ok(st))
     }
 
@@ -1860,8 +1960,15 @@ impl KeyStore {
         let mut evidence = loaded.clone();
         // Retiring directories that hold neither this key's state file nor its tombstone.
         let mut nothing_found = Vec::new();
+        // R18: each retired directory is opened once. It is read, checked and marked through
+        // this handle, so an unmount in between cannot put the tombstone in another directory.
+        let mut handles = Vec::with_capacity(retiring.len());
         for d in &retiring {
-            let found = self.load_dir(d)?;
+            let dir =
+                self.fs.open_dir(d).map_err(|_| Error::RetireUnreachable { replica: d.clone() })?;
+            let p = state_file(d, &self.key_id);
+            let found = self.parse_state(&p, dir.read(&state_name(&self.key_id)))?;
+            handles.push(dir);
             if matches!(found, Ok(None)) {
                 nothing_found.push(d.clone());
             }
@@ -1953,8 +2060,11 @@ impl KeyStore {
         // counts: a retire interrupted after its tombstones is retried. A retire as destroyed
         // needs the opposite. Checked under the locks, after the checks above, before any
         // write.
+        // R13 (`docs/phase8-r13-r18-design.md`): and that directory must be the one the store
+        // first wrote as that replica. A copy of it (left beneath a mount point, say) holds the
+        // same files but is another directory.
         let mut retired_as_destroyed = Vec::new();
-        for d in &retiring {
+        for (d, dir) in retiring.iter().zip(&handles) {
             let empty = nothing_found.contains(d);
             if destroyed.contains(d.to_str().unwrap_or_default()) {
                 if !empty {
@@ -1967,6 +2077,16 @@ impl KeyStore {
                 retired_as_destroyed.push(d.clone());
             } else if empty {
                 return Err(Error::RetireNoEvidence { replica: d.clone() });
+            } else {
+                let found = dir.identity().map_err(io(format!("identifying {}", d.display())))?;
+                let recorded = d.to_str().and_then(|n| st.replica_ids.get(n));
+                if recorded != Some(&BTreeSet::from([found])) {
+                    return Err(Error::RetireWrongDirectory {
+                        replica: d.clone(),
+                        recorded: recorded.into_iter().flatten().copied().collect(),
+                        found,
+                    });
+                }
             }
         }
         let dropped: Vec<PathBuf> = st
@@ -1997,20 +2117,21 @@ impl KeyStore {
         // state, to every configured replica, still recording the retiring replicas. A crash
         // after a tombstone then loses nothing, and the retry still finds them recorded
         // (fourth review).
+        self.record_identities(&mut st)?;
         if !retiring.is_empty() {
             let mut keep = st.clone();
             keep.replicas.extend(self.replica_names.iter().cloned());
             keep.primaries = Some(primaries.clone());
             self.write_all(&keep)?;
         }
-        for dir in &retiring {
-            let m = state_file(dir, &self.key_id);
+        for (d, dir) in retiring.iter().zip(&handles) {
             let mut tomb = RETIRED_MAGIC.to_vec();
             tomb.extend_from_slice(&self.key_id);
-            durable_write(self.fs.as_ref(), &m, &tomb, 0o600)
-                .map_err(io(format!("marking {} as retired", m.display())))?;
+            durable_write_at(dir.as_ref(), &state_name(&self.key_id), &tomb, 0o600)
+                .map_err(io(format!("marking {} as retired", d.display())))?;
         }
         st.replicas = self.replica_names.clone();
+        st.replica_ids.retain(|r, _| self.replica_names.contains(r));
         st.primaries = Some(primaries);
         let diverged = |s: &Option<State>| s.as_ref().map(State::leaves) != Some(st.leaves());
         if loaded.iter().any(diverged) {
@@ -2153,6 +2274,7 @@ mod tests {
             primaries: Some(BTreeSet::new()),
             burnt: BTreeSet::new(),
             start_nonce: None,
+            replica_ids: BTreeMap::new(),
         }
     }
 
@@ -2167,25 +2289,25 @@ mod tests {
         let mut s = with_replicas(st(4, &[3], &[(1, 7)]), &["/a/p", "/b/w"]);
         s.primaries = Some(BTreeSet::from(["/a/p".to_string()]));
         assert_eq!(State::decode(&s.encode(&k), &k, 32).unwrap(), s);
-        // v1 to v4 files are the v5 encoding without the trailing sections (empty here: 4
+        // v1 to v5 files are the v6 encoding without the trailing sections (empty here: 4
         // bytes each, and 1 byte for v5's unbound n0), under their own magic. v1 and v2
         // record no roles.
-        let v5 = st(4, &[3], &[(1, 7)]).encode(&k);
+        let v6 = st(4, &[3], &[(1, 7)]).encode(&k);
         let older = |magic: &[u8; 8], cut: usize| {
-            let mut b = v5[..v5.len() - 32 - cut].to_vec();
+            let mut b = v6[..v6.len() - 32 - cut].to_vec();
             b[..8].copy_from_slice(magic);
             let sum: [u8; 32] = Sha256::digest(&b).into();
             b.extend_from_slice(&sum);
             b
         };
         let no_roles = State { primaries: None, ..st(4, &[3], &[(1, 7)]) };
-        assert_eq!(State::decode(&older(STATE_MAGIC_V1, 13), &k, 32).unwrap(), no_roles);
-        assert_eq!(State::decode(&older(STATE_MAGIC_V2, 9), &k, 32).unwrap(), no_roles);
-        for (magic, cut) in [(STATE_MAGIC_V3, 5), (STATE_MAGIC_V4, 1)] {
+        assert_eq!(State::decode(&older(STATE_MAGIC_V1, 17), &k, 32).unwrap(), no_roles);
+        assert_eq!(State::decode(&older(STATE_MAGIC_V2, 13), &k, 32).unwrap(), no_roles);
+        for (magic, cut) in [(STATE_MAGIC_V3, 9), (STATE_MAGIC_V4, 5), (STATE_MAGIC_V5, 4)] {
             assert_eq!(State::decode(&older(magic, cut), &k, 32).unwrap(), st(4, &[3], &[(1, 7)]));
         }
         // Unsorted, duplicate or empty replica paths are rejected.
-        let v2 = older(STATE_MAGIC_V2, 9);
+        let v2 = older(STATE_MAGIC_V2, 13);
         let with_paths = |paths: &[&str]| {
             let mut b = v2[..v2.len() - 32 - 4].to_vec();
             b.extend_from_slice(&(paths.len() as u32).to_be_bytes());
@@ -2281,13 +2403,14 @@ mod tests {
         ] {
             assert!(State::decode(&bad.encode(&k), &k, 32).is_err(), "{bad:?}");
         }
-        // Unsorted: swap the two entries of [0, 4] in the encoding (before v5's n0 byte).
+        // Unsorted: swap the two entries of [0, 4] in the encoding (before v5's n0 byte and
+        // v6's empty identity section).
         let mut b = s.encode(&k);
-        let end = b.len() - 32 - 1;
+        let end = b.len() - 32 - 5;
         b[end - 8..end].copy_from_slice(&[0, 0, 0, 4, 0, 0, 0, 0]);
-        let body = b[..end + 1].to_vec();
+        let body = b[..end + 5].to_vec();
         let sum: [u8; 32] = Sha256::digest(&body).into();
-        b[end + 1..].copy_from_slice(&sum);
+        b[end + 5..].copy_from_slice(&sum);
         assert!(State::decode(&b, &k, 32).is_err());
     }
 
@@ -2300,12 +2423,12 @@ mod tests {
         assert_eq!(State::decode(&unbound.encode(&k), &k, 32).unwrap(), unbound);
         // A flag byte other than 0 or 1 is refused.
         let mut b = unbound.encode(&k);
-        let flag = b.len() - 33;
+        let flag = b.len() - 37;
         b[flag] = 2;
-        let body = b[..flag + 1].to_vec();
+        let body = b[..flag + 5].to_vec();
         let sum: [u8; 32] = Sha256::digest(&body).into();
-        b[flag + 1..].copy_from_slice(&sum);
-        assert!(State::decode(&b, &k, 32).is_err());
+        b[flag + 5..].copy_from_slice(&sum);
+        assert_eq!(State::decode(&b, &k, 32).unwrap_err(), "bad n0 flag");
         // Merge: a bound n0 wins over none (a rolled-back replica); two values are refused.
         let (m, ..) = merge(&[Some(unbound.clone()), Some(bound.clone())], false).unwrap();
         assert_eq!(m.start_nonce, Some(7));
@@ -2314,6 +2437,35 @@ mod tests {
             merge(&[Some(bound), Some(other)], false),
             Err(Error::StartNonceConflict { a: 7, b: 8 })
         ));
+    }
+
+    /// R13: identity records round-trip, are strict, and unite when the files disagree.
+    #[test]
+    fn v6_identity_records_roundtrip_strictness_and_merge() {
+        let k = [3u8; 32];
+        let ids = |v: &[(&str, &[u64])]| -> BTreeMap<String, BTreeSet<u64>> {
+            v.iter().map(|(p, i)| (p.to_string(), i.iter().copied().collect())).collect()
+        };
+        let with = |v: &[(&str, &[u64])]| State {
+            replica_ids: ids(v),
+            ..with_replicas(st(2, &[], &[]), &["/p", "/w"])
+        };
+        let a = with(&[("/p", &[2]), ("/w", &[7, u64::MAX])]);
+        assert_eq!(State::decode(&a.encode(&k), &k, 32).unwrap(), a);
+        for bad in [with(&[("/x", &[1])]), with(&[("/p", &[])])] {
+            assert!(State::decode(&bad.encode(&k), &k, 32).is_err(), "{bad:?}");
+        }
+        // Unsorted identities: swap 7 and u64::MAX.
+        let mut b = a.encode(&k);
+        let end = b.len() - 32;
+        b[end - 16..end].rotate_left(8);
+        let sum: [u8; 32] = Sha256::digest(&b[..end]).into();
+        b[end..].copy_from_slice(&sum);
+        assert!(State::decode(&b, &k, 32).is_err());
+        let m = merge(&[Some(with(&[("/p", &[2])])), Some(with(&[("/p", &[3])]))], false);
+        assert_eq!(m.unwrap().0.replica_ids, ids(&[("/p", &[2, 3])]));
+        let m = merge(&[Some(with(&[])), Some(with(&[("/w", &[9])]))], false);
+        assert_eq!(m.unwrap().0.replica_ids, ids(&[("/w", &[9])]));
     }
 
     #[test]

@@ -32,6 +32,8 @@ hex = "0.4"
 serde = { version = "1", features = ["derive"] }
 serde_json = "1"
 tiny-keccak = { version = "2", features = ["keccak"] }
+# Safe openat/renameat: a retire writes its tombstone through a handle to the directory it checked.
+rustix = { version = "1", features = ["fs"] }
 
 [dev-dependencies]
 hbs-lms = "=0.1.1"

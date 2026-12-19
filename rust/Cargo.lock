@@ -300,6 +300,7 @@ dependencies = [
  "hbs-lms",
  "hex",
  "proptest",
+ "rustix",
  "serde",
  "serde_json",
  "sha2",
