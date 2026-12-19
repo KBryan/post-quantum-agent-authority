@@ -15,6 +15,7 @@ Each case has a category, which is what the signer should do with it:
   stricter  the account accepts it, but a signer that cannot see slot 2 may refuse it: after a
             rotation the account needs one slot's state gas; a conservative signer asks for two.
             Which the signer does is a design choice (docs/phase8-r1-design.md section 4).
+            Also a rotation with an expiry verifier frame in the sponsor's place (R19).
 The script asserts that every case's EELS verdict matches its category, on both accounts.
 
 Run: <eels>/.venv/bin/python frame/phase8_r1_cases.py [--check]
@@ -29,7 +30,7 @@ sys.path.insert(0, str(ROOT))
 import eels_rotation as E  # noqa: E402
 import eels_run as er  # noqa: E402
 from ethereum.crypto.hash import keccak256 as k256  # noqa: E402
-from execution_testing import Address, Frame, Hash  # noqa: E402
+from execution_testing import Account, Address, Frame, Hash  # noqa: E402
 
 OUT = ROOT.parent / "rust" / "tests" / "data" / "phase8_r1_rotations.json"
 CODE_RB = bytes.fromhex((ROOT / "out" / "PqaaFrameAccountRB.hex").read_text().strip())
@@ -66,6 +67,8 @@ def low(key):  # word0 with lmsType, otsType replaced
 
 W, Rt = E.word0(T1), E.root(T1)
 EXPIRY_VERIFIER = Address(0x81413F0CF12E9B6A49B1D0439E081C577D57FFFF)
+EXPIRY_CONTRACT = {EXPIRY_VERIFIER: Account(nonce=1, code=bytes.fromhex(  # the EIP's runtime code
+    "60083614600a575f5ffd5b5f3560c01c4211601657005b5f5ffd"))}
 # The rotate frame's execution gas at which the transaction is exactly at EIP-7825's 2^24 cap:
 # alone, and with the sponsor frame.
 GAS_CAP, GAS_CAP_S = 16_401_110, 16_390_635
@@ -108,6 +111,9 @@ CASES = [
     ("sponsor_flags_3", "reject", FIRST, dict(new_word=W, new_root=Rt, flags=2, sponsor=True, sponsor_flags=3)),
     ("sponsor_is_expiry_verifier", "reject", FIRST,
      dict(new_word=W, new_root=Rt, flags=2, sponsor=True, sponsor_target=EXPIRY_VERIFIER)),
+    ("expiry_verifier_frame", "stricter", FIRST,
+     dict(new_word=W, new_root=Rt, sponsor=True, sponsor_flags=0, sponsor_target=EXPIRY_VERIFIER,
+          sponsor_data=(2**64 - 1).to_bytes(8, "big"))),
     ("sponsor_frame_value", "reject", FIRST, dict(new_word=W, new_root=Rt, flags=2, sponsor=True, sponsor_value=1)),
     ("recovery_frame_value", "reject", FIRST, dict(new_word=W, new_root=Rt, recovery_value=1)),
     ("blobs_1", "accept", FIRST, dict(new_word=W, new_root=Rt, blobs=BLOB)),
@@ -133,7 +139,7 @@ def run(code, name, storage, t):
     st = E.storage(T0, R, n0=storage["n0"], floor=storage["floor"])
     for k in storage.get("retired", []):
         st[retired_slot(k)] = 1
-    steps, post, _ = E.run_block([t], st, code=code)
+    steps, post, _ = E.run_block([t], st, code=code, extra=EXPIRY_CONTRACT)
     s = steps[0]
     if s["outcome"] == "rejected":
         return "rejected"

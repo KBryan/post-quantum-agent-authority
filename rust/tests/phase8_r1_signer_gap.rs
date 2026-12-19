@@ -109,10 +109,10 @@ fn r1_fixture_verdicts_match_categories() {
 }
 
 /// R1 and R5: `check_rotation` refuses every rotation the account rejects for a reason the
-/// signer can see, signs every one it accepts, and refuses the one "stricter" case (one slot's
-/// state gas after a rotation: the signer cannot see slot 2, design option A1) with the state
-/// gas named. The two "residual" cases (the retired-tree set; a well-formed but wrong retiring
-/// key) are accepted: the signer cannot see them (documented).
+/// signer can see, signs every one it accepts, and refuses the two "stricter" cases, each with its
+/// reason: one slot's state gas after a rotation (the signer cannot see slot 2, design option
+/// A1), and an expiry verifier frame (R19). The two "residual" cases (the retired-tree set; a
+/// well-formed but wrong retiring key) are accepted: the signer cannot see them (documented).
 #[test]
 fn r1_check_rotation_refuses_what_the_account_rejects() {
     let mut counts = std::collections::BTreeMap::<String, u32>::new();
@@ -126,7 +126,9 @@ fn r1_check_rotation_refuses_what_the_account_rejects() {
             "reject" => assert!(r.is_err(), "{name}: refused"),
             "stricter" => {
                 let e = r.expect_err(name);
-                assert!(e.contains("state gas"), "{name}: {e}");
+                let why =
+                    if name == "expiry_verifier_frame" { "with a deadline" } else { "state gas" };
+                assert!(e.contains(why), "{name}: {e}");
             }
             other => panic!("{other}"),
         }
@@ -134,6 +136,7 @@ fn r1_check_rotation_refuses_what_the_account_rejects() {
     }
     assert_eq!(counts["reject"], 31);
     assert_eq!(counts["accept"], 9);
+    assert_eq!(counts["stricter"], 2);
 }
 
 /// R1 through the CLI: the rotations are refused, and no leaf is used; a rotation the account
@@ -141,7 +144,9 @@ fn r1_check_rotation_refuses_what_the_account_rejects() {
 #[test]
 fn r1_cli_refuses_rotations_the_account_rejects_without_using_a_leaf() {
     let k = Key::new(&["--recovery"]);
-    for name in ["rotate_exec_gas_57999", "new_key_lms_type_4", "frame0_flags_1"] {
+    for name in
+        ["rotate_exec_gas_57999", "new_key_lms_type_4", "frame0_flags_1", "expiry_verifier_frame"]
+    {
         let c = case(name);
         let r = k.sign(
             &c["tx"],
