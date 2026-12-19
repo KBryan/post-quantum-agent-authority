@@ -1,0 +1,203 @@
+scheme,case,outcome,detail
+lms,rust LMS_SHA256_M32_H5/LMOTS_SHA256_N32_W1 q=0,does not fit,signature 8688 bytes > 4096
+lms,rust LMS_SHA256_M32_H5/LMOTS_SHA256_N32_W1 q=1,does not fit,signature 8688 bytes > 4096
+lms,rust LMS_SHA256_M32_H5/LMOTS_SHA256_N32_W1 q=31,does not fit,signature 8688 bytes > 4096
+lms,rust LMS_SHA256_M32_H5/LMOTS_SHA256_N32_W2 q=0,does not fit,signature 4464 bytes > 4096
+lms,rust LMS_SHA256_M32_H5/LMOTS_SHA256_N32_W2 q=1,does not fit,signature 4464 bytes > 4096
+lms,rust LMS_SHA256_M32_H5/LMOTS_SHA256_N32_W2 q=31,does not fit,signature 4464 bytes > 4096
+lms,rust LMS_SHA256_M32_H10/LMOTS_SHA256_N32_W1 q=0,does not fit,signature 8848 bytes > 4096
+lms,rust LMS_SHA256_M32_H10/LMOTS_SHA256_N32_W1 q=1,does not fit,signature 8848 bytes > 4096
+lms,rust LMS_SHA256_M32_H10/LMOTS_SHA256_N32_W1 q=517,does not fit,signature 8848 bytes > 4096
+lms,rust LMS_SHA256_M32_H10/LMOTS_SHA256_N32_W1 q=1023,does not fit,signature 8848 bytes > 4096
+lms,rust LMS_SHA256_M32_H10/LMOTS_SHA256_N32_W2 q=0,does not fit,signature 4624 bytes > 4096
+lms,rust LMS_SHA256_M32_H10/LMOTS_SHA256_N32_W2 q=1,does not fit,signature 4624 bytes > 4096
+lms,rust LMS_SHA256_M32_H10/LMOTS_SHA256_N32_W2 q=517,does not fit,signature 4624 bytes > 4096
+lms,rust LMS_SHA256_M32_H10/LMOTS_SHA256_N32_W2 q=1023,does not fit,signature 4624 bytes > 4096
+lms,rust negative wrong_message,refused,rejected by logic
+lms,rust negative flip_C,refused,rejected by logic
+lms,rust negative flip_y0,refused,rejected by logic
+lms,rust negative flip_y_last,refused,rejected by logic
+lms,rust negative flip_path0,refused,rejected by logic
+lms,rust negative flip_path_last,refused,rejected by logic
+lms,rust negative q_other_leaf,refused,rejected by logic
+lms,rust negative q_out_of_range,refused,rejected by logic err=assert failed pc=336. Details: pc=336
+lms,rust negative q_max_u32,refused,rejected by logic err=assert failed pc=336. Details: pc=336
+lms,rust negative sig_trailing_byte,refused,rejected by logic err=assert failed pc=279. Details: pc=279
+lms,rust negative sig_truncated,refused,rejected by logic err=assert failed pc=279. Details: pc=279
+lms,rust negative sig_empty,refused,rejected by logic err=assert failed pc=279. Details: pc=279
+lms,rust negative sig_ots_type_mismatch,refused,rejected by logic err=assert failed pc=295. Details: pc=295
+lms,rust negative sig_ots_type_unknown,refused,rejected by logic err=assert failed pc=295. Details: pc=295
+lms,rust negative sig_lms_type_mismatch,refused,rejected by logic err=assert failed pc=320. Details: pc=320
+lms,rust negative sig_nspk_1,refused,rejected by logic err=assert failed pc=286. Details: pc=286
+lms,rust negative pk_levels_0,refused,rejected by logic err=assert failed pc=83. Details: pc=83
+lms,rust negative pk_levels_2,refused,rejected by logic err=assert failed pc=83. Details: pc=83
+lms,rust negative pk_levels_9,refused,rejected by logic err=assert failed pc=83. Details: pc=83
+lms,rust negative pk_lms_type_unknown,refused,rejected by logic err=assert failed pc=170. Details: pc=170
+lms,rust negative pk_ots_type_unknown,refused,rejected by logic err=assert failed pc=152. Details: pc=152
+lms,rust negative pk_lms_type_other,refused,rejected by logic err=assert failed pc=279. Details: pc=279
+lms,rust negative pk_flip_I,refused,rejected by logic
+lms,rust negative pk_flip_root,refused,rejected by logic
+lms,rust negative pk_truncated,refused,rejected by logic err=assert failed pc=179. Details: pc=179
+lms,rust negative pk_trailing_byte,refused,rejected by logic err=assert failed pc=181. Details: pc=181
+lms,rust negative other_key_same_I,refused,rejected by logic
+lms,RFC 8554 tc1 whole (L = 2),refused,rejected by logic err=assert failed pc=83. Details: pc=83
+lms,RFC 8554 tc2 whole (L = 2),refused,rejected by logic err=assert failed pc=83. Details: pc=83
+lms,type 5/3: message,refused,rejected by logic
+lms,type 5/3: C,refused,rejected by logic
+lms,type 5/3: first y,refused,rejected by logic
+lms,type 5/3: last y,refused,rejected by logic
+lms,type 5/3: first path node,refused,rejected by logic
+lms,type 5/3: last path node,refused,rejected by logic
+lms,type 5/3: another q,refused,rejected by logic
+lms,type 5/3: q = 2^h,refused,rejected by logic err=assert failed pc=336. Details: pc=336
+lms,type 5/3: q + 2^h,refused,rejected by logic err=assert failed pc=336. Details: pc=336
+lms,type 5/3: q = 2^32 - 1,refused,rejected by logic err=assert failed pc=336. Details: pc=336
+lms,type 5/3: one byte short,refused,rejected by logic err=assert failed pc=279. Details: pc=279
+lms,type 5/3: one byte long,refused,rejected by logic err=assert failed pc=279. Details: pc=279
+lms,type 5/3: Nspk = 1,refused,rejected by logic err=assert failed pc=286. Details: pc=286
+lms,type 5/3: L = 0,refused,rejected by logic err=assert failed pc=83. Details: pc=83
+lms,type 5/3: L = 2,refused,rejected by logic err=assert failed pc=83. Details: pc=83
+lms,type 5/3: signature OTS type differs,refused,rejected by logic err=assert failed pc=295. Details: pc=295
+lms,type 5/3: signature LMS type differs,refused,rejected by logic err=assert failed pc=320. Details: pc=320
+lms,"type 5/3: key of the other width, signature unchanged",refused,rejected by logic err=assert failed pc=180. Details: pc=180
+lms,type 5/3: other width's types in the signature,refused,rejected by logic err=assert failed pc=295. Details: pc=295
+lms,type 5/3: LMS type of the other width in both,refused,rejected by logic err=assert failed pc=170. Details: pc=170
+lms,type 5/3: OTS type of the other width in both,refused,rejected by logic err=assert failed pc=170. Details: pc=170
+lms,type 5/3: key one byte short,refused,rejected by logic err=assert failed pc=179. Details: pc=179
+lms,type 5/3: key one byte long,refused,rejected by logic err=assert failed pc=181. Details: pc=181
+lms,type 5/3: root,refused,rejected by logic
+lms,type 5/3: I,refused,rejected by logic
+lms,type 5/3: unknown LMS type 0 in both,refused,rejected by logic err=assert failed pc=96. Details: pc=96
+lms,type 5/3: unknown LMS type 4 in both,refused,rejected by logic err=assert failed pc=96. Details: pc=96
+lms,type 5/3: unknown LMS type 15 in both,refused,rejected by logic err=assert failed pc=102. Details: pc=102
+lms,type 5/3: unknown LMS type 4294967295 in both,refused,rejected by logic err=assert failed pc=102. Details: pc=102
+lms,type 5/3: unknown OTS type 0 in both,refused,rejected by logic err=assert failed pc=152. Details: pc=152
+lms,type 5/3: unknown OTS type 9 in both,refused,rejected by logic err=assert failed pc=158. Details: pc=158
+lms,type 5/3: unknown OTS type 4294967295 in both,refused,rejected by logic err=assert failed pc=158. Details: pc=158
+lms,type 10/7: message,refused,rejected by logic
+lms,type 10/7: C,refused,rejected by logic
+lms,type 10/7: first y,refused,rejected by logic
+lms,type 10/7: last y,refused,rejected by logic
+lms,type 10/7: first path node,refused,rejected by logic
+lms,type 10/7: last path node,refused,rejected by logic
+lms,type 10/7: another q,refused,rejected by logic
+lms,type 10/7: q = 2^h,refused,rejected by logic err=assert failed pc=328. Details: pc=328
+lms,type 10/7: q + 2^h,refused,rejected by logic err=assert failed pc=328. Details: pc=328
+lms,type 10/7: q = 2^32 - 1,refused,rejected by logic err=assert failed pc=328. Details: pc=328
+lms,type 10/7: one byte short,refused,rejected by logic err=assert failed pc=271. Details: pc=271
+lms,type 10/7: one byte long,refused,rejected by logic err=assert failed pc=271. Details: pc=271
+lms,type 10/7: Nspk = 1,refused,rejected by logic err=assert failed pc=278. Details: pc=278
+lms,type 10/7: L = 0,refused,rejected by logic err=assert failed pc=75. Details: pc=75
+lms,type 10/7: L = 2,refused,rejected by logic err=assert failed pc=75. Details: pc=75
+lms,type 10/7: signature OTS type differs,refused,rejected by logic err=assert failed pc=287. Details: pc=287
+lms,type 10/7: signature LMS type differs,refused,rejected by logic err=assert failed pc=312. Details: pc=312
+lms,"type 10/7: key of the other width, signature unchanged",refused,rejected by logic err=assert failed pc=172. Details: pc=172
+lms,type 10/7: other width's types in the signature,refused,rejected by logic err=assert failed pc=287. Details: pc=287
+lms,type 10/7: LMS type of the other width in both,refused,rejected by logic err=assert failed pc=162. Details: pc=162
+lms,type 10/7: OTS type of the other width in both,refused,rejected by logic err=assert failed pc=162. Details: pc=162
+lms,type 10/7: key one byte short,refused,rejected by logic err=assert failed pc=171. Details: pc=171
+lms,type 10/7: key one byte long,refused,rejected by logic err=assert failed pc=173. Details: pc=173
+lms,type 10/7: root,refused,rejected by logic
+lms,type 10/7: I,refused,rejected by logic
+lms,type 10/7: unknown LMS type 0 in both,refused,rejected by logic err=assert failed pc=88. Details: pc=88
+lms,type 10/7: unknown LMS type 4 in both,refused,rejected by logic err=assert failed pc=88. Details: pc=88
+lms,type 10/7: unknown LMS type 15 in both,refused,rejected by logic err=assert failed pc=94. Details: pc=94
+lms,type 10/7: unknown LMS type 4294967295 in both,refused,rejected by logic err=assert failed pc=94. Details: pc=94
+lms,type 10/7: unknown OTS type 0 in both,refused,rejected by logic err=assert failed pc=144. Details: pc=144
+lms,type 10/7: unknown OTS type 9 in both,refused,rejected by logic err=assert failed pc=150. Details: pc=150
+lms,type 10/7: unknown OTS type 4294967295 in both,refused,rejected by logic err=assert failed pc=150. Details: pc=150
+lms,type 10/6: message,refused,rejected by logic
+lms,type 10/6: C,refused,rejected by logic
+lms,type 10/6: first y,refused,rejected by logic
+lms,type 10/6: last y,refused,rejected by logic
+lms,type 10/6: first path node,refused,rejected by logic
+lms,type 10/6: last path node,refused,rejected by logic
+lms,type 10/6: another q,refused,rejected by logic
+lms,type 10/6: q = 2^h,refused,rejected by logic err=assert failed pc=328. Details: pc=328
+lms,type 10/6: q + 2^h,refused,rejected by logic err=assert failed pc=328. Details: pc=328
+lms,type 10/6: q = 2^32 - 1,refused,rejected by logic err=assert failed pc=328. Details: pc=328
+lms,type 10/6: one byte short,refused,rejected by logic err=assert failed pc=271. Details: pc=271
+lms,type 10/6: one byte long,refused,rejected by logic err=assert failed pc=271. Details: pc=271
+lms,type 10/6: Nspk = 1,refused,rejected by logic err=assert failed pc=278. Details: pc=278
+lms,type 10/6: L = 0,refused,rejected by logic err=assert failed pc=75. Details: pc=75
+lms,type 10/6: L = 2,refused,rejected by logic err=assert failed pc=75. Details: pc=75
+lms,type 10/6: signature OTS type differs,refused,rejected by logic err=assert failed pc=287. Details: pc=287
+lms,type 10/6: signature LMS type differs,refused,rejected by logic err=assert failed pc=312. Details: pc=312
+lms,"type 10/6: key of the other width, signature unchanged",refused,input of K 4278 bytes > 4096
+lms,type 10/6: other width's types in the signature,refused,rejected by logic err=assert failed pc=287. Details: pc=287
+lms,type 10/6: LMS type of the other width in both,refused,rejected by logic err=assert failed pc=162. Details: pc=162
+lms,type 10/6: OTS type of the other width in both,refused,input of K 4278 bytes > 4096
+lms,type 10/6: key one byte short,refused,rejected by logic err=assert failed pc=171. Details: pc=171
+lms,type 10/6: key one byte long,refused,rejected by logic err=assert failed pc=173. Details: pc=173
+lms,type 10/6: root,refused,rejected by logic
+lms,type 10/6: I,refused,rejected by logic
+lms,type 10/6: unknown LMS type 0 in both,refused,rejected by logic err=assert failed pc=88. Details: pc=88
+lms,type 10/6: unknown LMS type 4 in both,refused,rejected by logic err=assert failed pc=88. Details: pc=88
+lms,type 10/6: unknown LMS type 15 in both,refused,rejected by logic err=assert failed pc=94. Details: pc=94
+lms,type 10/6: unknown LMS type 4294967295 in both,refused,rejected by logic err=assert failed pc=94. Details: pc=94
+lms,type 10/6: unknown OTS type 0 in both,refused,rejected by logic err=assert failed pc=144. Details: pc=144
+lms,type 10/6: unknown OTS type 9 in both,refused,rejected by logic err=assert failed pc=150. Details: pc=150
+lms,type 10/6: unknown OTS type 4294967295 in both,refused,rejected by logic err=assert failed pc=150. Details: pc=150
+lms,type 10/8: message,refused,rejected by logic
+lms,type 10/8: C,refused,rejected by logic
+lms,type 10/8: first y,refused,rejected by logic
+lms,type 10/8: last y,refused,rejected by logic
+lms,type 10/8: first path node,refused,rejected by logic
+lms,type 10/8: last path node,refused,rejected by logic
+lms,type 10/8: another q,refused,rejected by logic
+lms,type 10/8: q = 2^h,refused,rejected by logic err=assert failed pc=328. Details: pc=328
+lms,type 10/8: q + 2^h,refused,rejected by logic err=assert failed pc=328. Details: pc=328
+lms,type 10/8: q = 2^32 - 1,refused,rejected by logic err=assert failed pc=328. Details: pc=328
+lms,type 10/8: one byte short,refused,rejected by logic err=assert failed pc=271. Details: pc=271
+lms,type 10/8: one byte long,refused,rejected by logic err=assert failed pc=271. Details: pc=271
+lms,type 10/8: Nspk = 1,refused,rejected by logic err=assert failed pc=278. Details: pc=278
+lms,type 10/8: L = 0,refused,rejected by logic err=assert failed pc=75. Details: pc=75
+lms,type 10/8: L = 2,refused,rejected by logic err=assert failed pc=75. Details: pc=75
+lms,type 10/8: signature OTS type differs,refused,rejected by logic err=assert failed pc=287. Details: pc=287
+lms,type 10/8: signature LMS type differs,refused,rejected by logic err=assert failed pc=312. Details: pc=312
+lms,"type 10/8: key of the other width, signature unchanged",refused,rejected by logic err=assert failed pc=172. Details: pc=172
+lms,type 10/8: other width's types in the signature,refused,rejected by logic err=assert failed pc=287. Details: pc=287
+lms,type 10/8: LMS type of the other width in both,refused,rejected by logic err=assert failed pc=162. Details: pc=162
+lms,type 10/8: OTS type of the other width in both,refused,rejected by logic err=assert failed pc=162. Details: pc=162
+lms,type 10/8: key one byte short,refused,rejected by logic err=assert failed pc=171. Details: pc=171
+lms,type 10/8: key one byte long,refused,rejected by logic err=assert failed pc=173. Details: pc=173
+lms,type 10/8: root,refused,rejected by logic
+lms,type 10/8: I,refused,rejected by logic
+lms,type 10/8: unknown LMS type 0 in both,refused,rejected by logic err=assert failed pc=88. Details: pc=88
+lms,type 10/8: unknown LMS type 4 in both,refused,rejected by logic err=assert failed pc=88. Details: pc=88
+lms,type 10/8: unknown LMS type 15 in both,refused,rejected by logic err=assert failed pc=94. Details: pc=94
+lms,type 10/8: unknown LMS type 4294967295 in both,refused,rejected by logic err=assert failed pc=94. Details: pc=94
+lms,type 10/8: unknown OTS type 0 in both,refused,rejected by logic err=assert failed pc=144. Details: pc=144
+lms,type 10/8: unknown OTS type 9 in both,refused,rejected by logic err=assert failed pc=150. Details: pc=150
+lms,type 10/8: unknown OTS type 4294967295 in both,refused,rejected by logic err=assert failed pc=150. Details: pc=150
+lms mutant,checksum not shifted,caught,rust LMS_SHA256_M32_H5/LMOTS_SHA256_N32_W4 q=0
+lms mutant,wrong 24 bytes kept,caught,lms-n24-python 0
+lms mutant,leaf index left out of the node,caught,rust LMS_SHA256_M32_H5/LMOTS_SHA256_N32_W4 q=1
+lms mutant,final comparison dropped,caught,rust negative wrong_message
+lms mutant,Nspk not checked,caught,rust negative sig_nspk_1
+lms mutant,length not checked,caught,rust negative sig_trailing_byte
+lms equivalent mutant,q range not checked: rust negative q_out_of_range,refused,rejected by logic err=extraction end 2384 is beyond length: 2352. Details: pc=1090
+lms equivalent mutant,q range not checked: rust negative q_max_u32,refused,rejected by logic err=extraction end 2384 is beyond length: 2352. Details: pc=1090
+lms equivalent mutant,q range not checked: type 5/3: q = 2^h,refused,rejected by logic err=extraction end 2384 is beyond length: 2352. Details: pc=1090
+lms equivalent mutant,q range not checked: type 5/3: q + 2^h,refused,rejected by logic err=extraction end 2384 is beyond length: 2352. Details: pc=1090
+lms equivalent mutant,q range not checked: type 5/3: q = 2^32 - 1,refused,rejected by logic err=extraction end 2384 is beyond length: 2352. Details: pc=1090
+lms equivalent mutant,q range not checked: type 10/7: q = 2^h,refused,rejected by logic err=extraction end 1408 is beyond length: 1384. Details: pc=1082
+lms equivalent mutant,q range not checked: type 10/7: q + 2^h,refused,rejected by logic err=extraction end 1408 is beyond length: 1384. Details: pc=1082
+lms equivalent mutant,q range not checked: type 10/7: q = 2^32 - 1,refused,rejected by logic err=extraction end 1408 is beyond length: 1384. Details: pc=1082
+lms equivalent mutant,q range not checked: type 10/6: q = 2^h,refused,rejected by logic err=extraction end 2608 is beyond length: 2584. Details: pc=1082
+lms equivalent mutant,q range not checked: type 10/6: q + 2^h,refused,rejected by logic err=extraction end 2608 is beyond length: 2584. Details: pc=1082
+lms equivalent mutant,q range not checked: type 10/6: q = 2^32 - 1,refused,rejected by logic err=extraction end 2608 is beyond length: 2584. Details: pc=1082
+lms equivalent mutant,q range not checked: type 10/8: q = 2^h,refused,rejected by logic err=extraction end 808 is beyond length: 784. Details: pc=1082
+lms equivalent mutant,q range not checked: type 10/8: q + 2^h,refused,rejected by logic err=extraction end 808 is beyond length: 784. Details: pc=1082
+lms equivalent mutant,q range not checked: type 10/8: q = 2^32 - 1,refused,rejected by logic err=extraction end 808 is beyond length: 784. Details: pc=1082
+probe,sha256 of a 4096-byte value,accepted,
+probe,sha256 of a 4278-byte value,refused,rejected by logic err=bzero attempted to create a too large string. Details: pc=4
+falcon,signature over another transaction ID,refused,rejected by logic
+falcon,header byte changed,refused,rejected by logic
+falcon,one byte changed in the middle,refused,rejected by logic
+falcon,last byte removed,refused,rejected by logic
+falcon,one byte appended,refused,rejected by logic
+falcon,empty signature,refused,rejected by logic
+falcon,another key,refused,rejected by logic
+falcon,"key of 1,792 bytes",refused,rejected by logic err=invalid public key size 1792 != 1793. Details: pc=1799
+falcon,"key of 1,794 bytes",refused,rejected by logic err=invalid public key size 1794 != 1793. Details: pc=1801

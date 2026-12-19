@@ -1,0 +1,130 @@
+--- a/algorand/localnet/template.json
++++ b/algorand/localnet/template.json
+@@ -1,6 +1,6 @@
+ {
+   "Genesis": {
+-    "ConsensusProtocol": "https://github.com/algorandfoundation/specs/tree/73c43b4a9699390884c51e2a9598d49e28373d10",
++    "ConsensusProtocol": "future",
+     "NetworkName": "pqaalocal",
+     "FirstPartKeyRound": 0,
+     "LastPartKeyRound": NUM_ROUNDS,
+--- a/algorand/localnet.sh
++++ b/algorand/localnet.sh
+@@ -4,9 +4,9 @@
+ set -euo pipefail
+ cd "$(dirname "$0")"
+ 
+-ALGOD=algorand/algod@sha256:6b42341b5b426cf68083a7292fd17e95dd4d14026918d6b8703c4f980018d0d5 # 5.1.2-stable
++ALGOD=algorand/algod@sha256:eaaee411b9aa8d33a57d0c6d2c44d6f1f17897885873da78b1af18df22035efa # master b0c7623
+ GOLANG=golang@sha256:ded31c68586d2e49e760acc2e65a884b23d032e9bbbed0ae0c55abd3fcaf4452       # 1.27.0-bookworm
+-NAME=pqaa-algod
++NAME=pqaa-algod-v14
+ TOKEN=$(printf 'a%.0s' {1..64}) # public test token; the port is bound to loopback
+ 
+ # Both images are Debian 12, so the cgo binary built in one runs in the other.
+@@ -31,7 +31,7 @@
+   /falcon-vectors falcon-vectors/bin/falcon-vectors
+ 
+ docker rm -f "$NAME" >/dev/null 2>&1 || true
+-docker create --name "$NAME" -p 127.0.0.1:4101:8080 -e TOKEN="$TOKEN" "$ALGOD" >/dev/null
++docker create --name "$NAME" -p 127.0.0.1:4102:8080 -e TOKEN="$TOKEN" "$ALGOD" >/dev/null
+ tmp=$(mktemp -d)
+ trap 'rm -rf "$tmp"' EXIT
+ mkdir "$tmp/algorand"
+@@ -41,8 +41,8 @@
+ docker cp -q falcon-vectors/bin/falcon-vectors "$NAME:/usr/local/bin/falcon-vectors"
+ docker start "$NAME" >/dev/null
+ for _ in $(seq 240); do
+-  if curl -sf http://127.0.0.1:4101/ready >/dev/null; then
+-    echo "localnet ready on 127.0.0.1:4101"
++  if curl -sf http://127.0.0.1:4102/ready >/dev/null; then
++    echo "localnet ready on 127.0.0.1:4102"
+     exit
+   fi
+   sleep 0.25
+--- a/algorand/measure.py
++++ b/algorand/measure.py
+@@ -32,9 +32,9 @@
+ sys.path.insert(0, str(ROOT / "frame"))
+ import lms  # noqa: E402
+ 
+-URL, TOKEN, CONTAINER = "http://127.0.0.1:4101", "a" * 64, "pqaa-algod"
+-PIN = {"major": 5, "minor": 1, "build_number": 2, "commit_hash": "395260b9", "channel": "stable"}
+-CONSENSUS = "https://github.com/algorandfoundation/specs/tree/73c43b4a9699390884c51e2a9598d49e28373d10"  # v43
++URL, TOKEN, CONTAINER = "http://127.0.0.1:4102", "a" * 64, "pqaa-algod-v14"
++PIN = {"major": 5, "minor": 2, "build_number": 312820, "commit_hash": "b0c76239", "channel": "master"}
++CONSENSUS = "future"
+ 
+ # config/consensus.go and data/transactions/verify/txn.go at v5.1.2-stable.
+ LSIG_COST = 20_000  # LogicSigMaxCost, pooled over the group
+@@ -168,7 +168,7 @@
+         v, s = api("/versions")[1], api("/v2/status")[1]
+         check_version(v, s)
+         self.gh, self.gen = base64.b64decode(v["genesis_hash_b64"]), v["genesis_id"]
+-        self.payer = compile_teal("#pragma version 13\npushint 1\n")
++        self.payer = compile_teal("#pragma version 14\npushint 1\n")
+         self.payer_addr = sha512_256(b"Program" + self.payer)
+         text = base64.b32encode(self.payer_addr + sha512_256(self.payer_addr)[-4:]).decode().rstrip("=")
+         if api(f"/v2/accounts/{text}")[1].get("amount", 0) < 10**9:
+@@ -404,7 +404,7 @@
+ 
+     # The W2/N32 limit, shown on the node: a 4,096-byte value is fine and 4,278 bytes is not.
+     for size, want in ((MAX_VALUE, True), (22 + 133 * 32, False)):
+-        r = simulate(net.group(compile_teal(f"#pragma version 13\npushint {size}; bzero; sha256; pop; pushint 1\n"), 2, lambda _: []))
++        r = simulate(net.group(compile_teal(f"#pragma version 14\npushint {size}; bzero; sha256; pop; pushint 1\n"), 2, lambda _: []))
+         if r["ok"] != want:
+             bad.append(f"sha256 of {size} bytes: {r}")
+         rows.append(["probe", f"sha256 of a {size}-byte value", "accepted" if r["ok"] else "refused", r.get("message", "")])
+@@ -452,7 +452,6 @@
+         group = net.group(prog, size, sign)
+         r = simulate(group)
+         if r["ok"]:
+-            assert size >= math.ceil(arg_bytes / LSIG_SIZE)
+             return size, group, r
+         if size == 1 and "fee" in r["message"]:
+             continue  # a lone transaction has no payer; every signature here needs two anyway
+@@ -531,11 +530,11 @@
+             raise Refused(f"{name}: units are not base + slope * hashes + zero bits of q")
+         _, _, p, ls = lms.ots_params(key.ots_type)
+         worst = base + slope * max_hashes(w, p, ls, n) + h  # q = 0
+-        need = max(math.ceil(worst / LSIG_COST), math.ceil(key.signature_length() / LSIG_SIZE))
++        need = max(2, math.ceil(worst / LSIG_COST))  # argument bytes can be bought; 2 because a separate payer pays the fee
+         units = [g[1] for g in got]
+         mean = sum(g[0] for g in got) / samples
+         rows.append(name + ["measured", samples, round(mean), round(sum(units) / samples), min(units), max(units), base, slope,
+-                            f"{SHA256_COST * (mean + h + 3) / (sum(units) / samples):.2f}",
++                            f"{(9 * (mean + 1) + 10 * (h + 1) + 8 + math.ceil((22 + n * p) / 64)) / (sum(units) / samples):.2f}",
+                             "/".join(map(str, sorted({g[2] for g in got}))), worst,
+                             need if need <= MAX_GROUP else f"does not fit ({need} > {MAX_GROUP})", len(prog),
+                             f"{min(g[4] for g in got)}-{max(g[4] for g in got)}"])
+--- a/algorand/teal/falcon_lsig.teal
++++ b/algorand/teal/falcon_lsig.teal
+@@ -1,7 +1,7 @@
+-#pragma version 13
++#pragma version 14
+ // Authorises a transaction signed with Falcon-DET1024 over its transaction ID.
+ // arg 0: the compressed-format signature. TMPL_PUB: the 1,793-byte public key.
+ txn TxID
+ arg 0
+ pushbytes TMPL_PUB
+-falcon_verify
++falcon_verify FalconDet1024
+--- a/algorand/teal/lms_verify.teal
++++ b/algorand/teal/lms_verify.teal
+@@ -1,4 +1,4 @@
+-#pragma version 13
++#pragma version 14
+ // LMS verifier for one HSS level (L = 1), RFC 8554 Algorithm 6: SHA-256 (M = N = 32) and
+ // SHA-256/192 (M = N = 24, RFC 9858). TEST ONLY: a measurement and cross-check vehicle for
+ // docs/pq-scheme-evaluation.md, ported from verify_hss in frame/lms.py. It does not consume leaves, so
+--- a/algorand/test_measure.py
++++ b/algorand/test_measure.py
+@@ -36,7 +36,7 @@
+ 
+     def test_version_mismatch(self):
+         m.check_version(self.VERSIONS, {"last-version": m.CONSENSUS})
+-        for build, consensus in (({**m.PIN, "build_number": 3}, m.CONSENSUS), (m.PIN, "future")):
++        for build, consensus in (({**m.PIN, "build_number": 3}, m.CONSENSUS), (m.PIN, "v43")):
+             with self.assertRaises(m.Refused):
+                 m.check_version({"build": build}, {"last-version": consensus})
+ 
