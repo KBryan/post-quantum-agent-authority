@@ -1,0 +1,7 @@
+#pragma version 13
+// Authorises a transaction signed with Falcon-DET1024 over its transaction ID.
+// arg 0: the compressed-format signature. TMPL_PUB: the 1,793-byte public key.
+txn TxID
+arg 0
+pushbytes TMPL_PUB
+falcon_verify

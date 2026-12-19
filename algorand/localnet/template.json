@@ -1,0 +1,14 @@
+{
+  "Genesis": {
+    "ConsensusProtocol": "https://github.com/algorandfoundation/specs/tree/73c43b4a9699390884c51e2a9598d49e28373d10",
+    "NetworkName": "pqaalocal",
+    "FirstPartKeyRound": 0,
+    "LastPartKeyRound": NUM_ROUNDS,
+    "Wallets": [{ "Name": "Wallet1", "Stake": 100, "Online": true }],
+    "DevMode": true,
+    "RewardsPoolBalance": 0
+  },
+  "Nodes": [
+    { "Name": "data", "IsRelay": false, "Wallets": [{ "Name": "Wallet1", "ParticipationOnly": false }] }
+  ]
+}
