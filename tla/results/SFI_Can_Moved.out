@@ -1,0 +1,162 @@
+TLC2 Version 2026.12.06.191047 (rev: 5073dc5)
+Running breadth-first search Model-Checking with fp 12 and seed 3173914656307318483 with 2 workers on 15 cores with 2731MB heap and 64MB offheap memory [pid: 49266] (Mac OS X 26.6.2 aarch64, Homebrew 17.0.21.1 64bit, MSBDiskFPSet, DiskStateQueue).
+Parsing file <worktree>/tla/StoreForkIdentity.tla
+Parsing file /private<tmp>/Naturals.tla (jar:file:<tools>/tla2tools.jar!/tla2sany/StandardModules/Naturals.tla)
+Parsing file /private<tmp>/FiniteSets.tla (jar:file:<tools>/tla2tools.jar!/tla2sany/StandardModules/FiniteSets.tla)
+Parsing file /private<tmp>/Sequences.tla (jar:file:<tools>/tla2tools.jar!/tla2sany/StandardModules/Sequences.tla)
+Semantic processing of module Naturals
+Semantic processing of module Sequences
+Semantic processing of module FiniteSets
+Semantic processing of module StoreForkIdentity
+Linting of module StoreForkIdentity
+Starting... (2026-12-19 09:34:58)
+Computing initial states...
+Finished computing initial states: 1 distinct state generated at 2026-12-19 09:34:58.
+Progress(7) at 2026-12-19 09:35:01: 69,618 states generated (69,618 s/min), 17,788 distinct states found (17,788 ds/min), 14,014 states left on queue.
+Error: Invariant Can_Moved is violated.
+Error: The behavior up to this point is:
+State 1: <Initial predicate>
+/\ rid = << [p |-> "orig", w |-> "orig", p2 |-> "unset", w2 |-> "unset"],
+   [p |-> "unset", w |-> "unset", p2 |-> "unset", w2 |-> "unset"] >>
+/\ alt = [ p |-> [k |-> "none"],
+  w |-> [k |-> "none"],
+  p2 |-> [k |-> "none"],
+  w2 |-> [k |-> "none"] ]
+/\ orig = [ p |-> [k |-> "state", next |-> 0, rec |-> {"p", "w"}, prims |-> {"p"}],
+  w |-> [k |-> "state", next |-> 0, rec |-> {"p", "w"}, prims |-> {"p"}],
+  p2 |-> [k |-> "none"],
+  w2 |-> [k |-> "none"] ]
+/\ prim = <<"p", "p2">>
+/\ ops = 0
+/\ vis = [p |-> "orig", w |-> "orig", p2 |-> "none", w2 |-> "none"]
+/\ wit = <<{"w"}, {}>>
+/\ pend = [s |-> 0]
+/\ copied = FALSE
+/\ issued = (0 :> 0 @@ 1 :> 0 @@ 2 :> 0)
+
+State 2: <Copy line 78, col 9 to line 84, col 53 of module StoreForkIdentity>
+/\ rid = << [p |-> "orig", w |-> "orig", p2 |-> "unset", w2 |-> "unset"],
+   [p |-> "orig", w |-> "orig", p2 |-> "unset", w2 |-> "unset"] >>
+/\ alt = [ p |-> [k |-> "none"],
+  w |-> [k |-> "none"],
+  p2 |-> [k |-> "none"],
+  w2 |-> [k |-> "none"] ]
+/\ orig = [ p |-> [k |-> "state", next |-> 0, rec |-> {"p", "w"}, prims |-> {"p"}],
+  w |-> [k |-> "state", next |-> 0, rec |-> {"p", "w"}, prims |-> {"p"}],
+  p2 |-> [k |-> "state", next |-> 0, rec |-> {"p", "w"}, prims |-> {"p"}],
+  w2 |-> [k |-> "state", next |-> 0, rec |-> {"p", "w"}, prims |-> {"p"}] ]
+/\ prim = <<"p", "p2">>
+/\ ops = 0
+/\ vis = [p |-> "orig", w |-> "orig", p2 |-> "orig", w2 |-> "orig"]
+/\ wit = <<{"w"}, {"w"}>>
+/\ pend = [s |-> 0]
+/\ copied = TRUE
+/\ issued = (0 :> 0 @@ 1 :> 0 @@ 2 :> 0)
+
+State 3: <Reconfig(2,{"w2"}) line 103, col 19 to line 105, col 82 of module StoreForkIdentity>
+/\ rid = << [p |-> "orig", w |-> "orig", p2 |-> "unset", w2 |-> "unset"],
+   [p |-> "orig", w |-> "orig", p2 |-> "unset", w2 |-> "unset"] >>
+/\ alt = [ p |-> [k |-> "none"],
+  w |-> [k |-> "none"],
+  p2 |-> [k |-> "none"],
+  w2 |-> [k |-> "none"] ]
+/\ orig = [ p |-> [k |-> "state", next |-> 0, rec |-> {"p", "w"}, prims |-> {"p"}],
+  w |-> [k |-> "state", next |-> 0, rec |-> {"p", "w"}, prims |-> {"p"}],
+  p2 |-> [k |-> "state", next |-> 0, rec |-> {"p", "w"}, prims |-> {"p"}],
+  w2 |-> [k |-> "state", next |-> 0, rec |-> {"p", "w"}, prims |-> {"p"}] ]
+/\ prim = <<"p", "p2">>
+/\ ops = 1
+/\ vis = [p |-> "orig", w |-> "orig", p2 |-> "orig", w2 |-> "orig"]
+/\ wit = <<{"w"}, {"w2"}>>
+/\ pend = [s |-> 0]
+/\ copied = TRUE
+/\ issued = (0 :> 0 @@ 1 :> 0 @@ 2 :> 0)
+
+State 4: <Reconfig(1,{"w", "w2"}) line 103, col 19 to line 105, col 82 of module StoreForkIdentity>
+/\ rid = << [p |-> "orig", w |-> "orig", p2 |-> "unset", w2 |-> "unset"],
+   [p |-> "orig", w |-> "orig", p2 |-> "unset", w2 |-> "unset"] >>
+/\ alt = [ p |-> [k |-> "none"],
+  w |-> [k |-> "none"],
+  p2 |-> [k |-> "none"],
+  w2 |-> [k |-> "none"] ]
+/\ orig = [ p |-> [k |-> "state", next |-> 0, rec |-> {"p", "w"}, prims |-> {"p"}],
+  w |-> [k |-> "state", next |-> 0, rec |-> {"p", "w"}, prims |-> {"p"}],
+  p2 |-> [k |-> "state", next |-> 0, rec |-> {"p", "w"}, prims |-> {"p"}],
+  w2 |-> [k |-> "state", next |-> 0, rec |-> {"p", "w"}, prims |-> {"p"}] ]
+/\ prim = <<"p", "p2">>
+/\ ops = 2
+/\ vis = [p |-> "orig", w |-> "orig", p2 |-> "orig", w2 |-> "orig"]
+/\ wit = <<{"w", "w2"}, {"w2"}>>
+/\ pend = [s |-> 0]
+/\ copied = TRUE
+/\ issued = (0 :> 0 @@ 1 :> 0 @@ 2 :> 0)
+
+State 5: <Sign(1,{},{}) line 149, col 23 to line 150, col 72 of module StoreForkIdentity>
+/\ rid = << [p |-> "orig", w |-> "orig", p2 |-> "unset", w2 |-> "orig"],
+   [p |-> "orig", w |-> "orig", p2 |-> "unset", w2 |-> "unset"] >>
+/\ alt = [ p |-> [k |-> "none"],
+  w |-> [k |-> "none"],
+  p2 |-> [k |-> "none"],
+  w2 |-> [k |-> "none"] ]
+/\ orig = [ p |-> [k |-> "state", next |-> 1, rec |-> {"p", "w", "w2"}, prims |-> {"p"}],
+  w |-> [k |-> "state", next |-> 1, rec |-> {"p", "w", "w2"}, prims |-> {"p"}],
+  p2 |-> [k |-> "state", next |-> 0, rec |-> {"p", "w"}, prims |-> {"p"}],
+  w2 |->
+      [k |-> "state", next |-> 1, rec |-> {"p", "w", "w2"}, prims |-> {"p"}] ]
+/\ prim = <<"p", "p2">>
+/\ ops = 2
+/\ vis = [p |-> "orig", w |-> "orig", p2 |-> "orig", w2 |-> "orig"]
+/\ wit = <<{"w", "w2"}, {"w2"}>>
+/\ pend = [s |-> 0]
+/\ copied = TRUE
+/\ issued = (0 :> 1 @@ 1 :> 0 @@ 2 :> 0)
+
+State 6: <Check(2,{"p", "w"},{}) line 151, col 24 to line 154, col 91 of module StoreForkIdentity>
+/\ rid = << [p |-> "orig", w |-> "orig", p2 |-> "unset", w2 |-> "orig"],
+   [p |-> "orig", w |-> "orig", p2 |-> "unset", w2 |-> "unset"] >>
+/\ alt = [ p |-> [k |-> "none"],
+  w |-> [k |-> "none"],
+  p2 |-> [k |-> "none"],
+  w2 |-> [k |-> "none"] ]
+/\ orig = [ p |-> [k |-> "state", next |-> 1, rec |-> {"p", "w", "w2"}, prims |-> {"p"}],
+  w |-> [k |-> "state", next |-> 1, rec |-> {"p", "w", "w2"}, prims |-> {"p"}],
+  p2 |-> [k |-> "state", next |-> 0, rec |-> {"p", "w"}, prims |-> {"p"}],
+  w2 |->
+      [k |-> "state", next |-> 1, rec |-> {"p", "w", "w2"}, prims |-> {"p"}] ]
+/\ prim = <<"p", "p2">>
+/\ ops = 2
+/\ vis = [p |-> "orig", w |-> "orig", p2 |-> "orig", w2 |-> "orig"]
+/\ wit = <<{"w", "w2"}, {"w2"}>>
+/\ pend = [ n |-> 1,
+  pr |-> {"p"},
+  s |-> 2,
+  ret |-> {"p", "w"},
+  at |-> [p |-> "orig", w |-> "orig"] ]
+/\ copied = TRUE
+/\ issued = (0 :> 1 @@ 1 :> 0 @@ 2 :> 0)
+
+State 7: <Commit line 160, col 11 to line 161, col 72 of module StoreForkIdentity>
+/\ rid = << [p |-> "orig", w |-> "orig", p2 |-> "unset", w2 |-> "orig"],
+   [p |-> "orig", w |-> "orig", p2 |-> "orig", w2 |-> "orig"] >>
+/\ alt = [ p |-> [k |-> "none"],
+  w |-> [k |-> "none"],
+  p2 |-> [k |-> "none"],
+  w2 |-> [k |-> "none"] ]
+/\ orig = [ p |-> [k |-> "tomb"],
+  w |-> [k |-> "tomb"],
+  p2 |->
+      [k |-> "state", next |-> 2, rec |-> {"p2", "w2"}, prims |-> {"p", "p2"}],
+  w2 |->
+      [k |-> "state", next |-> 2, rec |-> {"p2", "w2"}, prims |-> {"p", "p2"}] ]
+/\ prim = <<"p", "p2">>
+/\ ops = 2
+/\ vis = [p |-> "orig", w |-> "orig", p2 |-> "orig", w2 |-> "orig"]
+/\ wit = <<{"w", "w2"}, {"w2"}>>
+/\ pend = [s |-> 0]
+/\ copied = TRUE
+/\ issued = (0 :> 1 @@ 1 :> 1 @@ 2 :> 0)
+
+157211 states generated, 37413 distinct states found, 29045 states left on queue.
+The depth of the complete state graph search is 7.
+Finished in 06s at (2026-12-19 09:35:05)
+exit=12 wall=7s
