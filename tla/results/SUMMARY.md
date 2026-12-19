@@ -173,6 +173,30 @@ All results are [MC]: bounded model checking, not proofs.
 | MC_P5Literal | P5Literal | VIOLATED: P5Literal | 2199 | 1s | 5 |
 | MC_Safety | P2 P3 P4 P5 P6 P7 P8 Authentic Forged | holds | 11235344 | 2175s |  |
 | MC_Safety3 | P2 P3 P4 P5 P6 P7 P8 Authentic Forged | holds | 2733920 | 525s |  |
+| PR_Bug_NaiveRestore | OneTimeUse | VIOLATED: OneTimeUse | 979 | 0s | 5 |
+| PR_Bug_ReleaseFirst | OneTimeUse | VIOLATED: OneTimeUse | 15 | 1s | 3 |
+| PR_Canary_Exhaust_A | NoExhaustion | VIOLATED: NoExhaustion | 17 | 1s | 3 |
+| PR_Canary_SwapIncluded | NoSwapIncluded | holds | 1361 | 0s |  |
+| PR_Canary_SwapIncluded_FreshRetry | NoSwapIncluded | VIOLATED: NoSwapIncluded | 78 | 1s | 5 |
+| PR_Canary_SwapIncluded_Rpc | NoSwapIncluded | VIOLATED: NoSwapIncluded | 116 | 0s | 5 |
+| PR_Exhaust_B | NoExhaustion | holds | 5133 | 0s |  |
+| PR_Infer_Payload_74 | PayloadInference | holds | 33985 | 1s |  |
+| PR_Infer_Payload_M | PayloadInference | VIOLATED: PayloadInference | 136 | 1s | 5 |
+| PR_Infer_Payload_M_NoReplace | PayloadInference | VIOLATED: PayloadInference | 90 | 0s | 5 |
+| PR_Infer_Proof_74 | ProofInference | VIOLATED: ProofInference | 360 | 0s | 6 |
+| PR_Infer_Proof_74_NoReplace | ProofInference | VIOLATED: ProofInference | 344 | 1s | 6 |
+| PR_Infer_Proof_M | ProofInference | holds | 97289 | 2s |  |
+| PR_Rpc_A_74 | OneTimeUse | VIOLATED: OneTimeUse | 3843 | 1s | 7 |
+| PR_Rpc_A_M | OneTimeUse | VIOLATED: OneTimeUse | 965 | 0s | 6 |
+| PR_Rpc_B_74 | OneTimeUse | VIOLATED: OneTimeUse | 3876 | 0s | 7 |
+| PR_Safe_A_74 | TypeOK OneTimeUse AuthBinding | holds | 231774 | 4s |  |
+| PR_Safe_A_74_FreshRetry | TypeOK OneTimeUse AuthBinding | holds | 1109878 | 17s |  |
+| PR_Safe_A_74_Large | TypeOK OneTimeUse AuthBinding | incomplete | 54,319,537 | 1804s |  |
+| PR_Safe_A_M | TypeOK OneTimeUse AuthBinding | holds | 231774 | 5s |  |
+| PR_Safe_A_M_FreshRetry | TypeOK OneTimeUse AuthBinding | holds | 1109878 | 17s |  |
+| PR_Safe_B_74 | TypeOK OneTimeUse AuthBinding | holds | 223652 | 4s |  |
+| PR_Safe_B_M | TypeOK OneTimeUse AuthBinding | holds | 223652 | 4s |  |
+| PR_Safe_B_M_Large | TypeOK OneTimeUse AuthBinding | incomplete | 58,564,428 | 1808s |  |
 | RBF_Log | TypeOK OneTimeUse OneRecoveryLeaf Usable | holds | 184 | 1s |  |
 | RBF_Log_Canonical | TypeOK OneTimeUse Usable | holds | 194 | 0s |  |
 | RBF_Log_L | TypeOK OneTimeUse OneRecoveryLeaf Usable | holds | 1854 | 0s |  |
@@ -212,6 +236,18 @@ All results are [MC]: bounded model checking, not proofs.
 | SFE_Can_Moved | Can_Moved | VIOLATED: Can_Moved | 3467 | 1s | 6 |
 | SFE_RuleB | TypeOK NoFork | holds | 4407836 | 785s |  |
 | SFE_RuleB_Destroyed | TypeOK NoFork | VIOLATED: NoFork | 3577050 | 413s | 14 |
+| SFI_Can_Moved | Can_Moved | VIOLATED: Can_Moved | 37413 | 7s | 7 |
+| SFI_RuleId | TypeOK NoFork | incomplete | 76,307,306 | 22292s |  |
+| SFI_RuleId_Handle | TypeOK NoFork | incomplete | 72,894,807 | 22292s |  |
+| SFI_RuleId_Handle_Ops7 | TypeOK NoFork | holds | 30095958 | 4810s |  |
+| SFI_RuleId_Ops7 | TypeOK NoFork | holds | 25445238 | 4800s |  |
+| SFI_Trace_Race_Handle | TypeOK NoFork Reached | holds | 9 | ? |  |
+| SFI_Trace_Race_R2 | TypeOK NoFork Reached | VIOLATED: NoFork | 20 | ? | 20 |
+| SFI_Trace_Race_RuleId | TypeOK NoFork Reached | VIOLATED: NoFork | 20 | ? | 20 |
+| SFI_Trace_Refresh | TypeOK NoFork Reached | VIOLATED: NoFork | 15 | ? | 15 |
+| SFI_Trace_Refresh_RuleId | TypeOK NoFork Reached | holds | 11 | ? |  |
+| SFI_Trace_Shadow_R2 | TypeOK NoFork Reached | VIOLATED: NoFork | 19 | ? | 19 |
+| SFI_Trace_Shadow_RuleId | TypeOK NoFork Reached | holds | 12 | ? |  |
 | SF_Bug_RetireUnreachable | TypeOK NoFork | VIOLATED: NoFork | 375128 | 7s | 11 |
 | SF_Can_Moved | Can_Moved | VIOLATED: Can_Moved | 2833 | 1s | 6 |
 | SF_RuleA | TypeOK NoFork | holds | 815936 | 21s |  |
