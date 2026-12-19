@@ -175,7 +175,7 @@ counts the original `p`, a former primary, as its witness. The code refuses that
   violation of the uncorrected module.
 - It is not enough to reach R13 or R18 themselves: the scripted attacks need 14 and 12 operations, 19 and 20 states. With
   `MaxOps` 14 the runs hit their cap at depth 13 and 14, so they say nothing about those depths.
-- That the options stop the two attacks rests on the scripted configurations, and on the Rust tests once implemented. No
+- That the options stop the two attacks rests on the scripted configurations, and on the Rust tests (§7). No
   other attack of that length is excluded.
 - Random simulation was tried and gave no evidence either way: its traces average 12 to 13 states, and without the
   fixes it found no violation in 10,390,098 (R13) and 11,658,938 (R18) states.
