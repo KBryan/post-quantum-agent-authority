@@ -1,7 +1,13 @@
-# Phase 9: upstream feedback (local drafts, not posted)
+# Phase 9: upstream feedback (#12845 posted; #12974 draft held)
 
-Stage 8. **Nothing in this file has been posted.** The owner decides whether and when to post, and
-posts it themselves. No comment, pull request or message was sent upstream from this phase.
+Stage 8. The owner decides whether and when to post.
+
+- **#12845:** posted on the owner's instruction on 2026-12-19 at 01:39 UTC as
+  [issuecomment-7858569262](https://github.com/ethereum/EIPs/pull/12845#issuecomment-7858569262).
+  The text is in §2a.
+- **#12974:** the draft (§3) is held and has not been posted.
+
+No pull request was opened upstream, and no contributor was contacted by any other route.
 
 Report: [`phase9-report.md`](phase9-report.md). Threads read (read-only) on 2026-12-18 at about
 21:00 UTC:
@@ -36,7 +42,7 @@ Report: [`phase9-report.md`](phase9-report.md). Threads read (read-only) on 2026
 - **#12974:** hold §3 until the PR leaves draft, or fold its question into §2 if #12974 is closed in
   favour of #12845.
 
-## 2. Draft comment for EIPs #12845
+## 2. Draft comment for EIPs #12845 (as drafted, superseded by §2a)
 
 > Following up on @benaadams's question in his review, about what a wallet tracks when a proof is
 > replaced. Thanks @etan-status for the hash-width answer above. We looked at it from the side of a
@@ -104,6 +110,66 @@ Report: [`phase9-report.md`](phase9-report.md). Threads read (read-only) on 2026
 
 About 570 words. Links resolve only after the branch is pushed (§4).
 
+## 2a. Comment as posted on EIPs #12845
+
+Posted 2026-12-19 01:39 UTC by KBryan:
+[issuecomment-7858569262](https://github.com/ethereum/EIPs/pull/12845#issuecomment-7858569262).
+The checks in §4 were re-run just before posting.
+
+**Changes from the §2 draft:**
+- **Head.** #12845 had moved from `63e36f07` to `28729d6a`, through two merges of master. The
+  vectors file there is byte-identical to the pinned copy: sha256 `5acb5229…79fe` for both.
+  `frame/identity_vectors.py` was re-run and gave 90/90, 60/60 and 48/48, identical to the committed
+  `upstream-crosscheck.csv`. The comment quotes `28729d6a`.
+- **Question 3.** The branch now includes merged EIP-8526, while the vectors are unchanged. The
+  question asks whether the transaction-root layout changes when the frame transaction text moves to
+  EIP-8526.
+- **Links.** `PIN` is now `6112dac98e3719a1c09da1f04b0171fce9ab9e3d`, the merge of PR #153. All five
+  linked files resolve at that commit.
+- **Line breaks.** Hard-wrapped lines were joined, because GitHub renders single newlines in comments.
+
+The text below is the comment body as GitHub returns it, byte for byte:
+
+```markdown
+Following up on @benaadams's question in his review, about what a wallet tracks when a proof is replaced. Thanks @etan-status for the hash-width answer above. We looked at it from the side of a stateful hash-based signer (LMS, RFC 8554) behind a proof frame. Everything below is pinned at [`6112dac`](https://github.com/KBryan/post-quantum-agent-authority/blob/6112dac98e3719a1c09da1f04b0171fce9ab9e3d/docs/phase9-report.md).
+
+**Reproduced.** An independent implementation, using hashlib only and no remerkleable, matches every field of the transaction-hash vectors:
+- at `28729d6a` (the vectors are unchanged since `63e36f07`): 90/90, including the raw serialization and the partial reconstruction;
+- master's at `d2bd6d42`: 60/60;
+- #12974's at `8fa14ad8`: 48/48.
+
+The script and output are [`txid.py`](https://github.com/KBryan/post-quantum-agent-authority/blob/6112dac98e3719a1c09da1f04b0171fce9ab9e3d/frame/txid.py) and [`upstream-crosscheck.csv`](https://github.com/KBryan/post-quantum-agent-authority/blob/6112dac98e3719a1c09da1f04b0171fce9ab9e3d/frame/results/phase9-identity/upstream-crosscheck.csv).
+
+**Executed.** We ran 25 variants of one transaction from an LMS account, each changing one thing ([matrix](https://github.com/KBryan/post-quantum-agent-authority/blob/6112dac98e3719a1c09da1f04b0171fce9ab9e3d/docs/phase9-proof-replacement.md#3-the-replacement-matrix-test)). They ran on master's rules: EELS #4209 with #12958 patched in, and all identities were computed for this PR as well. Every proof-only change kept the signature hash and the signed message, and changed this PR's transaction hash, as on master. The changes covered:
+- a second valid proof from another one-time key;
+- two proofs swapped;
+- a corrupted proof.
+
+Under #12974's identifier, all of them kept the transaction hash, including the invalid one.
+
+**For a stateful signer, neither identifier is evidence that a one-time key is unused.** We checked this in a bounded TLA+ model ([results](https://github.com/KBryan/post-quantum-agent-authority/blob/6112dac98e3719a1c09da1f04b0171fce9ab9e3d/tla/results/PR_SUMMARY.md)).
+- **Releasing on a miss fails.** Suppose a signer releases a key when a lookup of its transaction misses. It then signs two messages with one key, under master's, this PR's and #12974's identifiers. No relayer is needed, only two payloads competing for one nonce.
+- **Binding first holds.** Suppose a signer binds each key durably to its message before the signature leaves, and never releases it. It keeps one-time use under all of them.
+
+So the choice Ben raises doesn't affect signer safety. What it changes is what a wallet can conclude:
+
+| | master / this PR | #12974 / Ben's suggestion |
+|---|---|---|
+| lookup hits | this exact proof was included | this payload was included, with some proof of these lengths |
+| lookup misses, nonce used | another transaction took the nonce, possibly this payload with another proof | another payload took the nonce |
+
+In both columns a wallet has to resolve a miss by `(sender, nonce)`.
+
+**One more stateful point, on Proof Malleability.** For LMS, only the key holder can make a second valid proof of a claim, and doing so spends a one-time key. A signer can also re-sign an unchanged message on the same key with a fresh randomizer, which RFC 8554's random `C` allows. That reuses the one-time key. We executed this: both proofs were valid, and both were included in separate blocks (case 2c).
+
+Questions:
+1. Whichever identifier this PR settles on, could the Transaction Hash section say what a lookup miss means once the nonce has been used? Under the current text it doesn't show that the payload was left out.
+2. Would a non-normative sentence in Proof Malleability be welcome? For example: "A stateful signer must not infer from a transaction hash that a one-time key is unused, and must not re-sign a message with a fresh randomizer."
+3. The branch now carries merged EIP-8526, and the vectors are unchanged. When the frame transaction text moves to it, is the transaction-root layout (payload root beside proofs root) expected to change beyond the hasher? We'll re-run the vectors then.
+
+The model results hold within bounds and are not proofs. Strong unforgeability of LMS against third parties is assumed, not shown.
+```
+
 ## 3. Draft comment for EIPs #12974 (hold while it is a draft)
 
 > Two data points from the stateful-signer side, for when this is ready for review.
@@ -127,7 +193,7 @@ About 570 words. Links resolve only after the branch is pushed (§4).
 
 About 180 words.
 
-## 4. Before posting (checklist for the owner)
+## 4. Before posting (checklist for the owner; applied to #12845 on 2026-12-19, see §2a)
 
 1. **Push the branch** (or merge it), so the evidence is public. Replace every `PIN` with that commit's
    hash. Every link must use a commit, not a branch.

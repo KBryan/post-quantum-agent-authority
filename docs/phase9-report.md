@@ -175,8 +175,11 @@ Machine: Apple M5 Pro, 24 GiB, macOS 26.6. TLC: `tla2tools.jar` sha256 `2889a657
 
 ## 7. Next steps (the owner decides)
 
-1. **Upstream:** decide whether to post the #12845 draft. Hold the #12974 one while it is a draft
-   ([`phase9-upstream-feedback.md`](phase9-upstream-feedback.md) §4 lists the steps before posting).
+1. **Upstream:**
+   - the #12845 comment is posted
+     ([`phase9-upstream-feedback.md`](phase9-upstream-feedback.md) §2a), so follow its three
+     questions;
+   - hold the #12974 draft while that PR is a draft.
 2. **Signer, if adopted:**
    - compute master's signature hash in `pqaa frame-sign`;
    - widen `Digest32` to bind a 40-byte `D`;

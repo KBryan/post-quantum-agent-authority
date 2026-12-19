@@ -238,3 +238,18 @@ same-payload case is [MC] only, and Nethermind refuses the same-fee swap that wo
 - `phase9-specification-matrix.md`, `threat-model.md`, `assurance-ledger.md`.
 
 The report gained §1a, answering the mandate's eight questions.
+
+## After stage 8: #12845 comment posted (2026-12-19)
+
+On the owner's instruction, the #12845 draft was posted at 01:39 UTC as
+[issuecomment-7858569262](https://github.com/ethereum/EIPs/pull/12845#issuecomment-7858569262). Its
+links are pinned to `6112dac` (the merge of PR #153).
+
+The §4 checklist was applied first:
+- #12845 had moved to `28729d6a`, with byte-identical vectors.
+- The identity cross-check was re-run: 90/90, 60/60 and 48/48, identical to the committed output.
+- Question 3 was reworded for the merged EIP-8526.
+- All five links were checked at `6112dac`.
+
+The posted text and how it differs from the draft are in
+[`phase9-upstream-feedback.md`](phase9-upstream-feedback.md) §2a. The #12974 draft is still held.
