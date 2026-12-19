@@ -340,6 +340,11 @@ changed computation is refused even if its identifier was not changed.
   exists MUST have its state merged and then be overwritten with a retirement tombstone,
   durably and before the new replica set is written, and a retire that cannot do so MUST fail;
   every operation MUST refuse a configured replica holding the tombstone (`ReplicaRetired`).
+  State files record which directory each replica is (its inode number) when the store first writes
+  it, and MUST NOT change the record while it stays a replica. A retire MUST be refused
+  (`RetireWrongDirectory`) if the directory at the path is another one, or if none is recorded,
+  unless the operator states that the replica is destroyed; and the check and the tombstone MUST
+  go through one handle to that directory (review findings R13, R18).
   Before any tombstone is written, the merged state MUST be written to every configured
   replica, still recording the replicas being retired, so a crash after a tombstone loses none
   of their state. State files record every replica ever recorded as the primary, and an open

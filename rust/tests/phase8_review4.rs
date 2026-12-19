@@ -63,7 +63,7 @@ fn parse(b: &[u8]) -> (Vec<u8>, BTreeSet<String>, Option<BTreeSet<String>>) {
         s
     };
     let reps = paths(&mut off);
-    let prim = if [&b"PQAAST03"[..], b"PQAAST04", b"PQAAST05"].contains(&&body[..8]) {
+    let prim = if [&b"PQAAST03"[..], b"PQAAST04", b"PQAAST05", b"PQAAST06"].contains(&&body[..8]) {
         Some(paths(&mut off))
     } else {
         None
@@ -71,23 +71,16 @@ fn parse(b: &[u8]) -> (Vec<u8>, BTreeSet<String>, Option<BTreeSet<String>>) {
     (body[..8].to_vec(), reps, prim)
 }
 
-/// The v2 encoding of a v3, v4 or v5 file (drops the primaries section, a v4 file's burnt set
-/// and a v5 file's n0, which must be empty and unbound): what the pre-upgrade code wrote.
+/// The v2 encoding of a v6 file (drops the primaries section, the burnt set and n0, which must
+/// be empty and unbound, and the identity records): what the pre-upgrade code wrote.
 fn to_v2(b: &[u8]) -> Vec<u8> {
-    let (magic, _, prim) = parse(b);
+    let (magic, reps, prim) = parse(b);
+    assert_eq!(magic, b"PQAAST06");
+    let ids = 4 + reps.iter().map(|p| 4 + p.len() + 12).sum::<usize>();
     let prim = prim.unwrap();
-    let burnt = match magic.as_slice() {
-        b"PQAAST05" => {
-            assert_eq!(&b[b.len() - 37..b.len() - 32], &[0u8; 5], "burnt set or n0 not empty");
-            5
-        }
-        b"PQAAST04" => {
-            assert_eq!(&b[b.len() - 36..b.len() - 32], &[0u8; 4], "burnt set not empty");
-            4
-        }
-        _ => 0,
-    };
-    let sec = 4 + prim.iter().map(|p| 4 + p.len()).sum::<usize>() + burnt;
+    let end = b.len() - 32 - ids;
+    assert_eq!(&b[end - 5..end], &[0u8; 5], "burnt set or n0 not empty");
+    let sec = 4 + prim.iter().map(|p| 4 + p.len()).sum::<usize>() + 5 + ids;
     let mut v2 = b[..b.len() - 32 - sec].to_vec();
     v2[..8].copy_from_slice(b"PQAAST02");
     let sum: [u8; 32] = Sha256::digest(&v2).into();
@@ -151,7 +144,7 @@ fn review4_pre_v3_primary_backup_keeps_recorded_primaries() {
     let s = setup(t.path(), true, false);
     for d in [&s.p, &s.w, &s.q] {
         let (magic, reps, prim) = parse(&std::fs::read(sp(d, &s.kid)).unwrap());
-        assert_eq!(magic, b"PQAAST05");
+        assert_eq!(magic, b"PQAAST06");
         assert!(reps.contains(&canon(&s.q)));
         eprintln!("{}: primaries = {:?}", d.display(), prim);
         assert_eq!(prim.unwrap(), BTreeSet::from([canon(&s.p), canon(&s.q)]), "q forgotten");

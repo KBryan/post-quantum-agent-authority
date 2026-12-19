@@ -9,11 +9,12 @@
 //! mutating operations, can "crash" at any chosen operation, and then discards some or all
 //! data that was not yet made durable, according to a [`CrashPolicy`].
 
+use rustix::fs::{Mode, OFlags};
 use std::any::Any;
 use std::collections::{BTreeMap, BTreeSet};
 use std::fs::{self, File, OpenOptions};
-use std::io::{self, Write};
-use std::os::unix::fs::{OpenOptionsExt, PermissionsExt};
+use std::io::{self, Read, Write};
+use std::os::unix::fs::{MetadataExt, OpenOptionsExt, PermissionsExt};
 use std::path::{Path, PathBuf};
 use std::sync::Mutex;
 
@@ -37,6 +38,34 @@ pub trait Vfs: Send + Sync {
     fn canonicalize(&self, path: &Path) -> io::Result<PathBuf>;
     /// Blocking exclusive inter-process lock on `path` (created if missing).
     fn lock(&self, path: &Path) -> io::Result<LockGuard>;
+    /// A handle to the directory now at `dir`. It stays on that directory whatever the path
+    /// shows later (an unmount, a rename).
+    fn open_dir(&self, dir: &Path) -> io::Result<Box<dyn Dir + '_>>;
+}
+
+/// An open directory ([`Vfs::open_dir`]); `name` is a file name in it.
+pub trait Dir {
+    /// What tells this directory from any other on its file system: its inode number.
+    fn identity(&self) -> io::Result<u64>;
+    /// As [`Vfs::read`].
+    fn read(&self, name: &str) -> io::Result<Option<Vec<u8>>>;
+    /// As [`Vfs::write_file`].
+    fn write_file(&self, name: &str, data: &[u8], mode: u32) -> io::Result<()>;
+    /// As [`Vfs::sync_file`].
+    fn sync_file(&self, name: &str) -> io::Result<()>;
+    /// As [`Vfs::rename`].
+    fn rename(&self, from: &str, to: &str) -> io::Result<()>;
+    /// As [`Vfs::sync_dir`].
+    fn sync(&self) -> io::Result<()>;
+}
+
+/// [`durable_write`] through a directory handle.
+pub fn durable_write_at(dir: &dyn Dir, name: &str, data: &[u8], mode: u32) -> io::Result<()> {
+    let tmp = format!("{name}.tmp");
+    dir.write_file(&tmp, data, mode)?;
+    dir.sync_file(&tmp)?;
+    dir.rename(&tmp, name)?;
+    dir.sync()
 }
 
 /// Spec §7.2 durable write: temp file, fsync, rename, fsync parent directory.
@@ -119,6 +148,53 @@ impl Vfs for RealFs {
         f.lock()?;
         Ok(Box::new(f))
     }
+    fn open_dir(&self, dir: &Path) -> io::Result<Box<dyn Dir + '_>> {
+        let f = File::open(dir)?;
+        if !f.metadata()?.is_dir() {
+            return Err(io::ErrorKind::NotADirectory.into());
+        }
+        Ok(Box::new(RealDir(f)))
+    }
+}
+
+/// A directory's descriptor; every operation is relative to it (`openat`, `renameat`).
+struct RealDir(File);
+
+impl RealDir {
+    fn open(&self, name: &str, flags: OFlags, mode: u32) -> io::Result<File> {
+        let mode = Mode::from_raw_mode(mode as _);
+        Ok(rustix::fs::openat(&self.0, name, flags | OFlags::CLOEXEC, mode)?.into())
+    }
+}
+
+impl Dir for RealDir {
+    fn identity(&self) -> io::Result<u64> {
+        Ok(self.0.metadata()?.ino())
+    }
+    fn read(&self, name: &str) -> io::Result<Option<Vec<u8>>> {
+        let mut f = match self.open(name, OFlags::RDONLY, 0) {
+            Ok(f) => f,
+            Err(e) if e.kind() == io::ErrorKind::NotFound => return Ok(None),
+            Err(e) => return Err(e),
+        };
+        let mut b = Vec::new();
+        f.read_to_end(&mut b)?;
+        Ok(Some(b))
+    }
+    fn write_file(&self, name: &str, data: &[u8], mode: u32) -> io::Result<()> {
+        let mut f = self.open(name, OFlags::WRONLY | OFlags::CREATE | OFlags::TRUNC, mode)?;
+        f.set_permissions(fs::Permissions::from_mode(mode))?;
+        f.write_all(data)
+    }
+    fn sync_file(&self, name: &str) -> io::Result<()> {
+        self.open(name, OFlags::RDONLY, 0)?.sync_all()
+    }
+    fn rename(&self, from: &str, to: &str) -> io::Result<()> {
+        Ok(rustix::fs::renameat(&self.0, from, &self.0, to)?)
+    }
+    fn sync(&self) -> io::Result<()> {
+        self.0.sync_all()
+    }
 }
 
 /// What survives a simulated crash.
@@ -147,6 +223,9 @@ struct SimState {
     /// Namespace as of the last `sync_dir` of each parent directory.
     durable: BTreeMap<PathBuf, usize>,
     dirs: BTreeSet<PathBuf>,
+    /// Each directory's identity ([`Dir::identity`]): a directory created again is another one.
+    dir_ids: BTreeMap<PathBuf, u64>,
+    last_dir_id: u64,
     /// Directories whose entry in their parent is durable (the parent was synced after
     /// they were created). A root has no parent and is always durable.
     durable_dirs: BTreeSet<PathBuf>,
@@ -232,6 +311,7 @@ impl SimFs {
         // A lost directory takes its whole subtree with it.
         for l in lost_dirs {
             st.dirs.retain(|d| !d.starts_with(&l));
+            st.dir_ids.retain(|d, _| !d.starts_with(&l));
             st.entries.retain(|p, _| !p.starts_with(&l));
         }
         for k in 0..st.inodes.len() {
@@ -348,8 +428,13 @@ impl Vfs for SimFs {
                 if d.as_os_str().is_empty() {
                     break;
                 }
-                if st.dirs.insert(d.to_path_buf()) && d.parent().is_none() {
-                    st.durable_dirs.insert(d.to_path_buf());
+                if st.dirs.insert(d.to_path_buf()) {
+                    st.last_dir_id += 1;
+                    let id = st.last_dir_id;
+                    st.dir_ids.insert(d.to_path_buf(), id);
+                    if d.parent().is_none() {
+                        st.durable_dirs.insert(d.to_path_buf());
+                    }
                 }
                 p = d.parent();
             }
@@ -366,6 +451,39 @@ impl Vfs for SimFs {
     }
     fn lock(&self, _path: &Path) -> io::Result<LockGuard> {
         Ok(Box::new(()))
+    }
+    fn open_dir(&self, dir: &Path) -> io::Result<Box<dyn Dir + '_>> {
+        let id = self.st.lock().unwrap().dir_ids.get(dir).copied();
+        let id = id.ok_or_else(|| io::Error::from(io::ErrorKind::NotFound))?;
+        Ok(Box::new(SimDir { fs: self, path: dir.to_path_buf(), id }))
+    }
+}
+
+/// A [`SimFs`] directory never moves, so its path is its handle.
+struct SimDir<'a> {
+    fs: &'a SimFs,
+    path: PathBuf,
+    id: u64,
+}
+
+impl Dir for SimDir<'_> {
+    fn identity(&self) -> io::Result<u64> {
+        Ok(self.id)
+    }
+    fn read(&self, name: &str) -> io::Result<Option<Vec<u8>>> {
+        self.fs.read(&self.path.join(name))
+    }
+    fn write_file(&self, name: &str, data: &[u8], mode: u32) -> io::Result<()> {
+        self.fs.write_file(&self.path.join(name), data, mode)
+    }
+    fn sync_file(&self, name: &str) -> io::Result<()> {
+        self.fs.sync_file(&self.path.join(name))
+    }
+    fn rename(&self, from: &str, to: &str) -> io::Result<()> {
+        self.fs.rename(&self.path.join(from), &self.path.join(to))
+    }
+    fn sync(&self) -> io::Result<()> {
+        self.fs.sync_dir(&self.path)
     }
 }
 

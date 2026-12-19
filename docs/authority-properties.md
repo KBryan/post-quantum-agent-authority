@@ -390,7 +390,7 @@ A PQAA account acting as payer for *other* senders would need a per-sender names
 
 **Why message-domain separation is not enough.** Two signatures on one leaf over different messages enable forgery, whatever their domains. The signature hash keeps messages apart, but it does not keep leaves apart. `FS_Bug_TwoChains_SeparateStores` shows this.
 
-**Assumption.** Allocation for a key happens in exactly one store (**A-ONESTORE**). The store refuses a copied key directory, and a retire must mark every retired replica (G3 option A) and find it at its path (review finding R2: an empty directory such as a mount point is refused; a stale copy of the replica at that path is not, review findings R13 and R18, open), but no local check can detect a whole-machine clone, or a surviving medium the operator retires as destroyed (`--retire-destroyed-replica`; §2 boundary; `g3u_recreated_path_is_the_documented_limit`).
+**Assumption.** Allocation for a key happens in exactly one store (**A-ONESTORE**). The store refuses a copied key directory, and a retire must mark every retired replica (G3 option A) and find it at its path (review finding R2: an empty directory such as a mount point is refused; so is any directory other than the one the store first wrote there, such as a stale copy, review findings R13 and R18), but no local check can detect a whole-machine clone, or a surviving medium the operator retires as destroyed (`--retire-destroyed-replica`; §2 boundary; `g3u_recreated_path_is_the_documented_limit`).
 
 **Negative controls:**
 

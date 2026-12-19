@@ -16,7 +16,7 @@
 
 use pqaa_signer::frame::{FrameTx, RotationContext};
 use pqaa_signer::keystore::KeyStore;
-use pqaa_signer::vfs::{LockGuard, RealFs, Vfs};
+use pqaa_signer::vfs::{Dir, LockGuard, RealFs, Vfs};
 use serde_json::{json, Value};
 use std::io;
 use std::path::{Path, PathBuf};
@@ -213,6 +213,9 @@ impl Vfs for NoStateWrites {
     }
     fn lock(&self, path: &Path) -> io::Result<LockGuard> {
         RealFs.lock(path)
+    }
+    fn open_dir(&self, dir: &Path) -> io::Result<Box<dyn Dir + '_>> {
+        RealFs.open_dir(dir)
     }
 }
 

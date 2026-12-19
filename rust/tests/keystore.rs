@@ -673,9 +673,12 @@ fn v1_state_files_are_upgraded() {
         + 4
         + 4
         + canon(&env.primary).to_str().unwrap().len();
+    // And the two identity records (v6): path, count and one inode each.
+    let ids = [&env.primary, &env.witness].map(|p| 4 + canon(p).to_str().unwrap().len() + 4 + 8);
+    let section = section + 4 + ids.iter().sum::<usize>();
     for p in &paths {
         let b = std::fs::read(p).unwrap();
-        assert_eq!(&b[..8], b"PQAAST05");
+        assert_eq!(&b[..8], b"PQAAST06");
         let mut v1 = b[..b.len() - 32 - section].to_vec();
         v1[..8].copy_from_slice(b"PQAAST01");
         let sum: [u8; 32] = Sha256::digest(&v1).into();
@@ -685,7 +688,7 @@ fn v1_state_files_are_upgraded() {
     let ks = reopen(&env);
     assert!(ks.take_warnings().is_empty());
     for p in &paths {
-        assert_eq!(&std::fs::read(p).unwrap()[..8], b"PQAAST05", "{}", p.display());
+        assert_eq!(&std::fs::read(p).unwrap()[..8], b"PQAAST06", "{}", p.display());
     }
     assert_eq!(ks.leaf_state(0).unwrap(), LeafState::Bound(d(1)));
     assert_eq!(ks.reserve().unwrap(), 1);

@@ -10,7 +10,7 @@
 //! Stopping prints `PQAA_PAUSED <where>` on stderr and waits forever, so the test can
 //! SIGKILL the process exactly there.
 
-use crate::vfs::{LockGuard, RealFs, Vfs};
+use crate::vfs::{Dir, LockGuard, RealFs, Vfs};
 use std::io::{self, Write};
 use std::path::{Path, PathBuf};
 use std::sync::atomic::{AtomicU64, Ordering};
@@ -78,5 +78,34 @@ impl Vfs for PauseFs {
     }
     fn lock(&self, path: &Path) -> io::Result<LockGuard> {
         RealFs.lock(path)
+    }
+    fn open_dir(&self, dir: &Path) -> io::Result<Box<dyn Dir + '_>> {
+        Ok(Box::new(PauseDir { fs: self, dir: RealFs.open_dir(dir)? }))
+    }
+}
+
+struct PauseDir<'a> {
+    fs: &'a PauseFs,
+    dir: Box<dyn Dir + 'a>,
+}
+
+impl Dir for PauseDir<'_> {
+    fn identity(&self) -> io::Result<u64> {
+        self.dir.identity()
+    }
+    fn read(&self, name: &str) -> io::Result<Option<Vec<u8>>> {
+        self.dir.read(name)
+    }
+    fn write_file(&self, name: &str, data: &[u8], mode: u32) -> io::Result<()> {
+        self.fs.op(|| self.dir.write_file(name, data, mode))
+    }
+    fn sync_file(&self, name: &str) -> io::Result<()> {
+        self.fs.op(|| self.dir.sync_file(name))
+    }
+    fn rename(&self, from: &str, to: &str) -> io::Result<()> {
+        self.fs.op(|| self.dir.rename(from, to))
+    }
+    fn sync(&self) -> io::Result<()> {
+        self.fs.op(|| self.dir.sync())
     }
 }

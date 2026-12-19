@@ -1,8 +1,7 @@
 # Review findings R13 and R18: a retire must mark the replica's own directory (design)
 
-**Status: design, awaiting approval.** No code change in this PR. It adds the model `tla/StoreForkIdentity.tla`, its
-configurations and results, and two reproductions that assert today's unsafe behaviour
-(`rust/tests/phase8_r13_r18.rs`). It refines R2 (`docs/phase8-r2-design.md`, option B) and G3 option A
+**Status: implemented** (options I and H, approved 2026-12-19; §7). Both reproductions in
+`rust/tests/phase8_r13_r18.rs` are flipped. It refines R2 (`docs/phase8-r2-design.md`, option B) and G3 option A
 (`docs/phase8-g3-design.md`).
 
 ## 1. Findings
@@ -169,3 +168,25 @@ RESULTS_TABLE
    `docs/phase5-review-findings.md`, `docs/assurance-ledger.md`, `docs/threat-model.md`,
    `docs/authority-properties.md` (AP2-scope wording that the reviewers found overstated), `tla/README.md` §21
    ("empty mount point").
+
+## 7. As implemented
+
+As §4 and §6, with these differences:
+
+- **`rustix`, not `libc`.** The crate forbids `unsafe` code, and calling `openat` through `libc` needs it. `rustix` is a
+  new dependency of the signer; it was already in the lock file through a test dependency.
+- **A repair keeps the record.** §4 says the identity is recorded when a missing replica is repaired. That is so only if
+  the path has no record. A repair made while the disk is unmounted writes into the mount point, and recording that
+  directory would bring R13 back.
+- **A disagreement is kept.** The merge unites the records of all files, so a path recorded with two identities stays
+  that way and cannot be retired plainly.
+- **Two ways a retire is refused share one error:** `recorded` is empty if no file has a record for the path.
+
+**Residuals.**
+- The inode number alone is recorded (not the device), so a copy on another file system with the same number passes (§4).
+- The first open by this version records the directory each path then shows. If that is a stale copy, the copy is
+  recorded: the later retire of the real directory is refused.
+- A file system may give a deleted directory's inode number to a new one. The original is then gone, so nothing forks.
+- The `.pqaa.lock` files are still opened by path, before the handles. An unmount and mount in that gap can leave
+  another process's lock unseen; the identity check still decides which directory is marked.
+- `--retire-destroyed-replica` is unchanged: it trusts the operator.
