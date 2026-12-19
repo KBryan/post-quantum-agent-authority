@@ -236,6 +236,10 @@ call to 294,280. H10/W4 costs 262,443 at the 99.99th-percentile limit, so it is 
 chain hashes before signing and declares the exact limit pays 210,041–238,903, which is 1.21–1.38× cheaper
 [ARITH on TEST: `frame/phase9_floor_12919.py`; no EELS revision we have runs #12919].
 
+**Measured later on 2026-12-19.** A Nethermind build with #12919 charges 289,800 and 294,280 for the two leanSPHINCS
+transactions [TEST], as calculated. LMS W2 is now dearer than leanSPHINCS. See
+[proof-floor-12919-report.md](proof-floor-12919-report.md), which also covers sponsored recovery.
+
 Either way, that holds only where H10/W4 is admitted:
 its prefix (about 203k at p99.99) does not fit `MAX_VERIFY_GAS` = 100,000, and a leanSPHINCS
 prefix (27,300 in our run) does. Cost aside, statelessness is the property that decides it:

@@ -23,6 +23,7 @@ VECTORS = ROOT.parent / "contracts" / "test" / "vectors"
 OBJECTS = ["PqaaFrameAccount", "PqaaFrameAccountB", "PqaaFrameAccountR", "PqaaFrameAccountRB", "SigSponsor", "P256Sponsor", "LmsMemHarness", "LmsProofVerifier", "PqaaProofAccount", "PqaaProofAccountB",
            "LmsMemHarnessN24", "LmsProofVerifierN24",  # N24: test-only, specs/lms-sha256-192-measurement.md
            "LmsClaimVerifierA", "LmsClaimVerifierD", "PqaaClaimAccount",  # specs/lms-direct-key-claim.md
+           "RecoveryFixture",  # test-only, nethermind_recovery_floor.py
            "PqaaClaimAccountZ"]  # Phase 9: no TXPARAM signature hash (EIPs #12958)
 DEFAULT_SOLC = pathlib.Path.home() / "Library/Application Support/svm/0.8.30/solc-0.8.30"
 
