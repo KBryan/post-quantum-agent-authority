@@ -1,7 +1,7 @@
 # Phase 8: security closure plan
 
 Status: **stage 1 landed; stage 2 closed** (2026-12-07, PRs #55–#78, from B = `b16c05d`). The independent review of
-stage 2's own fixes (§8), §6 item 4 and §7 remain; see §9.
+stage 2's own fixes (§8) is done and found R13–R19, all open. They, §6 item 4 and §7 remain; see §9.
 
 - Stage 1 is on `main`:
   - the §2 amendment and R2/R3a (PR #32, `ababf0d`);
@@ -224,8 +224,8 @@ has to preserve AP1-reconfig.
 ## 8. Independent review
 
 Planned in stage 1 as below. For R2/R3a, four rounds ran during PR #32. In stage 2, one review of the G1, G4, G5,
-G5-R, S1 and G3 fixes found R1–R12 (§3). The fixes to those findings (PRs #70, #72, #74, #78) have not had an
-independent review yet: that is the next step (§9 item 8). Each found real bypasses, which were
+G5-R, S1 and G3 fixes found R1–R12 (§3). A second review, of the fixes to those findings (PRs #70, #72, #74, #78),
+ran on 2026-12-07 and found R13–R19, which are open (§9 item 8). The four rounds of PR #32 each found real bypasses, which were
 closed in the same PR: F1/F2 (`phase8_g2_generalisation.rs` `review_f1_*`, `review_f2_*`), A1–A4
 (`phase8_review2.rs`), a former primary as a witness (`phase8_review3.rs`) and a fourth round
 (`phase8_review4.rs`). Details: `docs/phase5-review-findings.md` "Phase 8 independent review" and
@@ -252,7 +252,7 @@ Status at the close of stage 2, 2026-12-07 [INSP]. Items 1–6 are as at B = `b1
 | 5 | `processes_frame_sign_under_kills`: make the kill window adaptive (kill at a signalled boundary, not after a sleep), so the test does not depend on the host | Small test-only PR | **Done (Phase 8 stage 2, PR #61):** targets pause at `crash-points` boundaries and are killed there; the test moved to `tests/kill_boundaries.rs` |
 | 6 | Correct the "both clients" wording outside AP8 | Docs PR | **Done** (PR #36, `6ca1d42`) |
 | 7 | G5 counterexample (EELS, more operational nonces than recovery leaves) | Next investigation step | **Done**: reproduced in PR #56, fixed in PRs #62, #63 (§3) |
-| 8 | Independent review of the fixes to R1–R3, R8 and R12 (PRs #70, #72, #74, #78), same setup as §8 | Next step | **Open** |
+| 8 | Independent review of the fixes to R1–R3, R8 and R12 (PRs #70, #72, #74, #78), same setup as §8 | Next step | **Review done** (2026-12-07, `b413067..a89995a`, three reviewers); it found R13–R19, **all open** (`docs/phase5-review-findings.md`; R13 and R18 await a design choice, `docs/phase8-r13-r18-design.md`) |
 | 9 | §6 item 4: AP3 off-by-one and wrapping-subtraction controls; AP4 two-namespace `KeyStoreFrame` with a cross-allocator control | Design and model, 30-minute TLC budget | **Open** |
 | 10 | §7 Workstream D: bounded signer state, design assessment only. R2/R3 have settled the replica lifecycle | Design | **Open** |
 
