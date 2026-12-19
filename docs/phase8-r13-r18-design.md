@@ -142,13 +142,44 @@ Abstractions: two different "alt" directories at
 one path share an identity (this can only hide a violation); one record per store over-approximates the merge of
 records across replicas.
 
-Configurations (`gen_sfi.py`): `Leaves` 3, `MaxOps` 14, `RuleA`, `Recreate`, `RuleB` and `Shadow` on. The trace
+Configurations (`gen_sfi.py`): `Leaves` 3, `MaxOps` 14 (7 in the `_Ops7` ones), `RuleA`, `Recreate`, `RuleB` and
+`Shadow` on. The trace
 configurations run a scripted behaviour (`SFIShadowTrace` is the reviewer's; `SFIRaceTrace` and `SFIRefreshTrace`
 are new) and check `NoFork` and `Reached` (violated when the script completes).
 
 | Config | Module | Setting | Expected | Result (TLC 2026.12.06.191047) |
 |---|---|---|---|---|
-RESULTS_TABLE
+| `SFI_Trace_Shadow_R2` | `SFIShadowTrace` | R13 as built | `NoFork` violated | violated (`NoFork`), 19 distinct states, trace 19 |
+| `SFI_Trace_Shadow_RuleId` | `SFIShadowTrace` | option I | holds, script refused | **holds** [MC]: 12 distinct states, depth 12 |
+| `SFI_Trace_Refresh` | `SFIRefreshTrace` | rejected Refresh, A-MONO for the original only | `NoFork` violated | violated (`NoFork`), 15 distinct states, trace 15 |
+| `SFI_Trace_Refresh_RuleId` | `SFIRefreshTrace` | option I, A-MONO for the original only | holds, script refused | **holds** [MC]: 11 distinct states, depth 11 |
+| `SFI_Trace_Race_R2` | `SFIRaceTrace` | R18 as built | `NoFork` violated | violated (`NoFork`), 20 distinct states, trace 20 |
+| `SFI_Trace_Race_RuleId` | `SFIRaceTrace` | option I without H | `NoFork` violated | violated (`NoFork`), 20 distinct states, trace 20 |
+| `SFI_Trace_Race_Handle` | `SFIRaceTrace` | options I and H | holds, script refused | **holds** [MC]: 9 distinct states, depth 9 |
+| `SFI_RuleId_Ops7` | `StoreForkIdentity` | option I, `MaxOps` 7 | holds | **holds** [MC]: 25,445,238 distinct states, depth 12 |
+| `SFI_RuleId_Handle_Ops7` | `StoreForkIdentity` | options I and H, `MaxOps` 7 | holds | **holds** [MC]: 30,095,958 distinct states, depth 16 |
+| `SFI_RuleId` | `StoreForkIdentity` | option I, `MaxOps` 14 | holds | **incomplete**: no violation in 76,307,306 distinct states, stopped at the 2-hour cap at depth 13 |
+| `SFI_RuleId_Handle` | `StoreForkIdentity` | options I and H, `MaxOps` 14 | holds | **incomplete**: no violation in 72,894,807 distinct states, stopped at the 2-hour cap at depth 14 |
+| `SFI_Can_Moved` | `StoreForkIdentity` | options I and H; canary | reachable | violated as intended (`Can_Moved`), 37,413 distinct states, trace 7 |
+
+`SFI_Can_Moved` stops at its first trace; the other violations are the ones expected. Run 2026-12-19, 2 to 5 workers.
+The machine slept for about 4 of the 6.2 hours that the two capped runs record as wall time (22,292 s), so they ran for about
+2 hours.
+
+**Correction.** The module as first merged left out a rule that the code has: a retire needs a recorded witness that no
+state records as a former primary. Without it `SFI_RuleId` violated `NoFork` (13,330,365 distinct states, trace 12, 7
+operations): the original store drops its witness `w` while its path `p` shows a stale copy, and the copied store then
+counts the original `p`, a former primary, as its witness. The code refuses that. The table is from the corrected module.
+
+**What it shows, and what it does not.**
+- With 7 operations the state space is covered completely, and both options hold. That bound is enough to find the
+  violation of the uncorrected module.
+- It is not enough to reach R13 or R18 themselves: the scripted attacks need 14 and 12 operations, 19 and 20 states. With
+  `MaxOps` 14 the runs hit their cap at depth 13 and 14, so they say nothing about those depths.
+- That the options stop the two attacks rests on the scripted configurations, and on the Rust tests once implemented. No
+  other attack of that length is excluded.
+- Random simulation was tried and gave no evidence either way: its traces average 12 to 13 states, and without the
+  fixes it found no violation in 10,390,098 (R13) and 11,658,938 (R18) states.
 
 ## 6. Implementation plan (after approval)
 

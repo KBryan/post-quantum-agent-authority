@@ -1,4 +1,4 @@
-# Configurations of StoreForkIdentity.tla (tla/README.md section 23, docs/phase8-r13-r18-design.md).
+# Configurations of StoreForkIdentity.tla (tla/README.md section 24, docs/phase8-r13-r18-design.md).
 base = dict(Leaves="3", MaxOps="14", RuleA="TRUE", Recreate="TRUE", RuleB="TRUE", Destroyed="FALSE",
             Shadow="TRUE", RuleId="TRUE", Refresh="FALSE", Split="FALSE", RuleHandle="TRUE", AMonoAll="TRUE")
 cfgs = {
@@ -13,6 +13,9 @@ cfgs = {
     # Exhaustive runs (StoreForkIdentity).
     "SFI_RuleId": ("StoreForkIdentity", "R13 fix, stale copies beneath mounts", {}, "Spec", "TypeOK NoFork"),
     "SFI_RuleId_Handle": ("StoreForkIdentity", "R13 and R18 fixes, check and writes split", dict(Split="TRUE"), "Spec", "TypeOK NoFork"),
+    # The same, small enough to finish. The counterexample to the model as first merged needs 7 operations.
+    "SFI_RuleId_Ops7": ("StoreForkIdentity", "R13 fix, 7 operations", dict(MaxOps="7"), "Spec", "TypeOK NoFork"),
+    "SFI_RuleId_Handle_Ops7": ("StoreForkIdentity", "R13 and R18 fixes, 7 operations", dict(Split="TRUE", MaxOps="7"), "Spec", "TypeOK NoFork"),
     "SFI_Can_Moved": ("StoreForkIdentity", "canary: with both fixes a move still completes", dict(Split="TRUE"), "Spec", "Can_Moved"),
 }
 for name, (mod, desc, over, spec, inv) in cfgs.items():

@@ -31,7 +31,10 @@
 (* path share an identity, which can only hide a violation (a retire of    *)
 (* one would match a record of the other).  A store's identity records     *)
 (* live in its state files; one record per store over-approximates the     *)
-(* merge.  A-MONO: a configured witness always shows the original; with  *)
+(* merge.  As in the code, a retire needs a recorded witness that no       *)
+(* state records as a former primary (third review); StoreForkEvidence     *)
+(* leaves this out, as no primary there can fall behind its path.          *)
+(* A-MONO: a configured witness always shows the original; with            *)
 (* AMonoAll FALSE only the original store's do (the copy may be given a    *)
 (* stale copy as a witness, as a restored backup would be).                *)
 (***************************************************************************)
@@ -48,14 +51,14 @@ CONSTANTS Leaves, MaxOps, RuleA, Recreate, RuleB, Destroyed,
 Paths == {"p", "w", "p2", "w2"}
 None == [k |-> "none"]
 Tomb == [k |-> "tomb"]
-St(n, r) == [k |-> "state", next |-> n, rec |-> r]
+St(n, r, pr) == [k |-> "state", next |-> n, rec |-> r, prims |-> pr]
 NoPend == [s |-> 0]
 
 VARIABLES orig, alt, vis, prim, wit, copied, issued, ops, rid, pend
 
 vars == <<orig, alt, vis, prim, wit, copied, issued, ops, rid, pend>>
 
-Init == /\ orig = [d \in Paths |-> IF d \in {"p", "w"} THEN St(0, {"p", "w"}) ELSE None]
+Init == /\ orig = [d \in Paths |-> IF d \in {"p", "w"} THEN St(0, {"p", "w"}, {"p"}) ELSE None]
         /\ alt = [d \in Paths |-> None]
         /\ vis = [d \in Paths |-> IF d \in {"p", "w"} THEN "orig" ELSE "none"]
         /\ prim = <<"p", "p2">>
@@ -101,6 +104,11 @@ Reconfig(s, W) == /\ ops < MaxOps /\ pend = NoPend /\ s \in Stores /\ W # {} /\ 
                   /\ wit' = [wit EXCEPT ![s] = W] /\ ops' = ops + 1
                   /\ UNCHANGED <<orig, alt, vis, prim, copied, issued, rid, pend>>
 
+\* Every directory the open reads that holds a state: the configured replicas and the visible
+\* retired ones.  Former primaries are recorded in the states (format v3) and merged.
+Read(s, Ret) == Cfg(s) \cup {r \in Ret : Visible(r) /\ View(r).k = "state"}
+Prims(s, Ret) == UNION {View(d).prims : d \in Read(s, Ret)}
+
 \* The open's checks on store s with retire set Ret (Dest retired as destroyed).
 Ok(s, Ret, Dest) ==
     LET C == Cfg(s)
@@ -109,7 +117,7 @@ Ok(s, Ret, Dest) ==
        /\ \A d \in C : Visible(d) /\ View(d).k = "state"
        /\ (AMonoAll \/ s = 1) => \A d \in wit[s] : vis[d] = "orig"   \* A-MONO: no witness shows an older copy
        /\ Ret \subseteq Rec \ C /\ Rec \ C \subseteq Ret
-       /\ Ret # {} => \E x \in wit[s] : x \in Rec
+       /\ Ret # {} => \E x \in wit[s] : x \in Rec /\ x \notin Prims(s, Ret)   \* R2, former-primary rule
        /\ RuleA => \A r \in Ret : Visible(r)
        /\ Dest \subseteq Ret /\ (Dest # {} => Destroyed)
        /\ RuleB => \A r \in Ret \ Dest : View(r).k \in {"state", "tomb"}
@@ -125,30 +133,31 @@ Merged(s, Ret) ==
 \* The writes, after the checks: one signature at the merged next, configured replicas
 \* rewritten, each retired path that shows a directory gets a tombstone in it (whichever
 \* directory that is now).
-Effects(s, Ret, n) ==
+Effects(s, Ret, n, pr) ==
     LET C == Cfg(s)
         marked == {r \in Ret : Visible(r)}
     IN /\ n < Leaves
        /\ issued' = [issued EXCEPT ![n] = @ + 1]
-       /\ orig' = [d \in Paths |-> IF vis[d] = "orig" /\ d \in C THEN St(n + 1, C)
+       /\ orig' = [d \in Paths |-> IF vis[d] = "orig" /\ d \in C THEN St(n + 1, C, pr \cup {prim[s]})
                                    ELSE IF vis[d] = "orig" /\ d \in marked THEN Tomb ELSE orig[d]]
-       /\ alt' = [d \in Paths |-> IF vis[d] = "alt" /\ d \in C THEN St(n + 1, C)
+       /\ alt' = [d \in Paths |-> IF vis[d] = "alt" /\ d \in C THEN St(n + 1, C, pr \cup {prim[s]})
                                   ELSE IF vis[d] = "alt" /\ d \in marked THEN Tomb ELSE alt[d]]
        /\ rid' = [rid EXCEPT ![s] = [d \in Paths |->
                     IF d \in C /\ (rid[s][d] = "unset" \/ Refresh) THEN vis[d] ELSE rid[s][d]]]
 
 \* An open that retires nothing has no window (Sign even with Split).
-Sign(s, Ret, Dest) == /\ (~Split \/ Ret = {}) /\ pend = NoPend /\ Ok(s, Ret, Dest) /\ Effects(s, Ret, Merged(s, Ret))
+Sign(s, Ret, Dest) == /\ (~Split \/ Ret = {}) /\ pend = NoPend /\ Ok(s, Ret, Dest) /\ Effects(s, Ret, Merged(s, Ret), Prims(s, Ret))
                       /\ UNCHANGED <<vis, prim, wit, copied, ops, pend>>
 Check(s, Ret, Dest) == /\ Split /\ pend = NoPend /\ Ret # {} /\ Ok(s, Ret, Dest)
-                       /\ pend' = [s |-> s, ret |-> Ret, at |-> [r \in Ret |-> vis[r]], n |-> Merged(s, Ret)]
+                       /\ pend' = [s |-> s, ret |-> Ret, at |-> [r \in Ret |-> vis[r]], n |-> Merged(s, Ret),
+                                    pr |-> Prims(s, Ret)]
                        /\ UNCHANGED <<orig, alt, vis, prim, wit, copied, issued, ops, rid>>
 \* A tombstone write to a path that shows no directory fails: the open returns an error before
 \* the new replica set is written (Abort).  With RuleHandle it also aborts unless every retired
 \* path still shows the directory that was checked.
 CanCommit == /\ \A r \in pend.ret : Visible(r)
              /\ RuleHandle => \A r \in pend.ret : vis[r] = pend.at[r]
-Commit == /\ pend # NoPend /\ CanCommit /\ Effects(pend.s, pend.ret, pend.n)
+Commit == /\ pend # NoPend /\ CanCommit /\ Effects(pend.s, pend.ret, pend.n, pend.pr)
           /\ pend' = NoPend /\ UNCHANGED <<vis, prim, wit, copied, ops>>
 Abort == /\ pend # NoPend /\ ~CanCommit /\ pend' = NoPend
          /\ UNCHANGED <<orig, alt, vis, prim, wit, copied, issued, ops, rid>>

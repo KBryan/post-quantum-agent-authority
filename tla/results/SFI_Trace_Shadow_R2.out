@@ -1,0 +1,421 @@
+TLC2 Version 2026.12.06.191047 (rev: 5073dc5)
+Running breadth-first search Model-Checking with fp 116 and seed 3263336520425836203 with 1 worker on 15 cores with 910MB heap and 64MB offheap memory [pid: 19661] (Mac OS X 26.6.2 aarch64, Homebrew 17.0.21.1 64bit, MSBDiskFPSet, DiskStateQueue).
+Parsing file <worktree>/tla/SFIShadowTrace.tla
+Parsing file <worktree>/tla/StoreForkIdentity.tla
+Parsing file /private<tmp>/Naturals.tla (jar:file:<tools>/tla2tools.jar!/tla2sany/StandardModules/Naturals.tla)
+Parsing file /private<tmp>/FiniteSets.tla (jar:file:<tools>/tla2tools.jar!/tla2sany/StandardModules/FiniteSets.tla)
+Parsing file /private<tmp>/Sequences.tla (jar:file:<tools>/tla2tools.jar!/tla2sany/StandardModules/Sequences.tla)
+Semantic processing of module Naturals
+Semantic processing of module Sequences
+Semantic processing of module FiniteSets
+Semantic processing of module StoreForkIdentity
+Semantic processing of module SFIShadowTrace
+Linting of module StoreForkIdentity
+Linting of module SFIShadowTrace
+Starting... (2026-12-19 03:19:08)
+Computing initial states...
+Finished computing initial states: 1 distinct state generated at 2026-12-19 03:19:08.
+Error: Invariant NoFork is violated.
+Error: The behavior up to this point is:
+State 1: <Initial predicate>
+/\ i = 0
+/\ pend = [s |-> 0]
+/\ wit = <<{"w"}, {}>>
+/\ copied = FALSE
+/\ alt = [ p |-> [k |-> "none"],
+  w |-> [k |-> "none"],
+  p2 |-> [k |-> "none"],
+  w2 |-> [k |-> "none"] ]
+/\ issued = (0 :> 0 @@ 1 :> 0 @@ 2 :> 0)
+/\ prim = <<"p", "p2">>
+/\ orig = [ p |-> [k |-> "state", next |-> 0, rec |-> {"p", "w"}, prims |-> {"p"}],
+  w |-> [k |-> "state", next |-> 0, rec |-> {"p", "w"}, prims |-> {"p"}],
+  p2 |-> [k |-> "none"],
+  w2 |-> [k |-> "none"] ]
+/\ rid = << [p |-> "orig", w |-> "orig", p2 |-> "unset", w2 |-> "unset"],
+   [p |-> "unset", w |-> "unset", p2 |-> "unset", w2 |-> "unset"] >>
+/\ vis = [p |-> "orig", w |-> "orig", p2 |-> "none", w2 |-> "none"]
+/\ ops = 0
+
+State 2: <NextT line 9, col 6 to line 9, col 49 of module SFIShadowTrace>
+/\ i = 1
+/\ pend = [s |-> 0]
+/\ wit = <<{"w"}, {}>>
+/\ copied = FALSE
+/\ alt = [ p |-> [k |-> "state", next |-> 0, rec |-> {"p", "w"}, prims |-> {"p"}],
+  w |-> [k |-> "none"],
+  p2 |-> [k |-> "none"],
+  w2 |-> [k |-> "none"] ]
+/\ issued = (0 :> 0 @@ 1 :> 0 @@ 2 :> 0)
+/\ prim = <<"p", "p2">>
+/\ orig = [ p |-> [k |-> "state", next |-> 0, rec |-> {"p", "w"}, prims |-> {"p"}],
+  w |-> [k |-> "state", next |-> 0, rec |-> {"p", "w"}, prims |-> {"p"}],
+  p2 |-> [k |-> "none"],
+  w2 |-> [k |-> "none"] ]
+/\ rid = << [p |-> "orig", w |-> "orig", p2 |-> "unset", w2 |-> "unset"],
+   [p |-> "unset", w |-> "unset", p2 |-> "unset", w2 |-> "unset"] >>
+/\ vis = [p |-> "orig", w |-> "orig", p2 |-> "none", w2 |-> "none"]
+/\ ops = 1
+
+State 3: <NextT line 10, col 6 to line 10, col 49 of module SFIShadowTrace>
+/\ i = 2
+/\ pend = [s |-> 0]
+/\ wit = <<{"w"}, {}>>
+/\ copied = FALSE
+/\ alt = [ p |-> [k |-> "state", next |-> 0, rec |-> {"p", "w"}, prims |-> {"p"}],
+  w |-> [k |-> "state", next |-> 0, rec |-> {"p", "w"}, prims |-> {"p"}],
+  p2 |-> [k |-> "none"],
+  w2 |-> [k |-> "none"] ]
+/\ issued = (0 :> 0 @@ 1 :> 0 @@ 2 :> 0)
+/\ prim = <<"p", "p2">>
+/\ orig = [ p |-> [k |-> "state", next |-> 0, rec |-> {"p", "w"}, prims |-> {"p"}],
+  w |-> [k |-> "state", next |-> 0, rec |-> {"p", "w"}, prims |-> {"p"}],
+  p2 |-> [k |-> "none"],
+  w2 |-> [k |-> "none"] ]
+/\ rid = << [p |-> "orig", w |-> "orig", p2 |-> "unset", w2 |-> "unset"],
+   [p |-> "unset", w |-> "unset", p2 |-> "unset", w2 |-> "unset"] >>
+/\ vis = [p |-> "orig", w |-> "orig", p2 |-> "none", w2 |-> "none"]
+/\ ops = 2
+
+State 4: <NextT line 11, col 6 to line 11, col 49 of module SFIShadowTrace>
+/\ i = 3
+/\ pend = [s |-> 0]
+/\ wit = <<{"w"}, {"w"}>>
+/\ copied = TRUE
+/\ alt = [ p |-> [k |-> "state", next |-> 0, rec |-> {"p", "w"}, prims |-> {"p"}],
+  w |-> [k |-> "state", next |-> 0, rec |-> {"p", "w"}, prims |-> {"p"}],
+  p2 |-> [k |-> "none"],
+  w2 |-> [k |-> "none"] ]
+/\ issued = (0 :> 0 @@ 1 :> 0 @@ 2 :> 0)
+/\ prim = <<"p", "p2">>
+/\ orig = [ p |-> [k |-> "state", next |-> 0, rec |-> {"p", "w"}, prims |-> {"p"}],
+  w |-> [k |-> "state", next |-> 0, rec |-> {"p", "w"}, prims |-> {"p"}],
+  p2 |-> [k |-> "state", next |-> 0, rec |-> {"p", "w"}, prims |-> {"p"}],
+  w2 |-> [k |-> "state", next |-> 0, rec |-> {"p", "w"}, prims |-> {"p"}] ]
+/\ rid = << [p |-> "orig", w |-> "orig", p2 |-> "unset", w2 |-> "unset"],
+   [p |-> "orig", w |-> "orig", p2 |-> "unset", w2 |-> "unset"] >>
+/\ vis = [p |-> "orig", w |-> "orig", p2 |-> "orig", w2 |-> "orig"]
+/\ ops = 2
+
+State 5: <NextT line 12, col 6 to line 12, col 49 of module SFIShadowTrace>
+/\ i = 4
+/\ pend = [s |-> 0]
+/\ wit = <<{"w"}, {"w"}>>
+/\ copied = TRUE
+/\ alt = [ p |-> [k |-> "state", next |-> 0, rec |-> {"p", "w"}, prims |-> {"p"}],
+  w |-> [k |-> "state", next |-> 0, rec |-> {"p", "w"}, prims |-> {"p"}],
+  p2 |-> [k |-> "none"],
+  w2 |-> [k |-> "state", next |-> 0, rec |-> {"p", "w"}, prims |-> {"p"}] ]
+/\ issued = (0 :> 0 @@ 1 :> 0 @@ 2 :> 0)
+/\ prim = <<"p", "p2">>
+/\ orig = [ p |-> [k |-> "state", next |-> 0, rec |-> {"p", "w"}, prims |-> {"p"}],
+  w |-> [k |-> "state", next |-> 0, rec |-> {"p", "w"}, prims |-> {"p"}],
+  p2 |-> [k |-> "state", next |-> 0, rec |-> {"p", "w"}, prims |-> {"p"}],
+  w2 |-> [k |-> "state", next |-> 0, rec |-> {"p", "w"}, prims |-> {"p"}] ]
+/\ rid = << [p |-> "orig", w |-> "orig", p2 |-> "unset", w2 |-> "unset"],
+   [p |-> "orig", w |-> "orig", p2 |-> "unset", w2 |-> "unset"] >>
+/\ vis = [p |-> "orig", w |-> "orig", p2 |-> "orig", w2 |-> "orig"]
+/\ ops = 3
+
+State 6: <NextT line 13, col 6 to line 13, col 49 of module SFIShadowTrace>
+/\ i = 5
+/\ pend = [s |-> 0]
+/\ wit = <<{"w"}, {"w2"}>>
+/\ copied = TRUE
+/\ alt = [ p |-> [k |-> "state", next |-> 0, rec |-> {"p", "w"}, prims |-> {"p"}],
+  w |-> [k |-> "state", next |-> 0, rec |-> {"p", "w"}, prims |-> {"p"}],
+  p2 |-> [k |-> "none"],
+  w2 |-> [k |-> "state", next |-> 0, rec |-> {"p", "w"}, prims |-> {"p"}] ]
+/\ issued = (0 :> 0 @@ 1 :> 0 @@ 2 :> 0)
+/\ prim = <<"p", "p2">>
+/\ orig = [ p |-> [k |-> "state", next |-> 0, rec |-> {"p", "w"}, prims |-> {"p"}],
+  w |-> [k |-> "state", next |-> 0, rec |-> {"p", "w"}, prims |-> {"p"}],
+  p2 |-> [k |-> "state", next |-> 0, rec |-> {"p", "w"}, prims |-> {"p"}],
+  w2 |-> [k |-> "state", next |-> 0, rec |-> {"p", "w"}, prims |-> {"p"}] ]
+/\ rid = << [p |-> "orig", w |-> "orig", p2 |-> "unset", w2 |-> "unset"],
+   [p |-> "orig", w |-> "orig", p2 |-> "unset", w2 |-> "unset"] >>
+/\ vis = [p |-> "orig", w |-> "orig", p2 |-> "orig", w2 |-> "orig"]
+/\ ops = 4
+
+State 7: <NextT line 14, col 6 to line 14, col 49 of module SFIShadowTrace>
+/\ i = 6
+/\ pend = [s |-> 0]
+/\ wit = <<{"w", "w2"}, {"w2"}>>
+/\ copied = TRUE
+/\ alt = [ p |-> [k |-> "state", next |-> 0, rec |-> {"p", "w"}, prims |-> {"p"}],
+  w |-> [k |-> "state", next |-> 0, rec |-> {"p", "w"}, prims |-> {"p"}],
+  p2 |-> [k |-> "none"],
+  w2 |-> [k |-> "state", next |-> 0, rec |-> {"p", "w"}, prims |-> {"p"}] ]
+/\ issued = (0 :> 0 @@ 1 :> 0 @@ 2 :> 0)
+/\ prim = <<"p", "p2">>
+/\ orig = [ p |-> [k |-> "state", next |-> 0, rec |-> {"p", "w"}, prims |-> {"p"}],
+  w |-> [k |-> "state", next |-> 0, rec |-> {"p", "w"}, prims |-> {"p"}],
+  p2 |-> [k |-> "state", next |-> 0, rec |-> {"p", "w"}, prims |-> {"p"}],
+  w2 |-> [k |-> "state", next |-> 0, rec |-> {"p", "w"}, prims |-> {"p"}] ]
+/\ rid = << [p |-> "orig", w |-> "orig", p2 |-> "unset", w2 |-> "unset"],
+   [p |-> "orig", w |-> "orig", p2 |-> "unset", w2 |-> "unset"] >>
+/\ vis = [p |-> "orig", w |-> "orig", p2 |-> "orig", w2 |-> "orig"]
+/\ ops = 5
+
+State 8: <NextT line 15, col 6 to line 15, col 49 of module SFIShadowTrace>
+/\ i = 7
+/\ pend = [s |-> 0]
+/\ wit = <<{"w", "w2"}, {"w2"}>>
+/\ copied = TRUE
+/\ alt = [ p |-> [k |-> "state", next |-> 0, rec |-> {"p", "w"}, prims |-> {"p"}],
+  w |-> [k |-> "state", next |-> 0, rec |-> {"p", "w"}, prims |-> {"p"}],
+  p2 |-> [k |-> "none"],
+  w2 |-> [k |-> "state", next |-> 0, rec |-> {"p", "w"}, prims |-> {"p"}] ]
+/\ issued = (0 :> 1 @@ 1 :> 0 @@ 2 :> 0)
+/\ prim = <<"p", "p2">>
+/\ orig = [ p |-> [k |-> "state", next |-> 1, rec |-> {"p", "w", "w2"}, prims |-> {"p"}],
+  w |-> [k |-> "state", next |-> 1, rec |-> {"p", "w", "w2"}, prims |-> {"p"}],
+  p2 |-> [k |-> "state", next |-> 0, rec |-> {"p", "w"}, prims |-> {"p"}],
+  w2 |->
+      [k |-> "state", next |-> 1, rec |-> {"p", "w", "w2"}, prims |-> {"p"}] ]
+/\ rid = << [p |-> "orig", w |-> "orig", p2 |-> "unset", w2 |-> "orig"],
+   [p |-> "orig", w |-> "orig", p2 |-> "unset", w2 |-> "unset"] >>
+/\ vis = [p |-> "orig", w |-> "orig", p2 |-> "orig", w2 |-> "orig"]
+/\ ops = 5
+
+State 9: <NextT line 16, col 6 to line 16, col 49 of module SFIShadowTrace>
+/\ i = 8
+/\ pend = [s |-> 0]
+/\ wit = <<{"w", "w2"}, {"w2"}>>
+/\ copied = TRUE
+/\ alt = [ p |-> [k |-> "state", next |-> 0, rec |-> {"p", "w"}, prims |-> {"p"}],
+  w |-> [k |-> "state", next |-> 0, rec |-> {"p", "w"}, prims |-> {"p"}],
+  p2 |-> [k |-> "none"],
+  w2 |-> [k |-> "state", next |-> 0, rec |-> {"p", "w"}, prims |-> {"p"}] ]
+/\ issued = (0 :> 1 @@ 1 :> 0 @@ 2 :> 0)
+/\ prim = <<"p", "p2">>
+/\ orig = [ p |-> [k |-> "state", next |-> 1, rec |-> {"p", "w", "w2"}, prims |-> {"p"}],
+  w |-> [k |-> "state", next |-> 1, rec |-> {"p", "w", "w2"}, prims |-> {"p"}],
+  p2 |-> [k |-> "state", next |-> 0, rec |-> {"p", "w"}, prims |-> {"p"}],
+  w2 |->
+      [k |-> "state", next |-> 1, rec |-> {"p", "w", "w2"}, prims |-> {"p"}] ]
+/\ rid = << [p |-> "orig", w |-> "orig", p2 |-> "unset", w2 |-> "orig"],
+   [p |-> "orig", w |-> "orig", p2 |-> "unset", w2 |-> "unset"] >>
+/\ vis = [p |-> "none", w |-> "orig", p2 |-> "orig", w2 |-> "orig"]
+/\ ops = 6
+
+State 10: <NextT line 17, col 6 to line 17, col 49 of module SFIShadowTrace>
+/\ i = 9
+/\ pend = [s |-> 0]
+/\ wit = <<{"w", "w2"}, {"w2"}>>
+/\ copied = TRUE
+/\ alt = [ p |-> [k |-> "state", next |-> 0, rec |-> {"p", "w"}, prims |-> {"p"}],
+  w |-> [k |-> "state", next |-> 0, rec |-> {"p", "w"}, prims |-> {"p"}],
+  p2 |-> [k |-> "none"],
+  w2 |-> [k |-> "state", next |-> 0, rec |-> {"p", "w"}, prims |-> {"p"}] ]
+/\ issued = (0 :> 1 @@ 1 :> 0 @@ 2 :> 0)
+/\ prim = <<"p", "p2">>
+/\ orig = [ p |-> [k |-> "state", next |-> 1, rec |-> {"p", "w", "w2"}, prims |-> {"p"}],
+  w |-> [k |-> "state", next |-> 1, rec |-> {"p", "w", "w2"}, prims |-> {"p"}],
+  p2 |-> [k |-> "state", next |-> 0, rec |-> {"p", "w"}, prims |-> {"p"}],
+  w2 |->
+      [k |-> "state", next |-> 1, rec |-> {"p", "w", "w2"}, prims |-> {"p"}] ]
+/\ rid = << [p |-> "orig", w |-> "orig", p2 |-> "unset", w2 |-> "orig"],
+   [p |-> "orig", w |-> "orig", p2 |-> "unset", w2 |-> "unset"] >>
+/\ vis = [p |-> "alt", w |-> "orig", p2 |-> "orig", w2 |-> "orig"]
+/\ ops = 7
+
+State 11: <NextT line 18, col 6 to line 18, col 50 of module SFIShadowTrace>
+/\ i = 10
+/\ pend = [s |-> 0]
+/\ wit = <<{"w", "w2"}, {"w2"}>>
+/\ copied = TRUE
+/\ alt = [ p |-> [k |-> "state", next |-> 0, rec |-> {"p", "w"}, prims |-> {"p"}],
+  w |-> [k |-> "state", next |-> 0, rec |-> {"p", "w"}, prims |-> {"p"}],
+  p2 |-> [k |-> "none"],
+  w2 |-> [k |-> "state", next |-> 0, rec |-> {"p", "w"}, prims |-> {"p"}] ]
+/\ issued = (0 :> 1 @@ 1 :> 0 @@ 2 :> 0)
+/\ prim = <<"p", "p2">>
+/\ orig = [ p |-> [k |-> "state", next |-> 1, rec |-> {"p", "w", "w2"}, prims |-> {"p"}],
+  w |-> [k |-> "state", next |-> 1, rec |-> {"p", "w", "w2"}, prims |-> {"p"}],
+  p2 |-> [k |-> "state", next |-> 0, rec |-> {"p", "w"}, prims |-> {"p"}],
+  w2 |->
+      [k |-> "state", next |-> 1, rec |-> {"p", "w", "w2"}, prims |-> {"p"}] ]
+/\ rid = << [p |-> "orig", w |-> "orig", p2 |-> "unset", w2 |-> "orig"],
+   [p |-> "orig", w |-> "orig", p2 |-> "unset", w2 |-> "unset"] >>
+/\ vis = [p |-> "alt", w |-> "none", p2 |-> "orig", w2 |-> "orig"]
+/\ ops = 8
+
+State 12: <NextT line 19, col 6 to line 19, col 50 of module SFIShadowTrace>
+/\ i = 11
+/\ pend = [s |-> 0]
+/\ wit = <<{"w", "w2"}, {"w2"}>>
+/\ copied = TRUE
+/\ alt = [ p |-> [k |-> "state", next |-> 0, rec |-> {"p", "w"}, prims |-> {"p"}],
+  w |-> [k |-> "state", next |-> 0, rec |-> {"p", "w"}, prims |-> {"p"}],
+  p2 |-> [k |-> "none"],
+  w2 |-> [k |-> "state", next |-> 0, rec |-> {"p", "w"}, prims |-> {"p"}] ]
+/\ issued = (0 :> 1 @@ 1 :> 0 @@ 2 :> 0)
+/\ prim = <<"p", "p2">>
+/\ orig = [ p |-> [k |-> "state", next |-> 1, rec |-> {"p", "w", "w2"}, prims |-> {"p"}],
+  w |-> [k |-> "state", next |-> 1, rec |-> {"p", "w", "w2"}, prims |-> {"p"}],
+  p2 |-> [k |-> "state", next |-> 0, rec |-> {"p", "w"}, prims |-> {"p"}],
+  w2 |->
+      [k |-> "state", next |-> 1, rec |-> {"p", "w", "w2"}, prims |-> {"p"}] ]
+/\ rid = << [p |-> "orig", w |-> "orig", p2 |-> "unset", w2 |-> "orig"],
+   [p |-> "orig", w |-> "orig", p2 |-> "unset", w2 |-> "unset"] >>
+/\ vis = [p |-> "alt", w |-> "alt", p2 |-> "orig", w2 |-> "orig"]
+/\ ops = 9
+
+State 13: <NextT line 20, col 6 to line 20, col 50 of module SFIShadowTrace>
+/\ i = 12
+/\ pend = [s |-> 0]
+/\ wit = <<{"w", "w2"}, {"w2"}>>
+/\ copied = TRUE
+/\ alt = [ p |-> [k |-> "tomb"],
+  w |-> [k |-> "tomb"],
+  p2 |-> [k |-> "none"],
+  w2 |-> [k |-> "state", next |-> 0, rec |-> {"p", "w"}, prims |-> {"p"}] ]
+/\ issued = (0 :> 1 @@ 1 :> 1 @@ 2 :> 0)
+/\ prim = <<"p", "p2">>
+/\ orig = [ p |-> [k |-> "state", next |-> 1, rec |-> {"p", "w", "w2"}, prims |-> {"p"}],
+  w |-> [k |-> "state", next |-> 1, rec |-> {"p", "w", "w2"}, prims |-> {"p"}],
+  p2 |->
+      [k |-> "state", next |-> 2, rec |-> {"p2", "w2"}, prims |-> {"p", "p2"}],
+  w2 |->
+      [k |-> "state", next |-> 2, rec |-> {"p2", "w2"}, prims |-> {"p", "p2"}] ]
+/\ rid = << [p |-> "orig", w |-> "orig", p2 |-> "unset", w2 |-> "orig"],
+   [p |-> "orig", w |-> "orig", p2 |-> "orig", w2 |-> "orig"] >>
+/\ vis = [p |-> "alt", w |-> "alt", p2 |-> "orig", w2 |-> "orig"]
+/\ ops = 9
+
+State 14: <NextT line 21, col 6 to line 21, col 50 of module SFIShadowTrace>
+/\ i = 13
+/\ pend = [s |-> 0]
+/\ wit = <<{"w", "w2"}, {"w2"}>>
+/\ copied = TRUE
+/\ alt = [ p |-> [k |-> "tomb"],
+  w |-> [k |-> "tomb"],
+  p2 |-> [k |-> "none"],
+  w2 |-> [k |-> "state", next |-> 0, rec |-> {"p", "w"}, prims |-> {"p"}] ]
+/\ issued = (0 :> 1 @@ 1 :> 1 @@ 2 :> 0)
+/\ prim = <<"p", "p2">>
+/\ orig = [ p |-> [k |-> "state", next |-> 1, rec |-> {"p", "w", "w2"}, prims |-> {"p"}],
+  w |-> [k |-> "state", next |-> 1, rec |-> {"p", "w", "w2"}, prims |-> {"p"}],
+  p2 |->
+      [k |-> "state", next |-> 2, rec |-> {"p2", "w2"}, prims |-> {"p", "p2"}],
+  w2 |->
+      [k |-> "state", next |-> 2, rec |-> {"p2", "w2"}, prims |-> {"p", "p2"}] ]
+/\ rid = << [p |-> "orig", w |-> "orig", p2 |-> "unset", w2 |-> "orig"],
+   [p |-> "orig", w |-> "orig", p2 |-> "orig", w2 |-> "orig"] >>
+/\ vis = [p |-> "orig", w |-> "alt", p2 |-> "orig", w2 |-> "orig"]
+/\ ops = 10
+
+State 15: <NextT line 22, col 6 to line 22, col 50 of module SFIShadowTrace>
+/\ i = 14
+/\ pend = [s |-> 0]
+/\ wit = <<{"w", "w2"}, {"w2"}>>
+/\ copied = TRUE
+/\ alt = [ p |-> [k |-> "tomb"],
+  w |-> [k |-> "tomb"],
+  p2 |-> [k |-> "none"],
+  w2 |-> [k |-> "state", next |-> 0, rec |-> {"p", "w"}, prims |-> {"p"}] ]
+/\ issued = (0 :> 1 @@ 1 :> 1 @@ 2 :> 0)
+/\ prim = <<"p", "p2">>
+/\ orig = [ p |-> [k |-> "state", next |-> 1, rec |-> {"p", "w", "w2"}, prims |-> {"p"}],
+  w |-> [k |-> "state", next |-> 1, rec |-> {"p", "w", "w2"}, prims |-> {"p"}],
+  p2 |->
+      [k |-> "state", next |-> 2, rec |-> {"p2", "w2"}, prims |-> {"p", "p2"}],
+  w2 |->
+      [k |-> "state", next |-> 2, rec |-> {"p2", "w2"}, prims |-> {"p", "p2"}] ]
+/\ rid = << [p |-> "orig", w |-> "orig", p2 |-> "unset", w2 |-> "orig"],
+   [p |-> "orig", w |-> "orig", p2 |-> "orig", w2 |-> "orig"] >>
+/\ vis = [p |-> "orig", w |-> "orig", p2 |-> "orig", w2 |-> "orig"]
+/\ ops = 11
+
+State 16: <NextT line 23, col 6 to line 23, col 50 of module SFIShadowTrace>
+/\ i = 15
+/\ pend = [s |-> 0]
+/\ wit = <<{"w"}, {"w2"}>>
+/\ copied = TRUE
+/\ alt = [ p |-> [k |-> "tomb"],
+  w |-> [k |-> "tomb"],
+  p2 |-> [k |-> "none"],
+  w2 |-> [k |-> "state", next |-> 0, rec |-> {"p", "w"}, prims |-> {"p"}] ]
+/\ issued = (0 :> 1 @@ 1 :> 1 @@ 2 :> 0)
+/\ prim = <<"p", "p2">>
+/\ orig = [ p |-> [k |-> "state", next |-> 1, rec |-> {"p", "w", "w2"}, prims |-> {"p"}],
+  w |-> [k |-> "state", next |-> 1, rec |-> {"p", "w", "w2"}, prims |-> {"p"}],
+  p2 |->
+      [k |-> "state", next |-> 2, rec |-> {"p2", "w2"}, prims |-> {"p", "p2"}],
+  w2 |->
+      [k |-> "state", next |-> 2, rec |-> {"p2", "w2"}, prims |-> {"p", "p2"}] ]
+/\ rid = << [p |-> "orig", w |-> "orig", p2 |-> "unset", w2 |-> "orig"],
+   [p |-> "orig", w |-> "orig", p2 |-> "orig", w2 |-> "orig"] >>
+/\ vis = [p |-> "orig", w |-> "orig", p2 |-> "orig", w2 |-> "orig"]
+/\ ops = 12
+
+State 17: <NextT line 24, col 6 to line 24, col 50 of module SFIShadowTrace>
+/\ i = 16
+/\ pend = [s |-> 0]
+/\ wit = <<{"w"}, {"w2"}>>
+/\ copied = TRUE
+/\ alt = [ p |-> [k |-> "tomb"],
+  w |-> [k |-> "tomb"],
+  p2 |-> [k |-> "none"],
+  w2 |-> [k |-> "state", next |-> 0, rec |-> {"p", "w"}, prims |-> {"p"}] ]
+/\ issued = (0 :> 1 @@ 1 :> 1 @@ 2 :> 0)
+/\ prim = <<"p", "p2">>
+/\ orig = [ p |-> [k |-> "state", next |-> 1, rec |-> {"p", "w", "w2"}, prims |-> {"p"}],
+  w |-> [k |-> "state", next |-> 1, rec |-> {"p", "w", "w2"}, prims |-> {"p"}],
+  p2 |->
+      [k |-> "state", next |-> 2, rec |-> {"p2", "w2"}, prims |-> {"p", "p2"}],
+  w2 |->
+      [k |-> "state", next |-> 2, rec |-> {"p2", "w2"}, prims |-> {"p", "p2"}] ]
+/\ rid = << [p |-> "orig", w |-> "orig", p2 |-> "unset", w2 |-> "orig"],
+   [p |-> "orig", w |-> "orig", p2 |-> "orig", w2 |-> "orig"] >>
+/\ vis = [p |-> "orig", w |-> "orig", p2 |-> "orig", w2 |-> "none"]
+/\ ops = 13
+
+State 18: <NextT line 25, col 6 to line 25, col 50 of module SFIShadowTrace>
+/\ i = 17
+/\ pend = [s |-> 0]
+/\ wit = <<{"w"}, {"w2"}>>
+/\ copied = TRUE
+/\ alt = [ p |-> [k |-> "tomb"],
+  w |-> [k |-> "tomb"],
+  p2 |-> [k |-> "none"],
+  w2 |-> [k |-> "state", next |-> 0, rec |-> {"p", "w"}, prims |-> {"p"}] ]
+/\ issued = (0 :> 1 @@ 1 :> 1 @@ 2 :> 0)
+/\ prim = <<"p", "p2">>
+/\ orig = [ p |-> [k |-> "state", next |-> 1, rec |-> {"p", "w", "w2"}, prims |-> {"p"}],
+  w |-> [k |-> "state", next |-> 1, rec |-> {"p", "w", "w2"}, prims |-> {"p"}],
+  p2 |->
+      [k |-> "state", next |-> 2, rec |-> {"p2", "w2"}, prims |-> {"p", "p2"}],
+  w2 |->
+      [k |-> "state", next |-> 2, rec |-> {"p2", "w2"}, prims |-> {"p", "p2"}] ]
+/\ rid = << [p |-> "orig", w |-> "orig", p2 |-> "unset", w2 |-> "orig"],
+   [p |-> "orig", w |-> "orig", p2 |-> "orig", w2 |-> "orig"] >>
+/\ vis = [p |-> "orig", w |-> "orig", p2 |-> "orig", w2 |-> "alt"]
+/\ ops = 14
+
+State 19: <NextT line 26, col 6 to line 26, col 50 of module SFIShadowTrace>
+/\ i = 18
+/\ pend = [s |-> 0]
+/\ wit = <<{"w"}, {"w2"}>>
+/\ copied = TRUE
+/\ alt = [ p |-> [k |-> "tomb"],
+  w |-> [k |-> "tomb"],
+  p2 |-> [k |-> "none"],
+  w2 |-> [k |-> "tomb"] ]
+/\ issued = (0 :> 1 @@ 1 :> 2 @@ 2 :> 0)
+/\ prim = <<"p", "p2">>
+/\ orig = [ p |-> [k |-> "state", next |-> 2, rec |-> {"p", "w"}, prims |-> {"p"}],
+  w |-> [k |-> "state", next |-> 2, rec |-> {"p", "w"}, prims |-> {"p"}],
+  p2 |->
+      [k |-> "state", next |-> 2, rec |-> {"p2", "w2"}, prims |-> {"p", "p2"}],
+  w2 |->
+      [k |-> "state", next |-> 2, rec |-> {"p2", "w2"}, prims |-> {"p", "p2"}] ]
+/\ rid = << [p |-> "orig", w |-> "orig", p2 |-> "unset", w2 |-> "orig"],
+   [p |-> "orig", w |-> "orig", p2 |-> "orig", w2 |-> "orig"] >>
+/\ vis = [p |-> "orig", w |-> "orig", p2 |-> "orig", w2 |-> "alt"]
+/\ ops = 14
+
+20 states generated, 19 distinct states found, 0 states left on queue.
+The depth of the complete state graph search is 19.
+Finished in 00s at (2026-12-19 03:19:08)

@@ -482,6 +482,41 @@ Checked again at `4c13beb` [INSP]; none affects an authority property.
 - **R12.** The recovery output omitted the chain, account, cap and new key. Fixed: it names them, and the sponsor
   [TEST].
 
+### R13 to R19 (Phase 8 stage 2, second independent review; open)
+
+On 2026-12-07 three reviewers, each in its own worktree and without our reasoning, reviewed `b413067..a89995a`: the
+fixes to R1–R3, R8, R10 and R12, and the models `StoreForkEvidence` and `RotationBindFrom`. Until 2026-12-19 only R13
+and R18 were recorded in this repository. `rust/src` and the Yul of R and RB are unchanged since `a89995a`, and all
+seven were checked again on 2026-12-19. **None is fixed.** The tests assert today's behaviour; a fix flips them.
+
+- **R13 (medium, AP2)** and **R18 (low, AP2).** A retire can mark a directory other than the replica's, so a copied
+  store and the original each sign one leaf. `docs/phase8-r13-r18-design.md`, awaiting the owner's choice. [TEST]
+  `phase8_r13_r18.rs`. Needs a copy of the key (A-ONESTORE).
+- **R14 (low, AP6).** `--rotated-log` does not check that the log's block is final, and `Drec` commits to no nonce, so
+  after a reorg the same rotation can land at another nonce. A log from the removed block, or a forged one, then binds
+  a wrong `n0` for good: the key signs outside the account's window until another recovery rotation. R3 recorded this
+  as a residual. The receipt's `status` check does not help with frame receipts, which have no transaction-level
+  status [SPEC EELS `52ca492` `blocks.py`]. [TEST] `r14_a_log_from_an_orphaned_block_binds_n0_for_good`.
+- **R15 (medium, evidence; no authority property).** R8's `BurntLeafBound` warning is printed only if the command
+  succeeds. If it fails after the open, the replica has already been rewritten without the binding, and no later
+  command names the digest. [TEST] `r15_the_burnt_leaf_warning_is_lost_when_the_command_fails`.
+- **R16 (low, AP6, a spent recovery leaf).** `check_rotation` accepts a sponsor frame with flags 3 and a rotate frame
+  with more than 16,777,216 execution gas. Both are invalid before execution. [TEST]
+  `r16_a_leaf_is_spent_on_a_transaction_the_protocol_rejects`, and on EELS, R and RB, `frame/phase8_r16_cases.py`.
+  The signer also signs a rotation with a blob hash of version `0xff`; that case was not run on EELS.
+- **R17 (low, AP6).** `frame-rotate-data` builds the rotation to a key whose `n0` was fixed at keygen, without a
+  warning. `rotate` sets the account's `n0` to at least 1, so a key fixed at 0 is unusable once installed. [TEST]
+  `r17_rotate_data_is_built_for_a_key_the_account_can_never_use`.
+- **R19 (info).** The signer refuses a rotation that has a VERIFY frame approving nothing (flags 0, the shape of an
+  expiry verifier). The reviewer's EELS run had R and RB accept it. Whether to support it is a scope decision.
+
+Info items, open: `--rotated-log` is ignored on the recovery path (it should be a usage error, as `--n0` is; R6)
+[checked again]; and, from the review, the recovery output's `nonce` is not labelled as uncommitted, and a refused
+retire leaves a `.pqaa.lock` file.
+
+Not covered by the review: lazy unmounts on Linux, crash points inside a retire, the blob and frame-count rules (R16),
+real clients' frame receipts, and more than one rotation.
+
 ## Smart contract security
 
 Cases: `frame/eels_phase5_review.py` (18 cases, all as expected on EELS @ `52ca4927`).
