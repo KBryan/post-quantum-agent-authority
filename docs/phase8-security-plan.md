@@ -1,7 +1,8 @@
 # Phase 8: security closure plan
 
 Status: **stage 1 landed; stage 2 closed** (2026-12-07, PRs #55–#78, from B = `b16c05d`). The independent review of
-stage 2's own fixes (§8) is done and found R13–R19. R14–R17 are fixed; R13, R18, R19 and R20 (found since), §6 item 4 and §7 remain; see §9.
+stage 2's own fixes (§8) is done and found R13–R19. R14–R17 and R20 (found since) are
+fixed; R13, R18, R19, §6 item 4 and §7 remain; see §9.
 
 - Stage 1 is on `main`:
   - the §2 amendment and R2/R3a (PR #32, `ababf0d`);

@@ -324,7 +324,8 @@ the recovery VERIFY refuses and the signer can see: a new key `check_new_key` re
 97,920 × (2 + [F = 0]) state gas (the account may need one slot less: the signer cannot see
 n0), approval flags no payer can satisfy, a malformed `--retiring-key`, and `--n0`. Since R16 it also
 refuses what the protocol rejects before execution (the gas cap, blob hashes, value on a VERIFY frame, a sponsor that
-approves execution). It does not check frame 0's execution gas (R20, open): budget for it. The same rotation sent again at another nonce or fee, after a lost race or
+approves execution). Since R20 it refuses a frame 0 with
+less execution gas than its VERIFY uses (table below). The same rotation sent again at another nonce or fee, after a lost race or
 for a re-bid, is the same `Drec`: the store returns the same leaf and bytes (`reused`). There
 is no `--sig-hash` form for a recovery key: a raw hash cannot be checked against the shape.
 `Drec` holds each frame's resolved target, so a relayer can write an empty target as the sender's
@@ -333,6 +334,22 @@ account or a frame sees changes; track a rotation by its `Rotated` event, not by
 finding R9, `docs/phase8-r8-r12-notes.md`). A
 recovery key refuses `frame-sign` without `--recovery-floor`, and an operational key refuses
 `--recovery-floor`.
+
+**Gas for the recovery VERIFY (review finding R20).** The cost changes with every signature, and the gas limit is
+signed. The signer computes it for the leaf it is about to use and refuses less. These amounts are enough for any
+signature, without a sponsor; with a sponsor paying by a secp256k1 entry, add 660:
+
+| | W1 | W2 | W4 | W8 |
+|---|---|---|---|---|
+| H5 | 146,049 | 153,947 | 298,912 | 2,274,517 |
+| H10 | 148,444 | 156,337 | 301,300 | 2,276,904 |
+| H15 | 150,840 | 158,728 | 303,688 | 2,279,290 |
+| H20 | 153,236 | 161,119 | 306,076 | 2,281,677 |
+| H25 | 155,632 | 163,509 | 308,464 | 2,284,064 |
+
+W4's worst case does not fit Nethermind's default pool limit of 300,000 with a sponsor's share, but no real signature
+comes near it: over 4,000 random digests H10/W4 needed at most 206,000. So 280,000 is enough in practice; if the signer
+does refuse, change the gas or the cap slightly and try again. A refusal uses no leaf.
 
 **Abandoning a signed rotation.** A rotation, once signed and broadcast, is a bearer
 authorisation: anyone can submit it at any nonce and any fee up to its cap until a rotation

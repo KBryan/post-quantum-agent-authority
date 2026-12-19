@@ -295,7 +295,11 @@ as written before recovery keys existed.
     state gas is refunded, so the extra slot is escrow, not a fee;
   - approval: frame 0's flags are 3 with no sponsor and 2 with one, the sponsor's allow
     payment, and no frame has `ATOMIC_BATCH`;
-  - `--retiring-key` must have the key layout (R5), and `--n0` is refused (R6).
+  - `--retiring-key` must have the key layout (R5), and `--n0` is refused (R6);
+  - frame 0's execution gas: at least what the VERIFY uses for the signature it is about to make
+    (`FrameTx::recovery_verify_gas`, review finding R20). It is checked once the leaf is known
+    and before it is bound, and the refusal names an amount that is always enough
+    (`frame/ROTATION.md` has a table).
 
   Not seen, so not checked: the account's retired trees, whether `--retiring-key` really is
   its slot 0, the sponsor's code and balance, and the account's balance. Each wastes that

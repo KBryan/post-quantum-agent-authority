@@ -520,10 +520,21 @@ and R18 were recorded in this repository. All seven were reproduced again that d
 model was added; `RBF_Log` (`tla/RotationBindFrom.tla`) assumes the log is from the landed rotation, which R14's check
 now establishes from the operator's inputs.
 
-**R20 (low, AP6, a spent recovery leaf; found while fixing R16). Open.** `check_rotation` does not check frame 0's
-execution gas. A rotation whose recovery VERIFY has too little, even 0, is signed, and can never land: `Drec` commits to
-that gas. A bound needs the verification cost of the key's parameter set plus the hashing of every frame's data (EELS:
-290,000 is too little with 257,336 bytes of sponsor data).
+**R20 (low, AP6, a spent recovery leaf; found while fixing R16). Fixed.** The signer did not check frame 0's execution
+gas. A rotation whose recovery VERIFY had too little, even 0, was signed and could never land: `Drec` commits to that
+gas. A fixed minimum would not do. The cost depends on the key's parameter set, on every frame's data, and, through
+the Winternitz digits, on the signature itself (at H5/W4, 139,000 to 203,000 over 4,000
+random digests, with a worst case of 299,000).
+- **Fix.** `C` is deterministic, so the signer knows the digits before it signs. Once the leaf is known and before it is
+  bound, it computes the gas the VERIFY uses for exactly that signature (`FrameTx::recovery_verify_gas`) and refuses a
+  rotation with less; no state is written. The refusal names an amount that is enough for any signature by that key.
+- **Evidence.** [TEST] `rust/tests/phase8_r20.rs`, against `frame/phase8_r20_cases.py` on EELS `52ca492`: the number equals
+  the gas used in 45 runs (H5 to H25, W1 to W8, sponsors, entries, blob hashes, up to 20,000 bytes of data), and for each
+  W a frame with exactly that gas lands and one with a unit less is rejected. Negative controls: 16 mutations, each
+  failing a test.
+- **Limits.** The formula is fitted to the bytecode in `frame/out` and the fork's gas schedule (A-GAS): a change to
+  either needs the script run again. It is R's number; RB uses 12 less. It is validity only, not a mempool's
+  `MAX_VERIFY_GAS`.
 
 Info items: `--rotated-log` on the recovery path is now a usage error, as `--n0` is (R6). Open, from the review: the
 recovery output's `nonce` is not labelled as uncommitted, and a refused retire leaves a `.pqaa.lock` file.
