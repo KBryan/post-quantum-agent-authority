@@ -259,3 +259,18 @@ The bit I wasn't sure about is the proof length sitting at the end of `data`, af
 - "Everything matches" means the transaction vectors: roots, hashes, resolved claims and the `partial` vector. The
   receipt root was not checked.
 - The separate proof frame type is a question, not a request. An earlier head of the PR had one.
+
+**Answer.** Etan [replied](https://github.com/ethereum/EIPs/pull/12845#issuecomment-7874395944) at 2026-12-19T20:43:58Z:
+- `ProofFrame` was in the first commit and "would indeed make it easier to reason about", but a reviewer
+  [preferred a single frame type](https://github.com/ethereum/EIPs/pull/12845#discussion_r4851022993).
+- A nonce used by a different transaction is already possible today with RLP.
+
+The owner decided on 2026-12-19 not to reply, and to leave the frame type to Etan and lightclient.
+
+**Corrections to the comment, not posted.** We measured the layouts afterwards [TEST]
+([results](../frame/results/frame-layout-12845/README.md)):
+- "Has to parse `data`" overstates the cost. The key starts at byte 2, and proving a 32-byte key takes 560 bytes in the
+  current layout against 600 in the original `ProofFrame`, adapted to today's claims. What a separate type gives is
+  clarity: today a verifier must also check `mode == PROOF`.
+- "It could also wait" understates the cost. A later proof frame type would change the signature hash of every
+  transaction with a proof frame, so it needs a fork and a change in wallets, clients and proof verifiers.
