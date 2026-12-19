@@ -22,6 +22,7 @@
 //! (`frame/yul/PqaaFrameAccount.yul`: `K = 4`, `n₀ = 0`).
 
 use crate::eip712::{keccak256, Address, U256};
+use crate::lms::{LmsType, OtsType};
 
 /// EIP-2718 type byte of a frame transaction.
 pub const FRAME_TX_TYPE: u8 = 0x06;
@@ -792,6 +793,69 @@ impl FrameTx {
         (gas + 4 * std + execution).max(gas + 16 * 4 * bytes)
     }
 
+    /// The execution gas frame 0 of this rotation uses in `PqaaFrameAccountR`'s recovery VERIFY
+    /// (review finding R20), for a signature by `leaf` of an `lms`/`ots` key that costs the
+    /// verifier `chain_hashes` chain hashes. `PqaaFrameAccountRB` uses 12 less.
+    ///
+    /// Exact for the bytecode in `frame/out` under EELS `52ca492`'s gas schedule (assumption
+    /// A-GAS), for a transaction that [`FrameTx::check_rotation`] accepts. The constants are
+    /// fitted to EELS runs; `tests/data/phase8_r20_gas.json` ties them to it.
+    pub fn recovery_verify_gas(
+        &self,
+        lms: LmsType,
+        ots: OtsType,
+        leaf: u32,
+        chain_hashes: u32,
+    ) -> u64 {
+        let words = |bytes: u64| bytes.div_ceil(32);
+        let (h, p) = (lms.height() as u64, ots.p() as u64);
+        // Everything that depends only on the LM-OTS type: the checks, its p chains' overhead
+        // and the checksum.
+        let fixed = match ots {
+            OtsType::W1 => 70_976,
+            OtsType::W2 => 44_848,
+            OtsType::W4 => 31_722,
+            OtsType::W8 => 25_080,
+        };
+        // Drec's words, after the signature in memory, then the longest frame's data.
+        let (nf, ns) = (self.frames.len() as u64, self.signatures.len() as u64);
+        let nb = self.blob_versioned_hashes.len() as u64;
+        let sponsor_data = if nf == 3 { self.frames[1].data.len() as u64 } else { 0 };
+        let drec = 398 * nf.saturating_sub(2)
+            + 9 * words(sponsor_data)
+            + 255 * ns.saturating_sub(1)
+            + 91 * nb;
+        let scratch = 224 + 32 * (p + h);
+        let lms_end = scratch + 86 + 32 * p;
+        let drec_end = scratch + 160 + 32 * (7 * nf + 4 * ns + 2 + nb) + sponsor_data.max(68);
+        let m = words(lms_end.max(drec_end));
+        let memory = 3 * m + m * m / 512;
+        fixed + 459 * h + 15 * leaf.count_ones() as u64 + 267 * chain_hashes as u64 + drec + memory
+    }
+
+    /// `Ok` if frame 0 has the execution gas its VERIFY needs ([`FrameTx::recovery_verify_gas`];
+    /// review finding R20). `Drec` commits to that gas, so with too little the leaf would be lost.
+    pub fn check_recovery_verify_gas(
+        &self,
+        lms: LmsType,
+        ots: OtsType,
+        leaf: u32,
+        chain_hashes: u32,
+    ) -> Result<(), String> {
+        let has = self.frames.first().ok_or("no frames")?.execution_gas;
+        let need = self.recovery_verify_gas(lms, ots, leaf, chain_hashes);
+        if has >= need {
+            return Ok(());
+        }
+        let all_ones = lms.leaves() - 1;
+        let enough = self.recovery_verify_gas(lms, ots, all_ones, ots.max_verifier_chain_hashes());
+        Err(format!(
+            "frame 0's execution gas {has} is below the {need} its VERIFY needs at leaf {leaf}. \
+             The need changes with every edit of the transaction; {enough} is enough for any \
+             signature by this key on a rotation of this shape"
+        ))
+    }
+
     /// `Ok` if `PqaaFrameAccountR` and `RB` would accept this transaction from their recovery
     /// key, as far as the signer can see (review finding R1, `docs/phase8-r1-design.md`). A
     /// recovery signer refuses anything else rather than spend a leaf on it.
@@ -817,7 +881,8 @@ impl FrameTx {
     /// protocol's expiry verifier (which takes no flags), the blob hashes are at most 6 and of
     /// version 1, the frames' gas fits in 64 bits, and the transaction is within the gas cap.
     /// `Drec` commits to all of these, so the leaf would be lost. Not checked: the nonce and
-    /// fee bounds, which `Drec` leaves out, and a sponsor's signature.
+    /// fee bounds, which `Drec` leaves out, and a sponsor's signature. Frame 0's gas is checked
+    /// apart, once the leaf is known: [`FrameTx::check_recovery_verify_gas`] (R20).
     ///
     /// `--retiring-key` must have the key layout too (R5): `Drec` names slot 0.
     ///

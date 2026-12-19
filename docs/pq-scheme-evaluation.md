@@ -230,13 +230,13 @@ EVM: [MEASURED], `bench/verify-matrix.csv` and `bench/verify-matrix-n24.csv` (N2
 
 Verification cost is the smaller difference. LMS's one-time keys need machinery that a stateless scheme does not: the
 reserve-then-sign store, witness replicas, nonce windows, retires and tombstones. The independent reviews of that
-machinery found R1 to R18 (and R19, a scope question). Sorted by what would
+machinery found R1 to R18 (and R19, a scope question), and fixing them found R20. Sorted by what would
 be left without leaf state [INSP, our classification]:
 
 | Without leaf state | Findings | What they were |
 |---|---|---|
 | **Gone** (10) | R2, R3, R8, R10, R11, R13, R14, R15, R17, R18 | Replica forks through a retire (R2, R13, R18), a wrong or conflicting leaf window `n0` (R3, R11, R14, R17), evidence and wording in the replica store (R8, R10, R15) |
-| **Less harmful** (5) | R1, R5, R6, R7, R16 | The signer signs transactions the account always rejects. Each one burnt a leaf; a stateless signer would only sign again |
+| **Less harmful** (6) | R1, R5, R6, R7, R16, R20 | The signer signs transactions the account always rejects. Each one burnt a leaf; a stateless signer would only sign again |
 | **Unchanged** (3) | R4, R9, R12 | A gas margin under EIP-7702 delegation, a relayer re-encoding a target, and signing output that did not say what it authorised |
 
 So most of the recorded findings come from state, and three do not. Every one that could lead to one-time-key reuse

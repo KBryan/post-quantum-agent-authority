@@ -219,6 +219,8 @@ pub enum Error {
         capacity: u32,
     },
     InvalidArgument(String),
+    /// The rotation cannot land with the leaf it would use (R20); no leaf was used.
+    RotationRefused(String),
     /// A frame-transaction key used through the ERC-1271 allocator, or the reverse.
     WrongPurpose(String),
     /// Every leaf of this nonce's window is already used (`K` variants signed, or the window
@@ -386,6 +388,7 @@ impl fmt::Display for Error {
             }
             Self::LeafOutOfRange { leaf, capacity } => write!(f, "leaf {leaf} out of range (capacity {capacity})"),
             Self::InvalidArgument(s) => write!(f, "invalid argument: {s}"),
+            Self::RotationRefused(s) => write!(f, "not a rotation the account accepts: {s}"),
             Self::WrongPurpose(s) => write!(f, "wrong key purpose: {s}"),
             Self::NonceWindowExhausted { nonce, lo, hi, next } => write!(
                 f,
@@ -781,7 +784,7 @@ fn advance(st: &mut State, target: u32) -> u32 {
     burnt + (before - st.reserved.len()) as u32
 }
 
-/// The allocation of `window_sign`: a digest already bound in `[lo, hi)` is reused,
+/// The allocation of `frame_sign` and `recovery_sign`: a digest already bound in `[lo, hi)` is reused,
 /// otherwise `next := max(next, lo)` is bound to `digest`.
 fn allocate(
     st: &mut State,
@@ -1673,23 +1676,32 @@ impl KeyStore {
         floor: u32,
         digest: &Digest32,
     ) -> Result<(u32, Vec<u8>, bool), Error> {
-        self.require_frame("recovery-sign", WindowBy::RecoveryFloor)?;
-        let capacity = self.capacity();
-        self.window_sign(floor.min(capacity), capacity, digest, |next| Error::RecoveryExhausted {
-            floor,
-            next,
-            capacity,
-        })
+        self.recovery_sign_checked(floor, digest, |_, _| Ok(()))
     }
 
-    fn window_sign(
+    /// [`KeyStore::recovery_sign`], with a last check once the leaf is known and before it is
+    /// bound (review finding R20): `check(leaf, hashes)`, where `hashes` is the number of chain
+    /// hashes a verifier computes for that leaf's signature over `digest`. If it fails, nothing
+    /// is written and no leaf is used. Not called for a digest already bound (`reused`): its
+    /// leaf is spent, and signing it again gives the same bytes.
+    pub fn recovery_sign_checked(
         &self,
-        lo: u32,
-        hi: u32,
+        floor: u32,
         digest: &Digest32,
-        exhausted: impl Fn(u32) -> Error,
+        check: impl FnOnce(u32, u32) -> Result<(), String>,
     ) -> Result<(u32, Vec<u8>, bool), Error> {
-        let (leaf, reused) = self.transact(|st| allocate(st, lo, hi, digest, exhausted))?;
+        self.require_frame("recovery-sign", WindowBy::RecoveryFloor)?;
+        let capacity = self.capacity();
+        let (leaf, reused) = self.transact(|st| {
+            let (leaf, reused) = allocate(st, floor.min(capacity), capacity, digest, |next| {
+                Error::RecoveryExhausted { floor, next, capacity }
+            })?;
+            if !reused {
+                check(leaf, self.sk.verifier_chain_hashes(leaf, digest))
+                    .map_err(Error::RotationRefused)?;
+            }
+            Ok((leaf, reused))
+        })?;
         Ok((leaf, self.sign(leaf, digest)?, reused))
     }
 

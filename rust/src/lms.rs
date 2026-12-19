@@ -136,6 +136,20 @@ impl OtsType {
         }
     }
     /// Length of an LM-OTS signature (`lmots_type ‖ C ‖ y[p]`).
+    /// The most chain hashes any signature costs a verifier ([`PrivateKey::verifier_chain_hashes`]):
+    /// over every digit sum, the message digits' hashes plus those of its checksum.
+    pub fn max_verifier_chain_hashes(self) -> u32 {
+        let (w, mask) = (self.w(), (1u32 << self.w()) - 1);
+        let message_digits = N as u32 * 8 / w;
+        (0..=message_digits * mask)
+            .map(|sum| {
+                let cksm = (sum << self.ls()) & 0xffff;
+                let digit = |i| (cksm >> (16 - w * (i + 1))) & mask;
+                sum + (0..self.p() as u32 - message_digits).map(|i| mask - digit(i)).sum::<u32>()
+            })
+            .max()
+            .unwrap_or(0)
+    }
     pub fn sig_len(self) -> usize {
         4 + N + N * self.p()
     }
@@ -354,6 +368,13 @@ impl PrivateKey {
     /// Deterministic randomiser `C` for leaf `q` (spec §3.3).
     pub fn randomiser(&self, q: u32) -> [u8; 32] {
         h55(&iq(&self.id, q), D_RAND, 0xFF, &self.seed)
+    }
+
+    /// The chain hashes a verifier computes for leaf `q`'s signature over `msg`: the sum of
+    /// `2^w - 1 - digit`. Known before anything is signed, as `C` is deterministic.
+    pub fn verifier_chain_hashes(&self, q: u32, msg: &[u8]) -> u32 {
+        let h = msg_hash(&iq(&self.id, q), &self.randomiser(q), msg);
+        digits(self.ots, &h).into_iter().map(|a| (1 << self.ots.w()) - 1 - a).sum()
     }
 
     /// LM-OTS signature (RFC 8554 Algorithm 3 with deterministic `C`).

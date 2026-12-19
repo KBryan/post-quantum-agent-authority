@@ -754,7 +754,11 @@ fn recovery_sign(a: &Args) -> Result<Value, Fail> {
             "no empty-msg signature entry commits to this key's length {want} (entries: {lens:?})"
         )));
     }
-    let (leaf, sig, reused) = ks.recovery_sign(floor, &digest)?;
+    // Frame 0's gas (R20) depends on the signature, so it is checked once the leaf is known and
+    // before it is bound.
+    let (leaf, sig, reused) = ks.recovery_sign_checked(floor, &digest, |leaf, hashes| {
+        tx.check_recovery_verify_gas(pk.lms, pk.ots, leaf, hashes)
+    })?;
     pause_point("generated");
     // Review finding R12: what the signature authorises, all committed by Drec and read from
     // the transaction check_rotation accepted (frame 0 is RECOVERY_TAG || cap, the last frame
