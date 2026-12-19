@@ -1,7 +1,9 @@
 # Post-Quantum Signature Scheme Evaluation for On-Chain Agent Authority
 
 Evidence tags: **[MEASURED]** is this repo (`bench/`), **[REPORTED]** is third-party and not
-reproduced here, **[DERIVED]** is computed from the standard's parameters.
+reproduced here, **[DERIVED]** is computed from the standard's parameters. **[SIM]** is this repo,
+read from Algorand's `simulate` endpoint on go-algorand v5.1.2-stable, consensus v43
+([algorand/README.md](../algorand/README.md)). **[INSP]** is read in source or documents.
 
 ## 1. Requirements that matter for agent authority
 
@@ -23,7 +25,7 @@ reproduced here, **[DERIVED]** is computed from the standard's parameters.
 | **LMS / HSS (RFC 8554)** | RFC 8554, **SP 800-208**, CNSA 2.0 (firmware) | stateful, many-time | **60 B** | **2,512 B** (H10/W4) | **93–102k gas** (W2) / **164–175k gas** (W4), H5–H25 [MEASURED] | Uses only SHA-256 (precompile 0x02). Official RFC test vectors. Simplest verifier. **Selected.** |
 | SLH-DSA (FIPS 205) | FIPS 205 | stateless | 32 B | 7,856 B (128s) / 17,088 B (128f) | multi-Mgas compute [DERIVED]; calldata 126k–273k gas [DERIVED] | Hash-only and stateless, the ideal security story, but calldata and compute are several times LMS. Best as a **cold recovery key**. |
 | ML-DSA-44 (FIPS 204) | FIPS 204 | stateless | 1,312 B | 2,420 B | 1.23 Mgas (Fireblocks), 6.6–8.1 Mgas (ZKNox ETHDILITHIUM) [REPORTED] | Lattice assumption. Large NTT/polynomial verifier (big TCB). Cheap once EIP-8051/8355 precompiles ship. |
-| Falcon-512 | FIPS 206 (draft) | stateless | 897 B | ~666 B | ~1.8 Mgas EVM-friendly variant (ETHFALCON) [REPORTED] | Smallest signatures. Floating-point signing is fragile. The EVM variant swaps SHAKE for Keccak and is non-standard. |
+| Falcon-512 | FIPS 206 (draft) | stateless | 897 B | ~666 B | ~1.8 Mgas EVM-friendly variant (ETHFALCON) [REPORTED]. Not EVM: Falcon-DET1024 as a native AVM opcode costs 1,703–1,704 opcode units [SIM] (§7) | Smallest signatures. Floating-point signing is fragile. The EVM variant swaps SHAKE for Keccak and is non-standard. |
 
 ## 3. Measured LMS costs (this repo)
 
@@ -185,3 +187,97 @@ classification level. The same documents limit how far it carries here:
 next to N32. Adopting it would be a separate R3 change to `contracts/src/LmsVerifier.sol`, the
 Rust key store and the frame accounts, with its own review.
 
+## 7. Cross-chain baseline: native Falcon on the AVM
+
+Algorand has a native post-quantum primitive, the `falcon_verify` opcode, and Ethereum does not. Measuring both
+Falcon and our own LMS there separates two things the EVM numbers mix: the cost of the scheme, and the cost of
+verifying it in contract code. Method, checks and limits: [algorand/README.md](../algorand/README.md).
+
+**What it shows:** a native primitive reverses the order. On the EVM, in contract code, LMS is the cheap scheme
+(167k gas at H10/W4 [MEASURED], against about 1.8 Mgas for a Falcon-512 variant [REPORTED]). On the AVM, native
+Falcon-1024 costs about 1/15 of LMS in contract code [SIM]. LMS's cost advantage therefore belongs to a chain
+without post-quantum precompiles, not to LMS.
+
+### 7.1 Each chain against its own ceiling
+
+Gas and opcode units are different units, and nothing here converts one to the other. Each share is of that
+chain's own limit, and the limits differ in kind: EIP-7825 caps a whole transaction, calldata and execution
+included, while the AVM figure is a budget for logic signatures alone, over a full group of 16 transactions. The shares show
+how much room is left on each chain. They do not rank the chains.
+
+| Verification only | EVM gas, average | Of 16,777,216 | AVM units, average (worst case) | Of 320,000 | AVM group, worst case |
+|---|---|---|---|---|---|
+| LMS H10/W2, N32 | 94,931 | 0.57% | cannot be verified | — | — |
+| **LMS H10/W4, N32** (selected) | **166,659** | **0.99%** | **25,285** (44,156) | **7.9%** (13.8%) | 3 |
+| LMS H10/W8, N32 | 1,284,174 | 7.7% | 204,598 (415,769) | 64% (over 100%) | does not fit |
+| LMS H10/W2, N24 | 73,923 | 0.44% | 13,795 (19,824) | 4.3% (6.2%) | 3 |
+| LMS H10/W4, N24 | 135,283 | 0.81% | 19,771 (34,476) | 6.2% (10.8%) | 2 |
+| LMS H10/W8, N24 | 1,013,427 | 6.0% | 156,506 (321,624) | 49% (over 100%) | does not fit |
+| Falcon-DET1024, native | no such opcode | — | 1,703–1,704 | 0.53% | 2 |
+
+EVM: [MEASURED], `bench/verify-matrix.csv` and `bench/verify-matrix-n24.csv` (N24 is test-only, §6.1). AVM: [SIM],
+`algorand/results/v5.1.2-stable/`; worst cases and shares are computed from the measurements. H5 is in the same files.
+
+- **The gap is the scheme's hashing, not our code.** At H10/W4 N32, 72% of the AVM units are the `sha256` opcode.
+  Those alone are more than 10 times Falcon's cost.
+- **The cheapest parameter set does not carry over.** W2 has the cheapest verification on the EVM. On the AVM, W2/N32
+  cannot be computed with the `sha256` opcode, because its last input is 4,278 bytes and AVM values stop at 4,096. W8
+  fits typical messages but not the worst case, which is unsafe for a signer that must not waste leaves.
+- **On the AVM, bytes decide the group for Falcon and W2.** A logic signature argument pool holds 1,000 bytes per
+  transaction. Falcon needs two transactions for its 1,229–1,234 byte signature although its units fit in one.
+
+### 7.2 What state costs, and what a stateless scheme would remove
+
+Verification cost is the smaller difference. LMS's one-time keys need machinery that a stateless scheme does not: the
+reserve-then-sign store, witness replicas, nonce windows, retires and tombstones. The independent reviews of that
+machinery numbered their findings R1 to R18. This repository records 14 of them; R14 to R17 appear in no file. Sorted by what would
+be left without leaf state [INSP, our classification]:
+
+| Without leaf state | Findings | What they were |
+|---|---|---|
+| **Gone** (7) | R2, R3, R8, R10, R11, R13, R18 | Replica forks through a retire (R2, R13, R18), a wrong or conflicting leaf window `n0` (R3, R11), evidence and wording in the replica store (R8, R10) |
+| **Less harmful** (4) | R1, R5, R6, R7 | The signer signs transactions the account always rejects. Each one burnt a leaf; a stateless signer would only sign again |
+| **Unchanged** (3) | R4, R9, R12 | A gas margin under EIP-7702 delegation, a relayer re-encoding a target, and signing output that did not say what it authorised |
+
+So most of the recorded findings come from state, and three do not. Every one that could lead to one-time-key reuse
+(R2, R13, R18) is in the first row; the earlier reuse findings G2 and G3 would go too. A stateless scheme would also drop assumptions
+A-MONO and A-ONESTORE as conditions for key safety.
+
+**What it would not remove:**
+- replay protection: the account would still need its nonce or bitmap (§5);
+- grants, budgets, revocation and rotation;
+- the risk of a stolen key, and the need for a recovery path.
+
+**What it would add, with Falcon:**
+- a lattice assumption, where LMS rests on hash functions alone (§1, requirement 1);
+- a verifier trusted as part of the protocol, instead of one in our contract;
+- **a signing hazard of its own.** Falcon signing uses floating-point arithmetic, and the deterministic variant fixes the
+  salt. The library's `config.h` (v0.2.0) warns that any non-determinism "can lead to a CATASTROPHIC SECURITY FAILURE,
+  potentially enabling an attacker to create forgeries for arbitrary messages after obtaining two or more different
+  signatures for the same message". It therefore enables integer emulation and strongly recommends keeping it on [INSP].
+
+That last point is specific to deterministic Falcon, but it corrects a simple reading of "stateless". For LMS, the fatal
+mistake is two messages on one leaf, which a restored backup can cause. Here it is two signatures on one message, which
+a different build or platform could cause. The second needs no replicas or witnesses, but it still has to be prevented.
+
+leanSPHINCS is the stateless option that keeps the hash-only assumption, and EIP-8141 specifies a native verifier for
+it ([feedback-brief.md](feedback-brief.md) §3). It was not part of this measurement.
+
+### 7.3 What this means for the choice
+
+- **On Ethereum today, the selection of LMS in §3 stands.** There is no native stateless verifier to switch to, and contract-code
+  Falcon is reported at about ten times LMS's gas.
+- **The reason is conditional, and §5 is the plan for when it ends.** If a Falcon or ML-DSA precompile ships (EIP-8052,
+  EIP-8051/8355) or EIP-8141's leanSPHINCS verifier goes live, the cost argument for LMS should be measured again. It
+  may well reverse, as it does here, and the signer state would then be a cost without a matching benefit.
+- **This is no evidence for or against N24** (§6.1). On the AVM, N24/W4 needs a group of two where N32/W4 needs three,
+  but PQAA does not run there, and the open question about N24 is its security margin.
+
+### 7.4 Limits
+
+- **Falcon-DET1024 is not FIPS 206.** It is Algorand's deterministic variant in compressed format; FN-DSA is still a
+  draft. It is also not the Falcon-512 of §2, so the two Falcon figures are not the same scheme.
+- The EVM Falcon figure is third-party and was not reproduced. The order on the EVM rests on it; the order on the AVM does not.
+- One native signature algorithm, one node implementation, one localnet version.
+- The TEAL LMS verifier checks a signature and consumes no leaf. A PQAA account on Algorand would cost more.
+- The EVM averages are over 32 signatures per set, the AVM averages over 20.
