@@ -223,7 +223,9 @@ We ran this on EELS and Nethermind, on the revision before proof frames (`dc5d5f
 
 ([cases](https://github.com/KBryan/post-quantum-agent-authority/blob/2134c161982610f164a743ec495cb6b9793727cc/frame/ROTATION.md), [EELS results](https://github.com/KBryan/post-quantum-agent-authority/blob/2134c161982610f164a743ec495cb6b9793727cc/frame/results/eels-rotation.csv), [Nethermind pool results](https://github.com/KBryan/post-quantum-agent-authority/blob/2134c161982610f164a743ec495cb6b9793727cc/frame/results/nethermind/sponsor-cap.json))
 
-Under this draft that transaction stays valid but has to reach a builder privately, at the moment the owner is racing a thief.
+Those tests used LMS signatures and declared 290,000 gas of validation, under Nethermind's 300,000 default, so that exact transaction is over the 100,000 limit here anyway. The problem doesn't depend on LMS: an account with a leanSPHINCS recovery key fits the limit and needs a sponsor just the same.
+
+Under this draft such a recovery stays valid but has to reach a builder privately, at the moment the owner is racing a thief.
 
 I understand the reason for the rule: a shared payer can invalidate many senders' transactions. Would a narrower shape keep that property?
 - the payer is an account without code, approving through the default code with a claim checked by a protocol verifier;
