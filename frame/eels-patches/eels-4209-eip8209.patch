@@ -1,0 +1,362 @@
+diff --git a/src/ethereum/forks/bogota/commit_reveal.py b/src/ethereum/forks/bogota/commit_reveal.py
+new file mode 100644
+index 00000000..736cdb1d
+--- /dev/null
++++ b/src/ethereum/forks/bogota/commit_reveal.py
+@@ -0,0 +1,116 @@
++"""
++Prototype of commit-reveal frames ([EIP-8209]) for the PQAA study. Not part
++of any published EELS.
++
++`RULE` picks what a reveal may carry and what its commitment covers:
++
++- `eip8209`: the merged text. Only `REVEAL` frames; the commitment is the
++  hash of the frame.
++- `proofs`: leading `PROOF` frames are allowed; the commitment is unchanged.
++- `bound`: as `proofs`, and the commitment also covers every proof frame with
++  its proof elided, as the signature hash does.
++
++Choices where the text is silent: the hash is `keccak256(rlp(frame))`; a
++commitment names its payer, and the oldest one with a given hash is consumed
++first; a reveal's `sender`, `nonce` and `fees` are ignored; its whole settled
++gas, with the calldata floor, must fit the reservation. One `REVEAL` frame
++per transaction. The fork-choice rule and the shuffle are not modelled, and
++the ledger lives outside the state.
++
++[EIP-8209]: https://eips.ethereum.org/EIPS/eip-8209
++"""
++
++from typing import Dict, List, Tuple
++
++from ethereum_rlp import rlp
++from ethereum_types.numeric import Uint
++
++from ethereum.crypto.hash import keccak256
++
++from .exceptions import FrameTransactionExecutionError, InvalidFrameError
++
++COMMIT_GAS_RESERVATION = Uint(1_000_000)
++RULE = "eip8209"
++
++# block number -> [(hash, payer, escrow)], and reveals included per block
++commitments: Dict[int, List[Tuple[bytes, bytes, int]]] = {}
++reveals: Dict[int, int] = {}
++
++
++def reset(rule: str) -> None:
++    """Start a new chain under `rule`."""
++    global RULE
++    assert rule in ("eip8209", "proofs", "bound")
++    RULE = rule
++    commitments.clear()
++    reveals.clear()
++
++
++def count(tx, mode) -> int:  # type: ignore[no-untyped-def]
++    """Return the number of frames of `tx` with `mode`."""
++    return sum(frame.mode == mode for frame in tx.frames)
++
++
++def commitment_hash(tx) -> bytes:  # type: ignore[no-untyped-def]
++    """Return what a reveal transaction must have been committed as."""
++    from .transactions.frame_transaction import elide_frame
++
++    if RULE == "bound":
++        return keccak256(rlp.encode(tuple(elide_frame(f) for f in tx.frames)))
++    return keccak256(rlp.encode(tx.frames[-1]))
++
++
++def validate_structure(tx) -> None:  # type: ignore[no-untyped-def]
++    """Check the shape of a transaction with `COMMIT` or `REVEAL` frames."""
++    from .transactions.frame_transaction import FrameMode as M
++
++    modes = [frame.mode for frame in tx.frames]
++    for frame in tx.frames:
++        if frame.mode in (M.COMMIT, M.REVEAL) and Uint(frame.flags) != 0:
++            raise InvalidFrameError("flags on a commit or reveal frame")
++        if frame.mode == M.COMMIT and (
++            len(frame.data) != 32
++            or frame.to != bytes(20)
++            or Uint(frame.gas_limits.execution) != 0
++            or Uint(frame.gas_limits.state) != 0
++        ):
++            raise InvalidFrameError("malformed commit frame")
++    if M.COMMIT in modes:
++        rest = modes[: modes.index(M.COMMIT)]
++        if M.VERIFY not in rest or not set(rest) <= {M.PROOF, M.VERIFY}:
++            raise InvalidFrameError("commit frames must follow verify frames")
++        if set(modes[len(rest) :]) != {M.COMMIT}:
++            raise InvalidFrameError("commit frames must come last")
++    if M.REVEAL in modes:
++        others = set(modes[:-1])
++        allowed = set() if RULE == "eip8209" else {M.PROOF}
++        if modes[-1] != M.REVEAL or not others <= allowed:
++            raise InvalidFrameError("reveal mixed with other frame modes")
++        if len(tx.blob_versioned_hashes) != 0:
++            raise InvalidFrameError("reveal with blobs")
++
++
++def find(block_env, block_output, tx, max_gas) -> Tuple[bytes, bytes, int]:  # type: ignore[no-untyped-def]
++    """Return the commitment that a reveal consumes."""
++    number = int(block_env.number)
++    if len(block_output.receipt_keys) != reveals.get(number, 0):
++        raise FrameTransactionExecutionError("reveal after other transactions")
++    if max_gas > COMMIT_GAS_RESERVATION:
++        raise FrameTransactionExecutionError("reveal exceeds the reservation")
++    wanted = commitment_hash(tx)
++    for entry in commitments.get(number - 1, []):
++        if entry[0] == wanted:
++            return entry
++    raise FrameTransactionExecutionError("no commitment for this reveal")
++
++
++def consume(block_env, entry) -> None:  # type: ignore[no-untyped-def]
++    """Use up a commitment, once its reveal is included."""
++    number = int(block_env.number)
++    commitments[number - 1].remove(entry)
++    reveals[number] = reveals.get(number, 0) + 1
++
++
++def escrow_price(base_fee: Uint) -> Uint:
++    """Return the highest base fee that the next block can have."""
++    return base_fee + max(base_fee // Uint(8), Uint(1))
+diff --git a/src/ethereum/forks/bogota/frame_processing.py b/src/ethereum/forks/bogota/frame_processing.py
+index 8b0169f7..ba09c7a8 100644
+--- a/src/ethereum/forks/bogota/frame_processing.py
++++ b/src/ethereum/forks/bogota/frame_processing.py
+@@ -20,14 +20,17 @@ from ethereum_types.numeric import U256, Uint
+ from ethereum.merkle_patricia_trie import trie_set
+ from ethereum.state import Address
+ 
+-from . import vm
++from . import commit_reveal, vm
+ from .blocks import (
+     FrameReceipt,
+     FrameTransactionReceipt,
+     Receipt,
+     encode_receipt,
+ )
+-from .exceptions import InsufficientMaxFeeError
++from .exceptions import (
++    FrameTransactionExecutionError,
++    InsufficientMaxFeeError,
++)
+ from .fork_types import ExecutionGas, StateGas
+ from .state_tracker import (
+     TransactionState,
+@@ -35,9 +38,11 @@ from .state_tracker import (
+     create_ether,
+     get_account,
+     incorporate_tx_into_block,
++    set_account_balance,
+ )
+ from .transactions import check_nonce, encode_transaction, get_transaction_hash
+ from .transactions.frame_transaction import (
++    FrameMode,
+     FrameTransaction,
+     validate_frame_transaction,
+ )
+@@ -137,11 +142,14 @@ def check_frame_transaction(
+ 
+     sender_account = get_account(tx_state, tx.sender)
+ 
+-    max_cost, effective_gas_price = calculate_frame_transaction_fees(
+-        tx, validation.max_gas, block_env
+-    )
+-
+-    check_nonce(tx, sender_account.nonce)
++    if tx.frames[-1].mode == FrameMode.REVEAL:
++        # Paid from the escrow; the sender is not authenticated.
++        max_cost, effective_gas_price = Uint(0), block_env.base_fee_per_gas
++    else:
++        max_cost, effective_gas_price = calculate_frame_transaction_fees(
++            tx, validation.max_gas, block_env
++        )
++        check_nonce(tx, sender_account.nonce)
+ 
+     return vm.TransactionEnvironment(
+         origin=tx.sender,
+@@ -285,15 +293,40 @@ def process_frame_transaction(
+     """
+     tx_env = check_frame_transaction(block_env, block_output, tx, index)
+ 
++    is_reveal = tx.frames[-1].mode == FrameMode.REVEAL
++    if is_reveal:
++        entry = commit_reveal.find(
++            block_env, block_output, tx, tx_env.gas_limit
++        )
++
+     tx_output = process_frames(block_env, tx_env)
+ 
+     frame_context = tx_env.frame_context
+     assert frame_context is not None
+     # `process_frames` invalidates the transaction unless a frame
+     # approved payment.
+-    payer = frame_context.payer
++    payer = Address(bytes(20)) if is_reveal else frame_context.payer
+     assert payer is not None
+ 
++    commits = commit_reveal.count(tx, FrameMode.COMMIT)
++    number = int(block_env.number)
++    pending = commit_reveal.commitments.get(number, [])
++    escrow = (
++        commit_reveal.COMMIT_GAS_RESERVATION
++        * commit_reveal.escrow_price(block_env.base_fee_per_gas)
++    )
++    if commits:
++        if Uint(len(pending) + commits) > (
++            block_env.block_gas_limit // commit_reveal.COMMIT_GAS_RESERVATION
++        ):
++            raise FrameTransactionExecutionError("too many commitments")
++        balance = Uint(get_account(tx_env.state, payer).balance)
++        if balance < escrow * Uint(commits):
++            raise FrameTransactionExecutionError("payer cannot cover escrow")
++        set_account_balance(
++            tx_env.state, payer, U256(balance - escrow * Uint(commits))
++        )
++
+     tx_unused_gas = Uint(tx_output.gas_left) + Uint(tx_output.state_gas_left)
+     settlement = settle_frame_transaction_gas(
+         frame_context.standard_gas_limit,
+@@ -303,7 +336,20 @@ def process_frame_transaction(
+         StateGas(Uint(tx_output.state_gas_used)),
+     )
+ 
+-    disburse_frame_gas_fees(block_env, tx_env, settlement.gas_used)
++    if is_reveal:
++        cost = settlement.gas_used * block_env.base_fee_per_gas
++        create_ether(
++            tx_env.state, Address(entry[1]), U256(Uint(entry[2]) - cost)
++        )
++        commit_reveal.consume(block_env, entry)
++    else:
++        disburse_frame_gas_fees(block_env, tx_env, settlement.gas_used)
++    if commits:
++        commit_reveal.commitments[number] = pending + [
++            (bytes(frame.data), bytes(payer), int(escrow))
++            for frame in tx.frames
++            if frame.mode == FrameMode.COMMIT
++        ]
+ 
+     block_output.block_gas_used += settlement.execution_gas_used
+     block_output.block_state_gas_used += settlement.state_gas_used
+diff --git a/src/ethereum/forks/bogota/transactions/frame_transaction.py b/src/ethereum/forks/bogota/transactions/frame_transaction.py
+index b30475d1..2b524e78 100644
+--- a/src/ethereum/forks/bogota/transactions/frame_transaction.py
++++ b/src/ethereum/forks/bogota/transactions/frame_transaction.py
+@@ -157,6 +157,16 @@ class FrameMode(UintEnum, boundary=STRICT):
+     claim holds. Proof frames lead the frame list.
+     """
+ 
++    COMMIT = Uint(5)
++    """
++    Commit to a frame that a later block reveals (prototype, EIP-8209).
++    """
++
++    REVEAL = Uint(6)
++    """
++    Execute a committed frame as `DEFAULT` does (prototype, EIP-8209).
++    """
++
+ 
+ @final
+ class FrameFlag(UintFlag, boundary=STRICT):
+@@ -523,6 +533,28 @@ def proves_claim(
+     return False
+ 
+ 
++def elide_frame(frame: Frame) -> Tuple[Extended, ...]:
++    """
++    Return a frame as the signature hash includes it, its proof elided.
++    """
++    flags: Extended = frame.flags
++    data: Extended = frame.data
++    if frame.mode == FrameMode.PROOF:
++        end = claim_length(frame.data)
++        claim = frame.data[:end]
++        proof = frame.data[end:]
++        flags = Uint(frame.flags) | ELIDED_FLAG
++        data = claim + len(proof).to_bytes(4, "big")
++    return (
++        frame.mode,
++        flags,
++        frame.to,
++        frame.gas_limits,
++        frame.value,
++        data,
++    )
++
++
+ def compute_frame_signature_hash_40(tx: FrameTransaction) -> Hash40:
+     """
+     Compute the 40-byte signature hash of a frame transaction, whose first
+@@ -543,26 +575,7 @@ def compute_frame_signature_hash_40(tx: FrameTransaction) -> Hash40:
+     [p]: ref:ethereum.forks.bogota.transactions.frame_transaction.FrameMode.PROOF
+     [`shake256`]: ref:ethereum.crypto.hash.shake256
+     """  # noqa: E501
+-    frames = []
+-    for frame in tx.frames:
+-        flags: Extended = frame.flags
+-        data: Extended = frame.data
+-        if frame.mode == FrameMode.PROOF:
+-            end = claim_length(frame.data)
+-            claim = frame.data[:end]
+-            proof = frame.data[end:]
+-            flags = Uint(frame.flags) | ELIDED_FLAG
+-            data = claim + len(proof).to_bytes(4, "big")
+-        frames.append(
+-            (
+-                frame.mode,
+-                flags,
+-                frame.to,
+-                frame.gas_limits,
+-                frame.value,
+-                data,
+-            )
+-        )
++    frames = [elide_frame(frame) for frame in tx.frames]
+ 
+     elided_tx = (
+         tx.chain_id,
+@@ -678,6 +691,9 @@ def validate_frame_transaction(
+     """
+     from ..vm.gas import GasCosts
+     from . import BLOB_COUNT_LIMIT, VERSIONED_HASH_VERSION_KZG
++    from ..commit_reveal import validate_structure
++
++    validate_structure(tx)
+ 
+     if len(tx.nonce_keys) != 0:
+         raise InvalidFrameError("nonce keys must be empty")
+diff --git a/src/ethereum/forks/bogota/vm/frame_interpreter.py b/src/ethereum/forks/bogota/vm/frame_interpreter.py
+index f1cc1d9c..b1196643 100644
+--- a/src/ethereum/forks/bogota/vm/frame_interpreter.py
++++ b/src/ethereum/forks/bogota/vm/frame_interpreter.py
+@@ -806,6 +806,17 @@ def process_frames(
+             )
+             continue
+ 
++        if frame.mode == FrameMode.COMMIT:
++            # Nothing runs: `process_frame_transaction` takes the escrow.
++            frame_context.frame_receipts.append(
++                FrameReceipt(
++                    status=FrameStatus.SUCCESS,
++                    gas_used=GasUsed(execution=Uint(0), state=Uint(0)),
++                    logs=(),
++                )
++            )
++            continue
++
+         outcome = execute_frame(block_env, tx_env, frame, journal)
+         receipt = outcome.receipt
+ 
+@@ -828,7 +839,8 @@ def process_frames(
+         elif terminates_batch:
+             open_batch = None
+ 
+-    if frame_context.payer is None:
++    reveals = tx.frames[-1].mode == FrameMode.REVEAL
++    if frame_context.payer is None and not reveals:
+         raise FrameTransactionExecutionError("no frame approved gas payment")
+ 
+     logs: Tuple[Log, ...] = ()

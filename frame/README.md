@@ -334,6 +334,8 @@ Report: `docs/phase9-report.md`. All of these run without changing the files abo
 - **`yul/PqaaLeanAccount.yul`** (body in `lean_account.yul`), `lean_account.py` (reference), `lean_account_run.py`,
   `geth/pqaa_lean_account_test.go`: an account whose operational key any sender can rotate with the recovery key's
   signature, on EELS, Nethermind and go-ethereum #36447's pool. Results: `results/lean-account/`.
+- **`commit_reveal.py`**: that account's rotation hidden in EIP-8209's commit-reveal frames, on EELS with a fifth patch of ours,
+  `eels-patches/eels-4209-eip8209.patch`. Results: `results/hidden-rotation/`; analysis in `docs/hidden-rotation-study.md`.
 - **`eels_start_nonce.py`**: which `n0` such a rotation may install, on R's operational path (EELS `52ca492`). Results:
   `results/eels-start-nonce.csv`; analysis in `docs/rotation-start-nonce.md`.
 - **`proof_replacement.py`**: the replacement matrix (24 cases, 26 at `c1f411a6`) and the OTS-reuse experiment.
