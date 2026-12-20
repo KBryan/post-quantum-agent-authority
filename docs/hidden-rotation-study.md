@@ -1,6 +1,7 @@
 # Study: hiding a key rotation until it is ordered
 
-Written 2026-12-20. Research only. Nothing was posted or sent to a public network.
+Written 2026-12-20. Research only. Nothing was sent to a public network. Findings 1 to 3 were
+posted the same day on Ethereum Magicians as [post #11](https://ethereum-magicians.org/t/eip-8209-commit-reveal-transaction-frames/28105/11); see §8.
 
 **Question.** Can `PqaaLeanAccount`'s rotation stay hidden until its place in the chain is fixed, using the commit-reveal frames of
 [EIP-8209](https://eips.ethereum.org/EIPS/eip-8209) (Draft, not on Hegotá's list)?
@@ -72,7 +73,7 @@ The prototype had to choose an answer for each:
 
 | Option | Assessment |
 |---|---|
-| **Suggest findings 1 to 3 to EIP-8209's authors** | Recommended. A small change, useful to any account that tests claims. The authors aim at the fork after Hegotá and invited collaboration in the [discussion](https://ethereum-magicians.org/t/eip-8209-commit-reveal-transaction-frames/28105) |
+| **Suggest findings 1 to 3 to EIP-8209's authors** | Recommended, and posted (§8). A small change, useful to any account that tests claims. The authors aim at the fork after Hegotá and invited collaboration in the [discussion](https://ethereum-magicians.org/t/eip-8209-commit-reveal-transaction-frames/28105) |
 | Check the recovery signature from calldata with a contract verifier | Fits the merged text. LMS H10/W4 needs about 150,000 to 175,000 gas, inside the reservation [ARITH]. It needs another account, and brings back LMS's signer rules |
 | Put the proof in the commit transaction | Works against the purpose: the claim shows the recovery key, so the thief is warned |
 | Change `PqaaLeanAccount` | Not needed. The account ran unchanged |
@@ -89,3 +90,21 @@ The prototype had to choose an answer for each:
 
 Patch: `frame/eels-patches/eels-4209-eip8209.patch`, after the four others (`frame/README.md`). Results and scenarios:
 [`frame/results/hidden-rotation/`](../frame/results/hidden-rotation/README.md).
+
+## 8. Upstream feedback
+
+Posted by the owner (KBryan) at 2026-12-20T14:26:00Z in the EIP-8209 thread: [post #11](https://ethereum-magicians.org/t/eip-8209-commit-reveal-transaction-frames/28105/11). No reply when recorded. The text, without
+its links to this study, the results and the patch:
+
+> We tested EIP-8209 for recovering an account after its operational key is stolen. The recovery key signs, a sponsor pays, and the thief
+> gets no warning before ordering.
+>
+> It fits our design, but REVEAL can't include the PROOF frames our rotation needs for HASCLAIM.
+>
+> Simply allowing proofs isn't enough. Someone could strip the proof, submit the reveal first and consume the commitment.
+>
+> Our fix was to commit to all frames, with proofs elided as in EIP-8141. We tested it on EELS, though fork choice isn't modelled yet.
+>
+> @alex-forshtat-tbk, would you be open to allowing proof frames in REVEAL? Happy to draft the change.
+
+The post offers a draft of the change to the EIP. None has been written.
