@@ -22,6 +22,7 @@ ROOT = pathlib.Path(__file__).resolve().parent
 sys.path.insert(0, str(ROOT))
 import nethermind_claim_z as nz  # noqa: E402
 import nethermind_proof_floor as pf  # noqa: E402
+import rules  # noqa: E402
 import txid  # noqa: E402
 
 CODE = bytes.fromhex((ROOT / "out" / "RecoveryFixture.hex").read_text().strip())
@@ -136,7 +137,7 @@ def build(s):
         return txid.RlpTx(pf.CHAIN_ID, [], NONCE, s["account"], fr, [nz.MAX_FEE, nz.PRIO], [])
 
     def digest(limit):
-        return txid.rlp_sig_hash_40(tx(limit, bytes(s["size"]), bytes(65)))[:32]
+        return rules.sig_hash_40(tx(limit, bytes(s["size"]), bytes(65)))[:32]
     lim = s["limit"]
     while "need" in s and s["need"](digest(lim)) > lim:
         lim += pf.PER_HASH

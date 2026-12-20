@@ -1,7 +1,8 @@
 #!/usr/bin/env python3
 """leanSPHINCS and LMS transfers on Nethermind with EIPs #12919 (PROOF_FLOOR_GAS_PER_BYTE = 48).
 
-Client: a local, unpublished merge of NethermindEth/nethermind master 888e47a1 (intrinsic 9,000, protocol
+Client and rules: frame/rules.py. By default Nethermind PR #17101 @ cd4c64c9fb (EIP-8141 c1f411a6). With
+PQAA_RULES=d2bd6d42, the client of the first run: a local, unpublished merge of NethermindEth/nethermind master 888e47a1 (intrinsic 9,000, protocol
 verifier proofs floored at 48) with open PR #17051 @ d0304560 (40-byte SHAKE256 signature hash, length-prefixed
 claims, zero-msg HASCLAIM). Together these are the rules of EIP-8141 cb3cde07 that the transactions here meet.
 Not cb3cde07: the pool's verify budget is 300,000 (the EIP's MAX_VERIFY_GAS is 100,000).
@@ -22,9 +23,10 @@ import sys
 ROOT = pathlib.Path(__file__).resolve().parent
 sys.path.insert(0, str(ROOT))
 import nethermind_claim_z as nz  # noqa: E402
+import rules  # noqa: E402
 import txid  # noqa: E402
 
-IMAGE = "pqaa-nethermind:master-888e47a1-pr17051"
+IMAGE = rules.pick(rules.IMAGE, "pqaa-nethermind:master-888e47a1-pr17051")
 CHAIN_ID = 99  # spaceneth; run() checks it
 LEAN = (0x81A3).to_bytes(20, "big")
 SECP = (0x81A1).to_bytes(20, "big")
@@ -32,7 +34,7 @@ CALLEE = bytes.fromhex("9A9A0000000000000000000000000000000000CC")
 CALL68 = bytes.fromhex("a9059cbb") + bytes(12) + nz.RECIPIENT + (1).to_bytes(32, "big")
 PK, SIG = 36, 5_646
 INTRINSIC, PER_FRAME, VALUE, FLOOR, PROOF_FLOOR = 9_000, 475, 6_000, 64, 48
-EELS = ROOT / "results" / "eels-claim-z-4209-12958-12966" / "claim-key-frames.csv"
+EELS = rules.pick(rules.EELS_ROWS, ROOT / "results" / "eels-claim-z-4209-12958-12966" / "claim-key-frames.csv")
 K, PER_HASH = 4, 267
 
 
@@ -84,7 +86,7 @@ def build(spec):
         return txid.RlpTx(CHAIN_ID, [], n, acct, frames, [nz.MAX_FEE, nz.PRIO], [])
 
     if spec["scheme"] == "leanSPHINCS":
-        sig = spec["key"].sign(txid.rlp_sig_hash_40(tx(bytes(SIG), lim))[:32] + bytes(4))
+        sig = spec["key"].sign(rules.sig_hash_40(tx(bytes(SIG), lim))[:32] + bytes(4))
         assert len(sig) == SIG
         if spec.get("corrupt"):
             sig = sig[:100] + bytes([sig[100] ^ 1]) + sig[101:]
@@ -95,12 +97,12 @@ def build(spec):
     if lim == "exact":  # count before signing: the first limit that covers the signature it produces
         lim = spec["fixed"]
         while True:
-            msg = txid.rlp_sig_hash_40(tx(blank, lim))[:32]
+            msg = rules.sig_hash_40(tx(blank, lim))[:32]
             need = spec["fixed"] + PER_HASH * key.chain_hashes(q, msg, key.randomiser(q))
             if need <= lim:
                 break
             lim += PER_HASH
-    msg = txid.rlp_sig_hash_40(tx(blank, lim))[:32]
+    msg = rules.sig_hash_40(tx(blank, lim))[:32]
     cr = key.randomiser(q)
     t = tx(nz.proof_of(d, key, key.sign(q, msg, cr)), lim)
     words = ([nz.pk_hash(key)] if d == "A" else [nz.k0_of(key), key.root]) + [bytes(12) + nz.VERIFIER[d]]

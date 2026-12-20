@@ -15,6 +15,7 @@ scenarios of #12845's vectors.py are rebuilt here (no remerkleable: no release h
 hasher) and the raw serialization is compared too. Each comparison is one row of the output.
 
     python3 frame/identity_vectors.py --results DIR [--profile P ...]     # needs hashlib keccak-256 (OpenSSL >= 3.2)
+    python3 frame/identity_vectors.py --controls     # RLP-M2 with one rule broken at a time; each must be caught
 
 Writes DIR/upstream-crosscheck.csv and exits non-zero if any comparison fails.
 """
@@ -221,6 +222,41 @@ def check_rlp_m2(vectors, rows):
                 rows.append(row("RLP-M2", v["name"], field, want, got.get(field, "NOT COMPUTED")))
 
 
+def m2_controls() -> bool:
+    """Break one RLP-M2 rule at a time in txid and count the mismatches. True if every break is caught."""
+    vectors = json.loads((UP / FILES["RLP-M2"]).read_text())
+    real = txid.rlp_m2_elide
+
+    def no_flag(f):
+        return f if real(f) is f else [f[0], f[1], *real(f)[2:]]
+
+    def elide_again(f):
+        return real([f[0], f[1] & ~txid.ELIDED_FLAG, *f[2:]]) if f[0] == PROOF else f
+
+    breaks = [
+        ("none (baseline)", {}),
+        ("no ELIDED_FLAG in the preimage", {"rlp_m2_elide": no_flag}),
+        ("an elided frame is elided again", {"rlp_m2_elide": elide_again}),
+        ("transaction hash of d2bd6d42", {"rlp_m2_tx_hash": txid.rlp_m_tx_hash}),
+        ("payload hash without proofs", {"rlp_m2_payload_hash": lambda tx: txid.keccak(txid.rlp_m2_signing_preimage(tx))}),
+    ]
+    caught = []
+    for name, patch in breaks:
+        saved = {k: getattr(txid, k) for k in patch}
+        for k, f in patch.items():
+            setattr(txid, k, f)
+        rows = []
+        try:
+            check_rlp_m2(vectors, rows)
+        finally:
+            for k, f in saved.items():
+                setattr(txid, k, f)
+        bad = sum(not r["ok"] for r in rows)
+        caught.append(bool(bad) == bool(patch))
+        print(f"control: {name}: {bad}/{len(rows)} mismatches")
+    return all(caught)
+
+
 def row(profile, name, field, want, got):
     return dict(profile=profile, vector=name, field=field, ok=want == got,
                 upstream=json.dumps(want) if isinstance(want, list) else want,
@@ -229,9 +265,14 @@ def row(profile, name, field, want, got):
 
 def main():
     ap = argparse.ArgumentParser()
-    ap.add_argument("--results", required=True, type=pathlib.Path)
+    ap.add_argument("--results", type=pathlib.Path)
+    ap.add_argument("--controls", action="store_true", help="break each RLP-M2 rule in turn; writes nothing")
     ap.add_argument("--profile", nargs="+", choices=list(FILES), default=PHASE9)
     args = ap.parse_args()
+    if args.controls:
+        sys.exit(not m2_controls())
+    if args.results is None:
+        ap.error("--results is required")
     args.results.mkdir(parents=True, exist_ok=True)
     rows = []
     for profile in args.profile:

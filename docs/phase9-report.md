@@ -84,7 +84,7 @@ under all of them [MC].
 | What remains compatible? | Designs A and D, unchanged in verifier cost (finding 5). The key store's rule, under every identifier (finding 1). Every earlier result that does not depend on the identity or on `TXPARAM`. |
 | Which assumptions were invalidated? | That an account can read the signature hash by `TXPARAM`, which is now removed. That an RPC-ID miss means "not included", which fails under master and #12845. That an RPC-ID hit names the proof, which fails under #12974. Neither identifier assumption was used by PQAA's signer. |
 | Which existing results remain valid? | The key-store models and tests, A/D gas (moved by exactly −3,000), and strategy B's digest. B's proof-frame rule still has to be restated for claims. |
-| What new evidence was produced? | Identities 198/198, the 25-case matrix, 24 TLA+ configurations, EELS runs at #12958 and #12966, a Nethermind run, admission and counting arithmetic (§5). |
+| What new evidence was produced? | Identities 198/198, the 24-case matrix, 24 TLA+ configurations, EELS runs at #12958 and #12966, a Nethermind run, admission and counting arithmetic (§5). |
 | What remains unresolved? | Large TLA+ bounds. RLP-74 and SSZ identities on a client. Admission at 100k on a node. Geth. Strategy B on claims. The claim layout, if variable lengths are removed (§6). |
 | Does Ethereum require a specification clarification? | No normative change is needed for signer safety. Two non-normative clarifications would help, and are drafted as questions, not proposals: what a lookup miss means once the nonce is used, and a stateful-signer note in Proof Malleability ([`phase9-upstream-feedback.md`](phase9-upstream-feedback.md)). |
 | Does PQAA require an architectural change? | No. Three implementation gaps in the Rust signer, if the frame path is adopted (finding 8). |
@@ -106,7 +106,7 @@ What is established, and how far each result reaches, is in
 |---|---|
 | [`phase9-progress.md`](phase9-progress.md) | stage record: pins, commands, what ran |
 | [`phase9-specification-matrix.md`](phase9-specification-matrix.md) | rules per revision, and what each identifier lets a signer conclude |
-| [`phase9-proof-replacement.md`](phase9-proof-replacement.md) | identities, the 25-case matrix, OTS reuse, signer invariants P1–P9, TLA+ results |
+| [`phase9-proof-replacement.md`](phase9-proof-replacement.md) | identities, the 24-case matrix, OTS reuse, signer invariants P1–P9, TLA+ results |
 | [`phase9-measurements.md`](phase9-measurements.md) | gas at master, admission, counting, Nethermind, Geth status |
 | [`phase9-cryptographic-dependencies.md`](phase9-cryptographic-dependencies.md) | which primitive each property rests on |
 | [`phase9-agent-authority.md`](phase9-agent-authority.md) | ERC-8001 / ERC-8107 and agent runtimes (both read, not modified) |
