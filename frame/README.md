@@ -322,6 +322,8 @@ Report: `docs/phase9-report.md`. All of these run without changing the files abo
   `--profile SSZ-45R` checks #12845 @ `0bbcebe8`; `floor_12845.py` calculates that revision's floor.
   `--profile SSZ-45T SSZ-45T-8250` checks #12845 @ `c3fefb29` (transaction hash = signature hash; EIP-8141 and
   EIP-8250 vectors). Results: `results/identity-c3fefb29/`. The devnet of that head: `devnet/treehash/`.
+  `PQAA_RULES=c3fefb29` (`rules.py`) builds for that head; `c3fefb29_builder.py` builds, checks and sends
+  `PqaaLeanAccount` transactions for its devnet. Results: `results/c3fefb29-builder/`.
   `--profile RLP-M2` checks master @ `c1f411a6`; `--controls` breaks its rules one at a time. Results:
   `results/identity-c1f411a6/`.
 - **`rules.py`**: the EIP-8141 revision that the claim, floor, recovery, sponsor-sender and replacement harnesses follow.

@@ -1,0 +1,125 @@
+{
+ "plan": "plan.json",
+ "reference": "upstream/eip-8141-pr12845-c3fefb29",
+ "ok": true,
+ "rows": [
+  {
+   "kind": "transaction",
+   "what": "transfer, operational key 1",
+   "ok": true,
+   "problems": []
+  },
+  {
+   "kind": "transaction",
+   "what": "rotation to key 2, signed by the recovery key, sent and paid by a sponsor",
+   "ok": true,
+   "problems": []
+  },
+  {
+   "kind": "transaction",
+   "what": "transfer, old key 1",
+   "ok": true,
+   "problems": []
+  },
+  {
+   "kind": "transaction",
+   "what": "transfer, new key 2",
+   "ok": true,
+   "problems": []
+  },
+  {
+   "kind": "control",
+   "what": "transfer, operational key 1: one bit of a proof flipped",
+   "ok": true,
+   "problems": [
+    "frame 0: the proof does not verify against the reference signature hash"
+   ]
+  },
+  {
+   "kind": "control",
+   "what": "transfer, operational key 1: the last frame's execution limit raised by one",
+   "ok": true,
+   "problems": [
+    "sigHash: plan 0x626ed063d0c82565.., reference 0xfa6bd698de3a70a1..",
+    "wideSigHash: plan 0x626ed063d0c82565.., reference 0xfa6bd698de3a70a1..",
+    "txHash: plan 0x626ed063d0c82565.., reference 0xfa6bd698de3a70a1..",
+    "frame 0: the proof does not verify against the reference signature hash"
+   ]
+  },
+  {
+   "kind": "control",
+   "what": "transfer, operational key 1: a VERIFY frame with a null target (c1f411a6 encoding)",
+   "ok": true,
+   "problems": [
+    "the reference cannot decode or hash it: AssertionError "
+   ]
+  },
+  {
+   "kind": "control",
+   "what": "transfer, operational key 1: ELIDED_FLAG set on a proof frame (c1f411a6 flag)",
+   "ok": true,
+   "problems": [
+    "sigHash: plan 0x626ed063d0c82565.., reference 0x7969c4db30d459c6..",
+    "wideSigHash: plan 0x626ed063d0c82565.., reference 0x7969c4db30d459c6..",
+    "txHash: plan 0x626ed063d0c82565.., reference 0x7969c4db30d459c6..",
+    "frame 0: reserved flag bits 0x40",
+    "frame 0: the proof does not verify against the reference signature hash"
+   ]
+  },
+  {
+   "kind": "control",
+   "what": "transfer, operational key 1: proofs signed over the c1f411a6 signature hash",
+   "ok": true,
+   "problems": [
+    "frame 0: the proof does not verify against the reference signature hash"
+   ]
+  },
+  {
+   "kind": "control",
+   "what": "rotation to key 2, signed by the recovery key, sent and paid by a sponsor: one bit of a proof flipped",
+   "ok": true,
+   "problems": [
+    "frame 0: the proof does not verify against the reference signature hash"
+   ]
+  },
+  {
+   "kind": "control",
+   "what": "rotation to key 2, signed by the recovery key, sent and paid by a sponsor: the last frame's execution limit raised by one",
+   "ok": true,
+   "problems": [
+    "sigHash: plan 0xc5fe847722368154.., reference 0xf217e5b697e32976..",
+    "wideSigHash: plan 0xc5fe847722368154.., reference 0xf217e5b697e32976..",
+    "txHash: plan 0xc5fe847722368154.., reference 0xf217e5b697e32976..",
+    "frame 1: the proof does not verify against the reference signature hash"
+   ]
+  },
+  {
+   "kind": "control",
+   "what": "rotation to key 2, signed by the recovery key, sent and paid by a sponsor: a VERIFY frame with a null target (c1f411a6 encoding)",
+   "ok": true,
+   "problems": [
+    "the reference cannot decode or hash it: AssertionError "
+   ]
+  },
+  {
+   "kind": "control",
+   "what": "rotation to key 2, signed by the recovery key, sent and paid by a sponsor: ELIDED_FLAG set on a proof frame (c1f411a6 flag)",
+   "ok": true,
+   "problems": [
+    "sigHash: plan 0xc5fe847722368154.., reference 0xa7bbfed142b58ca2..",
+    "wideSigHash: plan 0xc5fe847722368154.., reference 0xa7bbfed142b58ca2..",
+    "txHash: plan 0xc5fe847722368154.., reference 0xa7bbfed142b58ca2..",
+    "frame 0: reserved flag bits 0x40",
+    "frame 1: the proof does not verify against the reference signature hash"
+   ]
+  },
+  {
+   "kind": "control",
+   "what": "rotation to key 2, signed by the recovery key, sent and paid by a sponsor: proofs signed over the c1f411a6 signature hash",
+   "ok": true,
+   "problems": [
+    "frame 1: the proof does not verify against the reference signature hash"
+   ]
+  }
+ ]
+}

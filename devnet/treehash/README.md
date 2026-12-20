@@ -53,18 +53,67 @@ State on 2026-12-20, on an arm64 Mac (15 CPU, 12 GB for Docker):
    epoch 2, which is slot 16 on the minimal preset.
 5. Remove the devnet with `kurtosis enclave rm -f hegota-treehash`.
 
-## Not yet ready: our own transactions
+## Our own transactions
 
-Spamoor sends upstream's frame-transaction shapes, not ours. Our account tooling follows master `c1f411a6`:
+`frame/c3fefb29_builder.py` builds `PqaaLeanAccount` transactions under the rules of `c3fefb29` (test keys only).
+Run it with the patched EELS virtualenv and solc 0.8.30, as `frame/lean_account_run.py`:
 
-- `rust/src/lean_recovery.rs`: the `pqaa-lean` signer signs `PqaaLeanAccount`'s rotation digest, which does not
-  depend on the transaction hash. Its verifier addresses and frame layout are those of `c1f411a6`.
-- `rust/src/frame.rs` signs with keccak-256 over an RLP payload.
+```sh
+python frame/c3fefb29_builder.py build --out results/c3fefb29-builder     # plan.json, preload.json, devnet-1-pqaa.yaml
+python frame/c3fefb29_builder.py check --plan results/c3fefb29-builder/plan.json
+python frame/c3fefb29_builder.py send  --plan results/c3fefb29-builder/plan.json --rpc http://127.0.0.1:PORT
+```
 
-To send one of our transactions on this devnet, we would need to:
+The plan holds one account through its whole operational life. The transactions are sent in this order:
 
-1. build it under the `c3fefb29` rules: `frame/txid.py` computes that head's signature hash (`ssz_sig_hash_40`)
-   and checks it against the vectors;
-2. check that our verifier addresses and claim encoding still hold at that head.
+1. a transfer signed by operational key 1;
+2. a rotation to key 2, signed by the recovery key and sent and paid by a sponsor;
+3. a transfer signed by the old key 1, which must be refused;
+4. a transfer signed by key 2.
 
-Neither step is done.
+`devnet-1-pqaa.yaml` is Etan's recipe plus two lines: `network_id` and `additional_preloaded_contracts`. The second
+holds the account's code and storage, its sponsors and the recipient. Start the devnet with it in place of
+`devnet-1-treehash.yaml`, then run `send` against an execution client's RPC port. `send` checks three things for each
+transaction:
+
+- the outcome;
+- that the node returns our transaction hash;
+- the account's storage afterwards.
+
+It writes `devnet-run.json` next to the plan.
+
+**What `check` covers:** it uses neither `txid.py` nor `rules.py`. It decodes each transaction with #12845's own
+`tests.py` and hashes it with that PR's `frame_tx_hashes.py`, pinned in `frame/upstream/eip-8141-pr12845-c3fefb29/`.
+It then verifies every proof against that signature hash: leanSPHINCS with `py_lean_pq`, secp256k1 with EELS's
+recover. It also checks the frame rules that changed: explicit targets, no reserved flag bits, and `VERIFY` frames
+that target the sender.
+
+Then it breaks one thing at a time and requires the check to catch each. On a transfer and on the rotation, it breaks:
+
+- a proof bit;
+- a gas limit;
+- a target, made null;
+- `ELIDED_FLAG`, set;
+- the signature, made over master `c1f411a6`'s hash.
+
+The result, in `results/c3fefb29-builder/check.json`: 4/4 transactions and 10/10 controls.
+
+**Other checks run on 2026-12-20:**
+
+- **Whole case table:** all 99 frame transactions of `lean_account_run.py`'s case table, built with
+  `PQAA_RULES=c3fefb29`, have the transaction hash of the reference.
+- **Default build unchanged:** with the default `PQAA_RULES=c1f411a6`, that table (111 transactions) is byte-identical
+  to the one on main.
+- **Preload:** on a stock geth + nimbus devnet, the preload landed in genesis: code, storage, nonce, balances and
+  chain id 3151908.
+- **Reproducible:** two builds give byte-identical files.
+
+**Not yet tested:**
+
+- No client runs `c3fefb29`, so nothing has executed these transactions. Their gas limits are those of the
+  `c1f411a6` runs, and the intrinsic and floor are recalculated.
+- The payload hash comes from our `txid.py` alone: the reference module computes no transaction root.
+- `send` has not been run against a node.
+- The account code is unchanged. At `c3fefb29`, `FRAMEPARAM 0x00` is the target rather than the resolved target.
+  With explicit targets the two are equal. The verifier addresses (`0x81a1`, `0x81a3`) and the claim encoding have
+  not changed.

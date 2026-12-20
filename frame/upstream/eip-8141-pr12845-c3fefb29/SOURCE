@@ -1,0 +1,5 @@
+Verbatim from ethereum/EIPs PR #12845 at c3fefb29439e41d6c278ed60683b688477a14c8b (etan-status/EIPs), CC0:
+  assets/eip-8141/frame_tx_hashes.py
+  assets/eip-8141/tests.py
+frame/c3fefb29_builder.py uses them to check its transactions independently: tests.frame_transaction decodes the
+raw bytes and frame_tx_hashes computes the hashes, neither through frame/txid.py.
