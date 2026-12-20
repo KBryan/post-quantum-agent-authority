@@ -50,11 +50,11 @@ def lean_account_code(pk):
 
 
 def pricing(t):
-    """Intrinsic and floor of cb3cde07, from the frames alone."""
+    """Intrinsic and floor of cb3cde07 (or c3fefb29, whose floor counts 70 bytes per frame plus data), from the frames alone."""
     tokens = content = proof48 = value = 0
     for frame in t.frames:
         mode, _flags, target, _limits, val, data = frame
-        content += len(txid.rlp(frame))
+        content += rules.frame_bytes(frame)
         head = data
         if mode == txid.PROOF:
             end = txid.claim_length(data)

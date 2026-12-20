@@ -156,22 +156,7 @@ def check_ssz(vectors, rows):
             rows.append(row("SSZ-45", v["name"], field, want, got.get(field, "NOT COMPUTED")))
 
 
-def num(x) -> int:
-    return x if isinstance(x, int) else int.from_bytes(x, "big")
-
-
-def ssz_from_rlp(tx: RlpTx) -> SszTx:
-    """The SSZ object of an RLP transaction (#12845 @ 0bbcebe8, ssz_transaction)."""
-    frames, proofs = [], []
-    for mode, flags, target, limits, value, data in tx.frames:
-        if num(mode) == PROOF:
-            end = txid.claim_length(data)
-            proofs.append(data[end:])
-            data = data[:end] + len(data[end:]).to_bytes(4, "big")
-        assert len(target) == 20, "a frame's target is explicit in this revision"
-        frames.append((num(mode), num(flags), target, (num(limits[0]), num(limits[1])), num(value), data))
-    return SszTx(num(tx.chain_id), [num(k) for k in tx.nonce_keys], num(tx.nonce), tx.sender, frames,
-                 [num(f) for f in tx.fees], tx.blobs, proofs)
+num, ssz_from_rlp = txid.num, txid.ssz_of_rlp
 
 
 def payload_tx_hash(payload_root: bytes) -> bytes:

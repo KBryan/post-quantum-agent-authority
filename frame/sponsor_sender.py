@@ -56,7 +56,7 @@ class Profile:
         self.fees = [10**15, 2] if self.geth else [nz.MAX_FEE, nz.PRIO]
 
     def tx(self, nonce, sender, frames):
-        return (GethTx if self.geth else txid.RlpTx)(self.chain_id, [], nonce, sender, frames, self.fees, [])
+        return (GethTx if self.geth else txid.RlpTx)(self.chain_id, [], nonce, sender, rules.frames(frames, sender), self.fees, [])
 
     def sig_hash(self, t):
         return txid.keccak(t.signing_preimage()) if self.geth else rules.sig_hash_40(t)[:32]

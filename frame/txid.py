@@ -18,6 +18,7 @@ Profiles (docs/phase9-specification-matrix.md pins each one):
 
 Added after Phase 9, and not part of its matrix:
 
+  SSZ-45T   EIPs PR #12845 @ c3fefb29 (2026-12-20): see c3_sig_hash_40 below.
   RLP-M2    EIP-8141 master c1f411a6 (merged 2026-12-19). As RLP-M, but an elided proof frame has ELIDED_FLAG
             set and data = claim || u32be(len(proof)); transaction hash = sigHash32 (JSON-RPC); payload hash =
             keccak(0x06 || rlp(full payload)) (gossip).
@@ -366,6 +367,51 @@ def ssz_45_tx_hash(tx: SszTx, proofs_root=None) -> bytes:
 
 def ssz_45b_full_hash(tx: SszTx) -> bytes:
     return keccak(bytes([FRAME_TX_TYPE]) + tx.encode())
+
+
+# ----------------------------------------------------------------------------------------------
+# SSZ-45T: #12845 @ c3fefb29 (2026-12-20). RLP on the wire, as RLP-M2 but every target explicit (20 bytes) and no
+# ELIDED_FLAG; the hashes come from the SSZ tree of ssz_transaction(tx). Transaction hash = sigHash32 (JSON-RPC);
+# payload hash = txRoot[:32] (gossip); the floor counts 70 bytes per frame plus its data.
+
+def num(x) -> int:
+    return x if isinstance(x, int) else int.from_bytes(x, "big")
+
+
+def ssz_of_rlp(tx: RlpTx) -> SszTx:
+    """ssz_transaction(tx) of #12845 @ 0bbcebe8 and c3fefb29. Refuses an implicit target, which neither allows."""
+    frames, proofs = [], []
+    for mode, flags, target, limits, value, data in tx.frames:
+        if num(mode) == PROOF:
+            end = claim_length(data)
+            proofs.append(data[end:])
+            data = data[:end] + len(data[end:]).to_bytes(4, "big")
+        assert len(target) == 20, "a frame's target must be explicit"
+        frames.append((num(mode), num(flags), target, (num(limits[0]), num(limits[1])), num(value), data))
+    return SszTx(num(tx.chain_id), [num(k) for k in tx.nonce_keys], num(tx.nonce), tx.sender, frames,
+                 [num(f) for f in tx.fees], tx.blobs, proofs)
+
+
+def c3_explicit(frames, sender: bytes):
+    """Frames with each empty target replaced by the sender, as c3fefb29 requires (it has no null target)."""
+    return [[f[0], f[1], f[2] or sender, *f[3:]] for f in frames]
+
+
+def c3_sig_hash_40(tx: RlpTx) -> bytes:
+    return ssz_sig_hash_40(ssz_of_rlp(tx))
+
+
+def c3_tx_hash(tx: RlpTx) -> bytes:
+    return c3_sig_hash_40(tx)[:32]
+
+
+def c3_payload_hash(tx: RlpTx) -> bytes:
+    return ssz_of_rlp(tx).tx_root()[:32]
+
+
+def c3_floor_bytes(frame) -> int:
+    """Bytes the c3fefb29 floor counts for one frame: 70 for its other fields, plus its data."""
+    return 70 + len(frame[5])
 
 
 # ----------------------------------------------------------------------------------------------
