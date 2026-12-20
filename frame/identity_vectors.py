@@ -6,9 +6,13 @@ The vectors are pinned copies, with their sources, in frame/upstream/ (CC0, from
     eip-8141-pr12845-63e36f07-transaction-hash-vectors.json  PR #12845 head     -> profile SSZ-45
     eip-8141-pr12845-0bbcebe8-transaction-hash-vectors.json  PR #12845, 2026-12-19 -> profile SSZ-45R
     eip-8141-c1f411a6-transaction-hash-vectors.json   master c1f411a6, 2026-12-19  -> profile RLP-M2
+    eip-8141-pr12845-c3fefb29-transaction-hash-vectors.json  PR #12845, 2026-12-20 -> profile SSZ-45T
+    eip-8250-pr12845-c3fefb29-transaction-hash-vectors.json  PR #12845, 2026-12-20 -> profile SSZ-45T-8250
 SSZ-45R: RLP on the wire, the SSZ tree only for hashing, and a transaction hash over the payload root alone.
+SSZ-45T: as SSZ-45R, but the transaction hash is sigHash (SHAKE256/320 [:32]) and peers' payload hash is txRoot[:32].
+SSZ-45T-8250: the EIP-8250 vectors of the same head, under the same rules.
 RLP-M2: an elided proof frame carries ELIDED_FLAG, and the transaction hash is the 32-byte signature hash.
-Both run with --profile; the default is the three profiles of Phase 9.
+All run with --profile; the default is the three profiles of Phase 9.
 
 For RLP-M and RLP-74 each raw transaction is decoded and every hash recomputed. For SSZ-45 the
 scenarios of #12845's vectors.py are rebuilt here (no remerkleable: no release has the SHAKE256/320
@@ -38,6 +42,8 @@ FILES = {
     "SSZ-45": "eip-8141-pr12845-63e36f07-transaction-hash-vectors.json",
     "SSZ-45R": "eip-8141-pr12845-0bbcebe8-transaction-hash-vectors.json",
     "RLP-M2": "eip-8141-c1f411a6-transaction-hash-vectors.json",
+    "SSZ-45T": "eip-8141-pr12845-c3fefb29-transaction-hash-vectors.json",
+    "SSZ-45T-8250": "eip-8250-pr12845-c3fefb29-transaction-hash-vectors.json",
 }
 PHASE9 = ["RLP-M", "RLP-74", "SSZ-45"]
 
@@ -172,7 +178,13 @@ def payload_tx_hash(payload_root: bytes) -> bytes:
     return txid.keccak(bytes([txid.FRAME_TX_TYPE]) + payload_root)
 
 
-def check_ssz_rlp(vectors, rows):
+def check_ssz_rlp(vectors, rows, profile="SSZ-45R"):
+    """SSZ-45R (0bbcebe8), or with profile SSZ-45T* the hashes of c3fefb29: txHash = sigHash, payloadHash = txRoot[:32]."""
+    t = profile.startswith("SSZ-45T")
+
+    def tx_hash(payload_root, s40):
+        return s40[:32] if t else payload_tx_hash(payload_root)
+
     for v in vectors:
         raw = bytes.fromhex(v["rawTransaction"][2:])
         rtx = RlpTx.decode(raw)
@@ -181,7 +193,8 @@ def check_ssz_rlp(vectors, rows):
         got = {
             "rawTransaction": hx(rtx.encode()), "payloadRoot": hx(tx.payload_root()), "sigHash": hx(s40[:32]),
             "wideSigHash": hx(s40), "proofRoots": [hx(r) for r in tx.proof_roots()], "proofsRoot": hx(tx.proofs_root()),
-            "txRoot": hx(tx.tx_root()), "txHash": hx(payload_tx_hash(tx.payload_root())),
+            "txRoot": hx(tx.tx_root()), "txHash": hx(tx_hash(tx.payload_root(), s40)),
+            "signingPreimage": hx(txid.ssz_signing_preimage(tx)), "payloadHash": hx(tx.tx_root()[:32]),
             "resolvedClaims": [hx(txid.resolve_claim(f[5], s40)) for f in rtx.frames if num(f[0]) == PROOF],
         }
         for field, want in v.items():
@@ -193,10 +206,10 @@ def check_ssz_rlp(vectors, rows):
                 for f, w, g in (("signingPreimage", want["signingPreimage"], txid.ssz_signing_preimage(tx)),
                                 ("payloadRoot", v["payloadRoot"], pre[1:41]), ("wideSigHash", v["wideSigHash"], txid.shake320(pre)),
                                 ("proofsRoot", v["proofsRoot"], proofs_root), ("txRoot", v["txRoot"], txid.h(pre[1:41], proofs_root)),
-                                ("txHash", v["txHash"], payload_tx_hash(pre[1:41]))):
-                    rows.append(row("SSZ-45R", v["name"], f"partial.{f}", w, hx(g)))
+                                ("txHash", v["txHash"], tx_hash(pre[1:41], txid.shake320(pre)))):
+                    rows.append(row(profile, v["name"], f"partial.{f}", w, hx(g)))
             elif field != "name":
-                rows.append(row("SSZ-45R", v["name"], field, want, got.get(field, "NOT COMPUTED")))
+                rows.append(row(profile, v["name"], field, want, got.get(field, "NOT COMPUTED")))
 
 
 def check_rlp_m2(vectors, rows):
@@ -279,8 +292,8 @@ def main():
         vectors = json.loads((UP / FILES[profile]).read_text())
         if profile == "SSZ-45":
             check_ssz(vectors, rows)
-        elif profile == "SSZ-45R":
-            check_ssz_rlp(vectors, rows)
+        elif profile in ("SSZ-45R", "SSZ-45T", "SSZ-45T-8250"):
+            check_ssz_rlp(vectors, rows, profile)
         elif profile == "RLP-M2":
             check_rlp_m2(vectors, rows)
         else:
