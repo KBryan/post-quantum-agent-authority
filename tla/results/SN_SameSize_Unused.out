@@ -1,0 +1,98 @@
+TLC2 Version 2026.12.06.191047 (rev: 5073dc5)
+Running breadth-first search Model-Checking with fp 31 and seed -2181457195495955196 with 2 workers on 15 cores with 2731MB heap and 64MB offheap memory [pid: 4616] (Mac OS X 26.6.2 aarch64, Homebrew 17.0.21.1 64bit, MSBDiskFPSet, DiskStateQueue).
+Parsing file /Users/archimedes/Documents/GitHub/post-quantum-agent-authority/tla/StartNonce.tla
+Parsing file /private/var/folders/j2/1d889q1n46x2bn9n3htbj15m0000gn/T/tlc-8162999419601225052/Naturals.tla (jar:file:/Users/archimedes/Documents/GitHub/post-quantum-agent-authority/tla/tla2tools.jar!/tla2sany/StandardModules/Naturals.tla)
+Parsing file /private/var/folders/j2/1d889q1n46x2bn9n3htbj15m0000gn/T/tlc-8162999419601225052/FiniteSets.tla (jar:file:/Users/archimedes/Documents/GitHub/post-quantum-agent-authority/tla/tla2tools.jar!/tla2sany/StandardModules/FiniteSets.tla)
+Parsing file /private/var/folders/j2/1d889q1n46x2bn9n3htbj15m0000gn/T/tlc-8162999419601225052/Sequences.tla (jar:file:/Users/archimedes/Documents/GitHub/post-quantum-agent-authority/tla/tla2tools.jar!/tla2sany/StandardModules/Sequences.tla)
+Semantic processing of module Naturals
+Semantic processing of module Sequences
+Semantic processing of module FiniteSets
+Semantic processing of module StartNonce
+Linting of module StartNonce
+Starting... (2026-12-19 19:22:26)
+Implied-temporal checking--satisfiability problem has 1 branches.
+Computing initial states...
+Finished computing initial states: 1 distinct state generated at 2026-12-19 19:22:26.
+Error: Invariant NotExhausted is violated.
+Error: The behavior up to this point is:
+State 1: <Initial predicate>
+/\ final = FALSE
+/\ reorgs = 0
+/\ next = 0
+/\ signed = FALSE
+/\ s = 0
+/\ sigs = {}
+/\ landed = FALSE
+/\ landAt = 0
+/\ nonce = 0
+
+State 2: <Sign line 45, col 5 to line 47, col 69 of module StartNonce>
+/\ final = FALSE
+/\ reorgs = 0
+/\ next = 0
+/\ signed = TRUE
+/\ s = 0
+/\ sigs = {}
+/\ landed = FALSE
+/\ landAt = 0
+/\ nonce = 0
+
+State 3: <ThiefTakes line 50, col 5 to line 51, col 73 of module StartNonce>
+/\ final = FALSE
+/\ reorgs = 0
+/\ next = 0
+/\ signed = TRUE
+/\ s = 0
+/\ sigs = {}
+/\ landed = FALSE
+/\ landAt = 0
+/\ nonce = 1
+
+State 4: <ThiefTakes line 50, col 5 to line 51, col 73 of module StartNonce>
+/\ final = FALSE
+/\ reorgs = 0
+/\ next = 0
+/\ signed = TRUE
+/\ s = 0
+/\ sigs = {}
+/\ landed = FALSE
+/\ landAt = 0
+/\ nonce = 2
+
+State 5: <ThiefTakes line 50, col 5 to line 51, col 73 of module StartNonce>
+/\ final = FALSE
+/\ reorgs = 0
+/\ next = 0
+/\ signed = TRUE
+/\ s = 0
+/\ sigs = {}
+/\ landed = FALSE
+/\ landAt = 0
+/\ nonce = 3
+
+State 6: <ThiefTakes line 50, col 5 to line 51, col 73 of module StartNonce>
+/\ final = FALSE
+/\ reorgs = 0
+/\ next = 0
+/\ signed = TRUE
+/\ s = 0
+/\ sigs = {}
+/\ landed = FALSE
+/\ landAt = 0
+/\ nonce = 4
+
+State 7: <Land line 54, col 5 to line 55, col 64 of module StartNonce>
+/\ final = FALSE
+/\ reorgs = 0
+/\ next = 0
+/\ signed = TRUE
+/\ s = 0
+/\ sigs = {}
+/\ landed = TRUE
+/\ landAt = 4
+/\ nonce = 4
+
+122 states generated, 54 distinct states found, 15 states left on queue.
+The depth of the complete state graph search is 7.
+Finished in 00s at (2026-12-19 19:22:26)
+exit=12 wall=0s

@@ -1,0 +1,7 @@
+case,n0,account_nonce,expected,got,account_nonce_after,n0_after,ok
+n0 = nonce,7,7,included included,included included,9,7,True
+n0 = nonce + 1: locked,8,7,rejected rejected,rejected rejected,7,8,True
+n0 = nonce + 1: another recovery unlocks it,8,7,rejected included included,rejected included included,9,8,True
+thief took 2 nonces: two windows are skipped,5,7,rejected included,rejected included,8,5,True
+thief took 7 nonces: the last window,0,7,included,included,8,0,True
+thief took 8 nonces: nothing left,0,8,rejected rejected rejected,rejected rejected rejected,8,0,True

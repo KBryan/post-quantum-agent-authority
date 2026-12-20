@@ -324,6 +324,8 @@ Report: `docs/phase9-report.md`. All of these run without changing the files abo
   single frame type and two separate types. Results: `results/frame-layout-12845/`.
 - **`sponsor_sender.py`**, `geth/pqaa_sponsor_sender_test.go`: recovery of a drained account with the sponsor as the
   sender, on Nethermind and in go-ethereum #36447's pool. Test-only accounts. Results: `results/sponsor-sender/`.
+- **`eels_start_nonce.py`**: which `n0` such a rotation may install, on R's operational path (EELS `52ca492`). Results:
+  `results/eels-start-nonce.csv`; analysis in `docs/rotation-start-nonce.md`.
 - **`proof_replacement.py`**: the 25-case replacement matrix and the OTS-reuse experiment.
   Results: `results/phase9-identity/`.
 - **`phase9_verify_budget.py`, `phase9_limit_search.py`, `phase9_limit_gas.py`**: admission at

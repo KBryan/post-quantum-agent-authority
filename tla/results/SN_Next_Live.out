@@ -1,0 +1,71 @@
+TLC2 Version 2026.12.06.191047 (rev: 5073dc5)
+Running breadth-first search Model-Checking with fp 125 and seed -806346848632710461 with 2 workers on 15 cores with 2731MB heap and 64MB offheap memory [pid: 4574] (Mac OS X 26.6.2 aarch64, Homebrew 17.0.21.1 64bit, MSBDiskFPSet, DiskStateQueue).
+Parsing file /Users/archimedes/Documents/GitHub/post-quantum-agent-authority/tla/StartNonce.tla
+Parsing file /private/var/folders/j2/1d889q1n46x2bn9n3htbj15m0000gn/T/tlc-4689682686357441845/Naturals.tla (jar:file:/Users/archimedes/Documents/GitHub/post-quantum-agent-authority/tla/tla2tools.jar!/tla2sany/StandardModules/Naturals.tla)
+Parsing file /private/var/folders/j2/1d889q1n46x2bn9n3htbj15m0000gn/T/tlc-4689682686357441845/FiniteSets.tla (jar:file:/Users/archimedes/Documents/GitHub/post-quantum-agent-authority/tla/tla2tools.jar!/tla2sany/StandardModules/FiniteSets.tla)
+Parsing file /private/var/folders/j2/1d889q1n46x2bn9n3htbj15m0000gn/T/tlc-4689682686357441845/Sequences.tla (jar:file:/Users/archimedes/Documents/GitHub/post-quantum-agent-authority/tla/tla2tools.jar!/tla2sany/StandardModules/Sequences.tla)
+Semantic processing of module Naturals
+Semantic processing of module Sequences
+Semantic processing of module FiniteSets
+Semantic processing of module StartNonce
+Linting of module StartNonce
+Starting... (2026-12-19 19:22:25)
+Implied-temporal checking--satisfiability problem has 1 branches.
+Computing initial states...
+Finished computing initial states: 1 distinct state generated at 2026-12-19 19:22:25.
+Progress(4) at 2026-12-19 19:22:25: 4 states generated, 4 distinct states found, 0 states left on queue.
+Checking temporal properties for the complete state space with 4 total distinct states at (2026-12-19 19:22:25)
+Error: Temporal property Usable was violated.
+
+Error: The following behavior constitutes a counter-example:
+
+State 1: <Initial predicate>
+/\ final = FALSE
+/\ reorgs = 0
+/\ next = 0
+/\ signed = FALSE
+/\ s = 0
+/\ sigs = {}
+/\ landed = FALSE
+/\ landAt = 0
+/\ nonce = 2
+
+State 2: <Sign line 45, col 5 to line 47, col 69 of module StartNonce>
+/\ final = FALSE
+/\ reorgs = 0
+/\ next = 0
+/\ signed = TRUE
+/\ s = 3
+/\ sigs = {}
+/\ landed = FALSE
+/\ landAt = 0
+/\ nonce = 2
+
+State 3: <Land line 54, col 5 to line 55, col 64 of module StartNonce>
+/\ final = FALSE
+/\ reorgs = 0
+/\ next = 0
+/\ signed = TRUE
+/\ s = 3
+/\ sigs = {}
+/\ landed = TRUE
+/\ landAt = 2
+/\ nonce = 2
+
+State 4: <Finalize line 58, col 5 to line 59, col 73 of module StartNonce>
+/\ final = TRUE
+/\ reorgs = 0
+/\ next = 0
+/\ signed = TRUE
+/\ s = 3
+/\ sigs = {}
+/\ landed = TRUE
+/\ landAt = 2
+/\ nonce = 2
+
+State 5: Stuttering
+Finished checking temporal properties in 00s at 2026-12-19 19:22:25
+4 states generated, 4 distinct states found, 0 states left on queue.
+The depth of the complete state graph search is 4.
+Finished in 00s at (2026-12-19 19:22:25)
+exit=13 wall=0s

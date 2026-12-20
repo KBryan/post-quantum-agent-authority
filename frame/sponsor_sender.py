@@ -32,7 +32,7 @@ import txid  # noqa: E402
 
 BY_TX, BY_DIGEST = (txid.keccak(f"{n}(bytes32,bytes32,uint256)".encode())[:4] for n in ("rotateByTx", "rotateByDigest"))
 TAG = txid.keccak(b"PQAA test: RecoveryFixtureS rotateByDigest")
-ACCOUNT_NONCE, N0 = 7, 8
+ACCOUNT_NONCE = N0 = 7  # the sponsor's transaction does not use the account's nonce: see docs/rotation-start-nonce.md
 LEAN_LIMIT, SECP_LIMIT, ACCOUNT_VERIFY, SPONSOR_VERIFY = 21_300, 3_100, 1_500, 3_000
 ROTATE_EXEC, ROTATE_STATE = 110_000, 3 * 97_920  # three new slots: n0, the counter, the retired tree
 BAL = 10**18
