@@ -442,7 +442,7 @@ No claim is [PROOF]. Details are in [assurance-ledger.md](assurance-ledger.md).
   activation cannot read them unconditionally", and code that authorises on `TXPARAM(0x01)`
   without binding the canonical signature hash can be replayed under other key sets after it.
   [stateful-signer-security.md](stateful-signer-security.md) §2.1 asks the authors this
-  ([feedback-brief.md](feedback-brief.md) §7, question 2).
+  ([feedback-brief.md](feedback-brief.md) §7, question 3).
 - *Threat, proof frames*: an LMS contract verifier in a proof frame is pure and cannot read the
   nonce. The range check has to move to the account's `VERIFY` code, which can only test claims
   (`HASCLAIM`). Leaving it out removes the T12 mitigation.

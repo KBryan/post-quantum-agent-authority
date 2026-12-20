@@ -22,7 +22,7 @@ so a different limit is a different message and costs a new leaf.
 The output is a Yul account, a Python reference encoder, an EELS harness with positive and
 negative cases and a measurement of per-signature validation prefixes under A and B, a small TLA+
 extension, an optional geth admission run, and docs. It answers, with evidence, the brief's
-question 3 and #204's stuck-account case for proof frames.
+question 4 and #204's stuck-account case for proof frames.
 
 ## User Story
 
@@ -121,7 +121,7 @@ Use these files to implement the feature:
   for byte.
 - `tla/FrameSigner.tla`, `tla/gen_frame.py`, `tla/run.sh`, `tla/README.md` §8: the strategy B model
   (`Msg`, `Admissible`, `Authentic`), config generator and runner.
-- `docs/feedback-brief.md` §7 Q3, `docs/stateful-signer-security.md` §7, `docs/post-204-notes.md`
+- `docs/feedback-brief.md` §7 Q4, `docs/stateful-signer-security.md` §7, `docs/post-204-notes.md`
   §3, `docs/assurance-ledger.md`, `docs/threat-model.md` T16: docs to update with the result.
 
 ### New Files
@@ -338,13 +338,13 @@ IMPORTANT: Execute every step in order, top to bottom.
 ### 11. Docs
 - `frame/STRATEGY_B.md`: a "v3, proof frames" section (table, left-out fields and why, the
   proof-frame rule, evidence, cost); `frame/README.md`: results summary and reproduce lines.
-- `docs/feedback-brief.md` §7 Q3: describe what was built and the measured result; §5.2/§5.4
+- `docs/feedback-brief.md` §7 Q4: describe what was built and the measured result; §5.2/§5.4
   status. `docs/post-204-notes.md` §3: strategy B is now on proof frames (or not, with why).
   `docs/stateful-signer-security.md` §7 and `docs/assurance-ledger.md` (AP7 row): new evidence with
   classes. Every number with its source commit and evidence class ([TEST], [MC], [ARITH], [PAPER]).
 
 - **Done 2026-12-14 (ticket 6).** `frame/STRATEGY_B.md` "Version 3", `frame/README.md` (results and
-  reproduce lines), `docs/feedback-brief.md` (§2, §3, §5.2, §5.4, Q3, Q4), `docs/post-204-notes.md`
+  reproduce lines), `docs/feedback-brief.md` (§2, §3, §5.2, §5.4, and what are now Q4 and Q1), `docs/post-204-notes.md`
   (§3, §4 update, new §6 on post #206), `docs/stateful-signer-security.md` §7 and the AP7 row of
   `docs/assurance-ledger.md`.
 
@@ -421,7 +421,7 @@ IMPORTANT: Execute every step in order, top to bottom.
 - **AC6**: Strategy A's proof-frame CSVs reproduce byte for byte on the pinned EELS, and `forge fmt
   --check`, `forge test --no-match-contract GasBench`, `cargo fmt --check` and `cargo test --release`
   pass. Not met by any diff or failure.
-- **AC7**: `frame/STRATEGY_B.md`, `frame/README.md`, `docs/feedback-brief.md` Q3,
+- **AC7**: `frame/STRATEGY_B.md`, `frame/README.md`, `docs/feedback-brief.md` Q4,
   `docs/post-204-notes.md` §3 and the ledger state the result with source commits and evidence
   classes; the geth run is either recorded in `frame/results/geth-proof-b/` or its blocker is.
   Not met if any changed number lacks a commit or class.
@@ -454,7 +454,7 @@ one external integration (geth, optional). No migration.
 | 3 | Measure exact-declared prefixes under strategy B against A | feature | Step 8: `eels-proof-b-prefix.csv` and results README | python | 1 | 2 | AC4 |
 | 4 | Model a proof limit left out of the strategy B digest | feature | Step 9: `FrameSigner.tla` field and constants, three configs, re-run of existing B configs | docs | 2 | — | AC5 |
 | 5 | Run exact-declared strategy B transactions on geth | chore | Step 10: geth admission at the 100k boundary, or the recorded blocker | devops | 3 | 3 | AC7 |
-| 6 | Document strategy B on proof frames | chore | Steps 11–12: STRATEGY_B v3, frame README, brief Q3, 204 notes, ledger; validation run | docs | 2 | 3, 4 | AC6, AC7 |
+| 6 | Document strategy B on proof frames | chore | Steps 11–12: STRATEGY_B v3, frame README, brief Q4, 204 notes, ledger; validation run | docs | 2 | 3, 4 | AC6, AC7 |
 
 ## Notes
 
