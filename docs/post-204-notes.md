@@ -45,7 +45,7 @@ Under EIP-8250 [SPEC, EIP-8250 @ `8f987970`]:
 
 So #204's scheme and PQAA's are incompatible as written:
 - PQAA's plan is the first option: refuse any non-empty `nonce_keys` (`TXPARAM(0x0D) == 0`;
-  `docs/feedback-brief.md` §7 Q2, `docs/threat-model.md` T16). Such an account refuses every #204
+  `docs/feedback-brief.md` §7 Q3, `docs/threat-model.md` T16). Such an account refuses every #204
   transaction.
 - Without that refusal, the window degenerates. With `n = MAX_NONCE_SEQ = 2^64 − 1` for every
   transaction, the window `[K·n, K·n + K)` is the same for all of them and holds no leaf index

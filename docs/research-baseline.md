@@ -367,11 +367,11 @@ independent of proof bytes (head `74a131cd`, draft). Merged outside EIP-8141: #1
 
 Still open: #12644 (`MAX_VERIFY_GAS` 100,000 → 300,000). Also open: #12845 (standard SSZ with SHA-256 tree hashes, since PR commit `7a7ed504`; Keccak-256 before it for the transaction and receipt; `Commit_A` under it is described in `authority-properties.md` §8, SPEC only) and #12882 (verifier-defined claims, resubmitting #12867).
 
-EELS: `eips/bogota/eip-8141` is still at `52ca4927`. The default branch `forks/bogota` implements proof frames (`d62ed50`, 2026-12-04; `PROOF` became mode 3 at `46827ec`, 2026-12-07) and is at `05a99ac9` as of this update. Nothing in this repository has run on it. The frame accounts read signature-list entries, so they do not run on `7188434f` or later as written (`feedback-brief.md` §2).
+EELS: `eips/bogota/eip-8141` is still at `52ca4927`. The default branch `forks/bogota` implements proof frames (`d62ed50`, 2026-12-04; `PROOF` became mode 3 at `46827ec`, 2026-12-07) and is at `05a99ac9` as of this update. Nothing in this repository has run on it. The frame accounts read signature-list entries, so they do not run on `7188434f` or later as written (`feedback-brief.md` Appendix A).
 
 Historical and adjacent work is pinned in `specs/specs-historical.md` (46 sources). Three are directly relevant and are cited nowhere in the repository:
 
-- **EIP-8310**, "Post-Quantum Keystore for Stateful Keys" (Draft): XMSS keystore state management and stale-state rollback (cited since 2026-12-13 in `stateful-signer-security.md` §2.2 and `feedback-brief.md`, appendix);
+- **EIP-8310**, "Post-Quantum Keystore for Stateful Keys" (Draft): XMSS keystore state management and stale-state rollback (cited since 2026-12-13 in `stateful-signer-security.md` §2.2 and `feedback-brief.md`, Appendix B);
 - **ERC-8443**, "Quantum Bridge Shield" (Draft): LMS on the EVM, recording consumed leaves on-chain;
 - **McGrew et al.**, "State Management for Hash-Based Signatures" (IACR ePrint 2016/357).
 
