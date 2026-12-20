@@ -1,6 +1,7 @@
 # Design: a leanSPHINCS account whose rotation a sponsor can send
 
-**Design only, for approval.** Nothing is implemented. Written 2026-12-19. The owner chose leanSPHINCS for both keys; the
+**Built and tested 2026-12-20:** see [the results](../frame/results/lean-account/README.md). Research only, not audited. The signer (§4) is
+not built. Written 2026-12-19 as a design; the owner approved it with the decisions in §9. The owner chose leanSPHINCS for both keys; the
 version with an LMS operational key is [kept as an alternative](sponsor-sent-rotation-lms-alternative.md). It builds on
 [the sponsor-sender test](../frame/results/sponsor-sender/README.md).
 
@@ -63,7 +64,7 @@ Any caller, in any frame that can write, with no value. It:
    ```
 
 3. requires `HASCLAIM` for the recovery verifier, the recovery key and the message `Drot`;
-4. checks the new key: `k` from 32 to 64, bytes after `k` zero, key not all zero, verifier not zero, and not the recovery key;
+4. checks the new key: `k` from 32 to 64, bytes after `k` zero, key not all zero, verifier a nonzero address, and not the recovery key;
 5. writes slots 0 to 2 with `epoch + 1`, and emits `Rotated(epoch + 1, verifier, k, key)`.
 
 It makes no calls, so it cannot be re-entered.
@@ -91,7 +92,9 @@ It makes no calls, so it cannot be re-entered.
 - **It checks that the new key signs** and that the verifier accepts the result, before installing it.
 - **It counts signatures** per key and warns well before the limit. With several devices, each gets a share of the limit. A lost
   count is a risk to manage, not the immediate break it is with LMS.
-- **No finality rule.** Using the new key before the rotation is final risks a rejected transaction, not the key.
+- **Signing again after a deadline.** An unused signature is dead only once a **final** block is past its deadline. A reorg can bring back
+  an earlier block, where it still works [MC, `tla/README.md` §26].
+- **No finality rule for the new key.** Using the new key before the rotation is final risks a rejected transaction, not the key.
 
 We have no vetted signer. The Python package and go-ethereum's code are enough for tests only. The Rust signer stays LMS.
 
@@ -113,7 +116,10 @@ A break of leanSPHINCS, or of how clients verify it, exposes the operational and
 - **The owner needs a sponsor:** any account with a little ETH, even when this one has funds.
 - **Losing the recovery key,** or having it stolen.
 
-## 7. Cost [ARITH, not measured]
+## 7. Cost
+
+**Measured on EELS and Nethermind 2026-12-20 [TEST]:** transfer **289,608**, rotation **309,688**, or **407,608** when it fills slot 1 for
+the first time. The estimates made before [ARITH]:
 
 | | Estimate | Basis |
 |---|---|---|
@@ -125,7 +131,9 @@ A break of leanSPHINCS, or of how clients verify it, exposes the operational and
 - **Validation gas:** about 27,400 declared for the rotation, as measured. The operational path needs 21,300 for the proof
   and three storage reads, well under 100,000.
 
-## 8. Plan, if approved
+## 8. Plan
+
+**All six steps were done by 2026-12-20.** The plan as approved:
 
 1. **Model.** A small TLA+ module: two signed rotations, replays, a deadline, and a thief with the operational key. Controls: no
    `epoch`, the current key in place of `epoch`, no deadline, and rotation by the operational key.
@@ -145,7 +153,9 @@ The signer is separate work, after a vetted leanSPHINCS implementation exists.
 **Risks:** #12991 is a draft. `HASCLAIM` and the signature hash have changed this month. leanSPHINCS may change after its audit. `Drot`
 depends on none of these, but the verifier's key and message formats do.
 
-## 9. Decisions for the owner
+## 9. Decisions
+
+**Taken 2026-12-20, as recommended:** a deadline, leanSPHINCS for recovery, and plain ETH accepted. The options as they were put:
 
 1. **A deadline on a signed rotation.** Recommended. An unused signature then expires, and the owner signs again if inclusion takes
    longer.

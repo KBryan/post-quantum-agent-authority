@@ -331,6 +331,9 @@ Report: `docs/phase9-report.md`. All of these run without changing the files abo
   single frame type and two separate types. Results: `results/frame-layout-12845/`.
 - **`sponsor_sender.py`**, `geth/pqaa_sponsor_sender_test.go`: recovery of a drained account with the sponsor as the
   sender, on Nethermind and in go-ethereum #36447's pool. Test-only accounts. Results: `results/sponsor-sender/`.
+- **`yul/PqaaLeanAccount.yul`** (body in `lean_account.yul`), `lean_account.py` (reference), `lean_account_run.py`,
+  `geth/pqaa_lean_account_test.go`: an account whose operational key any sender can rotate with the recovery key's
+  signature, on EELS, Nethermind and go-ethereum #36447's pool. Results: `results/lean-account/`.
 - **`eels_start_nonce.py`**: which `n0` such a rotation may install, on R's operational path (EELS `52ca492`). Results:
   `results/eels-start-nonce.csv`; analysis in `docs/rotation-start-nonce.md`.
 - **`proof_replacement.py`**: the replacement matrix (24 cases, 26 at `c1f411a6`) and the OTS-reuse experiment.

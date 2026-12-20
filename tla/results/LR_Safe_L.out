@@ -1,0 +1,25 @@
+TLC2 Version 2026.12.06.191047 (rev: 5073dc5)
+Running breadth-first search Model-Checking with fp 75 and seed 7943070031538150587 with 2 workers on 8 cores with 2731MB heap and 64MB offheap memory [pid: 271] (Linux 7.2.12-orbstack-00394-gbecdd6130068 aarch64, Eclipse Adoptium 17.0.21.1 64bit, MSBDiskFPSet, DiskStateQueue).
+Parsing file /w/LeanRotation.tla
+Parsing file /tmp/tlc-8473077848261926472/Naturals.tla (jar:file:/w/tla2tools.jar!/tla2sany/StandardModules/Naturals.tla)
+Parsing file /tmp/tlc-8473077848261926472/Sequences.tla (jar:file:/w/tla2tools.jar!/tla2sany/StandardModules/Sequences.tla)
+Parsing file /tmp/tlc-8473077848261926472/FiniteSets.tla (jar:file:/w/tla2tools.jar!/tla2sany/StandardModules/FiniteSets.tla)
+Semantic processing of module Naturals
+Semantic processing of module Sequences
+Semantic processing of module FiniteSets
+Semantic processing of module LeanRotation
+Linting of module LeanRotation
+Starting... (2026-12-20 13:49:17)
+Computing initial states...
+Finished computing initial states: 1 distinct state generated at 2026-12-20 13:49:17.
+Progress(18) at 2026-12-20 13:49:20: 1,376,270 states generated (1,376,270 s/min), 695,286 distinct states found (695,286 ds/min), 302,335 states left on queue.
+Model checking completed. No error has been found.
+  Estimates of the probability that TLC did not check all reachable states
+  because two distinct states had the same fingerprint:
+  calculated (optimistic):  val = 8.8E-6
+  based on the actual fingerprints:  val = 1.1E-6
+25612731 states generated, 14267444 distinct states found, 0 states left on queue.
+The depth of the complete state graph search is 35.
+The average outdegree of the complete state graph is 1 (minimum is 0, the maximum 8 and the 95th percentile is 3).
+Finished in 53s at (2026-12-20 13:50:10)
+exit=0 wall=53s

@@ -1,0 +1,490 @@
+{
+ "client": "go-ethereum #36447 @ 52f72c8db8fb",
+ "max_verify_gas": 100000,
+ "transactions": [
+  {
+   "label": "transfer",
+   "step": 0,
+   "what": "transfer",
+   "expect": "ok",
+   "got": "ok",
+   "pool": "admitted",
+   "prefix_gas": 29300,
+   "tx_gas": 568464,
+   "frame_gas": [
+    21300,
+    6760,
+    3000
+   ],
+   "ok": true
+  },
+  {
+   "label": "rotation sent by a sponsor",
+   "step": 0,
+   "what": "rotate",
+   "expect": "ok",
+   "got": "ok",
+   "pool": "admitted",
+   "prefix_gas": 27400,
+   "tx_gas": 405856,
+   "frame_gas": [
+    21300,
+    3100,
+    100,
+    12453
+   ],
+   "ok": true
+  },
+  {
+   "label": "rotation sent by a sponsor",
+   "step": 1,
+   "what": "transfer",
+   "expect": "refused",
+   "got": "refused",
+   "pool": "not asked",
+   "prefix_gas": 0,
+   "tx_gas": 0,
+   "frame_gas": null,
+   "execution_error": "invalid frame execution: VERIFY frame failed",
+   "ok": true
+  },
+  {
+   "label": "rotation sent by a sponsor",
+   "step": 2,
+   "what": "transfer",
+   "expect": "ok",
+   "got": "ok",
+   "pool": "not asked",
+   "prefix_gas": 0,
+   "tx_gas": 568464,
+   "frame_gas": [
+    21300,
+    6760,
+    3000
+   ],
+   "ok": true
+  },
+  {
+   "label": "theft: the thief takes nonces after the rotation is signed",
+   "step": 0,
+   "what": "thief's transfer",
+   "expect": "ok",
+   "got": "ok",
+   "pool": "admitted",
+   "prefix_gas": 29300,
+   "tx_gas": 568464,
+   "frame_gas": [
+    21300,
+    6760,
+    3000
+   ],
+   "ok": true
+  },
+  {
+   "label": "theft: the thief takes nonces after the rotation is signed",
+   "step": 1,
+   "what": "thief's transfer",
+   "expect": "ok",
+   "got": "ok",
+   "pool": "not asked",
+   "prefix_gas": 0,
+   "tx_gas": 384864,
+   "frame_gas": [
+    21300,
+    6760,
+    3000
+   ],
+   "ok": true
+  },
+  {
+   "label": "theft: the thief takes nonces after the rotation is signed",
+   "step": 2,
+   "what": "thief's transfer",
+   "expect": "ok",
+   "got": "ok",
+   "pool": "not asked",
+   "prefix_gas": 0,
+   "tx_gas": 384864,
+   "frame_gas": [
+    21300,
+    6760,
+    3000
+   ],
+   "ok": true
+  },
+  {
+   "label": "theft: the thief takes nonces after the rotation is signed",
+   "step": 3,
+   "what": "rotate",
+   "expect": "ok",
+   "got": "ok",
+   "pool": "not asked",
+   "prefix_gas": 0,
+   "tx_gas": 405856,
+   "frame_gas": [
+    21300,
+    3100,
+    100,
+    32453
+   ],
+   "ok": true
+  },
+  {
+   "label": "theft: the thief takes nonces after the rotation is signed",
+   "step": 4,
+   "what": "thief's transfer",
+   "expect": "refused",
+   "got": "refused",
+   "pool": "not asked",
+   "prefix_gas": 0,
+   "tx_gas": 0,
+   "frame_gas": null,
+   "execution_error": "invalid frame execution: VERIFY frame failed",
+   "ok": true
+  },
+  {
+   "label": "theft: the thief takes nonces after the rotation is signed",
+   "step": 5,
+   "what": "transfer",
+   "expect": "ok",
+   "got": "ok",
+   "pool": "not asked",
+   "prefix_gas": 0,
+   "tx_gas": 384864,
+   "frame_gas": [
+    21300,
+    6760,
+    3000
+   ],
+   "ok": true
+  },
+  {
+   "label": "drained account: rotation by a sponsor",
+   "step": 0,
+   "what": "rotate",
+   "expect": "ok",
+   "got": "ok",
+   "pool": "admitted",
+   "prefix_gas": 27400,
+   "tx_gas": 405856,
+   "frame_gas": [
+    21300,
+    3100,
+    100,
+    12453
+   ],
+   "ok": true
+  },
+  {
+   "label": "rotation through another contract",
+   "step": 0,
+   "what": "rotate",
+   "expect": "ok",
+   "got": "ok",
+   "pool": "admitted",
+   "prefix_gas": 27400,
+   "tx_gas": 407136,
+   "frame_gas": [
+    21300,
+    3100,
+    100,
+    15550
+   ],
+   "ok": true
+  },
+  {
+   "label": "rotation sent by the account itself",
+   "step": 0,
+   "what": "rotate",
+   "expect": "ok",
+   "got": "ok",
+   "pool": "admitted",
+   "prefix_gas": 50600,
+   "tx_gas": 765472,
+   "frame_gas": [
+    21300,
+    21300,
+    6760,
+    3553
+   ],
+   "ok": true
+  },
+  {
+   "label": "rotation sent by the account itself",
+   "step": 1,
+   "what": "transfer",
+   "expect": "ok",
+   "got": "ok",
+   "pool": "not asked",
+   "prefix_gas": 0,
+   "tx_gas": 568464,
+   "frame_gas": [
+    21300,
+    6760,
+    3000
+   ],
+   "ok": true
+  },
+  {
+   "label": "the same signature twice",
+   "step": 0,
+   "what": "rotate",
+   "expect": "ok",
+   "got": "ok",
+   "pool": "admitted",
+   "prefix_gas": 27400,
+   "tx_gas": 405856,
+   "frame_gas": [
+    21300,
+    3100,
+    100,
+    12453
+   ],
+   "ok": true
+  },
+  {
+   "label": "the same signature twice",
+   "step": 1,
+   "what": "the same signature",
+   "expect": "reverted",
+   "got": "reverted",
+   "pool": "not asked",
+   "prefix_gas": 0,
+   "tx_gas": 405856,
+   "frame_gas": [
+    21300,
+    3100,
+    100,
+    5923
+   ],
+   "ok": true
+  },
+  {
+   "label": "the same signature twice [mutant]",
+   "step": 0,
+   "what": "rotate",
+   "expect": "ok",
+   "got": "ok",
+   "pool": "admitted",
+   "prefix_gas": 27400,
+   "tx_gas": 405856,
+   "frame_gas": [
+    21300,
+    3100,
+    100,
+    12452
+   ],
+   "ok": true
+  },
+  {
+   "label": "the same signature twice [mutant]",
+   "step": 1,
+   "what": "the same signature",
+   "expect": "ok",
+   "got": "ok",
+   "pool": "not asked",
+   "prefix_gas": 0,
+   "tx_gas": 405856,
+   "frame_gas": [
+    21300,
+    3100,
+    100,
+    22452
+   ],
+   "ok": true
+  },
+  {
+   "label": "the sponsor changes the key's first word",
+   "step": 0,
+   "what": "rotate",
+   "expect": "reverted",
+   "got": "reverted",
+   "pool": "admitted",
+   "prefix_gas": 27400,
+   "tx_gas": 405856,
+   "frame_gas": [
+    21300,
+    3100,
+    100,
+    5923
+   ],
+   "ok": true
+  },
+  {
+   "label": "the sponsor changes the key's first word [mutant]",
+   "step": 0,
+   "what": "rotate",
+   "expect": "ok",
+   "got": "ok",
+   "pool": "admitted",
+   "prefix_gas": 27400,
+   "tx_gas": 405856,
+   "frame_gas": [
+    21300,
+    3100,
+    100,
+    12452
+   ],
+   "ok": true
+  },
+  {
+   "label": "signed for another account",
+   "step": 0,
+   "what": "rotate",
+   "expect": "reverted",
+   "got": "reverted",
+   "pool": "admitted",
+   "prefix_gas": 27400,
+   "tx_gas": 405856,
+   "frame_gas": [
+    21300,
+    3100,
+    100,
+    5923
+   ],
+   "ok": true
+  },
+  {
+   "label": "signed for another account [mutant]",
+   "step": 0,
+   "what": "rotate",
+   "expect": "ok",
+   "got": "ok",
+   "pool": "admitted",
+   "prefix_gas": 27400,
+   "tx_gas": 405856,
+   "frame_gas": [
+    21300,
+    3100,
+    100,
+    12453
+   ],
+   "ok": true
+  },
+  {
+   "label": "signed by the operational key",
+   "step": 0,
+   "what": "rotate",
+   "expect": "reverted",
+   "got": "reverted",
+   "pool": "admitted",
+   "prefix_gas": 27400,
+   "tx_gas": 405856,
+   "frame_gas": [
+    21300,
+    3100,
+    100,
+    5923
+   ],
+   "ok": true
+  },
+  {
+   "label": "signed by the operational key [mutant]",
+   "step": 0,
+   "what": "rotate",
+   "expect": "ok",
+   "got": "ok",
+   "pool": "admitted",
+   "prefix_gas": 27400,
+   "tx_gas": 405856,
+   "frame_gas": [
+    21300,
+    3100,
+    100,
+    12711
+   ],
+   "ok": true
+  },
+  {
+   "label": "no recovery proof",
+   "step": 0,
+   "what": "rotate",
+   "expect": "reverted",
+   "got": "reverted",
+   "pool": "admitted",
+   "prefix_gas": 6100,
+   "tx_gas": 35872,
+   "frame_gas": [
+    3100,
+    100,
+    5923
+   ],
+   "ok": true
+  },
+  {
+   "label": "no recovery proof [mutant]",
+   "step": 0,
+   "what": "rotate",
+   "expect": "ok",
+   "got": "ok",
+   "pool": "admitted",
+   "prefix_gas": 6100,
+   "tx_gas": 35872,
+   "frame_gas": [
+    3100,
+    100,
+    12306
+   ],
+   "ok": true
+  },
+  {
+   "label": "a stranger's key in VERIFY",
+   "step": 0,
+   "what": "transfer",
+   "expect": "refused",
+   "got": "refused",
+   "pool": "invalid frame execution: VERIFY frame failed (validation code executed)",
+   "prefix_gas": 29300,
+   "tx_gas": 0,
+   "frame_gas": null,
+   "execution_error": "invalid frame execution: VERIFY frame failed",
+   "ok": true
+  },
+  {
+   "label": "a stranger's key in VERIFY [mutant]",
+   "step": 0,
+   "what": "transfer",
+   "expect": "ok",
+   "got": "ok",
+   "pool": "admitted",
+   "prefix_gas": 29300,
+   "tx_gas": 568464,
+   "frame_gas": [
+    21300,
+    6746,
+    3000
+   ],
+   "ok": true
+  },
+  {
+   "label": "a corrupt recovery proof",
+   "step": 0,
+   "what": "rotate",
+   "expect": "refused",
+   "got": "refused",
+   "pool": "invalid frame transaction payload: invalid frame execution: proof frame 0 claim does not hold",
+   "prefix_gas": 27400,
+   "tx_gas": 0,
+   "frame_gas": null,
+   "execution_error": "invalid frame execution: proof frame claim does not hold",
+   "ok": true
+  },
+  {
+   "label": "a sponsor sends the rotation [mutant]",
+   "step": 0,
+   "what": "rotate",
+   "expect": "reverted",
+   "got": "reverted",
+   "pool": "admitted",
+   "prefix_gas": 27400,
+   "tx_gas": 405856,
+   "frame_gas": [
+    21300,
+    3100,
+    100,
+    3066
+   ],
+   "ok": true
+  }
+ ]
+}
