@@ -1,0 +1,1015 @@
+{
+ "client": "EELS #4209 @ 23830a199 + frame/eels-patches/ with eels-4209-eip8209.patch",
+ "base_fee": 7,
+ "escrow": 8000000,
+ "scenarios": [
+  {
+   "rule": "eip8209",
+   "label": "a call that needs no proof",
+   "ok": true,
+   "steps": [
+    {
+     "block": 1,
+     "what": "commit",
+     "expect": "ok",
+     "ok": true,
+     "bytes": 283,
+     "got": "ok",
+     "gas": 23128,
+     "frame_gas": [
+      3100,
+      100,
+      0
+     ]
+    },
+    {
+     "block": 2,
+     "what": "reveal",
+     "expect": "ok",
+     "ok": true,
+     "bytes": 113,
+     "got": "ok",
+     "gas": 342692,
+     "frame_gas": [
+      39317
+     ]
+    },
+    {
+     "block": 2,
+     "what": "check: CALLER and ORIGIN are ENTRY_POINT, not the account",
+     "ok": true
+    }
+   ]
+  },
+  {
+   "rule": "eip8209",
+   "label": "rotation, with its proof",
+   "ok": true,
+   "steps": [
+    {
+     "block": 1,
+     "what": "commit",
+     "expect": "ok",
+     "ok": true,
+     "bytes": 283,
+     "got": "ok",
+     "gas": 23128,
+     "frame_gas": [
+      3100,
+      100,
+      0
+     ]
+    },
+    {
+     "block": 2,
+     "what": "reveal with a PROOF frame",
+     "expect": "refused",
+     "ok": true,
+     "bytes": 5998,
+     "got": "refused",
+     "error": "[TransactionException.TYPE_6_INVALID_FRAME_FORMAT] Failed transaction: InvalidFrameError('reveal mixed with other frame modes')"
+    },
+    {
+     "block": 2,
+     "what": "check: the account holds key A at epoch 1",
+     "ok": true
+    }
+   ]
+  },
+  {
+   "rule": "eip8209",
+   "label": "rotation, without its proof",
+   "ok": true,
+   "steps": [
+    {
+     "block": 1,
+     "what": "commit",
+     "expect": "ok",
+     "ok": true,
+     "bytes": 283,
+     "got": "ok",
+     "gas": 23128,
+     "frame_gas": [
+      3100,
+      100,
+      0
+     ]
+    },
+    {
+     "block": 2,
+     "what": "reveal",
+     "expect": "reverted",
+     "ok": true,
+     "bytes": 245,
+     "got": "reverted",
+     "gas": 21800,
+     "frame_gas": [
+      3060
+     ]
+    },
+    {
+     "block": 2,
+     "what": "check: the account holds key A at epoch 1",
+     "ok": true
+    }
+   ]
+  },
+  {
+   "rule": "proofs",
+   "label": "rotation",
+   "ok": true,
+   "steps": [
+    {
+     "block": 1,
+     "what": "commit",
+     "expect": "ok",
+     "ok": true,
+     "bytes": 283,
+     "got": "ok",
+     "gas": 23128,
+     "frame_gas": [
+      3100,
+      100,
+      0
+     ]
+    },
+    {
+     "block": 2,
+     "what": "reveal",
+     "expect": "ok",
+     "ok": true,
+     "bytes": 5998,
+     "got": "ok",
+     "gas": 299528,
+     "frame_gas": [
+      21300,
+      39590
+     ]
+    },
+    {
+     "block": 2,
+     "what": "check: the account holds key B at epoch 2",
+     "ok": true
+    }
+   ]
+  },
+  {
+   "rule": "proofs",
+   "label": "an observer removes the proof and lands first",
+   "ok": true,
+   "steps": [
+    {
+     "block": 1,
+     "what": "commit",
+     "expect": "ok",
+     "ok": true,
+     "bytes": 283,
+     "got": "ok",
+     "gas": 23128,
+     "frame_gas": [
+      3100,
+      100,
+      0
+     ]
+    },
+    {
+     "block": 2,
+     "what": "the observer's copy",
+     "expect": "reverted",
+     "ok": true,
+     "bytes": 245,
+     "got": "reverted",
+     "gas": 21800,
+     "frame_gas": [
+      3060
+     ]
+    },
+    {
+     "block": 2,
+     "what": "the owner's reveal",
+     "expect": "refused",
+     "ok": true,
+     "bytes": 5998,
+     "got": "refused",
+     "error": "[TransactionException.TYPE_6_INVALID_FRAME_EXECUTION] Failed transaction: FrameTransactionExecutionError('no commitment for this reveal')"
+    },
+    {
+     "block": 2,
+     "what": "check: the account holds key A at epoch 1",
+     "ok": true
+    }
+   ]
+  },
+  {
+   "rule": "proofs",
+   "label": "an observer swaps in a proof of another claim",
+   "ok": true,
+   "steps": [
+    {
+     "block": 1,
+     "what": "commit",
+     "expect": "ok",
+     "ok": true,
+     "bytes": 283,
+     "got": "ok",
+     "gas": 23128,
+     "frame_gas": [
+      3100,
+      100,
+      0
+     ]
+    },
+    {
+     "block": 2,
+     "what": "the observer's copy",
+     "expect": "reverted",
+     "ok": true,
+     "bytes": 5998,
+     "got": "reverted",
+     "gas": 299528,
+     "frame_gas": [
+      21300,
+      3060
+     ]
+    },
+    {
+     "block": 2,
+     "what": "the owner's reveal",
+     "expect": "refused",
+     "ok": true,
+     "bytes": 5998,
+     "got": "refused",
+     "error": "[TransactionException.TYPE_6_INVALID_FRAME_EXECUTION] Failed transaction: FrameTransactionExecutionError('no commitment for this reveal')"
+    },
+    {
+     "block": 2,
+     "what": "check: the account holds key A at epoch 1",
+     "ok": true
+    }
+   ]
+  },
+  {
+   "rule": "bound",
+   "label": "an observer removes the proof and lands first",
+   "ok": true,
+   "steps": [
+    {
+     "block": 1,
+     "what": "commit",
+     "expect": "ok",
+     "ok": true,
+     "bytes": 283,
+     "got": "ok",
+     "gas": 23128,
+     "frame_gas": [
+      3100,
+      100,
+      0
+     ]
+    },
+    {
+     "block": 2,
+     "what": "the observer's copy",
+     "expect": "refused",
+     "ok": true,
+     "bytes": 245,
+     "got": "refused",
+     "error": "[TransactionException.TYPE_6_INVALID_FRAME_EXECUTION] Failed transaction: FrameTransactionExecutionError('no commitment for this reveal')"
+    },
+    {
+     "block": 2,
+     "what": "the owner's reveal",
+     "expect": "ok",
+     "ok": true,
+     "bytes": 5998,
+     "got": "ok",
+     "gas": 299528,
+     "frame_gas": [
+      21300,
+      39590
+     ]
+    },
+    {
+     "block": 2,
+     "what": "check: the account holds key B at epoch 2",
+     "ok": true
+    }
+   ]
+  },
+  {
+   "rule": "bound",
+   "label": "an observer swaps in a proof of another claim",
+   "ok": true,
+   "steps": [
+    {
+     "block": 1,
+     "what": "commit",
+     "expect": "ok",
+     "ok": true,
+     "bytes": 283,
+     "got": "ok",
+     "gas": 23128,
+     "frame_gas": [
+      3100,
+      100,
+      0
+     ]
+    },
+    {
+     "block": 2,
+     "what": "the observer's copy",
+     "expect": "refused",
+     "ok": true,
+     "bytes": 5998,
+     "got": "refused",
+     "error": "[TransactionException.TYPE_6_INVALID_FRAME_EXECUTION] Failed transaction: FrameTransactionExecutionError('no commitment for this reveal')"
+    },
+    {
+     "block": 2,
+     "what": "the owner's reveal",
+     "expect": "ok",
+     "ok": true,
+     "bytes": 5998,
+     "got": "ok",
+     "gas": 299528,
+     "frame_gas": [
+      21300,
+      39590
+     ]
+    },
+    {
+     "block": 2,
+     "what": "check: the account holds key B at epoch 2",
+     "ok": true
+    }
+   ]
+  },
+  {
+   "rule": "bound",
+   "label": "rotation, then the old and the new key",
+   "ok": true,
+   "steps": [
+    {
+     "block": 1,
+     "what": "commit",
+     "expect": "ok",
+     "ok": true,
+     "bytes": 283,
+     "got": "ok",
+     "gas": 23128,
+     "frame_gas": [
+      3100,
+      100,
+      0
+     ]
+    },
+    {
+     "block": 1,
+     "what": "check: the commit names neither the account, the recovery key, the new key nor the digest",
+     "ok": true
+    },
+    {
+     "block": 1,
+     "what": "check: the escrow is taken",
+     "ok": true
+    },
+    {
+     "block": 2,
+     "what": "reveal",
+     "expect": "ok",
+     "ok": true,
+     "bytes": 5998,
+     "got": "ok",
+     "gas": 299528,
+     "frame_gas": [
+      21300,
+      39590
+     ]
+    },
+    {
+     "block": 2,
+     "what": "the thief, same block",
+     "expect": "refused",
+     "ok": true,
+     "bytes": 5843,
+     "got": "refused",
+     "error": "[TransactionException.TYPE_6_INVALID_FRAME_EXECUTION] Failed transaction: FrameTransactionExecutionError('VERIFY frame failed')"
+    },
+    {
+     "block": 2,
+     "what": "check: the rest of the escrow comes back",
+     "ok": true
+    },
+    {
+     "block": 2,
+     "what": "check: the account holds key B at epoch 2",
+     "ok": true
+    },
+    {
+     "block": 3,
+     "what": "transfer by the new key",
+     "expect": "ok",
+     "ok": true,
+     "bytes": 5843,
+     "got": "ok",
+     "gas": 289608,
+     "frame_gas": [
+      21300,
+      6721,
+      3000
+     ]
+    }
+   ]
+  },
+  {
+   "rule": "bound",
+   "label": "control: a public rotation, the thief goes first",
+   "ok": true,
+   "steps": [
+    {
+     "block": 1,
+     "what": "the thief's transfer",
+     "expect": "ok",
+     "ok": true,
+     "bytes": 5843,
+     "got": "ok",
+     "gas": 289608,
+     "frame_gas": [
+      21300,
+      6721,
+      3000
+     ]
+    },
+    {
+     "block": 1,
+     "what": "public rotation",
+     "expect": "ok",
+     "ok": true,
+     "bytes": 6173,
+     "got": "ok",
+     "gas": 309688,
+     "frame_gas": [
+      21300,
+      3100,
+      100,
+      42443
+     ]
+    },
+    {
+     "block": 1,
+     "what": "check: the account holds key B at epoch 2",
+     "ok": true
+    }
+   ]
+  },
+  {
+   "rule": "bound",
+   "label": "the thief cannot go before the reveal in block N",
+   "ok": true,
+   "steps": [
+    {
+     "block": 1,
+     "what": "commit",
+     "expect": "ok",
+     "ok": true,
+     "bytes": 283,
+     "got": "ok",
+     "gas": 23128,
+     "frame_gas": [
+      3100,
+      100,
+      0
+     ]
+    },
+    {
+     "block": 2,
+     "what": "the thief's transfer",
+     "expect": "ok",
+     "ok": true,
+     "bytes": 5843,
+     "got": "ok",
+     "gas": 289608,
+     "frame_gas": [
+      21300,
+      6721,
+      3000
+     ]
+    },
+    {
+     "block": 2,
+     "what": "reveal",
+     "expect": "refused",
+     "ok": true,
+     "bytes": 5998,
+     "got": "refused",
+     "error": "[TransactionException.TYPE_6_INVALID_FRAME_EXECUTION] Failed transaction: FrameTransactionExecutionError('reveal after other transactions')"
+    }
+   ]
+  },
+  {
+   "rule": "bound",
+   "label": "a corrupt proof does not use up the commitment",
+   "ok": true,
+   "steps": [
+    {
+     "block": 1,
+     "what": "commit",
+     "expect": "ok",
+     "ok": true,
+     "bytes": 283,
+     "got": "ok",
+     "gas": 23128,
+     "frame_gas": [
+      3100,
+      100,
+      0
+     ]
+    },
+    {
+     "block": 2,
+     "what": "corrupt copy",
+     "expect": "refused",
+     "ok": true,
+     "bytes": 5998,
+     "got": "refused",
+     "error": "[TransactionException.TYPE_6_INVALID_FRAME_EXECUTION] Failed transaction: FrameTransactionExecutionError('proof frame claim does not hold')"
+    },
+    {
+     "block": 2,
+     "what": "the owner's reveal",
+     "expect": "ok",
+     "ok": true,
+     "bytes": 5998,
+     "got": "ok",
+     "gas": 299528,
+     "frame_gas": [
+      21300,
+      39590
+     ]
+    },
+    {
+     "block": 2,
+     "what": "check: the account holds key B at epoch 2",
+     "ok": true
+    }
+   ]
+  },
+  {
+   "rule": "bound",
+   "label": "another rotation than the one committed",
+   "ok": true,
+   "steps": [
+    {
+     "block": 1,
+     "what": "commit",
+     "expect": "ok",
+     "ok": true,
+     "bytes": 283,
+     "got": "ok",
+     "gas": 23128,
+     "frame_gas": [
+      3100,
+      100,
+      0
+     ]
+    },
+    {
+     "block": 2,
+     "what": "reveal of another deadline",
+     "expect": "refused",
+     "ok": true,
+     "bytes": 5998,
+     "got": "refused",
+     "error": "[TransactionException.TYPE_6_INVALID_FRAME_EXECUTION] Failed transaction: FrameTransactionExecutionError('no commitment for this reveal')"
+    },
+    {
+     "block": 2,
+     "what": "check: the account holds key A at epoch 1",
+     "ok": true
+    }
+   ]
+  },
+  {
+   "rule": "bound",
+   "label": "committed, but signed by the thief's key",
+   "ok": true,
+   "steps": [
+    {
+     "block": 1,
+     "what": "commit",
+     "expect": "ok",
+     "ok": true,
+     "bytes": 283,
+     "got": "ok",
+     "gas": 23128,
+     "frame_gas": [
+      3100,
+      100,
+      0
+     ]
+    },
+    {
+     "block": 2,
+     "what": "reveal",
+     "expect": "reverted",
+     "ok": true,
+     "bytes": 5998,
+     "got": "reverted",
+     "gas": 299528,
+     "frame_gas": [
+      21300,
+      3060
+     ]
+    },
+    {
+     "block": 2,
+     "what": "check: the account holds key A at epoch 1",
+     "ok": true
+    }
+   ]
+  },
+  {
+   "rule": "bound",
+   "label": "no reveal in time",
+   "ok": true,
+   "steps": [
+    {
+     "block": 1,
+     "what": "commit",
+     "expect": "ok",
+     "ok": true,
+     "bytes": 283,
+     "got": "ok",
+     "gas": 23128,
+     "frame_gas": [
+      3100,
+      100,
+      0
+     ]
+    },
+    {
+     "block": 3,
+     "what": "reveal one block late",
+     "expect": "refused",
+     "ok": true,
+     "bytes": 5998,
+     "got": "refused",
+     "error": "[TransactionException.TYPE_6_INVALID_FRAME_EXECUTION] Failed transaction: FrameTransactionExecutionError('no commitment for this reveal')"
+    },
+    {
+     "block": 3,
+     "what": "check: the payer loses the whole escrow",
+     "ok": true
+    },
+    {
+     "block": 3,
+     "what": "check: the account holds key A at epoch 1",
+     "ok": true
+    },
+    {
+     "block": 4,
+     "what": "the same rotation committed again",
+     "expect": "ok",
+     "ok": true,
+     "bytes": 283,
+     "got": "ok",
+     "gas": 23128,
+     "frame_gas": [
+      3100,
+      100,
+      0
+     ]
+    },
+    {
+     "block": 5,
+     "what": "its reveal",
+     "expect": "ok",
+     "ok": true,
+     "bytes": 5998,
+     "got": "ok",
+     "gas": 299528,
+     "frame_gas": [
+      21300,
+      39590
+     ]
+    },
+    {
+     "block": 5,
+     "what": "check: the account holds key B at epoch 2",
+     "ok": true
+    }
+   ]
+  },
+  {
+   "rule": "bound",
+   "label": "replays",
+   "ok": true,
+   "steps": [
+    {
+     "block": 1,
+     "what": "commit",
+     "expect": "ok",
+     "ok": true,
+     "bytes": 283,
+     "got": "ok",
+     "gas": 23128,
+     "frame_gas": [
+      3100,
+      100,
+      0
+     ]
+    },
+    {
+     "block": 1,
+     "what": "reveal in the commit's block",
+     "expect": "refused",
+     "ok": true,
+     "bytes": 5998,
+     "got": "refused",
+     "error": "[TransactionException.TYPE_6_INVALID_FRAME_EXECUTION] Failed transaction: FrameTransactionExecutionError('reveal after other transactions')"
+    },
+    {
+     "block": 2,
+     "what": "reveal",
+     "expect": "ok",
+     "ok": true,
+     "bytes": 5998,
+     "got": "ok",
+     "gas": 299528,
+     "frame_gas": [
+      21300,
+      39590
+     ]
+    },
+    {
+     "block": 2,
+     "what": "again",
+     "expect": "refused",
+     "ok": true,
+     "bytes": 5998,
+     "got": "refused",
+     "error": "[TransactionException.TYPE_6_INVALID_FRAME_EXECUTION] Failed transaction: FrameTransactionExecutionError('no commitment for this reveal')"
+    },
+    {
+     "block": 3,
+     "what": "again, next block",
+     "expect": "refused",
+     "ok": true,
+     "bytes": 5998,
+     "got": "refused",
+     "error": "[TransactionException.TYPE_6_INVALID_FRAME_EXECUTION] Failed transaction: FrameTransactionExecutionError('no commitment for this reveal')"
+    },
+    {
+     "block": 3,
+     "what": "check: the account holds key B at epoch 2",
+     "ok": true
+    }
+   ]
+  },
+  {
+   "rule": "bound",
+   "label": "reveal in the commit's block, placed first",
+   "ok": true,
+   "steps": [
+    {
+     "block": 1,
+     "what": "reveal",
+     "expect": "refused",
+     "ok": true,
+     "bytes": 5998,
+     "got": "refused",
+     "error": "[TransactionException.TYPE_6_INVALID_FRAME_EXECUTION] Failed transaction: FrameTransactionExecutionError('no commitment for this reveal')"
+    },
+    {
+     "block": 1,
+     "what": "commit",
+     "expect": "ok",
+     "ok": true,
+     "bytes": 283,
+     "got": "ok",
+     "gas": 23128,
+     "frame_gas": [
+      3100,
+      100,
+      0
+     ]
+    }
+   ]
+  },
+  {
+   "rule": "bound",
+   "label": "the thief commits to the same hash, ahead of the sponsor",
+   "ok": true,
+   "steps": [
+    {
+     "block": 1,
+     "what": "the thief's commit",
+     "expect": "ok",
+     "ok": true,
+     "bytes": 283,
+     "got": "ok",
+     "gas": 23128,
+     "frame_gas": [
+      3100,
+      100,
+      0
+     ]
+    },
+    {
+     "block": 1,
+     "what": "the sponsor's commit",
+     "expect": "ok",
+     "ok": true,
+     "bytes": 283,
+     "got": "ok",
+     "gas": 23128,
+     "frame_gas": [
+      3100,
+      100,
+      0
+     ]
+    },
+    {
+     "block": 2,
+     "what": "reveal",
+     "expect": "ok",
+     "ok": true,
+     "bytes": 5998,
+     "got": "ok",
+     "gas": 299528,
+     "frame_gas": [
+      21300,
+      39590
+     ]
+    },
+    {
+     "block": 2,
+     "what": "check: the thief's escrow paid, the sponsor's is still held",
+     "ok": true
+    },
+    {
+     "block": 2,
+     "what": "check: the account holds key B at epoch 2",
+     "ok": true
+    }
+   ]
+  },
+  {
+   "rule": "bound",
+   "label": "as above, and the reveal is sent twice",
+   "ok": true,
+   "steps": [
+    {
+     "block": 1,
+     "what": "the thief's commit",
+     "expect": "ok",
+     "ok": true,
+     "bytes": 283,
+     "got": "ok",
+     "gas": 23128,
+     "frame_gas": [
+      3100,
+      100,
+      0
+     ]
+    },
+    {
+     "block": 1,
+     "what": "the sponsor's commit",
+     "expect": "ok",
+     "ok": true,
+     "bytes": 283,
+     "got": "ok",
+     "gas": 23128,
+     "frame_gas": [
+      3100,
+      100,
+      0
+     ]
+    },
+    {
+     "block": 2,
+     "what": "reveal",
+     "expect": "ok",
+     "ok": true,
+     "bytes": 5998,
+     "got": "ok",
+     "gas": 299528,
+     "frame_gas": [
+      21300,
+      39590
+     ]
+    },
+    {
+     "block": 2,
+     "what": "reveal again",
+     "expect": "reverted",
+     "ok": true,
+     "bytes": 5998,
+     "got": "reverted",
+     "gas": 299528,
+     "frame_gas": [
+      21300,
+      3060
+     ]
+    },
+    {
+     "block": 2,
+     "what": "check: the sponsor gets the rest of its escrow back",
+     "ok": true
+    },
+    {
+     "block": 2,
+     "what": "check: the account holds key B at epoch 2",
+     "ok": true
+    }
+   ]
+  },
+  {
+   "rule": "bound",
+   "label": "the reveal's sender and nonce are free",
+   "ok": true,
+   "steps": [
+    {
+     "block": 1,
+     "what": "commit",
+     "expect": "ok",
+     "ok": true,
+     "bytes": 283,
+     "got": "ok",
+     "gas": 23128,
+     "frame_gas": [
+      3100,
+      100,
+      0
+     ]
+    },
+    {
+     "block": 2,
+     "what": "the same reveal under another sender and nonce",
+     "expect": "ok",
+     "ok": true,
+     "bytes": 5998,
+     "got": "ok",
+     "gas": 299528,
+     "frame_gas": [
+      21300,
+      42490
+     ]
+    },
+    {
+     "block": 2,
+     "what": "check: the account holds key B at epoch 2",
+     "ok": true
+    }
+   ]
+  },
+  {
+   "rule": "bound",
+   "label": "a reveal over the reservation",
+   "ok": true,
+   "steps": [
+    {
+     "block": 1,
+     "what": "commit",
+     "expect": "ok",
+     "ok": true,
+     "bytes": 283,
+     "got": "ok",
+     "gas": 23128,
+     "frame_gas": [
+      3100,
+      100,
+      0
+     ]
+    },
+    {
+     "block": 2,
+     "what": "reveal",
+     "expect": "refused",
+     "ok": true,
+     "bytes": 5996,
+     "got": "refused",
+     "error": "[TransactionException.TYPE_6_INVALID_FRAME_EXECUTION] Failed transaction: FrameTransactionExecutionError('reveal exceeds the reservation')"
+    }
+   ]
+  },
+  {
+   "rule": "bound",
+   "label": "hidden only if it cannot be guessed",
+   "ok": true,
+   "steps": [
+    {
+     "block": 0,
+     "what": "check: a known new key and 3,600 candidate deadlines: found",
+     "ok": true
+    },
+    {
+     "block": 0,
+     "what": "check: another new key, same candidates: not found",
+     "ok": true
+    }
+   ]
+  }
+ ]
+}
