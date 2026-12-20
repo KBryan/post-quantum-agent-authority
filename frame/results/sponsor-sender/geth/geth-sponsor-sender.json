@@ -1,0 +1,624 @@
+{
+ "client": "go-ethereum #36447 @ 52f72c8db8fb",
+ "max_verify_gas": 100000,
+ "transactions": [
+  {
+   "label": "leanSPHINCS: by tx",
+   "step": 0,
+   "expect": "rotated",
+   "got": "rotated",
+   "pool": "admitted",
+   "sponsor_is_sender": true,
+   "prefix_gas": 27400,
+   "tx_gas": 695584,
+   "frame_status": [
+    1,
+    1,
+    1,
+    1
+   ],
+   "frame_gas": [
+    21300,
+    3100,
+    100,
+    46287
+   ],
+   "ok": true
+  },
+  {
+   "label": "leanSPHINCS: by tx",
+   "step": 1,
+   "expect": "refused",
+   "got": "refused",
+   "pool": "not asked",
+   "sponsor_is_sender": true,
+   "prefix_gas": 0,
+   "tx_gas": 0,
+   "frame_status": null,
+   "frame_gas": null,
+   "execution_error": "nonce too low: address 0x994bde1283Ce05b2deC6b8e93cd8342B1b261738, tx: 0 state: 1",
+   "ok": true
+  },
+  {
+   "label": "leanSPHINCS: by digest, then replayed by another sponsor",
+   "step": 0,
+   "expect": "rotated",
+   "got": "rotated",
+   "pool": "admitted",
+   "sponsor_is_sender": true,
+   "prefix_gas": 27400,
+   "tx_gas": 695584,
+   "frame_status": [
+    1,
+    1,
+    1,
+    1
+   ],
+   "frame_gas": [
+    21300,
+    3100,
+    100,
+    46351
+   ],
+   "ok": true
+  },
+  {
+   "label": "leanSPHINCS: by digest, then replayed by another sponsor",
+   "step": 1,
+   "expect": "unchanged",
+   "got": "unchanged",
+   "pool": "admitted",
+   "sponsor_is_sender": true,
+   "prefix_gas": 27400,
+   "tx_gas": 401824,
+   "frame_status": [
+    1,
+    1,
+    1,
+    0
+   ],
+   "frame_gas": [
+    21300,
+    3100,
+    100,
+    5598
+   ],
+   "ok": true
+  },
+  {
+   "label": "leanSPHINCS: by digest, through a relay contract",
+   "step": 0,
+   "expect": "rotated",
+   "got": "rotated",
+   "pool": "admitted",
+   "sponsor_is_sender": true,
+   "prefix_gas": 27400,
+   "tx_gas": 696864,
+   "frame_status": [
+    1,
+    1,
+    1,
+    1
+   ],
+   "frame_gas": [
+    21300,
+    3100,
+    100,
+    49436
+   ],
+   "ok": true
+  },
+  {
+   "label": "leanSPHINCS: by tx, through a relay contract",
+   "step": 0,
+   "expect": "unchanged",
+   "got": "unchanged",
+   "pool": "admitted",
+   "sponsor_is_sender": true,
+   "prefix_gas": 27400,
+   "tx_gas": 403104,
+   "frame_status": [
+    1,
+    1,
+    1,
+    0
+   ],
+   "frame_gas": [
+    21300,
+    3100,
+    100,
+    8368
+   ],
+   "ok": true
+  },
+  {
+   "label": "leanSPHINCS: by tx, new key changed after signing",
+   "step": 0,
+   "expect": "refused",
+   "got": "refused",
+   "pool": "invalid frame transaction payload: invalid frame execution: proof frame 0 claim does not hold",
+   "sponsor_is_sender": true,
+   "prefix_gas": 27400,
+   "tx_gas": 0,
+   "frame_status": null,
+   "frame_gas": null,
+   "execution_error": "invalid frame execution: proof frame claim does not hold",
+   "ok": true
+  },
+  {
+   "label": "leanSPHINCS: by digest, new key changed after signing",
+   "step": 0,
+   "expect": "unchanged",
+   "got": "unchanged",
+   "pool": "admitted",
+   "sponsor_is_sender": true,
+   "prefix_gas": 27400,
+   "tx_gas": 401824,
+   "frame_status": [
+    1,
+    1,
+    1,
+    0
+   ],
+   "frame_gas": [
+    21300,
+    3100,
+    100,
+    5598
+   ],
+   "ok": true
+  },
+  {
+   "label": "leanSPHINCS: by digest, signed for another account",
+   "step": 0,
+   "expect": "unchanged",
+   "got": "unchanged",
+   "pool": "admitted",
+   "sponsor_is_sender": true,
+   "prefix_gas": 27400,
+   "tx_gas": 401824,
+   "frame_status": [
+    1,
+    1,
+    1,
+    0
+   ],
+   "frame_gas": [
+    21300,
+    3100,
+    100,
+    5598
+   ],
+   "ok": true
+  },
+  {
+   "label": "leanSPHINCS: digest signature used by tx",
+   "step": 0,
+   "expect": "unchanged",
+   "got": "unchanged",
+   "pool": "admitted",
+   "sponsor_is_sender": true,
+   "prefix_gas": 27400,
+   "tx_gas": 401824,
+   "frame_status": [
+    1,
+    1,
+    1,
+    0
+   ],
+   "frame_gas": [
+    21300,
+    3100,
+    100,
+    5522
+   ],
+   "ok": true
+  },
+  {
+   "label": "leanSPHINCS: by tx, valid proof by another key",
+   "step": 0,
+   "expect": "unchanged",
+   "got": "unchanged",
+   "pool": "admitted",
+   "sponsor_is_sender": true,
+   "prefix_gas": 27400,
+   "tx_gas": 401824,
+   "frame_status": [
+    1,
+    1,
+    1,
+    0
+   ],
+   "frame_gas": [
+    21300,
+    3100,
+    100,
+    5522
+   ],
+   "ok": true
+  },
+  {
+   "label": "leanSPHINCS: by tx, no recovery proof",
+   "step": 0,
+   "expect": "unchanged",
+   "got": "unchanged",
+   "pool": "admitted",
+   "sponsor_is_sender": true,
+   "prefix_gas": 6100,
+   "tx_gas": 31840,
+   "frame_status": [
+    1,
+    1,
+    0
+   ],
+   "frame_gas": [
+    3100,
+    100,
+    5522
+   ],
+   "ok": true
+  },
+  {
+   "label": "leanSPHINCS: by tx, corrupt recovery proof",
+   "step": 0,
+   "expect": "refused",
+   "got": "refused",
+   "pool": "invalid frame transaction payload: invalid frame execution: proof frame 0 claim does not hold",
+   "sponsor_is_sender": true,
+   "prefix_gas": 27400,
+   "tx_gas": 0,
+   "frame_status": null,
+   "frame_gas": null,
+   "execution_error": "invalid frame execution: proof frame claim does not hold",
+   "ok": true
+  },
+  {
+   "label": "leanSPHINCS: account is sender",
+   "step": 0,
+   "expect": "rotated",
+   "got": "rotated",
+   "pool": "unrecognized frame validation prefix: sender must approve execution and payment together",
+   "sponsor_is_sender": false,
+   "prefix_gas": 0,
+   "tx_gas": 697568,
+   "frame_status": [
+    1,
+    1,
+    1,
+    1,
+    1
+   ],
+   "frame_gas": [
+    21300,
+    3100,
+    429,
+    3000,
+    43387
+   ],
+   "ok": true
+  },
+  {
+   "label": "leanSPHINCS: account is sender, its nonce moved on",
+   "step": 0,
+   "expect": "refused",
+   "got": "refused",
+   "pool": "unrecognized frame validation prefix: sender must approve execution and payment together",
+   "sponsor_is_sender": false,
+   "prefix_gas": 0,
+   "tx_gas": 0,
+   "frame_status": null,
+   "frame_gas": null,
+   "execution_error": "nonce too low: address 0x9fc000000000000000000000000000000000000d, tx: 6 state: 7",
+   "ok": true
+  },
+  {
+   "label": "secp256k1: by tx",
+   "step": 0,
+   "expect": "rotated",
+   "got": "rotated",
+   "pool": "admitted",
+   "sponsor_is_sender": true,
+   "prefix_gas": 9200,
+   "tx_gas": 364379,
+   "frame_status": [
+    1,
+    1,
+    1,
+    1
+   ],
+   "frame_gas": [
+    3100,
+    3100,
+    100,
+    46287
+   ],
+   "ok": true
+  },
+  {
+   "label": "secp256k1: by tx",
+   "step": 1,
+   "expect": "refused",
+   "got": "refused",
+   "pool": "not asked",
+   "sponsor_is_sender": true,
+   "prefix_gas": 0,
+   "tx_gas": 0,
+   "frame_status": null,
+   "frame_gas": null,
+   "execution_error": "nonce too low: address 0xFFFb58EA4952395097866d689e47EE6285a9d2Dc, tx: 0 state: 1",
+   "ok": true
+  },
+  {
+   "label": "secp256k1: by digest, then replayed by another sponsor",
+   "step": 0,
+   "expect": "rotated",
+   "got": "rotated",
+   "pool": "admitted",
+   "sponsor_is_sender": true,
+   "prefix_gas": 9200,
+   "tx_gas": 364815,
+   "frame_status": [
+    1,
+    1,
+    1,
+    1
+   ],
+   "frame_gas": [
+    3100,
+    3100,
+    100,
+    46351
+   ],
+   "ok": true
+  },
+  {
+   "label": "secp256k1: by digest, then replayed by another sponsor",
+   "step": 1,
+   "expect": "unchanged",
+   "got": "unchanged",
+   "pool": "admitted",
+   "sponsor_is_sender": true,
+   "prefix_gas": 9200,
+   "tx_gas": 42208,
+   "frame_status": [
+    1,
+    1,
+    1,
+    0
+   ],
+   "frame_gas": [
+    3100,
+    3100,
+    100,
+    5598
+   ],
+   "ok": true
+  },
+  {
+   "label": "secp256k1: by digest, through a relay contract",
+   "step": 0,
+   "expect": "rotated",
+   "got": "rotated",
+   "pool": "admitted",
+   "sponsor_is_sender": true,
+   "prefix_gas": 9200,
+   "tx_gas": 368028,
+   "frame_status": [
+    1,
+    1,
+    1,
+    1
+   ],
+   "frame_gas": [
+    3100,
+    3100,
+    100,
+    49436
+   ],
+   "ok": true
+  },
+  {
+   "label": "secp256k1: by tx, through a relay contract",
+   "step": 0,
+   "expect": "unchanged",
+   "got": "unchanged",
+   "pool": "admitted",
+   "sponsor_is_sender": true,
+   "prefix_gas": 9200,
+   "tx_gas": 43488,
+   "frame_status": [
+    1,
+    1,
+    1,
+    0
+   ],
+   "frame_gas": [
+    3100,
+    3100,
+    100,
+    8368
+   ],
+   "ok": true
+  },
+  {
+   "label": "secp256k1: by tx, new key changed after signing",
+   "step": 0,
+   "expect": "refused",
+   "got": "refused",
+   "pool": "invalid frame transaction payload: invalid frame execution: proof frame 0 claim does not hold",
+   "sponsor_is_sender": true,
+   "prefix_gas": 9200,
+   "tx_gas": 0,
+   "frame_status": null,
+   "frame_gas": null,
+   "execution_error": "invalid frame execution: proof frame claim does not hold",
+   "ok": true
+  },
+  {
+   "label": "secp256k1: by digest, new key changed after signing",
+   "step": 0,
+   "expect": "unchanged",
+   "got": "unchanged",
+   "pool": "admitted",
+   "sponsor_is_sender": true,
+   "prefix_gas": 9200,
+   "tx_gas": 42208,
+   "frame_status": [
+    1,
+    1,
+    1,
+    0
+   ],
+   "frame_gas": [
+    3100,
+    3100,
+    100,
+    5598
+   ],
+   "ok": true
+  },
+  {
+   "label": "secp256k1: by digest, signed for another account",
+   "step": 0,
+   "expect": "unchanged",
+   "got": "unchanged",
+   "pool": "admitted",
+   "sponsor_is_sender": true,
+   "prefix_gas": 9200,
+   "tx_gas": 42208,
+   "frame_status": [
+    1,
+    1,
+    1,
+    0
+   ],
+   "frame_gas": [
+    3100,
+    3100,
+    100,
+    5598
+   ],
+   "ok": true
+  },
+  {
+   "label": "secp256k1: digest signature used by tx",
+   "step": 0,
+   "expect": "unchanged",
+   "got": "unchanged",
+   "pool": "admitted",
+   "sponsor_is_sender": true,
+   "prefix_gas": 9200,
+   "tx_gas": 42208,
+   "frame_status": [
+    1,
+    1,
+    1,
+    0
+   ],
+   "frame_gas": [
+    3100,
+    3100,
+    100,
+    5522
+   ],
+   "ok": true
+  },
+  {
+   "label": "secp256k1: by tx, valid proof by another key",
+   "step": 0,
+   "expect": "unchanged",
+   "got": "unchanged",
+   "pool": "admitted",
+   "sponsor_is_sender": true,
+   "prefix_gas": 9200,
+   "tx_gas": 42208,
+   "frame_status": [
+    1,
+    1,
+    1,
+    0
+   ],
+   "frame_gas": [
+    3100,
+    3100,
+    100,
+    5522
+   ],
+   "ok": true
+  },
+  {
+   "label": "secp256k1: by tx, no recovery proof",
+   "step": 0,
+   "expect": "unchanged",
+   "got": "unchanged",
+   "pool": "admitted",
+   "sponsor_is_sender": true,
+   "prefix_gas": 6100,
+   "tx_gas": 31840,
+   "frame_status": [
+    1,
+    1,
+    0
+   ],
+   "frame_gas": [
+    3100,
+    100,
+    5522
+   ],
+   "ok": true
+  },
+  {
+   "label": "secp256k1: by tx, corrupt recovery proof",
+   "step": 0,
+   "expect": "refused",
+   "got": "refused",
+   "pool": "invalid frame transaction payload: invalid frame execution: proof frame 0 claim does not hold",
+   "sponsor_is_sender": true,
+   "prefix_gas": 9200,
+   "tx_gas": 0,
+   "frame_status": null,
+   "frame_gas": null,
+   "execution_error": "invalid frame execution: proof frame claim does not hold",
+   "ok": true
+  },
+  {
+   "label": "secp256k1: account is sender",
+   "step": 0,
+   "expect": "rotated",
+   "got": "rotated",
+   "pool": "unrecognized frame validation prefix: sender must approve execution and payment together",
+   "sponsor_is_sender": false,
+   "prefix_gas": 0,
+   "tx_gas": 365283,
+   "frame_status": [
+    1,
+    1,
+    1,
+    1,
+    1
+   ],
+   "frame_gas": [
+    3100,
+    3100,
+    429,
+    3000,
+    43387
+   ],
+   "ok": true
+  },
+  {
+   "label": "secp256k1: account is sender, its nonce moved on",
+   "step": 0,
+   "expect": "refused",
+   "got": "refused",
+   "pool": "unrecognized frame validation prefix: sender must approve execution and payment together",
+   "sponsor_is_sender": false,
+   "prefix_gas": 0,
+   "tx_gas": 0,
+   "frame_status": null,
+   "frame_gas": null,
+   "execution_error": "nonce too low: address 0x9FC000000000000000000000000000000000001a, tx: 6 state: 7",
+   "ok": true
+  }
+ ]
+}

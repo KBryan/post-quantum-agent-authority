@@ -54,4 +54,6 @@ What we haven't tested: that race, or a node set to the 100k limit (ours used 30
 - "Already allowed" is our reading of `master`'s mempool rules: an `only_verify` then `pay` prefix, and
   `MAX_PENDING_TXS_USING_NON_CANONICAL_PAYMASTER` = 1. They do not spell out the case of a payer without code.
 - The three-part rule is a proposal. We have not tested a node that enforces it.
+- **Found after posting:** the owner does not always need a private route. With the sponsor as the sender, a recovery fits
+  this draft's rules [TEST] ([results](../frame/results/sponsor-sender/README.md)). The correction has not been posted.
 - Do not call this a recovery guarantee. The race, a willing sponsor and the account's own rules all still matter.
