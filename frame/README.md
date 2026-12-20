@@ -320,13 +320,20 @@ Report: `docs/phase9-report.md`. All of these run without changing the files abo
 - **`txid.py`**: every identity of RLP-M, RLP-74, SSZ-45 and SSZ-45B, from the field definitions,
   using hashlib only. `identity_vectors.py` checks it against the upstream vectors pinned in `upstream/`.
   `--profile SSZ-45R` checks #12845 @ `0bbcebe8`; `floor_12845.py` calculates that revision's floor.
+  `--profile RLP-M2` checks master @ `c1f411a6`; `--controls` breaks its rules one at a time. Results:
+  `results/identity-c1f411a6/`.
+- **`rules.py`**: the EIP-8141 revision that the claim, floor, recovery, sponsor-sender and replacement harnesses follow.
+  The default is `c1f411a6`; `PQAA_RULES=d2bd6d42` reproduces the earlier results. Runs at `c1f411a6`:
+  `results/eels-claim-z-c1f411a6/`, `results/phase9-identity-c1f411a6/`, `results/nethermind-c1f411a6/`. EELS needs the four
+  patches of `eels-patches/`, in the order `eips12958`, `eips12966`, `eips12919`, `c1f411a6`.
+- **`eels_identity_vectors.py`**: checks such a patched EELS against the upstream vectors.
 - **`frame_layout_proofs.py`**: Merkle proof sizes for a proof frame's key, message and proof length, under #12845's
   single frame type and two separate types. Results: `results/frame-layout-12845/`.
 - **`sponsor_sender.py`**, `geth/pqaa_sponsor_sender_test.go`: recovery of a drained account with the sponsor as the
   sender, on Nethermind and in go-ethereum #36447's pool. Test-only accounts. Results: `results/sponsor-sender/`.
 - **`eels_start_nonce.py`**: which `n0` such a rotation may install, on R's operational path (EELS `52ca492`). Results:
   `results/eels-start-nonce.csv`; analysis in `docs/rotation-start-nonce.md`.
-- **`proof_replacement.py`**: the 25-case replacement matrix and the OTS-reuse experiment.
+- **`proof_replacement.py`**: the replacement matrix (24 cases, 26 at `c1f411a6`) and the OTS-reuse experiment.
   Results: `results/phase9-identity/`.
 - **`phase9_verify_budget.py`, `phase9_limit_search.py`, `phase9_limit_gas.py`**: admission at
   `MAX_VERIFY_GAS`, and the count-before-sign limit search. Results: `results/phase9-gas/`.

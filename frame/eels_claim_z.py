@@ -11,6 +11,8 @@ control. It detects which one it runs on.
     <eels-4209 with the patch>/.venv/bin/python frame/eels_claim_z.py --results DIR [--quick]
     <eels-4209 unpatched>/.venv/bin/python frame/eels_claim_z.py --results DIR --controls-only
 
+With all four patches of frame/eels-patches/ it runs the rules of master c1f411a6 (results/eels-claim-z-c1f411a6/).
+
 Accounts: yul/PqaaClaimAccountZ.yul (zero msg, the port) and yul/PqaaClaimAccount.yul (TXPARAM,
 the 17e50434 account), with the unchanged verifiers yul/LmsClaimVerifier{A,D}.yul. Measurement and
 the DH6 cases reuse eels_claim_key.py with the account swapped. Writes into DIR:
@@ -34,6 +36,7 @@ from eels_claim_key import (  # noqa: E402
     claim_key, make_key, proof_of,
 )
 
+import ethereum.forks.bogota.transactions.frame_transaction as eels_tx  # noqa: E402
 import ethereum.forks.bogota.vm.instructions.frame as eels_frame  # noqa: E402
 
 CODE_Z = bytes.fromhex((base.OUT / "PqaaClaimAccountZ.hex").read_text().strip())
@@ -44,6 +47,9 @@ ACCEPT_ALL_CODE = b"\x00"
 
 def profile() -> dict:
     has_sighash = hasattr(eels_frame.TransactionParameter, "SIG_HASH")
+    if hasattr(eels_tx, "ELIDED_FLAG"):
+        return {"eels_source": eels_frame.__file__, "txparam_sig_hash_present": has_sighash,
+                "profile": "4209 + the four patches of frame/eels-patches/ (c1f411a6 claim, hash and floor rules)"}
     return {"eels_source": eels_frame.__file__, "txparam_sig_hash_present": has_sighash,
             "profile": "4209 (17e50434 + #12954)" if has_sighash else "4209 + PQAA #12958 patch (d2bd6d42 claim rules)"}
 

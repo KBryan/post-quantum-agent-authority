@@ -60,6 +60,14 @@ A later head of #12845, `0bbcebe8` (2026-12-19), was checked the same way: 97 of
 (`--profile SSZ-45R`, `frame/results/phase9-identity-12845-0bbcebe8/`). It hashes only the payload into the transaction
 hash. The matrix in §3 was not re-run for it.
 
+Master moved to `c1f411a6` on 2026-12-19, and was checked the same way: 90 of 90 fields (`--profile RLP-M2`,
+`frame/results/identity-c1f411a6/`). Its transaction hash is the 32-byte signature hash, so replacing a proof with one of
+the same length does not change it. Peers use a separate payload hash that covers the proofs. RLP-M in this document
+remains `d2bd6d42`. The matrix in §3 was re-run for `c1f411a6` on 2026-12-20
+(`frame/results/phase9-identity-c1f411a6/`): the 24 cases give the same table, and the transaction hash behaves as the
+**74** column, the payload hash as **F**. So point 2 of §3 now applies to master: an invalid variant shares the transaction
+hash of the valid one. Nethermind's pool keeps them apart [TEST] (`frame/results/nethermind-c1f411a6/`).
+
 Output: `frame/results/phase9-identity/upstream-crosscheck.csv`. In addition, every RLP transaction
 built in §3 has txid's signature hash asserted equal to EELS's.
 
@@ -106,7 +114,7 @@ frame; "auth" = `VERIFY` approved.
 | 17 | `m` 32 → 40 | ● | ● | ● | ● | ● | ● | ● | ● | yes | yes | yes |
 | 18 | RLP → SSZ, same fields | ● (RLP vs SSZ) | | ● (RLP-74 vs SSZ-45B) | | | | ● | | not executed | | yes |
 
-**24 of 25 matched the written expectation.** The mismatch: case 17. I expected `D_B` to stay; it
+**23 of 24 matched the written expectation.** The mismatch: case 17. I expected `D_B` to stay; it
 changes, because `D_B` commits each proof frame's data length, and `m` is in the claim. The
 expectation was wrong; the digest behaves as specified (`frame/STRATEGY_B.md` v3).
 

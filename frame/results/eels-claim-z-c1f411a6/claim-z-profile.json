@@ -1,0 +1,5 @@
+{
+  "eels_source": "<scratch>/eels-c1f4/src/ethereum/forks/bogota/vm/instructions/frame.py",
+  "txparam_sig_hash_present": false,
+  "profile": "4209 + the four patches of frame/eels-patches/ (c1f411a6 claim, hash and floor rules)"
+}

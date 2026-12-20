@@ -28,6 +28,7 @@ sys.path.insert(0, str(ROOT))
 import nethermind_claim_z as nz  # noqa: E402
 import nethermind_proof_floor as pf  # noqa: E402
 import nethermind_recovery_floor as rf  # noqa: E402
+import rules  # noqa: E402
 import txid  # noqa: E402
 
 BY_TX, BY_DIGEST = (txid.keccak(f"{n}(bytes32,bytes32,uint256)".encode())[:4] for n in ("rotateByTx", "rotateByDigest"))
@@ -58,7 +59,7 @@ class Profile:
         return (GethTx if self.geth else txid.RlpTx)(self.chain_id, [], nonce, sender, frames, self.fees, [])
 
     def sig_hash(self, t):
-        return txid.keccak(t.signing_preimage()) if self.geth else txid.rlp_sig_hash_40(t)[:32]
+        return txid.keccak(t.signing_preimage()) if self.geth else rules.sig_hash_40(t)[:32]
 
     def claim(self, key, msg=bytes(32)):
         return (b"" if self.geth else bytes([len(key), 32])) + key + msg

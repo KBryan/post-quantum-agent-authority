@@ -5,14 +5,17 @@ The vectors are pinned copies, with their sources, in frame/upstream/ (CC0, from
     eip-8141-pr12974-8fa14ad8-transaction-hash-vectors.json  PR #12974 head     -> profile RLP-74
     eip-8141-pr12845-63e36f07-transaction-hash-vectors.json  PR #12845 head     -> profile SSZ-45
     eip-8141-pr12845-0bbcebe8-transaction-hash-vectors.json  PR #12845, 2026-12-19 -> profile SSZ-45R
+    eip-8141-c1f411a6-transaction-hash-vectors.json   master c1f411a6, 2026-12-19  -> profile RLP-M2
 SSZ-45R: RLP on the wire, the SSZ tree only for hashing, and a transaction hash over the payload root alone.
-It runs with --profile SSZ-45R; the default is the three profiles of Phase 9.
+RLP-M2: an elided proof frame carries ELIDED_FLAG, and the transaction hash is the 32-byte signature hash.
+Both run with --profile; the default is the three profiles of Phase 9.
 
 For RLP-M and RLP-74 each raw transaction is decoded and every hash recomputed. For SSZ-45 the
 scenarios of #12845's vectors.py are rebuilt here (no remerkleable: no release has the SHAKE256/320
 hasher) and the raw serialization is compared too. Each comparison is one row of the output.
 
     python3 frame/identity_vectors.py --results DIR [--profile P ...]     # needs hashlib keccak-256 (OpenSSL >= 3.2)
+    python3 frame/identity_vectors.py --controls     # RLP-M2 with one rule broken at a time; each must be caught
 
 Writes DIR/upstream-crosscheck.csv and exits non-zero if any comparison fails.
 """
@@ -34,6 +37,7 @@ FILES = {
     "RLP-74": "eip-8141-pr12974-8fa14ad8-transaction-hash-vectors.json",
     "SSZ-45": "eip-8141-pr12845-63e36f07-transaction-hash-vectors.json",
     "SSZ-45R": "eip-8141-pr12845-0bbcebe8-transaction-hash-vectors.json",
+    "RLP-M2": "eip-8141-c1f411a6-transaction-hash-vectors.json",
 }
 PHASE9 = ["RLP-M", "RLP-74", "SSZ-45"]
 
@@ -195,6 +199,64 @@ def check_ssz_rlp(vectors, rows):
                 rows.append(row("SSZ-45R", v["name"], field, want, got.get(field, "NOT COMPUTED")))
 
 
+def check_rlp_m2(vectors, rows):
+    decoded = {v["name"]: RlpTx.decode(bytes.fromhex(v["rawTransaction"][2:])) for v in vectors}
+    for v in vectors:
+        tx = decoded[v["name"]]
+        s40 = txid.rlp_m2_sig_hash_40(tx)
+        proofs = [f for f in tx.frames if f[0] == PROOF]
+        got = {
+            "rawTransaction": hx(tx.encode()), "signingPreimage": hx(txid.rlp_m2_signing_preimage(tx)),
+            "sigHash": hx(s40[:32]), "wideSigHash": hx(s40), "txHash": hx(txid.rlp_m2_tx_hash(tx)),
+            "payloadHash": hx(txid.rlp_m2_payload_hash(tx)),
+            "proofs": [{"elidedData": hx(txid.rlp_m2_elide(f)[5])} for f in proofs],
+            "resolvedClaims": [hx(txid.resolve_claim(f[5], s40)) for f in proofs],
+            # Only the rule these vectors exercise: a transaction that sets ELIDED_FLAG is invalid.
+            "validTransaction": not any(f[1] & txid.ELIDED_FLAG for f in proofs),
+        }
+        for field, want in v.items():
+            if field == "completeForm":  # the stripped form hashes as the complete transaction it names
+                rows.append(row("RLP-M2", v["name"], field, hx(txid.rlp_m2_signing_preimage(decoded[want])),
+                                got["signingPreimage"]))
+            elif field not in ("name", "note"):
+                rows.append(row("RLP-M2", v["name"], field, want, got.get(field, "NOT COMPUTED")))
+
+
+def m2_controls() -> bool:
+    """Break one RLP-M2 rule at a time in txid and count the mismatches. True if every break is caught."""
+    vectors = json.loads((UP / FILES["RLP-M2"]).read_text())
+    real = txid.rlp_m2_elide
+
+    def no_flag(f):
+        return f if real(f) is f else [f[0], f[1], *real(f)[2:]]
+
+    def elide_again(f):
+        return real([f[0], f[1] & ~txid.ELIDED_FLAG, *f[2:]]) if f[0] == PROOF else f
+
+    breaks = [
+        ("none (baseline)", {}),
+        ("no ELIDED_FLAG in the preimage", {"rlp_m2_elide": no_flag}),
+        ("an elided frame is elided again", {"rlp_m2_elide": elide_again}),
+        ("transaction hash of d2bd6d42", {"rlp_m2_tx_hash": txid.rlp_m_tx_hash}),
+        ("payload hash without proofs", {"rlp_m2_payload_hash": lambda tx: txid.keccak(txid.rlp_m2_signing_preimage(tx))}),
+    ]
+    caught = []
+    for name, patch in breaks:
+        saved = {k: getattr(txid, k) for k in patch}
+        for k, f in patch.items():
+            setattr(txid, k, f)
+        rows = []
+        try:
+            check_rlp_m2(vectors, rows)
+        finally:
+            for k, f in saved.items():
+                setattr(txid, k, f)
+        bad = sum(not r["ok"] for r in rows)
+        caught.append(bool(bad) == bool(patch))
+        print(f"control: {name}: {bad}/{len(rows)} mismatches")
+    return all(caught)
+
+
 def row(profile, name, field, want, got):
     return dict(profile=profile, vector=name, field=field, ok=want == got,
                 upstream=json.dumps(want) if isinstance(want, list) else want,
@@ -203,9 +265,14 @@ def row(profile, name, field, want, got):
 
 def main():
     ap = argparse.ArgumentParser()
-    ap.add_argument("--results", required=True, type=pathlib.Path)
+    ap.add_argument("--results", type=pathlib.Path)
+    ap.add_argument("--controls", action="store_true", help="break each RLP-M2 rule in turn; writes nothing")
     ap.add_argument("--profile", nargs="+", choices=list(FILES), default=PHASE9)
     args = ap.parse_args()
+    if args.controls:
+        sys.exit(not m2_controls())
+    if args.results is None:
+        ap.error("--results is required")
     args.results.mkdir(parents=True, exist_ok=True)
     rows = []
     for profile in args.profile:
@@ -214,6 +281,8 @@ def main():
             check_ssz(vectors, rows)
         elif profile == "SSZ-45R":
             check_ssz_rlp(vectors, rows)
+        elif profile == "RLP-M2":
+            check_rlp_m2(vectors, rows)
         else:
             check_rlp(profile, vectors, rows)
     with open(args.results / "upstream-crosscheck.csv", "w", newline="") as fh:
@@ -225,7 +294,7 @@ def main():
         print(f"{p}: {sum(r['ok'] for r in sel)}/{len(sel)} fields agree")
     bad = [r for r in rows if not r["ok"]]
     for r in bad[:20]:
-        print("MISMATCH", r["profile"], r["vector"], r["field"], r["upstream"][:60], r["computed"][:60])
+        print("MISMATCH", r["profile"], r["vector"], r["field"], str(r["upstream"])[:60], str(r["computed"])[:60])
     sys.exit(1 if bad else 0)
 
 

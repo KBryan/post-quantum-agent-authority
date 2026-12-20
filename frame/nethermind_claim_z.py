@@ -1,7 +1,11 @@
 #!/usr/bin/env python3
 """Phase 9 stage 6: the claim accounts (PqaaClaimAccountZ, verifiers A and D) on Nethermind.
 
-Client: NethermindEth/nethermind PR #17051 @ a24e8a9956 (on PR #17037), open, not merged. It implements
+Client and rules: frame/rules.py. By default Nethermind PR #17101 @ cd4c64c9fb, with the rules of EIP-8141
+c1f411a6 and a pool verify budget of 300,000, compared with the rows of results/eels-claim-z-c1f411a6/.
+The rest of this header describes the run of 2026-12-18 (PQAA_RULES=d2bd6d42).
+
+Client: NethermindEth/nethermind PR #17051 @ a24e8a9956 (on PR #17037), then open. It implements
 EIPs #12931 (length-prefixed claims), #12954 (SHAKE256 signature hash) and #12958 (TXPARAM 0x08/0x10
 removed, HASCLAIM resolves a zero msg). Differences from EIP-8141 master d2bd6d42 that this run meets:
 FRAME_TX_INTRINSIC_COST 12,000 (master 9,000 since #12966; EELS 4209 also 12,000) and a pool verify
@@ -31,10 +35,11 @@ import urllib.request
 
 ROOT = pathlib.Path(__file__).resolve().parent
 sys.path.insert(0, str(ROOT))
+import rules  # noqa: E402
 import txid  # noqa: E402
 from lms import LmsKey  # noqa: E402
 
-IMAGE = "pqaa-nethermind:pr17051-a24e8a9"  # docker build of NethermindEth/nethermind @ a24e8a9956
+IMAGE = rules.pick(rules.IMAGE, "pqaa-nethermind:pr17051-a24e8a9")
 OUT = ROOT / "out"
 CODE = {"Z": bytes.fromhex((OUT / "PqaaClaimAccountZ.hex").read_text().strip()),
         "orig": bytes.fromhex((OUT / "PqaaClaimAccount.hex").read_text().strip())}
@@ -51,7 +56,7 @@ MAX_FEE, PRIO = 10**17, 10**9
 EXTRA_TIMESTAMP_EIPS = [7594, 7823, 7825, 7883, 7918, 7934, 7939, 7951,  # Osaka (19_Osaka.cs @ a24e8a9)
                         2780, 7976, 7981, 7708, 7778, 7843, 7928, 7954, 8024, 8037, 8038, 8246, 8282,  # Amsterdam
                         8141]
-EELS_ROWS = ROOT / "results" / "eels-claim-z-4209-12958" / "claim-key-frames.csv"
+EELS_ROWS = rules.pick(rules.EELS_ROWS, ROOT / "results" / "eels-claim-z-4209-12958" / "claim-key-frames.csv")
 
 
 def make_key(lt=5, ot=2, tag="pqaa-frame"):
@@ -131,6 +136,12 @@ def plan():
     add("R3 X: leaf 8", "replace-unsigned-bump", "included")
     add("R3 W: fees x1.25, old proof", "replace-unsigned-bump", "refused", bump=True, stale_proof=True,
         same_account_as=-1)
+    if rules.NEW:
+        # One transaction hash, two payload hashes: a variant that fails must not block the valid one.
+        add("R4 X': corrupt proof, sent first", "variant", "refused", corrupt=True)
+        add("R4 X: valid proof, same tx hash", "variant", "included", same_account_as=-1)
+        add("ELIDED_FLAG set, complete data", "elided", "refused", elided="flag")
+        add("proof stripped (elided form)", "elided", "refused", elided="strip")
     for i, c in enumerate(cases):
         if "same_account_as" in c:
             c["account"] = cases[i + c["same_account_as"]]["account"]
@@ -161,7 +172,7 @@ def build(c, chain_id):
     leaves = [c["q"]] + ([c["second_leaf"]] if "second_leaf" in c else [])
     sign_fees = [MAX_FEE, PRIO] if c.get("stale_proof") else fees
     try:
-        sh = txid.rlp_sig_hash_40(tx(sign_fees, [bytes(plen)] * len(leaves)))
+        sh = rules.sig_hash_40(tx(sign_fees, [bytes(plen)] * len(leaves)))
     except AssertionError:  # malformed claim (zero key, k < 32, m > 64): no signature hash is defined
         sh = bytes(40)
     msg = sh[:min(m_claim, 64)]
@@ -176,12 +187,16 @@ def build(c, chain_id):
             sig = bytes(sig)
         proofs.append(proof_of(d, key, sig) + bytes(c.get("pad", 0)))
     t = tx(fees, proofs)
+    if c.get("elided") == "flag":
+        t.frames[0][1] |= txid.ELIDED_FLAG
+    elif c.get("elided") == "strip":
+        t.frames[0] = txid.rlp_m2_elide(t.frames[0])
     return t.encode(), sh, hashes, t
 
 
 def tx_hash(t):
     try:
-        return "0x" + txid.rlp_m_tx_hash(t).hex()
+        return "0x" + rules.tx_hash(t).hex()
     except AssertionError:
         return None
 

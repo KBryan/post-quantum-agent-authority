@@ -18,6 +18,11 @@ Base: LMS H5/W2 key (lmsType 5, otsType 2) as in eels_claim_key.py, K = 4 leaves
 account nonce 2 (window [8, 12)), leaf q = 8, design D, m = 32, key in storage. Frames:
 PROOF (verifier D) | VERIFY (account) | SENDER (recipient, 1 wei).
 
+Rules: frame/rules.py. By default those of EIP-8141 c1f411a6, on EELS with all four patches of
+frame/eels-patches/; the signature hash, D and the M2 and PH columns follow them, and cases 19 and 20 are
+added. The columns of the other profiles show what those rules would give for the same fields. With
+PQAA_RULES=d2bd6d42 this is the run of 2026-12-18 (results/phase9-identity/).
+
 Writes DIR/replacement-matrix.csv, DIR/replacement-matrix.json (every identity, hex) and
 DIR/ots-reuse.json (the same-leaf, two-randomiser construction).
 """
@@ -32,6 +37,7 @@ ROOT = pathlib.Path(__file__).resolve().parent
 sys.path.insert(0, str(ROOT))
 import eels_claim_z as z  # noqa: E402  (sets up EELS imports, account Z, verifiers)
 import strategy_b_proof as sbp  # noqa: E402
+import rules  # noqa: E402
 import txid  # noqa: E402
 from eels_claim_key import (  # noqa: E402
     CHAIN_ID, RECIPIENT, SENDER_LIMIT, VERIFIER, VERIFY_LIMIT, Address, Bytes, Frame, Transaction, claim_key,
@@ -65,6 +71,7 @@ class Spec:
         self.proof_edit = None       # fn(index, proof_bytes) -> bytes, applied after signing
         self.sign_with = None        # (spec) whose signature hash the proofs sign; default self
         self.pad = 0                 # bytes appended to the signature, committed in the length
+        self.elided = None           # "flag" or "strip": applied after signing (c1f411a6)
         self.__dict__.update(kw)
 
     def copy(self, **kw):
@@ -105,6 +112,12 @@ def build(s: Spec, sender: Address, proofs_override=None) -> Transaction:
         if s.proof_edit:
             p = s.proof_edit(i, p)
         tx.frames[i].data = Bytes(bytes([len(ck), len(msg)]) + ck + msg + p)
+    if s.elided:
+        mode, flags, target, limits, value, data = txid.rlp_m2_elide(
+            [txid.PROOF, 0, b"", [], 0, bytes(tx.frames[0].data)])
+        tx.frames[0].flags = flags
+        if s.elided == "strip":
+            tx.frames[0].data = Bytes(data)
     tx.sign()
     tx._phase9_d = d
     return tx
@@ -129,6 +142,8 @@ def strategy_b_digest(tx: Transaction) -> str:
     r = txid.RlpTx.decode(bytes(tx.rlp()))
     if r.nonce_keys:
         return "n/a (v3 refuses nonce_keys)"
+    if any(f[0] == txid.PROOF and f[1] for f in r.frames):
+        return "n/a (v3 refuses a flagged proof frame)"
     j = {"chainId": r.chain_id, "sender": "0x" + r.sender.hex(), "nonce": r.nonce, "frames": [
         {"mode": f[0], "flags": f[1], "target": "0x" + f[2].hex() if f[2] else "", "executionGas": f[3][0],
          "stateGas": f[3][1], "value": hex(f[4]), "data": "0x" + f[5].hex()} for f in r.frames],
@@ -139,7 +154,7 @@ def strategy_b_digest(tx: Transaction) -> str:
 def identities(tx: Transaction, s: Spec) -> dict:
     raw = bytes(tx.rlp())
     r = txid.RlpTx.decode(raw)
-    s40 = txid.rlp_sig_hash_40(r)
+    s40 = rules.sig_hash_40(r)
     assert s40 == bytes(tx.signature_hash_40), "txid and EELS disagree on the signature hash"
     sz = ssz_of(tx, s)
     zs40 = txid.ssz_sig_hash_40(sz)
@@ -148,7 +163,9 @@ def identities(tx: Transaction, s: Spec) -> dict:
         "rlp.R_pi": txid.rlp_witness_hash(r).hex(),
         "rlp.H_sig40": s40.hex(),
         "RLP-M.H_rpc": txid.rlp_m_tx_hash(r).hex(),
-        "RLP-74.H_rpc": s40[:32].hex(), "RLP-74.H_full": txid.rlp_74_full_hash(r).hex(),
+        **({"RLP-M2.H_rpc": rules.tx_hash(r).hex(), "RLP-M2.H_payload": txid.rlp_m2_payload_hash(r).hex()}
+           if rules.NEW else {}),
+        "RLP-74.H_rpc": txid.rlp_sig_hash_40(r)[:32].hex(), "RLP-74.H_full": txid.rlp_74_full_hash(r).hex(),
         "rlp.R_TX": txid.keccak(raw).hex(),                       # trie value 0x06 || rlp(payload), hashed
         "ssz.R_P": sz.payload_root().hex(), "ssz.R_pi": sz.proofs_root().hex(), "ssz.R_TX": sz.tx_root().hex(),
         "ssz.H_sig40": zs40.hex(),
@@ -234,6 +251,23 @@ CASES = [
 ]
 
 
+if rules.NEW:
+    # Master c1f411a6: the transaction hash follows the signature hash (S), the payload hash the exact bytes (F74).
+    # A repeated case gives the same expectation dict object once, so each is updated in place.
+    for e in {id(c[4]): c[4] for c in CASES}.values():
+        if "S" in e:
+            e.update(M2=e["S"], PH=e["F74"])
+    # Elided forms (c1f411a6). Both hash as the complete transaction: the flagged frame is hashed unchanged only if
+    # its data is the elided data, so case 20 keeps S and case 19 does not. A client must refuse both.
+    ELIDED = dict(verify="not reached", auth=False, leaf="no")
+    CASES += [
+        (19, "ELIDED_FLAG set, data complete", BASE, BASE.copy(elided="flag"),
+         dict(S=True, M2=True, PH=True, D=False, **ELIDED)),
+        (20, "proof stripped (ELIDED_FLAG, claim and length)", BASE, BASE.copy(elided="strip"),
+         dict(S=False, M2=False, PH=True, D=False, **ELIDED)),
+    ]
+
+
 def run(variants):
     batch = []
     for i, (s, tx) in enumerate(variants):
@@ -284,6 +318,8 @@ def main():
             "TX": changed(ref_id, var_id, "ssz.R_TX"), "D": changed(ref_id, var_id, "D"),
             "DB": changed(ref_id, var_id, "D_B"),
         }
+        if rules.NEW:
+            obs.update(M2=changed(ref_id, var_id, "RLP-M2.H_rpc"), PH=changed(ref_id, var_id, "RLP-M2.H_payload"))
         if cid == 18:  # the same fields in the other encoding: compare RLP with SSZ of one transaction
             obs = {"S": ref_id["rlp.H_sig40"] != ref_id["ssz.H_sig40"],
                    "D(RLP) vs sigHash(SSZ)": ref_id["D"] != ref_id["ssz.H_sig40"][:64],

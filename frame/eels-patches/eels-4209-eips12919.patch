@@ -1,0 +1,63 @@
+diff --git a/src/ethereum/forks/bogota/transactions/frame_transaction.py b/src/ethereum/forks/bogota/transactions/frame_transaction.py
+index 9fcb13474..ce7dffd04 100644
+--- a/src/ethereum/forks/bogota/transactions/frame_transaction.py
++++ b/src/ethereum/forks/bogota/transactions/frame_transaction.py
+@@ -832,10 +832,15 @@ def calculate_frame_transaction_intrinsic_cost(
+     [p]: ref:ethereum.forks.bogota.transactions.frame_transaction.FrameMode.PROOF
+     """  # noqa: E501
+     from ..vm.gas import GasCosts
++    from ..vm.protocol_verifiers import (
++        LEANSPHINCS_VERIFIER_ADDRESS,
++        SECP256K1_VERIFIER_ADDRESS,
++    )
+     from . import IntrinsicGasCost, count_tokens_in_data
+ 
+     tokens = Uint(0)
+     content_bytes = Uint(0)
++    protocol_proof_bytes = Uint(0)
+     value_transfer_gas = Uint(0)
+     for frame in tx.frames:
+         if frame.mode == FrameMode.PROOF:
+@@ -843,6 +848,12 @@ def calculate_frame_transaction_intrinsic_cost(
+             proof_length = ulen(frame.data[end:])
+             tokens += count_tokens_in_data(frame.data[:end])
+             tokens += proof_length * Uint(4)
++            # EIPs #12919: only a protocol verifier's proof has the lower rate.
++            if frame.to in (
++                SECP256K1_VERIFIER_ADDRESS,
++                LEANSPHINCS_VERIFIER_ADDRESS,
++            ):
++                protocol_proof_bytes += proof_length
+         else:
+             tokens += count_tokens_in_data(frame.data)
+         content_bytes += ulen(rlp.encode(frame))
+@@ -861,7 +872,9 @@ def calculate_frame_transaction_intrinsic_cost(
+     )
+     calldata_floor = (
+         GasCosts.TX_FRAME_INTRINSIC
+-        + content_bytes * GasCosts.TX_FRAME_FLOOR_PER_BYTE
++        + (content_bytes - protocol_proof_bytes)
++        * GasCosts.TX_FRAME_FLOOR_PER_BYTE
++        + protocol_proof_bytes * GasCosts.TX_FRAME_PROOF_FLOOR_PER_BYTE
+     )
+ 
+     return IntrinsicGasCost(
+diff --git a/src/ethereum/forks/bogota/vm/gas.py b/src/ethereum/forks/bogota/vm/gas.py
+index 7b57b58f5..6d7c191dd 100644
+--- a/src/ethereum/forks/bogota/vm/gas.py
++++ b/src/ethereum/forks/bogota/vm/gas.py
+@@ -197,6 +197,14 @@ class GasCosts:
+     [`Frame`]: ref:ethereum.forks.bogota.transactions.frame_transaction.Frame
+     """  # noqa: E501
+ 
++    TX_FRAME_PROOF_FLOOR_PER_BYTE: Final[ExecutionGas] = ExecutionGas(Uint(48))
++    """
++    Calldata floor gas per byte of a protocol verifier's proof. [EIP-8141]
++    calls it `PROOF_FLOOR_GAS_PER_BYTE` (EIPs #12919).
++
++    [EIP-8141]: https://eips.ethereum.org/EIPS/eip-8141
++    """
++
+     # Frames
+     PROTOCOL_VERIFIER_SECP256K1: Final[ExecutionGas] = ExecutionGas(Uint(3000))
+     """
