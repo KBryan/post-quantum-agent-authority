@@ -7,6 +7,8 @@ The Rust half of the PQAA research prototype. It contains:
 - `keystore`: the crash-safe, rollback-detecting leaf state machine of spec §7.
 - `eip712`: the spec §6 EIP-712 digests and `keyId`.
 - `pqaa`: a CLI that prints JSON.
+- `lean_recovery` and `pqaa-lean`: the recovery signer of `PqaaLeanAccount`, without the signature
+  scheme and for test keys only ([`docs/lean-recovery-signer.md`](../docs/lean-recovery-signer.md)).
 
 [`docs/protocol-spec.md`](../docs/protocol-spec.md) is normative. This file records how the
 code implements it, where it interprets the spec, and what is tested versus assumed.
@@ -31,6 +33,7 @@ Dependencies: `sha2` (`compress` feature), `getrandom`, `hex`, `serde` + `serde_
 | `src/eip712.rs` | spec §3.1, §6 | `keyId`, domain separator, typed-data digests |
 | `src/vectors.rs` | Foundry vectors | deterministic `rust-lms.json` generator |
 | `src/main.rs` | CLI | `pqaa …` |
+| `src/lean_recovery.rs`, `src/bin/pqaa-lean.rs` | `PqaaLeanAccount` | recovery signer, test keys only |
 
 ## CLI
 

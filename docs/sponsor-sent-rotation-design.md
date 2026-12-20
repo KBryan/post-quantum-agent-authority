@@ -1,7 +1,7 @@
 # Design: a leanSPHINCS account whose rotation a sponsor can send
 
-**Built and tested 2026-12-20:** see [the results](../frame/results/lean-account/README.md). Research only, not audited. The signer (§4) is
-not built. Written 2026-12-19 as a design; the owner approved it with the decisions in §9. The owner chose leanSPHINCS for both keys; the
+**Built and tested 2026-12-20:** see [the results](../frame/results/lean-account/README.md). Research only, not audited. The recovery signer
+(§4) is built [for test keys only](lean-recovery-signer.md). Written 2026-12-19 as a design; the owner approved it with the decisions in §9. The owner chose leanSPHINCS for both keys; the
 version with an LMS operational key is [kept as an alternative](sponsor-sent-rotation-lms-alternative.md). It builds on
 [the sponsor-sender test](../frame/results/sponsor-sender/README.md).
 
@@ -96,7 +96,8 @@ It makes no calls, so it cannot be re-entered.
   an earlier block, where it still works [MC, `tla/README.md` §26].
 - **No finality rule for the new key.** Using the new key before the rotation is final risks a rejected transaction, not the key.
 
-We have no vetted signer. The Python package and go-ethereum's code are enough for tests only. The Rust signer stays LMS.
+**Built 2026-12-20, except the signature itself:** [the recovery signer](lean-recovery-signer.md). We have no vetted leanSPHINCS
+implementation. The Python package and go-ethereum's code are enough for tests only. The Rust signer stays LMS.
 
 ## 5. The main risk: one scheme for both keys
 
@@ -148,7 +149,7 @@ the first time. The estimates made before [ARITH]:
 5. **go-ethereum #36447's pool:** both the transfer and the rotation. Its claims are the older 64-byte format, so this needs a variant.
 6. **Measure** both rows of §7.
 
-The signer is separate work, after a vetted leanSPHINCS implementation exists.
+The signer is separate work: see [its own document](lean-recovery-signer.md).
 
 **Risks:** #12991 is a draft. `HASCLAIM` and the signature hash have changed this month. leanSPHINCS may change after its audit. `Drot`
 depends on none of these, but the verifier's key and message formats do.

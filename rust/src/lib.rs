@@ -7,6 +7,7 @@ pub mod crash_points;
 pub mod eip712;
 pub mod frame;
 pub mod keystore;
+pub mod lean_recovery;
 pub mod lms;
 pub mod vectors;
 pub mod vfs;

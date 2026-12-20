@@ -435,8 +435,11 @@ def genesis(plan):
 
 def prepare(a):
     d = a.run_dir.resolve()
-    plan = write_plan(d, World())
-    chain = json.loads(a.spaceneth.read_text())
+    write_chainspec(d, a.spaceneth, write_plan(d, World()))
+
+
+def write_chainspec(d, spaceneth, plan):
+    chain = json.loads(spaceneth.read_text())
     chain["name"] = "PqaaLeanAccount"
     for eip in nz.EXTRA_TIMESTAMP_EIPS:
         chain["params"][f"eip{eip}TransitionTimestamp"] = "0x0"

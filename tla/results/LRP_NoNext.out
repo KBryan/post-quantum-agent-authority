@@ -1,0 +1,66 @@
+TLC2 Version 2026.12.06.191047 (rev: 5073dc5)
+Running breadth-first search Model-Checking with fp 102 and seed -2888446194781667549 with 2 workers on 5 cores with 2731MB heap and 64MB offheap memory [pid: 138] (Linux 7.2.12-orbstack-00394-gbecdd6130068 aarch64, Eclipse Adoptium 17.0.21.1 64bit, MSBDiskFPSet, DiskStateQueue).
+Parsing file /w/LeanReplace.tla
+Parsing file /tmp/tlc-8241396815334585032/Naturals.tla (jar:file:/w/tla2tools.jar!/tla2sany/StandardModules/Naturals.tla)
+Parsing file /tmp/tlc-8241396815334585032/Sequences.tla (jar:file:/w/tla2tools.jar!/tla2sany/StandardModules/Sequences.tla)
+Parsing file /tmp/tlc-8241396815334585032/FiniteSets.tla (jar:file:/w/tla2tools.jar!/tla2sany/StandardModules/FiniteSets.tla)
+Semantic processing of module Naturals
+Semantic processing of module Sequences
+Semantic processing of module FiniteSets
+Semantic processing of module LeanReplace
+Linting of module LeanReplace
+Starting... (2026-12-20 15:30:26)
+Computing initial states...
+Finished computing initial states: 1 distinct state generated at 2026-12-20 15:30:26.
+Error: Invariant CanFinish is violated.
+Error: The behavior up to this point is:
+State 1: <Initial predicate>
+/\ final = 0
+/\ reorgs = 0
+/\ want = 1
+/\ until = 0
+/\ time = 0
+/\ chain = <<>>
+/\ sigs = {}
+/\ signs = 0
+/\ snap = [finalTime |-> 0, finalEpoch |-> 1, epoch |-> 1]
+
+State 2: <Replace(2) line 51, col 8 to line 54, col 56 of module LeanReplace>
+/\ final = 0
+/\ reorgs = 0
+/\ want = 2
+/\ until = 1
+/\ time = 0
+/\ chain = <<>>
+/\ sigs = {[new |-> 2, epoch |-> 1, deadline |-> 1]}
+/\ signs = 1
+/\ snap = [finalTime |-> 0, finalEpoch |-> 1, epoch |-> 1]
+
+State 3: <Replace(1) line 51, col 8 to line 54, col 56 of module LeanReplace>
+/\ final = 0
+/\ reorgs = 0
+/\ want = 1
+/\ until = 1
+/\ time = 0
+/\ chain = <<>>
+/\ sigs = { [new |-> 1, epoch |-> 1, deadline |-> 1],
+  [new |-> 2, epoch |-> 1, deadline |-> 1] }
+/\ signs = 2
+/\ snap = [finalTime |-> 0, finalEpoch |-> 1, epoch |-> 1]
+
+State 4: <Next line 70, col 12 to line 70, col 36 of module LeanReplace>
+/\ final = 0
+/\ reorgs = 0
+/\ want = 1
+/\ until = 1
+/\ time = 0
+/\ chain = <<[at |-> 0, new |-> 2]>>
+/\ sigs = { [new |-> 1, epoch |-> 1, deadline |-> 1],
+  [new |-> 2, epoch |-> 1, deadline |-> 1] }
+/\ signs = 2
+/\ snap = [finalTime |-> 0, finalEpoch |-> 1, epoch |-> 1]
+
+44 states generated, 41 distinct states found, 28 states left on queue.
+The depth of the complete state graph search is 4.
+Finished in 00s at (2026-12-20 15:30:27)
+exit=12 wall=1s
