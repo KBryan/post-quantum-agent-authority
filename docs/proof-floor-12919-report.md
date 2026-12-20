@@ -104,8 +104,11 @@ client; 24 of 24 cases as expected.
   with funds went through [TEST].
 
 **Cost is not the main obstacle.** The leanSPHINCS and LMS W2 recoveries declare less than 100,000 validation gas,
-but our client's budget was 300,000, so admission at 100,000 was not tested. The open draft #12991 would keep every sponsored
-transaction out of the public mempool, whatever it costs.
+but our client's budget was 300,000, so admission at 100,000 was not tested. The open draft #12991 would keep every
+transaction of this shape, where the account is the sender and another account pays, out of the public mempool.
+
+**Later the same day:** a recovery where the sponsor is the sender fits #12991's rules, and go-ethereum's pool admits it at
+100,000 [TEST] ([results](../frame/results/sponsor-sender/README.md)). It needs an account that accepts the call.
 
 ## 5. Do our earlier conclusions hold?
 

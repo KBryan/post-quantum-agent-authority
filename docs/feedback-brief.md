@@ -91,7 +91,8 @@ Each statement in this brief names the revision it was checked at: the signature
 - #12991 (a draft, head `4e6d4ef7`, opened 2026-12-19), which limits the public mempool to transactions whose
   sender approves execution and payment in one frame, with proofs only from protocol verifiers. Two parts of
   this work would then be valid in a block but not publicly propagated: LMS checked by a contract verifier, at any
-  `MAX_VERIFY_GAS`, and a sponsored rotation, which a drained account needs (§7, question 6);
+  `MAX_VERIFY_GAS`, and a sponsored rotation with the account as sender, which is how our drained account
+  recovers (§7, question 6). With the sponsor as sender, a rotation would still be propagated;
 - #12882, which resubmitted #12867. It has since been rewritten (head `74a131cd`, a draft): claims
   stay as on master, and the transaction hash no longer depends on proof bytes. It therefore no
   longer bears on our question 2 (§7), but on transaction identity, as #12974 does
@@ -534,13 +535,15 @@ Paths are in the PQAA repository.
 5. **Recovery races (G5).** We stopped a race from costing recovery leaves by signing a
    digest without the nonce or the fees (§5.2). The race itself remains: the holder of the old
    key can still delay a rotation by taking nonces first. Is there an expected way for a
-   recovery transaction to avoid that, other than sending it privately to a builder?
+   recovery transaction to avoid that, other than sending it privately to a builder? One way, tested later on a
+   test-only account: the sponsor is the sender, so the account's nonce is not used ([results](../frame/results/sponsor-sender/README.md)).
 6. **Sponsors.** At `dc5d5fa6`, Nethermind's pool refused contract sponsors that read their
    own state, and held one pending transaction per contract paymaster (`frame/ROTATION.md`,
    "Choosing a sponsor"). Is that the intended policy across clients? The draft #12991 would
-   answer it: no sponsor at all in the public mempool. That leaves a drained account no public way
-   to rotate its key. Could one payer without code, with one pending transaction, be admitted
-   for that case? ([phase9-upstream-feedback.md](phase9-upstream-feedback.md) §5)
+   answer it: no sponsor that is not the sender. Our account must be the sender, so once drained it has no
+   public way to rotate its key. An account that lets a sponsor's transaction call its rotation does:
+   go-ethereum #36447, which applies the draft, admits one [TEST] ([results](../frame/results/sponsor-sender/README.md)). We asked for an exception on #12991
+   before finding this ([phase9-upstream-feedback.md](phase9-upstream-feedback.md) §5).
 
 ## Appendix: questions for key-management readers
 

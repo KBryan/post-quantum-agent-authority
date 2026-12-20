@@ -237,6 +237,21 @@ If it's better left for later, a short note in the mempool section would help wa
 - Not mentioned: LMS through a contract verifier would be excluded too, which the draft intends; and our accounts refuse
   plain transfers, which is our design.
 
+**Correction to both comments, not posted.** We wrote that under this draft the owner "would need a private route to a
+builder", and that the draft "removes that path". That holds only when the account itself must be the sender. If the
+sponsor is the sender and the account tests the recovery proof with `HASCLAIM`, the transaction fits the draft's rules:
+go-ethereum #36447 admits it, and it changes the key [TEST]
+([results](../frame/results/sponsor-sender/README.md)). An account has to be written for this; ours is not yet.
+
+The owner decided on 2026-12-19 to hold the correction, because we are the only ones commenting on #12991. Reconsider if
+someone replies there, or if the draft is about to merge. Held draft:
+
+```markdown
+A correction to my comments above. I said a drained account would need a private route under this draft. That's only true if the account has to be the sender.
+
+If the sponsor sends the transaction and the account checks the recovery proof with `HASCLAIM`, it fits your rules. We tried it against the pool in go-ethereum #36447: it was admitted, and the key change went through. The account has to be written to allow this, so a short note for wallet authors could still help. I no longer think this case needs an exception.
+```
+
 ## 6. Second comment as posted on EIPs #12845
 
 Posted 2026-12-19T20:38:20Z by KBryan: [issuecomment-7874316317](https://github.com/ethereum/EIPs/pull/12845#issuecomment-7874316317),

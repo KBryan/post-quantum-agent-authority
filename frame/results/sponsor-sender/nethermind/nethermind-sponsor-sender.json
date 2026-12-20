@@ -1,0 +1,784 @@
+{
+ "client": "Nethermind/v2.4.0-preview-fit/linux-arm64/dotnet11.0.1",
+ "image": "pqaa-nethermind:master-888e47a1-pr17051",
+ "transactions": [
+  {
+   "label": "leanSPHINCS: by tx",
+   "step": 0,
+   "expect": "rotated",
+   "declared_prefix": 27400,
+   "sponsor_is_sender": true,
+   "intrinsic": 104600,
+   "floor": 305656,
+   "got": "rotated",
+   "tx_gas": 599416,
+   "frame_status": [
+    1,
+    1,
+    1,
+    1
+   ],
+   "frame_gas": [
+    21300,
+    3100,
+    100,
+    66237
+   ],
+   "frame_state_gas": [
+    0,
+    0,
+    0,
+    293760
+   ],
+   "execution_side": 195337,
+   "ok": true
+  },
+  {
+   "label": "leanSPHINCS: by tx",
+   "step": 1,
+   "expect": "refused",
+   "declared_prefix": 27400,
+   "sponsor_is_sender": true,
+   "intrinsic": 104600,
+   "floor": 305656,
+   "got": "refused",
+   "error": "already known",
+   "ok": true
+  },
+  {
+   "label": "leanSPHINCS: by digest, then replayed by another sponsor",
+   "step": 0,
+   "expect": "rotated",
+   "declared_prefix": 27400,
+   "sponsor_is_sender": true,
+   "intrinsic": 104984,
+   "floor": 305656,
+   "got": "rotated",
+   "tx_gas": 599416,
+   "frame_status": [
+    1,
+    1,
+    1,
+    1
+   ],
+   "frame_gas": [
+    21300,
+    3100,
+    100,
+    66332
+   ],
+   "frame_state_gas": [
+    0,
+    0,
+    0,
+    293760
+   ],
+   "execution_side": 195816,
+   "ok": true
+  },
+  {
+   "label": "leanSPHINCS: by digest, then replayed by another sponsor",
+   "step": 1,
+   "expect": "unchanged",
+   "declared_prefix": 27400,
+   "sponsor_is_sender": true,
+   "intrinsic": 104984,
+   "floor": 305656,
+   "got": "unchanged",
+   "tx_gas": 305656,
+   "frame_status": [
+    1,
+    1,
+    1,
+    0
+   ],
+   "frame_gas": [
+    21300,
+    3100,
+    100,
+    5579
+   ],
+   "frame_state_gas": [
+    0,
+    0,
+    0,
+    0
+   ],
+   "execution_side": 135063,
+   "ok": true
+  },
+  {
+   "label": "leanSPHINCS: by digest, through a relay contract",
+   "step": 0,
+   "expect": "rotated",
+   "declared_prefix": 27400,
+   "sponsor_is_sender": true,
+   "intrinsic": 105100,
+   "floor": 306936,
+   "got": "rotated",
+   "tx_gas": 600696,
+   "frame_status": [
+    1,
+    1,
+    1,
+    1
+   ],
+   "frame_gas": [
+    21300,
+    3100,
+    100,
+    69417
+   ],
+   "frame_state_gas": [
+    0,
+    0,
+    0,
+    293760
+   ],
+   "execution_side": 199017,
+   "ok": true
+  },
+  {
+   "label": "leanSPHINCS: by tx, through a relay contract",
+   "step": 0,
+   "expect": "unchanged",
+   "declared_prefix": 27400,
+   "sponsor_is_sender": true,
+   "intrinsic": 104716,
+   "floor": 306936,
+   "got": "unchanged",
+   "tx_gas": 306936,
+   "frame_status": [
+    1,
+    1,
+    1,
+    0
+   ],
+   "frame_gas": [
+    21300,
+    3100,
+    100,
+    8368
+   ],
+   "frame_state_gas": [
+    0,
+    0,
+    0,
+    0
+   ],
+   "execution_side": 137584,
+   "ok": true
+  },
+  {
+   "label": "leanSPHINCS: by tx, new key changed after signing",
+   "step": 0,
+   "expect": "refused",
+   "declared_prefix": 27400,
+   "sponsor_is_sender": true,
+   "intrinsic": 104600,
+   "floor": 305656,
+   "got": "refused",
+   "error": "transaction invalid, PROOF frame claim does not hold",
+   "ok": true
+  },
+  {
+   "label": "leanSPHINCS: by digest, new key changed after signing",
+   "step": 0,
+   "expect": "unchanged",
+   "declared_prefix": 27400,
+   "sponsor_is_sender": true,
+   "intrinsic": 104984,
+   "floor": 305656,
+   "got": "unchanged",
+   "tx_gas": 305656,
+   "frame_status": [
+    1,
+    1,
+    1,
+    0
+   ],
+   "frame_gas": [
+    21300,
+    3100,
+    100,
+    5579
+   ],
+   "frame_state_gas": [
+    0,
+    0,
+    0,
+    0
+   ],
+   "execution_side": 135063,
+   "ok": true
+  },
+  {
+   "label": "leanSPHINCS: by digest, signed for another account",
+   "step": 0,
+   "expect": "unchanged",
+   "declared_prefix": 27400,
+   "sponsor_is_sender": true,
+   "intrinsic": 104984,
+   "floor": 305656,
+   "got": "unchanged",
+   "tx_gas": 305656,
+   "frame_status": [
+    1,
+    1,
+    1,
+    0
+   ],
+   "frame_gas": [
+    21300,
+    3100,
+    100,
+    5579
+   ],
+   "frame_state_gas": [
+    0,
+    0,
+    0,
+    0
+   ],
+   "execution_side": 135063,
+   "ok": true
+  },
+  {
+   "label": "leanSPHINCS: digest signature used by tx",
+   "step": 0,
+   "expect": "unchanged",
+   "declared_prefix": 27400,
+   "sponsor_is_sender": true,
+   "intrinsic": 104984,
+   "floor": 305656,
+   "got": "unchanged",
+   "tx_gas": 305656,
+   "frame_status": [
+    1,
+    1,
+    1,
+    0
+   ],
+   "frame_gas": [
+    21300,
+    3100,
+    100,
+    5472
+   ],
+   "frame_state_gas": [
+    0,
+    0,
+    0,
+    0
+   ],
+   "execution_side": 134956,
+   "ok": true
+  },
+  {
+   "label": "leanSPHINCS: by tx, valid proof by another key",
+   "step": 0,
+   "expect": "unchanged",
+   "declared_prefix": 27400,
+   "sponsor_is_sender": true,
+   "intrinsic": 104600,
+   "floor": 305656,
+   "got": "unchanged",
+   "tx_gas": 305656,
+   "frame_status": [
+    1,
+    1,
+    1,
+    0
+   ],
+   "frame_gas": [
+    21300,
+    3100,
+    100,
+    5472
+   ],
+   "frame_state_gas": [
+    0,
+    0,
+    0,
+    0
+   ],
+   "execution_side": 134572,
+   "ok": true
+  },
+  {
+   "label": "leanSPHINCS: by tx, no recovery proof",
+   "step": 0,
+   "expect": "unchanged",
+   "declared_prefix": 6100,
+   "sponsor_is_sender": true,
+   "intrinsic": 13041,
+   "floor": 27928,
+   "got": "unchanged",
+   "tx_gas": 27928,
+   "frame_status": [
+    1,
+    1,
+    0
+   ],
+   "frame_gas": [
+    3100,
+    100,
+    5472
+   ],
+   "frame_state_gas": [
+    0,
+    0,
+    0
+   ],
+   "execution_side": 21713,
+   "ok": true
+  },
+  {
+   "label": "leanSPHINCS: by tx, corrupt recovery proof",
+   "step": 0,
+   "expect": "refused",
+   "declared_prefix": 27400,
+   "sponsor_is_sender": true,
+   "intrinsic": 104600,
+   "floor": 305656,
+   "got": "refused",
+   "error": "transaction invalid, PROOF frame claim does not hold",
+   "ok": true
+  },
+  {
+   "label": "leanSPHINCS: account is sender",
+   "step": 0,
+   "expect": "rotated",
+   "declared_prefix": 28900,
+   "sponsor_is_sender": false,
+   "intrinsic": 105075,
+   "floor": 307640,
+   "got": "rotated",
+   "tx_gas": 601400,
+   "frame_status": [
+    1,
+    1,
+    1,
+    1,
+    1
+   ],
+   "frame_gas": [
+    21300,
+    3100,
+    379,
+    3000,
+    63337
+   ],
+   "frame_state_gas": [
+    0,
+    0,
+    0,
+    0,
+    293760
+   ],
+   "execution_side": 196191,
+   "ok": true
+  },
+  {
+   "label": "leanSPHINCS: account is sender, its nonce moved on",
+   "step": 0,
+   "expect": "refused",
+   "declared_prefix": 28900,
+   "sponsor_is_sender": false,
+   "intrinsic": 105075,
+   "floor": 307640,
+   "got": "refused",
+   "error": "nonce too low",
+   "ok": true
+  },
+  {
+   "label": "secp256k1: by tx",
+   "step": 0,
+   "expect": "rotated",
+   "declared_prefix": 9200,
+   "sponsor_is_sender": true,
+   "intrinsic": 15096,
+   "floor": 37384,
+   "got": "rotated",
+   "tx_gas": 381393,
+   "frame_status": [
+    1,
+    1,
+    1,
+    1
+   ],
+   "frame_gas": [
+    3100,
+    3100,
+    100,
+    66237
+   ],
+   "frame_state_gas": [
+    0,
+    0,
+    0,
+    293760
+   ],
+   "execution_side": 87633,
+   "ok": true
+  },
+  {
+   "label": "secp256k1: by tx",
+   "step": 1,
+   "expect": "refused",
+   "declared_prefix": 9200,
+   "sponsor_is_sender": true,
+   "intrinsic": 15096,
+   "floor": 37384,
+   "got": "refused",
+   "error": "already known",
+   "ok": true
+  },
+  {
+   "label": "secp256k1: by digest, then replayed by another sponsor",
+   "step": 0,
+   "expect": "rotated",
+   "declared_prefix": 9200,
+   "sponsor_is_sender": true,
+   "intrinsic": 15468,
+   "floor": 37384,
+   "got": "rotated",
+   "tx_gas": 381860,
+   "frame_status": [
+    1,
+    1,
+    1,
+    1
+   ],
+   "frame_gas": [
+    3100,
+    3100,
+    100,
+    66332
+   ],
+   "frame_state_gas": [
+    0,
+    0,
+    0,
+    293760
+   ],
+   "execution_side": 88100,
+   "ok": true
+  },
+  {
+   "label": "secp256k1: by digest, then replayed by another sponsor",
+   "step": 1,
+   "expect": "unchanged",
+   "declared_prefix": 9200,
+   "sponsor_is_sender": true,
+   "intrinsic": 15480,
+   "floor": 37384,
+   "got": "unchanged",
+   "tx_gas": 37384,
+   "frame_status": [
+    1,
+    1,
+    1,
+    0
+   ],
+   "frame_gas": [
+    3100,
+    3100,
+    100,
+    5579
+   ],
+   "frame_state_gas": [
+    0,
+    0,
+    0,
+    0
+   ],
+   "execution_side": 27359,
+   "ok": true
+  },
+  {
+   "label": "secp256k1: by digest, through a relay contract",
+   "step": 0,
+   "expect": "rotated",
+   "declared_prefix": 9200,
+   "sponsor_is_sender": true,
+   "intrinsic": 15596,
+   "floor": 38664,
+   "got": "rotated",
+   "tx_gas": 385073,
+   "frame_status": [
+    1,
+    1,
+    1,
+    1
+   ],
+   "frame_gas": [
+    3100,
+    3100,
+    100,
+    69417
+   ],
+   "frame_state_gas": [
+    0,
+    0,
+    0,
+    293760
+   ],
+   "execution_side": 91313,
+   "ok": true
+  },
+  {
+   "label": "secp256k1: by tx, through a relay contract",
+   "step": 0,
+   "expect": "unchanged",
+   "declared_prefix": 9200,
+   "sponsor_is_sender": true,
+   "intrinsic": 15212,
+   "floor": 38664,
+   "got": "unchanged",
+   "tx_gas": 38664,
+   "frame_status": [
+    1,
+    1,
+    1,
+    0
+   ],
+   "frame_gas": [
+    3100,
+    3100,
+    100,
+    8368
+   ],
+   "frame_state_gas": [
+    0,
+    0,
+    0,
+    0
+   ],
+   "execution_side": 29880,
+   "ok": true
+  },
+  {
+   "label": "secp256k1: by tx, new key changed after signing",
+   "step": 0,
+   "expect": "refused",
+   "declared_prefix": 9200,
+   "sponsor_is_sender": true,
+   "intrinsic": 15096,
+   "floor": 37384,
+   "got": "refused",
+   "error": "transaction invalid, PROOF frame claim does not hold",
+   "ok": true
+  },
+  {
+   "label": "secp256k1: by digest, new key changed after signing",
+   "step": 0,
+   "expect": "unchanged",
+   "declared_prefix": 9200,
+   "sponsor_is_sender": true,
+   "intrinsic": 15480,
+   "floor": 37384,
+   "got": "unchanged",
+   "tx_gas": 37384,
+   "frame_status": [
+    1,
+    1,
+    1,
+    0
+   ],
+   "frame_gas": [
+    3100,
+    3100,
+    100,
+    5579
+   ],
+   "frame_state_gas": [
+    0,
+    0,
+    0,
+    0
+   ],
+   "execution_side": 27359,
+   "ok": true
+  },
+  {
+   "label": "secp256k1: by digest, signed for another account",
+   "step": 0,
+   "expect": "unchanged",
+   "declared_prefix": 9200,
+   "sponsor_is_sender": true,
+   "intrinsic": 15480,
+   "floor": 37384,
+   "got": "unchanged",
+   "tx_gas": 37384,
+   "frame_status": [
+    1,
+    1,
+    1,
+    0
+   ],
+   "frame_gas": [
+    3100,
+    3100,
+    100,
+    5579
+   ],
+   "frame_state_gas": [
+    0,
+    0,
+    0,
+    0
+   ],
+   "execution_side": 27359,
+   "ok": true
+  },
+  {
+   "label": "secp256k1: digest signature used by tx",
+   "step": 0,
+   "expect": "unchanged",
+   "declared_prefix": 9200,
+   "sponsor_is_sender": true,
+   "intrinsic": 15480,
+   "floor": 37384,
+   "got": "unchanged",
+   "tx_gas": 37384,
+   "frame_status": [
+    1,
+    1,
+    1,
+    0
+   ],
+   "frame_gas": [
+    3100,
+    3100,
+    100,
+    5472
+   ],
+   "frame_state_gas": [
+    0,
+    0,
+    0,
+    0
+   ],
+   "execution_side": 27252,
+   "ok": true
+  },
+  {
+   "label": "secp256k1: by tx, valid proof by another key",
+   "step": 0,
+   "expect": "unchanged",
+   "declared_prefix": 9200,
+   "sponsor_is_sender": true,
+   "intrinsic": 15096,
+   "floor": 37384,
+   "got": "unchanged",
+   "tx_gas": 37384,
+   "frame_status": [
+    1,
+    1,
+    1,
+    0
+   ],
+   "frame_gas": [
+    3100,
+    3100,
+    100,
+    5472
+   ],
+   "frame_state_gas": [
+    0,
+    0,
+    0,
+    0
+   ],
+   "execution_side": 26868,
+   "ok": true
+  },
+  {
+   "label": "secp256k1: by tx, no recovery proof",
+   "step": 0,
+   "expect": "unchanged",
+   "declared_prefix": 6100,
+   "sponsor_is_sender": true,
+   "intrinsic": 13053,
+   "floor": 27928,
+   "got": "unchanged",
+   "tx_gas": 27928,
+   "frame_status": [
+    1,
+    1,
+    0
+   ],
+   "frame_gas": [
+    3100,
+    100,
+    5472
+   ],
+   "frame_state_gas": [
+    0,
+    0,
+    0
+   ],
+   "execution_side": 21725,
+   "ok": true
+  },
+  {
+   "label": "secp256k1: by tx, corrupt recovery proof",
+   "step": 0,
+   "expect": "refused",
+   "declared_prefix": 9200,
+   "sponsor_is_sender": true,
+   "intrinsic": 15096,
+   "floor": 37384,
+   "got": "refused",
+   "error": "transaction invalid, PROOF frame claim does not hold",
+   "ok": true
+  },
+  {
+   "label": "secp256k1: account is sender",
+   "step": 0,
+   "expect": "rotated",
+   "declared_prefix": 10700,
+   "sponsor_is_sender": false,
+   "intrinsic": 15571,
+   "floor": 39368,
+   "got": "rotated",
+   "tx_gas": 382247,
+   "frame_status": [
+    1,
+    1,
+    1,
+    1,
+    1
+   ],
+   "frame_gas": [
+    3100,
+    3100,
+    379,
+    3000,
+    63337
+   ],
+   "frame_state_gas": [
+    0,
+    0,
+    0,
+    0,
+    293760
+   ],
+   "execution_side": 88487,
+   "ok": true
+  },
+  {
+   "label": "secp256k1: account is sender, its nonce moved on",
+   "step": 0,
+   "expect": "refused",
+   "declared_prefix": 10700,
+   "sponsor_is_sender": false,
+   "intrinsic": 15571,
+   "floor": 39368,
+   "got": "refused",
+   "error": "nonce too low",
+   "ok": true
+  }
+ ]
+}
