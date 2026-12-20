@@ -1,0 +1,86 @@
+TLC2 Version 2026.12.06.191047 (rev: 5073dc5)
+Running breadth-first search Model-Checking with fp 69 and seed 6837807094316441365 with 2 workers on 8 cores with 2731MB heap and 64MB offheap memory [pid: 29] (Linux 7.2.12-orbstack-00394-gbecdd6130068 aarch64, Eclipse Adoptium 17.0.21.1 64bit, MSBDiskFPSet, DiskStateQueue).
+Parsing file /w/LeanRotation.tla
+Parsing file /tmp/tlc-8393384533180844958/Naturals.tla (jar:file:/w/tla2tools.jar!/tla2sany/StandardModules/Naturals.tla)
+Parsing file /tmp/tlc-8393384533180844958/Sequences.tla (jar:file:/w/tla2tools.jar!/tla2sany/StandardModules/Sequences.tla)
+Parsing file /tmp/tlc-8393384533180844958/FiniteSets.tla (jar:file:/w/tla2tools.jar!/tla2sany/StandardModules/FiniteSets.tla)
+Semantic processing of module Naturals
+Semantic processing of module Sequences
+Semantic processing of module FiniteSets
+Semantic processing of module LeanRotation
+Linting of module LeanRotation
+Starting... (2026-12-20 13:49:16)
+Computing initial states...
+Finished computing initial states: 1 distinct state generated at 2026-12-20 13:49:16.
+Error: Invariant NoDiscarded is violated.
+Error: The behavior up to this point is:
+State 1: <Initial predicate>
+/\ final = 0
+/\ reorgs = 0
+/\ dropped = {}
+/\ time = 0
+/\ chain = <<>>
+/\ sigs = <<>>
+
+State 2: <Sign(2) line 48, col 5 to line 53, col 47 of module LeanRotation>
+/\ final = 0
+/\ reorgs = 0
+/\ dropped = {}
+/\ time = 0
+/\ chain = <<>>
+/\ sigs = <<[epoch |-> 1, new |-> 2, deadline |-> 1, cur |-> 1]>>
+
+State 3: <Tick line 69, col 9 to line 69, col 95 of module LeanRotation>
+/\ final = 0
+/\ reorgs = 0
+/\ dropped = {}
+/\ time = 1
+/\ chain = <<>>
+/\ sigs = <<[epoch |-> 1, new |-> 2, deadline |-> 1, cur |-> 1]>>
+
+State 4: <Tick line 69, col 9 to line 69, col 95 of module LeanRotation>
+/\ final = 0
+/\ reorgs = 0
+/\ dropped = {}
+/\ time = 2
+/\ chain = <<>>
+/\ sigs = <<[epoch |-> 1, new |-> 2, deadline |-> 1, cur |-> 1]>>
+
+State 5: <Finalize line 70, col 13 to line 70, col 98 of module LeanRotation>
+/\ final = 1
+/\ reorgs = 0
+/\ dropped = {}
+/\ time = 2
+/\ chain = <<>>
+/\ sigs = <<[epoch |-> 1, new |-> 2, deadline |-> 1, cur |-> 1]>>
+
+State 6: <Finalize line 70, col 13 to line 70, col 98 of module LeanRotation>
+/\ final = 2
+/\ reorgs = 0
+/\ dropped = {}
+/\ time = 2
+/\ chain = <<>>
+/\ sigs = <<[epoch |-> 1, new |-> 2, deadline |-> 1, cur |-> 1]>>
+
+State 7: <Sign(2) line 48, col 5 to line 53, col 47 of module LeanRotation>
+/\ final = 2
+/\ reorgs = 0
+/\ dropped = {1}
+/\ time = 2
+/\ chain = <<>>
+/\ sigs = << [epoch |-> 1, new |-> 2, deadline |-> 1, cur |-> 1],
+   [epoch |-> 1, new |-> 2, deadline |-> 3, cur |-> 1] >>
+
+State 8: <Next line 80, col 12 to line 80, col 46 of module LeanRotation>
+/\ final = 2
+/\ reorgs = 0
+/\ dropped = {1}
+/\ time = 2
+/\ chain = <<[new |-> 2, at |-> 2, id |-> 1]>>
+/\ sigs = << [epoch |-> 1, new |-> 2, deadline |-> 1, cur |-> 1],
+   [epoch |-> 1, new |-> 2, deadline |-> 3, cur |-> 1] >>
+
+1204 states generated, 726 distinct states found, 404 states left on queue.
+The depth of the complete state graph search is 8.
+Finished in 00s at (2026-12-20 13:49:16)
+exit=12 wall=0s

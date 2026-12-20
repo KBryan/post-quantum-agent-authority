@@ -25,6 +25,7 @@ OBJECTS = ["PqaaFrameAccount", "PqaaFrameAccountB", "PqaaFrameAccountR", "PqaaFr
            "LmsClaimVerifierA", "LmsClaimVerifierD", "PqaaClaimAccount",  # specs/lms-direct-key-claim.md
            "RecoveryFixture",  # test-only, nethermind_recovery_floor.py
            "RecoveryFixtureS", "RecoveryFixtureSGeth",  # test-only, sponsor_sender.py
+           "PqaaLeanAccount", "PqaaLeanAccountGeth",  # docs/sponsor-sent-rotation-design.md; the first is its init code
            "PqaaClaimAccountZ"]  # Phase 9: no TXPARAM signature hash (EIPs #12958)
 DEFAULT_SOLC = pathlib.Path.home() / "Library/Application Support/svm/0.8.30/solc-0.8.30"
 
