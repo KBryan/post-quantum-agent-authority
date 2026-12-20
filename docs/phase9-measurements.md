@@ -14,7 +14,7 @@ Account and verifiers: `PqaaClaimAccountZ`, `LmsClaimVerifierA/D` (stage 3). Evi
 3. **Admission at master's `MAX_VERIFY_GAS = 100,000`** [ARITH on TEST costs]:
    - No parameter set is admitted at its worst-case or p99.99 declared limit.
    - A wallet that counts chain hashes before signing gets 99.4–99.9% of W2 signatures in with
-     the key in code. With the key in storage it gets 89% (design A) and 61–89% (design D: its VERIFY
+     the key in code. With the key in storage it gets 89–94% (design A) and 61–89% (design D: its VERIFY
      reads three cold words, 6,977 gas against A's 4,852).
    - W1: 0–48%. W4 and W8: none.
    - At #12644's 300,000, everything up to W4 is admitted, even at the worst case.
