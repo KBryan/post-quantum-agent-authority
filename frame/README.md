@@ -320,6 +320,7 @@ Report: `docs/phase9-report.md`. All of these run without changing the files abo
 - **`txid.py`**: every identity of RLP-M, RLP-74, SSZ-45 and SSZ-45B, from the field definitions,
   using hashlib only. `identity_vectors.py` checks it against the upstream vectors pinned in `upstream/`.
   `--profile SSZ-45R` checks #12845 @ `0bbcebe8`; `floor_12845.py` calculates that revision's floor.
+  `--profile RLP-M2` checks master @ `c1f411a6`. Results: `results/identity-c1f411a6/`.
 - **`frame_layout_proofs.py`**: Merkle proof sizes for a proof frame's key, message and proof length, under #12845's
   single frame type and two separate types. Results: `results/frame-layout-12845/`.
 - **`sponsor_sender.py`**, `geth/pqaa_sponsor_sender_test.go`: recovery of a drained account with the sponsor as the

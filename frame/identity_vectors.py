@@ -5,8 +5,10 @@ The vectors are pinned copies, with their sources, in frame/upstream/ (CC0, from
     eip-8141-pr12974-8fa14ad8-transaction-hash-vectors.json  PR #12974 head     -> profile RLP-74
     eip-8141-pr12845-63e36f07-transaction-hash-vectors.json  PR #12845 head     -> profile SSZ-45
     eip-8141-pr12845-0bbcebe8-transaction-hash-vectors.json  PR #12845, 2026-12-19 -> profile SSZ-45R
+    eip-8141-c1f411a6-transaction-hash-vectors.json   master c1f411a6, 2026-12-19  -> profile RLP-M2
 SSZ-45R: RLP on the wire, the SSZ tree only for hashing, and a transaction hash over the payload root alone.
-It runs with --profile SSZ-45R; the default is the three profiles of Phase 9.
+RLP-M2: an elided proof frame carries ELIDED_FLAG, and the transaction hash is the 32-byte signature hash.
+Both run with --profile; the default is the three profiles of Phase 9.
 
 For RLP-M and RLP-74 each raw transaction is decoded and every hash recomputed. For SSZ-45 the
 scenarios of #12845's vectors.py are rebuilt here (no remerkleable: no release has the SHAKE256/320
@@ -34,6 +36,7 @@ FILES = {
     "RLP-74": "eip-8141-pr12974-8fa14ad8-transaction-hash-vectors.json",
     "SSZ-45": "eip-8141-pr12845-63e36f07-transaction-hash-vectors.json",
     "SSZ-45R": "eip-8141-pr12845-0bbcebe8-transaction-hash-vectors.json",
+    "RLP-M2": "eip-8141-c1f411a6-transaction-hash-vectors.json",
 }
 PHASE9 = ["RLP-M", "RLP-74", "SSZ-45"]
 
@@ -195,6 +198,29 @@ def check_ssz_rlp(vectors, rows):
                 rows.append(row("SSZ-45R", v["name"], field, want, got.get(field, "NOT COMPUTED")))
 
 
+def check_rlp_m2(vectors, rows):
+    decoded = {v["name"]: RlpTx.decode(bytes.fromhex(v["rawTransaction"][2:])) for v in vectors}
+    for v in vectors:
+        tx = decoded[v["name"]]
+        s40 = txid.rlp_m2_sig_hash_40(tx)
+        proofs = [f for f in tx.frames if f[0] == PROOF]
+        got = {
+            "rawTransaction": hx(tx.encode()), "signingPreimage": hx(txid.rlp_m2_signing_preimage(tx)),
+            "sigHash": hx(s40[:32]), "wideSigHash": hx(s40), "txHash": hx(txid.rlp_m2_tx_hash(tx)),
+            "payloadHash": hx(txid.rlp_m2_payload_hash(tx)),
+            "proofs": [{"elidedData": hx(txid.rlp_m2_elide(f)[5])} for f in proofs],
+            "resolvedClaims": [hx(txid.resolve_claim(f[5], s40)) for f in proofs],
+            # Only the rule these vectors exercise: a transaction that sets ELIDED_FLAG is invalid.
+            "validTransaction": not any(f[1] & txid.ELIDED_FLAG for f in proofs),
+        }
+        for field, want in v.items():
+            if field == "completeForm":  # the stripped form hashes as the complete transaction it names
+                rows.append(row("RLP-M2", v["name"], field, hx(txid.rlp_m2_signing_preimage(decoded[want])),
+                                got["signingPreimage"]))
+            elif field not in ("name", "note"):
+                rows.append(row("RLP-M2", v["name"], field, want, got.get(field, "NOT COMPUTED")))
+
+
 def row(profile, name, field, want, got):
     return dict(profile=profile, vector=name, field=field, ok=want == got,
                 upstream=json.dumps(want) if isinstance(want, list) else want,
@@ -214,6 +240,8 @@ def main():
             check_ssz(vectors, rows)
         elif profile == "SSZ-45R":
             check_ssz_rlp(vectors, rows)
+        elif profile == "RLP-M2":
+            check_rlp_m2(vectors, rows)
         else:
             check_rlp(profile, vectors, rows)
     with open(args.results / "upstream-crosscheck.csv", "w", newline="") as fh:
@@ -225,7 +253,7 @@ def main():
         print(f"{p}: {sum(r['ok'] for r in sel)}/{len(sel)} fields agree")
     bad = [r for r in rows if not r["ok"]]
     for r in bad[:20]:
-        print("MISMATCH", r["profile"], r["vector"], r["field"], r["upstream"][:60], r["computed"][:60])
+        print("MISMATCH", r["profile"], r["vector"], r["field"], str(r["upstream"])[:60], str(r["computed"])[:60])
     sys.exit(1 if bad else 0)
 
 

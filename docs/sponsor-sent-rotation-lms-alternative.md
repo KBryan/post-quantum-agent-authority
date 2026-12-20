@@ -130,8 +130,8 @@ execution gas, but the floor sets the price.
 #12991; step 4 does.
 
 **Master moved today.** `c1f411a6` (2026-12-19, 21:53 UTC) changed the preimage of the signature hash and dropped proofs from the
-transaction hash. `Drot` uses neither, so the design stands. Our tools (`frame/txid.py`, the harnesses) and the client builds
-still follow the rules before it, so step 3 has to name the revision it runs on.
+transaction hash. `Drot` uses neither, so the design stands. `frame/txid.py` has the new rules as profile RLP-M2, but the
+harnesses and the client builds still follow the rules before it, so step 3 has to name the revision it runs on.
 
 ## 8. Decisions for the owner
 

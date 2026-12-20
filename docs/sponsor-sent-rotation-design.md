@@ -130,8 +130,9 @@ A break of leanSPHINCS, or of how clients verify it, exposes the operational and
 1. **Model.** A small TLA+ module: two signed rotations, replays, a deadline, and a thief with the operational key. Controls: no
    `epoch`, the current key in place of `epoch`, no deadline, and rotation by the operational key.
 2. **Update the tools.** EIP-8141 master moved on 2026-12-19 (`c1f411a6`): a new signature hash preimage, and a transaction hash
-   without proofs. `frame/txid.py` and the harnesses follow the older rules. Check them against the new upstream vectors, and
-   name the revision each client runs.
+   without proofs. `frame/txid.py` has the new rules as profile RLP-M2, checked against the upstream vectors
+   (`frame/results/identity-c1f411a6/`). The harnesses still follow the older rules: move them, and name the revision each
+   client runs.
 3. **Account.** Yul, with a Python reference and vectors for `Drot`.
 4. **Tests on EELS and Nethermind,** each with a control that rotates:
    - transfer, theft, nonces taken, a sponsor's rotation, a transfer by the new key, the old key refused;

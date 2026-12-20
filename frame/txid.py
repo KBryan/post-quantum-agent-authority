@@ -16,6 +16,12 @@ Profiles (docs/phase9-specification-matrix.md pins each one):
             hash = sigHash32 (JSON-RPC), full hash = keccak(0x06 || serialize(tx)) (gossip), txRoot for
             inclusion proofs. Not written in any PR: an analytical profile.
 
+Added after Phase 9, and not part of its matrix:
+
+  RLP-M2    EIP-8141 master c1f411a6 (merged 2026-12-19). As RLP-M, but an elided proof frame has ELIDED_FLAG
+            set and data = claim || u32be(len(proof)); transaction hash = sigHash32 (JSON-RPC); payload hash =
+            keccak(0x06 || rlp(full payload)) (gossip).
+
 Nothing here imports EELS or remerkleable: it uses hashlib only (Keccak-256 needs OpenSSL >= 3.2,
 which the EELS virtualenv has). identity_vectors.py checks every function against the upstream
 vectors before using it.
@@ -168,6 +174,36 @@ def rlp_m_tx_hash(tx: RlpTx) -> bytes:
 
 def rlp_74_full_hash(tx: RlpTx) -> bytes:
     """RLP-74: the gossip hash of the full typed transaction."""
+    return keccak(tx.encode())
+
+
+ELIDED_FLAG = 0x40
+
+
+def rlp_m2_elide(frame):
+    """RLP-M2: elide one frame. A frame that is already elided is returned unchanged."""
+    mode, flags, target, limits, value, data = frame
+    if mode != PROOF or flags & ELIDED_FLAG:
+        return frame
+    end = claim_length(data)
+    return [mode, flags | ELIDED_FLAG, target, limits, value, data[:end] + (len(data) - end).to_bytes(4, "big")]
+
+
+def rlp_m2_signing_preimage(tx: RlpTx) -> bytes:
+    return bytes([FRAME_TX_TYPE]) + rlp(tx._fields([rlp_m2_elide(f) for f in tx.frames]))
+
+
+def rlp_m2_sig_hash_40(tx: RlpTx) -> bytes:
+    return shake320(rlp_m2_signing_preimage(tx))
+
+
+def rlp_m2_tx_hash(tx: RlpTx) -> bytes:
+    """RLP-M2: the identifying hash for JSON-RPC. It covers no proof bytes."""
+    return rlp_m2_sig_hash_40(tx)[:32]
+
+
+def rlp_m2_payload_hash(tx: RlpTx) -> bytes:
+    """RLP-M2: the gossip hash of the full typed transaction."""
     return keccak(tx.encode())
 
 

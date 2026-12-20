@@ -60,6 +60,11 @@ A later head of #12845, `0bbcebe8` (2026-12-19), was checked the same way: 97 of
 (`--profile SSZ-45R`, `frame/results/phase9-identity-12845-0bbcebe8/`). It hashes only the payload into the transaction
 hash. The matrix in §3 was not re-run for it.
 
+Master moved to `c1f411a6` on 2026-12-19, and was checked the same way: 90 of 90 fields (`--profile RLP-M2`,
+`frame/results/identity-c1f411a6/`). Its transaction hash is the 32-byte signature hash, so replacing a proof with one of
+the same length does not change it. Peers use a separate payload hash that covers the proofs. RLP-M in this document
+remains `d2bd6d42`, and the matrix in §3 was not re-run for `c1f411a6` either.
+
 Output: `frame/results/phase9-identity/upstream-crosscheck.csv`. In addition, every RLP transaction
 built in §3 has txid's signature hash asserted equal to EELS's.
 
