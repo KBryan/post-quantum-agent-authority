@@ -252,3 +252,12 @@ All results are [MC]: bounded model checking, not proofs.
 | SF_Can_Moved | Can_Moved | VIOLATED: Can_Moved | 2833 | 1s | 6 |
 | SF_RuleA | TypeOK NoFork | holds | 815936 | 21s |  |
 | SF_RuleA_Recreate | TypeOK NoFork | VIOLATED: NoFork | 3577077 | 61s | 14 |
+| SN_BeforeFinal | TypeOK OneTimeUse NotLocked NotExhausted Usable | VIOLATED: Usable | 444 | 0s | 11 |
+| SN_Final | TypeOK OneTimeUse NotLocked NotExhausted Usable | holds | 68 | 0s |  |
+| SN_Final_L | TypeOK OneTimeUse NotLocked NotExhausted Usable | holds | 230 | 0s |  |
+| SN_Head | TypeOK OneTimeUse NotLocked NotExhausted Usable | VIOLATED: NotLocked | 39 | 0s | 4 |
+| SN_Head_NoReorg | TypeOK OneTimeUse NotLocked NotExhausted Usable | holds | 38 | 0s |  |
+| SN_Next | TypeOK OneTimeUse NotLocked NotExhausted Usable | VIOLATED: NotLocked | 3 | 1s | 3 |
+| SN_Next_Live | TypeOK OneTimeUse Usable | VIOLATED: Usable | 4 | 0s | 5 |
+| SN_SameSize_Unused | TypeOK OneTimeUse NotLocked NotExhausted Usable | VIOLATED: NotExhausted | 54 | 0s | 7 |
+| SN_SmallTree | TypeOK OneTimeUse NotLocked NotExhausted Usable | VIOLATED: NotExhausted | 32 | 1s | 5 |

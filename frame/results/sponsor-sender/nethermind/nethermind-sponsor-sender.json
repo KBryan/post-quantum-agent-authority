@@ -113,7 +113,7 @@
    "expect": "rotated",
    "declared_prefix": 27400,
    "sponsor_is_sender": true,
-   "intrinsic": 105100,
+   "intrinsic": 105088,
    "floor": 306936,
    "got": "rotated",
    "tx_gas": 600696,
@@ -135,7 +135,7 @@
     0,
     293760
    ],
-   "execution_side": 199017,
+   "execution_side": 199005,
    "ok": true
   },
   {
@@ -638,7 +638,7 @@
    "expect": "unchanged",
    "declared_prefix": 9200,
    "sponsor_is_sender": true,
-   "intrinsic": 15480,
+   "intrinsic": 15468,
    "floor": 37384,
    "got": "unchanged",
    "tx_gas": 37384,
@@ -660,7 +660,7 @@
     0,
     0
    ],
-   "execution_side": 27252,
+   "execution_side": 27240,
    "ok": true
   },
   {

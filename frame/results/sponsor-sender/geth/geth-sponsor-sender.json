@@ -402,7 +402,7 @@
    "pool": "admitted",
    "sponsor_is_sender": true,
    "prefix_gas": 9200,
-   "tx_gas": 368028,
+   "tx_gas": 368016,
    "frame_status": [
     1,
     1,

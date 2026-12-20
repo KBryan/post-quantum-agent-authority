@@ -39,8 +39,9 @@ without the claim test, the counter, or the signed-frame check. These runs were 
 **Limits**
 - The account is a **test fixture**, not a port of `PqaaFrameAccountR`. R's `rotate` accepts only calls from itself, so
   R as written cannot use this path.
-- No opcode reads the account's own nonce, so the recovery key has to sign `n0`, the new LMS tree's first nonce. Whether
-  that is safe when the thief moves the nonce has not been analysed.
+- No opcode reads the account's own nonce, so the recovery key has to sign `n0`, the new LMS tree's first nonce. It must
+  be the finalized nonce: see [`docs/rotation-start-nonce.md`](../../../docs/rotation-start-nonce.md). These runs first
+  signed the nonce + 1, which would lock a real account, and were repeated with the nonce itself. Outcomes did not change.
 - LMS is not covered: it needs a contract verifier, which #12991 keeps out of the public pool.
 - geth: the pool and the state transition were called from a Go test, not through a running node or between peers.
 - Nethermind does not apply #12991, and its pool limit is 300,000. It refused the repeated transaction as already
