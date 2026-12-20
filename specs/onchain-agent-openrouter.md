@@ -213,14 +213,16 @@ Defence: the vault ID and encrypted key are constants in the source, and the act
 sends anything. Only a group in our account permits that decryption, so a stranger's run fails there. The same
 run also cannot redirect the action, because it ignores its parameters (I8).
 
-*A retry buys a second answer.* Lit Triggers retries a run up to three times after a server error, and an
-exception in the action counts as one. An exception after inference would therefore pay again. Defence: after the
-OpenRouter request starts, the action catches every error and returns a fixed code. A failure in Lit itself can
-still cause a retry, so a run costs at most one request per attempt, not one in total.
+*A retry buys a second answer.* Lit Triggers makes up to three attempts. It tries again after a server error, which
+includes an exception in the action, and after 30 seconds without an answer, when the first attempt may still be
+running. Either could pay for inference again. Defence: the action catches every error and returns a fixed code, and
+it stops itself after 25 seconds. A failure in Lit can still cause a retry, so a run costs at most one request per
+attempt, not one in total.
 
-*The response leaks.* Logs and the returned value reach the caller and Lit Triggers' run history. An error
+*Something leaves the enclave.* Logs and the returned value reach the caller and Lit Triggers' run history. An error
 message could contain the key, and a signed transaction would let the caller choose which answer to send.
-Defence: the action logs nothing and returns only a fixed code, the nonce, the HTTP status, the generation ID and the
+Treat parameters and error text as visible outside the enclave: neither may ever hold a secret.
+Defence: the action never throws, logs nothing and returns only a fixed code, the nonce, the HTTP status, the generation ID and the
 transaction hash.
 
 *The template leak (CRE only).* CRE replaces `{{.name}}` with secrets in the request *body* as well as the
@@ -290,7 +292,7 @@ IMPORTANT: Execute every step in order, top to bottom.
   - TLS connections made by `fetch` end inside the enclave. If not, the OpenRouter key is exposed outside it.
   - An account cannot decrypt with a vault it does not own, even when it runs the same code. The docs say so; prove
     it with two test accounts and a worthless secret.
-  - A secret can be encrypted once, and its plaintext does not stay in any log or stored request.
+  - The OpenRouter key can be encrypted for the vault without its plaintext ever being sent as a parameter.
   - An action can reach Sepolia RPC providers and OpenRouter, and can refuse redirects.
 - Lit. Confirm and record:
   - The current hostname (`api2.chipotle.litprotocol.com`; the old one is retired on 2026-12-31), the price, the
@@ -302,8 +304,8 @@ IMPORTANT: Execute every step in order, top to bottom.
   (`0xF8344CFd5c43616a4366C34E3EEE75af79a74482` on 2026-12-19; the simulation forwarder differs), metadata length,
   retry rules, and whether Confidential HTTP is available on the account's plan. Owner, optional: run
   `cre account access` now, because Chainlink reviews requests by hand.
-- Choose a pinned OpenRouter model that supports `response_format` with a strict schema. Do not use an
-  auto-router: the model on chain should be the model asked for.
+- Choose a pinned OpenRouter model that supports `response_format` with a strict schema, and that reliably answers
+  within 18 seconds. Do not use an auto-router: the model on chain should be the model asked for.
 - Write the rules of `## Contract`, the trust model and the report format. Tag claims with the
   repository's evidence classes.
 
@@ -344,13 +346,17 @@ IMPORTANT: Execute every step in order, top to bottom.
   encode; send.
 - Read with raw JSON-RPC over HTTPS to two hosts fixed in the source, refusing redirects. Take the older of the two
   finalized block numbers, call `nextPrompt()` at that number on both, and require equal chain IDs and results.
-- Give the OpenRouter request an explicit 80-second timeout, and record `decidedAt` before it starts.
+- Stop the whole run after 25 seconds, below Lit Triggers' 30. Give each chain read 3 seconds and the OpenRouter
+  request whatever remains, up to 18. Record `decidedAt` before that request starts.
 - Send with a fixed gas limit and a fee cap from the source, and the latest mined transaction count as the nonce. Do
   not return the signed transaction.
-- After the request starts, catch every error and return a fixed code. Log nothing.
+- Catch every error from the first line of `main()` and return a fixed code. Never throw, and log nothing.
 - `build.mjs` must give the same bytes and CID on every machine. Record the CID in the deployment record.
 - Unit-test the pure functions, and `main()` against stand-ins for `fetch` and `Lit.Actions`.
-- Do not copy code from Lit's repository: no licence file was found there on 2026-12-20.
+- `encrypt.js` has its own key, derived from its CID. The key is encrypted to the matching public key on the owner's
+  computer. `encrypt.js` decrypts it, encrypts it again for the vault, and returns only that ciphertext. A stranger who
+  runs it cannot use our vault, so it returns them nothing.
+- Do not copy code from Lit's repository. On 2026-12-20 it had no licence file, and most of the examples declared no licence.
 
 ### 6. Check both sides together and add CI
 - Generate one report in the action's tests, commit it as a fixture, and decode it in Foundry through
@@ -363,8 +369,7 @@ IMPORTANT: Execute every step in order, top to bottom.
 - Create a Lit account in ChainSecured mode, so that a wallet of the owner's controls it, and buy the smallest credit
   package. This account lives on Base mainnet, so its set-up transactions cost a little real ETH.
 - Create a vault PKP for this key only. Permit `encrypt.js`, encrypt the key once, then remove `encrypt.js` from the group
-  and revoke the usage key that ran it. The plaintext passes through one API request, which is why the key has
-  a low limit.
+  and revoke the usage key that ran it. The plaintext key never leaves the owner's computer unencrypted.
 - Deploy the agent (paused, small balance, one harmless menu entry). Build the action with the agent's address and
   the encrypted key. Permit its CID to use the vault, and compute its wallet address.
 - Set `reporter` to that address, and send it a small amount of Sepolia ETH for gas.
@@ -416,7 +421,8 @@ IMPORTANT: Execute every step in order, top to bottom.
 | Sender | Wrong caller; `reporter` unset; the previous reporter after a change | Reverts |
 | Stranger | Decryption is refused | No signature, transaction or OpenRouter request |
 | Chain reads | The providers disagree, one fails, one redirects, or the chain ID is wrong | Stops before inference |
-| Retry | An error after the OpenRouter request starts | The action returns normally; one request made |
+| Retry | An error at any step | The action returns normally; at most one request made |
+| Time limit | OpenRouter or a provider does not answer | The action returns normally within 25 seconds |
 | Replay elsewhere | Wrong chain ID or agent address | Reverts |
 | Age | Older than 15 minutes; dated in the future | Reverts |
 | Gas | Deliver with less gas than the entry needs | `InsufficientGas`; nonce and use unchanged |
