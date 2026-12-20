@@ -1,0 +1,72 @@
+# Devnet-1 for EIPs#12845 (SSZ tree hashes), verbatim from Etan Kissling:
+# https://github.com/ethereum/EIPs/pull/12845#issuecomment-7893564092 (2026-12-20, PR head c3fefb29)
+# Uncomment a participant and set its el_image once that client publishes a build of #12845.
+# ready.sh reports which builds exist; README.md says how to run it.
+
+participants:
+  # - el_type: besu
+  #   el_image: <besu build of EIPs#12845>
+  #   cl_type: nimbus
+  #   cl_image: ethpandaops/nimbus-eth2:8141-treehash-minimal
+  #   count: 1
+  # - el_type: erigon
+  #   el_image: <erigon build of EIPs#12845>
+  #   cl_type: nimbus
+  #   cl_image: ethpandaops/nimbus-eth2:8141-treehash-minimal
+  #   count: 1
+  # - el_type: ethrex
+  #   el_image: <ethrex build of EIPs#12845>
+  #   cl_type: nimbus
+  #   cl_image: ethpandaops/nimbus-eth2:8141-treehash-minimal
+  #   count: 1
+  # - el_type: geth
+  #   el_image: <geth build of EIPs#12845>
+  #   cl_type: nimbus
+  #   cl_image: ethpandaops/nimbus-eth2:8141-treehash-minimal
+  #   count: 1
+  # - el_type: nethermind
+  #   el_image: <nethermind build of EIPs#12845>
+  #   cl_type: nimbus
+  #   cl_image: ethpandaops/nimbus-eth2:8141-treehash-minimal
+  #   count: 1
+  # - el_type: nimbus
+  #   el_image: <nimbus-eth1 build of EIPs#12845>
+  #   cl_type: nimbus
+  #   cl_image: ethpandaops/nimbus-eth2:8141-treehash-minimal
+  #   count: 1
+  # - el_type: reth
+  #   el_image: <reth build of EIPs#12845>
+  #   cl_type: nimbus
+  #   cl_image: ethpandaops/nimbus-eth2:8141-treehash-minimal
+  #   count: 1
+
+network_params:
+  preset: minimal
+  gloas_fork_epoch: 0
+  heze_fork_epoch: 2
+
+ethereum_genesis_generator_params:
+  image: ethpandaops/ethereum-genesis-generator:6.2.15
+
+additional_services:
+  - spamoor
+  - dora
+
+spamoor_params:
+  image: ghcr.io/etan-status/spamoor:8141-treehash
+  start_chainload: false
+  spammers:
+    - scenario: frametx
+      name: Frame transactions (all shapes)
+      config:
+        throughput: 5
+        max_pending: 20
+        max_wallets: 10
+        shapes: all
+        log_txs: true
+    - scenario: eoatx
+      name: EOA load
+      config:
+        throughput: 5
+        max_pending: 20
+        max_wallets: 10
