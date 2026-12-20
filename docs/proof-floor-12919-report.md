@@ -115,7 +115,7 @@ transaction of this shape, where the account is the sender and another account p
 | Earlier conclusion | Now |
 |---|---|
 | A leanSPHINCS transfer costs 385,056 | Valid for `2a8d5a46`. On `master`, 289,800 [TEST] |
-| LMS H10/W4 is about 1.45× cheaper | **No longer.** 1.10× at the p99.99 limit [ARITH]; 1.21–1.38× with an exact limit over the earlier samples [ARITH]; dearer at the worst-case limit [TEST] |
+| LMS H10/W4 is about 1.45× cheaper | **No longer.** 1.10× at the p99.99 limit [ARITH]; with an exact limit, 1.21–1.38× over the earlier EELS samples [ARITH] and 1.40–1.45× over the four Nethermind samples of §3 (200,245–207,119), whose limit search favours cheap signatures [ARITH on TEST]; dearer at the worst-case limit [TEST] |
 | W2 is the LMS setting that can fit 100,000, at a lower price than leanSPHINCS | **Price part reversed.** 306,344 and 316,584 against 289,800 |
 | The floor sets the price at W1 and W2, execution at W4 and W8 | Holds. Confirmed at W2 and W4 |
 | No LMS setting fits 100,000 at a fixed safe limit | Holds. Not affected by this change |
