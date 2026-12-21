@@ -114,4 +114,5 @@ its links to this study, the results and the patch:
 
 The post offers a draft of the change to the EIP. The author replied on 2026-12-21 ([post #12](https://ethereum-magicians.org/t/eip-8209-commit-reveal-transaction-frames/28105/12)):
 allowing a `PROOF` frame in the reveal "is becoming essential in the PQ model", and they will review the change. Finding 6 was
-tested before drafting it.
+tested before drafting it. The change was opened as [ethereum/EIPs#13000](https://github.com/ethereum/EIPs/pull/13000) and announced in
+[post #13](https://ethereum-magicians.org/t/eip-8209-commit-reveal-transaction-frames/28105/13) the same day.
