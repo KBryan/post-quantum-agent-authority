@@ -122,22 +122,28 @@ proof against that signature hash:
   a 40-byte message;
 - secp256k1 with EELS's recover.
 
-It also checks the frame rules: explicit targets, no reserved flag bits, `VERIFY` frames that target the sender, and
-fees below 2^128.
+It also checks the frame rules: explicit targets, no reserved flag bits, a frame that approves execution targets the
+sender, and fees below 2^128. The approval rule is EIP-8141's static one: a frame whose flags include
+`APPROVE_EXECUTION` must target `tx.sender`, and a payment-only `VERIFY` frame may target a sponsor. Until 2026-12-21
+the check required every `VERIFY` frame to target the sender, which refused valid sponsored transactions.
 
 Then it breaks one thing at a time and requires the check to catch each. A control that changes nothing in a given
-transaction is skipped. The controls break:
+transaction is skipped. Any change fails the plan's hashes, so the two controls for the approval rule also name the
+problem they must or must not produce. The controls break:
 
 - a proof bit;
 - a gas limit;
 - a target, made null;
+- the execution-approving frame, aimed at another account (must report the approval rule);
+- that frame, made payment-only and aimed at another account (must not report it);
 - `ELIDED_FLAG`, set;
 - the signature, made over master `c1f411a6`'s hash;
 - the leanSPHINCS signature, made over the 32-byte signature hash zero-padded to 40 bytes (transfer only);
 - the leanSPHINCS claim, given a 32-byte msg as `c3fefb29`'s account built it;
 - the fee, set to `max_fee` = 2^128.
 
-The result, in `results/treehash-builder-1d62dd5e/check.json`: 4/4 transactions and 15/15 controls.
+The result, in `results/treehash-builder-1d62dd5e/check.json`: 4/4 transactions and 19/19 controls. With the
+old rule, the payment-only control fails; with no rule, the execution control does.
 
 ### Other checks, run 2026-12-21
 

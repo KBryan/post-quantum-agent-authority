@@ -285,9 +285,7 @@ def run(a):
 def check_reference(a):
     """Each transaction of a 1d62dd5e plan against #12845's decoder, hashes and proof checks (treehash_builder.verify_tx).
     The proof fails only where the protocol is to refuse the transaction for it: a corrupt proof, or rotateByTx's
-    new key changed after signing. The account, not the protocol, refuses the other cases. The account-is-sender
-    cases pay through a sponsor's VERIFY frame, which EIP-8141 allows (APPROVE_PAYMENT by the frame's target) and
-    the devnet builder's own check does not; that one message is expected there."""
+    new key changed after signing. The account, not the protocol, refuses the other cases."""
     assert rules.D1, "the reference is #12845 @ 1d62dd5e"
     import treehash_builder as tb
     hashes, tests = ref = tb.reference()
@@ -303,9 +301,7 @@ def check_reference(a):
             want = {"sigHash": "0x" + hashes.compute_sig_hash(tx).hex(), "wideSigHash": "0x" + hashes.compute_sig_hash_40(tx).hex(),
                     "txHash": "0x" + hashes.compute_tx_hash(tx).hex()}
             bad = tb.verify_tx(raw, want, ref)
-            sponsor_verify = "frame 3: VERIFY target is not the sender"
             expected = ["frame 0: the proof does not verify against the reference signature hash"] if label in proof_fails else []
-            expected += [sponsor_verify] if not t["sponsor_is_sender"] else []
             r = dict(label=c["label"], step=i, tx_hash=want["txHash"], reference=bad, expected=expected,
                      ok=want["txHash"] == t["tx_hash"] and bad == expected)
             rows.append(r)

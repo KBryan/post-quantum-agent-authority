@@ -56,6 +56,29 @@
   },
   {
    "kind": "control",
+   "what": "transfer, operational key 1: an execution-approving frame that targets another account",
+   "ok": true,
+   "problems": [
+    "sigHash: plan 0xb5f3283e9d9f9d33.., reference 0xd6eae9f177695b80..",
+    "wideSigHash: plan 0xb5f3283e9d9f9d33.., reference 0xd6eae9f177695b80..",
+    "txHash: plan 0xb5f3283e9d9f9d33.., reference 0xd6eae9f177695b80..",
+    "frame 0: the proof does not verify against the reference signature hash",
+    "frame 1: approves execution, but its target is not the sender"
+   ]
+  },
+  {
+   "kind": "control",
+   "what": "transfer, operational key 1: a payment-only VERIFY frame that targets another account (allowed)",
+   "ok": true,
+   "problems": [
+    "sigHash: plan 0xb5f3283e9d9f9d33.., reference 0xcead7c10168bc9de..",
+    "wideSigHash: plan 0xb5f3283e9d9f9d33.., reference 0xcead7c10168bc9de..",
+    "txHash: plan 0xb5f3283e9d9f9d33.., reference 0xcead7c10168bc9de..",
+    "frame 0: the proof does not verify against the reference signature hash"
+   ]
+  },
+  {
+   "kind": "control",
    "what": "transfer, operational key 1: ELIDED_FLAG set on a proof frame (c1f411a6 flag)",
    "ok": true,
    "problems": [
@@ -126,6 +149,29 @@
    "ok": true,
    "problems": [
     "the reference cannot decode or hash it: AssertionError "
+   ]
+  },
+  {
+   "kind": "control",
+   "what": "rotation to key 2, signed by the recovery key, sent and paid by a sponsor: an execution-approving frame that targets another account",
+   "ok": true,
+   "problems": [
+    "sigHash: plan 0x52720fccf34061e7.., reference 0x5577a0f1d144640b..",
+    "wideSigHash: plan 0x52720fccf34061e7.., reference 0x5577a0f1d144640b..",
+    "txHash: plan 0x52720fccf34061e7.., reference 0x5577a0f1d144640b..",
+    "frame 1: the proof does not verify against the reference signature hash",
+    "frame 2: approves execution, but its target is not the sender"
+   ]
+  },
+  {
+   "kind": "control",
+   "what": "rotation to key 2, signed by the recovery key, sent and paid by a sponsor: a payment-only VERIFY frame that targets another account (allowed)",
+   "ok": true,
+   "problems": [
+    "sigHash: plan 0x52720fccf34061e7.., reference 0x0b517832c91c9b88..",
+    "wideSigHash: plan 0x52720fccf34061e7.., reference 0x0b517832c91c9b88..",
+    "txHash: plan 0x52720fccf34061e7.., reference 0x0b517832c91c9b88..",
+    "frame 1: the proof does not verify against the reference signature hash"
    ]
   },
   {

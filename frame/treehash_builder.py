@@ -52,6 +52,8 @@ CHAIN_ID = 3151908  # ethereum-package's default network_id
 ETH = 10**18
 VERIFY, SENDER, PROOF, LEAN, SECP = 1, 2, 3, pf.LEAN, pf.SECP
 FLAG_BITS = 0x07  # since c3fefb29: flag bits 0 to 2 are defined, 3 and up are reserved (ELIDED_FLAG 0x40 is gone)
+APPROVE_PAYMENT, APPROVE_EXECUTION = 0x1, 0x2
+NOT_SENDER = "approves execution, but its target is not the sender"  # EIP-8141's static rule; a payer may be anyone
 
 
 # ------------------------------------------------------------------------------------------------ build
@@ -157,8 +159,8 @@ def verify_tx(raw, want, ref):
             bad.append(f"frame {i}: target of {len(f.target)} bytes")
         if f.flags & ~FLAG_BITS:
             bad.append(f"frame {i}: reserved flag bits {f.flags:#x}")
-        if f.mode == VERIFY and f.target != tx.sender:
-            bad.append(f"frame {i}: VERIFY target is not the sender")
+        if f.flags & APPROVE_EXECUTION and f.target != tx.sender:
+            bad.append(f"frame {i}: {NOT_SENDER}")
         if f.mode != PROOF:
             continue
         key, msg, proof = claim_parts(f.data)
@@ -177,14 +179,15 @@ def verify_tx(raw, want, ref):
 
 
 def control_cases(raw, signers):
-    """(name, raw bytes) with one thing broken; the check must reject each."""
+    """(name, raw bytes, need, allowed): the check must reject each. Any change fails the plan's hashes, so a control
+    for one rule names the problem it must produce (need) or must not produce (allowed)."""
     out = []
 
-    def variant(name, fn):  # skipped where it changes nothing (a control for a proof this transaction lacks)
+    def variant(name, fn, need=None, allowed=None):  # skipped where it changes nothing (a control for a proof this transaction lacks)
         t = txid.RlpTx.decode(raw)
         fn(t)
         if t.encode() != raw:
-            out.append((name, t.encode()))
+            out.append((name, t.encode(), need, allowed))
 
     def proof_frames(t):
         return [f for f in t.frames if txid.num(f[0]) == PROOF]
@@ -199,6 +202,13 @@ def control_cases(raw, signers):
 
     def implicit_target(t):
         next(f for f in t.frames if txid.num(f[0]) == VERIFY)[2] = b""
+
+    def approver_elsewhere(t):  # the execution-approving frame aimed at another account
+        next(f for f in t.frames if txid.num(f[1]) & APPROVE_EXECUTION)[2] = nz.RECIPIENT
+
+    def payer_elsewhere(t):  # that frame approving payment only, from another account: a sponsor, which EIP-8141 allows
+        f = next(f for f in t.frames if txid.num(f[1]) & APPROVE_EXECUTION)
+        f[1], f[2] = APPROVE_PAYMENT, nz.RECIPIENT
 
     def elided_flag(t):
         f = proof_frames(t)[0]
@@ -231,6 +241,8 @@ def control_cases(raw, signers):
     variant("one bit of a proof flipped", flip_proof)
     variant("the last frame's execution limit raised by one", raise_limit)
     variant("a VERIFY frame with a null target (c1f411a6 encoding)", implicit_target)
+    variant("an execution-approving frame that targets another account", approver_elsewhere, need=NOT_SENDER)
+    variant("a payment-only VERIFY frame that targets another account (allowed)", payer_elsewhere, allowed=NOT_SENDER)
     variant("ELIDED_FLAG set on a proof frame (c1f411a6 flag)", elided_flag)
     variant("proofs signed over the c1f411a6 signature hash", c1_signature)
     variant("leanSPHINCS over the 32-byte signature hash, zero-padded", padded_hash)
@@ -252,11 +264,13 @@ def check(a):
     w, c = scenario(plan["chain_id"])  # the same test keys, for the re-signing control
     signers = {x.key: x for x in (w.k1, w.k2, w.k3, w.rec, *c.sponsors)}
     for t in plan["transactions"][:2]:  # a transfer, and a rotation with two proofs
-        for name, broken in control_cases(bytes.fromhex(t["raw"][2:]), signers):
+        for name, broken, need, allowed in control_cases(bytes.fromhex(t["raw"][2:]), signers):
             bad = verify_tx(broken, t, ref)
-            rows.append(dict(kind="control", what=f"{t['what']}: {name}", ok=bool(bad), problems=bad))
-            ok &= bool(bad)
-            print("ok  " if bad else "MISSED", f"control: {name} ({t['what'][:24]}..)", "->", bad[0] if bad else "no problem found")
+            good = bool(bad) and (need is None or any(need in b for b in bad)) and not any(allowed and allowed in b for b in bad)
+            rows.append(dict(kind="control", what=f"{t['what']}: {name}", ok=good, problems=bad))
+            ok &= good
+            shown = next((b for b in bad if need in b), bad[0]) if need and bad else bad[0] if bad else "no problem found"
+            print("ok  " if good else "MISSED", f"control: {name} ({t['what'][:24]}..)", "->", shown)
     out = a.plan.parent / "check.json"
     out.write_text(json.dumps(dict(plan=str(a.plan.name), reference=str(REF.relative_to(ROOT)), ok=ok, rows=rows), indent=1) + "\n")
     print(("PASS" if ok else "FAIL"), f"{sum(r['ok'] for r in rows)}/{len(rows)}; wrote {out}")
