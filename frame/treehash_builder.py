@@ -1,11 +1,15 @@
 #!/usr/bin/env python3
-"""PqaaLeanAccount transactions for EIPs PR #12845 @ c3fefb29, for the devnet of devnet/treehash/.
+"""PqaaLeanAccount transactions for EIPs PR #12845 @ 1d62dd5e, for the devnet of devnet/treehash/.
 
-The cases and signers are those of lean_account_run.py. They run under PQAA_RULES=c3fefb29, which changes three
+The cases and signers are those of lean_account_run.py. They run under PQAA_RULES=1d62dd5e, which changes four
 things (frame/rules.py):
 - every frame target is explicit;
 - the signature hash is the SHAKE256/320 tree hash of ssz_transaction(tx), and the transaction hash equals it;
-- the floor counts 70 bytes per frame plus its data.
+- the floor counts 70 bytes per frame plus its data;
+- leanSPHINCS is lean-sphincs 27c690a (leansphincs_27c690a.py): a 40-byte key signs the 40-byte wide signature hash,
+  or a rotation digest padded with 8 zero bytes, in 6,772 bytes, verified for 23,500 gas. The account gives a 40-byte
+  key a 40-byte claim msg (lean_account_run.WIDE_MSG).
+Until 2026-12-21 this was c3fefb29_builder.py, for #12845 @ c3fefb29 (results/c3fefb29-builder/).
 
 TEST KEYS ONLY: every key comes from a public name.
 
@@ -14,11 +18,12 @@ TEST KEYS ONLY: every key comes from a public name.
     send --plan DIR/plan.json --rpc URL # send them in order to a node; DIR/devnet-run.json
 
 `check` uses neither txid.py nor rules.py. It decodes each raw transaction with #12845's own tests.py, hashes it with
-its frame_tx_hashes.py (both pinned in upstream/eip-8141-pr12845-c3fefb29/), and verifies every proof against the
-reference signature hash: leanSPHINCS with py_lean_pq, secp256k1 with EELS's recover. It also checks the frame rules
-that c3fefb29 changed. Then it breaks one thing at a time and requires the check to notice.
+its frame_tx_hashes.py (both pinned in upstream/eip-8141-pr12845-1d62dd5e/), and verifies every proof against the
+reference signature hash: leanSPHINCS with lean-sphincs' own Python verifier and its own Keccak (no hashlib),
+secp256k1 with EELS's recover. It also checks the frame and claim rules that #12845 changed. Then it breaks one thing
+at a time and requires the check to notice.
 
-Run with the patched EELS virtualenv (it has py_lean_pq and execution_testing) and solc 0.8.30, as lean_account_run.py.
+Run with the patched EELS virtualenv (it has execution_testing) and solc 0.8.30, as lean_account_run.py.
 """
 import argparse
 import importlib
@@ -27,24 +32,26 @@ import os
 import pathlib
 import sys
 
-if os.environ.setdefault("PQAA_RULES", "c3fefb29") != "c3fefb29":
-    sys.exit("c3fefb29_builder.py builds for PQAA_RULES=c3fefb29 only")
+HEAD = "1d62dd5e"
+if os.environ.setdefault("PQAA_RULES", HEAD) != HEAD:
+    sys.exit(f"treehash_builder.py builds for PQAA_RULES={HEAD} only")
 
 ROOT = pathlib.Path(__file__).resolve().parent
 sys.path.insert(0, str(ROOT))
 import lean_account as la  # noqa: E402
+import leansphincs_27c690a as lean  # noqa: E402
 import lean_account_run as run  # noqa: E402
 import nethermind_claim_z as nz  # noqa: E402
 import nethermind_proof_floor as pf  # noqa: E402
 import rules  # noqa: E402
 import txid  # noqa: E402
 
-assert rules.C3
-REF = ROOT / "upstream" / "eip-8141-pr12845-c3fefb29"
+assert rules.C3 and rules.D1
+REF = ROOT / "upstream" / f"eip-8141-pr12845-{HEAD}"
 CHAIN_ID = 3151908  # ethereum-package's default network_id
 ETH = 10**18
 VERIFY, SENDER, PROOF, LEAN, SECP = 1, 2, 3, pf.LEAN, pf.SECP
-FLAG_BITS = 0x07  # c3fefb29: flag bits 0 to 2 are defined, 3 and up are reserved (ELIDED_FLAG 0x40 is gone)
+FLAG_BITS = 0x07  # since c3fefb29: flag bits 0 to 2 are defined, 3 and up are reserved (ELIDED_FLAG 0x40 is gone)
 
 
 # ------------------------------------------------------------------------------------------------ build
@@ -53,7 +60,7 @@ def scenario(chain_id):
     """One account, its whole operational life: transfer, rotation by a sponsor, the old key refused, the new key."""
     w = run.World()
     w.p.chain_id = chain_id
-    c = w.case("devnet-1: PqaaLeanAccount on #12845 @ c3fefb29")
+    c = w.case(f"devnet-1: PqaaLeanAccount on #12845 @ {HEAD}")
     c.transfer(w.k1, "ok", what="transfer, operational key 1")
     c.rotate(w.k2, what="rotation to key 2, signed by the recovery key, sent and paid by a sponsor")
     c.transfer(w.k1, "refused", what="transfer, old key 1")
@@ -87,7 +94,7 @@ def build(a):
                         sigHash="0x" + s40[:32].hex(), wideSigHash="0x" + s40.hex(), txHash="0x" + txid.c3_tx_hash(r).hex(),
                         payloadHash="0x" + txid.c3_payload_hash(r).hex(), slots=t["slots"],
                         intrinsic=t.get("intrinsic"), floor=t.get("floor"), bytes=len(r.encode())))
-    plan = dict(rules="EIPs#12845 @ c3fefb29", chain_id=a.chain_id, account="0x" + c.account.hex(),
+    plan = dict(rules=f"EIPs#12845 @ {HEAD}", chain_id=a.chain_id, account="0x" + c.account.hex(),
                 note="TEST KEYS ONLY", preload=preload(c), transactions=txs)
     a.out.mkdir(parents=True, exist_ok=True)
     (a.out / "plan.json").write_text(json.dumps(plan, indent=1) + "\n")
@@ -95,7 +102,7 @@ def build(a):
     base = (ROOT.parent / "devnet" / "treehash" / "devnet-1-treehash.yaml").read_text()
     assert base.count("\nnetwork_params:\n") == 1
     (a.out / "devnet-1-pqaa.yaml").write_text(
-        "# devnet-1-treehash.yaml with PqaaLeanAccount, its sponsors and the recipient preloaded (frame/c3fefb29_builder.py).\n"
+        "# devnet-1-treehash.yaml with PqaaLeanAccount, its sponsors and the recipient preloaded (frame/treehash_builder.py).\n"
         + base.replace("\nnetwork_params:\n", "\nnetwork_params:\n  network_id: \"%d\"\n  additional_preloaded_contracts: '%s'\n"
                        % (a.chain_id, json.dumps(plan["preload"])), 1))
     for t in txs:
@@ -132,15 +139,16 @@ def recover(msg, proof):
 
 def verify_tx(raw, want, ref):
     """Problems with one transaction, as strings; an empty list means it passes."""
-    import py_lean_pq
     hashes, tests = ref
     bad = []
     try:
         tx = tests.frame_transaction(raw)
         s40 = hashes.compute_sig_hash_40(tx)
         sig, txh = hashes.compute_sig_hash(tx), hashes.compute_tx_hash(tx)
-    except (AssertionError, ValueError, IndexError) as e:
+    except (AssertionError, ValueError, IndexError, OverflowError) as e:
         return [f"the reference cannot decode or hash it: {type(e).__name__} {e}"]
+    if not (tx.fees.max_fee < 2**128 and tx.fees.max_priority_fee_per_gas < 2**128):
+        bad.append("a fee field is 2**128 or more")
     for field, got in (("sigHash", sig), ("wideSigHash", s40), ("txHash", txh)):
         if "0x" + got.hex() != want[field]:
             bad.append(f"{field}: plan {want[field][:18]}.., reference 0x{got.hex()[:16]}..")
@@ -156,11 +164,9 @@ def verify_tx(raw, want, ref):
         key, msg, proof = claim_parts(f.data)
         if len(msg) in (32, 40) and msg == bytes(len(msg)):
             msg = s40[:len(msg)]
-        if f.target == LEAN:
-            try:  # it raises on a signature that does not verify
-                ok = py_lean_pq.sphincs_verify(key, msg + bytes(4), proof) is not False
-            except py_lean_pq.LeanPqError:
-                ok = False
+        if f.target == LEAN:  # 40-byte key and message only, as leansphincs_verifier at 1d62dd5e
+            ok = len(key) == lean.PK_LEN and len(msg) == lean.MSG_LEN and len(proof) == lean.SIG_LEN \
+                and lean.verify(key, msg, proof, reference=True)
         elif f.target == SECP:
             ok = len(proof) == 65 and len(msg) == 32 and key == bytes(12) + recover(msg, proof)
         else:
@@ -174,10 +180,11 @@ def control_cases(raw, signers):
     """(name, raw bytes) with one thing broken; the check must reject each."""
     out = []
 
-    def variant(name, fn):
+    def variant(name, fn):  # skipped where it changes nothing (a control for a proof this transaction lacks)
         t = txid.RlpTx.decode(raw)
         fn(t)
-        out.append((name, t.encode()))
+        if t.encode() != raw:
+            out.append((name, t.encode()))
 
     def proof_frames(t):
         return [f for f in t.frames if txid.num(f[0]) == PROOF]
@@ -197,18 +204,38 @@ def control_cases(raw, signers):
         f = proof_frames(t)[0]
         f[1] = txid.num(f[1]) | txid.ELIDED_FLAG
 
-    def c1_signature(t):  # each proof over the transaction re-signed with master c1f411a6's signature hash
-        h = txid.rlp_m2_sig_hash_40(t)[:32]
+    def resign(t, message):
+        """Every proof over the transaction re-signed with message(signer, claim msg length)."""
         for f in proof_frames(t):
             key, msg, _ = claim_parts(f[5])
             if msg == bytes(len(msg)):
-                f[5] = f[5][:2 + len(key) + len(msg)] + signers[key].sign(h)
+                f[5] = f[5][:2 + len(key) + len(msg)] + signers[key].sign(message(signers[key], len(msg)))
+
+    def c1_signature(t):  # master c1f411a6's signature hash, at the length each claim asks for
+        h = txid.rlp_m2_sig_hash_40(t)
+        resign(t, lambda s, n: h[:n])
+
+    def padded_hash(t):  # leanSPHINCS over the 32-byte signature hash padded with zeros (c3fefb29 padded with 4)
+        h = txid.c3_sig_hash_40(t)
+        resign(t, lambda s, n: h[:32] + bytes(8) if n == 40 else h[:n])
+
+    def short_claim(t):  # each leanSPHINCS claim with a 32-byte msg, as c3fefb29's account built: the verifier refuses it
+        for f in proof_frames(t):
+            key, msg, proof = claim_parts(f[5])
+            if f[2] == LEAN:
+                f[5] = bytes([len(key), 32]) + key + msg[:32] + proof
+
+    def big_fee(t):
+        t.fees = [2**128, t.fees[1]]
 
     variant("one bit of a proof flipped", flip_proof)
     variant("the last frame's execution limit raised by one", raise_limit)
     variant("a VERIFY frame with a null target (c1f411a6 encoding)", implicit_target)
     variant("ELIDED_FLAG set on a proof frame (c1f411a6 flag)", elided_flag)
     variant("proofs signed over the c1f411a6 signature hash", c1_signature)
+    variant("leanSPHINCS over the 32-byte signature hash, zero-padded", padded_hash)
+    variant("leanSPHINCS claims with a 32-byte msg", short_claim)
+    variant("max_fee of 2**128", big_fee)
     return out
 
 
@@ -239,7 +266,7 @@ def check(a):
 # ------------------------------------------------------------------------------------------------ send
 
 def send(a):
-    """Send the plan's transactions in order to a node that runs #12845 @ c3fefb29. Checks each outcome, that the node
+    """Send the plan's transactions in order to a node that runs #12845 @ 1d62dd5e. Checks each outcome, that the node
     reports our transaction hash, and the account's storage after each included transaction."""
     plan = json.loads(a.plan.read_text())
     rows = []

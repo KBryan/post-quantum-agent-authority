@@ -35,6 +35,7 @@ BY_TX, BY_DIGEST = (txid.keccak(f"{n}(bytes32,bytes32,uint256)".encode())[:4] fo
 TAG = txid.keccak(b"PQAA test: RecoveryFixtureS rotateByDigest")
 ACCOUNT_NONCE = N0 = 7  # the sponsor's transaction does not use the account's nonce: see docs/rotation-start-nonce.md
 LEAN_LIMIT, SECP_LIMIT, ACCOUNT_VERIFY, SPONSOR_VERIFY = 21_300, 3_100, 1_500, 3_000
+LEAN_LIMIT_27C690A = 23_600  # 23,500 for the verifier at #12845 @ 1d62dd5e, plus 100 for the entry access
 ROTATE_EXEC, ROTATE_STATE = 110_000, 3 * 97_920  # three new slots: n0, the counter, the retired tree
 BAL = 10**18
 # Calls the address in calldata[0:20] with the rest of its calldata, and reverts if that call fails.
@@ -62,15 +63,21 @@ class Profile:
         return txid.keccak(t.signing_preimage()) if self.geth else rules.sig_hash_40(t)[:32]
 
     def claim(self, key, msg=bytes(32)):
-        return (b"" if self.geth else bytes([len(key), 32])) + key + msg
+        return (b"" if self.geth else bytes([len(key), len(msg)])) + key + msg
 
 
 class Signer:
     """A recovery or sponsor key: its verifier, its claim key and proofs under either client's format."""
 
     def __init__(self, scheme, tag, profile):
-        self.scheme = scheme
-        if scheme == "leanSPHINCS":
+        self.scheme, self.msg_len = scheme, 32
+        if scheme == "leanSPHINCS" and rules.D1:  # lean-sphincs 27c690a: 40-byte key and message, as #12845 @ 1d62dd5e
+            assert not profile.geth
+            import leansphincs_27c690a as lean
+            sk = lean.SecretKey.from_tag(tag)
+            self.verifier, self.limit, self.pk, self.key = pf.LEAN, LEAN_LIMIT_27C690A, b"", sk.public_key
+            self.size, self.msg_len, self._sign = lean.SIG_LEN, lean.MSG_LEN, sk.sign
+        elif scheme == "leanSPHINCS":
             import py_lean_pq
             sk = py_lean_pq.SphincsSecretKey.from_seed(tag.encode().ljust(32, b"\0"))
             self.verifier, self.limit, self.pk = pf.LEAN, LEAN_LIMIT, sk.public_key if profile.geth else b""
@@ -85,6 +92,17 @@ class Signer:
         out = self._sign(h)
         assert len(out) == self.size
         return out
+
+    def claim_msg(self, m):
+        """The claim's msg for a 32-byte message: a 40-byte scheme pads it with zero bytes (zero stays zero)."""
+        assert len(m) == 32
+        return m.ljust(self.msg_len, b"\0")
+
+    def message(self, m, h, wide):
+        """What this key signs for claim msg m: the signature hash (h, or `wide` for a 40-byte msg) if m is zero."""
+        if m != bytes(len(m)):
+            return m
+        return wide[:len(m)] if len(m) == 40 else h
 
 
 def digest(chain_id, account, count, args):

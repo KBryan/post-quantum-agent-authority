@@ -11,7 +11,7 @@ set -uo pipefail
 
 HERE="$(cd "$(dirname "$0")" && pwd)"
 ROOT="$(cd "$HERE/../.." && pwd)"
-PINNED_HEAD=c3fefb29439e41d6c278ed60683b688477a14c8b
+PINNED_HEAD=1d62dd5e09c068f25ea9609e5c99839f3720f46d
 COMMENT_ID=7893564092
 IMAGES=(
   ethpandaops/nimbus-eth2:8141-treehash-minimal
@@ -52,7 +52,7 @@ local_checks() {
     bad "no python3 with hashlib keccak-256 (needs OpenSSL >= 3.2)"
   else
     out="$("$py" "$ROOT/frame/identity_vectors.py" --results "${TMPDIR:-/tmp}/pqaa-treehash-ready" \
-           --profile SSZ-45T SSZ-45T-8250 2>&1)" && ok "$(echo "$out" | tr '\n' ' ')" || bad "$out"
+           --profile SSZ-45U SSZ-45U-8250 SSZ-45U-mixed 2>&1)" && ok "$(echo "$out" | tr '\n' ' ')" || bad "$out"
   fi
 
   echo "Images"
@@ -65,7 +65,7 @@ upstream_checks() {
   echo "Upstream (news, never a failure)"
   head="$(gh pr view 12845 -R ethereum/EIPs --json headRefOid --jq .headRefOid 2>/dev/null)"
   if [ "$head" = "$PINNED_HEAD" ]; then ok "PR #12845 head is still ${PINNED_HEAD:0:8}"
-  elif [ -n "$head" ]; then note "PR #12845 head moved to ${head:0:8}: re-pin the vectors (frame/identity_vectors.py)"
+  elif [ -n "$head" ]; then note "PR #12845 head moved to ${head:0:8}: re-pin the vectors (frame/identity_vectors.py) and check frame/treehash_builder.py"
   else note "could not read PR #12845 (gh auth?)"; fi
 
   body="$(gh api "repos/ethereum/EIPs/issues/comments/$COMMENT_ID" --jq .body 2>/dev/null | tr -d '\r' \

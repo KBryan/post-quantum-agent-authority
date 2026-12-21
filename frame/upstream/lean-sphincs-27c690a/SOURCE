@@ -1,0 +1,6 @@
+Verbatim from ethereum/lean-sphincs at 27c690a43fef4df2077002ab50bbbd0fd5c79f49, the commit EIPs PR #12845 @ 1d62dd5e
+pins for LEANSPHINCS_VERIFIER (MIT or Apache-2.0, as that repository):
+  evm/sphincs.py
+Its own docstring: it follows formal/Scheme/Spec.lean definition by definition and is not the specification.
+frame/leansphincs_27c690a.py signs and verifies with it, replacing only its Keccak-256 and SHAKE256 with hashlib after
+checking that both give the same bytes.

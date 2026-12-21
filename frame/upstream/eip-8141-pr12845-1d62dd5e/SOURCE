@@ -1,0 +1,5 @@
+Verbatim from ethereum/EIPs PR #12845 at 1d62dd5e09c068f25ea9609e5c99839f3720f46d (etan-status/EIPs), CC0:
+  assets/eip-8141/frame_tx_hashes.py   (as c3fefb29, but the fee fields are uint128)
+  assets/eip-8141/tests.py             (as c3fefb29, plus the mixed-signatures vector)
+frame/treehash_builder.py uses them to check its transactions independently: tests.frame_transaction decodes the
+raw bytes and frame_tx_hashes computes the hashes, neither through frame/txid.py.
