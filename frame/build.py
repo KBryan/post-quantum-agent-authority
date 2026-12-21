@@ -30,7 +30,8 @@ OBJECTS = ["PqaaFrameAccount", "PqaaFrameAccountB", "PqaaFrameAccountR", "PqaaFr
            "RecoveryFixtureS", "RecoveryFixtureSGeth", "RecoveryFixtureSWide",  # test-only, sponsor_sender.py
            "PqaaLeanAccount", "PqaaLeanAccountGeth",  # docs/sponsor-sent-rotation-design.md; the first is its init code
            "PqaaClaimAccountZ",  # Phase 9: no TXPARAM signature hash (EIPs #12958)
-           "PqaaLeanAccountWide"]  # PqaaLeanAccount's init code with lean_wide.py: leanSPHINCS at lean-sphincs 27c690a
+           "PqaaLeanAccountWide",  # PqaaLeanAccount's init code with lean_wide.py: leanSPHINCS at lean-sphincs 27c690a
+           "PqaaClaimAccountR"]  # docs/sponsor-sent-rotation-lms-alternative.md; its init code
 DEFAULT_SOLC = pathlib.Path.home() / "Library/Application Support/svm/0.8.30/solc-0.8.30"
 
 

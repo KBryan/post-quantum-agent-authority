@@ -1,0 +1,47 @@
+TLC2 Version 2026.12.06.191047 (rev: 5073dc5)
+Running breadth-first search Model-Checking with fp 96 and seed 8107164163121936876 with 2 workers on 15 cores with 2731MB heap and 64MB offheap memory [pid: 28086] (Mac OS X 26.6.2 aarch64, Homebrew 17.0.21.1 64bit, MSBDiskFPSet, DiskStateQueue).
+Parsing file /Users/archimedes/Documents/GitHub/post-quantum-agent-authority/tla/ClaimRotation.tla
+Parsing file /private/var/folders/j2/1d889q1n46x2bn9n3htbj15m0000gn/T/tlc-9139541836480969596/Naturals.tla (jar:file:/Users/archimedes/Documents/GitHub/post-quantum-agent-authority/tla/tla2tools.jar!/tla2sany/StandardModules/Naturals.tla)
+Parsing file /private/var/folders/j2/1d889q1n46x2bn9n3htbj15m0000gn/T/tlc-9139541836480969596/Sequences.tla (jar:file:/Users/archimedes/Documents/GitHub/post-quantum-agent-authority/tla/tla2tools.jar!/tla2sany/StandardModules/Sequences.tla)
+Parsing file /private/var/folders/j2/1d889q1n46x2bn9n3htbj15m0000gn/T/tlc-9139541836480969596/FiniteSets.tla (jar:file:/Users/archimedes/Documents/GitHub/post-quantum-agent-authority/tla/tla2tools.jar!/tla2sany/StandardModules/FiniteSets.tla)
+Semantic processing of module Naturals
+Semantic processing of module Sequences
+Semantic processing of module FiniteSets
+Semantic processing of module ClaimRotation
+Linting of module ClaimRotation
+Starting... (2026-12-21 17:22:14)
+Computing initial states...
+Finished computing initial states: 1 distinct state generated at 2026-12-21 17:22:14.
+Error: Invariant NeverLocked is violated.
+Error: The behavior up to this point is:
+State 1: <Initial predicate>
+/\ final = 0
+/\ reorgs = 0
+/\ dropped = {}
+/\ time = 0
+/\ chain = <<>>
+/\ sigs = <<>>
+/\ nonce = 0
+
+State 2: <Sign(3,1) line 52, col 5 to line 57, col 54 of module ClaimRotation>
+/\ final = 0
+/\ reorgs = 0
+/\ dropped = {}
+/\ time = 0
+/\ chain = <<>>
+/\ sigs = <<[new |-> 3, n0 |-> 1, base |-> 1, deadline |-> 1]>>
+/\ nonce = 0
+
+State 3: <Next line 86, col 12 to line 86, col 46 of module ClaimRotation>
+/\ final = 0
+/\ reorgs = 0
+/\ dropped = {}
+/\ time = 0
+/\ chain = <<[new |-> 3, n0 |-> 1, at |-> 0, id |-> 1]>>
+/\ sigs = <<[new |-> 3, n0 |-> 1, base |-> 1, deadline |-> 1]>>
+/\ nonce = 0
+
+18 states generated, 15 distinct states found, 8 states left on queue.
+The depth of the complete state graph search is 3.
+Finished in 00s at (2026-12-21 17:22:14)
+exit=12 wall=0s
