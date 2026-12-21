@@ -93,7 +93,16 @@ other's rotations either.
 - **End to end on Nethermind #17101 with leanSPHINCS test keys** (`frame/lean_signer_e2e.py`): 8/8 steps as expected. A sponsor submitted
   what `pqaa-lean` printed and the account rotated, for 309,688 gas; the new key then worked and the old one did not. `--replace` then
   moved the account to a third key before the first rotation was final. Results: `frame/results/lean-signer/signer-e2e.json`.
+  The development chain finalises nothing, so there its genesis block stood for the final one.
+- **End to end on a chain that finalises** (`devnet/finality/run.sh`: the same Nethermind behind one Nimbus beacon node, 64 validators,
+  6 s slots): 14/14 steps as expected, with `lean_state.py` reading the real final block. The 8 steps above, then six more. Right after
+  the third key was installed, the head held it and the final block did not (blocks 55 and 31), and the signer refused a plain
+  rotation. The rotation became final 102 s later; the signer then signed a plain rotation, which installed a fourth key, and that key
+  worked. A first run on a fresh chain, whose final block was still genesis for the first steps, also gave 14/14 (96 s to finality).
+  Control: with the head passed off as the final block (`--final-tag latest`), the signer went on to sign where it must refuse, and
+  `--replace` signed one epoch instead of two. Results: `frame/results/lean-signer/signer-e2e-finality.json` (the run on the older chain).
 
-**Not covered:** the development chain finalises nothing, so its genesis block stood for the final one. `lean_state.py` has not been run
-against a chain that finalises blocks. The check signature of a secp256k1 or contract-verifier key is not supported: such a key needs
+**Not covered:** a chain that stops finalising. The final block then falls behind, and `lean_state.py` must read state that old;
+`lean_state.py` stops if the node cannot answer, so nothing is signed; a node that has pruned that state was not tried. One
+beacon node is not a network: reorgs and missed slots did not happen in these runs. The check signature of a secp256k1 or contract-verifier key is not supported: such a key needs
 `--unchecked-new-key`.

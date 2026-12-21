@@ -4,8 +4,12 @@
     prepare --spaceneth SPACENETH --run-dir DIR       # then run the printed docker command
     run --run-dir DIR --pqaa-lean rust/target/release/pqaa-lean     # DIR/signer-e2e.json
 
-Run with the patched EELS virtualenv of frame/rules.py. Test keys only. The development
-chain finalises nothing, so its genesis block stands for the final one. Expected: each step in STEPS, in order.
+    prepare --run-dir DIR; devnet/finality/run.sh up DIR             # a chain that finalises
+    run --run-dir DIR --pqaa-lean ... --final-tag finalized          # DIR/signer-e2e-finality.json
+
+Run with the patched EELS virtualenv of frame/rules.py. Test keys only. The development chain finalises nothing,
+so there its genesis block stands for the final one (--final-tag earliest, the default). On a chain that finalises,
+FINALITY_STEPS follow: the signer waits for the rotations to become final. Expected: each step, in order.
 """
 import argparse
 import json
@@ -13,6 +17,7 @@ import os
 import pathlib
 import subprocess
 import sys
+import time
 
 sys.path.insert(0, str(pathlib.Path(__file__).resolve().parent))
 import lean_account as la  # noqa: E402
@@ -25,6 +30,10 @@ ROOT = pathlib.Path(__file__).resolve().parent
 STEPS = ["the signer's proof rotates the account", "the new key sends a transaction", "the old key is refused",
          "the same request returns the same signature", "a further rotation is refused until the first is final",
          "--replace signs for both epochs at once", "its second signature installs the third key", "the third key sends a transaction"]
+FINALITY_STEPS = ["the state shows the third key at the head, not yet in the final block",
+                  "the signer still refuses a plain rotation while that is so",
+                  "the third key becomes final", "then the signer signs a plain rotation",
+                  "its signature installs the fourth key", "the fourth key sends a transaction"]
 
 
 def world():
@@ -54,7 +63,12 @@ def prepare(a):
     d.mkdir(parents=True, exist_ok=True)
     c = world()[1].rec
     c.update(balance=hex(c["balance"]), initial=[hex(x) for x in c["initial"]])
-    run.write_chainspec(d, a.spaceneth, [c])
+    if a.spaceneth:
+        run.write_chainspec(d, a.spaceneth, [c])
+    # The same accounts in ethereum-genesis-generator's ADDITIONAL_PRELOADED_CONTRACTS form, for devnet/finality/run.sh
+    (d / "preload.json").write_text(json.dumps({"0x" + addr.hex(): dict(
+        balance=hex(bal), code="0x" + code.hex(), nonce=hex(nonce), storage={"0x" + la.word(i).hex(): "0x" + la.word(v).hex() for i, v in st.items()})
+        for addr, (code, nonce, bal, st) in run.genesis([c]).items()}) + "\n")
 
 
 def main(a):
@@ -78,12 +92,19 @@ def main(a):
         fr = rc.get("frameReceipts")
         return run.outcome(int(rc["status"], 16), [int(f["status"], 16) for f in fr] if fr else None), int(rc["gasUsed"], 16)
 
+    steps = STEPS + (FINALITY_STEPS if a.final_tag != "earliest" else [])
+
     def check(ok, detail):
-        results.append(dict(step=STEPS[len(results)], ok=bool(ok), detail=detail))
+        results.append(dict(step=steps[len(results)], ok=bool(ok), detail=detail))
         print("ok " if ok else "BAD", results[-1]["step"], "|", detail)
 
     def state():
-        (d / "state.json").write_text(json.dumps(lean_state.fetch(a.rpc, account, final_tag="earliest")))
+        s = lean_state.fetch(a.rpc, account, final_tag=a.final_tag)
+        (d / "state.json").write_text(json.dumps(s))
+        return s
+
+    def epochs(s):  # the epoch in slot 2 at the head and in the final block
+        return [int(s[b]["slot2"], 16) & (1 << 64) - 1 for b in ("head", "finalized")]
 
     def prove(name, tag):
         p, _ = cli(tag, "init", "--dir", d / name, "--role", "operational")
@@ -131,18 +152,44 @@ def main(a):
     c.transfer(w.k3, "ok")
     got, gas = send()
     check(got == "ok", dict(gas=gas))
-    (d / "signer-e2e.json").write_text(json.dumps(dict(client=nz.rpc(a.rpc, "web3_clientVersion", [])["result"], image=rules.IMAGE,
-                                                       steps=results), indent=1) + "\n")
-    sys.exit(not (len(results) == len(STEPS) and all(r["ok"] for r in results)))
+    if a.final_tag != "earliest":
+        k4 = run.ss.Signer("leanSPHINCS", "pqaa-lean-op-4", w.p)
+        fingerprint = prove("op-4", "pqaa-lean-op-4")
+        s = state()
+        rotated = time.time()
+        check(epochs(s)[0] == 3 and epochs(s)[1] < 3,
+              dict(epochs=epochs(s), head=s["head"]["number"], finalized=s["finalized"]["number"]))
+        p, out = cli("pqaa-lean-recovery", *sign, d / "op-4.json")
+        check(p.returncode != 0 and "not final yet" in out["error"], out)
+        while epochs(s)[1] < 3:
+            assert time.time() - rotated < 600, "no finality in 10 minutes"
+            time.sleep(6)
+            s = state()
+        check(epochs(s) == [3, 3], dict(waited=round(time.time() - rotated), head=s["head"]["number"], finalized=s["finalized"]["number"]))
+        p, out = cli("pqaa-lean-recovery", *sign, d / "op-4.json", typed=fingerprint + "\n")
+        print(p.stderr)
+        check(p.returncode == 0 and [x["rotation"]["epoch"] for x in out["signed"]] == [3], dict(used=out.get("used")))
+        rotate(Proof(out), k4, 4)
+        c.transfer(k4, "ok")
+        got, gas = send()
+        check(got == "ok", dict(gas=gas))
+    name = "signer-e2e.json" if a.final_tag == "earliest" else "signer-e2e-finality.json"
+    meta = dict(client=nz.rpc(a.rpc, "web3_clientVersion", [])["result"], image=rules.IMAGE, finalTag=a.final_tag)
+    if a.final_tag != "earliest":
+        meta.update(consensus=a.consensus, chain="devnet/finality/run.sh: minimal preset, Gloas at genesis, 6 s slots, 64 validators")
+    (d / name).write_text(json.dumps(dict(meta, steps=results), indent=1) + "\n")
+    sys.exit(not (len(results) == len(steps) and all(r["ok"] for r in results)))
 
 
 if __name__ == "__main__":
     ap = argparse.ArgumentParser()
     sub = ap.add_subparsers(dest="cmd", required=True)
     n, r = sub.add_parser("prepare"), sub.add_parser("run")
-    n.add_argument("--spaceneth", required=True, type=pathlib.Path)
+    n.add_argument("--spaceneth", type=pathlib.Path)
     r.add_argument("--rpc", default="http://127.0.0.1:8547")
     r.add_argument("--pqaa-lean", required=True, type=pathlib.Path)
+    r.add_argument("--final-tag", default="earliest", help="earliest on the development chain, finalized on devnet/finality")
+    r.add_argument("--consensus", default="ethpandaops/nimbus-eth2:8141-treehash-minimal", help="recorded with the results")
     for x in (n, r):
         x.add_argument("--run-dir", required=True, type=pathlib.Path)
     a = ap.parse_args()
