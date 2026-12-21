@@ -546,6 +546,12 @@ requests per standard key and 33,981,680 per automated key [SPEC]. §3's leanSPH
 also adds keyed accounts (#12975), limits public propagation to self-paying senders (#12991) and caps fees at
 2**128 (#12863) ([research-baseline.md](research-baseline.md) §7).
 
+**Update, 2026-12-21 (later).** EIP-8141 is at `19ca3abf`. #13001 reverts `c1574728` (#12946): `SELFDESTRUCT` is
+allowed in frame transactions again, pending EIP-4758 (`SENDALL`), which is only Considered for Hegotá. Until then
+a sender created in its own frame transaction can self-destruct, lose its nonce and replay `tx.nonce == 0` [SPEC].
+None of our accounts can: none is created in its own transaction, and none can execute `SELFDESTRUCT`
+([threat-model.md](threat-model.md) T16) [INSP].
+
 `PqaaProofAccount` and `LmsProofVerifier` (§5.5) do not run on `17e50434` or later as written. New
 claim accounts do (§7, question 3), and were measured on EELS and Nethermind PR builds
 ([phase9-measurements.md](phase9-measurements.md)). The conclusion on `MAX_VERIFY_GAS` is unchanged: no LMS

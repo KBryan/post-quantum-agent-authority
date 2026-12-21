@@ -86,6 +86,14 @@ transaction:
 
 It writes `devnet-run.json` next to the plan.
 
+### What changed at `a33d1465`
+
+`a33d1465` (2026-12-21) is `1d62dd5e` with master `fe87cdec` merged in. Between the two heads only `eip-8141.md`
+and `eip-8298.md` change: #13001 lifts the `SELFDESTRUCT` ban in frame transactions, and EIP-8298 rewords
+which accounts count as created in the current transaction. The hash vectors, the mixed-signature vectors and
+`frame_tx_hashes.py` are unchanged, so the `1d62dd5e` pins and `PQAA_RULES=1d62dd5e` stand. `ready.sh` tracks
+`a33d1465`.
+
 ### What changed at `1d62dd5e`
 
 `1d62dd5e` is `c3fefb29` with master `9d3f9505` merged in. The hash vectors are byte-identical. The fee fields are

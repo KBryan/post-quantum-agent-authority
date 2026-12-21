@@ -11,7 +11,8 @@ set -uo pipefail
 
 HERE="$(cd "$(dirname "$0")" && pwd)"
 ROOT="$(cd "$HERE/../.." && pwd)"
-PINNED_HEAD=1d62dd5e09c068f25ea9609e5c99839f3720f46d
+# a33d1465 = 1d62dd5e + master fe87cdec: prose only (SELFDESTRUCT, EIP-8298), vectors unchanged (README)
+PINNED_HEAD=a33d1465d750826232c1c7ce5d434b8419559f47
 COMMENT_ID=7893564092
 IMAGES=(
   ethpandaops/nimbus-eth2:8141-treehash-minimal

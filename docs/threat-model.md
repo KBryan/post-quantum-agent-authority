@@ -72,7 +72,7 @@ A break of A-DET also gives a valid second value |
 | A-FAIR | An admissible honest or recovery transaction at a fee at or above the base fee is eventually included (weak fairness), and fees eventually fall back. Nothing is censored forever | Liveness claims (AP6, P9) fail. Safety is unaffected |
 | A-GAS | The rotation accounts' constants match the fork's gas schedule (EELS `52ca492`): `rotate_exec_min()` = 58,000 execution gas, against 57,926 measured, and 97,920 state gas per new slot. The frame accounts are deployed as contracts, not as an EIP-7702 delegation target: a delegated account's calls cost 100 more gas, and `rotate` then needs 58,026 (review finding R4; out of scope) | The recovery VERIFY accepts a rotation whose `rotate` runs out of gas; the rotation is included without rotating, and anyone can include the same signature again at later nonces (G5-R reopens). Safety of the operational and recovery keys is unaffected |
 | A-REC | The recovery key is uncompromised (C3 in `tla/FrameSigner.tla`) and has leaves left | Recovery (AP6) is not guaranteed. The recovery tree is finite and cannot itself be rotated |
-| A-NONCE | For a frame account, each `TXPARAM(0x01)` value is consumed at most once per chain history. This holds while `nonce_keys` must be empty: EIP-8141 at `dc5d5fa6`, which has no such field, and at `d44d2fd4`, which reserves it empty. It fails once a fork allows non-empty `nonce_keys` (EIP-8250), unless the account refuses them (T16) | The range check no longer confines a leaf to one included transaction. A strategy B signature over `D`, which commits the nonce but not `nonce_keys`, can be included again under another key set (T16) |
+| A-NONCE | For a frame account, each `TXPARAM(0x01)` value is consumed at most once per chain history. This holds while `nonce_keys` must be empty: EIP-8141 at `dc5d5fa6`, which has no such field, and at `d44d2fd4`, which reserves it empty. It fails once a fork allows non-empty `nonce_keys` (EIP-8250), unless the account refuses them (T16). Since EIP-8141 `19ca3abf` it also needs the account not to be created and self-destructed in one transaction, which would delete its nonce (T16) | The range check no longer confines a leaf to one included transaction. A strategy B signature over `D`, which commits the nonce but not `nonce_keys`, can be included again under another key set (T16) |
 
 ### 3.1 Collision margin
 
@@ -409,6 +409,8 @@ No claim is [PROOF]. Details are in [assurance-ledger.md](assurance-ledger.md).
   unchanged [SPEC, INSP]. Post #204 proposes one
   EIP-8250 nonce key per one-time key, which T16's refusal of `nonce_keys` rules out
   (`post-204-notes.md`).
+  Since 2026-12-21 EIP-8141 is at `19ca3abf`. #13001 reverts `c1574728` (#12946), which had banned
+  `SELFDESTRUCT` in frame transactions; see the self-destruct threat below.
 
   The frame accounts read signature-list entries, so they do not run on these revisions as
   written. The threats below apply to an account rebuilt on them. None is built or tested.
@@ -443,6 +445,22 @@ No claim is [PROOF]. Details are in [assurance-ledger.md](assurance-ledger.md).
   without binding the canonical signature hash can be replayed under other key sets after it.
   [stateful-signer-security.md](stateful-signer-security.md) §2.1 asks the authors this
   ([feedback-brief.md](feedback-brief.md) §7, question 3).
+- *Threat, self-destruct replay (2026-12-21)*: at `19ca3abf` a frame transaction can deploy its own
+  sender and run `SELFDESTRUCT` in it. EIP-6780 deletes the account at the end of the transaction,
+  nonce included, so a transaction with `tx.nonce == 0` passes the nonce check again and its payer
+  can be charged again. #13001 states this and leaves it to EIP-4758 (`SENDALL`), which is Stagnant
+  and only Considered for Hegotá [SPEC]. A-NONCE fails for such an account.
+  - The frame accounts are not exposed [INSP]. None is created in its own frame transaction: the
+    harnesses put them in the pre-state, `PqaaLeanAccount` is deployed by a separate type 2
+    `CREATE` (`frame/lean_account_run.py`), and the recovery signer refuses to sign before the
+    deployment is final (`rust/src/lean_recovery.rs`). None can execute `SELFDESTRUCT` either: no
+    Yul source uses `selfdestruct`, `delegatecall`, `callcode` or `create`, its `verbatim` opcodes
+    are EIP-8141's (`0xaa`, `0xb0`–`0xb5`), and no built runtime in `frame/out/` holds `0xff`, `0xf4`
+    or `0xf2` as an instruction.
+  - *Residual*: an account deployed counterfactually in its first frame transaction (EIP-8141's
+    Example 1b) is exposed if its code, or code it reaches
+    through `DELEGATECALL` or `CALLCODE`, can execute `SELFDESTRUCT`. A rebuilt frame account that
+    deploys itself must keep all three out.
 - *Threat, proof frames*: an LMS contract verifier in a proof frame is pure and cannot read the
   nonce. The range check has to move to the account's `VERIFY` code, which can only test claims
   (`HASCLAIM`). Leaving it out removes the T12 mitigation.
