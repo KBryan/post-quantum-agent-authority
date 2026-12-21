@@ -1,0 +1,258 @@
+{
+ "reference": "EIPs #12845 @ 1d62dd5e, treehash_builder.verify_tx; LMS: lms.verify_hss",
+ "cases": [
+  {
+   "label": "secp256k1: drained, sponsored",
+   "tx_hash": "0xf6cab7622858e52954911deaf07c9d32f6eeedb9a6a03b20900bae5e0ac64b47",
+   "reference": [],
+   "expected": [],
+   "ok": true
+  },
+  {
+   "label": "secp256k1: funded, self-paid",
+   "tx_hash": "0xb6a6c32e8a8e02060c848fa337179e18b52ca5544ac313a0ef1057b45cd72a65",
+   "reference": [],
+   "expected": [],
+   "ok": true
+  },
+  {
+   "label": "secp256k1: drained, self-paid",
+   "tx_hash": "0xe68c2affd18ad879ab2b227e593cf32e0da93b23f8ee53356ff3ead0b48c9957",
+   "reference": [],
+   "expected": [],
+   "ok": true
+  },
+  {
+   "label": "leanSPHINCS: drained, sponsored",
+   "tx_hash": "0xef4f280006b55bf9a6b0d68150a361014537fb3fa1e3f59ac78f0ea9764c4b72",
+   "reference": [],
+   "expected": [],
+   "ok": true
+  },
+  {
+   "label": "leanSPHINCS: funded, self-paid",
+   "tx_hash": "0x85668b85a52c9510ce942e03ded45880845dd547d521c1dc1fa003846042f281",
+   "reference": [],
+   "expected": [],
+   "ok": true
+  },
+  {
+   "label": "leanSPHINCS: drained, self-paid",
+   "tx_hash": "0xc8f21599095d0475f7ae7f2071d7336edf7099d8fd6ce5d902be4b76dc304a60",
+   "reference": [],
+   "expected": [],
+   "ok": true
+  },
+  {
+   "label": "LMS H10/W2, exact limit: drained, sponsored",
+   "tx_hash": "0x266bcc1e30cdf05febb005c6e785799a023fa2a3dcb57244193d7629c2bb1f0d",
+   "reference": [
+    "frame 0: the proof does not verify against the reference signature hash"
+   ],
+   "expected": [
+    "frame 0: the proof does not verify against the reference signature hash"
+   ],
+   "lms_verifies": true,
+   "ok": true
+  },
+  {
+   "label": "LMS H10/W2, exact limit: funded, self-paid",
+   "tx_hash": "0x6394634fb1e7fbe7a7440353a1eabcb1e9661c232ec89bc7bff27194c4e3f50f",
+   "reference": [
+    "frame 0: the proof does not verify against the reference signature hash"
+   ],
+   "expected": [
+    "frame 0: the proof does not verify against the reference signature hash"
+   ],
+   "lms_verifies": true,
+   "ok": true
+  },
+  {
+   "label": "LMS H10/W2, exact limit: drained, self-paid",
+   "tx_hash": "0x5e33de196066f561e423476f959a1948c8acce54ddcf29c95a4948cf7cfe931d",
+   "reference": [
+    "frame 0: the proof does not verify against the reference signature hash"
+   ],
+   "expected": [
+    "frame 0: the proof does not verify against the reference signature hash"
+   ],
+   "lms_verifies": true,
+   "ok": true
+  },
+  {
+   "label": "LMS H10/W2, worst-case limit: drained, sponsored",
+   "tx_hash": "0xadbd5b21e9f631d82d5a063bfd1e1ee0b249b7c1ad8adc11f35fc63d00371e68",
+   "reference": [
+    "frame 0: the proof does not verify against the reference signature hash"
+   ],
+   "expected": [
+    "frame 0: the proof does not verify against the reference signature hash"
+   ],
+   "lms_verifies": true,
+   "ok": true
+  },
+  {
+   "label": "LMS H10/W2, worst-case limit: funded, self-paid",
+   "tx_hash": "0xb05be396cf188f50ddf2c84afab2ec50cf73a4cf3e5c51996c10c3ff87e873c8",
+   "reference": [
+    "frame 0: the proof does not verify against the reference signature hash"
+   ],
+   "expected": [
+    "frame 0: the proof does not verify against the reference signature hash"
+   ],
+   "lms_verifies": true,
+   "ok": true
+  },
+  {
+   "label": "LMS H10/W2, worst-case limit: drained, self-paid",
+   "tx_hash": "0xb69df15eccc6d9ff746181e403dccf9d1f18617d0c3bd775e54fee0c61568437",
+   "reference": [
+    "frame 0: the proof does not verify against the reference signature hash"
+   ],
+   "expected": [
+    "frame 0: the proof does not verify against the reference signature hash"
+   ],
+   "lms_verifies": true,
+   "ok": true
+  },
+  {
+   "label": "LMS H10/W4, exact limit: drained, sponsored",
+   "tx_hash": "0x71e0f573b066f19bab7666ae56d82b35304d94425f4ed1a7b90bffa46c058b00",
+   "reference": [
+    "frame 0: the proof does not verify against the reference signature hash"
+   ],
+   "expected": [
+    "frame 0: the proof does not verify against the reference signature hash"
+   ],
+   "lms_verifies": true,
+   "ok": true
+  },
+  {
+   "label": "LMS H10/W4, exact limit: funded, self-paid",
+   "tx_hash": "0x33bda2189a4aaf6d86800ab278c48a970dc839bc6c5dd968e7198781f4fa1d7b",
+   "reference": [
+    "frame 0: the proof does not verify against the reference signature hash"
+   ],
+   "expected": [
+    "frame 0: the proof does not verify against the reference signature hash"
+   ],
+   "lms_verifies": true,
+   "ok": true
+  },
+  {
+   "label": "LMS H10/W4, exact limit: drained, self-paid",
+   "tx_hash": "0x2a4555ba3c74bc99b96e22a53f541a05a49edd8611e574c0f7822a955b4cd54c",
+   "reference": [
+    "frame 0: the proof does not verify against the reference signature hash"
+   ],
+   "expected": [
+    "frame 0: the proof does not verify against the reference signature hash"
+   ],
+   "lms_verifies": true,
+   "ok": true
+  },
+  {
+   "label": "LMS H10/W4, worst-case limit: drained, sponsored",
+   "tx_hash": "0x6cc2396e3515af5ddb358d55ab65c85d4f34251dcccee762d0dadc93cc3a5253",
+   "reference": [
+    "frame 0: the proof does not verify against the reference signature hash"
+   ],
+   "expected": [
+    "frame 0: the proof does not verify against the reference signature hash"
+   ],
+   "lms_verifies": true,
+   "ok": true
+  },
+  {
+   "label": "LMS H10/W4, worst-case limit: funded, self-paid",
+   "tx_hash": "0xdde1fde9376620227636ed77405633f244c65dc037e1a4d3e9eb131a886b0f6b",
+   "reference": [
+    "frame 0: the proof does not verify against the reference signature hash"
+   ],
+   "expected": [
+    "frame 0: the proof does not verify against the reference signature hash"
+   ],
+   "lms_verifies": true,
+   "ok": true
+  },
+  {
+   "label": "LMS H10/W4, worst-case limit: drained, self-paid",
+   "tx_hash": "0x13ca774da53c67d8ae73fcb89004ed6a1208f166cbebaabb14d814f26a0c3762",
+   "reference": [
+    "frame 0: the proof does not verify against the reference signature hash"
+   ],
+   "expected": [
+    "frame 0: the proof does not verify against the reference signature hash"
+   ],
+   "lms_verifies": true,
+   "ok": true
+  },
+  {
+   "label": "leanSPHINCS: sponsor proof by another key",
+   "tx_hash": "0x4d22e6cc5b16c6872caa5038eccf5603263af1ac22fd8901c6b4144e7d43704f",
+   "reference": [
+    "frame 1: the proof does not verify against the reference signature hash"
+   ],
+   "expected": [
+    "frame 1: the proof does not verify against the reference signature hash"
+   ],
+   "ok": true
+  },
+  {
+   "label": "leanSPHINCS: corrupt recovery proof",
+   "tx_hash": "0x43a80bb8cb9bfae49ff9b16e8d135573222554508715ad93faddc4034901ec8c",
+   "reference": [
+    "frame 0: the proof does not verify against the reference signature hash"
+   ],
+   "expected": [
+    "frame 0: the proof does not verify against the reference signature hash"
+   ],
+   "ok": true
+  },
+  {
+   "label": "leanSPHINCS: no sponsor proof",
+   "tx_hash": "0x12666e4761061c77c12479629dec917da798631146fdeb2c3c9fe6145bfd0206",
+   "reference": [],
+   "expected": [],
+   "ok": true
+  },
+  {
+   "label": "LMS H10/W2, exact limit: sponsor proof by another key",
+   "tx_hash": "0x990167b91297a2813014cd8de81ae62b115cb3424e556cd8914b258d1980cebb",
+   "reference": [
+    "frame 0: the proof does not verify against the reference signature hash",
+    "frame 1: the proof does not verify against the reference signature hash"
+   ],
+   "expected": [
+    "frame 0: the proof does not verify against the reference signature hash",
+    "frame 1: the proof does not verify against the reference signature hash"
+   ],
+   "lms_verifies": true,
+   "ok": true
+  },
+  {
+   "label": "LMS H10/W2, exact limit: corrupt recovery proof",
+   "tx_hash": "0xb3aa3b8b591856152bf94b06053adbf39a14e2315a3d6f8d3ca3d43dc0e8b271",
+   "reference": [
+    "frame 0: the proof does not verify against the reference signature hash"
+   ],
+   "expected": [
+    "frame 0: the proof does not verify against the reference signature hash"
+   ],
+   "lms_verifies": false,
+   "ok": true
+  },
+  {
+   "label": "LMS H10/W2, exact limit: no sponsor proof",
+   "tx_hash": "0x24d24c951be38008f402c5c1d54487c31505d57d646cbbf8fb3e71029dcdfec3",
+   "reference": [
+    "frame 0: the proof does not verify against the reference signature hash"
+   ],
+   "expected": [
+    "frame 0: the proof does not verify against the reference signature hash"
+   ],
+   "lms_verifies": true,
+   "ok": true
+  }
+ ]
+}
