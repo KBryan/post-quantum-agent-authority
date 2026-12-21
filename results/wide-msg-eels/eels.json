@@ -1,0 +1,238 @@
+{
+ "client": "EELS #4209 @ 23830a199 + frame/eels-patches/",
+ "timestamp": 1000,
+ "transactions": [
+  {
+   "label": "40-byte keys: transfer, rotation, old key, new key",
+   "mutant": null,
+   "step": 0,
+   "what": "transfer",
+   "expect": "ok",
+   "got": "ok",
+   "tx_gas": 38068,
+   "frame_gas": [
+    10000,
+    6771,
+    3000
+   ],
+   "frame_state_gas": [
+    0,
+    0,
+    0
+   ],
+   "rotated_log": false,
+   "ok": true,
+   "bad": []
+  },
+  {
+   "label": "40-byte key, proof claims a 32-byte msg",
+   "mutant": null,
+   "step": 0,
+   "what": "transfer",
+   "expect": "refused",
+   "got": "refused",
+   "error": "[TransactionException.TYPE_6_INVALID_FRAME_EXECUTION] Failed transaction: FrameTransactionExecutionError('VERIFY frame failed')",
+   "ok": true,
+   "bad": []
+  },
+  {
+   "label": "40-byte recovery key over the bare 32-byte digest",
+   "mutant": null,
+   "step": 0,
+   "what": "rotate",
+   "expect": "reverted",
+   "got": "reverted",
+   "tx_gas": 42968,
+   "frame_gas": [
+    10000,
+    3100,
+    100,
+    5954
+   ],
+   "frame_state_gas": [
+    0,
+    0,
+    0,
+    0
+   ],
+   "rotated_log": false,
+   "fee": 42968000300776,
+   "ok": true,
+   "bad": []
+  },
+  {
+   "label": "32- and 64-byte keys keep a 32-byte msg",
+   "mutant": null,
+   "step": 0,
+   "what": "transfer, secp256k1",
+   "expect": "ok",
+   "got": "ok",
+   "tx_gas": 30864,
+   "frame_gas": [
+    3100,
+    6771,
+    3000
+   ],
+   "frame_state_gas": [
+    0,
+    0,
+    0
+   ],
+   "rotated_log": false,
+   "ok": true,
+   "bad": []
+  },
+  {
+   "label": "control: no zeroing",
+   "mutant": "wide msg: last 8 bytes not zeroed",
+   "step": 0,
+   "what": "transfer (VERIFY memory is clean)",
+   "expect": "ok",
+   "got": "ok",
+   "tx_gas": 38051,
+   "frame_gas": [
+    10000,
+    6754,
+    3000
+   ],
+   "frame_state_gas": [
+    0,
+    0,
+    0
+   ],
+   "rotated_log": false,
+   "ok": true,
+   "bad": []
+  },
+  {
+   "label": "40-byte keys: transfer, rotation, old key, new key",
+   "mutant": null,
+   "step": 1,
+   "what": "rotate",
+   "expect": "ok",
+   "got": "ok",
+   "tx_gas": 71664,
+   "frame_gas": [
+    10000,
+    3100,
+    100,
+    42484
+   ],
+   "frame_state_gas": [
+    0,
+    0,
+    0,
+    0
+   ],
+   "rotated_log": true,
+   "fee": 71664000501648,
+   "ok": true,
+   "bad": []
+  },
+  {
+   "label": "32- and 64-byte keys keep a 32-byte msg",
+   "mutant": null,
+   "step": 1,
+   "what": "rotate",
+   "expect": "ok",
+   "got": "ok",
+   "tx_gas": 169884,
+   "frame_gas": [
+    10000,
+    3100,
+    100,
+    42484
+   ],
+   "frame_state_gas": [
+    0,
+    0,
+    0,
+    97920
+   ],
+   "rotated_log": true,
+   "fee": 169884001189188,
+   "ok": true,
+   "bad": []
+  },
+  {
+   "label": "control: no zeroing",
+   "mutant": "wide msg: last 8 bytes not zeroed",
+   "step": 1,
+   "what": "rotate",
+   "expect": "reverted",
+   "got": "reverted",
+   "tx_gas": 43480,
+   "frame_gas": [
+    10000,
+    3100,
+    100,
+    5940
+   ],
+   "frame_state_gas": [
+    0,
+    0,
+    0,
+    0
+   ],
+   "rotated_log": false,
+   "fee": 43480000304360,
+   "ok": true,
+   "bad": []
+  },
+  {
+   "label": "40-byte keys: transfer, rotation, old key, new key",
+   "mutant": null,
+   "step": 2,
+   "what": "transfer, old key",
+   "expect": "refused",
+   "got": "refused",
+   "error": "[TransactionException.TYPE_6_INVALID_FRAME_EXECUTION] Failed transaction: FrameTransactionExecutionError('VERIFY frame failed')",
+   "ok": true,
+   "bad": []
+  },
+  {
+   "label": "32- and 64-byte keys keep a 32-byte msg",
+   "mutant": null,
+   "step": 2,
+   "what": "transfer, 64-byte key",
+   "expect": "ok",
+   "got": "ok",
+   "tx_gas": 38426,
+   "frame_gas": [
+    10000,
+    6777,
+    3000
+   ],
+   "frame_state_gas": [
+    0,
+    0,
+    0
+   ],
+   "rotated_log": false,
+   "ok": true,
+   "bad": []
+  },
+  {
+   "label": "40-byte keys: transfer, rotation, old key, new key",
+   "mutant": null,
+   "step": 3,
+   "what": "transfer, new key",
+   "expect": "ok",
+   "got": "ok",
+   "tx_gas": 38068,
+   "frame_gas": [
+    10000,
+    6771,
+    3000
+   ],
+   "frame_state_gas": [
+    0,
+    0,
+    0
+   ],
+   "rotated_log": false,
+   "ok": true,
+   "bad": []
+  }
+ ]
+}

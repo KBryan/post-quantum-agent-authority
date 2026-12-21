@@ -321,9 +321,13 @@ Report: `docs/phase9-report.md`. All of these run without changing the files abo
   using hashlib only. `identity_vectors.py` checks it against the upstream vectors pinned in `upstream/`.
   `--profile SSZ-45R` checks #12845 @ `0bbcebe8`; `floor_12845.py` calculates that revision's floor.
   `--profile SSZ-45T SSZ-45T-8250` checks #12845 @ `c3fefb29` (transaction hash = signature hash; EIP-8141 and
-  EIP-8250 vectors). Results: `results/identity-c3fefb29/`. The devnet of that head: `devnet/treehash/`.
-  `PQAA_RULES=c3fefb29` (`rules.py`) builds for that head; `c3fefb29_builder.py` builds, checks and sends
-  `PqaaLeanAccount` transactions for its devnet. Results: `results/c3fefb29-builder/`.
+  EIP-8250 vectors). Results: `results/identity-c3fefb29/`. `--profile SSZ-45U SSZ-45U-8250 SSZ-45U-mixed` checks
+  #12845 @ `1d62dd5e` (the same vectors, plus its mixed-signatures vector). Results: `results/identity-1d62dd5e/`.
+  The devnet: `devnet/treehash/`. `PQAA_RULES=1d62dd5e` (`rules.py`) builds for that head, with leanSPHINCS of
+  lean-sphincs 27c690a (`leansphincs_27c690a.py`, vendored signer in `upstream/lean-sphincs-27c690a/`) and the account's
+  40-byte claim msg (`lean_account_run.WIDE_MSG`, run on EELS by `wide_msg_eels.py`, results `results/wide-msg-eels/`).
+  `treehash_builder.py` builds, checks and sends `PqaaLeanAccount` transactions for the devnet. Results:
+  `results/treehash-builder-1d62dd5e/`. It replaced `c3fefb29_builder.py` (`results/c3fefb29-builder/`, now stale).
   `--profile RLP-M2` checks master @ `c1f411a6`; `--controls` breaks its rules one at a time. Results:
   `results/identity-c1f411a6/`.
 - **`rules.py`**: the EIP-8141 revision that the claim, floor, recovery, sponsor-sender and replacement harnesses follow.

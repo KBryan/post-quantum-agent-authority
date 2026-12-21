@@ -23,7 +23,8 @@ The script checks five things:
 
 - Docker is running;
 - Kurtosis is installed, and its engine runs (the script starts it if it is down);
-- our `frame/txid.py` reproduces the `c3fefb29` hash vectors (`--profile SSZ-45T SSZ-45T-8250`);
+- our `frame/txid.py` reproduces the hash vectors of the pinned head, `1d62dd5e`
+  (`--profile SSZ-45U SSZ-45U-8250 SSZ-45U-mixed`);
 - all three images pull;
 - what has moved upstream: the PR head, the recipe, and execution-client builds tagged `treehash` under
   `ethpandaops/*` on Docker Hub.
@@ -55,14 +56,17 @@ State on 2026-12-20, on an arm64 Mac (15 CPU, 12 GB for Docker):
 
 ## Our own transactions
 
-`frame/c3fefb29_builder.py` builds `PqaaLeanAccount` transactions under the rules of `c3fefb29` (test keys only).
+`frame/treehash_builder.py` builds `PqaaLeanAccount` transactions under the rules of `1d62dd5e` (test keys only).
 Run it with the patched EELS virtualenv and solc 0.8.30, as `frame/lean_account_run.py`:
 
 ```sh
-python frame/c3fefb29_builder.py build --out results/c3fefb29-builder     # plan.json, preload.json, devnet-1-pqaa.yaml
-python frame/c3fefb29_builder.py check --plan results/c3fefb29-builder/plan.json
-python frame/c3fefb29_builder.py send  --plan results/c3fefb29-builder/plan.json --rpc http://127.0.0.1:PORT
+python frame/treehash_builder.py build --out results/treehash-builder-1d62dd5e   # plan.json, preload.json, devnet-1-pqaa.yaml
+python frame/treehash_builder.py check --plan results/treehash-builder-1d62dd5e/plan.json
+python frame/treehash_builder.py send  --plan results/treehash-builder-1d62dd5e/plan.json --rpc http://127.0.0.1:PORT
 ```
+
+Until 2026-12-21 it was `frame/c3fefb29_builder.py`, for `c3fefb29`. Its output, in `results/c3fefb29-builder/`, is
+invalid at `1d62dd5e`: the leanSPHINCS proofs use the old parameters.
 
 The plan holds one account through its whole operational life. The transactions are sent in this order:
 
@@ -82,38 +86,82 @@ transaction:
 
 It writes `devnet-run.json` next to the plan.
 
-**What `check` covers:** it uses neither `txid.py` nor `rules.py`. It decodes each transaction with #12845's own
-`tests.py` and hashes it with that PR's `frame_tx_hashes.py`, pinned in `frame/upstream/eip-8141-pr12845-c3fefb29/`.
-It then verifies every proof against that signature hash: leanSPHINCS with `py_lean_pq`, secp256k1 with EELS's
-recover. It also checks the frame rules that changed: explicit targets, no reserved flag bits, and `VERIFY` frames
-that target the sender.
+### What changed at `1d62dd5e`
 
-Then it breaks one thing at a time and requires the check to catch each. On a transfer and on the rotation, it breaks:
+`1d62dd5e` is `c3fefb29` with master `9d3f9505` merged in. The hash vectors are byte-identical. The fee fields are
+now hashed as `uint128`, which gives the same root for any fee below 2^128, and a fee at or above it is invalid.
+Through master (EIPs#12932), leanSPHINCS changed to `ethereum/lean-sphincs` @ `27c690a` (20-byte hashes,
+FORS 17×10):
+
+| | `c3fefb29` | `1d62dd5e` |
+|---|---|---|
+| public key | 36 bytes | 40 bytes |
+| message | 32-byte signature hash + 4 zero bytes | 40 bytes only: the wide signature hash, unpadded |
+| signature | 5,646 bytes | 6,772 bytes |
+| verifier gas | 21,200 | 23,500 (our proof frame limit: 23,600) |
+
+Two changes follow from this.
+
+- **Signer:** `frame/leansphincs_27c690a.py` signs with lean-sphincs' own Python signer, vendored unchanged in
+  `frame/upstream/lean-sphincs-27c690a/`. Its hashing is swapped for hashlib's after a byte-for-byte check against
+  the upstream sponge. It reproduces the public key of #12845's `mixed-signatures` vector (seed zero), and verifies
+  that vector's leanSPHINCS signature with both hash implementations.
+- **Account:** `PqaaLeanAccount` built every claim with a 32-byte msg. Under `PQAA_RULES=1d62dd5e`,
+  `lean_account_run.WIDE_MSG` gives a 40-byte key a 40-byte msg, and every other key keeps 32 bytes. A zero msg then
+  stands for the wide signature hash. The 32-byte rotation digest is padded with 8 zero bytes. There is no ABI or
+  storage change. The runtime grows from 533 to 571 bytes, and VERIFY uses 6,771 gas of its 8,000 limit. Under
+  every other revision the account bytes are unchanged.
+
+### What `check` covers
+
+`check` uses neither `txid.py` nor `rules.py`. It decodes each transaction with #12845's own `tests.py` and hashes it
+with that PR's `frame_tx_hashes.py`, pinned in `frame/upstream/eip-8141-pr12845-1d62dd5e/`. It then verifies every
+proof against that signature hash:
+
+- leanSPHINCS with lean-sphincs' verifier and its own pure-Python Keccak (no hashlib), and only with a 40-byte key and
+  a 40-byte message;
+- secp256k1 with EELS's recover.
+
+It also checks the frame rules: explicit targets, no reserved flag bits, `VERIFY` frames that target the sender, and
+fees below 2^128.
+
+Then it breaks one thing at a time and requires the check to catch each. A control that changes nothing in a given
+transaction is skipped. The controls break:
 
 - a proof bit;
 - a gas limit;
 - a target, made null;
 - `ELIDED_FLAG`, set;
-- the signature, made over master `c1f411a6`'s hash.
+- the signature, made over master `c1f411a6`'s hash;
+- the leanSPHINCS signature, made over the 32-byte signature hash zero-padded to 40 bytes (transfer only);
+- the leanSPHINCS claim, given a 32-byte msg as `c3fefb29`'s account built it;
+- the fee, set to `max_fee` = 2^128.
 
-The result, in `results/c3fefb29-builder/check.json`: 4/4 transactions and 10/10 controls.
+The result, in `results/treehash-builder-1d62dd5e/check.json`: 4/4 transactions and 15/15 controls.
 
-**Other checks run on 2026-12-20:**
+### Other checks, run 2026-12-21
 
+- **The account change, executed:** `frame/wide_msg_eels.py` runs the patched account on EELS. EELS is at
+  `c1f411a6`, which already resolves a zero 40-byte msg to the wide hash. The keys are 40 bytes, at a contract
+  verifier that holds every claim. 11/11 as expected (`results/wide-msg-eels/`):
+  - transfer, rotation, old key refused, new key;
+  - a 32-byte claim for a 40-byte key is refused;
+  - an unpadded rotation digest reverts;
+  - 32- and 64-byte keys keep a 32-byte msg;
+  - control: without the zeroing of the msg's last 8 bytes, the rotation reverts.
+- **Mutants:** all 26 `lean_account_run.py` mutants apply and compile with the change.
 - **Whole case table:** all 99 frame transactions of `lean_account_run.py`'s case table, built with
-  `PQAA_RULES=c3fefb29`, have the transaction hash of the reference.
-- **Default build unchanged:** with the default `PQAA_RULES=c1f411a6`, that table (111 transactions) is byte-identical
-  to the one on main.
-- **Preload:** on a stock geth + nimbus devnet, the preload landed in genesis: code, storage, nonce, balances and
-  chain id 3151908.
+  `PQAA_RULES=1d62dd5e`, have the reference's transaction hash. All 93 leanSPHINCS proofs in them verify.
+- **Default build unchanged:** with the default `PQAA_RULES=c1f411a6`, the case table (111 transactions) is
+  byte-identical to the one on main. Its EELS run matches the merged `frame/results/lean-account/eels.json` in every
+  outcome and gas figure (111/111).
 - **Reproducible:** two builds give byte-identical files.
 
-**Not yet tested:**
+### Not yet tested
 
-- No client runs `c3fefb29`, so nothing has executed these transactions. Their gas limits are those of the
-  `c1f411a6` runs, and the intrinsic and floor are recalculated.
+- No client runs `1d62dd5e`, so nothing has executed these transactions. The account change has run only on EELS
+  `c1f411a6`, with a verifier contract that accepts every proof.
 - The payload hash comes from our `txid.py` alone: the reference module computes no transaction root.
 - `send` has not been run against a node.
-- The account code is unchanged. At `c3fefb29`, `FRAMEPARAM 0x00` is the target rather than the resolved target.
-  With explicit targets the two are equal. The verifier addresses (`0x81a1`, `0x81a3`) and the claim encoding have
-  not changed.
+- `m = 40 iff k = 40` fits the two protocol verifiers. A contract verifier with a 40-byte key and a 32-byte message
+  could not be used with this account.

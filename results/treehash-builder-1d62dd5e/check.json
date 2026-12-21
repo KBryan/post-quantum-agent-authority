@@ -1,0 +1,172 @@
+{
+ "plan": "plan.json",
+ "reference": "upstream/eip-8141-pr12845-1d62dd5e",
+ "ok": true,
+ "rows": [
+  {
+   "kind": "transaction",
+   "what": "transfer, operational key 1",
+   "ok": true,
+   "problems": []
+  },
+  {
+   "kind": "transaction",
+   "what": "rotation to key 2, signed by the recovery key, sent and paid by a sponsor",
+   "ok": true,
+   "problems": []
+  },
+  {
+   "kind": "transaction",
+   "what": "transfer, old key 1",
+   "ok": true,
+   "problems": []
+  },
+  {
+   "kind": "transaction",
+   "what": "transfer, new key 2",
+   "ok": true,
+   "problems": []
+  },
+  {
+   "kind": "control",
+   "what": "transfer, operational key 1: one bit of a proof flipped",
+   "ok": true,
+   "problems": [
+    "frame 0: the proof does not verify against the reference signature hash"
+   ]
+  },
+  {
+   "kind": "control",
+   "what": "transfer, operational key 1: the last frame's execution limit raised by one",
+   "ok": true,
+   "problems": [
+    "sigHash: plan 0xb5f3283e9d9f9d33.., reference 0x2a106eadfc3934da..",
+    "wideSigHash: plan 0xb5f3283e9d9f9d33.., reference 0x2a106eadfc3934da..",
+    "txHash: plan 0xb5f3283e9d9f9d33.., reference 0x2a106eadfc3934da..",
+    "frame 0: the proof does not verify against the reference signature hash"
+   ]
+  },
+  {
+   "kind": "control",
+   "what": "transfer, operational key 1: a VERIFY frame with a null target (c1f411a6 encoding)",
+   "ok": true,
+   "problems": [
+    "the reference cannot decode or hash it: AssertionError "
+   ]
+  },
+  {
+   "kind": "control",
+   "what": "transfer, operational key 1: ELIDED_FLAG set on a proof frame (c1f411a6 flag)",
+   "ok": true,
+   "problems": [
+    "sigHash: plan 0xb5f3283e9d9f9d33.., reference 0x4eb4b7743b327d80..",
+    "wideSigHash: plan 0xb5f3283e9d9f9d33.., reference 0x4eb4b7743b327d80..",
+    "txHash: plan 0xb5f3283e9d9f9d33.., reference 0x4eb4b7743b327d80..",
+    "frame 0: reserved flag bits 0x40",
+    "frame 0: the proof does not verify against the reference signature hash"
+   ]
+  },
+  {
+   "kind": "control",
+   "what": "transfer, operational key 1: proofs signed over the c1f411a6 signature hash",
+   "ok": true,
+   "problems": [
+    "frame 0: the proof does not verify against the reference signature hash"
+   ]
+  },
+  {
+   "kind": "control",
+   "what": "transfer, operational key 1: leanSPHINCS over the 32-byte signature hash, zero-padded",
+   "ok": true,
+   "problems": [
+    "frame 0: the proof does not verify against the reference signature hash"
+   ]
+  },
+  {
+   "kind": "control",
+   "what": "transfer, operational key 1: leanSPHINCS claims with a 32-byte msg",
+   "ok": true,
+   "problems": [
+    "sigHash: plan 0xb5f3283e9d9f9d33.., reference 0x1d5255091552cd91..",
+    "wideSigHash: plan 0xb5f3283e9d9f9d33.., reference 0x1d5255091552cd91..",
+    "txHash: plan 0xb5f3283e9d9f9d33.., reference 0x1d5255091552cd91..",
+    "frame 0: the proof does not verify against the reference signature hash"
+   ]
+  },
+  {
+   "kind": "control",
+   "what": "transfer, operational key 1: max_fee of 2**128",
+   "ok": true,
+   "problems": [
+    "the reference cannot decode or hash it: OverflowError int too big to convert"
+   ]
+  },
+  {
+   "kind": "control",
+   "what": "rotation to key 2, signed by the recovery key, sent and paid by a sponsor: one bit of a proof flipped",
+   "ok": true,
+   "problems": [
+    "frame 0: the proof does not verify against the reference signature hash"
+   ]
+  },
+  {
+   "kind": "control",
+   "what": "rotation to key 2, signed by the recovery key, sent and paid by a sponsor: the last frame's execution limit raised by one",
+   "ok": true,
+   "problems": [
+    "sigHash: plan 0x52720fccf34061e7.., reference 0x9391ff3c166ceb06..",
+    "wideSigHash: plan 0x52720fccf34061e7.., reference 0x9391ff3c166ceb06..",
+    "txHash: plan 0x52720fccf34061e7.., reference 0x9391ff3c166ceb06..",
+    "frame 1: the proof does not verify against the reference signature hash"
+   ]
+  },
+  {
+   "kind": "control",
+   "what": "rotation to key 2, signed by the recovery key, sent and paid by a sponsor: a VERIFY frame with a null target (c1f411a6 encoding)",
+   "ok": true,
+   "problems": [
+    "the reference cannot decode or hash it: AssertionError "
+   ]
+  },
+  {
+   "kind": "control",
+   "what": "rotation to key 2, signed by the recovery key, sent and paid by a sponsor: ELIDED_FLAG set on a proof frame (c1f411a6 flag)",
+   "ok": true,
+   "problems": [
+    "sigHash: plan 0x52720fccf34061e7.., reference 0xb785ae1dcc3aee4f..",
+    "wideSigHash: plan 0x52720fccf34061e7.., reference 0xb785ae1dcc3aee4f..",
+    "txHash: plan 0x52720fccf34061e7.., reference 0xb785ae1dcc3aee4f..",
+    "frame 0: reserved flag bits 0x40",
+    "frame 1: the proof does not verify against the reference signature hash"
+   ]
+  },
+  {
+   "kind": "control",
+   "what": "rotation to key 2, signed by the recovery key, sent and paid by a sponsor: proofs signed over the c1f411a6 signature hash",
+   "ok": true,
+   "problems": [
+    "frame 1: the proof does not verify against the reference signature hash"
+   ]
+  },
+  {
+   "kind": "control",
+   "what": "rotation to key 2, signed by the recovery key, sent and paid by a sponsor: leanSPHINCS claims with a 32-byte msg",
+   "ok": true,
+   "problems": [
+    "sigHash: plan 0x52720fccf34061e7.., reference 0xeb75db3cf340d46f..",
+    "wideSigHash: plan 0x52720fccf34061e7.., reference 0xeb75db3cf340d46f..",
+    "txHash: plan 0x52720fccf34061e7.., reference 0xeb75db3cf340d46f..",
+    "frame 0: the proof does not verify against the reference signature hash",
+    "frame 1: the proof does not verify against the reference signature hash"
+   ]
+  },
+  {
+   "kind": "control",
+   "what": "rotation to key 2, signed by the recovery key, sent and paid by a sponsor: max_fee of 2**128",
+   "ok": true,
+   "problems": [
+    "the reference cannot decode or hash it: OverflowError int too big to convert"
+   ]
+  }
+ ]
+}

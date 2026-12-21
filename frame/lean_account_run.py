@@ -72,9 +72,28 @@ MUTANTS = {
 }
 
 
-def runtime(mutant=None, geth=False):
+# PQAA_RULES=1d62dd5e: leanSPHINCS takes a 40-byte key and only 40-byte messages, so a 40-byte key gets a 40-byte claim
+# msg (a zero msg is then the wide signature hash; the rotation digest is padded with 8 zero bytes). Every other key
+# keeps a 32-byte msg. A mutant's text is patched the same way, so it keeps its meaning. No ABI or storage change.
+# frame/wide_msg_eels.py runs it on EELS (c1f411a6, which already resolves a zero 40-byte msg to the wide hash).
+WIDE_MSG = [
+    ("mstore8(0x101, 32)", "let m := add(32, mul(8, eq(k, 40))) // a 40-byte key signs 40-byte messages\n"
+                           "            mstore8(0x101, m)"),
+    ("mstore(add(0x102, k), msg) // over key1's zero padding",
+     "mstore(add(0x122, k), 0) // the last 8 bytes of a 40-byte msg\n            mstore(add(0x102, k), msg) // over key1's zero padding"),
+    ("add(34, k)", "add(add(2, k), m)"),
+]
+
+
+def runtime(mutant=None, geth=False, wide=None):
+    patches = WIDE_MSG if (rules.D1 if wide is None else wide) else []
     body = BODY
+    for a, b in patches:
+        assert body.count(a) == 1, a
+        body = body.replace(a, b)
     for a, b in MUTANTS[mutant] if mutant else []:
+        for x, y in patches:
+            a, b = a.replace(x, y), b.replace(x, y)
         assert body.count(a) == 1, (mutant, a, body.count(a))
         body = body.replace(a, b)
     src = ((ROOT / "yul" / "PqaaLeanAccountGeth.yul").read_text() if geth else
@@ -85,16 +104,16 @@ def runtime(mutant=None, geth=False):
 class World:
     """Builds cases and tracks what the reference says each account holds."""
 
-    def __init__(self, geth=False):
+    def __init__(self, geth=False, wide=None):
         self.p = ss.Profile("geth", 1337) if geth else ss.Profile("nethermind", pf.CHAIN_ID)
-        self.geth, self.out, self.codes = geth, [], {}
+        self.geth, self.wide, self.out, self.codes = geth, wide, [], {}
         self.k1, self.k2, self.k3, self.rec, self.stranger = (
             ss.Signer("leanSPHINCS", f"pqaa-lean-{t}", self.p) for t in ("op-1", "op-2", "op-3", "recovery", "stranger"))
         self.secp = ss.Signer("secp256k1", "pqaa-lean-secp-op", self.p)
 
     def code(self, mutant):
         if mutant not in self.codes:
-            self.codes[mutant] = runtime(mutant, self.geth)
+            self.codes[mutant] = runtime(mutant, self.geth, self.wide)
         return self.codes[mutant]
 
     def case(self, label, mutant=None, op=None, balance=START, deployed=True):
@@ -119,15 +138,17 @@ class Case:
                              received=received, spent=spent, payer=payer, **kw))
 
     def proof(self, signer, msg, limit=None):
-        return [txid.PROOF, 0, signer.verifier, [limit or signer.limit, 0], 0, self.w.p.claim(signer.key, msg)]
+        return [txid.PROOF, 0, signer.verifier, [limit or signer.limit, 0], 0, self.w.p.claim(signer.key, signer.claim_msg(msg))]
 
     def _finish(self, sender, nonce, proofs, rest, blank=None):
         """proofs: [(signer, msg)]; a zero msg is signed over the transaction. Returns the signed transaction."""
         def tx(ps):
             return self.w.p.tx(nonce, sender, [f[:5] + [f[5] + p] for f, p in zip(heads, ps)] + rest)
         heads = [self.proof(s, m) for s, m in proofs]
-        h = self.w.p.sig_hash(tx([bytes(s.size) for s, _ in proofs]))
-        return tx([s.sign(h if m == bytes(32) else m) for s, m in proofs])
+        blank = tx([bytes(s.size) for s, _ in proofs])
+        h = self.w.p.sig_hash(blank)
+        wide = None if self.w.geth else rules.sig_hash_40(blank)
+        return tx([s.sign(s.message(s.claim_msg(m), h, wide)) for s, m in proofs])
 
     def transfer(self, signer, expect, nonce=None, data=b"", what="transfer"):
         """The account sends 1 wei, its operational path tested with `signer`."""

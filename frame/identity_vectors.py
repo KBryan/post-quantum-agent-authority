@@ -8,9 +8,14 @@ The vectors are pinned copies, with their sources, in frame/upstream/ (CC0, from
     eip-8141-c1f411a6-transaction-hash-vectors.json   master c1f411a6, 2026-12-19  -> profile RLP-M2
     eip-8141-pr12845-c3fefb29-transaction-hash-vectors.json  PR #12845, 2026-12-20 -> profile SSZ-45T
     eip-8250-pr12845-c3fefb29-transaction-hash-vectors.json  PR #12845, 2026-12-20 -> profile SSZ-45T-8250
+    eip-8141-pr12845-1d62dd5e-transaction-hash-vectors.json  PR #12845, 2026-12-21 -> profile SSZ-45U
+    eip-8250-pr12845-1d62dd5e-transaction-hash-vectors.json  PR #12845, 2026-12-21 -> profile SSZ-45U-8250
+    eip-8141-pr12845-1d62dd5e-mixed-signatures.json          PR #12845, 2026-12-21 -> profile SSZ-45U-mixed
 SSZ-45R: RLP on the wire, the SSZ tree only for hashing, and a transaction hash over the payload root alone.
 SSZ-45T: as SSZ-45R, but the transaction hash is sigHash (SHAKE256/320 [:32]) and peers' payload hash is txRoot[:32].
 SSZ-45T-8250: the EIP-8250 vectors of the same head, under the same rules.
+SSZ-45U*: #12845 @ 1d62dd5e, hashed as SSZ-45T (both vector files are byte-identical to c3fefb29's; the fee roots are
+uint128, which gives the same root below 2**128), plus its one mixed-signatures vector (secp256k1 and leanSPHINCS).
 RLP-M2: an elided proof frame carries ELIDED_FLAG, and the transaction hash is the 32-byte signature hash.
 All run with --profile; the default is the three profiles of Phase 9.
 
@@ -44,6 +49,9 @@ FILES = {
     "RLP-M2": "eip-8141-c1f411a6-transaction-hash-vectors.json",
     "SSZ-45T": "eip-8141-pr12845-c3fefb29-transaction-hash-vectors.json",
     "SSZ-45T-8250": "eip-8250-pr12845-c3fefb29-transaction-hash-vectors.json",
+    "SSZ-45U": "eip-8141-pr12845-1d62dd5e-transaction-hash-vectors.json",
+    "SSZ-45U-8250": "eip-8250-pr12845-1d62dd5e-transaction-hash-vectors.json",
+    "SSZ-45U-mixed": "eip-8141-pr12845-1d62dd5e-mixed-signatures.json",
 }
 PHASE9 = ["RLP-M", "RLP-74", "SSZ-45"]
 
@@ -165,7 +173,7 @@ def payload_tx_hash(payload_root: bytes) -> bytes:
 
 def check_ssz_rlp(vectors, rows, profile="SSZ-45R"):
     """SSZ-45R (0bbcebe8), or with profile SSZ-45T* the hashes of c3fefb29: txHash = sigHash, payloadHash = txRoot[:32]."""
-    t = profile.startswith("SSZ-45T")
+    t = profile.startswith(("SSZ-45T", "SSZ-45U"))
 
     def tx_hash(payload_root, s40):
         return s40[:32] if t else payload_tx_hash(payload_root)
@@ -275,9 +283,10 @@ def main():
     rows = []
     for profile in args.profile:
         vectors = json.loads((UP / FILES[profile]).read_text())
+        vectors = vectors if isinstance(vectors, list) else [vectors]  # the mixed-signatures file holds one vector
         if profile == "SSZ-45":
             check_ssz(vectors, rows)
-        elif profile in ("SSZ-45R", "SSZ-45T", "SSZ-45T-8250"):
+        elif profile.startswith(("SSZ-45R", "SSZ-45T", "SSZ-45U")):
             check_ssz_rlp(vectors, rows, profile)
         elif profile == "RLP-M2":
             check_rlp_m2(vectors, rows)
