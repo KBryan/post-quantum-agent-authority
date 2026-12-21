@@ -340,6 +340,8 @@ Report: `docs/phase9-report.md`. All of these run without changing the files abo
   single frame type and two separate types. Results: `results/frame-layout-12845/`.
 - **`sponsor_sender.py`**, `geth/pqaa_sponsor_sender_test.go`: recovery of a drained account with the sponsor as the
   sender, on Nethermind and in go-ethereum #36447's pool. Test-only accounts. Results: `results/sponsor-sender/`.
+  Under `PQAA_RULES=1d62dd5e` the Nethermind plan uses `yul/RecoveryFixtureSWide.yul` (40-byte leanSPHINCS msgs) and is
+  checked against #12845's reference; `sponsor_sender_wide_eels.py` runs that fixture on EELS.
 - **`yul/PqaaLeanAccount.yul`** (body in `lean_account.yul`), `lean_account.py` (reference), `lean_account_run.py`,
   `geth/pqaa_lean_account_test.go`: an account whose operational key any sender can rotate with the recovery key's
   signature, on EELS, Nethermind and go-ethereum #36447's pool. Results: `results/lean-account/`.
@@ -660,8 +662,9 @@ eels/.venv/bin/python frame/nethermind_run.py sponsor-cap # one pending tx per c
   #12845 devnet builder, `lean_account_run.py`, `lean_signer_e2e.py` and `nethermind_proof_floor.py` sign with
   the new parameters (`leansphincs_27c690a.py`). The last has no client to run on: its plan is in
   `results/nethermind-proof-floor-1d62dd5e/` [ARITH]. `nethermind_recovery_floor.py` and `eels_leansphincs.py` stay
-  on the old revisions and refuse `1d62dd5e`. `sponsor_sender.py`'s own fixture, `RecoveryFixtureS`, still claims a
-  32-byte msg and is not ported. `phase9_floor_12919.py` adds master `9d3f9505`'s leanSPHINCS floor
+  on the old revisions and refuse `1d62dd5e`. `sponsor_sender.py` signs 27c690a with its own
+  fixture, `RecoveryFixtureSWide`, and has no client to run on: its plan passes #12845's reference, and the fixture
+  runs on EELS (`results/sponsor-sender/`). `phase9_floor_12919.py` adds master `9d3f9505`'s leanSPHINCS floor
   [ARITH]: 344,616 gas for the transfer, against 289,800 at `cb3cde07`.
 
   EELS `forks/bogota` implements proof frames. Only the LMS gas measurement has been run on it

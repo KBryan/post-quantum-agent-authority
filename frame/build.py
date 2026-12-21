@@ -27,7 +27,7 @@ OBJECTS = ["PqaaFrameAccount", "PqaaFrameAccountB", "PqaaFrameAccountR", "PqaaFr
            "LmsMemHarnessN24", "LmsProofVerifierN24",  # N24: test-only, specs/lms-sha256-192-measurement.md
            "LmsClaimVerifierA", "LmsClaimVerifierD", "PqaaClaimAccount",  # specs/lms-direct-key-claim.md
            "RecoveryFixture",  # test-only, nethermind_recovery_floor.py
-           "RecoveryFixtureS", "RecoveryFixtureSGeth",  # test-only, sponsor_sender.py
+           "RecoveryFixtureS", "RecoveryFixtureSGeth", "RecoveryFixtureSWide",  # test-only, sponsor_sender.py
            "PqaaLeanAccount", "PqaaLeanAccountGeth",  # docs/sponsor-sent-rotation-design.md; the first is its init code
            "PqaaClaimAccountZ",  # Phase 9: no TXPARAM signature hash (EIPs #12958)
            "PqaaLeanAccountWide"]  # PqaaLeanAccount's init code with lean_wide.py: leanSPHINCS at lean-sphincs 27c690a

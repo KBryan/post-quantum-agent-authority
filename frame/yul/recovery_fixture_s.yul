@@ -1,6 +1,7 @@
-        // Shared body of RecoveryFixtureS and RecoveryFixtureSGeth. The object defines
+        // Shared body of RecoveryFixtureS, RecoveryFixtureSGeth and RecoveryFixtureSWide. The object defines
         // proves(verifier, off, len): the transaction holds a proof of the claim at memory [off, off + len),
-        // where a zero msg stands for the signature hash.
+        // where a zero msg stands for the signature hash; and msg_at(len): where a 32-byte message goes in that
+        // claim, which starts at 0x40.
         function txparam(param) -> v { v := verbatim_1i_1o(hex"b0", param) }
         function frameparam(frameIndex, param) -> v { v := verbatim_2i_1o(hex"b3", frameIndex, param) }
         function approve(off, len, scope) { verbatim_3i_0o(hex"aa", off, len, scope) }
@@ -12,7 +13,7 @@
             let len := mload(0x00)
             mstore(0x20, 0)
             codecopy(0x2c, sub(codesize(), add(21, len)), add(20, len)) // verifier ends at 0x40, claim follows
-            mstore(add(0x20, len), msg)                                // the claim's last 32 bytes
+            mstore(msg_at(len), msg)
             if iszero(proves(mload(0x20), 0x40, len)) { revert(0, 0) }
         }
 

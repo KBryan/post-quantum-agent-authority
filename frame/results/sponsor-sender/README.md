@@ -54,3 +54,26 @@ without the claim test, the counter, or the signed-frame check. These runs were 
 go-ethereum #36447 @ `52f72c8db8fb`, with Go 1.27.5.
 
 Reproduce: the commands are in the headers of `frame/sponsor_sender.py` and `frame/geth/pqaa_sponsor_sender_test.go`.
+
+## leanSPHINCS at lean-sphincs 27c690a (#12845 @ 1d62dd5e): a plan and an EELS run of the fixture
+
+Added 2026-12-21. EIP-8141 master `9d3f9505` moves leanSPHINCS to a 40-byte key and claim msg (6,772-byte signature).
+`RecoveryFixtureS` puts a 32-byte message in a claim's last 32 bytes, so `rotateByDigest` could not work with a 40-byte
+msg. `yul/RecoveryFixtureSWide.yul` puts it in the msg's first 32 bytes and leaves the rest zero, as the 27c690a signer
+pads it, and reads the msg length from the claim, so its secp256k1 claims keep a 32-byte msg. It differs from
+`RecoveryFixtureS` only in `msg_at`; `RecoveryFixtureS.hex` and `RecoveryFixtureSGeth.hex` are unchanged.
+
+- **`1d62dd5e/plan.json`**: `PQAA_RULES=1d62dd5e sponsor_sender.py prepare-nethermind`, the same 26 cases and 30
+  transactions, signed with the 27c690a test keys. No client implements these rules, so it has not run.
+- **`1d62dd5e/reference.json`**: `check-reference`, **28/28 as expected** [TEST]. Each transaction (the two repeats
+  excepted) against #12845's own decoder, hashes and proof checks (`treehash_builder.verify_tx`): the reference's
+  transaction hash, and every recovery proof verifies, with two exceptions where the protocol is to refuse the transaction:
+  the corrupt proof and `rotateByTx` with the key changed after signing. The account-is-sender cases pay through a sponsor's
+  `VERIFY` frame. EIP-8141 allows that, but the devnet builder's own check requires every `VERIFY` frame to target the
+  sender, so it reports them; that message is the expected one there.
+- **`wide-eels/`**: `sponsor_sender_wide_eels.py`, **30/30 as expected** on EELS (c1f411a6 rules) [TEST]. The fixture
+  itself, with 40-byte leanSPHINCS-shaped keys and msgs at a contract verifier that holds every claim, and secp256k1
+  recovery keys with real signatures. The two cases that only a signature check refuses are left out for the 40-byte
+  keys. A control on `RecoveryFixtureS` with 40-byte msgs still rotates by transaction but not by digest.
+
+Not covered: a leanSPHINCS signature checked while the fixture runs (no client), and geth, which has no 1d62dd5e rules.

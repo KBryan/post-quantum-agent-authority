@@ -12,6 +12,7 @@ object "RecoveryFixtureSGeth" {
             if iszero(msg) { msg := txparam(0x08) }
             v := verbatim_3i_1o(hex"b4", verifier, mload(add(off, 2)), msg)
         }
+        function msg_at(len) -> p { p := add(0x20, len) } // the claim's last 32 bytes
         //@include recovery_fixture_s.yul
     }
 }

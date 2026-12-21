@@ -1,0 +1,365 @@
+{
+ "client": "EELS #4209 @ 23830a199 + frame/eels-patches/",
+ "transactions": [
+  {
+   "label": "leanSPHINCS: by tx",
+   "step": 0,
+   "expect": "rotated",
+   "got": "rotated",
+   "frame_status": [
+    1,
+    1,
+    1,
+    1
+   ],
+   "ok": true
+  },
+  {
+   "label": "leanSPHINCS: by digest, then replayed by another sponsor",
+   "step": 0,
+   "expect": "rotated",
+   "got": "rotated",
+   "frame_status": [
+    1,
+    1,
+    1,
+    1
+   ],
+   "ok": true
+  },
+  {
+   "label": "leanSPHINCS: by digest, through a relay contract",
+   "step": 0,
+   "expect": "rotated",
+   "got": "rotated",
+   "frame_status": [
+    1,
+    1,
+    1,
+    1
+   ],
+   "ok": true
+  },
+  {
+   "label": "leanSPHINCS: by tx, through a relay contract",
+   "step": 0,
+   "expect": "unchanged",
+   "got": "unchanged",
+   "frame_status": [
+    1,
+    1,
+    1,
+    0
+   ],
+   "ok": true
+  },
+  {
+   "label": "leanSPHINCS: by digest, new key changed after signing",
+   "step": 0,
+   "expect": "unchanged",
+   "got": "unchanged",
+   "frame_status": [
+    1,
+    1,
+    1,
+    0
+   ],
+   "ok": true
+  },
+  {
+   "label": "leanSPHINCS: by digest, signed for another account",
+   "step": 0,
+   "expect": "unchanged",
+   "got": "unchanged",
+   "frame_status": [
+    1,
+    1,
+    1,
+    0
+   ],
+   "ok": true
+  },
+  {
+   "label": "leanSPHINCS: digest signature used by tx",
+   "step": 0,
+   "expect": "unchanged",
+   "got": "unchanged",
+   "frame_status": [
+    1,
+    1,
+    1,
+    0
+   ],
+   "ok": true
+  },
+  {
+   "label": "leanSPHINCS: by tx, valid proof by another key",
+   "step": 0,
+   "expect": "unchanged",
+   "got": "unchanged",
+   "frame_status": [
+    1,
+    1,
+    1,
+    0
+   ],
+   "ok": true
+  },
+  {
+   "label": "leanSPHINCS: by tx, no recovery proof",
+   "step": 0,
+   "expect": "unchanged",
+   "got": "unchanged",
+   "frame_status": [
+    1,
+    1,
+    0
+   ],
+   "ok": true
+  },
+  {
+   "label": "leanSPHINCS: account is sender",
+   "step": 0,
+   "expect": "rotated",
+   "got": "rotated",
+   "frame_status": [
+    1,
+    1,
+    1,
+    1,
+    1
+   ],
+   "ok": true
+  },
+  {
+   "label": "leanSPHINCS: account is sender, its nonce moved on",
+   "step": 0,
+   "expect": "refused",
+   "got": "refused",
+   "error": "[TransactionException.NONCE_MISMATCH_TOO_LOW] Failed transaction: NonceMismatchError('nonce too low')",
+   "ok": true
+  },
+  {
+   "label": "leanSPHINCS: control, RecoveryFixtureS: by tx",
+   "step": 0,
+   "expect": "rotated",
+   "got": "rotated",
+   "frame_status": [
+    1,
+    1,
+    1,
+    1
+   ],
+   "ok": true
+  },
+  {
+   "label": "leanSPHINCS: control, RecoveryFixtureS: by digest",
+   "step": 0,
+   "expect": "unchanged",
+   "got": "unchanged",
+   "frame_status": [
+    1,
+    1,
+    1,
+    0
+   ],
+   "ok": true
+  },
+  {
+   "label": "secp256k1: by tx",
+   "step": 0,
+   "expect": "rotated",
+   "got": "rotated",
+   "frame_status": [
+    1,
+    1,
+    1,
+    1
+   ],
+   "ok": true
+  },
+  {
+   "label": "secp256k1: by digest, then replayed by another sponsor",
+   "step": 0,
+   "expect": "rotated",
+   "got": "rotated",
+   "frame_status": [
+    1,
+    1,
+    1,
+    1
+   ],
+   "ok": true
+  },
+  {
+   "label": "secp256k1: by digest, through a relay contract",
+   "step": 0,
+   "expect": "rotated",
+   "got": "rotated",
+   "frame_status": [
+    1,
+    1,
+    1,
+    1
+   ],
+   "ok": true
+  },
+  {
+   "label": "secp256k1: by tx, through a relay contract",
+   "step": 0,
+   "expect": "unchanged",
+   "got": "unchanged",
+   "frame_status": [
+    1,
+    1,
+    1,
+    0
+   ],
+   "ok": true
+  },
+  {
+   "label": "secp256k1: by tx, new key changed after signing",
+   "step": 0,
+   "expect": "refused",
+   "got": "refused",
+   "error": "[TransactionException.TYPE_6_INVALID_FRAME_EXECUTION] Failed transaction: FrameTransactionExecutionError('proof frame claim does not hold')",
+   "ok": true
+  },
+  {
+   "label": "secp256k1: by digest, new key changed after signing",
+   "step": 0,
+   "expect": "unchanged",
+   "got": "unchanged",
+   "frame_status": [
+    1,
+    1,
+    1,
+    0
+   ],
+   "ok": true
+  },
+  {
+   "label": "secp256k1: by digest, signed for another account",
+   "step": 0,
+   "expect": "unchanged",
+   "got": "unchanged",
+   "frame_status": [
+    1,
+    1,
+    1,
+    0
+   ],
+   "ok": true
+  },
+  {
+   "label": "secp256k1: digest signature used by tx",
+   "step": 0,
+   "expect": "unchanged",
+   "got": "unchanged",
+   "frame_status": [
+    1,
+    1,
+    1,
+    0
+   ],
+   "ok": true
+  },
+  {
+   "label": "secp256k1: by tx, valid proof by another key",
+   "step": 0,
+   "expect": "unchanged",
+   "got": "unchanged",
+   "frame_status": [
+    1,
+    1,
+    1,
+    0
+   ],
+   "ok": true
+  },
+  {
+   "label": "secp256k1: by tx, no recovery proof",
+   "step": 0,
+   "expect": "unchanged",
+   "got": "unchanged",
+   "frame_status": [
+    1,
+    1,
+    0
+   ],
+   "ok": true
+  },
+  {
+   "label": "secp256k1: by tx, corrupt recovery proof",
+   "step": 0,
+   "expect": "refused",
+   "got": "refused",
+   "error": "[TransactionException.TYPE_6_INVALID_FRAME_EXECUTION] Failed transaction: FrameTransactionExecutionError('proof frame claim does not hold')",
+   "ok": true
+  },
+  {
+   "label": "secp256k1: account is sender",
+   "step": 0,
+   "expect": "rotated",
+   "got": "rotated",
+   "frame_status": [
+    1,
+    1,
+    1,
+    1,
+    1
+   ],
+   "ok": true
+  },
+  {
+   "label": "secp256k1: account is sender, its nonce moved on",
+   "step": 0,
+   "expect": "refused",
+   "got": "refused",
+   "error": "[TransactionException.NONCE_MISMATCH_TOO_LOW] Failed transaction: NonceMismatchError('nonce too low')",
+   "ok": true
+  },
+  {
+   "label": "leanSPHINCS: by tx",
+   "step": 1,
+   "expect": "refused",
+   "got": "refused",
+   "error": "[TransactionException.NONCE_MISMATCH_TOO_LOW] Failed transaction: NonceMismatchError('nonce too low')",
+   "ok": true
+  },
+  {
+   "label": "leanSPHINCS: by digest, then replayed by another sponsor",
+   "step": 1,
+   "expect": "unchanged",
+   "got": "unchanged",
+   "frame_status": [
+    1,
+    1,
+    1,
+    0
+   ],
+   "ok": true
+  },
+  {
+   "label": "secp256k1: by tx",
+   "step": 1,
+   "expect": "refused",
+   "got": "refused",
+   "error": "[TransactionException.NONCE_MISMATCH_TOO_LOW] Failed transaction: NonceMismatchError('nonce too low')",
+   "ok": true
+  },
+  {
+   "label": "secp256k1: by digest, then replayed by another sponsor",
+   "step": 1,
+   "expect": "unchanged",
+   "got": "unchanged",
+   "frame_status": [
+    1,
+    1,
+    1,
+    0
+   ],
+   "ok": true
+  }
+ ]
+}
