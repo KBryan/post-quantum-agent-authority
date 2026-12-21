@@ -9,7 +9,14 @@ Client and rules: see nethermind_proof_floor.py. Frames of a sponsored recovery:
     4 SENDER  rotate(key, root), 68 bytes, on the account itself
 Unsponsored: frames 0, 2 (approving both) and 4.
 
+Under PQAA_RULES=1d62dd5e leanSPHINCS is lean-sphincs 27c690a (leansphincs_27c690a.py): a 40-byte key and claim msg,
+the wide signature hash signed unpadded, a 6,772-byte signature and a 23,600 limit. RecoveryFixture holds any claim in
+its code, so it is unchanged. No client implements these rules: prepare writes the plan, check-reference checks it
+against #12845's own decoder, hashes and proofs, and run refuses it. The LMS limits come from EELS rows measured under
+c1f411a6 and were not re-measured.
+
     prepare --spaceneth SPACENETH --run-dir DIR;  docker run ... (printed);  run --run-dir DIR
+    PQAA_RULES=1d62dd5e: prepare ...;  check-reference --run-dir DIR   (DIR/reference.json)
 """
 import argparse
 import csv
@@ -82,16 +89,26 @@ def secp_claim(address):
     return bytes([32, 32]) + bytes(12) + address + bytes(32)
 
 
+def lean_spec():
+    """leanSPHINCS as the rules pin it. sign takes the 40-byte signature hash."""
+    if rules.D1:  # lean-sphincs 27c690a: the wide hash, unpadded
+        import leansphincs_27c690a as lean
+        sk = lean.SecretKey.from_tag("pqaa-leansphincs-0")
+        assert (len(sk.public_key), lean.MSG_LEN, lean.SIG_LEN) == (pf.PK, pf.MSG, pf.SIG)
+        return dict(verifier=pf.LEAN, claim=bytes([pf.PK, pf.MSG]) + sk.public_key + bytes(pf.MSG), size=pf.SIG,
+                    limit=pf.LEAN_LIMIT, sign=sk.sign)
+    import py_lean_pq  # lean-sphincs e03316df: the 32-byte hash and 4 zero bytes
+    sk = py_lean_pq.SphincsSecretKey.from_seed(b"pqaa-leansphincs-0".ljust(32, b"\0"))
+    return dict(verifier=pf.LEAN, claim=bytes([36, 32]) + sk.public_key + bytes(32), size=pf.SIG_E03316DF, limit=21_300,
+                sign=lambda h: sk.sign(h[:32] + bytes(4)))
+
+
 def specs():
-    assert not rules.D1, "leanSPHINCS here is lean-sphincs e03316df (py_lean_pq); 1d62dd5e needs 27c690a"
-    import py_lean_pq
-    lean = py_lean_pq.SphincsSecretKey.from_seed(b"pqaa-leansphincs-0".ljust(32, b"\0"))
     rec = Secp("pqaa-recovery")
     rows = [r for r in csv.DictReader(open(pf.EELS)) if r["design"] == "D" and r["m"] == "32"]
     schemes = [("secp256k1", dict(verifier=pf.SECP, claim=secp_claim(rec.address), size=65, limit=SECP_LIMIT,
-                                  sign=lambda h: rec.sign(h))),
-               ("leanSPHINCS", dict(verifier=pf.LEAN, claim=bytes([36, 32]) + lean.public_key + bytes(32),
-                                    size=pf.SIG_E03316DF, limit=21_300, sign=lambda h: lean.sign(h + bytes(4))))]
+                                  sign=lambda h: rec.sign(h[:32]))),
+               ("leanSPHINCS", lean_spec())]
     for ot, name, h, w in ((2, "LMS H10/W2", "10", "2"), (3, "LMS H10/W4", "10", "4")):
         key = nz.make_key(6, ot, "pqaa-recovery")
         sel = [r for r in rows if (r["h"], r["w"]) == (h, w)]
@@ -99,7 +116,7 @@ def specs():
         worst = next(int(r["proof_limit"]) for r in sel if r["pass"] != "probe")
         ck, q = nz.claim_key("D", key, NONCE), 8
         base = dict(verifier=nz.VERIFIER["D"], claim=bytes([64, 32]) + ck + bytes(32), size=key.signature_length(),
-                    sign=lambda h, key=key, q=q: key.sign(q, h, key.randomiser(q)))
+                    sign=lambda h, key=key, q=q: key.sign(q, h[:32], key.randomiser(q)))
         need = (lambda h, key=key, q=q, fixed=fixed: fixed + pf.PER_HASH * key.chain_hashes(q, h, key.randomiser(q)))
         schemes.append((name + ", exact limit", dict(base, limit=fixed, need=need)))
         schemes.append((name + ", worst-case limit", dict(base, limit=worst)))
@@ -135,15 +152,16 @@ def build(s):
         else:
             fr.append([txid.VERIFY, 3, b"", [ACCOUNT_VERIFY, 0], 0, b""])
         fr.append([txid.SENDER, 0, s["account"], [ROTATE_EXEC, ROTATE_STATE], 0, call])
-        return txid.RlpTx(pf.CHAIN_ID, [], NONCE, s["account"], fr, [nz.MAX_FEE, nz.PRIO], [])
+        return txid.RlpTx(pf.CHAIN_ID, [], NONCE, s["account"], rules.frames(fr, s["account"]), [nz.MAX_FEE, nz.PRIO], [])
 
-    def digest(limit):
-        return rules.sig_hash_40(tx(limit, bytes(s["size"]), bytes(65)))[:32]
+    def digest(limit):  # the 40-byte signature hash; a 32-byte claim msg resolves to its first 32 bytes
+        return rules.sig_hash_40(tx(limit, bytes(s["size"]), bytes(65)))
     lim = s["limit"]
-    while "need" in s and s["need"](digest(lim)) > lim:
+    while "need" in s and s["need"](digest(lim)[:32]) > lim:
         lim += pf.PER_HASH
-    h = digest(lim)
-    proof = s["sign"](h)
+    wide = digest(lim)
+    h = wide[:32]
+    proof = s["sign"](wide)
     assert len(proof) == s["size"]
     if s.get("corrupt"):
         proof = proof[:100] + bytes([proof[100] ^ 1]) + proof[101:]
@@ -176,11 +194,15 @@ def prepare(a):
     (d / "chainspec.json").write_text(json.dumps(chain, indent=2) + "\n")
     (d / "plan.json").write_text(json.dumps(plan, indent=1) + "\n")
     print(len(plan), "cases prepared")
+    if pf.IMAGE is None:
+        print("no Nethermind build implements leanSPHINCS at lean-sphincs 27c690a: plan only")
+        return
     print(f"docker run --rm -d --name pqaa-nm-recovery -p 127.0.0.1:8547:8545 -v {d}:/pqaa {pf.IMAGE} --config spaceneth "
           "--Init.ChainSpecPath /pqaa/chainspec.json --JsonRpc.Host 0.0.0.0 --JsonRpc.EnabledModules Eth,Net,Web3,TxPool")
 
 
 def run(a):
+    assert not rules.D1, "no Nethermind build implements 1d62dd5e"
     def get(method, *p):
         return int(nz.rpc(a.rpc, method, [*p, "latest"])["result"], 16)
     client = nz.rpc(a.rpc, "web3_clientVersion", [])["result"]
@@ -220,13 +242,54 @@ def run(a):
     print(f"{sum(r['ok'] for r in rows)}/{len(rows)} as expected")
 
 
+def check_reference(a):
+    """Each transaction of a 1d62dd5e plan against #12845's decoder, hashes and proof checks (treehash_builder.verify_tx).
+    That check evaluates leanSPHINCS and secp256k1 proofs and reports any other as failing, so each LMS recovery proof
+    (design D, a contract verifier) is checked here instead with lms.verify_hss, RFC 8554's algorithm, over the
+    signature hash: the public key is in the claim key. A proof fails only in the cases built to fail one: a corrupt
+    recovery proof and a sponsor proof by another key (frame 1). The protocol refuses the other refused cases for
+    state the check does not see: an empty account paying for itself, or a sponsor with no proof of its key."""
+    assert rules.D1, "the reference is #12845 @ 1d62dd5e"
+    import lms
+    import treehash_builder as tb
+    hashes, tests = ref = tb.reference()
+    fails = "the proof does not verify against the reference signature hash"
+    rows = []
+    for r in json.loads((a.run_dir / "plan.json").read_text()):
+        raw = bytes.fromhex(r["raw"][2:])
+        tx = tests.frame_transaction(raw)
+        s40 = hashes.compute_sig_hash_40(tx)
+        want = {"sigHash": "0x" + hashes.compute_sig_hash(tx).hex(), "wideSigHash": "0x" + s40.hex(),
+                "txHash": "0x" + hashes.compute_tx_hash(tx).hex()}
+        bad = tb.verify_tx(raw, want, ref)
+        corrupt, is_lms = r["label"].endswith(": corrupt recovery proof"), r["label"].startswith("LMS")
+        expected = [f"frame 0: {fails}"] if corrupt or is_lms else []
+        expected += [f"frame 1: {fails}"] if r["label"].endswith(": sponsor proof by another key") else []
+        row = dict(label=r["label"], tx_hash=want["txHash"], reference=bad, expected=expected)
+        good = want["txHash"] == r["tx_hash"] and bad == expected
+        if is_lms:
+            f = tx.frames[0]
+            key, msg, proof = tb.claim_parts(f.data)
+            assert bytes(f.target) == nz.VERIFIER["D"] and len(key) == 64 and msg == bytes(32)
+            row["lms_verifies"] = lms.verify_hss((1).to_bytes(4, "big") + key[:56], proof, s40[:32])
+            good &= row["lms_verifies"] != corrupt
+        row["ok"] = good
+        rows.append(row)
+        print("ok " if good else "BAD", r["label"], "|", "; ".join(bad) or "passes",
+              "" if not is_lms else f"| LMS {'verifies' if row['lms_verifies'] else 'fails'}")
+    (a.run_dir / "reference.json").write_text(json.dumps(dict(reference="EIPs #12845 @ 1d62dd5e, treehash_builder.verify_tx; "
+                                                              "LMS: lms.verify_hss", cases=rows), indent=1) + "\n")
+    print(f"{sum(r['ok'] for r in rows)}/{len(rows)} as expected")
+    sys.exit(not all(r["ok"] for r in rows))
+
+
 if __name__ == "__main__":
     ap = argparse.ArgumentParser()
     sub = ap.add_subparsers(dest="cmd", required=True)
-    p, r = sub.add_parser("prepare"), sub.add_parser("run")
+    p, r, k = sub.add_parser("prepare"), sub.add_parser("run"), sub.add_parser("check-reference")
     p.add_argument("--spaceneth", required=True, type=pathlib.Path)
     r.add_argument("--rpc", default="http://127.0.0.1:8547")
-    for x in (p, r):
+    for x in (p, r, k):
         x.add_argument("--run-dir", required=True, type=pathlib.Path)
     a = ap.parse_args()
-    prepare(a) if a.cmd == "prepare" else run(a)
+    dict(prepare=prepare, run=run)[a.cmd](a) if a.cmd != "check-reference" else check_reference(a)

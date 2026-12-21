@@ -661,8 +661,10 @@ eels/.venv/bin/python frame/nethermind_run.py sponsor-cap # one pending tx per c
   in this file and in `results/` belong to the revisions they name. Under `PQAA_RULES=1d62dd5e` the
   #12845 devnet builder, `lean_account_run.py`, `lean_signer_e2e.py` and `nethermind_proof_floor.py` sign with
   the new parameters (`leansphincs_27c690a.py`). The last has no client to run on: its plan is in
-  `results/nethermind-proof-floor-1d62dd5e/` [ARITH]. `nethermind_recovery_floor.py` and `eels_leansphincs.py` stay
-  on the old revisions and refuse `1d62dd5e`. `sponsor_sender.py` signs 27c690a with its own
+  `results/nethermind-proof-floor-1d62dd5e/` [ARITH]. `nethermind_recovery_floor.py` also signs 27c690a and has no
+  client to run on: its plan passes #12845's reference, with LMS checked by RFC 8554
+  (`results/nethermind-recovery-floor-1d62dd5e/`) [ARITH]. `eels_leansphincs.py` stays on the old revisions and refuses
+  `1d62dd5e`. `sponsor_sender.py` signs 27c690a with its own
   fixture, `RecoveryFixtureSWide`, and has no client to run on: its plan passes #12845's reference, and the fixture
   runs on EELS (`results/sponsor-sender/`). `phase9_floor_12919.py` adds master `9d3f9505`'s leanSPHINCS floor
   [ARITH]: 344,616 gas for the transfer, against 289,800 at `cb3cde07`.
