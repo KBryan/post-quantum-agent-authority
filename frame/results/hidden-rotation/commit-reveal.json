@@ -1010,6 +1010,205 @@
      "ok": true
     }
    ]
+  },
+  {
+   "rule": "frames",
+   "label": "two REVEAL frames: an observer lands the second alone",
+   "ok": true,
+   "steps": [
+    {
+     "block": 0,
+     "what": "check: 2 commitment(s) to make",
+     "ok": true
+    },
+    {
+     "block": 1,
+     "what": "commit",
+     "expect": "ok",
+     "ok": true,
+     "bytes": 346,
+     "got": "ok",
+     "gas": 27096,
+     "frame_gas": [
+      3100,
+      100,
+      0,
+      0
+     ]
+    },
+    {
+     "block": 2,
+     "what": "the observer's copy: the proof and the second frame",
+     "expect": "ok",
+     "ok": true,
+     "bytes": 5866,
+     "got": "ok",
+     "gas": 584840,
+     "frame_gas": [
+      21300,
+      39317
+     ]
+    },
+    {
+     "block": 2,
+     "what": "the owner's reveal",
+     "expect": "refused",
+     "ok": true,
+     "bytes": 6066,
+     "got": "refused",
+     "error": "[TransactionException.TYPE_6_INVALID_FRAME_EXECUTION] Failed transaction: FrameTransactionExecutionError('no commitment for this reveal')"
+    },
+    {
+     "block": 2,
+     "what": "check: the account holds key A at epoch 1",
+     "ok": true
+    },
+    {
+     "block": 2,
+     "what": "check: the second frame ran without the rotation",
+     "ok": true
+    }
+   ]
+  },
+  {
+   "rule": "bound",
+   "label": "two REVEAL frames: an observer lands the second alone",
+   "ok": true,
+   "steps": [
+    {
+     "block": 0,
+     "what": "check: 1 commitment(s) to make",
+     "ok": true
+    },
+    {
+     "block": 1,
+     "what": "commit",
+     "expect": "ok",
+     "ok": true,
+     "bytes": 283,
+     "got": "ok",
+     "gas": 23128,
+     "frame_gas": [
+      3100,
+      100,
+      0
+     ]
+    },
+    {
+     "block": 2,
+     "what": "the observer's copy: the proof and the second frame",
+     "expect": "refused",
+     "ok": true,
+     "bytes": 5866,
+     "got": "refused",
+     "error": "[TransactionException.TYPE_6_INVALID_FRAME_EXECUTION] Failed transaction: FrameTransactionExecutionError('no commitment for this reveal')"
+    },
+    {
+     "block": 2,
+     "what": "the owner's reveal",
+     "expect": "ok",
+     "ok": true,
+     "bytes": 6066,
+     "got": "ok",
+     "gas": 597640,
+     "frame_gas": [
+      21300,
+      39590,
+      39317
+     ]
+    },
+    {
+     "block": 2,
+     "what": "check: the account holds key B at epoch 2",
+     "ok": true
+    },
+    {
+     "block": 2,
+     "what": "check: both frames ran",
+     "ok": true
+    }
+   ]
+  },
+  {
+   "rule": "frames",
+   "label": "two REVEAL frames, both commitments, owner first",
+   "ok": true,
+   "steps": [
+    {
+     "block": 1,
+     "what": "commit",
+     "expect": "ok",
+     "ok": true,
+     "bytes": 346,
+     "got": "ok",
+     "gas": 27096,
+     "frame_gas": [
+      3100,
+      100,
+      0,
+      0
+     ]
+    },
+    {
+     "block": 2,
+     "what": "the owner's reveal",
+     "expect": "ok",
+     "ok": true,
+     "bytes": 6066,
+     "got": "ok",
+     "gas": 597640,
+     "frame_gas": [
+      21300,
+      39590,
+      39317
+     ]
+    },
+    {
+     "block": 2,
+     "what": "check: the account holds key B at epoch 2",
+     "ok": true
+    },
+    {
+     "block": 2,
+     "what": "check: both frames ran",
+     "ok": true
+    }
+   ]
+  },
+  {
+   "rule": "bound",
+   "label": "two REVEAL frames over one reservation",
+   "ok": true,
+   "steps": [
+    {
+     "block": 1,
+     "what": "commit",
+     "expect": "ok",
+     "ok": true,
+     "bytes": 283,
+     "got": "ok",
+     "gas": 23128,
+     "frame_gas": [
+      3100,
+      100,
+      0
+     ]
+    },
+    {
+     "block": 2,
+     "what": "reveal",
+     "expect": "refused",
+     "ok": true,
+     "bytes": 6063,
+     "got": "refused",
+     "error": "[TransactionException.TYPE_6_INVALID_FRAME_EXECUTION] Failed transaction: FrameTransactionExecutionError('reveal exceeds the reservation')"
+    },
+    {
+     "block": 2,
+     "what": "check: the account holds key A at epoch 1",
+     "ok": true
+    }
+   ]
   }
  ]
 }

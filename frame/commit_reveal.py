@@ -2,10 +2,12 @@
 """A hidden rotation of PqaaLeanAccount under commit-reveal frames (EIP-8209), on a patched EELS.
 
 Study: docs/hidden-rotation-study.md. Block N-1 holds a COMMIT to a hash, paid by a sponsor; block N starts with the
-REVEAL, a call of rotate() by ENTRY_POINT. Each scenario runs on its own chain under one of three rules:
+REVEAL, a call of rotate() by ENTRY_POINT. Each scenario runs on its own chain under one of four rules:
     eip8209   the merged text: a reveal holds only REVEAL frames
     proofs    a reveal may start with PROOF frames; the commitment covers the REVEAL frame alone
-    bound     as proofs, and the commitment also covers the proof frames with their proofs elided
+    bound     as proofs, and the commitment also covers the proof frames with their proofs elided; one commitment per
+              reveal transaction, which may hold several REVEAL frames
+    frames    as bound, but each REVEAL frame consumes a commitment of its own, to that frame and the proof frames
 
 Needs the EELS of frame/rules.py with a fifth patch, eels-patches/eels-4209-eip8209.patch (a prototype of ours):
     <eels>/.venv/bin/python frame/commit_reveal.py --results DIR    # writes DIR/commit-reveal.json
@@ -78,16 +80,26 @@ class Scenario:
     def reveal(self, rest, proofs=(), sender=None, nonce=0):
         return self.c._finish(sender or self.c.account, nonce, list(proofs), [list(f) for f in rest])
 
-    def hash(self, t):
-        """The commitment to reveal transaction t, computed here from the rule and not by EELS."""
+    def hashes(self, t):
+        """The commitments that reveal transaction t consumes, computed here from the rule and not by EELS."""
+        elided = [txid.rlp_m2_elide(f) for f in t.frames]
         if self.rule == "bound":
-            return txid.keccak(txid.rlp([txid.rlp_m2_elide(f) for f in t.frames]))
-        return txid.keccak(txid.rlp(t.frames[-1]))
+            return [txid.keccak(txid.rlp(elided))]
+        if self.rule == "frames":
+            proofs = [e for f, e in zip(t.frames, elided) if f[0] == txid.PROOF]
+            return [txid.keccak(txid.rlp(proofs + [e])) for f, e in zip(t.frames, elided) if f[0] == REVEAL]
+        return [txid.keccak(txid.rlp(t.frames[-1]))]
+
+    def hash(self, t):
+        h, = self.hashes(t)
+        return h
 
     def commit(self, h, j=0):
+        """A sponsor's commit to h, or to each hash of a list."""
         p = self.c.sponsors[j]
         t = self.c._finish(p.address, self.nonce[j], [(p, bytes(32))], [
-            [txid.VERIFY, 3, b"", [lr.SPONSOR_VERIFY, 0], 0, b""], [COMMIT, 0, bytes(20), [0, 0], 0, h]])
+            [txid.VERIFY, 3, b"", [lr.SPONSOR_VERIFY, 0], 0, b""]] + [[COMMIT, 0, bytes(20), [0, 0], 0, x]
+                                                                    for x in (h if isinstance(h, list) else [h])])
         self.nonce[j] += 1
         return t
 
@@ -284,6 +296,35 @@ def scenarios(w):
                                      [REVEAL, 0, s.c.account, [lr.ROTATE_EXEC, lr.ROTATE_STATE], 0, la.SELECTOR + a]]))
     s.check("a known new key and 3,600 candidate deadlines: found", any(guess(k2, lr.FAR - i) == h for i in range(3600)))
     s.check("another new key, same candidates: not found", not any(guess(w.k3, lr.FAR - i) == h for i in range(3600)))
+
+    # Several REVEAL frames: the rotation, then a call that must run with it
+    for rule in ("frames", "bound"):
+        split = rule == "frames"
+        s = start(rule, "two REVEAL frames: an observer lands the second alone")
+        (rot,), proofs = s.rotation()
+        mark = [REVEAL, 0, PROBE, [100_000, 3 * 97_920], 0, la.word(88)]
+        t = s.reveal([rot, mark], proofs)
+        part = s.reveal([mark], proofs)
+        hs = s.hashes(t)
+        s.check(f"{len(hs)} commitment(s) to make", len(hs) == (2 if split else 1))
+        s.block(("commit", s.commit(hs), "ok"))
+        s.block(("the observer's copy: the proof and the second frame", part, *(("ok",) if split else ("refused", "no commitment"))),
+                ("the owner's reveal", t, *(("refused", "no commitment") if split else ("ok",))))
+        s.holds(k1 if split else k2, 1 if split else 2)
+        s.check("the second frame ran without the rotation" if split else "both frames ran", s.storage(PROBE)[0] == 88)
+    s = start("frames", "two REVEAL frames, both commitments, owner first")
+    (rot,), proofs = s.rotation()
+    t = s.reveal([rot, [REVEAL, 0, PROBE, [100_000, 3 * 97_920], 0, la.word(88)]], proofs)
+    s.block(("commit", s.commit(s.hashes(t)), "ok"))
+    s.block(("the owner's reveal", t, "ok"))
+    s.holds(k2, 2)
+    s.check("both frames ran", s.storage(PROBE)[0] == 88)
+    s = start("bound", "two REVEAL frames over one reservation")
+    (rot,), proofs = s.rotation()
+    t = s.reveal([rot, [REVEAL, 0, PROBE, [RESERVED, 0], 0, la.word(88)]], proofs)
+    s.block(("commit", s.commit(s.hash(t)), "ok"))
+    s.block(("reveal", t, "refused", "exceeds the reservation"))
+    s.holds(k1, 1)
     return out
 
 

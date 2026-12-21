@@ -24,6 +24,10 @@ Labels: [SPEC] read in the EIP, [TEST] run here, [ARITH] calculated, [ASSUMED] n
 4. **Hiding costs little gas, but the payer needs a deposit.** See §3.
 5. **A reveal cannot act as the account.** Its caller is `ENTRY_POINT` [SPEC, TEST]. `rotate` accepts any caller, so it fits. A transfer from
    the account does not, so EIP-8209 does not hide ordinary transactions of an account like ours.
+6. **One commitment per reveal transaction, not per frame.** With one commitment per `REVEAL` frame, an observer who sees
+   a reveal of two frames can land a copy that holds the proofs and the second frame alone. It matches, runs, and the
+   owner's reveal is then invalid: the call ran, the rotation did not [TEST]. A commitment over every frame, as in
+   finding 3, refuses the copy. For a reveal of one frame the two rules give the same hash (added 2026-12-21).
 
 ## 2. What hiding is worth
 
@@ -82,7 +86,8 @@ The prototype had to choose an answer for each:
 
 - **The rule that makes hiding useful:** attesters must reject a block that leaves out a timely reveal. EELS has no fork choice. Without it,
   a builder can drop the reveal, which also burns the escrow.
-- The order of several reveals, the two-second deadline, the mempool, missed slots, and reveals of several frames.
+- The order of several reveals, the two-second deadline, the mempool and missed slots. Reveals of several frames were tested
+  only for finding 6.
 - Any client. No client implements EIP-8209 as far as we know [ASSUMED].
 - The prototype keeps commitments outside the state. A real design has to store them, at a cost not counted here.
 
@@ -107,4 +112,6 @@ its links to this study, the results and the patch:
 >
 > @alex-forshtat-tbk, would you be open to allowing proof frames in REVEAL? Happy to draft the change.
 
-The post offers a draft of the change to the EIP. None has been written.
+The post offers a draft of the change to the EIP. The author replied on 2026-12-21 ([post #12](https://ethereum-magicians.org/t/eip-8209-commit-reveal-transaction-frames/28105/12)):
+allowing a `PROOF` frame in the reveal "is becoming essential in the PQ model", and they will review the change. Finding 6 was
+tested before drafting it.
