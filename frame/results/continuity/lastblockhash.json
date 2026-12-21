@@ -1,0 +1,94 @@
+{
+ "test_account_lifecycle[fork_Bogota-blockchain_test]": {
+  "lastblockhash": "0xef48b9e2af2be87fd2f4280c49e8b1654c5dba9c74a07be65c4662f2ea037e3a",
+  "fixture_hash": "0x685381cbf84f00d3ea408f236694a5ce46c7c24b548dfb0b9eec5eeea6cc7412"
+ },
+ "test_erc8001_proposer_continuity[fork_Bogota-blockchain_test]": {
+  "lastblockhash": "0x95baa54e0f5c53000a2485e4dcbfbb80928990b3d42041fc8848bb82d3d4b8ec",
+  "fixture_hash": "0x96faa91e3a50a6fc75294b0972ee60559be703a6deaea0361f5fcda1a725cf2c"
+ },
+ "test_lifecycle_costs[fork_Bogota-blockchain_test]": {
+  "lastblockhash": "0x64db026084d65621f439f08eaba4785c43a4452fbffb3fa0102d9ccd014abc02",
+  "fixture_hash": "0xccdc3e7a75f15e2934a9960a8a4e3c1e12fdec5d0c6a405d4f306116c23a31d9"
+ },
+ "test_mixed_authorisation[fork_Bogota-blockchain_test-variant_errata]": {
+  "lastblockhash": "0xfd2782fae098348be19250d5016d9cefed02a11ace65721b839487039590b067",
+  "fixture_hash": "0x0df85cf01a27d5b65ef0c2eaf28bbd044b7ad74ed8b1667f0cff958f5236290e"
+ },
+ "test_mixed_authorisation[fork_Bogota-blockchain_test-variant_vendored]": {
+  "lastblockhash": "0x58ee9241589de5a865ac9e635eb182ebee32d81dd1754acd192af20ed5ae5d64",
+  "fixture_hash": "0x20a063b34d04dc705b4e5befd43f382524e6510d7095f55f4fed388b3db38a41"
+ },
+ "test_refused_after_change[fork_Bogota-blockchain_test-case_default_code_frame_after_migration]": {
+  "lastblockhash": "0x6f6e07d3ac44c57e8a335fb3a4df3bf8d2086530a5c5b5f03b050541b6af4e3a",
+  "fixture_hash": "0x258e0f04cff0be9f17c049ab45eb5f339535fa1cfd904494571773aa5d9ce1c8"
+ },
+ "test_refused_after_change[fork_Bogota-blockchain_test-case_eip7702_authorization_after_migration]": {
+  "lastblockhash": "0x88c9ce647383c2de835d96fa26692a070d74bde594cf66a77c24e3ac50ab7025",
+  "fixture_hash": "0xad7e5af939d597b9b9e79a9fa3df0bcfc613dccd76b1de050d536ac323a38fcd"
+ },
+ "test_refused_after_change[fork_Bogota-blockchain_test-case_expired_rotation]": {
+  "lastblockhash": "0x852d394227ff752594bbfb9e8267ba79b890b7f6a6b6591e5cb4371a5944ac82",
+  "fixture_hash": "0x5ca4e162ab6bcf1e1b79072caa2447e8dd5a099e66f22a235cecf7784e7b7790"
+ },
+ "test_refused_after_change[fork_Bogota-blockchain_test-case_legacy_type2_after_migration]": {
+  "lastblockhash": "0x6f6e07d3ac44c57e8a335fb3a4df3bf8d2086530a5c5b5f03b050541b6af4e3a",
+  "fixture_hash": "0xc913ee63b2d2e69a2dee54e0f158a99fb27cbc78bdd9a3c30a913f09870eb102"
+ },
+ "test_refused_after_change[fork_Bogota-blockchain_test-case_old_operational_key_after_rotation]": {
+  "lastblockhash": "0xdfb2d823e7b0c01d56334644e0b7beb20bceddc371259e58db8cbd3a9004589f",
+  "fixture_hash": "0xd64d4c819e02698f58571d7bcff506f23798b9ee60212514e6eb537436bcefaa"
+ },
+ "test_refused_after_change[fork_Bogota-blockchain_test-case_operational_key_cannot_rotate]": {
+  "lastblockhash": "0x10ccd26fe56e6f425d57a87b00b3d3d852ed143bdeeb842bfdbfc0d2a0b5d76e",
+  "fixture_hash": "0x702e49eea24963481cb24c6fe01a6223505bb2db81cb08dee859786ff43d4a60"
+ },
+ "test_sponsored_zero_eth_recovery[fork_Bogota-blockchain_test]": {
+  "lastblockhash": "0xf01b3686de86be6888e67db68bae5860b1248c00f33f7c6e0c110c1482409db8",
+  "fixture_hash": "0x2505c79544027625e01fce932b1ff0115ee390db867ca17f06f46fc77d62c668"
+ },
+ "test_trust_gated_workflow[fork_Bogota-blockchain_test-case_addr_record_changed_before_execution]": {
+  "lastblockhash": "0x1a5994f59e2e3b67c2e1f1c927b89ab79e86885c0725d31b6df9e303d84ae406",
+  "fixture_hash": "0xeca81ab79390d264ce333279f4d439fedca94ce0d77df68c1c7a757f9f5feab1"
+ },
+ "test_trust_gated_workflow[fork_Bogota-blockchain_test-case_baseline]": {
+  "lastblockhash": "0x3e2d1b3d85189d62f93b62f26b471cca3821e31f5aa207ef5a8e507d1eb7f0d0",
+  "fixture_hash": "0xefb13cab1064e80739b099c77693db38979bcf152a422c1f5596dfddaa1a29e1"
+ },
+ "test_trust_gated_workflow[fork_Bogota-blockchain_test-case_migration_after_all_acceptances]": {
+  "lastblockhash": "0xbe886078276583a6e55aaa5706160530ed069e973a6953228a209f3a72ceb46b",
+  "fixture_hash": "0x2eb084c8e398086f0696451074c92d216fcc550d61a29c884046f5f2dfdc17b1"
+ },
+ "test_trust_gated_workflow[fork_Bogota-blockchain_test-case_migration_after_partial_acceptance]": {
+  "lastblockhash": "0x53c17e30a53b0da4e884c205e15fd399b173bb16dfba6fbfa0aaf9dbf75193cf",
+  "fixture_hash": "0xad1a65fd22ad270b984d84844c45f0f602f70d50d39ff3e914b190a3c3397d5d"
+ },
+ "test_trust_gated_workflow[fork_Bogota-blockchain_test-case_migration_after_proposal]": {
+  "lastblockhash": "0x8fd616b0252a62089841c1ce6d7251e5ccea0266419b0c8aeaa0a79c110025bd",
+  "fixture_hash": "0xfcbfd8bb0343e9f153e8d578b8b1a6498351ab3912094f46ae40714e18968ba3"
+ },
+ "test_trust_gated_workflow[fork_Bogota-blockchain_test-case_migration_before_proposal]": {
+  "lastblockhash": "0xb9b2e99ee25b1272ae440c5cb935a38c5e69771a6583186cc451119407f0ea57",
+  "fixture_hash": "0xe524e709d45c080b3a572b08a7ea6b3a9784c70a26c228559127b4247817de50"
+ },
+ "test_trust_gated_workflow[fork_Bogota-blockchain_test-case_name_reassigned_before_execution]": {
+  "lastblockhash": "0xa02fd36268f9a4f89f2ce2f46fa2ed09a4b27b65e8e16baa33a3973b515104fa",
+  "fixture_hash": "0x433ae62fe5f13de3e3be29a84ab7584512a70e2406308903df5f74df90489f54"
+ },
+ "test_trust_gated_workflow[fork_Bogota-blockchain_test-case_recovery_before_execution]": {
+  "lastblockhash": "0xcfc3dd9526749a552ac869a7daa3f444cda738a760ab5d7cc0b65c88183418b7",
+  "fixture_hash": "0x8426a2b7912c106501060d1450f9e8afeaf52315ed40a40bc4f173cb24cfaeee"
+ },
+ "test_trust_gated_workflow[fork_Bogota-blockchain_test-case_rotation_before_execution]": {
+  "lastblockhash": "0xcfc3dd9526749a552ac869a7daa3f444cda738a760ab5d7cc0b65c88183418b7",
+  "fixture_hash": "0x8426a2b7912c106501060d1450f9e8afeaf52315ed40a40bc4f173cb24cfaeee"
+ },
+ "test_trust_gated_workflow[fork_Bogota-blockchain_test-case_trust_expiry_before_execution]": {
+  "lastblockhash": "0xed36bbfc5f52d015278ee5dd966eaadb3edff522f4bf551fd97c07c892b69799",
+  "fixture_hash": "0x94823b756d325feed6febd9b1a27d535e1dfe20da3a74793179c95f5b928c857"
+ },
+ "test_trust_gated_workflow[fork_Bogota-blockchain_test-case_trust_revoked_before_execution]": {
+  "lastblockhash": "0x350d66ca4a7585f022754fbce27afdcb04b43993857a711f3cdb6b5bcf35a152",
+  "fixture_hash": "0x58c5dda2afcb301d6fcf0108441a739bc1656642ac5db80dc3127ecad82f8a2c"
+ }
+}

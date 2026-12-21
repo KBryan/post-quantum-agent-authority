@@ -1,0 +1,95 @@
+{
+ "test": "test_lifecycle_costs[fork_Bogota-blockchain_test]",
+ "blocks": [
+  "deploy ENS registry stand-in",
+  "deploy ENS resolver stand-in",
+  "deploy ERC-8107 TrustRegistry",
+  "deploy ERC-8001 AgentCoordination (vendored)",
+  "deploy ERC-8001 AgentCoordination (errata, ERCs#2258)",
+  "deploy ERC-20 with permit",
+  "deploy ERC-721",
+  "deploy ERC-1155",
+  "deploy ecrecover app",
+  "deploy SignatureChecker app",
+  "deploy ERC-1271 owner wallet (C)",
+  "deploy trust-gated coordinator",
+  "deploy ERC-20 held by E",
+  "ENS names v, a, b, c, e (stand-in registry)",
+  "B migrates (setup)",
+  "COST legacy: A ERC-20 transfer (type 0, ECDSA)",
+  "COST legacy: A ERC-20 transfer as a frame transaction (default code, secp256k1 claim)",
+  "COST 8001 propose (ECDSA, EOA)",
+  "COST 8001 accept (ECDSA, EOA)",
+  "COST 8001 accept (ERC-1271 owner wallet)",
+  "COST 8107 setTrust (ECDSA, EOA)",
+  "COST migration: A, self-paid (set-delegate + init, 2 leanSPHINCS proofs + 1 secp256k1)",
+  "COST migration: E with 0 ETH, sponsored",
+  "COST pq: A ERC-20 transfer (leanSPHINCS)",
+  "COST pq: E ERC-20 transfer, sponsored",
+  "COST 8001 accept (claim, post-quantum)",
+  "COST 8001 execute (3 participants)",
+  "COST 8001 propose (claim, post-quantum)",
+  "COST 8107 setTrust (claim, post-quantum)",
+  "COST 8107 validateParticipantAddress (one edge) in a transaction",
+  "COST rotation: sponsored, recovery key",
+  "COST pq: A ERC-20 transfer with the new key",
+  "outcomes"
+ ],
+ "slots": {
+  "4096": {
+   "name": "x executed",
+   "block": 32,
+   "target": "0x153908db234b07405fbd9b8d090ca2733ef50807",
+   "ok": true,
+   "returns": 3
+  },
+  "4098": {
+   "name": "x2 proposed",
+   "block": 32,
+   "target": "0x153908db234b07405fbd9b8d090ca2733ef50807",
+   "ok": true,
+   "returns": 1
+  },
+  "4100": {
+   "name": "v->a Full",
+   "block": 32,
+   "target": "0x17399f16e88bfe77d011299e24db357d619654ee",
+   "ok": true,
+   "returns": 3
+  },
+  "4102": {
+   "name": "a->b Full",
+   "block": 32,
+   "target": "0x17399f16e88bfe77d011299e24db357d619654ee",
+   "ok": true,
+   "returns": 3
+  },
+  "4104": {
+   "name": "A token balance",
+   "block": 32,
+   "target": "0xd1930d8c967ea4047c915fe9f40373f58a0f1d94",
+   "ok": true,
+   "returns": 999999999999999999996
+  },
+  "4106": {
+   "name": "E token balance",
+   "block": 32,
+   "target": "0x866121641cbda8c5d069288ffd2a435ab8deebf7",
+   "ok": true,
+   "returns": 999999999999999999999
+  }
+ },
+ "addresses": {
+  "A": "0xa1618c03e24d5278a6ae7222b1a99d4f46ab0bad",
+  "B": "0xdd616a20f3b01fc95e6b1701d8a07331d06dd897",
+  "C": "0x9b137dc470f5a9992e41e6057c322b0e4d8245ed",
+  "E": "0xe06acbab755e05913191e81f55db72a12546def7",
+  "V": "0x1ad9bc24818784172ff393bb6f89f094d4d2ca29",
+  "probe": "0xba8d590ca50fc1dcd288be33f782954d66d393f2",
+  "wallet": "0xf28ef801f1396ab8368eed1be1db68e7a1ca01d5",
+  "coord": "0x153908db234b07405fbd9b8d090ca2733ef50807",
+  "coord_errata": "0xe8df23669167594e9b51840c5395b3b8b973cca9",
+  "registry": "0x17399f16e88bfe77d011299e24db357d619654ee",
+  "token": "0xd1930d8c967ea4047c915fe9f40373f58a0f1d94"
+ }
+}

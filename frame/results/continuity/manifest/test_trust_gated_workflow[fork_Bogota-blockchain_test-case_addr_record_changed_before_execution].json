@@ -1,0 +1,92 @@
+{
+ "test": "test_trust_gated_workflow[fork_Bogota-blockchain_test-case_addr_record_changed_before_execution]",
+ "blocks": [
+  "deploy ENS registry stand-in",
+  "deploy ENS resolver stand-in",
+  "deploy ERC-8107 TrustRegistry",
+  "deploy ERC-8001 AgentCoordination (vendored)",
+  "deploy ERC-8001 AgentCoordination (errata, ERCs#2258)",
+  "deploy ERC-20 with permit",
+  "deploy ERC-721",
+  "deploy ERC-1155",
+  "deploy ecrecover app",
+  "deploy SignatureChecker app",
+  "deploy ERC-1271 owner wallet (C)",
+  "deploy trust-gated coordinator",
+  "ENS names v, a, b, c, e (stand-in registry)",
+  "B migrates (setup)",
+  "V trusts a and b",
+  "A proposes (ECDSA)",
+  "B accepts (claim)",
+  "A accepts",
+  "A points a's addr record elsewhere",
+  "execution with the gate",
+  "status after"
+ ],
+ "slots": {
+  "4096": {
+   "name": "setTrust v->a",
+   "block": 14,
+   "target": "0x17399f16e88bfe77d011299e24db357d619654ee",
+   "ok": true,
+   "returns": null
+  },
+  "4098": {
+   "name": "setTrust v->b",
+   "block": 14,
+   "target": "0x17399f16e88bfe77d011299e24db357d619654ee",
+   "ok": true,
+   "returns": null
+  },
+  "4100": {
+   "name": "propose by A (ECDSA)",
+   "block": 15,
+   "target": "0x0899de4dcb2aa6b3b79e8d3d61655f903409337e",
+   "ok": true,
+   "returns": null
+  },
+  "4102": {
+   "name": "accept B (claim)",
+   "block": 16,
+   "target": "0x0899de4dcb2aa6b3b79e8d3d61655f903409337e",
+   "ok": true,
+   "returns": null
+  },
+  "4104": {
+   "name": "accept A (ECDSA)",
+   "block": 17,
+   "target": "0x0899de4dcb2aa6b3b79e8d3d61655f903409337e",
+   "ok": true,
+   "returns": null
+  },
+  "4106": {
+   "name": "execute (gate applied)",
+   "block": 19,
+   "target": "0x0899de4dcb2aa6b3b79e8d3d61655f903409337e",
+   "ok": false,
+   "returns": null
+  },
+  "4108": {
+   "name": "status",
+   "block": 20,
+   "target": "0x0899de4dcb2aa6b3b79e8d3d61655f903409337e",
+   "ok": true,
+   "returns": 2
+  }
+ },
+ "addresses": {
+  "A": "0xa1618c03e24d5278a6ae7222b1a99d4f46ab0bad",
+  "B": "0xdd616a20f3b01fc95e6b1701d8a07331d06dd897",
+  "C": "0x9b137dc470f5a9992e41e6057c322b0e4d8245ed",
+  "E": "0xe06acbab755e05913191e81f55db72a12546def7",
+  "V": "0x1ad9bc24818784172ff393bb6f89f094d4d2ca29",
+  "probe": "0xba8d590ca50fc1dcd288be33f782954d66d393f2",
+  "wallet": "0xf28ef801f1396ab8368eed1be1db68e7a1ca01d5",
+  "coord": "0x153908db234b07405fbd9b8d090ca2733ef50807",
+  "coord_errata": "0xe8df23669167594e9b51840c5395b3b8b973cca9",
+  "registry": "0x17399f16e88bfe77d011299e24db357d619654ee",
+  "token": "0xd1930d8c967ea4047c915fe9f40373f58a0f1d94"
+ },
+ "case": "addr_record_changed_before_execution",
+ "expected_execution": false
+}

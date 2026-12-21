@@ -1,0 +1,172 @@
+{
+ "client": "go-ethereum (lightclient fork)",
+ "commit": "52f72c8db8fba23c9884974cbbed26e05f43e2c7",
+ "source": "https://github.com/lightclient/go-ethereum",
+ "modified": false,
+ "tool": "evm blocktest",
+ "go": "go1.27.3",
+ "fixtures": "frame/results/continuity/fixtures.sha256",
+ "results": [
+  {
+   "test": "test_account_lifecycle[fork_Bogota-blockchain_test]",
+   "pass": true,
+   "stateRoot": "0xf64e56ec1624456ac629970fc3a5829c0e3f52fb005623db5c24a0332bef5f52",
+   "rejections": 0,
+   "error": null
+  },
+  {
+   "test": "test_erc8001_proposer_continuity[fork_Bogota-blockchain_test]",
+   "pass": true,
+   "stateRoot": "0xac616c99031b239f2ebc0f4aef9ef2ccec6731deb9bb1d92df369ddd5e3bbc45",
+   "rejections": 0,
+   "error": null
+  },
+  {
+   "test": "test_lifecycle_costs[fork_Bogota-blockchain_test]",
+   "pass": true,
+   "stateRoot": "0x7abbb48638fc6cbfe2d3bf306295d55c13d0e65d78d9a79f0259fe65d6db3b72",
+   "rejections": 0,
+   "error": null
+  },
+  {
+   "test": "test_mixed_authorisation[fork_Bogota-blockchain_test-variant_errata]",
+   "pass": true,
+   "stateRoot": "0xd270c11e97030f5faf9b063164ea62cc96c63e5595335d46d03d7bdc9acd9dd7",
+   "rejections": 0,
+   "error": null
+  },
+  {
+   "test": "test_mixed_authorisation[fork_Bogota-blockchain_test-variant_vendored]",
+   "pass": true,
+   "stateRoot": "0xa8f63d1979cb13e1c4aad6f56fd18de65136629de130d7d3a4fceabd1d1a20ec",
+   "rejections": 0,
+   "error": null
+  },
+  {
+   "test": "test_refused_after_change[fork_Bogota-blockchain_test-case_default_code_frame_after_migration]",
+   "pass": true,
+   "stateRoot": "0x8b2405183d140e0e60216c0ba0e748c2fa9dd9195d9e1d3f3cc583ec0224bf25",
+   "rejections": 1,
+   "error": null
+  },
+  {
+   "test": "test_refused_after_change[fork_Bogota-blockchain_test-case_eip7702_authorization_after_migration]",
+   "pass": true,
+   "stateRoot": "0x4fe12130f924fcaaec61f4b54908750760f628182e5e83f5fdcff4cb54b0b737",
+   "rejections": 0,
+   "error": null
+  },
+  {
+   "test": "test_refused_after_change[fork_Bogota-blockchain_test-case_expired_rotation]",
+   "pass": true,
+   "stateRoot": "0x82d6732f89407a8f738546229d3ffeb1c93fd6c5a7d738f07dfa739c972379a9",
+   "rejections": 0,
+   "error": null
+  },
+  {
+   "test": "test_refused_after_change[fork_Bogota-blockchain_test-case_legacy_type2_after_migration]",
+   "pass": true,
+   "stateRoot": "0x8b2405183d140e0e60216c0ba0e748c2fa9dd9195d9e1d3f3cc583ec0224bf25",
+   "rejections": 1,
+   "error": null
+  },
+  {
+   "test": "test_refused_after_change[fork_Bogota-blockchain_test-case_old_operational_key_after_rotation]",
+   "pass": true,
+   "stateRoot": "0xf972a5b213bde967c5ef47a863e13d8b62ed74384f37d1070de0ac522110c35e",
+   "rejections": 1,
+   "error": null
+  },
+  {
+   "test": "test_refused_after_change[fork_Bogota-blockchain_test-case_operational_key_cannot_rotate]",
+   "pass": true,
+   "stateRoot": "0xecd2e546817f6140e7f1ec615e905a860c53cafe20645f74fc7fad6728eb4d6e",
+   "rejections": 0,
+   "error": null
+  },
+  {
+   "test": "test_sponsored_zero_eth_recovery[fork_Bogota-blockchain_test]",
+   "pass": true,
+   "stateRoot": "0x93aa02c9584b329fae98cf06c6895d1b82c3c737c138ad21e9417de218e5974a",
+   "rejections": 1,
+   "error": null
+  },
+  {
+   "test": "test_trust_gated_workflow[fork_Bogota-blockchain_test-case_addr_record_changed_before_execution]",
+   "pass": true,
+   "stateRoot": "0x3815b34fe8f0fe08b2e399b8be2abf5ad730cf48cd4419b53ede96c5b767a504",
+   "rejections": 0,
+   "error": null
+  },
+  {
+   "test": "test_trust_gated_workflow[fork_Bogota-blockchain_test-case_baseline]",
+   "pass": true,
+   "stateRoot": "0xbe4c5a107ba87ba0acff8d366593c80918873152884979bf86f156696ac3d41d",
+   "rejections": 0,
+   "error": null
+  },
+  {
+   "test": "test_trust_gated_workflow[fork_Bogota-blockchain_test-case_migration_after_all_acceptances]",
+   "pass": true,
+   "stateRoot": "0x6b833b93125df1b9c19ec4366a031a0faecb35f4c6f40390c03efc27f7578ba8",
+   "rejections": 0,
+   "error": null
+  },
+  {
+   "test": "test_trust_gated_workflow[fork_Bogota-blockchain_test-case_migration_after_partial_acceptance]",
+   "pass": true,
+   "stateRoot": "0x6930f5c74ee497aeb79606f751b63ff7dfbbb45be3129a4a69e49493c8f7b871",
+   "rejections": 0,
+   "error": null
+  },
+  {
+   "test": "test_trust_gated_workflow[fork_Bogota-blockchain_test-case_migration_after_proposal]",
+   "pass": true,
+   "stateRoot": "0xbb2943f7e15227efc1f825e6a6224b9f74eff2022b8fef5a2810eaaa226b71db",
+   "rejections": 0,
+   "error": null
+  },
+  {
+   "test": "test_trust_gated_workflow[fork_Bogota-blockchain_test-case_migration_before_proposal]",
+   "pass": true,
+   "stateRoot": "0x6b3312563c9722784ae352ccedc9a29772ccfd1493c56743fdaf545170e24101",
+   "rejections": 0,
+   "error": null
+  },
+  {
+   "test": "test_trust_gated_workflow[fork_Bogota-blockchain_test-case_name_reassigned_before_execution]",
+   "pass": true,
+   "stateRoot": "0x1233702ea5e3f2d03063ae3f11c33ae37d5ed724a1d5dd5adde7333c0776772c",
+   "rejections": 0,
+   "error": null
+  },
+  {
+   "test": "test_trust_gated_workflow[fork_Bogota-blockchain_test-case_recovery_before_execution]",
+   "pass": true,
+   "stateRoot": "0x8ce2ef9e465855d8dd7e83cf3d54886342bec77ccbf011fe527e5e57db9039b6",
+   "rejections": 0,
+   "error": null
+  },
+  {
+   "test": "test_trust_gated_workflow[fork_Bogota-blockchain_test-case_rotation_before_execution]",
+   "pass": true,
+   "stateRoot": "0x8ce2ef9e465855d8dd7e83cf3d54886342bec77ccbf011fe527e5e57db9039b6",
+   "rejections": 0,
+   "error": null
+  },
+  {
+   "test": "test_trust_gated_workflow[fork_Bogota-blockchain_test-case_trust_expiry_before_execution]",
+   "pass": true,
+   "stateRoot": "0x55f177c37099caa69e23bf664f115c9f8eb4d71585a53a9cbdc784e5303e4f59",
+   "rejections": 0,
+   "error": null
+  },
+  {
+   "test": "test_trust_gated_workflow[fork_Bogota-blockchain_test-case_trust_revoked_before_execution]",
+   "pass": true,
+   "stateRoot": "0xc120cf83ef293ff7db146c432e4ba48abc8c007d4eb93761885cbad360975da2",
+   "rejections": 0,
+   "error": null
+  }
+ ]
+}

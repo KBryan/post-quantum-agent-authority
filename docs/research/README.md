@@ -153,3 +153,9 @@ None of these is changed here. Each pseudonym key added by any design inherits t
 | Rust | `rustc 1.98.0 (88d9e12ae 2026-08-18)`, `cargo 1.98.0` |
 | JDK | OpenJDK 17.0.21.1 (`/opt/homebrew/opt/openjdk@17/bin`) |
 | TLC | `tla/tla2tools.jar`, sha256 `2889a657…c77c`, the 5073dc5 source build documented in `tla/README.md` |
+
+## Other studies in this directory
+
+| Directory | Content |
+|---|---|
+| [pq-authority-continuity/](pq-authority-continuity/README.md) | Post-quantum authority continuity: what an account's address, assets, ENS identity, ERC-8001 consent and ERC-8107 trust keep across migration, rotation and recovery (separate from the Chaum track) |

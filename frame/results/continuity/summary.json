@@ -1,0 +1,8 @@
+{
+ "eels_commit": "f3ca78c8393dc172aa26a4bce905dd209c48f240",
+ "fork": "Bogota (devnets/hegota/0)",
+ "tests": 23,
+ "expectations": 174,
+ "expectations_pass": 174,
+ "fill": "23 passed in 9.67s"
+}

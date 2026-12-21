@@ -1,0 +1,16 @@
+ACL_Base	holds	all switches at the study's design: every safety property but 14b holds
+ACL_ThiefConsent	violated	ERC-8001 has no retraction: the thief's acceptance executes after recovery
+ACL_ThiefConsentRevalidate	holds	an epoch-bound acceptance (extension) closes 14b
+ACL_No8151	violated	without EIP-8151 an ecrecover application accepts the retired key
+ACL_Hasclaim	violated	with EIP-8151, a HASCLAIM consumer of secp256k1 claims still accepts it
+ACL_ProtocolOnly	holds	the protocol-level retirement holds whatever applications do
+ACL_NonAtomic	violated	set-delegate without an atomic set-up can lock the account
+ACL_NoEpoch	violated	a rotation digest without the epoch can be replayed to reinstate a retired key
+ACL_OpRotates	violated	if the operational key may rotate, its thief locks the owner out
+ACL_GateAtProposal	violated	trust checked only at proposal is stale at execution
+ACL_NoRegCheck	violated	without the registration check, trust passes to a re-registration
+ACL_SubnameReassign	violated	a reassigned subname inherits the trust (ERC-8107 states this)
+ACL_SubnameReassignReg	holds	with reassignment, the registration check itself still holds
+ACL_BreakBeforeMigration	violated	whoever breaks ECDSA before the owner migrates takes the account
+ACL_Live	holds	liveness under owner, sponsor, clock and cancellation fairness
+ACL_LiveNoSponsor	violated	a zero-ETH account with no sponsor cannot recover

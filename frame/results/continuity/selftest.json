@@ -1,0 +1,1399 @@
+{
+ "runs": 174,
+ "detected": 174,
+ "undetected": [],
+ "results": [
+  {
+   "test": "test_account_lifecycle[fork_Bogota-blockchain_test]",
+   "flipped": "A.8001 accept X1 by A (ECDSA)",
+   "fill_exit": 1,
+   "detected": true,
+   "failed_otherwise": false,
+   "summary": "1 failed in 2.24s"
+  },
+  {
+   "test": "test_account_lifecycle[fork_Bogota-blockchain_test]",
+   "flipped": "A.8001 accept X1 by C (ERC-1271)",
+   "fill_exit": 1,
+   "detected": true,
+   "failed_otherwise": false,
+   "summary": "1 failed in 2.26s"
+  },
+  {
+   "test": "test_account_lifecycle[fork_Bogota-blockchain_test]",
+   "flipped": "A.8001 propose X1 by A (ECDSA)",
+   "fill_exit": 1,
+   "detected": true,
+   "failed_otherwise": false,
+   "summary": "1 failed in 2.32s"
+  },
+  {
+   "test": "test_account_lifecycle[fork_Bogota-blockchain_test]",
+   "flipped": "A.8001 propose X2 by B (claim)",
+   "fill_exit": 1,
+   "detected": true,
+   "failed_otherwise": false,
+   "summary": "1 failed in 2.22s"
+  },
+  {
+   "test": "test_account_lifecycle[fork_Bogota-blockchain_test]",
+   "flipped": "A.8107 setTrust a->b (A ECDSA)",
+   "fill_exit": 1,
+   "detected": true,
+   "failed_otherwise": false,
+   "summary": "1 failed in 2.47s"
+  },
+  {
+   "test": "test_account_lifecycle[fork_Bogota-blockchain_test]",
+   "flipped": "A.8107 setTrust v->a (V ECDSA)",
+   "fill_exit": 1,
+   "detected": true,
+   "failed_otherwise": false,
+   "summary": "1 failed in 2.48s"
+  },
+  {
+   "test": "test_account_lifecycle[fork_Bogota-blockchain_test]",
+   "flipped": "A.8107 setTrust v->b (V ECDSA)",
+   "fill_exit": 1,
+   "detected": true,
+   "failed_otherwise": false,
+   "summary": "1 failed in 2.51s"
+  },
+  {
+   "test": "test_account_lifecycle[fork_Bogota-blockchain_test]",
+   "flipped": "A.SignatureChecker app (A ECDSA)",
+   "fill_exit": 1,
+   "detected": true,
+   "failed_otherwise": false,
+   "summary": "1 failed in 2.27s"
+  },
+  {
+   "test": "test_account_lifecycle[fork_Bogota-blockchain_test]",
+   "flipped": "A.ecrecover app (A ECDSA)",
+   "fill_exit": 1,
+   "detected": true,
+   "failed_otherwise": false,
+   "summary": "1 failed in 2.25s"
+  },
+  {
+   "test": "test_account_lifecycle[fork_Bogota-blockchain_test]",
+   "flipped": "A.permit by A (ECDSA) spender R value 7",
+   "fill_exit": 1,
+   "detected": true,
+   "failed_otherwise": false,
+   "summary": "1 failed in 2.24s"
+  },
+  {
+   "test": "test_account_lifecycle[fork_Bogota-blockchain_test]",
+   "flipped": "B.8001 X1 acceptance by A still recorded",
+   "fill_exit": 1,
+   "detected": true,
+   "failed_otherwise": false,
+   "summary": "1 failed in 2.26s"
+  },
+  {
+   "test": "test_account_lifecycle[fork_Bogota-blockchain_test]",
+   "flipped": "B.8001 X1 status Executed",
+   "fill_exit": 1,
+   "detected": true,
+   "failed_otherwise": false,
+   "summary": "1 failed in 2.23s"
+  },
+  {
+   "test": "test_account_lifecycle[fork_Bogota-blockchain_test]",
+   "flipped": "B.8001 X1 status Proposed",
+   "fill_exit": 1,
+   "detected": true,
+   "failed_otherwise": false,
+   "summary": "1 failed in 2.22s"
+  },
+  {
+   "test": "test_account_lifecycle[fork_Bogota-blockchain_test]",
+   "flipped": "B.8001 X2 status Proposed (B has not accepted)",
+   "fill_exit": 1,
+   "detected": true,
+   "failed_otherwise": false,
+   "summary": "1 failed in 2.23s"
+  },
+  {
+   "test": "test_account_lifecycle[fork_Bogota-blockchain_test]",
+   "flipped": "B.8001 accept X1 by B (claim)",
+   "fill_exit": 1,
+   "detected": true,
+   "failed_otherwise": false,
+   "summary": "1 failed in 2.24s"
+  },
+  {
+   "test": "test_account_lifecycle[fork_Bogota-blockchain_test]",
+   "flipped": "B.8001 accept X2 by A, ECDSA signed before migration",
+   "fill_exit": 1,
+   "detected": true,
+   "failed_otherwise": false,
+   "summary": "1 failed in 2.23s"
+  },
+  {
+   "test": "test_account_lifecycle[fork_Bogota-blockchain_test]",
+   "flipped": "B.8001 accept X2 by migrated A (claim)",
+   "fill_exit": 1,
+   "detected": true,
+   "failed_otherwise": false,
+   "summary": "1 failed in 2.23s"
+  },
+  {
+   "test": "test_account_lifecycle[fork_Bogota-blockchain_test]",
+   "flipped": "B.8001 execute X1",
+   "fill_exit": 1,
+   "detected": true,
+   "failed_otherwise": false,
+   "summary": "1 failed in 2.28s"
+  },
+  {
+   "test": "test_account_lifecycle[fork_Bogota-blockchain_test]",
+   "flipped": "B.8107 gate admits A by address (path v->a)",
+   "fill_exit": 1,
+   "detected": true,
+   "failed_otherwise": false,
+   "summary": "1 failed in 2.34s"
+  },
+  {
+   "test": "test_account_lifecycle[fork_Bogota-blockchain_test]",
+   "flipped": "B.8107 getTrust a->b (issued by A as EOA) still Full",
+   "fill_exit": 1,
+   "detected": true,
+   "failed_otherwise": false,
+   "summary": "1 failed in 2.33s"
+  },
+  {
+   "test": "test_account_lifecycle[fork_Bogota-blockchain_test]",
+   "flipped": "B.8107 getTrust a->c Full",
+   "fill_exit": 1,
+   "detected": true,
+   "failed_otherwise": false,
+   "summary": "1 failed in 2.31s"
+  },
+  {
+   "test": "test_account_lifecycle[fork_Bogota-blockchain_test]",
+   "flipped": "B.8107 getTrust v->a still Full",
+   "fill_exit": 1,
+   "detected": true,
+   "failed_otherwise": false,
+   "summary": "1 failed in 2.31s"
+  },
+  {
+   "test": "test_account_lifecycle[fork_Bogota-blockchain_test]",
+   "flipped": "B.8107 setTrust a->c by migrated A (claim)",
+   "fill_exit": 1,
+   "detected": true,
+   "failed_otherwise": false,
+   "summary": "1 failed in 2.31s"
+  },
+  {
+   "test": "test_account_lifecycle[fork_Bogota-blockchain_test]",
+   "flipped": "B.8107 setTrust a->c, ECDSA signed before migration",
+   "fill_exit": 1,
+   "detected": true,
+   "failed_otherwise": false,
+   "summary": "1 failed in 2.28s"
+  },
+  {
+   "test": "test_account_lifecycle[fork_Bogota-blockchain_test]",
+   "flipped": "B.ENS a still owned by A",
+   "fill_exit": 1,
+   "detected": true,
+   "failed_otherwise": false,
+   "summary": "1 failed in 2.27s"
+  },
+  {
+   "test": "test_account_lifecycle[fork_Bogota-blockchain_test]",
+   "flipped": "B.ENS a still resolves to A",
+   "fill_exit": 1,
+   "detected": true,
+   "failed_otherwise": false,
+   "summary": "1 failed in 2.27s"
+  },
+  {
+   "test": "test_account_lifecycle[fork_Bogota-blockchain_test]",
+   "flipped": "B.ERC-1155 balance of A",
+   "fill_exit": 1,
+   "detected": true,
+   "failed_otherwise": false,
+   "summary": "1 failed in 2.27s"
+  },
+  {
+   "test": "test_account_lifecycle[fork_Bogota-blockchain_test]",
+   "flipped": "B.ERC-1155 operator transfer by the old operator",
+   "fill_exit": 1,
+   "detected": true,
+   "failed_otherwise": false,
+   "summary": "1 failed in 2.28s"
+  },
+  {
+   "test": "test_account_lifecycle[fork_Bogota-blockchain_test]",
+   "flipped": "B.ERC-20 allowance(A, R) from the pre-migration permit survives",
+   "fill_exit": 1,
+   "detected": true,
+   "failed_otherwise": false,
+   "summary": "1 failed in 2.27s"
+  },
+  {
+   "test": "test_account_lifecycle[fork_Bogota-blockchain_test]",
+   "flipped": "B.ERC-20 allowance(A, probe) survives",
+   "fill_exit": 1,
+   "detected": true,
+   "failed_otherwise": false,
+   "summary": "1 failed in 2.27s"
+  },
+  {
+   "test": "test_account_lifecycle[fork_Bogota-blockchain_test]",
+   "flipped": "B.ERC-20 balance of A",
+   "fill_exit": 1,
+   "detected": true,
+   "failed_otherwise": false,
+   "summary": "1 failed in 2.27s"
+  },
+  {
+   "test": "test_account_lifecycle[fork_Bogota-blockchain_test]",
+   "flipped": "B.ERC-20 balance of A after transfers",
+   "fill_exit": 1,
+   "detected": true,
+   "failed_otherwise": false,
+   "summary": "1 failed in 2.27s"
+  },
+  {
+   "test": "test_account_lifecycle[fork_Bogota-blockchain_test]",
+   "flipped": "B.ERC-20 transferFrom(A, D, 1) by the old spender",
+   "fill_exit": 1,
+   "detected": true,
+   "failed_otherwise": false,
+   "summary": "1 failed in 2.29s"
+  },
+  {
+   "test": "test_account_lifecycle[fork_Bogota-blockchain_test]",
+   "flipped": "B.ERC-721 operator transfer to the probe by the old operator",
+   "fill_exit": 1,
+   "detected": true,
+   "failed_otherwise": false,
+   "summary": "1 failed in 2.28s"
+  },
+  {
+   "test": "test_account_lifecycle[fork_Bogota-blockchain_test]",
+   "flipped": "B.ERC-721 ownerOf(1) is A",
+   "fill_exit": 1,
+   "detected": true,
+   "failed_otherwise": false,
+   "summary": "1 failed in 2.31s"
+  },
+  {
+   "test": "test_account_lifecycle[fork_Bogota-blockchain_test]",
+   "flipped": "B.ERC-721 safe transfer back into the migrated account (wallet hook)",
+   "fill_exit": 1,
+   "detected": true,
+   "failed_otherwise": false,
+   "summary": "1 failed in 2.30s"
+  },
+  {
+   "test": "test_account_lifecycle[fork_Bogota-blockchain_test]",
+   "flipped": "B.ETH sent to the migrated account (1 wei)",
+   "fill_exit": 1,
+   "detected": true,
+   "failed_otherwise": false,
+   "summary": "1 failed in 2.31s"
+  },
+  {
+   "test": "test_account_lifecycle[fork_Bogota-blockchain_test]",
+   "flipped": "B.SignatureChecker app, signed before migration",
+   "fill_exit": 1,
+   "detected": true,
+   "failed_otherwise": false,
+   "summary": "1 failed in 2.29s"
+  },
+  {
+   "test": "test_account_lifecycle[fork_Bogota-blockchain_test]",
+   "flipped": "B.ecrecover app, signed before migration",
+   "fill_exit": 1,
+   "detected": true,
+   "failed_otherwise": false,
+   "summary": "1 failed in 2.28s"
+  },
+  {
+   "test": "test_account_lifecycle[fork_Bogota-blockchain_test]",
+   "flipped": "B.permit signed after migration",
+   "fill_exit": 1,
+   "detected": true,
+   "failed_otherwise": false,
+   "summary": "1 failed in 2.27s"
+  },
+  {
+   "test": "test_account_lifecycle[fork_Bogota-blockchain_test]",
+   "flipped": "B.permit signed before migration, submitted after",
+   "fill_exit": 1,
+   "detected": true,
+   "failed_otherwise": false,
+   "summary": "1 failed in 2.24s"
+  },
+  {
+   "test": "test_account_lifecycle[fork_Bogota-blockchain_test]",
+   "flipped": "C.8001 X2 acceptance by A (old key) still recorded",
+   "fill_exit": 1,
+   "detected": true,
+   "failed_otherwise": false,
+   "summary": "1 failed in 2.20s"
+  },
+  {
+   "test": "test_account_lifecycle[fork_Bogota-blockchain_test]",
+   "flipped": "C.8001 accept X3 by A with the new key",
+   "fill_exit": 1,
+   "detected": true,
+   "failed_otherwise": false,
+   "summary": "1 failed in 2.16s"
+  },
+  {
+   "test": "test_account_lifecycle[fork_Bogota-blockchain_test]",
+   "flipped": "C.8001 accept X3 by A, proof by the rotated-out key",
+   "fill_exit": 1,
+   "detected": true,
+   "failed_otherwise": false,
+   "summary": "1 failed in 2.14s"
+  },
+  {
+   "test": "test_account_lifecycle[fork_Bogota-blockchain_test]",
+   "flipped": "C.8001 propose X3 by B (claim)",
+   "fill_exit": 1,
+   "detected": true,
+   "failed_otherwise": false,
+   "summary": "1 failed in 2.07s"
+  },
+  {
+   "test": "test_account_lifecycle[fork_Bogota-blockchain_test]",
+   "flipped": "C.8107 gate still admits A",
+   "fill_exit": 1,
+   "detected": true,
+   "failed_otherwise": false,
+   "summary": "1 failed in 2.09s"
+  },
+  {
+   "test": "test_account_lifecycle[fork_Bogota-blockchain_test]",
+   "flipped": "C.8107 getTrust a->c still Full",
+   "fill_exit": 1,
+   "detected": true,
+   "failed_otherwise": false,
+   "summary": "1 failed in 2.14s"
+  },
+  {
+   "test": "test_account_lifecycle[fork_Bogota-blockchain_test]",
+   "flipped": "D.8001 accept X3 by B (claim)",
+   "fill_exit": 1,
+   "detected": true,
+   "failed_otherwise": false,
+   "summary": "1 failed in 2.16s"
+  },
+  {
+   "test": "test_account_lifecycle[fork_Bogota-blockchain_test]",
+   "flipped": "D.8001 execute X3 with A's acceptance from before recovery",
+   "fill_exit": 1,
+   "detected": true,
+   "failed_otherwise": false,
+   "summary": "1 failed in 2.17s"
+  },
+  {
+   "test": "test_account_lifecycle[fork_Bogota-blockchain_test]",
+   "flipped": "D.8107 getTrust a->c still Full",
+   "fill_exit": 1,
+   "detected": true,
+   "failed_otherwise": false,
+   "summary": "1 failed in 2.19s"
+  },
+  {
+   "test": "test_account_lifecycle[fork_Bogota-blockchain_test]",
+   "flipped": "D.8107 getTrust v->a still Full",
+   "fill_exit": 1,
+   "detected": true,
+   "failed_otherwise": false,
+   "summary": "1 failed in 2.19s"
+  },
+  {
+   "test": "test_account_lifecycle[fork_Bogota-blockchain_test]",
+   "flipped": "D.ENS a still resolves to A",
+   "fill_exit": 1,
+   "detected": true,
+   "failed_otherwise": false,
+   "summary": "1 failed in 2.22s"
+  },
+  {
+   "test": "test_account_lifecycle[fork_Bogota-blockchain_test]",
+   "flipped": "D.ERC-20 balance of A",
+   "fill_exit": 1,
+   "detected": true,
+   "failed_otherwise": false,
+   "summary": "1 failed in 2.23s"
+  },
+  {
+   "test": "test_erc8001_proposer_continuity[fork_Bogota-blockchain_test]",
+   "flipped": "Y1 Cancelled",
+   "fill_exit": 1,
+   "detected": true,
+   "failed_otherwise": false,
+   "summary": "1 failed in 1.47s"
+  },
+  {
+   "test": "test_erc8001_proposer_continuity[fork_Bogota-blockchain_test]",
+   "flipped": "Y2 Proposed",
+   "fill_exit": 1,
+   "detected": true,
+   "failed_otherwise": false,
+   "summary": "1 failed in 1.45s"
+  },
+  {
+   "test": "test_erc8001_proposer_continuity[fork_Bogota-blockchain_test]",
+   "flipped": "Y3 Expired (vendored sets Expired when cancelled after expiry)",
+   "fill_exit": 1,
+   "detected": true,
+   "failed_otherwise": false,
+   "summary": "1 failed in 1.44s"
+  },
+  {
+   "test": "test_erc8001_proposer_continuity[fork_Bogota-blockchain_test]",
+   "flipped": "accept Y3 after expiry",
+   "fill_exit": 1,
+   "detected": true,
+   "failed_otherwise": false,
+   "summary": "1 failed in 1.41s"
+  },
+  {
+   "test": "test_erc8001_proposer_continuity[fork_Bogota-blockchain_test]",
+   "flipped": "agent nonce of A is 2",
+   "fill_exit": 1,
+   "detected": true,
+   "failed_otherwise": false,
+   "summary": "1 failed in 1.41s"
+  },
+  {
+   "test": "test_erc8001_proposer_continuity[fork_Bogota-blockchain_test]",
+   "flipped": "anyone cancels Y3 after expiry",
+   "fill_exit": 1,
+   "detected": true,
+   "failed_otherwise": false,
+   "summary": "1 failed in 1.39s"
+  },
+  {
+   "test": "test_erc8001_proposer_continuity[fork_Bogota-blockchain_test]",
+   "flipped": "cancel Y1 by a stranger (via probe)",
+   "fill_exit": 1,
+   "detected": true,
+   "failed_otherwise": false,
+   "summary": "1 failed in 1.40s"
+  },
+  {
+   "test": "test_erc8001_proposer_continuity[fork_Bogota-blockchain_test]",
+   "flipped": "propose Y1",
+   "fill_exit": 1,
+   "detected": true,
+   "failed_otherwise": false,
+   "summary": "1 failed in 1.38s"
+  },
+  {
+   "test": "test_erc8001_proposer_continuity[fork_Bogota-blockchain_test]",
+   "flipped": "propose Y2 with nonce 2 (claim)",
+   "fill_exit": 1,
+   "detected": true,
+   "failed_otherwise": false,
+   "summary": "1 failed in 1.39s"
+  },
+  {
+   "test": "test_erc8001_proposer_continuity[fork_Bogota-blockchain_test]",
+   "flipped": "propose Y3",
+   "fill_exit": 1,
+   "detected": true,
+   "failed_otherwise": false,
+   "summary": "1 failed in 1.37s"
+  },
+  {
+   "test": "test_erc8001_proposer_continuity[fork_Bogota-blockchain_test]",
+   "flipped": "propose with nonce 1 again (claim) is refused",
+   "fill_exit": 1,
+   "detected": true,
+   "failed_otherwise": false,
+   "summary": "1 failed in 1.37s"
+  },
+  {
+   "test": "test_lifecycle_costs[fork_Bogota-blockchain_test]",
+   "flipped": "A token balance",
+   "fill_exit": 1,
+   "detected": true,
+   "failed_otherwise": false,
+   "summary": "1 failed in 1.68s"
+  },
+  {
+   "test": "test_lifecycle_costs[fork_Bogota-blockchain_test]",
+   "flipped": "E token balance",
+   "fill_exit": 1,
+   "detected": true,
+   "failed_otherwise": false,
+   "summary": "1 failed in 1.70s"
+  },
+  {
+   "test": "test_lifecycle_costs[fork_Bogota-blockchain_test]",
+   "flipped": "a->b Full",
+   "fill_exit": 1,
+   "detected": true,
+   "failed_otherwise": false,
+   "summary": "1 failed in 1.71s"
+  },
+  {
+   "test": "test_lifecycle_costs[fork_Bogota-blockchain_test]",
+   "flipped": "v->a Full",
+   "fill_exit": 1,
+   "detected": true,
+   "failed_otherwise": false,
+   "summary": "1 failed in 1.71s"
+  },
+  {
+   "test": "test_lifecycle_costs[fork_Bogota-blockchain_test]",
+   "flipped": "x executed",
+   "fill_exit": 1,
+   "detected": true,
+   "failed_otherwise": false,
+   "summary": "1 failed in 1.72s"
+  },
+  {
+   "test": "test_lifecycle_costs[fork_Bogota-blockchain_test]",
+   "flipped": "x2 proposed",
+   "fill_exit": 1,
+   "detected": true,
+   "failed_otherwise": false,
+   "summary": "1 failed in 1.71s"
+  },
+  {
+   "test": "test_mixed_authorisation[fork_Bogota-blockchain_test-variant_errata]",
+   "flipped": "accept B (post-quantum, recovered; claim)",
+   "fill_exit": 1,
+   "detected": true,
+   "failed_otherwise": false,
+   "summary": "1 failed in 1.13s"
+  },
+  {
+   "test": "test_mixed_authorisation[fork_Bogota-blockchain_test-variant_errata]",
+   "flipped": "accept C (ERC-1271 smart account)",
+   "fill_exit": 1,
+   "detected": true,
+   "failed_otherwise": false,
+   "summary": "1 failed in 1.12s"
+  },
+  {
+   "test": "test_mixed_authorisation[fork_Bogota-blockchain_test-variant_errata]",
+   "flipped": "accept P7 (EIP-7702 EOA, ECDSA)",
+   "fill_exit": 1,
+   "detected": true,
+   "failed_otherwise": false,
+   "summary": "1 failed in 1.07s"
+  },
+  {
+   "test": "test_mixed_authorisation[fork_Bogota-blockchain_test-variant_errata]",
+   "flipped": "accept PM (EIP-7702 EOA, migration pending, ECDSA)",
+   "fill_exit": 1,
+   "detected": true,
+   "failed_otherwise": false,
+   "summary": "1 failed in 1.06s"
+  },
+  {
+   "test": "test_mixed_authorisation[fork_Bogota-blockchain_test-variant_errata]",
+   "flipped": "accept V (EOA, ECDSA)",
+   "fill_exit": 1,
+   "detected": true,
+   "failed_otherwise": false,
+   "summary": "1 failed in 1.05s"
+  },
+  {
+   "test": "test_mixed_authorisation[fork_Bogota-blockchain_test-variant_errata]",
+   "flipped": "execute",
+   "fill_exit": 1,
+   "detected": true,
+   "failed_otherwise": false,
+   "summary": "1 failed in 1.09s"
+  },
+  {
+   "test": "test_mixed_authorisation[fork_Bogota-blockchain_test-variant_errata]",
+   "flipped": "propose by V",
+   "fill_exit": 1,
+   "detected": true,
+   "failed_otherwise": false,
+   "summary": "1 failed in 1.08s"
+  },
+  {
+   "test": "test_mixed_authorisation[fork_Bogota-blockchain_test-variant_errata]",
+   "flipped": "status",
+   "fill_exit": 1,
+   "detected": true,
+   "failed_otherwise": false,
+   "summary": "1 failed in 1.11s"
+  },
+  {
+   "test": "test_mixed_authorisation[fork_Bogota-blockchain_test-variant_vendored]",
+   "flipped": "accept B (post-quantum, recovered; claim)",
+   "fill_exit": 1,
+   "detected": true,
+   "failed_otherwise": false,
+   "summary": "1 failed in 1.11s"
+  },
+  {
+   "test": "test_mixed_authorisation[fork_Bogota-blockchain_test-variant_vendored]",
+   "flipped": "accept C (ERC-1271 smart account)",
+   "fill_exit": 1,
+   "detected": true,
+   "failed_otherwise": false,
+   "summary": "1 failed in 1.11s"
+  },
+  {
+   "test": "test_mixed_authorisation[fork_Bogota-blockchain_test-variant_vendored]",
+   "flipped": "accept P7 (EIP-7702 EOA, ECDSA)",
+   "fill_exit": 1,
+   "detected": true,
+   "failed_otherwise": false,
+   "summary": "1 failed in 1.11s"
+  },
+  {
+   "test": "test_mixed_authorisation[fork_Bogota-blockchain_test-variant_vendored]",
+   "flipped": "accept PM (EIP-7702 EOA, migration pending, ECDSA)",
+   "fill_exit": 1,
+   "detected": true,
+   "failed_otherwise": false,
+   "summary": "1 failed in 1.11s"
+  },
+  {
+   "test": "test_mixed_authorisation[fork_Bogota-blockchain_test-variant_vendored]",
+   "flipped": "accept V (EOA, ECDSA)",
+   "fill_exit": 1,
+   "detected": true,
+   "failed_otherwise": false,
+   "summary": "1 failed in 1.11s"
+  },
+  {
+   "test": "test_mixed_authorisation[fork_Bogota-blockchain_test-variant_vendored]",
+   "flipped": "execute",
+   "fill_exit": 1,
+   "detected": true,
+   "failed_otherwise": false,
+   "summary": "1 failed in 1.11s"
+  },
+  {
+   "test": "test_mixed_authorisation[fork_Bogota-blockchain_test-variant_vendored]",
+   "flipped": "propose by V",
+   "fill_exit": 1,
+   "detected": true,
+   "failed_otherwise": false,
+   "summary": "1 failed in 1.10s"
+  },
+  {
+   "test": "test_mixed_authorisation[fork_Bogota-blockchain_test-variant_vendored]",
+   "flipped": "status",
+   "fill_exit": 1,
+   "detected": true,
+   "failed_otherwise": false,
+   "summary": "1 failed in 1.10s"
+  },
+  {
+   "test": "test_sponsored_zero_eth_recovery[fork_Bogota-blockchain_test]",
+   "flipped": "8001 B accepts Y: Y becomes Ready with the thief's acceptance",
+   "fill_exit": 1,
+   "detected": true,
+   "failed_otherwise": false,
+   "summary": "1 failed in 1.72s"
+  },
+  {
+   "test": "test_sponsored_zero_eth_recovery[fork_Bogota-blockchain_test]",
+   "flipped": "8001 Y executes on consent the thief gave",
+   "fill_exit": 1,
+   "detected": true,
+   "failed_otherwise": false,
+   "summary": "1 failed in 1.76s"
+  },
+  {
+   "test": "test_sponsored_zero_eth_recovery[fork_Bogota-blockchain_test]",
+   "flipped": "8001 accept Y by E, signed by the thief",
+   "fill_exit": 1,
+   "detected": true,
+   "failed_otherwise": false,
+   "summary": "1 failed in 1.79s"
+  },
+  {
+   "test": "test_sponsored_zero_eth_recovery[fork_Bogota-blockchain_test]",
+   "flipped": "8001 propose Y by B",
+   "fill_exit": 1,
+   "detected": true,
+   "failed_otherwise": false,
+   "summary": "1 failed in 1.81s"
+  },
+  {
+   "test": "test_sponsored_zero_eth_recovery[fork_Bogota-blockchain_test]",
+   "flipped": "8001 thief's acceptance of Y still recorded",
+   "fill_exit": 1,
+   "detected": true,
+   "failed_otherwise": false,
+   "summary": "1 failed in 1.83s"
+  },
+  {
+   "test": "test_sponsored_zero_eth_recovery[fork_Bogota-blockchain_test]",
+   "flipped": "8107 e->b level None after revocation",
+   "fill_exit": 1,
+   "detected": true,
+   "failed_otherwise": false,
+   "summary": "1 failed in 1.83s"
+  },
+  {
+   "test": "test_sponsored_zero_eth_recovery[fork_Bogota-blockchain_test]",
+   "flipped": "8107 setTrust e->b, signed by the thief",
+   "fill_exit": 1,
+   "detected": true,
+   "failed_otherwise": false,
+   "summary": "1 failed in 1.84s"
+  },
+  {
+   "test": "test_sponsored_zero_eth_recovery[fork_Bogota-blockchain_test]",
+   "flipped": "8107 thief's e->b still Full",
+   "fill_exit": 1,
+   "detected": true,
+   "failed_otherwise": false,
+   "summary": "1 failed in 1.85s"
+  },
+  {
+   "test": "test_sponsored_zero_eth_recovery[fork_Bogota-blockchain_test]",
+   "flipped": "8107 thief's unsubmitted e->c refused after recovery",
+   "fill_exit": 1,
+   "detected": true,
+   "failed_otherwise": false,
+   "summary": "1 failed in 1.87s"
+  },
+  {
+   "test": "test_sponsored_zero_eth_recovery[fork_Bogota-blockchain_test]",
+   "flipped": "ENS e still owned by E",
+   "fill_exit": 1,
+   "detected": true,
+   "failed_otherwise": false,
+   "summary": "1 failed in 1.88s"
+  },
+  {
+   "test": "test_sponsored_zero_eth_recovery[fork_Bogota-blockchain_test]",
+   "flipped": "token balance of E after the theft",
+   "fill_exit": 1,
+   "detected": true,
+   "failed_otherwise": false,
+   "summary": "1 failed in 1.88s"
+  },
+  {
+   "test": "test_trust_gated_workflow[fork_Bogota-blockchain_test-case_addr_record_changed_before_execution]",
+   "flipped": "accept A (ECDSA)",
+   "fill_exit": 1,
+   "detected": true,
+   "failed_otherwise": false,
+   "summary": "1 failed in 1.19s"
+  },
+  {
+   "test": "test_trust_gated_workflow[fork_Bogota-blockchain_test-case_addr_record_changed_before_execution]",
+   "flipped": "accept B (claim)",
+   "fill_exit": 1,
+   "detected": true,
+   "failed_otherwise": false,
+   "summary": "1 failed in 1.18s"
+  },
+  {
+   "test": "test_trust_gated_workflow[fork_Bogota-blockchain_test-case_addr_record_changed_before_execution]",
+   "flipped": "execute (gate applied)",
+   "fill_exit": 1,
+   "detected": true,
+   "failed_otherwise": false,
+   "summary": "1 failed in 1.17s"
+  },
+  {
+   "test": "test_trust_gated_workflow[fork_Bogota-blockchain_test-case_addr_record_changed_before_execution]",
+   "flipped": "propose by A (ECDSA)",
+   "fill_exit": 1,
+   "detected": true,
+   "failed_otherwise": false,
+   "summary": "1 failed in 1.15s"
+  },
+  {
+   "test": "test_trust_gated_workflow[fork_Bogota-blockchain_test-case_addr_record_changed_before_execution]",
+   "flipped": "setTrust v->a",
+   "fill_exit": 1,
+   "detected": true,
+   "failed_otherwise": false,
+   "summary": "1 failed in 1.14s"
+  },
+  {
+   "test": "test_trust_gated_workflow[fork_Bogota-blockchain_test-case_addr_record_changed_before_execution]",
+   "flipped": "setTrust v->b",
+   "fill_exit": 1,
+   "detected": true,
+   "failed_otherwise": false,
+   "summary": "1 failed in 1.13s"
+  },
+  {
+   "test": "test_trust_gated_workflow[fork_Bogota-blockchain_test-case_addr_record_changed_before_execution]",
+   "flipped": "status",
+   "fill_exit": 1,
+   "detected": true,
+   "failed_otherwise": false,
+   "summary": "1 failed in 1.14s"
+  },
+  {
+   "test": "test_trust_gated_workflow[fork_Bogota-blockchain_test-case_baseline]",
+   "flipped": "accept A (ECDSA)",
+   "fill_exit": 1,
+   "detected": true,
+   "failed_otherwise": false,
+   "summary": "1 failed in 1.13s"
+  },
+  {
+   "test": "test_trust_gated_workflow[fork_Bogota-blockchain_test-case_baseline]",
+   "flipped": "accept B (claim)",
+   "fill_exit": 1,
+   "detected": true,
+   "failed_otherwise": false,
+   "summary": "1 failed in 1.14s"
+  },
+  {
+   "test": "test_trust_gated_workflow[fork_Bogota-blockchain_test-case_baseline]",
+   "flipped": "execute (gate applied)",
+   "fill_exit": 1,
+   "detected": true,
+   "failed_otherwise": false,
+   "summary": "1 failed in 1.13s"
+  },
+  {
+   "test": "test_trust_gated_workflow[fork_Bogota-blockchain_test-case_baseline]",
+   "flipped": "propose by A (ECDSA)",
+   "fill_exit": 1,
+   "detected": true,
+   "failed_otherwise": false,
+   "summary": "1 failed in 1.13s"
+  },
+  {
+   "test": "test_trust_gated_workflow[fork_Bogota-blockchain_test-case_baseline]",
+   "flipped": "setTrust v->a",
+   "fill_exit": 1,
+   "detected": true,
+   "failed_otherwise": false,
+   "summary": "1 failed in 1.13s"
+  },
+  {
+   "test": "test_trust_gated_workflow[fork_Bogota-blockchain_test-case_baseline]",
+   "flipped": "setTrust v->b",
+   "fill_exit": 1,
+   "detected": true,
+   "failed_otherwise": false,
+   "summary": "1 failed in 1.12s"
+  },
+  {
+   "test": "test_trust_gated_workflow[fork_Bogota-blockchain_test-case_baseline]",
+   "flipped": "status",
+   "fill_exit": 1,
+   "detected": true,
+   "failed_otherwise": false,
+   "summary": "1 failed in 1.12s"
+  },
+  {
+   "test": "test_trust_gated_workflow[fork_Bogota-blockchain_test-case_migration_after_all_acceptances]",
+   "flipped": "accept A (ECDSA)",
+   "fill_exit": 1,
+   "detected": true,
+   "failed_otherwise": false,
+   "summary": "1 failed in 1.23s"
+  },
+  {
+   "test": "test_trust_gated_workflow[fork_Bogota-blockchain_test-case_migration_after_all_acceptances]",
+   "flipped": "accept B (claim)",
+   "fill_exit": 1,
+   "detected": true,
+   "failed_otherwise": false,
+   "summary": "1 failed in 1.24s"
+  },
+  {
+   "test": "test_trust_gated_workflow[fork_Bogota-blockchain_test-case_migration_after_all_acceptances]",
+   "flipped": "execute (gate applied)",
+   "fill_exit": 1,
+   "detected": true,
+   "failed_otherwise": false,
+   "summary": "1 failed in 1.25s"
+  },
+  {
+   "test": "test_trust_gated_workflow[fork_Bogota-blockchain_test-case_migration_after_all_acceptances]",
+   "flipped": "propose by A (ECDSA)",
+   "fill_exit": 1,
+   "detected": true,
+   "failed_otherwise": false,
+   "summary": "1 failed in 1.24s"
+  },
+  {
+   "test": "test_trust_gated_workflow[fork_Bogota-blockchain_test-case_migration_after_all_acceptances]",
+   "flipped": "setTrust v->a",
+   "fill_exit": 1,
+   "detected": true,
+   "failed_otherwise": false,
+   "summary": "1 failed in 1.20s"
+  },
+  {
+   "test": "test_trust_gated_workflow[fork_Bogota-blockchain_test-case_migration_after_all_acceptances]",
+   "flipped": "setTrust v->b",
+   "fill_exit": 1,
+   "detected": true,
+   "failed_otherwise": false,
+   "summary": "1 failed in 1.18s"
+  },
+  {
+   "test": "test_trust_gated_workflow[fork_Bogota-blockchain_test-case_migration_after_all_acceptances]",
+   "flipped": "status",
+   "fill_exit": 1,
+   "detected": true,
+   "failed_otherwise": false,
+   "summary": "1 failed in 1.33s"
+  },
+  {
+   "test": "test_trust_gated_workflow[fork_Bogota-blockchain_test-case_migration_after_partial_acceptance]",
+   "flipped": "accept A (claim)",
+   "fill_exit": 1,
+   "detected": true,
+   "failed_otherwise": false,
+   "summary": "1 failed in 1.37s"
+  },
+  {
+   "test": "test_trust_gated_workflow[fork_Bogota-blockchain_test-case_migration_after_partial_acceptance]",
+   "flipped": "accept B (claim)",
+   "fill_exit": 1,
+   "detected": true,
+   "failed_otherwise": false,
+   "summary": "1 failed in 1.36s"
+  },
+  {
+   "test": "test_trust_gated_workflow[fork_Bogota-blockchain_test-case_migration_after_partial_acceptance]",
+   "flipped": "execute (gate applied)",
+   "fill_exit": 1,
+   "detected": true,
+   "failed_otherwise": false,
+   "summary": "1 failed in 1.34s"
+  },
+  {
+   "test": "test_trust_gated_workflow[fork_Bogota-blockchain_test-case_migration_after_partial_acceptance]",
+   "flipped": "propose by A (ECDSA)",
+   "fill_exit": 1,
+   "detected": true,
+   "failed_otherwise": false,
+   "summary": "1 failed in 1.34s"
+  },
+  {
+   "test": "test_trust_gated_workflow[fork_Bogota-blockchain_test-case_migration_after_partial_acceptance]",
+   "flipped": "setTrust v->a",
+   "fill_exit": 1,
+   "detected": true,
+   "failed_otherwise": false,
+   "summary": "1 failed in 1.32s"
+  },
+  {
+   "test": "test_trust_gated_workflow[fork_Bogota-blockchain_test-case_migration_after_partial_acceptance]",
+   "flipped": "setTrust v->b",
+   "fill_exit": 1,
+   "detected": true,
+   "failed_otherwise": false,
+   "summary": "1 failed in 1.32s"
+  },
+  {
+   "test": "test_trust_gated_workflow[fork_Bogota-blockchain_test-case_migration_after_partial_acceptance]",
+   "flipped": "status",
+   "fill_exit": 1,
+   "detected": true,
+   "failed_otherwise": false,
+   "summary": "1 failed in 1.31s"
+  },
+  {
+   "test": "test_trust_gated_workflow[fork_Bogota-blockchain_test-case_migration_after_proposal]",
+   "flipped": "accept A (claim)",
+   "fill_exit": 1,
+   "detected": true,
+   "failed_otherwise": false,
+   "summary": "1 failed in 1.32s"
+  },
+  {
+   "test": "test_trust_gated_workflow[fork_Bogota-blockchain_test-case_migration_after_proposal]",
+   "flipped": "accept B (claim)",
+   "fill_exit": 1,
+   "detected": true,
+   "failed_otherwise": false,
+   "summary": "1 failed in 1.32s"
+  },
+  {
+   "test": "test_trust_gated_workflow[fork_Bogota-blockchain_test-case_migration_after_proposal]",
+   "flipped": "execute (gate applied)",
+   "fill_exit": 1,
+   "detected": true,
+   "failed_otherwise": false,
+   "summary": "1 failed in 1.32s"
+  },
+  {
+   "test": "test_trust_gated_workflow[fork_Bogota-blockchain_test-case_migration_after_proposal]",
+   "flipped": "propose by A (ECDSA)",
+   "fill_exit": 1,
+   "detected": true,
+   "failed_otherwise": false,
+   "summary": "1 failed in 1.32s"
+  },
+  {
+   "test": "test_trust_gated_workflow[fork_Bogota-blockchain_test-case_migration_after_proposal]",
+   "flipped": "setTrust v->a",
+   "fill_exit": 1,
+   "detected": true,
+   "failed_otherwise": false,
+   "summary": "1 failed in 1.32s"
+  },
+  {
+   "test": "test_trust_gated_workflow[fork_Bogota-blockchain_test-case_migration_after_proposal]",
+   "flipped": "setTrust v->b",
+   "fill_exit": 1,
+   "detected": true,
+   "failed_otherwise": false,
+   "summary": "1 failed in 1.33s"
+  },
+  {
+   "test": "test_trust_gated_workflow[fork_Bogota-blockchain_test-case_migration_after_proposal]",
+   "flipped": "status",
+   "fill_exit": 1,
+   "detected": true,
+   "failed_otherwise": false,
+   "summary": "1 failed in 1.34s"
+  },
+  {
+   "test": "test_trust_gated_workflow[fork_Bogota-blockchain_test-case_migration_before_proposal]",
+   "flipped": "accept A (claim)",
+   "fill_exit": 1,
+   "detected": true,
+   "failed_otherwise": false,
+   "summary": "1 failed in 1.38s"
+  },
+  {
+   "test": "test_trust_gated_workflow[fork_Bogota-blockchain_test-case_migration_before_proposal]",
+   "flipped": "accept B (claim)",
+   "fill_exit": 1,
+   "detected": true,
+   "failed_otherwise": false,
+   "summary": "1 failed in 1.38s"
+  },
+  {
+   "test": "test_trust_gated_workflow[fork_Bogota-blockchain_test-case_migration_before_proposal]",
+   "flipped": "execute (gate applied)",
+   "fill_exit": 1,
+   "detected": true,
+   "failed_otherwise": false,
+   "summary": "1 failed in 1.38s"
+  },
+  {
+   "test": "test_trust_gated_workflow[fork_Bogota-blockchain_test-case_migration_before_proposal]",
+   "flipped": "propose by A (claim)",
+   "fill_exit": 1,
+   "detected": true,
+   "failed_otherwise": false,
+   "summary": "1 failed in 1.37s"
+  },
+  {
+   "test": "test_trust_gated_workflow[fork_Bogota-blockchain_test-case_migration_before_proposal]",
+   "flipped": "setTrust v->a",
+   "fill_exit": 1,
+   "detected": true,
+   "failed_otherwise": false,
+   "summary": "1 failed in 1.37s"
+  },
+  {
+   "test": "test_trust_gated_workflow[fork_Bogota-blockchain_test-case_migration_before_proposal]",
+   "flipped": "setTrust v->b",
+   "fill_exit": 1,
+   "detected": true,
+   "failed_otherwise": false,
+   "summary": "1 failed in 1.37s"
+  },
+  {
+   "test": "test_trust_gated_workflow[fork_Bogota-blockchain_test-case_migration_before_proposal]",
+   "flipped": "status",
+   "fill_exit": 1,
+   "detected": true,
+   "failed_otherwise": false,
+   "summary": "1 failed in 1.37s"
+  },
+  {
+   "test": "test_trust_gated_workflow[fork_Bogota-blockchain_test-case_name_reassigned_before_execution]",
+   "flipped": "accept A (ECDSA)",
+   "fill_exit": 1,
+   "detected": true,
+   "failed_otherwise": false,
+   "summary": "1 failed in 1.18s"
+  },
+  {
+   "test": "test_trust_gated_workflow[fork_Bogota-blockchain_test-case_name_reassigned_before_execution]",
+   "flipped": "accept B (claim)",
+   "fill_exit": 1,
+   "detected": true,
+   "failed_otherwise": false,
+   "summary": "1 failed in 1.18s"
+  },
+  {
+   "test": "test_trust_gated_workflow[fork_Bogota-blockchain_test-case_name_reassigned_before_execution]",
+   "flipped": "execute (gate applied)",
+   "fill_exit": 1,
+   "detected": true,
+   "failed_otherwise": false,
+   "summary": "1 failed in 1.18s"
+  },
+  {
+   "test": "test_trust_gated_workflow[fork_Bogota-blockchain_test-case_name_reassigned_before_execution]",
+   "flipped": "propose by A (ECDSA)",
+   "fill_exit": 1,
+   "detected": true,
+   "failed_otherwise": false,
+   "summary": "1 failed in 1.17s"
+  },
+  {
+   "test": "test_trust_gated_workflow[fork_Bogota-blockchain_test-case_name_reassigned_before_execution]",
+   "flipped": "setTrust v->a",
+   "fill_exit": 1,
+   "detected": true,
+   "failed_otherwise": false,
+   "summary": "1 failed in 1.19s"
+  },
+  {
+   "test": "test_trust_gated_workflow[fork_Bogota-blockchain_test-case_name_reassigned_before_execution]",
+   "flipped": "setTrust v->b",
+   "fill_exit": 1,
+   "detected": true,
+   "failed_otherwise": false,
+   "summary": "1 failed in 1.19s"
+  },
+  {
+   "test": "test_trust_gated_workflow[fork_Bogota-blockchain_test-case_name_reassigned_before_execution]",
+   "flipped": "status",
+   "fill_exit": 1,
+   "detected": true,
+   "failed_otherwise": false,
+   "summary": "1 failed in 1.19s"
+  },
+  {
+   "test": "test_trust_gated_workflow[fork_Bogota-blockchain_test-case_recovery_before_execution]",
+   "flipped": "accept A (ECDSA)",
+   "fill_exit": 1,
+   "detected": true,
+   "failed_otherwise": false,
+   "summary": "1 failed in 1.34s"
+  },
+  {
+   "test": "test_trust_gated_workflow[fork_Bogota-blockchain_test-case_recovery_before_execution]",
+   "flipped": "accept B (claim)",
+   "fill_exit": 1,
+   "detected": true,
+   "failed_otherwise": false,
+   "summary": "1 failed in 1.32s"
+  },
+  {
+   "test": "test_trust_gated_workflow[fork_Bogota-blockchain_test-case_recovery_before_execution]",
+   "flipped": "execute (gate applied)",
+   "fill_exit": 1,
+   "detected": true,
+   "failed_otherwise": false,
+   "summary": "1 failed in 1.31s"
+  },
+  {
+   "test": "test_trust_gated_workflow[fork_Bogota-blockchain_test-case_recovery_before_execution]",
+   "flipped": "propose by A (ECDSA)",
+   "fill_exit": 1,
+   "detected": true,
+   "failed_otherwise": false,
+   "summary": "1 failed in 1.28s"
+  },
+  {
+   "test": "test_trust_gated_workflow[fork_Bogota-blockchain_test-case_recovery_before_execution]",
+   "flipped": "setTrust v->a",
+   "fill_exit": 1,
+   "detected": true,
+   "failed_otherwise": false,
+   "summary": "1 failed in 1.27s"
+  },
+  {
+   "test": "test_trust_gated_workflow[fork_Bogota-blockchain_test-case_recovery_before_execution]",
+   "flipped": "setTrust v->b",
+   "fill_exit": 1,
+   "detected": true,
+   "failed_otherwise": false,
+   "summary": "1 failed in 1.27s"
+  },
+  {
+   "test": "test_trust_gated_workflow[fork_Bogota-blockchain_test-case_recovery_before_execution]",
+   "flipped": "status",
+   "fill_exit": 1,
+   "detected": true,
+   "failed_otherwise": false,
+   "summary": "1 failed in 1.30s"
+  },
+  {
+   "test": "test_trust_gated_workflow[fork_Bogota-blockchain_test-case_rotation_before_execution]",
+   "flipped": "accept A (ECDSA)",
+   "fill_exit": 1,
+   "detected": true,
+   "failed_otherwise": false,
+   "summary": "1 failed in 1.32s"
+  },
+  {
+   "test": "test_trust_gated_workflow[fork_Bogota-blockchain_test-case_rotation_before_execution]",
+   "flipped": "accept B (claim)",
+   "fill_exit": 1,
+   "detected": true,
+   "failed_otherwise": false,
+   "summary": "1 failed in 1.34s"
+  },
+  {
+   "test": "test_trust_gated_workflow[fork_Bogota-blockchain_test-case_rotation_before_execution]",
+   "flipped": "execute (gate applied)",
+   "fill_exit": 1,
+   "detected": true,
+   "failed_otherwise": false,
+   "summary": "1 failed in 1.32s"
+  },
+  {
+   "test": "test_trust_gated_workflow[fork_Bogota-blockchain_test-case_rotation_before_execution]",
+   "flipped": "propose by A (ECDSA)",
+   "fill_exit": 1,
+   "detected": true,
+   "failed_otherwise": false,
+   "summary": "1 failed in 1.33s"
+  },
+  {
+   "test": "test_trust_gated_workflow[fork_Bogota-blockchain_test-case_rotation_before_execution]",
+   "flipped": "setTrust v->a",
+   "fill_exit": 1,
+   "detected": true,
+   "failed_otherwise": false,
+   "summary": "1 failed in 1.34s"
+  },
+  {
+   "test": "test_trust_gated_workflow[fork_Bogota-blockchain_test-case_rotation_before_execution]",
+   "flipped": "setTrust v->b",
+   "fill_exit": 1,
+   "detected": true,
+   "failed_otherwise": false,
+   "summary": "1 failed in 1.34s"
+  },
+  {
+   "test": "test_trust_gated_workflow[fork_Bogota-blockchain_test-case_rotation_before_execution]",
+   "flipped": "status",
+   "fill_exit": 1,
+   "detected": true,
+   "failed_otherwise": false,
+   "summary": "1 failed in 1.33s"
+  },
+  {
+   "test": "test_trust_gated_workflow[fork_Bogota-blockchain_test-case_trust_expiry_before_execution]",
+   "flipped": "accept A (ECDSA)",
+   "fill_exit": 1,
+   "detected": true,
+   "failed_otherwise": false,
+   "summary": "1 failed in 1.16s"
+  },
+  {
+   "test": "test_trust_gated_workflow[fork_Bogota-blockchain_test-case_trust_expiry_before_execution]",
+   "flipped": "accept B (claim)",
+   "fill_exit": 1,
+   "detected": true,
+   "failed_otherwise": false,
+   "summary": "1 failed in 1.15s"
+  },
+  {
+   "test": "test_trust_gated_workflow[fork_Bogota-blockchain_test-case_trust_expiry_before_execution]",
+   "flipped": "execute (gate applied)",
+   "fill_exit": 1,
+   "detected": true,
+   "failed_otherwise": false,
+   "summary": "1 failed in 1.14s"
+  },
+  {
+   "test": "test_trust_gated_workflow[fork_Bogota-blockchain_test-case_trust_expiry_before_execution]",
+   "flipped": "propose by A (ECDSA)",
+   "fill_exit": 1,
+   "detected": true,
+   "failed_otherwise": false,
+   "summary": "1 failed in 1.14s"
+  },
+  {
+   "test": "test_trust_gated_workflow[fork_Bogota-blockchain_test-case_trust_expiry_before_execution]",
+   "flipped": "setTrust v->a",
+   "fill_exit": 1,
+   "detected": true,
+   "failed_otherwise": false,
+   "summary": "1 failed in 1.13s"
+  },
+  {
+   "test": "test_trust_gated_workflow[fork_Bogota-blockchain_test-case_trust_expiry_before_execution]",
+   "flipped": "setTrust v->b",
+   "fill_exit": 1,
+   "detected": true,
+   "failed_otherwise": false,
+   "summary": "1 failed in 1.13s"
+  },
+  {
+   "test": "test_trust_gated_workflow[fork_Bogota-blockchain_test-case_trust_expiry_before_execution]",
+   "flipped": "status",
+   "fill_exit": 1,
+   "detected": true,
+   "failed_otherwise": false,
+   "summary": "1 failed in 1.14s"
+  },
+  {
+   "test": "test_trust_gated_workflow[fork_Bogota-blockchain_test-case_trust_revoked_before_execution]",
+   "flipped": "accept A (ECDSA)",
+   "fill_exit": 1,
+   "detected": true,
+   "failed_otherwise": false,
+   "summary": "1 failed in 1.15s"
+  },
+  {
+   "test": "test_trust_gated_workflow[fork_Bogota-blockchain_test-case_trust_revoked_before_execution]",
+   "flipped": "accept B (claim)",
+   "fill_exit": 1,
+   "detected": true,
+   "failed_otherwise": false,
+   "summary": "1 failed in 1.15s"
+  },
+  {
+   "test": "test_trust_gated_workflow[fork_Bogota-blockchain_test-case_trust_revoked_before_execution]",
+   "flipped": "execute (gate applied)",
+   "fill_exit": 1,
+   "detected": true,
+   "failed_otherwise": false,
+   "summary": "1 failed in 1.12s"
+  },
+  {
+   "test": "test_trust_gated_workflow[fork_Bogota-blockchain_test-case_trust_revoked_before_execution]",
+   "flipped": "propose by A (ECDSA)",
+   "fill_exit": 1,
+   "detected": true,
+   "failed_otherwise": false,
+   "summary": "1 failed in 1.11s"
+  },
+  {
+   "test": "test_trust_gated_workflow[fork_Bogota-blockchain_test-case_trust_revoked_before_execution]",
+   "flipped": "setTrust v->a",
+   "fill_exit": 1,
+   "detected": true,
+   "failed_otherwise": false,
+   "summary": "1 failed in 1.09s"
+  },
+  {
+   "test": "test_trust_gated_workflow[fork_Bogota-blockchain_test-case_trust_revoked_before_execution]",
+   "flipped": "setTrust v->b",
+   "fill_exit": 1,
+   "detected": true,
+   "failed_otherwise": false,
+   "summary": "1 failed in 1.08s"
+  },
+  {
+   "test": "test_trust_gated_workflow[fork_Bogota-blockchain_test-case_trust_revoked_before_execution]",
+   "flipped": "status",
+   "fill_exit": 1,
+   "detected": true,
+   "failed_otherwise": false,
+   "summary": "1 failed in 1.06s"
+  }
+ ]
+}

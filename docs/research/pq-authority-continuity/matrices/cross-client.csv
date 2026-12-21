@@ -1,0 +1,8 @@
+experiment,fixtures,eels_devnet0_f3ca78c8,geth_lightclient_52f72c8,nethermind,foundry_sim
+account_lifecycle,1,pass,pass,not run,partial (counterfactual)
+refused_after_change,6,pass,pass,not run,
+sponsored_zero_eth_recovery,1,pass,pass,not run,
+mixed_authorisation,2,pass,pass,not run,7702 control
+trust_gated_workflow,11,pass,pass,not run,
+erc8001_proposer_continuity,1,pass,pass,not run,
+lifecycle_costs,1,pass (gas recorded),pass (same header gas),not run,

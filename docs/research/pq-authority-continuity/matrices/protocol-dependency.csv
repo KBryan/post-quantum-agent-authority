@@ -1,0 +1,17 @@
+standard,revision,status,hegota,research_relevance,required_functionality,implementation_availability,experimental_limitation,reference
+EIP-8141,c1f411a6,Draft,SFI,"migration, PQ transactions, sponsorship, claims","PROOF/VERIFY/SENDER, HASCLAIM, APPROVE, set-delegate, leanSPHINCS","EELS devnets/hegota/0 f3ca78c8 (older revision); geth lightclient 52f72c8","devnet-0 older than c1f411a6",https://eips.ethereum.org/EIPS/eip-8141
+EIP-7851,d108f5a9,Draft,Declined (required by 8141),"0xef0101 semantics","ECDSA-disabled indicator, SETSELFDELEGATE","EELS devnet-0; geth #36361","enters Hegota only via 8141",https://eips.ethereum.org/EIPS/eip-7851
+EIP-8151,bc465314,Draft,CFI,"ecrecover of a retired key","code-class rule, vouch","EELS devnet-0; geth #36376","not scheduled; absence simulated in Foundry",https://eips.ethereum.org/EIPS/eip-8151
+EIP-8209,cae82202,Draft,not listed,"confidential recovery","COMMIT/REVEAL","none upstream","repository prototype only",https://eips.ethereum.org/EIPS/eip-8209
+EIP-7702,final,Final,Prague,"0xef0100 keeps ECDSA","authorisations","EELS, geth",,https://eips.ethereum.org/EIPS/eip-7702
+EIP-712,final,Final,,"typed data","domain, struct hash","contracts here",,https://eips.ethereum.org/EIPS/eip-712
+ERC-1271,8dd085d1,Final,,"contract signatures","isValidSignature","PQ wallet, OwnerWallet",,https://eips.ethereum.org/EIPS/eip-1271
+ERC-2098,final,Final,,"compact signatures","64-byte r||vs","not exercised","specification-derived only",https://eips.ethereum.org/EIPS/eip-2098
+ERC-5267,8dd085d1,Final,,"domain retrieval","eip712Domain()","not exercised","specification-derived only",https://eips.ethereum.org/EIPS/eip-5267
+ERC-4337,c8d8c210,Final,,"alternative AA path","","not used","out of scope",https://eips.ethereum.org/EIPS/eip-4337
+ERC-137,8dd085d1,Final,,"ENS identity","owner, addr","stand-in registry and resolver","no registrar, expiry or NameWrapper",https://eips.ethereum.org/EIPS/eip-137
+ERC-8001,110d5c24,Final,,"consent continuity","propose/accept/execute/cancel","vendored reference (identical to ERCs 5b768841); errata ERCs#2258 b4f55bd4",,https://eips.ethereum.org/EIPS/eip-8001
+ERC-8107,831b1c15,Review,,"trust continuity","setTrust, validateParticipantAddress, gates","vendored reference (identical)","stand-in ENS",https://eips.ethereum.org/EIPS/eip-8107
+EIP-8037,via 8141,,Glamsterdam,"state gas of new slots","2-D gas","EELS devnet-0","devnet-0 pricing",https://eips.ethereum.org/EIPS/eip-8037
+EIP-7976,5ef38012,Last Call,,"proof bytes as calldata","floor","EELS devnet-0",,https://eips.ethereum.org/EIPS/eip-7976
+EIP-8038,b0c9c52b,Last Call,,"state-access gas","cold/warm","EELS devnet-0",,https://eips.ethereum.org/EIPS/eip-8038
