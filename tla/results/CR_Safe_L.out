@@ -1,0 +1,26 @@
+TLC2 Version 2026.12.06.191047 (rev: 5073dc5)
+Running breadth-first search Model-Checking with fp 11 and seed -4936657225396555588 with 2 workers on 15 cores with 2731MB heap and 64MB offheap memory [pid: 28156] (Mac OS X 26.6.2 aarch64, Homebrew 17.0.21.1 64bit, MSBDiskFPSet, DiskStateQueue).
+Parsing file /Users/archimedes/Documents/GitHub/post-quantum-agent-authority/tla/ClaimRotation.tla
+Parsing file /private/var/folders/j2/1d889q1n46x2bn9n3htbj15m0000gn/T/tlc-5362476106194608821/Naturals.tla (jar:file:/Users/archimedes/Documents/GitHub/post-quantum-agent-authority/tla/tla2tools.jar!/tla2sany/StandardModules/Naturals.tla)
+Parsing file /private/var/folders/j2/1d889q1n46x2bn9n3htbj15m0000gn/T/tlc-5362476106194608821/Sequences.tla (jar:file:/Users/archimedes/Documents/GitHub/post-quantum-agent-authority/tla/tla2tools.jar!/tla2sany/StandardModules/Sequences.tla)
+Parsing file /private/var/folders/j2/1d889q1n46x2bn9n3htbj15m0000gn/T/tlc-5362476106194608821/FiniteSets.tla (jar:file:/Users/archimedes/Documents/GitHub/post-quantum-agent-authority/tla/tla2tools.jar!/tla2sany/StandardModules/FiniteSets.tla)
+Semantic processing of module Naturals
+Semantic processing of module Sequences
+Semantic processing of module FiniteSets
+Semantic processing of module ClaimRotation
+Linting of module ClaimRotation
+Starting... (2026-12-21 17:22:22)
+Computing initial states...
+Finished computing initial states: 1 distinct state generated at 2026-12-21 17:22:22.
+Progress(15) at 2026-12-21 17:22:25: 1,497,146 states generated (1,497,146 s/min), 735,030 distinct states found (735,030 ds/min), 340,182 states left on queue.
+Progress(22) at 2026-12-21 17:23:25: 27,651,880 states generated (26,154,734 s/min), 14,459,829 distinct states found (13,724,799 ds/min), 2,621,992 states left on queue.
+Model checking completed. No error has been found.
+  Estimates of the probability that TLC did not check all reachable states
+  because two distinct states had the same fingerprint:
+  calculated (optimistic):  val = 2.1E-5
+  based on the actual fingerprints:  val = 8.5E-6
+39784557 states generated, 21427625 distinct states found, 0 states left on queue.
+The depth of the complete state graph search is 31.
+The average outdegree of the complete state graph is 1 (minimum is 0, the maximum 8 and the 95th percentile is 4).
+Finished in 01min 35s at (2026-12-21 17:23:58)
+exit=0 wall=96s

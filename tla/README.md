@@ -1302,3 +1302,35 @@ while another key is installed, until the newest signatures expire.
 **Corrected before this was recorded.** `CanFinish` first counted any signature for the newest key as still in time, also a dead one from
 an earlier signing. `LRP_Safe_L` violated it, after the newest signatures had expired and with nothing left that could land. It now follows
 the newest signing's deadline. **Not modelled:** fees, the mempool, a false state file, a second recovery device.
+
+## 28. ClaimRotation.tla (PqaaClaimAccountR: an LMS account's rotation that anyone can submit)
+
+The design is in `docs/sponsor-sent-rotation-lms-alternative.md` §3.3; the account is `frame/yul/claim_account_r.yul`. Built on
+`LeanRotation.tla`: the recovery key signs `<new tree, slot 0, n0, deadline>`, the account refuses the current tree and every retired
+one, and the model adds the account's nonce and the signed `n0`. The owner may sign any tree but the current one, with `n0` the nonce
+or one too high. The thief takes nonces with the first tree; an installed tree takes the next nonce once the nonce reaches its `n0`.
+Run with `./run.sh ClaimRotation <config>`. TLC 2026.12.06.191047 (rev 5073dc5), 2 workers. Base: 3 trees, 3 signatures, time 0
+to 4, a deadline 1 block after signing, 1 reorg, nonces to 2. A reorg does not restore the nonce, so `CR_MonoN0` runs without
+one; `StartNonce.tla` models `n0` under reorgs.
+
+`OnePerBase`: at most one rotation lands per tree replaced. `NoReturn`: a replaced tree never becomes current again. `Fixable`: a
+locked account (its tree starts above the nonce) accepts a rotation to a fresh tree with `n0` = the nonce.
+
+| Config | Setting | Expected | Result |
+|---|---|---|---|
+| `CR_Safe` | the design | all hold | **holds** [MC]: 959,198 distinct states |
+| `CR_Safe_L` | 4 signatures, time to 5, 2 reorgs | all hold | **holds** [MC]: 21,427,625 distinct states |
+| `CR_NoWait` | the owner signs again at once | all but `NoDiscarded` hold | **holds** [MC]: 26,330,052 distinct states |
+| `CR_NoWait_Discarded` | as above | `NoDiscarded` violated | violated, trace 4 |
+| `CR_NoSlot0` | no slot 0 in the digest, the owner signs again at once | `OnePerBase` violated | violated, trace 5 |
+| `CR_NoDeadline` | no deadline in the account | `NoDiscarded` violated | violated, trace 8 |
+| `CR_NoRetiredCheck` | the account accepts a retired tree | `NoReturn` violated | violated, trace 5 |
+| `CR_MonoN0` | the account requires `n0` >= the current `n0` | `Fixable` violated | violated, trace 3 |
+| `CR_Can_Locked`, `CR_Can_Two` | canaries: a tree above the nonce is installed; two rotations land | reached | reached, traces 3 and 5 |
+
+**What it adds to the design.** Slot 0 in the digest matters only when the owner signs again before the earlier signatures are dead:
+an owner who waits, as `LeanRotation` requires, never has two signatures over one tree that can both land. Even then slot 0 keeps
+one rotation per tree, but it cannot stop the earlier signature from landing first (`CR_NoWait_Discarded`). Replay of one signature is
+stopped by the retired-tree rule, not by slot 0. **Corrected before this was recorded:** the first `CR_NoSlot0` let the owner sign
+again only after waiting, and found nothing; it now signs again at once. **Not modelled:** fees, the mempool, the signature schemes,
+LMS leaf use, a lost or stolen recovery key.
