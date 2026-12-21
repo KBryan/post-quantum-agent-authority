@@ -1,0 +1,1050 @@
+{
+ "reference": "EIPs #12845 @ 1d62dd5e, treehash_builder.verify_tx; LMS: lms.verify_hss",
+ "transactions": [
+  {
+   "label": "transfer",
+   "step": 0,
+   "what": "transfer",
+   "reference": [
+    "frame 0: the proof does not verify against the reference signature hash"
+   ],
+   "expected": [
+    "frame 0: the proof does not verify against the reference signature hash"
+   ],
+   "lms_verifies": [
+    true
+   ],
+   "ok": true
+  },
+  {
+   "label": "transfer",
+   "step": 1,
+   "what": "transfer, next window",
+   "reference": [
+    "frame 0: the proof does not verify against the reference signature hash"
+   ],
+   "expected": [
+    "frame 0: the proof does not verify against the reference signature hash"
+   ],
+   "lms_verifies": [
+    true
+   ],
+   "ok": true
+  },
+  {
+   "label": "rotation sent by a sponsor, then the new key from window 0",
+   "step": 0,
+   "what": "rotate",
+   "reference": [],
+   "expected": [],
+   "lms_verifies": [],
+   "ok": true
+  },
+  {
+   "label": "rotation sent by a sponsor, then the new key from window 0",
+   "step": 1,
+   "what": "transfer, old key",
+   "reference": [
+    "frame 0: the proof does not verify against the reference signature hash"
+   ],
+   "expected": [
+    "frame 0: the proof does not verify against the reference signature hash"
+   ],
+   "lms_verifies": [
+    true
+   ],
+   "ok": true
+  },
+  {
+   "label": "rotation sent by a sponsor, then the new key from window 0",
+   "step": 2,
+   "what": "transfer",
+   "reference": [
+    "frame 0: the proof does not verify against the reference signature hash"
+   ],
+   "expected": [
+    "frame 0: the proof does not verify against the reference signature hash"
+   ],
+   "lms_verifies": [
+    true
+   ],
+   "ok": true
+  },
+  {
+   "label": "theft: the thief takes nonces after the rotation is signed",
+   "step": 0,
+   "what": "thief's transfer",
+   "reference": [
+    "frame 0: the proof does not verify against the reference signature hash"
+   ],
+   "expected": [
+    "frame 0: the proof does not verify against the reference signature hash"
+   ],
+   "lms_verifies": [
+    true
+   ],
+   "ok": true
+  },
+  {
+   "label": "theft: the thief takes nonces after the rotation is signed",
+   "step": 1,
+   "what": "thief's transfer",
+   "reference": [
+    "frame 0: the proof does not verify against the reference signature hash"
+   ],
+   "expected": [
+    "frame 0: the proof does not verify against the reference signature hash"
+   ],
+   "lms_verifies": [
+    true
+   ],
+   "ok": true
+  },
+  {
+   "label": "theft: the thief takes nonces after the rotation is signed",
+   "step": 2,
+   "what": "thief's transfer",
+   "reference": [
+    "frame 0: the proof does not verify against the reference signature hash"
+   ],
+   "expected": [
+    "frame 0: the proof does not verify against the reference signature hash"
+   ],
+   "lms_verifies": [
+    true
+   ],
+   "ok": true
+  },
+  {
+   "label": "theft: the thief takes nonces after the rotation is signed",
+   "step": 3,
+   "what": "rotate",
+   "reference": [],
+   "expected": [],
+   "lms_verifies": [],
+   "ok": true
+  },
+  {
+   "label": "theft: the thief takes nonces after the rotation is signed",
+   "step": 4,
+   "what": "thief's transfer",
+   "reference": [
+    "frame 0: the proof does not verify against the reference signature hash"
+   ],
+   "expected": [
+    "frame 0: the proof does not verify against the reference signature hash"
+   ],
+   "lms_verifies": [
+    true
+   ],
+   "ok": true
+  },
+  {
+   "label": "theft: the thief takes nonces after the rotation is signed",
+   "step": 5,
+   "what": "transfer, new key at window 3",
+   "reference": [
+    "frame 0: the proof does not verify against the reference signature hash"
+   ],
+   "expected": [
+    "frame 0: the proof does not verify against the reference signature hash"
+   ],
+   "lms_verifies": [
+    true
+   ],
+   "ok": true
+  },
+  {
+   "label": "drained account: rotation by a sponsor",
+   "step": 0,
+   "what": "rotate",
+   "reference": [],
+   "expected": [],
+   "lms_verifies": [],
+   "ok": true
+  },
+  {
+   "label": "drained account: rotation by a sponsor",
+   "step": 2,
+   "what": "transfer",
+   "reference": [
+    "frame 0: the proof does not verify against the reference signature hash"
+   ],
+   "expected": [
+    "frame 0: the proof does not verify against the reference signature hash"
+   ],
+   "lms_verifies": [
+    true
+   ],
+   "ok": true
+  },
+  {
+   "label": "rotation through another contract",
+   "step": 0,
+   "what": "rotate",
+   "reference": [],
+   "expected": [],
+   "lms_verifies": [],
+   "ok": true
+  },
+  {
+   "label": "rotation sent by the account itself",
+   "step": 0,
+   "what": "rotate",
+   "reference": [
+    "frame 1: the proof does not verify against the reference signature hash"
+   ],
+   "expected": [
+    "frame 1: the proof does not verify against the reference signature hash"
+   ],
+   "lms_verifies": [
+    true
+   ],
+   "ok": true
+  },
+  {
+   "label": "rotation sent by the account itself",
+   "step": 1,
+   "what": "transfer, new key at window 1",
+   "reference": [
+    "frame 0: the proof does not verify against the reference signature hash"
+   ],
+   "expected": [
+    "frame 0: the proof does not verify against the reference signature hash"
+   ],
+   "lms_verifies": [
+    true
+   ],
+   "ok": true
+  },
+  {
+   "label": "n0 one too high: locked, then a second recovery with a lower n0",
+   "step": 0,
+   "what": "rotate",
+   "reference": [],
+   "expected": [],
+   "lms_verifies": [],
+   "ok": true
+  },
+  {
+   "label": "n0 one too high: locked, then a second recovery with a lower n0",
+   "step": 1,
+   "what": "transfer, nonce below n0",
+   "reference": [
+    "frame 0: the proof does not verify against the reference signature hash"
+   ],
+   "expected": [
+    "frame 0: the proof does not verify against the reference signature hash"
+   ],
+   "lms_verifies": [
+    true
+   ],
+   "ok": true
+  },
+  {
+   "label": "n0 one too high: locked, then a second recovery with a lower n0",
+   "step": 2,
+   "what": "rotate",
+   "reference": [],
+   "expected": [],
+   "lms_verifies": [],
+   "ok": true
+  },
+  {
+   "label": "n0 one too high: locked, then a second recovery with a lower n0",
+   "step": 3,
+   "what": "transfer",
+   "reference": [
+    "frame 0: the proof does not verify against the reference signature hash"
+   ],
+   "expected": [
+    "frame 0: the proof does not verify against the reference signature hash"
+   ],
+   "lms_verifies": [
+    true
+   ],
+   "ok": true
+  },
+  {
+   "label": "three trees in turn",
+   "step": 0,
+   "what": "rotate",
+   "reference": [],
+   "expected": [],
+   "lms_verifies": [],
+   "ok": true
+  },
+  {
+   "label": "three trees in turn",
+   "step": 1,
+   "what": "transfer",
+   "reference": [
+    "frame 0: the proof does not verify against the reference signature hash"
+   ],
+   "expected": [
+    "frame 0: the proof does not verify against the reference signature hash"
+   ],
+   "lms_verifies": [
+    true
+   ],
+   "ok": true
+  },
+  {
+   "label": "three trees in turn",
+   "step": 2,
+   "what": "rotate",
+   "reference": [],
+   "expected": [],
+   "lms_verifies": [],
+   "ok": true
+  },
+  {
+   "label": "three trees in turn",
+   "step": 3,
+   "what": "transfer, retired key",
+   "reference": [
+    "frame 0: the proof does not verify against the reference signature hash"
+   ],
+   "expected": [
+    "frame 0: the proof does not verify against the reference signature hash"
+   ],
+   "lms_verifies": [
+    true
+   ],
+   "ok": true
+  },
+  {
+   "label": "three trees in turn",
+   "step": 4,
+   "what": "transfer",
+   "reference": [
+    "frame 0: the proof does not verify against the reference signature hash"
+   ],
+   "expected": [
+    "frame 0: the proof does not verify against the reference signature hash"
+   ],
+   "lms_verifies": [
+    true
+   ],
+   "ok": true
+  },
+  {
+   "label": "a second signature over the same tree, after the first landed",
+   "step": 0,
+   "what": "rotate",
+   "reference": [],
+   "expected": [],
+   "lms_verifies": [],
+   "ok": true
+  },
+  {
+   "label": "a second signature over the same tree, after the first landed",
+   "step": 1,
+   "what": "the second signature",
+   "reference": [],
+   "expected": [],
+   "lms_verifies": [],
+   "ok": true
+  },
+  {
+   "label": "a second signature over the same tree, after the first landed [mutant]",
+   "step": 0,
+   "what": "rotate",
+   "reference": [],
+   "expected": [],
+   "lms_verifies": [],
+   "ok": true
+  },
+  {
+   "label": "a second signature over the same tree, after the first landed [mutant]",
+   "step": 1,
+   "what": "the second signature",
+   "reference": [],
+   "expected": [],
+   "lms_verifies": [],
+   "ok": true
+  },
+  {
+   "label": "the same signature twice",
+   "step": 0,
+   "what": "rotate",
+   "reference": [],
+   "expected": [],
+   "lms_verifies": [],
+   "ok": true
+  },
+  {
+   "label": "the same signature twice",
+   "step": 1,
+   "what": "the same signature",
+   "reference": [],
+   "expected": [],
+   "lms_verifies": [],
+   "ok": true
+  },
+  {
+   "label": "the sponsor changes the key",
+   "step": 0,
+   "what": "rotate",
+   "reference": [],
+   "expected": [],
+   "lms_verifies": [],
+   "ok": true
+  },
+  {
+   "label": "the sponsor changes the key [mutant]",
+   "step": 0,
+   "what": "rotate",
+   "reference": [],
+   "expected": [],
+   "lms_verifies": [],
+   "ok": true
+  },
+  {
+   "label": "the sponsor changes the root",
+   "step": 0,
+   "what": "rotate",
+   "reference": [],
+   "expected": [],
+   "lms_verifies": [],
+   "ok": true
+  },
+  {
+   "label": "the sponsor changes the root [mutant]",
+   "step": 0,
+   "what": "rotate",
+   "reference": [],
+   "expected": [],
+   "lms_verifies": [],
+   "ok": true
+  },
+  {
+   "label": "the sponsor raises n0",
+   "step": 0,
+   "what": "rotate",
+   "reference": [],
+   "expected": [],
+   "lms_verifies": [],
+   "ok": true
+  },
+  {
+   "label": "the sponsor raises n0 [mutant]",
+   "step": 0,
+   "what": "rotate",
+   "reference": [],
+   "expected": [],
+   "lms_verifies": [],
+   "ok": true
+  },
+  {
+   "label": "the sponsor changes the deadline",
+   "step": 0,
+   "what": "rotate",
+   "reference": [],
+   "expected": [],
+   "lms_verifies": [],
+   "ok": true
+  },
+  {
+   "label": "the sponsor changes the deadline [mutant]",
+   "step": 0,
+   "what": "rotate",
+   "reference": [],
+   "expected": [],
+   "lms_verifies": [],
+   "ok": true
+  },
+  {
+   "label": "signed for another chain",
+   "step": 0,
+   "what": "rotate",
+   "reference": [],
+   "expected": [],
+   "lms_verifies": [],
+   "ok": true
+  },
+  {
+   "label": "signed for another chain [mutant]",
+   "step": 0,
+   "what": "rotate",
+   "reference": [],
+   "expected": [],
+   "lms_verifies": [],
+   "ok": true
+  },
+  {
+   "label": "signed for another account",
+   "step": 0,
+   "what": "rotate",
+   "reference": [],
+   "expected": [],
+   "lms_verifies": [],
+   "ok": true
+  },
+  {
+   "label": "signed for another account [mutant]",
+   "step": 0,
+   "what": "rotate",
+   "reference": [],
+   "expected": [],
+   "lms_verifies": [],
+   "ok": true
+  },
+  {
+   "label": "signed under another tag",
+   "step": 0,
+   "what": "rotate",
+   "reference": [],
+   "expected": [],
+   "lms_verifies": [],
+   "ok": true
+  },
+  {
+   "label": "signed under another tag [mutant]",
+   "step": 0,
+   "what": "rotate",
+   "reference": [],
+   "expected": [],
+   "lms_verifies": [],
+   "ok": true
+  },
+  {
+   "label": "expired",
+   "step": 0,
+   "what": "rotate",
+   "reference": [],
+   "expected": [],
+   "lms_verifies": [],
+   "ok": true
+  },
+  {
+   "label": "expired [mutant]",
+   "step": 0,
+   "what": "rotate",
+   "reference": [],
+   "expected": [],
+   "lms_verifies": [],
+   "ok": true
+  },
+  {
+   "label": "signed by a stranger",
+   "step": 0,
+   "what": "rotate",
+   "reference": [],
+   "expected": [],
+   "lms_verifies": [],
+   "ok": true
+  },
+  {
+   "label": "signed by a stranger [mutant]",
+   "step": 0,
+   "what": "rotate",
+   "reference": [],
+   "expected": [],
+   "lms_verifies": [],
+   "ok": true
+  },
+  {
+   "label": "no recovery proof",
+   "step": 0,
+   "what": "rotate",
+   "reference": [],
+   "expected": [],
+   "lms_verifies": [],
+   "ok": true
+  },
+  {
+   "label": "no recovery proof [mutant]",
+   "step": 0,
+   "what": "rotate",
+   "reference": [],
+   "expected": [],
+   "lms_verifies": [],
+   "ok": true
+  },
+  {
+   "label": "new key: lmsType 4",
+   "step": 0,
+   "what": "rotate",
+   "reference": [],
+   "expected": [],
+   "lms_verifies": [],
+   "ok": true
+  },
+  {
+   "label": "new key: lmsType 4 [mutant]",
+   "step": 0,
+   "what": "rotate",
+   "reference": [],
+   "expected": [],
+   "lms_verifies": [],
+   "ok": true
+  },
+  {
+   "label": "new key: lmsType 10",
+   "step": 0,
+   "what": "rotate",
+   "reference": [],
+   "expected": [],
+   "lms_verifies": [],
+   "ok": true
+  },
+  {
+   "label": "new key: lmsType 10 [mutant]",
+   "step": 0,
+   "what": "rotate",
+   "reference": [],
+   "expected": [],
+   "lms_verifies": [],
+   "ok": true
+  },
+  {
+   "label": "new key: otsType 0",
+   "step": 0,
+   "what": "rotate",
+   "reference": [],
+   "expected": [],
+   "lms_verifies": [],
+   "ok": true
+  },
+  {
+   "label": "new key: otsType 0 [mutant]",
+   "step": 0,
+   "what": "rotate",
+   "reference": [],
+   "expected": [],
+   "lms_verifies": [],
+   "ok": true
+  },
+  {
+   "label": "new key: otsType 5",
+   "step": 0,
+   "what": "rotate",
+   "reference": [],
+   "expected": [],
+   "lms_verifies": [],
+   "ok": true
+  },
+  {
+   "label": "new key: otsType 5 [mutant]",
+   "step": 0,
+   "what": "rotate",
+   "reference": [],
+   "expected": [],
+   "lms_verifies": [],
+   "ok": true
+  },
+  {
+   "label": "new key: a low byte set",
+   "step": 0,
+   "what": "rotate",
+   "reference": [],
+   "expected": [],
+   "lms_verifies": [],
+   "ok": true
+  },
+  {
+   "label": "new key: a low byte set [mutant]",
+   "step": 0,
+   "what": "rotate",
+   "reference": [],
+   "expected": [],
+   "lms_verifies": [],
+   "ok": true
+  },
+  {
+   "label": "new key: zero root",
+   "step": 0,
+   "what": "rotate",
+   "reference": [],
+   "expected": [],
+   "lms_verifies": [],
+   "ok": true
+  },
+  {
+   "label": "new key: zero root [mutant]",
+   "step": 0,
+   "what": "rotate",
+   "reference": [],
+   "expected": [],
+   "lms_verifies": [],
+   "ok": true
+  },
+  {
+   "label": "new key: the current tree, another root",
+   "step": 0,
+   "what": "rotate",
+   "reference": [],
+   "expected": [],
+   "lms_verifies": [],
+   "ok": true
+  },
+  {
+   "label": "new key: the current tree, another root [mutant]",
+   "step": 0,
+   "what": "rotate",
+   "reference": [],
+   "expected": [],
+   "lms_verifies": [],
+   "ok": true
+  },
+  {
+   "label": "new key: a retired tree",
+   "step": 0,
+   "what": "rotate",
+   "reference": [],
+   "expected": [],
+   "lms_verifies": [],
+   "ok": true
+  },
+  {
+   "label": "new key: a retired tree",
+   "step": 1,
+   "what": "back to the retired tree",
+   "reference": [],
+   "expected": [],
+   "lms_verifies": [],
+   "ok": true
+  },
+  {
+   "label": "new key: a retired tree [mutant]",
+   "step": 0,
+   "what": "rotate",
+   "reference": [],
+   "expected": [],
+   "lms_verifies": [],
+   "ok": true
+  },
+  {
+   "label": "new key: a retired tree [mutant]",
+   "step": 1,
+   "what": "back to the retired tree",
+   "reference": [],
+   "expected": [],
+   "lms_verifies": [],
+   "ok": true
+  },
+  {
+   "label": "new key: a retired tree [mutant]",
+   "step": 0,
+   "what": "rotate",
+   "reference": [],
+   "expected": [],
+   "lms_verifies": [],
+   "ok": true
+  },
+  {
+   "label": "new key: a retired tree [mutant]",
+   "step": 1,
+   "what": "back to the retired tree",
+   "reference": [],
+   "expected": [],
+   "lms_verifies": [],
+   "ok": true
+  },
+  {
+   "label": "n0 = 2^64",
+   "step": 0,
+   "what": "rotate",
+   "reference": [],
+   "expected": [],
+   "lms_verifies": [],
+   "ok": true
+  },
+  {
+   "label": "n0 = 2^64 [mutant]",
+   "step": 0,
+   "what": "rotate",
+   "reference": [],
+   "expected": [],
+   "lms_verifies": [],
+   "ok": true
+  },
+  {
+   "label": "calldata one byte short",
+   "step": 0,
+   "what": "rotate",
+   "reference": [],
+   "expected": [],
+   "lms_verifies": [],
+   "ok": true
+  },
+  {
+   "label": "calldata one byte long",
+   "step": 0,
+   "what": "rotate",
+   "reference": [],
+   "expected": [],
+   "lms_verifies": [],
+   "ok": true
+  },
+  {
+   "label": "calldata one byte long [mutant]",
+   "step": 0,
+   "what": "rotate",
+   "reference": [],
+   "expected": [],
+   "lms_verifies": [],
+   "ok": true
+  },
+  {
+   "label": "another selector",
+   "step": 0,
+   "what": "rotate",
+   "reference": [],
+   "expected": [],
+   "lms_verifies": [],
+   "ok": true
+  },
+  {
+   "label": "another selector [mutant]",
+   "step": 0,
+   "what": "rotate",
+   "reference": [],
+   "expected": [],
+   "lms_verifies": [],
+   "ok": true
+  },
+  {
+   "label": "rotate with value",
+   "step": 0,
+   "what": "rotate",
+   "reference": [],
+   "expected": [],
+   "lms_verifies": [],
+   "ok": true
+  },
+  {
+   "label": "rotate with value [mutant]",
+   "step": 0,
+   "what": "rotate",
+   "reference": [],
+   "expected": [],
+   "lms_verifies": [],
+   "ok": true
+  },
+  {
+   "label": "VERIFY frame with data",
+   "step": 0,
+   "what": "transfer",
+   "reference": [
+    "frame 0: the proof does not verify against the reference signature hash"
+   ],
+   "expected": [
+    "frame 0: the proof does not verify against the reference signature hash"
+   ],
+   "lms_verifies": [
+    true
+   ],
+   "ok": true
+  },
+  {
+   "label": "VERIFY frame with data [mutant]",
+   "step": 0,
+   "what": "transfer",
+   "reference": [
+    "frame 0: the proof does not verify against the reference signature hash"
+   ],
+   "expected": [
+    "frame 0: the proof does not verify against the reference signature hash"
+   ],
+   "lms_verifies": [
+    true
+   ],
+   "ok": true
+  },
+  {
+   "label": "a stranger's tree in VERIFY",
+   "step": 0,
+   "what": "transfer",
+   "reference": [
+    "frame 0: the proof does not verify against the reference signature hash"
+   ],
+   "expected": [
+    "frame 0: the proof does not verify against the reference signature hash"
+   ],
+   "lms_verifies": [
+    true
+   ],
+   "ok": true
+  },
+  {
+   "label": "a stranger's tree in VERIFY [mutant]",
+   "step": 0,
+   "what": "transfer",
+   "reference": [
+    "frame 0: the proof does not verify against the reference signature hash"
+   ],
+   "expected": [
+    "frame 0: the proof does not verify against the reference signature hash"
+   ],
+   "lms_verifies": [
+    true
+   ],
+   "ok": true
+  },
+  {
+   "label": "a proof for the window n, not n - n0",
+   "step": 0,
+   "what": "rotate",
+   "reference": [],
+   "expected": [],
+   "lms_verifies": [],
+   "ok": true
+  },
+  {
+   "label": "a proof for the window n, not n - n0",
+   "step": 1,
+   "what": "transfer, window n instead of n - n0",
+   "reference": [
+    "frame 0: the proof does not verify against the reference signature hash"
+   ],
+   "expected": [
+    "frame 0: the proof does not verify against the reference signature hash"
+   ],
+   "lms_verifies": [
+    true
+   ],
+   "ok": true
+  },
+  {
+   "label": "a proof for the window n, not n - n0 [mutant]",
+   "step": 0,
+   "what": "rotate",
+   "reference": [],
+   "expected": [],
+   "lms_verifies": [],
+   "ok": true
+  },
+  {
+   "label": "a proof for the window n, not n - n0 [mutant]",
+   "step": 1,
+   "what": "transfer, window n instead of n - n0",
+   "reference": [
+    "frame 0: the proof does not verify against the reference signature hash"
+   ],
+   "expected": [
+    "frame 0: the proof does not verify against the reference signature hash"
+   ],
+   "lms_verifies": [
+    true
+   ],
+   "ok": true
+  },
+  {
+   "label": "the account as payer for another sender",
+   "step": 0,
+   "what": "payer for another sender",
+   "reference": [
+    "frame 0: the proof does not verify against the reference signature hash"
+   ],
+   "expected": [
+    "frame 0: the proof does not verify against the reference signature hash"
+   ],
+   "lms_verifies": [
+    true
+   ],
+   "ok": true
+  },
+  {
+   "label": "the account as payer for another sender [mutant]",
+   "step": 0,
+   "what": "payer for another sender",
+   "reference": [
+    "frame 0: the proof does not verify against the reference signature hash"
+   ],
+   "expected": [
+    "frame 0: the proof does not verify against the reference signature hash"
+   ],
+   "lms_verifies": [
+    true
+   ],
+   "ok": true
+  },
+  {
+   "label": "a corrupt recovery proof",
+   "step": 0,
+   "what": "rotate",
+   "reference": [
+    "frame 0: the proof does not verify against the reference signature hash"
+   ],
+   "expected": [
+    "frame 0: the proof does not verify against the reference signature hash"
+   ],
+   "lms_verifies": [],
+   "ok": true
+  },
+  {
+   "label": "a sponsor sends the rotation [mutant]",
+   "step": 0,
+   "what": "rotate",
+   "reference": [],
+   "expected": [],
+   "lms_verifies": [],
+   "ok": true
+  },
+  {
+   "label": "plain ETH",
+   "step": 2,
+   "what": "ETH from a SENDER frame",
+   "reference": [],
+   "expected": [],
+   "lms_verifies": [],
+   "ok": true
+  },
+  {
+   "label": "deployed, then used",
+   "step": 1,
+   "what": "transfer",
+   "reference": [
+    "frame 0: the proof does not verify against the reference signature hash"
+   ],
+   "expected": [
+    "frame 0: the proof does not verify against the reference signature hash"
+   ],
+   "lms_verifies": [
+    true
+   ],
+   "ok": true
+  },
+  {
+   "label": "deployed, then used",
+   "step": 2,
+   "what": "rotate",
+   "reference": [],
+   "expected": [],
+   "lms_verifies": [],
+   "ok": true
+  },
+  {
+   "label": "deployed, then used",
+   "step": 3,
+   "what": "transfer, old key",
+   "reference": [
+    "frame 0: the proof does not verify against the reference signature hash"
+   ],
+   "expected": [
+    "frame 0: the proof does not verify against the reference signature hash"
+   ],
+   "lms_verifies": [
+    true
+   ],
+   "ok": true
+  },
+  {
+   "label": "deployed, then used",
+   "step": 4,
+   "what": "transfer",
+   "reference": [
+    "frame 0: the proof does not verify against the reference signature hash"
+   ],
+   "expected": [
+    "frame 0: the proof does not verify against the reference signature hash"
+   ],
+   "lms_verifies": [
+    true
+   ],
+   "ok": true
+  }
+ ]
+}

@@ -345,6 +345,10 @@ Report: `docs/phase9-report.md`. All of these run without changing the files abo
 - **`yul/PqaaLeanAccount.yul`** (body in `lean_account.yul`), `lean_account.py` (reference), `lean_account_run.py`,
   `geth/pqaa_lean_account_test.go`: an account whose operational key any sender can rotate with the recovery key's
   signature, on EELS, Nethermind and go-ethereum #36447's pool. Results: `results/lean-account/`.
+- **`yul/PqaaClaimAccountR.yul`** (body in `claim_account_r.yul`), `claim_account_r.py` (reference), `claim_account_r_run.py`:
+  `PqaaFrameAccountR` ported to proof frames, with an LMS operational key (design D) and a rotation any sender can submit with
+  a leanSPHINCS recovery key's signature (`docs/sponsor-sent-rotation-lms-alternative.md`). On EELS and Nethermind; under
+  `PQAA_RULES=1d62dd5e` a plan checked against #12845's reference. Results: `results/claim-account-r/`.
 - **`commit_reveal.py`**: that account's rotation hidden in EIP-8209's commit-reveal frames, on EELS with a fifth patch of ours,
   `eels-patches/eels-4209-eip8209.patch`. Results: `results/hidden-rotation/`; analysis in `docs/hidden-rotation-study.md`.
 - **`lean_signer_e2e.py`**: that account with its recovery signer, rust `pqaa-lean`, on Nethermind. `lean_state.py` fetches the

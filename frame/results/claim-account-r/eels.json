@@ -1,0 +1,2402 @@
+{
+ "client": "EELS #4209 @ 23830a199 + frame/eels-patches/",
+ "timestamp": 1000,
+ "transactions": [
+  {
+   "label": "transfer",
+   "mutant": null,
+   "step": 0,
+   "what": "transfer",
+   "expect": "ok",
+   "got": "ok",
+   "tx_gas": 235280,
+   "frame_gas": [
+    170417,
+    6778,
+    3000
+   ],
+   "frame_state_gas": [
+    0,
+    0,
+    0
+   ],
+   "rotated_log": false,
+   "ok": true,
+   "bad": []
+  },
+  {
+   "label": "rotation sent by a sponsor, then the new key from window 0",
+   "mutant": null,
+   "step": 0,
+   "what": "rotate",
+   "expect": "ok",
+   "got": "ok",
+   "tx_gas": 503544,
+   "frame_gas": [
+    21300,
+    3100,
+    100,
+    56280
+   ],
+   "frame_state_gas": [
+    0,
+    0,
+    0,
+    195840
+   ],
+   "rotated_log": true,
+   "fee": 503544003524808,
+   "ok": true,
+   "bad": []
+  },
+  {
+   "label": "theft: the thief takes nonces after the rotation is signed",
+   "mutant": null,
+   "step": 0,
+   "what": "thief's transfer",
+   "expect": "ok",
+   "got": "ok",
+   "tx_gas": 239285,
+   "frame_gas": [
+    174422,
+    6778,
+    3000
+   ],
+   "frame_state_gas": [
+    0,
+    0,
+    0
+   ],
+   "rotated_log": false,
+   "ok": true,
+   "bad": []
+  },
+  {
+   "label": "drained account: rotation by a sponsor",
+   "mutant": null,
+   "step": 0,
+   "what": "rotate",
+   "expect": "ok",
+   "got": "ok",
+   "tx_gas": 503544,
+   "frame_gas": [
+    21300,
+    3100,
+    100,
+    56280
+   ],
+   "frame_state_gas": [
+    0,
+    0,
+    0,
+    195840
+   ],
+   "rotated_log": true,
+   "fee": 503544003524808,
+   "ok": true,
+   "bad": []
+  },
+  {
+   "label": "rotation through another contract",
+   "mutant": null,
+   "step": 0,
+   "what": "rotate",
+   "expect": "ok",
+   "got": "ok",
+   "tx_gas": 504824,
+   "frame_gas": [
+    21300,
+    3100,
+    100,
+    59371
+   ],
+   "frame_state_gas": [
+    0,
+    0,
+    0,
+    195840
+   ],
+   "rotated_log": true,
+   "fee": 504824003533768,
+   "ok": true,
+   "bad": []
+  },
+  {
+   "label": "rotation sent by the account itself",
+   "mutant": null,
+   "step": 0,
+   "what": "rotate",
+   "expect": "ok",
+   "got": "ok",
+   "tx_gas": 653192,
+   "frame_gas": [
+    21300,
+    174422,
+    6778,
+    47380
+   ],
+   "frame_state_gas": [
+    0,
+    0,
+    0,
+    195840
+   ],
+   "rotated_log": true,
+   "ok": true,
+   "bad": []
+  },
+  {
+   "label": "n0 one too high: locked, then a second recovery with a lower n0",
+   "mutant": null,
+   "step": 0,
+   "what": "rotate",
+   "expect": "ok",
+   "got": "ok",
+   "tx_gas": 503544,
+   "frame_gas": [
+    21300,
+    3100,
+    100,
+    56280
+   ],
+   "frame_state_gas": [
+    0,
+    0,
+    0,
+    195840
+   ],
+   "rotated_log": true,
+   "fee": 503544003524808,
+   "ok": true,
+   "bad": []
+  },
+  {
+   "label": "three trees in turn",
+   "mutant": null,
+   "step": 0,
+   "what": "rotate",
+   "expect": "ok",
+   "got": "ok",
+   "tx_gas": 503544,
+   "frame_gas": [
+    21300,
+    3100,
+    100,
+    56280
+   ],
+   "frame_state_gas": [
+    0,
+    0,
+    0,
+    195840
+   ],
+   "rotated_log": true,
+   "fee": 503544003524808,
+   "ok": true,
+   "bad": []
+  },
+  {
+   "label": "a second signature over the same tree, after the first landed",
+   "mutant": null,
+   "step": 0,
+   "what": "rotate",
+   "expect": "ok",
+   "got": "ok",
+   "tx_gas": 503544,
+   "frame_gas": [
+    21300,
+    3100,
+    100,
+    56280
+   ],
+   "frame_state_gas": [
+    0,
+    0,
+    0,
+    195840
+   ],
+   "rotated_log": true,
+   "fee": 503544003524808,
+   "ok": true,
+   "bad": []
+  },
+  {
+   "label": "a second signature over the same tree, after the first landed [mutant]",
+   "mutant": "no slot 0 in the digest",
+   "step": 0,
+   "what": "rotate",
+   "expect": "ok",
+   "got": "ok",
+   "tx_gas": 503544,
+   "frame_gas": [
+    21300,
+    3100,
+    100,
+    56276
+   ],
+   "frame_state_gas": [
+    0,
+    0,
+    0,
+    195840
+   ],
+   "rotated_log": true,
+   "fee": 503544003524808,
+   "ok": true,
+   "bad": []
+  },
+  {
+   "label": "the same signature twice",
+   "mutant": null,
+   "step": 0,
+   "what": "rotate",
+   "expect": "ok",
+   "got": "ok",
+   "tx_gas": 503544,
+   "frame_gas": [
+    21300,
+    3100,
+    100,
+    56280
+   ],
+   "frame_state_gas": [
+    0,
+    0,
+    0,
+    195840
+   ],
+   "rotated_log": true,
+   "fee": 503544003524808,
+   "ok": true,
+   "bad": []
+  },
+  {
+   "label": "the sponsor changes the key",
+   "mutant": null,
+   "step": 0,
+   "what": "rotate",
+   "expect": "reverted",
+   "got": "reverted",
+   "tx_gas": 307704,
+   "frame_gas": [
+    21300,
+    3100,
+    100,
+    8149
+   ],
+   "frame_state_gas": [
+    0,
+    0,
+    0,
+    0
+   ],
+   "rotated_log": false,
+   "fee": 307704002153928,
+   "ok": true,
+   "bad": []
+  },
+  {
+   "label": "the sponsor changes the key [mutant]",
+   "mutant": "no key in the digest",
+   "step": 0,
+   "what": "rotate",
+   "expect": "ok",
+   "got": "ok",
+   "tx_gas": 503544,
+   "frame_gas": [
+    21300,
+    3100,
+    100,
+    56279
+   ],
+   "frame_state_gas": [
+    0,
+    0,
+    0,
+    195840
+   ],
+   "rotated_log": true,
+   "fee": 503544003524808,
+   "ok": true,
+   "bad": []
+  },
+  {
+   "label": "the sponsor changes the root",
+   "mutant": null,
+   "step": 0,
+   "what": "rotate",
+   "expect": "reverted",
+   "got": "reverted",
+   "tx_gas": 307704,
+   "frame_gas": [
+    21300,
+    3100,
+    100,
+    8149
+   ],
+   "frame_state_gas": [
+    0,
+    0,
+    0,
+    0
+   ],
+   "rotated_log": false,
+   "fee": 307704002153928,
+   "ok": true,
+   "bad": []
+  },
+  {
+   "label": "the sponsor changes the root [mutant]",
+   "mutant": "no root in the digest",
+   "step": 0,
+   "what": "rotate",
+   "expect": "ok",
+   "got": "ok",
+   "tx_gas": 503544,
+   "frame_gas": [
+    21300,
+    3100,
+    100,
+    56279
+   ],
+   "frame_state_gas": [
+    0,
+    0,
+    0,
+    195840
+   ],
+   "rotated_log": true,
+   "fee": 503544003524808,
+   "ok": true,
+   "bad": []
+  },
+  {
+   "label": "the sponsor raises n0",
+   "mutant": null,
+   "step": 0,
+   "what": "rotate",
+   "expect": "reverted",
+   "got": "reverted",
+   "tx_gas": 307704,
+   "frame_gas": [
+    21300,
+    3100,
+    100,
+    8149
+   ],
+   "frame_state_gas": [
+    0,
+    0,
+    0,
+    0
+   ],
+   "rotated_log": false,
+   "fee": 307704002153928,
+   "ok": true,
+   "bad": []
+  },
+  {
+   "label": "the sponsor raises n0 [mutant]",
+   "mutant": "no n0 in the digest",
+   "step": 0,
+   "what": "rotate",
+   "expect": "ok",
+   "got": "ok",
+   "tx_gas": 503544,
+   "frame_gas": [
+    21300,
+    3100,
+    100,
+    56279
+   ],
+   "frame_state_gas": [
+    0,
+    0,
+    0,
+    195840
+   ],
+   "rotated_log": true,
+   "fee": 503544003524808,
+   "ok": true,
+   "bad": []
+  },
+  {
+   "label": "the sponsor changes the deadline",
+   "mutant": null,
+   "step": 0,
+   "what": "rotate",
+   "expect": "reverted",
+   "got": "reverted",
+   "tx_gas": 307704,
+   "frame_gas": [
+    21300,
+    3100,
+    100,
+    8149
+   ],
+   "frame_state_gas": [
+    0,
+    0,
+    0,
+    0
+   ],
+   "rotated_log": false,
+   "fee": 307704002153928,
+   "ok": true,
+   "bad": []
+  },
+  {
+   "label": "the sponsor changes the deadline [mutant]",
+   "mutant": "no deadline in the digest",
+   "step": 0,
+   "what": "rotate",
+   "expect": "ok",
+   "got": "ok",
+   "tx_gas": 503544,
+   "frame_gas": [
+    21300,
+    3100,
+    100,
+    56273
+   ],
+   "frame_state_gas": [
+    0,
+    0,
+    0,
+    195840
+   ],
+   "rotated_log": true,
+   "fee": 503544003524808,
+   "ok": true,
+   "bad": []
+  },
+  {
+   "label": "signed for another chain",
+   "mutant": null,
+   "step": 0,
+   "what": "rotate",
+   "expect": "reverted",
+   "got": "reverted",
+   "tx_gas": 307704,
+   "frame_gas": [
+    21300,
+    3100,
+    100,
+    8149
+   ],
+   "frame_state_gas": [
+    0,
+    0,
+    0,
+    0
+   ],
+   "rotated_log": false,
+   "fee": 307704002153928,
+   "ok": true,
+   "bad": []
+  },
+  {
+   "label": "signed for another chain [mutant]",
+   "mutant": "no chainid in the digest",
+   "step": 0,
+   "what": "rotate",
+   "expect": "ok",
+   "got": "ok",
+   "tx_gas": 503544,
+   "frame_gas": [
+    21300,
+    3100,
+    100,
+    56280
+   ],
+   "frame_state_gas": [
+    0,
+    0,
+    0,
+    195840
+   ],
+   "rotated_log": true,
+   "fee": 503544003524808,
+   "ok": true,
+   "bad": []
+  },
+  {
+   "label": "signed for another account",
+   "mutant": null,
+   "step": 0,
+   "what": "rotate",
+   "expect": "reverted",
+   "got": "reverted",
+   "tx_gas": 307704,
+   "frame_gas": [
+    21300,
+    3100,
+    100,
+    8149
+   ],
+   "frame_state_gas": [
+    0,
+    0,
+    0,
+    0
+   ],
+   "rotated_log": false,
+   "fee": 307704002153928,
+   "ok": true,
+   "bad": []
+  },
+  {
+   "label": "signed for another account [mutant]",
+   "mutant": "no account in the digest",
+   "step": 0,
+   "what": "rotate",
+   "expect": "ok",
+   "got": "ok",
+   "tx_gas": 503544,
+   "frame_gas": [
+    21300,
+    3100,
+    100,
+    56280
+   ],
+   "frame_state_gas": [
+    0,
+    0,
+    0,
+    195840
+   ],
+   "rotated_log": true,
+   "fee": 503544003524808,
+   "ok": true,
+   "bad": []
+  },
+  {
+   "label": "signed under another tag",
+   "mutant": null,
+   "step": 0,
+   "what": "rotate",
+   "expect": "reverted",
+   "got": "reverted",
+   "tx_gas": 307704,
+   "frame_gas": [
+    21300,
+    3100,
+    100,
+    8149
+   ],
+   "frame_state_gas": [
+    0,
+    0,
+    0,
+    0
+   ],
+   "rotated_log": false,
+   "fee": 307704002153928,
+   "ok": true,
+   "bad": []
+  },
+  {
+   "label": "signed under another tag [mutant]",
+   "mutant": "no tag",
+   "step": 0,
+   "what": "rotate",
+   "expect": "ok",
+   "got": "ok",
+   "tx_gas": 503544,
+   "frame_gas": [
+    21300,
+    3100,
+    100,
+    56279
+   ],
+   "frame_state_gas": [
+    0,
+    0,
+    0,
+    195840
+   ],
+   "rotated_log": true,
+   "fee": 503544003524808,
+   "ok": true,
+   "bad": []
+  },
+  {
+   "label": "expired",
+   "mutant": null,
+   "step": 0,
+   "what": "rotate",
+   "expect": "reverted",
+   "got": "reverted",
+   "tx_gas": 307704,
+   "frame_gas": [
+    21300,
+    3100,
+    100,
+    3160
+   ],
+   "frame_state_gas": [
+    0,
+    0,
+    0,
+    0
+   ],
+   "rotated_log": false,
+   "fee": 307704002153928,
+   "ok": true,
+   "bad": []
+  },
+  {
+   "label": "expired [mutant]",
+   "mutant": "no deadline check",
+   "step": 0,
+   "what": "rotate",
+   "expect": "ok",
+   "got": "ok",
+   "tx_gas": 503544,
+   "frame_gas": [
+    21300,
+    3100,
+    100,
+    56256
+   ],
+   "frame_state_gas": [
+    0,
+    0,
+    0,
+    195840
+   ],
+   "rotated_log": true,
+   "fee": 503544003524808,
+   "ok": true,
+   "bad": []
+  },
+  {
+   "label": "signed by a stranger",
+   "mutant": null,
+   "step": 0,
+   "what": "rotate",
+   "expect": "reverted",
+   "got": "reverted",
+   "tx_gas": 307704,
+   "frame_gas": [
+    21300,
+    3100,
+    100,
+    8149
+   ],
+   "frame_state_gas": [
+    0,
+    0,
+    0,
+    0
+   ],
+   "rotated_log": false,
+   "fee": 307704002153928,
+   "ok": true,
+   "bad": []
+  },
+  {
+   "label": "signed by a stranger [mutant]",
+   "mutant": "no claim test in rotate",
+   "step": 0,
+   "what": "rotate",
+   "expect": "ok",
+   "got": "ok",
+   "tx_gas": 503544,
+   "frame_gas": [
+    21300,
+    3100,
+    100,
+    56266
+   ],
+   "frame_state_gas": [
+    0,
+    0,
+    0,
+    195840
+   ],
+   "rotated_log": true,
+   "fee": 503544003524808,
+   "ok": true,
+   "bad": []
+  },
+  {
+   "label": "no recovery proof",
+   "mutant": null,
+   "step": 0,
+   "what": "rotate",
+   "expect": "reverted",
+   "got": "reverted",
+   "tx_gas": 29976,
+   "frame_gas": [
+    3100,
+    100,
+    8149
+   ],
+   "frame_state_gas": [
+    0,
+    0,
+    0
+   ],
+   "rotated_log": false,
+   "fee": 29976000209832,
+   "ok": true,
+   "bad": []
+  },
+  {
+   "label": "no recovery proof [mutant]",
+   "mutant": "no claim test in rotate",
+   "step": 0,
+   "what": "rotate",
+   "expect": "ok",
+   "got": "ok",
+   "tx_gas": 268523,
+   "frame_gas": [
+    3100,
+    100,
+    56266
+   ],
+   "frame_state_gas": [
+    0,
+    0,
+    195840
+   ],
+   "rotated_log": true,
+   "fee": 268523001879661,
+   "ok": true,
+   "bad": []
+  },
+  {
+   "label": "new key: lmsType 4",
+   "mutant": null,
+   "step": 0,
+   "what": "rotate",
+   "expect": "reverted",
+   "got": "reverted",
+   "tx_gas": 307704,
+   "frame_gas": [
+    21300,
+    3100,
+    100,
+    3221
+   ],
+   "frame_state_gas": [
+    0,
+    0,
+    0,
+    0
+   ],
+   "rotated_log": false,
+   "fee": 307704002153928,
+   "ok": true,
+   "bad": []
+  },
+  {
+   "label": "new key: lmsType 4 [mutant]",
+   "mutant": "no lmsType check",
+   "step": 0,
+   "what": "rotate",
+   "expect": "ok",
+   "got": "ok",
+   "tx_gas": 503544,
+   "frame_gas": [
+    21300,
+    3100,
+    100,
+    56234
+   ],
+   "frame_state_gas": [
+    0,
+    0,
+    0,
+    195840
+   ],
+   "rotated_log": true,
+   "fee": 503544003524808,
+   "ok": true,
+   "bad": []
+  },
+  {
+   "label": "new key: lmsType 10",
+   "mutant": null,
+   "step": 0,
+   "what": "rotate",
+   "expect": "reverted",
+   "got": "reverted",
+   "tx_gas": 307704,
+   "frame_gas": [
+    21300,
+    3100,
+    100,
+    3221
+   ],
+   "frame_state_gas": [
+    0,
+    0,
+    0,
+    0
+   ],
+   "rotated_log": false,
+   "fee": 307704002153928,
+   "ok": true,
+   "bad": []
+  },
+  {
+   "label": "new key: lmsType 10 [mutant]",
+   "mutant": "no lmsType check",
+   "step": 0,
+   "what": "rotate",
+   "expect": "ok",
+   "got": "ok",
+   "tx_gas": 503544,
+   "frame_gas": [
+    21300,
+    3100,
+    100,
+    56234
+   ],
+   "frame_state_gas": [
+    0,
+    0,
+    0,
+    195840
+   ],
+   "rotated_log": true,
+   "fee": 503544003524808,
+   "ok": true,
+   "bad": []
+  },
+  {
+   "label": "new key: otsType 0",
+   "mutant": null,
+   "step": 0,
+   "what": "rotate",
+   "expect": "reverted",
+   "got": "reverted",
+   "tx_gas": 307704,
+   "frame_gas": [
+    21300,
+    3100,
+    100,
+    3255
+   ],
+   "frame_state_gas": [
+    0,
+    0,
+    0,
+    0
+   ],
+   "rotated_log": false,
+   "fee": 307704002153928,
+   "ok": true,
+   "bad": []
+  },
+  {
+   "label": "new key: otsType 0 [mutant]",
+   "mutant": "no otsType check",
+   "step": 0,
+   "what": "rotate",
+   "expect": "ok",
+   "got": "ok",
+   "tx_gas": 503544,
+   "frame_gas": [
+    21300,
+    3100,
+    100,
+    56228
+   ],
+   "frame_state_gas": [
+    0,
+    0,
+    0,
+    195840
+   ],
+   "rotated_log": true,
+   "fee": 503544003524808,
+   "ok": true,
+   "bad": []
+  },
+  {
+   "label": "new key: otsType 5",
+   "mutant": null,
+   "step": 0,
+   "what": "rotate",
+   "expect": "reverted",
+   "got": "reverted",
+   "tx_gas": 307704,
+   "frame_gas": [
+    21300,
+    3100,
+    100,
+    3255
+   ],
+   "frame_state_gas": [
+    0,
+    0,
+    0,
+    0
+   ],
+   "rotated_log": false,
+   "fee": 307704002153928,
+   "ok": true,
+   "bad": []
+  },
+  {
+   "label": "new key: otsType 5 [mutant]",
+   "mutant": "no otsType check",
+   "step": 0,
+   "what": "rotate",
+   "expect": "ok",
+   "got": "ok",
+   "tx_gas": 503544,
+   "frame_gas": [
+    21300,
+    3100,
+    100,
+    56228
+   ],
+   "frame_state_gas": [
+    0,
+    0,
+    0,
+    195840
+   ],
+   "rotated_log": true,
+   "fee": 503544003524808,
+   "ok": true,
+   "bad": []
+  },
+  {
+   "label": "new key: a low byte set",
+   "mutant": null,
+   "step": 0,
+   "what": "rotate",
+   "expect": "reverted",
+   "got": "reverted",
+   "tx_gas": 307704,
+   "frame_gas": [
+    21300,
+    3100,
+    100,
+    3289
+   ],
+   "frame_state_gas": [
+    0,
+    0,
+    0,
+    0
+   ],
+   "rotated_log": false,
+   "fee": 307704002153928,
+   "ok": true,
+   "bad": []
+  },
+  {
+   "label": "new key: a low byte set [mutant]",
+   "mutant": "no low bytes check",
+   "step": 0,
+   "what": "rotate",
+   "expect": "ok",
+   "got": "ok",
+   "tx_gas": 503544,
+   "frame_gas": [
+    21300,
+    3100,
+    100,
+    56246
+   ],
+   "frame_state_gas": [
+    0,
+    0,
+    0,
+    195840
+   ],
+   "rotated_log": true,
+   "fee": 503544003524808,
+   "ok": true,
+   "bad": []
+  },
+  {
+   "label": "new key: zero root",
+   "mutant": null,
+   "step": 0,
+   "what": "rotate",
+   "expect": "reverted",
+   "got": "reverted",
+   "tx_gas": 307704,
+   "frame_gas": [
+    21300,
+    3100,
+    100,
+    3308
+   ],
+   "frame_state_gas": [
+    0,
+    0,
+    0,
+    0
+   ],
+   "rotated_log": false,
+   "fee": 307704002153928,
+   "ok": true,
+   "bad": []
+  },
+  {
+   "label": "new key: zero root [mutant]",
+   "mutant": "no zero root check",
+   "step": 0,
+   "what": "rotate",
+   "expect": "ok",
+   "got": "ok",
+   "tx_gas": 503544,
+   "frame_gas": [
+    21300,
+    3100,
+    100,
+    56261
+   ],
+   "frame_state_gas": [
+    0,
+    0,
+    0,
+    195840
+   ],
+   "rotated_log": true,
+   "fee": 503544003524808,
+   "ok": true,
+   "bad": []
+  },
+  {
+   "label": "new key: the current tree, another root",
+   "mutant": null,
+   "step": 0,
+   "what": "rotate",
+   "expect": "reverted",
+   "got": "reverted",
+   "tx_gas": 307704,
+   "frame_gas": [
+    21300,
+    3100,
+    100,
+    5489
+   ],
+   "frame_state_gas": [
+    0,
+    0,
+    0,
+    0
+   ],
+   "rotated_log": false,
+   "fee": 307704002153928,
+   "ok": true,
+   "bad": []
+  },
+  {
+   "label": "new key: the current tree, another root [mutant]",
+   "mutant": "no current tree check",
+   "step": 0,
+   "what": "rotate",
+   "expect": "ok",
+   "got": "ok",
+   "tx_gas": 503544,
+   "frame_gas": [
+    21300,
+    3100,
+    100,
+    44279
+   ],
+   "frame_state_gas": [
+    0,
+    0,
+    0,
+    195840
+   ],
+   "rotated_log": true,
+   "fee": 503544003524808,
+   "ok": true,
+   "bad": []
+  },
+  {
+   "label": "new key: a retired tree",
+   "mutant": null,
+   "step": 0,
+   "what": "rotate",
+   "expect": "ok",
+   "got": "ok",
+   "tx_gas": 503544,
+   "frame_gas": [
+    21300,
+    3100,
+    100,
+    56280
+   ],
+   "frame_state_gas": [
+    0,
+    0,
+    0,
+    195840
+   ],
+   "rotated_log": true,
+   "fee": 503544003524808,
+   "ok": true,
+   "bad": []
+  },
+  {
+   "label": "new key: a retired tree [mutant]",
+   "mutant": "no retired tree check",
+   "step": 0,
+   "what": "rotate",
+   "expect": "ok",
+   "got": "ok",
+   "tx_gas": 503544,
+   "frame_gas": [
+    21300,
+    3100,
+    100,
+    54120
+   ],
+   "frame_state_gas": [
+    0,
+    0,
+    0,
+    195840
+   ],
+   "rotated_log": true,
+   "fee": 503544003524808,
+   "ok": true,
+   "bad": []
+  },
+  {
+   "label": "new key: a retired tree [mutant]",
+   "mutant": "retired tree not recorded",
+   "step": 0,
+   "what": "rotate",
+   "expect": "ok",
+   "got": "ok",
+   "tx_gas": 405624,
+   "frame_gas": [
+    21300,
+    3100,
+    100,
+    44130
+   ],
+   "frame_state_gas": [
+    0,
+    0,
+    0,
+    97920
+   ],
+   "rotated_log": true,
+   "fee": 405624002839368,
+   "ok": true,
+   "bad": []
+  },
+  {
+   "label": "n0 = 2^64",
+   "mutant": null,
+   "step": 0,
+   "what": "rotate",
+   "expect": "reverted",
+   "got": "reverted",
+   "tx_gas": 307704,
+   "frame_gas": [
+    21300,
+    3100,
+    100,
+    7691
+   ],
+   "frame_state_gas": [
+    0,
+    0,
+    0,
+    0
+   ],
+   "rotated_log": false,
+   "fee": 307704002153928,
+   "ok": true,
+   "bad": []
+  },
+  {
+   "label": "n0 = 2^64 [mutant]",
+   "mutant": "no n0 range check",
+   "step": 0,
+   "what": "rotate",
+   "expect": "ok",
+   "got": "ok",
+   "tx_gas": 503544,
+   "frame_gas": [
+    21300,
+    3100,
+    100,
+    56258
+   ],
+   "frame_state_gas": [
+    0,
+    0,
+    0,
+    195840
+   ],
+   "rotated_log": true,
+   "fee": 503544003524808,
+   "ok": true,
+   "bad": []
+  },
+  {
+   "label": "calldata one byte short",
+   "mutant": null,
+   "step": 0,
+   "what": "rotate",
+   "expect": "reverted",
+   "got": "reverted",
+   "tx_gas": 307640,
+   "frame_gas": [
+    21300,
+    3100,
+    100,
+    3082
+   ],
+   "frame_state_gas": [
+    0,
+    0,
+    0,
+    0
+   ],
+   "rotated_log": false,
+   "fee": 307640002153480,
+   "ok": true,
+   "bad": []
+  },
+  {
+   "label": "calldata one byte long",
+   "mutant": null,
+   "step": 0,
+   "what": "rotate",
+   "expect": "reverted",
+   "got": "reverted",
+   "tx_gas": 307768,
+   "frame_gas": [
+    21300,
+    3100,
+    100,
+    3082
+   ],
+   "frame_state_gas": [
+    0,
+    0,
+    0,
+    0
+   ],
+   "rotated_log": false,
+   "fee": 307768002154376,
+   "ok": true,
+   "bad": []
+  },
+  {
+   "label": "calldata one byte long [mutant]",
+   "mutant": "no length check",
+   "step": 0,
+   "what": "rotate",
+   "expect": "ok",
+   "got": "ok",
+   "tx_gas": 503608,
+   "frame_gas": [
+    21300,
+    3100,
+    100,
+    56259
+   ],
+   "frame_state_gas": [
+    0,
+    0,
+    0,
+    195840
+   ],
+   "rotated_log": true,
+   "fee": 503608003525256,
+   "ok": true,
+   "bad": []
+  },
+  {
+   "label": "another selector",
+   "mutant": null,
+   "step": 0,
+   "what": "rotate",
+   "expect": "reverted",
+   "got": "reverted",
+   "tx_gas": 307704,
+   "frame_gas": [
+    21300,
+    3100,
+    100,
+    3112
+   ],
+   "frame_state_gas": [
+    0,
+    0,
+    0,
+    0
+   ],
+   "rotated_log": false,
+   "fee": 307704002153928,
+   "ok": true,
+   "bad": []
+  },
+  {
+   "label": "another selector [mutant]",
+   "mutant": "no selector check",
+   "step": 0,
+   "what": "rotate",
+   "expect": "ok",
+   "got": "ok",
+   "tx_gas": 503544,
+   "frame_gas": [
+    21300,
+    3100,
+    100,
+    56250
+   ],
+   "frame_state_gas": [
+    0,
+    0,
+    0,
+    195840
+   ],
+   "rotated_log": true,
+   "fee": 503544003524808,
+   "ok": true,
+   "bad": []
+  },
+  {
+   "label": "rotate with value",
+   "mutant": null,
+   "step": 0,
+   "what": "rotate",
+   "expect": "reverted",
+   "got": "reverted",
+   "tx_gas": 307704,
+   "frame_gas": [
+    21300,
+    3100,
+    100,
+    3061
+   ],
+   "frame_state_gas": [
+    0,
+    0,
+    0,
+    0
+   ],
+   "rotated_log": false,
+   "fee": 307704002153928,
+   "ok": true,
+   "bad": []
+  },
+  {
+   "label": "rotate with value [mutant]",
+   "mutant": "no value check",
+   "step": 0,
+   "what": "rotate",
+   "expect": "ok",
+   "got": "ok",
+   "tx_gas": 503544,
+   "frame_gas": [
+    21300,
+    3100,
+    100,
+    56265
+   ],
+   "frame_state_gas": [
+    0,
+    0,
+    0,
+    195840
+   ],
+   "rotated_log": true,
+   "fee": 503544003524808,
+   "ok": true,
+   "bad": []
+  },
+  {
+   "label": "VERIFY frame with data",
+   "mutant": null,
+   "step": 0,
+   "what": "transfer",
+   "expect": "refused",
+   "got": "refused",
+   "error": "[TransactionException.TYPE_6_INVALID_FRAME_EXECUTION] Failed transaction: FrameTransactionExecutionError('VERIFY frame failed')",
+   "ok": true,
+   "bad": []
+  },
+  {
+   "label": "VERIFY frame with data [mutant]",
+   "mutant": "no empty data check",
+   "step": 0,
+   "what": "transfer",
+   "expect": "ok",
+   "got": "ok",
+   "tx_gas": 227271,
+   "frame_gas": [
+    162407,
+    6763,
+    3000
+   ],
+   "frame_state_gas": [
+    0,
+    0,
+    0
+   ],
+   "rotated_log": false,
+   "ok": true,
+   "bad": []
+  },
+  {
+   "label": "a stranger's tree in VERIFY",
+   "mutant": null,
+   "step": 0,
+   "what": "transfer",
+   "expect": "refused",
+   "got": "refused",
+   "error": "[TransactionException.TYPE_6_INVALID_FRAME_EXECUTION] Failed transaction: FrameTransactionExecutionError('VERIFY frame failed')",
+   "ok": true,
+   "bad": []
+  },
+  {
+   "label": "a stranger's tree in VERIFY [mutant]",
+   "mutant": "no claim test in VERIFY",
+   "step": 0,
+   "what": "transfer",
+   "expect": "ok",
+   "got": "ok",
+   "tx_gas": 219249,
+   "frame_gas": [
+    154397,
+    6767,
+    3000
+   ],
+   "frame_state_gas": [
+    0,
+    0,
+    0
+   ],
+   "rotated_log": false,
+   "ok": true,
+   "bad": []
+  },
+  {
+   "label": "a proof for the window n, not n - n0",
+   "mutant": null,
+   "step": 0,
+   "what": "rotate",
+   "expect": "ok",
+   "got": "ok",
+   "tx_gas": 503544,
+   "frame_gas": [
+    21300,
+    3100,
+    100,
+    56280
+   ],
+   "frame_state_gas": [
+    0,
+    0,
+    0,
+    195840
+   ],
+   "rotated_log": true,
+   "fee": 503544003524808,
+   "ok": true,
+   "bad": []
+  },
+  {
+   "label": "a proof for the window n, not n - n0 [mutant]",
+   "mutant": "no n0 in the window",
+   "step": 0,
+   "what": "rotate",
+   "expect": "ok",
+   "got": "ok",
+   "tx_gas": 503544,
+   "frame_gas": [
+    21300,
+    3100,
+    100,
+    56280
+   ],
+   "frame_state_gas": [
+    0,
+    0,
+    0,
+    195840
+   ],
+   "rotated_log": true,
+   "fee": 503544003524808,
+   "ok": true,
+   "bad": []
+  },
+  {
+   "label": "the account as payer for another sender",
+   "mutant": null,
+   "step": 0,
+   "what": "payer for another sender",
+   "expect": "refused",
+   "got": "refused",
+   "error": "[TransactionException.TYPE_6_INVALID_FRAME_EXECUTION] Failed transaction: FrameTransactionExecutionError('VERIFY frame failed')",
+   "ok": true,
+   "bad": []
+  },
+  {
+   "label": "the account as payer for another sender [mutant]",
+   "mutant": "no sender check",
+   "step": 0,
+   "what": "payer for another sender",
+   "expect": "ok",
+   "got": "ok",
+   "tx_gas": 231848,
+   "frame_gas": [
+    158402,
+    3100,
+    100,
+    9655,
+    3000
+   ],
+   "frame_state_gas": [
+    0,
+    0,
+    0,
+    0,
+    0
+   ],
+   "rotated_log": false,
+   "ok": true,
+   "bad": []
+  },
+  {
+   "label": "a corrupt recovery proof",
+   "mutant": null,
+   "step": 0,
+   "what": "rotate",
+   "expect": "refused",
+   "got": "refused",
+   "error": "[TransactionException.TYPE_6_INVALID_FRAME_EXECUTION] Failed transaction: FrameTransactionExecutionError('proof frame claim does not hold')",
+   "ok": true,
+   "bad": []
+  },
+  {
+   "label": "a sponsor sends the rotation [mutant]",
+   "mutant": "only itself can rotate",
+   "step": 0,
+   "what": "rotate",
+   "expect": "reverted",
+   "got": "reverted",
+   "tx_gas": 307704,
+   "frame_gas": [
+    21300,
+    3100,
+    100,
+    3066
+   ],
+   "frame_state_gas": [
+    0,
+    0,
+    0,
+    0
+   ],
+   "rotated_log": false,
+   "fee": 307704002153928,
+   "ok": true,
+   "bad": []
+  },
+  {
+   "label": "plain ETH",
+   "mutant": null,
+   "step": 0,
+   "what": "ETH from an EOA",
+   "expect": "ok",
+   "got": "ok",
+   "tx_gas": 21041,
+   "fee": 21041000147287,
+   "ok": true,
+   "bad": []
+  },
+  {
+   "label": "plain ETH [mutant]",
+   "mutant": "ETH refused",
+   "step": 0,
+   "what": "ETH from an EOA",
+   "expect": "reverted",
+   "got": "reverted",
+   "tx_gas": 21043,
+   "fee": 21043000147301,
+   "ok": true,
+   "bad": []
+  },
+  {
+   "label": "deployed, then used",
+   "mutant": null,
+   "step": 0,
+   "what": "deploy",
+   "expect": "ok",
+   "got": "ok",
+   "tx_gas": 1513049,
+   "fee": 1513049010591343,
+   "ok": true,
+   "bad": []
+  },
+  {
+   "label": "deployment refused: no LMS verifier",
+   "mutant": null,
+   "step": 0,
+   "what": "deploy",
+   "expect": "reverted",
+   "got": "reverted",
+   "tx_gas": 90880,
+   "fee": 90880000636160,
+   "ok": true,
+   "bad": []
+  },
+  {
+   "label": "deployment refused: lmsType 4",
+   "mutant": null,
+   "step": 0,
+   "what": "deploy",
+   "expect": "reverted",
+   "got": "reverted",
+   "tx_gas": 90880,
+   "fee": 90880000636160,
+   "ok": true,
+   "bad": []
+  },
+  {
+   "label": "deployment refused: zero root",
+   "mutant": null,
+   "step": 0,
+   "what": "deploy",
+   "expect": "reverted",
+   "got": "reverted",
+   "tx_gas": 90880,
+   "fee": 90880000636160,
+   "ok": true,
+   "bad": []
+  },
+  {
+   "label": "deployment refused: no recovery verifier",
+   "mutant": null,
+   "step": 0,
+   "what": "deploy",
+   "expect": "reverted",
+   "got": "reverted",
+   "tx_gas": 90880,
+   "fee": 90880000636160,
+   "ok": true,
+   "bad": []
+  },
+  {
+   "label": "deployment refused: recovery k = 65",
+   "mutant": null,
+   "step": 0,
+   "what": "deploy",
+   "expect": "reverted",
+   "got": "reverted",
+   "tx_gas": 90880,
+   "fee": 90880000636160,
+   "ok": true,
+   "bad": []
+  },
+  {
+   "label": "deployment refused: zero recovery key",
+   "mutant": null,
+   "step": 0,
+   "what": "deploy",
+   "expect": "reverted",
+   "got": "reverted",
+   "tx_gas": 90880,
+   "fee": 90880000636160,
+   "ok": true,
+   "bad": []
+  },
+  {
+   "label": "deployment refused: one word short",
+   "mutant": null,
+   "step": 0,
+   "what": "deploy",
+   "expect": "reverted",
+   "got": "reverted",
+   "tx_gas": 88832,
+   "fee": 88832000621824,
+   "ok": true,
+   "bad": []
+  },
+  {
+   "label": "transfer",
+   "mutant": null,
+   "step": 1,
+   "what": "transfer, next window",
+   "expect": "ok",
+   "got": "ok",
+   "tx_gas": 219260,
+   "frame_gas": [
+    154397,
+    6778,
+    3000
+   ],
+   "frame_state_gas": [
+    0,
+    0,
+    0
+   ],
+   "rotated_log": false,
+   "ok": true,
+   "bad": []
+  },
+  {
+   "label": "rotation sent by a sponsor, then the new key from window 0",
+   "mutant": null,
+   "step": 1,
+   "what": "transfer, old key",
+   "expect": "refused",
+   "got": "refused",
+   "error": "[TransactionException.TYPE_6_INVALID_FRAME_EXECUTION] Failed transaction: FrameTransactionExecutionError('VERIFY frame failed')",
+   "ok": true,
+   "bad": []
+  },
+  {
+   "label": "theft: the thief takes nonces after the rotation is signed",
+   "mutant": null,
+   "step": 1,
+   "what": "thief's transfer",
+   "expect": "ok",
+   "got": "ok",
+   "tx_gas": 223265,
+   "frame_gas": [
+    158402,
+    6778,
+    3000
+   ],
+   "frame_state_gas": [
+    0,
+    0,
+    0
+   ],
+   "rotated_log": false,
+   "ok": true,
+   "bad": []
+  },
+  {
+   "label": "drained account: rotation by a sponsor",
+   "mutant": null,
+   "step": 1,
+   "what": "ETH from an EOA",
+   "expect": "ok",
+   "got": "ok",
+   "tx_gas": 21041,
+   "fee": 21041000147287,
+   "ok": true,
+   "bad": []
+  },
+  {
+   "label": "rotation sent by the account itself",
+   "mutant": null,
+   "step": 1,
+   "what": "transfer, new key at window 1",
+   "expect": "ok",
+   "got": "ok",
+   "tx_gas": 227270,
+   "frame_gas": [
+    162407,
+    6778,
+    3000
+   ],
+   "frame_state_gas": [
+    0,
+    0,
+    0
+   ],
+   "rotated_log": false,
+   "ok": true,
+   "bad": []
+  },
+  {
+   "label": "n0 one too high: locked, then a second recovery with a lower n0",
+   "mutant": null,
+   "step": 1,
+   "what": "transfer, nonce below n0",
+   "expect": "refused",
+   "got": "refused",
+   "error": "[TransactionException.TYPE_6_INVALID_FRAME_EXECUTION] Failed transaction: FrameTransactionExecutionError('VERIFY frame failed')",
+   "ok": true,
+   "bad": []
+  },
+  {
+   "label": "three trees in turn",
+   "mutant": null,
+   "step": 1,
+   "what": "transfer",
+   "expect": "ok",
+   "got": "ok",
+   "tx_gas": 223253,
+   "frame_gas": [
+    158402,
+    6778,
+    3000
+   ],
+   "frame_state_gas": [
+    0,
+    0,
+    0
+   ],
+   "rotated_log": false,
+   "ok": true,
+   "bad": []
+  },
+  {
+   "label": "a second signature over the same tree, after the first landed",
+   "mutant": null,
+   "step": 1,
+   "what": "the second signature",
+   "expect": "reverted",
+   "got": "reverted",
+   "tx_gas": 307704,
+   "frame_gas": [
+    21300,
+    3100,
+    100,
+    8149
+   ],
+   "frame_state_gas": [
+    0,
+    0,
+    0,
+    0
+   ],
+   "rotated_log": false,
+   "fee": 307704002153928,
+   "ok": true,
+   "bad": []
+  },
+  {
+   "label": "a second signature over the same tree, after the first landed [mutant]",
+   "mutant": "no slot 0 in the digest",
+   "step": 1,
+   "what": "the second signature",
+   "expect": "ok",
+   "got": "ok",
+   "tx_gas": 405624,
+   "frame_gas": [
+    21300,
+    3100,
+    100,
+    46276
+   ],
+   "frame_state_gas": [
+    0,
+    0,
+    0,
+    97920
+   ],
+   "rotated_log": true,
+   "fee": 405624002839368,
+   "ok": true,
+   "bad": []
+  },
+  {
+   "label": "the same signature twice",
+   "mutant": null,
+   "step": 1,
+   "what": "the same signature",
+   "expect": "reverted",
+   "got": "reverted",
+   "tx_gas": 307704,
+   "frame_gas": [
+    21300,
+    3100,
+    100,
+    5489
+   ],
+   "frame_state_gas": [
+    0,
+    0,
+    0,
+    0
+   ],
+   "rotated_log": false,
+   "fee": 307704002153928,
+   "ok": true,
+   "bad": []
+  },
+  {
+   "label": "new key: a retired tree",
+   "mutant": null,
+   "step": 1,
+   "what": "back to the retired tree",
+   "expect": "reverted",
+   "got": "reverted",
+   "tx_gas": 307704,
+   "frame_gas": [
+    21300,
+    3100,
+    100,
+    7669
+   ],
+   "frame_state_gas": [
+    0,
+    0,
+    0,
+    0
+   ],
+   "rotated_log": false,
+   "fee": 307704002153928,
+   "ok": true,
+   "bad": []
+  },
+  {
+   "label": "new key: a retired tree [mutant]",
+   "mutant": "no retired tree check",
+   "step": 1,
+   "what": "back to the retired tree",
+   "expect": "ok",
+   "got": "ok",
+   "tx_gas": 405624,
+   "frame_gas": [
+    21300,
+    3100,
+    100,
+    44120
+   ],
+   "frame_state_gas": [
+    0,
+    0,
+    0,
+    97920
+   ],
+   "rotated_log": true,
+   "fee": 405624002839368,
+   "ok": true,
+   "bad": []
+  },
+  {
+   "label": "new key: a retired tree [mutant]",
+   "mutant": "retired tree not recorded",
+   "step": 1,
+   "what": "back to the retired tree",
+   "expect": "ok",
+   "got": "ok",
+   "tx_gas": 307704,
+   "frame_gas": [
+    21300,
+    3100,
+    100,
+    34130
+   ],
+   "frame_state_gas": [
+    0,
+    0,
+    0,
+    0
+   ],
+   "rotated_log": true,
+   "fee": 307704002153928,
+   "ok": true,
+   "bad": []
+  },
+  {
+   "label": "a proof for the window n, not n - n0",
+   "mutant": null,
+   "step": 1,
+   "what": "transfer, window n instead of n - n0",
+   "expect": "refused",
+   "got": "refused",
+   "error": "[TransactionException.TYPE_6_INVALID_FRAME_EXECUTION] Failed transaction: FrameTransactionExecutionError('VERIFY frame failed')",
+   "ok": true,
+   "bad": []
+  },
+  {
+   "label": "a proof for the window n, not n - n0 [mutant]",
+   "mutant": "no n0 in the window",
+   "step": 1,
+   "what": "transfer, window n instead of n - n0",
+   "expect": "ok",
+   "got": "ok",
+   "tx_gas": 223256,
+   "frame_gas": [
+    158402,
+    6769,
+    3000
+   ],
+   "frame_state_gas": [
+    0,
+    0,
+    0
+   ],
+   "rotated_log": false,
+   "ok": true,
+   "bad": []
+  },
+  {
+   "label": "plain ETH",
+   "mutant": null,
+   "step": 1,
+   "what": "ETH from a contract, 2,300 gas",
+   "expect": "ok",
+   "got": "ok",
+   "tx_gas": 33238,
+   "fee": 33238000232666,
+   "ok": true,
+   "bad": []
+  },
+  {
+   "label": "deployed, then used",
+   "mutant": null,
+   "step": 1,
+   "what": "transfer",
+   "expect": "ok",
+   "got": "ok",
+   "tx_gas": 235280,
+   "frame_gas": [
+    170417,
+    6778,
+    3000
+   ],
+   "frame_state_gas": [
+    0,
+    0,
+    0
+   ],
+   "rotated_log": false,
+   "ok": true,
+   "bad": []
+  },
+  {
+   "label": "rotation sent by a sponsor, then the new key from window 0",
+   "mutant": null,
+   "step": 2,
+   "what": "transfer",
+   "expect": "ok",
+   "got": "ok",
+   "tx_gas": 239273,
+   "frame_gas": [
+    174422,
+    6778,
+    3000
+   ],
+   "frame_state_gas": [
+    0,
+    0,
+    0
+   ],
+   "rotated_log": false,
+   "ok": true,
+   "bad": []
+  },
+  {
+   "label": "theft: the thief takes nonces after the rotation is signed",
+   "mutant": null,
+   "step": 2,
+   "what": "thief's transfer",
+   "expect": "ok",
+   "got": "ok",
+   "tx_gas": 235280,
+   "frame_gas": [
+    170417,
+    6778,
+    3000
+   ],
+   "frame_state_gas": [
+    0,
+    0,
+    0
+   ],
+   "rotated_log": false,
+   "ok": true,
+   "bad": []
+  },
+  {
+   "label": "drained account: rotation by a sponsor",
+   "mutant": null,
+   "step": 2,
+   "what": "transfer",
+   "expect": "ok",
+   "got": "ok",
+   "tx_gas": 243278,
+   "frame_gas": [
+    178427,
+    6778,
+    3000
+   ],
+   "frame_state_gas": [
+    0,
+    0,
+    0
+   ],
+   "rotated_log": false,
+   "ok": true,
+   "bad": []
+  },
+  {
+   "label": "n0 one too high: locked, then a second recovery with a lower n0",
+   "mutant": null,
+   "step": 2,
+   "what": "rotate",
+   "expect": "ok",
+   "got": "ok",
+   "tx_gas": 405624,
+   "frame_gas": [
+    21300,
+    3100,
+    100,
+    56280
+   ],
+   "frame_state_gas": [
+    0,
+    0,
+    0,
+    97920
+   ],
+   "rotated_log": true,
+   "fee": 405624002839368,
+   "ok": true,
+   "bad": []
+  },
+  {
+   "label": "three trees in turn",
+   "mutant": null,
+   "step": 2,
+   "what": "rotate",
+   "expect": "ok",
+   "got": "ok",
+   "tx_gas": 405624,
+   "frame_gas": [
+    21300,
+    3100,
+    100,
+    56280
+   ],
+   "frame_state_gas": [
+    0,
+    0,
+    0,
+    97920
+   ],
+   "rotated_log": true,
+   "fee": 405624002839368,
+   "ok": true,
+   "bad": []
+  },
+  {
+   "label": "plain ETH",
+   "mutant": null,
+   "step": 2,
+   "what": "ETH from a SENDER frame",
+   "expect": "ok",
+   "got": "ok",
+   "tx_gas": 24234,
+   "frame_gas": [
+    3100,
+    100,
+    3041
+   ],
+   "frame_state_gas": [
+    0,
+    0,
+    0
+   ],
+   "rotated_log": false,
+   "fee": 24234000169638,
+   "ok": true,
+   "bad": []
+  },
+  {
+   "label": "deployed, then used",
+   "mutant": null,
+   "step": 2,
+   "what": "rotate",
+   "expect": "ok",
+   "got": "ok",
+   "tx_gas": 503544,
+   "frame_gas": [
+    21300,
+    3100,
+    100,
+    56280
+   ],
+   "frame_state_gas": [
+    0,
+    0,
+    0,
+    195840
+   ],
+   "rotated_log": true,
+   "fee": 503544003524808,
+   "ok": true,
+   "bad": []
+  },
+  {
+   "label": "theft: the thief takes nonces after the rotation is signed",
+   "mutant": null,
+   "step": 3,
+   "what": "rotate",
+   "expect": "ok",
+   "got": "ok",
+   "tx_gas": 503544,
+   "frame_gas": [
+    21300,
+    3100,
+    100,
+    56280
+   ],
+   "frame_state_gas": [
+    0,
+    0,
+    0,
+    195840
+   ],
+   "rotated_log": true,
+   "fee": 503544003524808,
+   "ok": true,
+   "bad": []
+  },
+  {
+   "label": "n0 one too high: locked, then a second recovery with a lower n0",
+   "mutant": null,
+   "step": 3,
+   "what": "transfer",
+   "expect": "ok",
+   "got": "ok",
+   "tx_gas": 223253,
+   "frame_gas": [
+    158402,
+    6778,
+    3000
+   ],
+   "frame_state_gas": [
+    0,
+    0,
+    0
+   ],
+   "rotated_log": false,
+   "ok": true,
+   "bad": []
+  },
+  {
+   "label": "three trees in turn",
+   "mutant": null,
+   "step": 3,
+   "what": "transfer, retired key",
+   "expect": "refused",
+   "got": "refused",
+   "error": "[TransactionException.TYPE_6_INVALID_FRAME_EXECUTION] Failed transaction: FrameTransactionExecutionError('VERIFY frame failed')",
+   "ok": true,
+   "bad": []
+  },
+  {
+   "label": "plain ETH",
+   "mutant": null,
+   "step": 3,
+   "what": "unknown call",
+   "expect": "reverted",
+   "got": "reverted",
+   "tx_gas": 15098,
+   "fee": 15098000105686,
+   "ok": true,
+   "bad": []
+  },
+  {
+   "label": "deployed, then used",
+   "mutant": null,
+   "step": 3,
+   "what": "transfer, old key",
+   "expect": "refused",
+   "got": "refused",
+   "error": "[TransactionException.TYPE_6_INVALID_FRAME_EXECUTION] Failed transaction: FrameTransactionExecutionError('VERIFY frame failed')",
+   "ok": true,
+   "bad": []
+  },
+  {
+   "label": "theft: the thief takes nonces after the rotation is signed",
+   "mutant": null,
+   "step": 4,
+   "what": "thief's transfer",
+   "expect": "refused",
+   "got": "refused",
+   "error": "[TransactionException.TYPE_6_INVALID_FRAME_EXECUTION] Failed transaction: FrameTransactionExecutionError('VERIFY frame failed')",
+   "ok": true,
+   "bad": []
+  },
+  {
+   "label": "three trees in turn",
+   "mutant": null,
+   "step": 4,
+   "what": "transfer",
+   "expect": "ok",
+   "got": "ok",
+   "tx_gas": 227258,
+   "frame_gas": [
+    162407,
+    6778,
+    3000
+   ],
+   "frame_state_gas": [
+    0,
+    0,
+    0
+   ],
+   "rotated_log": false,
+   "ok": true,
+   "bad": []
+  },
+  {
+   "label": "plain ETH",
+   "mutant": null,
+   "step": 4,
+   "what": "rotate outside a frame transaction",
+   "expect": "reverted",
+   "got": "reverted",
+   "tx_gas": 200000,
+   "fee": 200000001400000,
+   "ok": true,
+   "bad": []
+  },
+  {
+   "label": "deployed, then used",
+   "mutant": null,
+   "step": 4,
+   "what": "transfer",
+   "expect": "ok",
+   "got": "ok",
+   "tx_gas": 227258,
+   "frame_gas": [
+    162407,
+    6778,
+    3000
+   ],
+   "frame_state_gas": [
+    0,
+    0,
+    0
+   ],
+   "rotated_log": false,
+   "ok": true,
+   "bad": []
+  },
+  {
+   "label": "theft: the thief takes nonces after the rotation is signed",
+   "mutant": null,
+   "step": 5,
+   "what": "transfer, new key at window 3",
+   "expect": "ok",
+   "got": "ok",
+   "tx_gas": 219260,
+   "frame_gas": [
+    154397,
+    6778,
+    3000
+   ],
+   "frame_state_gas": [
+    0,
+    0,
+    0
+   ],
+   "rotated_log": false,
+   "ok": true,
+   "bad": []
+  }
+ ]
+}

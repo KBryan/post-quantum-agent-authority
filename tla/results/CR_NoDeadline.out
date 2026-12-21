@@ -1,0 +1,94 @@
+TLC2 Version 2026.12.06.191047 (rev: 5073dc5)
+Running breadth-first search Model-Checking with fp 31 and seed -4308088863733463191 with 2 workers on 15 cores with 2731MB heap and 64MB offheap memory [pid: 28031] (Mac OS X 26.6.2 aarch64, Homebrew 17.0.21.1 64bit, MSBDiskFPSet, DiskStateQueue).
+Parsing file /Users/archimedes/Documents/GitHub/post-quantum-agent-authority/tla/ClaimRotation.tla
+Parsing file /private/var/folders/j2/1d889q1n46x2bn9n3htbj15m0000gn/T/tlc-18225074660569552270/Naturals.tla (jar:file:/Users/archimedes/Documents/GitHub/post-quantum-agent-authority/tla/tla2tools.jar!/tla2sany/StandardModules/Naturals.tla)
+Parsing file /private/var/folders/j2/1d889q1n46x2bn9n3htbj15m0000gn/T/tlc-18225074660569552270/Sequences.tla (jar:file:/Users/archimedes/Documents/GitHub/post-quantum-agent-authority/tla/tla2tools.jar!/tla2sany/StandardModules/Sequences.tla)
+Parsing file /private/var/folders/j2/1d889q1n46x2bn9n3htbj15m0000gn/T/tlc-18225074660569552270/FiniteSets.tla (jar:file:/Users/archimedes/Documents/GitHub/post-quantum-agent-authority/tla/tla2tools.jar!/tla2sany/StandardModules/FiniteSets.tla)
+Semantic processing of module Naturals
+Semantic processing of module Sequences
+Semantic processing of module FiniteSets
+Semantic processing of module ClaimRotation
+Linting of module ClaimRotation
+Starting... (2026-12-21 17:22:13)
+Computing initial states...
+Finished computing initial states: 1 distinct state generated at 2026-12-21 17:22:13.
+Error: Invariant NoDiscarded is violated.
+Error: The behavior up to this point is:
+State 1: <Initial predicate>
+/\ final = 0
+/\ reorgs = 0
+/\ dropped = {}
+/\ time = 0
+/\ chain = <<>>
+/\ sigs = <<>>
+/\ nonce = 0
+
+State 2: <Sign(2,0) line 52, col 5 to line 57, col 54 of module ClaimRotation>
+/\ final = 0
+/\ reorgs = 0
+/\ dropped = {}
+/\ time = 0
+/\ chain = <<>>
+/\ sigs = <<[new |-> 2, n0 |-> 0, base |-> 1, deadline |-> 1]>>
+/\ nonce = 0
+
+State 3: <Tick line 76, col 9 to line 76, col 102 of module ClaimRotation>
+/\ final = 0
+/\ reorgs = 0
+/\ dropped = {}
+/\ time = 1
+/\ chain = <<>>
+/\ sigs = <<[new |-> 2, n0 |-> 0, base |-> 1, deadline |-> 1]>>
+/\ nonce = 0
+
+State 4: <Tick line 76, col 9 to line 76, col 102 of module ClaimRotation>
+/\ final = 0
+/\ reorgs = 0
+/\ dropped = {}
+/\ time = 2
+/\ chain = <<>>
+/\ sigs = <<[new |-> 2, n0 |-> 0, base |-> 1, deadline |-> 1]>>
+/\ nonce = 0
+
+State 5: <Finalize line 77, col 13 to line 77, col 105 of module ClaimRotation>
+/\ final = 1
+/\ reorgs = 0
+/\ dropped = {}
+/\ time = 2
+/\ chain = <<>>
+/\ sigs = <<[new |-> 2, n0 |-> 0, base |-> 1, deadline |-> 1]>>
+/\ nonce = 0
+
+State 6: <Finalize line 77, col 13 to line 77, col 105 of module ClaimRotation>
+/\ final = 2
+/\ reorgs = 0
+/\ dropped = {}
+/\ time = 2
+/\ chain = <<>>
+/\ sigs = <<[new |-> 2, n0 |-> 0, base |-> 1, deadline |-> 1]>>
+/\ nonce = 0
+
+State 7: <Sign(2,0) line 52, col 5 to line 57, col 54 of module ClaimRotation>
+/\ final = 2
+/\ reorgs = 0
+/\ dropped = {1}
+/\ time = 2
+/\ chain = <<>>
+/\ sigs = << [new |-> 2, n0 |-> 0, base |-> 1, deadline |-> 1],
+   [new |-> 2, n0 |-> 0, base |-> 1, deadline |-> 3] >>
+/\ nonce = 0
+
+State 8: <Next line 86, col 12 to line 86, col 46 of module ClaimRotation>
+/\ final = 2
+/\ reorgs = 0
+/\ dropped = {1}
+/\ time = 2
+/\ chain = <<[new |-> 2, n0 |-> 0, at |-> 2, id |-> 1]>>
+/\ sigs = << [new |-> 2, n0 |-> 0, base |-> 1, deadline |-> 1],
+   [new |-> 2, n0 |-> 0, base |-> 1, deadline |-> 3] >>
+/\ nonce = 0
+
+6964 states generated, 3917 distinct states found, 2372 states left on queue.
+The depth of the complete state graph search is 8.
+Finished in 00s at (2026-12-21 17:22:14)
+exit=12 wall=1s
