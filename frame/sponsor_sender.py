@@ -82,7 +82,7 @@ class Signer:
             sk = py_lean_pq.SphincsSecretKey.from_seed(tag.encode().ljust(32, b"\0"))
             self.verifier, self.limit, self.pk = pf.LEAN, LEAN_LIMIT, sk.public_key if profile.geth else b""
             self.key = txid.keccak(sk.public_key) if profile.geth else sk.public_key
-            self.size, self._sign = len(self.pk) + pf.SIG, lambda h: self.pk + sk.sign(h + bytes(4))
+            self.size, self._sign = len(self.pk) + pf.SIG_E03316DF, lambda h: self.pk + sk.sign(h + bytes(4))
         else:
             k = rf.Secp(tag)
             self.address, self.verifier, self.limit, self.size = k.address, pf.SECP, SECP_LIMIT, 65

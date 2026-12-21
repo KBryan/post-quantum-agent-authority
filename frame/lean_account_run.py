@@ -22,6 +22,7 @@ ROOT = pathlib.Path(__file__).resolve().parent
 sys.path.insert(0, str(ROOT))
 import build as yul  # noqa: E402
 import lean_account as la  # noqa: E402
+import lean_wide  # noqa: E402
 import nethermind_claim_z as nz  # noqa: E402
 import nethermind_proof_floor as pf  # noqa: E402
 import rules  # noqa: E402
@@ -72,25 +73,17 @@ MUTANTS = {
 }
 
 
-# PQAA_RULES=1d62dd5e: leanSPHINCS takes a 40-byte key and only 40-byte messages, so a 40-byte key gets a 40-byte claim
-# msg (a zero msg is then the wide signature hash; the rotation digest is padded with 8 zero bytes). Every other key
-# keeps a 32-byte msg. A mutant's text is patched the same way, so it keeps its meaning. No ABI or storage change.
-# frame/wide_msg_eels.py runs it on EELS (c1f411a6, which already resolves a zero 40-byte msg to the wide hash).
-WIDE_MSG = [
-    ("mstore8(0x101, 32)", "let m := add(32, mul(8, eq(k, 40))) // a 40-byte key signs 40-byte messages\n"
-                           "            mstore8(0x101, m)"),
-    ("mstore(add(0x102, k), msg) // over key1's zero padding",
-     "mstore(add(0x122, k), 0) // the last 8 bytes of a 40-byte msg\n            mstore(add(0x102, k), msg) // over key1's zero padding"),
-    ("add(34, k)", "add(add(2, k), m)"),
-]
+# PQAA_RULES=1d62dd5e: the account change for 40-byte leanSPHINCS messages (lean_wide.py).
+WIDE_MSG = lean_wide.PATCHES
+
+
+def is_wide(wide):
+    return rules.D1 if wide is None else wide
 
 
 def runtime(mutant=None, geth=False, wide=None):
-    patches = WIDE_MSG if (rules.D1 if wide is None else wide) else []
-    body = BODY
-    for a, b in patches:
-        assert body.count(a) == 1, a
-        body = body.replace(a, b)
+    patches = WIDE_MSG if is_wide(wide) else []
+    body = lean_wide.apply(BODY) if patches else BODY
     for a, b in MUTANTS[mutant] if mutant else []:
         for x, y in patches:
             a, b = a.replace(x, y), b.replace(x, y)
@@ -99,6 +92,10 @@ def runtime(mutant=None, geth=False, wide=None):
     src = ((ROOT / "yul" / "PqaaLeanAccountGeth.yul").read_text() if geth else
            'object "R" { code {' + WRAPPER.split('object "runtime" {\n        code {')[1].rsplit("}", 1)[0])
     return bytes.fromhex(yul.compile_yul(str(yul.DEFAULT_SOLC), src.replace("//@include lean_account.yul", body)))
+
+
+def init_name(wide=None):
+    return "PqaaLeanAccountWide.hex" if is_wide(wide) else "PqaaLeanAccount.hex"
 
 
 class World:
@@ -122,7 +119,7 @@ class World:
 
 class Case:
     def __init__(self, w, label, mutant, op, balance, deployed):
-        self.w, self.i, self.txs, self.epoch, self.nonce = w, len(w.out), [], 1, ACCOUNT_NONCE
+        self.w, self.i, self.txs, self.epoch, self.nonce, self.op = w, len(w.out), [], 1, ACCOUNT_NONCE, op
         self.account = (0x9FE0 << 144 | self.i + 1).to_bytes(20, "big")
         self.sponsors = [ss.Signer("secp256k1", f"pqaa-lean-sponsor-{self.i}-{j}", w.p) for j in range(2)]
         self.sponsor_nonce = [0, 0]
@@ -213,11 +210,11 @@ class Case:
         self.account = txid.keccak(txid.rlp([s.address, 0]))[12:]
         self.rec["account"] = "0x" + self.account.hex()
         t = Transaction(ty=2, chain_id=pf.CHAIN_ID, nonce=0, to=None, value=value, gas_limit=8_000_000,
-                        data=bytes.fromhex((ROOT / "out" / "PqaaLeanAccount.hex").read_text().strip()) + ctor,
+                        data=bytes.fromhex((ROOT / "out" / init_name(self.w.wide)).read_text().strip()) + ctor,
                         max_fee_per_gas=10**11, max_priority_fee_per_gas=10**9,
                         sender=EOA(key=rf.Secp(f"pqaa-lean-sponsor-{self.i}-0").d))
         if expect == "ok":
-            self.slots = la.slots(self.w.k1.verifier, self.w.k1.key, 1)
+            self.slots = la.slots(self.op.verifier, self.op.key, 1)  # the constructor's operational key
         self.nonce = 1
         self._add("deploy", bytes(t.rlp()), expect, received=value if expect == "ok" else 0, sponsor=0, check_code=expect == "ok")
         self.sponsor_nonce[0] += 1

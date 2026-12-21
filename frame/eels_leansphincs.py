@@ -17,11 +17,20 @@ declared), to see what it is charged. Each transaction also records the RLP leng
 so the floor `12,000 + 64 x sum(len(rlp(frame)))` can be checked against the receipt.
 
 Writes DIR/eels-leansphincs.csv. Nothing else.
+
+There is no PQAA_RULES=1d62dd5e mode: this drives EELS's own leanSPHINCS test key and frame builder, which make the
+2a8d5a46 transaction, and no EELS implements lean-sphincs 27c690a. The same cases at 1d62dd5e, with 27c690a
+signatures and 23,500 gas, are in nethermind_proof_floor.py under PQAA_RULES=1d62dd5e.
 """
 
 import argparse
 import csv
+import os
 import pathlib
+import sys
+
+if os.environ.get("PQAA_RULES", "") not in ("", "c1f411a6", "d2bd6d42"):
+    sys.exit("eels_leansphincs.py makes 2a8d5a46 transactions: for PQAA_RULES=1d62dd5e use nethermind_proof_floor.py")
 
 from ethereum_rlp import rlp
 from execution_testing import (

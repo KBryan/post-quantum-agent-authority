@@ -22,7 +22,7 @@ between cannot swap the key unnoticed.
 ## 2. What it checks before it signs
 
 - **It never signs a hash it is handed.** It builds `Drot` from the account, chain, epoch, new key and deadline.
-- **The account:** its code is `PqaaLeanAccount`, and its recovery key is this one.
+- **The account:** its code is `PqaaLeanAccount` for the store's leanSPHINCS revision (§7), and its recovery key is this one.
 - **The state:** at most an hour old by this computer's clock, and the account's last change is in a final block.
 - **The new key:** well formed, shown to work, not the recovery key, not the key already in use.
 - **The deadline:** 24 hours from now by default, 7 days at most.
@@ -84,9 +84,11 @@ other's rotations either.
 
 ## 6. Tests
 
-- **Rust** (`rust/tests/lean_recovery.rs`, in CI): 15 tests with a toy scheme. They cover `Drot` against nine of the account's ten vectors
-  (the tenth has a deadline above 2^64, which this signer cannot make), each refusal, power loss at every file operation, every order in
-  which the signatures of two replacements can land, and the command line.
+- **Rust** (`rust/tests/lean_recovery.rs`, in CI): 33 tests with a toy scheme. One covers `Drot` against nine of the account's ten
+  vectors (the tenth has a deadline above 2^64, which this signer cannot make). The other 16 run once for each leanSPHINCS revision
+  (§7): each refusal, power loss at every file operation, every order in which the signatures of two replacements can land, the
+  command line, and that a store refuses the other revision's account and keeps its own revision. Until 2026-12-21 there were 15,
+  for `e03316df` only.
 - **Weakened versions:** 29, each with one check removed or altered. The tests failed for 28. The other reuses signatures that expire before
   the ones they must outlast. Signatures that cover every epoch were made after those, with a deadline no earlier, so the case does not
   arise; the check stays. These runs were not kept.
@@ -102,7 +104,35 @@ other's rotations either.
   Control: with the head passed off as the final block (`--final-tag latest`), the signer went on to sign where it must refuse, and
   `--replace` signed one epoch instead of two. Results: `frame/results/lean-signer/signer-e2e-finality.json` (the run on the older chain).
 
+- **Offline, with real leanSPHINCS test keys** (`frame/lean_signer_offline.py`, 2026-12-21): `pqaa-lean` makes the stores, proves the
+  new key and signs the rotation of `lean_signer_e2e.py`'s account, from a state built from that account's code and slots, with no
+  node. `e03316df` (`PQAA_RULES=c1f411a6`): 4/4. The claim is 36 || 32 || key || `Drot`, and py_lean_pq verifies the
+  5,646-byte signature. `27c690a` (`PQAA_RULES=1d62dd5e`): 6/6. The claim is 40 || 40 || key || `Drot` || 8 zero bytes; the
+  upstream 27c690a code, with its own Keccak, verifies the 6,772-byte signature over it and not over the unpadded digest; and
+  #12845's reference (`treehash_builder.verify_tx`) accepts the rotation transaction. Results: `results/lean-signer-offline/`.
+
 **Not covered:** a chain that stops finalising. The final block then falls behind, and `lean_state.py` must read state that old;
 `lean_state.py` stops if the node cannot answer, so nothing is signed; a node that has pruned that state was not tried. One
 beacon node is not a network: reorgs and missed slots did not happen in these runs. The check signature of a secp256k1 or contract-verifier key is not supported: such a key needs
-`--unchecked-new-key`.
+`--unchecked-new-key`. No node runs `27c690a`, so a 27c690a store has signed nothing a chain has executed.
+
+## 7. leanSPHINCS revisions
+
+A store records the leanSPHINCS revision of its key (`leanSphincs` in `lean-key.json`), chosen by `pqaa-lean init --lean-sphincs`:
+
+| | `e03316df` (default) | `27c690a` |
+|---|---|---|
+| Pinned by | EIP-8141 `2a8d5a46` to `c1f411a6` | master `9d3f9505` (EIPs #12932); #12845 @ `1d62dd5e` |
+| Public key | 36 bytes | 40 bytes |
+| Claim `msg`, what the key signs | 32 bytes (the verifier appends 4 zero bytes) | 40 bytes: `Drot` and 8 zero bytes |
+| Signature | 5,646 bytes | 6,772 bytes |
+| Limit per key (standard profile) | 340,000 signatures | 130,687 signing requests |
+| Account runtime it accepts | `frame/out/PqaaLeanAccount.hex`: 533 bytes | `frame/out/PqaaLeanAccountWide.hex`: 571 bytes (`frame/lean_wide.py`) |
+
+Everything follows from the store's revision: the key length at `init` and when the store is opened, the limit, the account code it
+accepts, the new key's length if it is a leanSPHINCS key, the message signed and checked, and the claim printed. A store written before
+revisions were recorded has no `leanSphincs` and is `e03316df`. An older `pqaa-lean` refuses a store that has the field.
+
+`Drot` is the same under both: the account pads it, the signer pads it the same way, and `rust/tests/lean_recovery.rs` checks `Drot`
+against the account's vectors once. The default stays `e03316df` because that is what the running clients implement.
+

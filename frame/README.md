@@ -325,7 +325,8 @@ Report: `docs/phase9-report.md`. All of these run without changing the files abo
   #12845 @ `1d62dd5e` (the same vectors, plus its mixed-signatures vector). Results: `results/identity-1d62dd5e/`.
   The devnet: `devnet/treehash/`. `PQAA_RULES=1d62dd5e` (`rules.py`) builds for that head, with leanSPHINCS of
   lean-sphincs 27c690a (`leansphincs_27c690a.py`, vendored signer in `upstream/lean-sphincs-27c690a/`) and the account's
-  40-byte claim msg (`lean_account_run.WIDE_MSG`, run on EELS by `wide_msg_eels.py`, results `results/wide-msg-eels/`).
+  40-byte claim msg (`lean_wide.py`, run on EELS by `wide_msg_eels.py`, results `results/wide-msg-eels/`; `build.py` writes
+  its init code to `out/PqaaLeanAccountWide.hex`).
   `treehash_builder.py` builds, checks and sends `PqaaLeanAccount` transactions for the devnet. Results:
   `results/treehash-builder-1d62dd5e/`. It replaced `c3fefb29_builder.py` (`results/c3fefb29-builder/`, now stale).
   `--profile RLP-M2` checks master @ `c1f411a6`; `--controls` breaks its rules one at a time. Results:
@@ -347,6 +348,8 @@ Report: `docs/phase9-report.md`. All of these run without changing the files abo
 - **`lean_signer_e2e.py`**: that account with its recovery signer, rust `pqaa-lean`, on Nethermind. `lean_state.py` fetches the
   state it needs; `lean_test_signer.py` signs with test keys. With `--final-tag finalized` it runs on `devnet/finality/run.sh`, a
   chain that finalises, and waits for the rotations to become final. Results: `results/lean-signer/`; `docs/lean-recovery-signer.md`.
+  Under `PQAA_RULES=1d62dd5e` it makes 27c690a stores (`pqaa-lean --lean-sphincs 27c690a`); no node runs that yet.
+  `lean_signer_offline.py` runs the signer with real test keys and no node, under either rules: `results/lean-signer-offline/`.
 - **`eels_start_nonce.py`**: which `n0` such a rotation may install, on R's operational path (EELS `52ca492`). Results:
   `results/eels-start-nonce.csv`; analysis in `docs/rotation-start-nonce.md`.
 - **`proof_replacement.py`**: the replacement matrix (24 cases, 26 at `c1f411a6`) and the OTS-reuse experiment.
@@ -653,9 +656,13 @@ eels/.venv/bin/python frame/nethermind_run.py sponsor-cap # one pending tx per c
   (`results/eels-claim-z-4209-12958-12966/`).
   As of 2026-12-21 master is `9d3f9505`. leanSPHINCS moves to lean-sphincs `27c690a` (#12932):
   40-byte key and message, 6,772-byte signature, 23,500 gas. The 5,646-byte and 21,200-gas figures
-  in this file and in `results/` belong to the revisions they name. Only the #12845 devnet builder
-  signs with the new parameters (`leansphincs_27c690a.py`); `sponsor_sender.py`'s own flow and
-  `nethermind_proof_floor.py` still use the old ones and refuse to run under `PQAA_RULES=1d62dd5e`.
+  in this file and in `results/` belong to the revisions they name. Under `PQAA_RULES=1d62dd5e` the
+  #12845 devnet builder, `lean_account_run.py`, `lean_signer_e2e.py` and `nethermind_proof_floor.py` sign with
+  the new parameters (`leansphincs_27c690a.py`). The last has no client to run on: its plan is in
+  `results/nethermind-proof-floor-1d62dd5e/` [ARITH]. `nethermind_recovery_floor.py` and `eels_leansphincs.py` stay
+  on the old revisions and refuse `1d62dd5e`. `sponsor_sender.py`'s own fixture, `RecoveryFixtureS`, still claims a
+  32-byte msg and is not ported. `phase9_floor_12919.py` adds master `9d3f9505`'s leanSPHINCS floor
+  [ARITH]: 344,616 gas for the transfer, against 289,800 at `cb3cde07`.
 
   EELS `forks/bogota` implements proof frames. Only the LMS gas measurement has been run on it
   ([LMS under proof frames](#lms-under-proof-frames-eels-forksbogota-eip-8141-d44d2fd4)). Under EIP-8250

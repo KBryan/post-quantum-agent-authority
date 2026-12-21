@@ -83,6 +83,7 @@ def secp_claim(address):
 
 
 def specs():
+    assert not rules.D1, "leanSPHINCS here is lean-sphincs e03316df (py_lean_pq); 1d62dd5e needs 27c690a"
     import py_lean_pq
     lean = py_lean_pq.SphincsSecretKey.from_seed(b"pqaa-leansphincs-0".ljust(32, b"\0"))
     rec = Secp("pqaa-recovery")
@@ -90,7 +91,7 @@ def specs():
     schemes = [("secp256k1", dict(verifier=pf.SECP, claim=secp_claim(rec.address), size=65, limit=SECP_LIMIT,
                                   sign=lambda h: rec.sign(h))),
                ("leanSPHINCS", dict(verifier=pf.LEAN, claim=bytes([36, 32]) + lean.public_key + bytes(32),
-                                    size=pf.SIG, limit=21_300, sign=lambda h: lean.sign(h + bytes(4))))]
+                                    size=pf.SIG_E03316DF, limit=21_300, sign=lambda h: lean.sign(h + bytes(4))))]
     for ot, name, h, w in ((2, "LMS H10/W2", "10", "2"), (3, "LMS H10/W4", "10", "4")):
         key = nz.make_key(6, ot, "pqaa-recovery")
         sel = [r for r in rows if (r["h"], r["w"]) == (h, w)]

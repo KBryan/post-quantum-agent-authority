@@ -1,0 +1,36 @@
+{
+ "rules": "1d62dd5e",
+ "leanSphincs": "27c690a",
+ "checks": [
+  {
+   "what": "the stores hold World's recovery and second operational keys",
+   "ok": true,
+   "leanSphincs": "27c690a",
+   "key_bytes": 40
+  },
+  {
+   "what": "the claim is k || m || recovery key || Drot padded to m",
+   "ok": true,
+   "claim_bytes": 82,
+   "signature_bytes": 6772
+  },
+  {
+   "what": "the signature verifies (lean-sphincs 27c690a, its own Keccak)",
+   "ok": true
+  },
+  {
+   "what": "control: not over the unpadded digest",
+   "ok": true
+  },
+  {
+   "what": "the rotation transaction carries the claim and the signature",
+   "ok": true,
+   "tx_bytes": 7331
+  },
+  {
+   "what": "#12845's reference accepts the rotation transaction",
+   "ok": true,
+   "problems": []
+  }
+ ]
+}

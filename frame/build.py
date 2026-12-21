@@ -16,6 +16,9 @@ import shutil
 import subprocess
 import sys
 
+sys.path.insert(0, str(pathlib.Path(__file__).resolve().parent))
+import lean_wide  # noqa: E402
+
 ROOT = pathlib.Path(__file__).resolve().parent
 YUL = ROOT / "yul"
 OUT = ROOT / "out"
@@ -26,14 +29,21 @@ OBJECTS = ["PqaaFrameAccount", "PqaaFrameAccountB", "PqaaFrameAccountR", "PqaaFr
            "RecoveryFixture",  # test-only, nethermind_recovery_floor.py
            "RecoveryFixtureS", "RecoveryFixtureSGeth",  # test-only, sponsor_sender.py
            "PqaaLeanAccount", "PqaaLeanAccountGeth",  # docs/sponsor-sent-rotation-design.md; the first is its init code
-           "PqaaClaimAccountZ"]  # Phase 9: no TXPARAM signature hash (EIPs #12958)
+           "PqaaClaimAccountZ",  # Phase 9: no TXPARAM signature hash (EIPs #12958)
+           "PqaaLeanAccountWide"]  # PqaaLeanAccount's init code with lean_wide.py: leanSPHINCS at lean-sphincs 27c690a
 DEFAULT_SOLC = pathlib.Path.home() / "Library/Application Support/svm/0.8.30/solc-0.8.30"
 
 
 def expand(path: pathlib.Path) -> str:
+    wide = path.name == "PqaaLeanAccountWide.yul"
+
     def include(m: re.Match) -> str:
+        if wide and m.group(1) == "lean_account.yul":
+            return lean_wide.body()
         return (YUL / m.group(1)).read_text()
 
+    if wide:
+        path = YUL / "PqaaLeanAccount.yul"
     return re.sub(r"^\s*//@include (\S+)\s*$", include, path.read_text(), flags=re.M)
 
 
