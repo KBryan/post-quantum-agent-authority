@@ -1,0 +1,44 @@
+TLC2 Version 2026.12.06.191047 (rev: 5073dc5)
+Running breadth-first search Model-Checking with fp 119 and seed -7219619263752733480 with 4 workers on 15 cores with 3641MB heap and 64MB offheap memory [pid: 23341] (Mac OS X 26.6.2 aarch64, Homebrew 17.0.21.1 64bit, MSBDiskFPSet, DiskStateQueue).
+Parsing file /Users/archimedes/Documents/GitHub/post-quantum-agent-authority/formal/authority-continuity/AuthorityLifecycle.tla
+Parsing file /Users/archimedes/Documents/GitHub/post-quantum-agent-authority/formal/authority-continuity/AccountMigration.tla
+Parsing file /Users/archimedes/Documents/GitHub/post-quantum-agent-authority/formal/authority-continuity/AccountRecovery.tla
+Parsing file /Users/archimedes/Documents/GitHub/post-quantum-agent-authority/formal/authority-continuity/IdentityContinuity.tla
+Parsing file /Users/archimedes/Documents/GitHub/post-quantum-agent-authority/formal/authority-continuity/TrustContinuity.tla
+Parsing file /Users/archimedes/Documents/GitHub/post-quantum-agent-authority/formal/authority-continuity/CoordinationContinuity.tla
+Parsing file /Users/archimedes/Documents/GitHub/post-quantum-agent-authority/formal/authority-continuity/AccountAuthority.tla
+Parsing file /private/var/folders/j2/1d889q1n46x2bn9n3htbj15m0000gn/T/tlc-13129017122104549472/Naturals.tla (jar:file:/Users/archimedes/Documents/GitHub/post-quantum-agent-authority/tla/tla2tools.jar!/tla2sany/StandardModules/Naturals.tla)
+Parsing file /private/var/folders/j2/1d889q1n46x2bn9n3htbj15m0000gn/T/tlc-13129017122104549472/FiniteSets.tla (jar:file:/Users/archimedes/Documents/GitHub/post-quantum-agent-authority/tla/tla2tools.jar!/tla2sany/StandardModules/FiniteSets.tla)
+Parsing file /private/var/folders/j2/1d889q1n46x2bn9n3htbj15m0000gn/T/tlc-13129017122104549472/Sequences.tla (jar:file:/Users/archimedes/Documents/GitHub/post-quantum-agent-authority/tla/tla2tools.jar!/tla2sany/StandardModules/Sequences.tla)
+Semantic processing of module Naturals
+Semantic processing of module Sequences
+Semantic processing of module FiniteSets
+Semantic processing of module AccountAuthority
+Semantic processing of module AccountMigration
+Semantic processing of module AccountRecovery
+Semantic processing of module IdentityContinuity
+Semantic processing of module TrustContinuity
+Semantic processing of module CoordinationContinuity
+Semantic processing of module AuthorityLifecycle
+Linting of module AccountAuthority
+Linting of module AccountMigration
+Linting of module AccountRecovery
+Linting of module IdentityContinuity
+Linting of module TrustContinuity
+Linting of module CoordinationContinuity
+Linting of module AuthorityLifecycle
+Starting... (2026-12-20 21:26:41)
+Computing initial states...
+Finished computing initial states: 1 distinct state generated at 2026-12-20 21:26:41.
+Progress(12) at 2026-12-20 21:26:44: 3,795,697 states generated (3,795,697 s/min), 1,064,422 distinct states found (1,064,422 ds/min), 552,830 states left on queue.
+Progress(21) at 2026-12-20 21:27:44: 81,825,755 states generated (78,030,058 s/min), 16,238,313 distinct states found (15,173,891 ds/min), 439,664 states left on queue.
+Model checking completed. No error has been found.
+  Estimates of the probability that TLC did not check all reachable states
+  because two distinct states had the same fingerprint:
+  calculated (optimistic):  val = 6.0E-5
+  based on the actual fingerprints:  val = 1.2E-5
+83921657 states generated, 16430772 distinct states found, 0 states left on queue.
+The depth of the complete state graph search is 23.
+The average outdegree of the complete state graph is 1 (minimum is 0, the maximum 12 and the 95th percentile is 3).
+Finished in 01min 05s at (2026-12-20 21:27:46)
+exit=0 wall=66s

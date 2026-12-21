@@ -1,0 +1,18 @@
+step,tx_type,receipt_gas,header_gas_used,execution_gas_frames,state_gas_frames,frames,proof_frames,proof_frame_bytes,calldata_bytes
+"legacy: A ERC-20 transfer (type 0, ECDSA)",0,140430,97920,,,0,0,0,68
+"legacy: A ERC-20 transfer as a frame transaction (default code, secp256k1 claim)",6,48671,48671,33138,0,3,1,129,68
+"8001 propose (ECDSA, EOA)",0,926410,783360,,,0,0,0,868
+"8001 accept (ECDSA, EOA)",0,388761,293760,,,0,0,0,388
+8001 accept (ERC-1271 owner wallet),0,285114,195840,,,0,0,0,388
+"8107 setTrust (ECDSA, EOA)",0,257345,195840,,,0,0,0,356
+"migration: A, self-paid (set-delegate + init, 2 leanSPHINCS proofs + 1 secp256k1)",6,1100118,771168,94848,328950,6,3,11621,92
+"migration: E with 0 ETH, sponsored",6,1112662,783712,100948,328950,8,4,11750,92
+pq: A ERC-20 transfer (leanSPHINCS),6,389664,389664,56526,0,3,1,5746,68
+"pq: E ERC-20 transfer, sponsored",6,500128,402208,62632,97920,5,2,5875,69
+"8001 accept (claim, post-quantum)",6,610272,414432,118494,195840,4,2,5875,292
+8001 execute (3 participants),0,42910,52910,,,0,0,0,420
+"8001 propose (claim, post-quantum)",6,1030624,587520,148103,587520,4,2,5875,740
+"8107 setTrust (claim, post-quantum)",6,608224,412384,73931,195840,4,2,5875,260
+8107 validateParticipantAddress (one edge) in a transaction,0,52093,52093,,,0,0,0,260
+"rotation: sponsored, recovery key",6,399968,399968,59203,0,4,2,5875,68
+pq: A ERC-20 transfer with the new key,6,389664,389664,56526,0,3,1,5746,68

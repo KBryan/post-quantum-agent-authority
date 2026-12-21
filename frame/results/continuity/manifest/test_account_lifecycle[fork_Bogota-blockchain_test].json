@@ -1,0 +1,429 @@
+{
+ "test": "test_account_lifecycle[fork_Bogota-blockchain_test]",
+ "blocks": [
+  "deploy ENS registry stand-in",
+  "deploy ENS resolver stand-in",
+  "deploy ERC-8107 TrustRegistry",
+  "deploy ERC-8001 AgentCoordination (vendored)",
+  "deploy ERC-8001 AgentCoordination (errata, ERCs#2258)",
+  "deploy ERC-20 with permit",
+  "deploy ERC-721",
+  "deploy ERC-1155",
+  "deploy ecrecover app",
+  "deploy SignatureChecker app",
+  "deploy ERC-1271 owner wallet (C)",
+  "deploy trust-gated coordinator",
+  "ENS names v, a, b, c, e (stand-in registry)",
+  "B migrates (setup)",
+  "A: approve(probe, 100) on ERC-20",
+  "A: setApprovalForAll(probe) on ERC-721",
+  "A: setApprovalForAll(probe) on ERC-1155",
+  "ERC-8107: V trusts a, V trusts b, a trusts b (ECDSA, relayed)",
+  "stage A: ERC-8001 X1 proposed by A (ECDSA), X2 proposed by B (claim)",
+  "stage A: ERC-8001 acceptances of X1 by A (ECDSA) and C (ERC-1271)",
+  "stage A: legacy signature checks of A",
+  "stage A: a secp256k1 claim of A accepted through HASCLAIM (control)",
+  "A migrates: set-delegate + init (op key, recovery key), atomic",
+  "stage B: assets and on-chain permissions",
+  "stage B: signatures by the retired ECDSA key",
+  "stage B: recorded relationships",
+  "stage B: the retired key's secp256k1 claim still accepted through HASCLAIM",
+  "stage B: A transfers 5 ERC-20 with its post-quantum key",
+  "stage B: B accepts X1 (claim); A accepts X2 (claim)",
+  "stage B: X1 executes with A's pre-migration acceptance",
+  "stage B: A issues trust a->c with its post-quantum key (claim)",
+  "stage B: state after operation",
+  "stage C: X3 proposed by B",
+  "A rotates its operational key (recovery key signs, sponsor sends)",
+  "stage C: after rotation",
+  "stage C: A transacts and accepts with the new key",
+  "A recovers: recovery key installs a third operational key",
+  "stage D: after recovery"
+ ],
+ "slots": {
+  "4096": {
+   "name": "A.8107 setTrust v->a (V ECDSA)",
+   "block": 17,
+   "target": "0x17399f16e88bfe77d011299e24db357d619654ee",
+   "ok": true,
+   "returns": null
+  },
+  "4098": {
+   "name": "A.8107 setTrust v->b (V ECDSA)",
+   "block": 17,
+   "target": "0x17399f16e88bfe77d011299e24db357d619654ee",
+   "ok": true,
+   "returns": null
+  },
+  "4100": {
+   "name": "A.8107 setTrust a->b (A ECDSA)",
+   "block": 17,
+   "target": "0x17399f16e88bfe77d011299e24db357d619654ee",
+   "ok": true,
+   "returns": null
+  },
+  "4102": {
+   "name": "A.8001 propose X1 by A (ECDSA)",
+   "block": 18,
+   "target": "0x153908db234b07405fbd9b8d090ca2733ef50807",
+   "ok": true,
+   "returns": null
+  },
+  "4104": {
+   "name": "A.8001 propose X2 by B (claim)",
+   "block": 18,
+   "target": "0x153908db234b07405fbd9b8d090ca2733ef50807",
+   "ok": true,
+   "returns": null
+  },
+  "4106": {
+   "name": "A.8001 accept X1 by A (ECDSA)",
+   "block": 19,
+   "target": "0x153908db234b07405fbd9b8d090ca2733ef50807",
+   "ok": true,
+   "returns": null
+  },
+  "4108": {
+   "name": "A.8001 accept X1 by C (ERC-1271)",
+   "block": 19,
+   "target": "0x153908db234b07405fbd9b8d090ca2733ef50807",
+   "ok": true,
+   "returns": null
+  },
+  "4110": {
+   "name": "A.permit by A (ECDSA) spender R value 7",
+   "block": 20,
+   "target": "0xd1930d8c967ea4047c915fe9f40373f58a0f1d94",
+   "ok": true,
+   "returns": null
+  },
+  "4112": {
+   "name": "A.ecrecover app (A ECDSA)",
+   "block": 20,
+   "target": "0x8644dfad97e3893f07d33d54b6dd7c6f62e9ebe0",
+   "ok": true,
+   "returns": 1
+  },
+  "4114": {
+   "name": "A.SignatureChecker app (A ECDSA)",
+   "block": 20,
+   "target": "0xaa75e1adeebd1578c42db3cd03b813524267915b",
+   "ok": true,
+   "returns": 1
+  },
+  "4116": {
+   "name": "B.ERC-20 balance of A",
+   "block": 23,
+   "target": "0xd1930d8c967ea4047c915fe9f40373f58a0f1d94",
+   "ok": true,
+   "returns": 1000000000000000000000
+  },
+  "4118": {
+   "name": "B.ERC-20 allowance(A, probe) survives",
+   "block": 23,
+   "target": "0xd1930d8c967ea4047c915fe9f40373f58a0f1d94",
+   "ok": true,
+   "returns": 100
+  },
+  "4120": {
+   "name": "B.ERC-20 allowance(A, R) from the pre-migration permit survives",
+   "block": 23,
+   "target": "0xd1930d8c967ea4047c915fe9f40373f58a0f1d94",
+   "ok": true,
+   "returns": 7
+  },
+  "4122": {
+   "name": "B.ERC-20 transferFrom(A, D, 1) by the old spender",
+   "block": 23,
+   "target": "0xd1930d8c967ea4047c915fe9f40373f58a0f1d94",
+   "ok": true,
+   "returns": 1
+  },
+  "4124": {
+   "name": "B.ERC-721 ownerOf(1) is A",
+   "block": 23,
+   "target": "0x844a77785f5c579e06b192e0b9ab1595ace6074f",
+   "ok": true,
+   "returns": 921322883428580187665661620599054963415142042541
+  },
+  "4126": {
+   "name": "B.ERC-1155 balance of A",
+   "block": 23,
+   "target": "0x3705a57408d4fd17427577690b490f308efc3be1",
+   "ok": true,
+   "returns": 10
+  },
+  "4128": {
+   "name": "B.ERC-1155 operator transfer by the old operator",
+   "block": 23,
+   "target": "0x3705a57408d4fd17427577690b490f308efc3be1",
+   "ok": true,
+   "returns": null
+  },
+  "4130": {
+   "name": "B.ERC-721 operator transfer to the probe by the old operator",
+   "block": 23,
+   "target": "0x844a77785f5c579e06b192e0b9ab1595ace6074f",
+   "ok": true,
+   "returns": null
+  },
+  "4132": {
+   "name": "B.ERC-721 safe transfer back into the migrated account (wallet hook)",
+   "block": 23,
+   "target": "0x844a77785f5c579e06b192e0b9ab1595ace6074f",
+   "ok": true,
+   "returns": null
+  },
+  "4134": {
+   "name": "B.ETH sent to the migrated account (1 wei)",
+   "block": 23,
+   "target": "0xa1618c03e24d5278a6ae7222b1a99d4f46ab0bad",
+   "ok": true,
+   "returns": null
+  },
+  "4136": {
+   "name": "B.permit signed before migration, submitted after",
+   "block": 24,
+   "target": "0xd1930d8c967ea4047c915fe9f40373f58a0f1d94",
+   "ok": false,
+   "returns": null
+  },
+  "4138": {
+   "name": "B.permit signed after migration",
+   "block": 24,
+   "target": "0xd1930d8c967ea4047c915fe9f40373f58a0f1d94",
+   "ok": false,
+   "returns": null
+  },
+  "4140": {
+   "name": "B.ecrecover app, signed before migration",
+   "block": 24,
+   "target": "0x8644dfad97e3893f07d33d54b6dd7c6f62e9ebe0",
+   "ok": false,
+   "returns": null
+  },
+  "4142": {
+   "name": "B.SignatureChecker app, signed before migration",
+   "block": 24,
+   "target": "0xaa75e1adeebd1578c42db3cd03b813524267915b",
+   "ok": false,
+   "returns": null
+  },
+  "4144": {
+   "name": "B.8001 accept X2 by A, ECDSA signed before migration",
+   "block": 24,
+   "target": "0x153908db234b07405fbd9b8d090ca2733ef50807",
+   "ok": false,
+   "returns": null
+  },
+  "4146": {
+   "name": "B.8107 setTrust a->c, ECDSA signed before migration",
+   "block": 24,
+   "target": "0x17399f16e88bfe77d011299e24db357d619654ee",
+   "ok": false,
+   "returns": null
+  },
+  "4148": {
+   "name": "B.8001 X1 acceptance by A still recorded",
+   "block": 25,
+   "target": "0x153908db234b07405fbd9b8d090ca2733ef50807",
+   "ok": true,
+   "returns": 1
+  },
+  "4150": {
+   "name": "B.8001 X1 status Proposed",
+   "block": 25,
+   "target": "0x153908db234b07405fbd9b8d090ca2733ef50807",
+   "ok": true,
+   "returns": 1
+  },
+  "4152": {
+   "name": "B.8107 getTrust v->a still Full",
+   "block": 25,
+   "target": "0x17399f16e88bfe77d011299e24db357d619654ee",
+   "ok": true,
+   "returns": 3
+  },
+  "4154": {
+   "name": "B.8107 getTrust a->b (issued by A as EOA) still Full",
+   "block": 25,
+   "target": "0x17399f16e88bfe77d011299e24db357d619654ee",
+   "ok": true,
+   "returns": 3
+  },
+  "4156": {
+   "name": "B.8107 gate admits A by address (path v->a)",
+   "block": 25,
+   "target": "0x17399f16e88bfe77d011299e24db357d619654ee",
+   "ok": true,
+   "returns": 1
+  },
+  "4158": {
+   "name": "B.ENS a still owned by A",
+   "block": 25,
+   "target": "0x029c2737397daf3fca0799d1880c6186a9e6045f",
+   "ok": true,
+   "returns": 921322883428580187665661620599054963415142042541
+  },
+  "4160": {
+   "name": "B.ENS a still resolves to A",
+   "block": 25,
+   "target": "0xbb048ec5df5715e07790fded9b4d24b137e74fa7",
+   "ok": true,
+   "returns": 921322883428580187665661620599054963415142042541
+  },
+  "4162": {
+   "name": "B.8001 accept X1 by B (claim)",
+   "block": 28,
+   "target": "0x153908db234b07405fbd9b8d090ca2733ef50807",
+   "ok": true,
+   "returns": 1
+  },
+  "4164": {
+   "name": "B.8001 accept X2 by migrated A (claim)",
+   "block": 28,
+   "target": "0x153908db234b07405fbd9b8d090ca2733ef50807",
+   "ok": true,
+   "returns": 0
+  },
+  "4166": {
+   "name": "B.8001 execute X1",
+   "block": 29,
+   "target": "0x153908db234b07405fbd9b8d090ca2733ef50807",
+   "ok": true,
+   "returns": 1
+  },
+  "4168": {
+   "name": "B.8107 setTrust a->c by migrated A (claim)",
+   "block": 30,
+   "target": "0x17399f16e88bfe77d011299e24db357d619654ee",
+   "ok": true,
+   "returns": null
+  },
+  "4170": {
+   "name": "B.ERC-20 balance of A after transfers",
+   "block": 31,
+   "target": "0xd1930d8c967ea4047c915fe9f40373f58a0f1d94",
+   "ok": true,
+   "returns": 999999999999999999994
+  },
+  "4172": {
+   "name": "B.8001 X1 status Executed",
+   "block": 31,
+   "target": "0x153908db234b07405fbd9b8d090ca2733ef50807",
+   "ok": true,
+   "returns": 3
+  },
+  "4174": {
+   "name": "B.8001 X2 status Proposed (B has not accepted)",
+   "block": 31,
+   "target": "0x153908db234b07405fbd9b8d090ca2733ef50807",
+   "ok": true,
+   "returns": 1
+  },
+  "4176": {
+   "name": "B.8107 getTrust a->c Full",
+   "block": 31,
+   "target": "0x17399f16e88bfe77d011299e24db357d619654ee",
+   "ok": true,
+   "returns": 3
+  },
+  "4178": {
+   "name": "C.8001 propose X3 by B (claim)",
+   "block": 32,
+   "target": "0x153908db234b07405fbd9b8d090ca2733ef50807",
+   "ok": true,
+   "returns": null
+  },
+  "4180": {
+   "name": "C.8001 accept X3 by A, proof by the rotated-out key",
+   "block": 34,
+   "target": "0x153908db234b07405fbd9b8d090ca2733ef50807",
+   "ok": false,
+   "returns": null
+  },
+  "4182": {
+   "name": "C.8001 X2 acceptance by A (old key) still recorded",
+   "block": 34,
+   "target": "0x153908db234b07405fbd9b8d090ca2733ef50807",
+   "ok": true,
+   "returns": 1
+  },
+  "4184": {
+   "name": "C.8107 getTrust a->c still Full",
+   "block": 34,
+   "target": "0x17399f16e88bfe77d011299e24db357d619654ee",
+   "ok": true,
+   "returns": 3
+  },
+  "4186": {
+   "name": "C.8107 gate still admits A",
+   "block": 34,
+   "target": "0x17399f16e88bfe77d011299e24db357d619654ee",
+   "ok": true,
+   "returns": 1
+  },
+  "4188": {
+   "name": "C.8001 accept X3 by A with the new key",
+   "block": 35,
+   "target": "0x153908db234b07405fbd9b8d090ca2733ef50807",
+   "ok": true,
+   "returns": 0
+  },
+  "4190": {
+   "name": "D.8001 accept X3 by B (claim)",
+   "block": 37,
+   "target": "0x153908db234b07405fbd9b8d090ca2733ef50807",
+   "ok": true,
+   "returns": 1
+  },
+  "4192": {
+   "name": "D.8001 execute X3 with A's acceptance from before recovery",
+   "block": 37,
+   "target": "0x153908db234b07405fbd9b8d090ca2733ef50807",
+   "ok": true,
+   "returns": 1
+  },
+  "4194": {
+   "name": "D.ERC-20 balance of A",
+   "block": 37,
+   "target": "0xd1930d8c967ea4047c915fe9f40373f58a0f1d94",
+   "ok": true,
+   "returns": 999999999999999999992
+  },
+  "4196": {
+   "name": "D.8107 getTrust v->a still Full",
+   "block": 37,
+   "target": "0x17399f16e88bfe77d011299e24db357d619654ee",
+   "ok": true,
+   "returns": 3
+  },
+  "4198": {
+   "name": "D.8107 getTrust a->c still Full",
+   "block": 37,
+   "target": "0x17399f16e88bfe77d011299e24db357d619654ee",
+   "ok": true,
+   "returns": 3
+  },
+  "4200": {
+   "name": "D.ENS a still resolves to A",
+   "block": 37,
+   "target": "0xbb048ec5df5715e07790fded9b4d24b137e74fa7",
+   "ok": true,
+   "returns": 921322883428580187665661620599054963415142042541
+  }
+ },
+ "addresses": {
+  "A": "0xa1618c03e24d5278a6ae7222b1a99d4f46ab0bad",
+  "B": "0xdd616a20f3b01fc95e6b1701d8a07331d06dd897",
+  "C": "0x9b137dc470f5a9992e41e6057c322b0e4d8245ed",
+  "E": "0xe06acbab755e05913191e81f55db72a12546def7",
+  "V": "0x1ad9bc24818784172ff393bb6f89f094d4d2ca29",
+  "probe": "0xba8d590ca50fc1dcd288be33f782954d66d393f2",
+  "wallet": "0xf28ef801f1396ab8368eed1be1db68e7a1ca01d5",
+  "coord": "0x153908db234b07405fbd9b8d090ca2733ef50807",
+  "coord_errata": "0xe8df23669167594e9b51840c5395b3b8b973cca9",
+  "registry": "0x17399f16e88bfe77d011299e24db357d619654ee",
+  "token": "0xd1930d8c967ea4047c915fe9f40373f58a0f1d94"
+ }
+}

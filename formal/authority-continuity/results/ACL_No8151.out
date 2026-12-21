@@ -1,0 +1,138 @@
+TLC2 Version 2026.12.06.191047 (rev: 5073dc5)
+Running breadth-first search Model-Checking with fp 53 and seed -2459577554189676013 with 4 workers on 15 cores with 3641MB heap and 64MB offheap memory [pid: 23298] (Mac OS X 26.6.2 aarch64, Homebrew 17.0.21.1 64bit, MSBDiskFPSet, DiskStateQueue).
+Parsing file /Users/archimedes/Documents/GitHub/post-quantum-agent-authority/formal/authority-continuity/AuthorityLifecycle.tla
+Parsing file /Users/archimedes/Documents/GitHub/post-quantum-agent-authority/formal/authority-continuity/AccountMigration.tla
+Parsing file /Users/archimedes/Documents/GitHub/post-quantum-agent-authority/formal/authority-continuity/AccountRecovery.tla
+Parsing file /Users/archimedes/Documents/GitHub/post-quantum-agent-authority/formal/authority-continuity/IdentityContinuity.tla
+Parsing file /Users/archimedes/Documents/GitHub/post-quantum-agent-authority/formal/authority-continuity/TrustContinuity.tla
+Parsing file /Users/archimedes/Documents/GitHub/post-quantum-agent-authority/formal/authority-continuity/CoordinationContinuity.tla
+Parsing file /Users/archimedes/Documents/GitHub/post-quantum-agent-authority/formal/authority-continuity/AccountAuthority.tla
+Parsing file /private/var/folders/j2/1d889q1n46x2bn9n3htbj15m0000gn/T/tlc-6734881179902415410/Naturals.tla (jar:file:/Users/archimedes/Documents/GitHub/post-quantum-agent-authority/tla/tla2tools.jar!/tla2sany/StandardModules/Naturals.tla)
+Parsing file /private/var/folders/j2/1d889q1n46x2bn9n3htbj15m0000gn/T/tlc-6734881179902415410/FiniteSets.tla (jar:file:/Users/archimedes/Documents/GitHub/post-quantum-agent-authority/tla/tla2tools.jar!/tla2sany/StandardModules/FiniteSets.tla)
+Parsing file /private/var/folders/j2/1d889q1n46x2bn9n3htbj15m0000gn/T/tlc-6734881179902415410/Sequences.tla (jar:file:/Users/archimedes/Documents/GitHub/post-quantum-agent-authority/tla/tla2tools.jar!/tla2sany/StandardModules/Sequences.tla)
+Semantic processing of module Naturals
+Semantic processing of module Sequences
+Semantic processing of module FiniteSets
+Semantic processing of module AccountAuthority
+Semantic processing of module AccountMigration
+Semantic processing of module AccountRecovery
+Semantic processing of module IdentityContinuity
+Semantic processing of module TrustContinuity
+Semantic processing of module CoordinationContinuity
+Semantic processing of module AuthorityLifecycle
+Linting of module AccountAuthority
+Linting of module AccountMigration
+Linting of module AccountRecovery
+Linting of module IdentityContinuity
+Linting of module TrustContinuity
+Linting of module CoordinationContinuity
+Linting of module AuthorityLifecycle
+Starting... (2026-12-20 21:26:39)
+Computing initial states...
+Finished computing initial states: 1 distinct state generated at 2026-12-20 21:26:39.
+Error: Invariant LegacyAuthorityRetirement is violated.
+Error: The behavior up to this point is:
+State 1: <Initial predicate>
+/\ epoch = 0
+/\ signed = {}
+/\ trust = [reg |-> 0, on |-> FALSE, exp |-> 0, revoked |-> FALSE]
+/\ agentNonce = 0
+/\ op = "none"
+/\ t = 0
+/\ lastChange = "none"
+/\ applied = {}
+/\ attacker = [ecdsa |-> FALSE, keys |-> {}]
+/\ code = "none"
+/\ st = "None"
+/\ ens = [owner |-> "A", addr |-> "A", reg |-> 0]
+/\ assets = 2
+/\ exec = [ done |-> FALSE,
+  intended |-> FALSE,
+  gate |-> FALSE,
+  byThief |-> FALSE,
+  beforeExpiry |-> FALSE,
+  regMatch |-> FALSE,
+  epochAtExec |-> 0 ]
+/\ acc = [epoch |-> 0, on |-> FALSE, compromised |-> FALSE]
+/\ rotatedOut = {}
+/\ ecdsaUsedAfterRetire = FALSE
+
+State 2: <CompleteMigration(k2) line 9, col 5 to line 12, col 56 of module AccountMigration>
+/\ epoch = 1
+/\ signed = {}
+/\ trust = [reg |-> 0, on |-> FALSE, exp |-> 0, revoked |-> FALSE]
+/\ agentNonce = 0
+/\ op = k2
+/\ t = 0
+/\ lastChange = "init"
+/\ applied = {}
+/\ attacker = [ecdsa |-> FALSE, keys |-> {}]
+/\ code = "disabled"
+/\ st = "None"
+/\ ens = [owner |-> "A", addr |-> "A", reg |-> 0]
+/\ assets = 2
+/\ exec = [ done |-> FALSE,
+  intended |-> FALSE,
+  gate |-> FALSE,
+  byThief |-> FALSE,
+  beforeExpiry |-> FALSE,
+  regMatch |-> FALSE,
+  epochAtExec |-> 0 ]
+/\ acc = [epoch |-> 0, on |-> FALSE, compromised |-> FALSE]
+/\ rotatedOut = {}
+/\ ecdsaUsedAfterRetire = FALSE
+
+State 3: <QuantumBreak line 31, col 5 to line 34, col 83 of module AccountMigration>
+/\ epoch = 1
+/\ signed = {}
+/\ trust = [reg |-> 0, on |-> FALSE, exp |-> 0, revoked |-> FALSE]
+/\ agentNonce = 0
+/\ op = k2
+/\ t = 0
+/\ lastChange = "init"
+/\ applied = {}
+/\ attacker = [ecdsa |-> TRUE, keys |-> {}]
+/\ code = "disabled"
+/\ st = "None"
+/\ ens = [owner |-> "A", addr |-> "A", reg |-> 0]
+/\ assets = 2
+/\ exec = [ done |-> FALSE,
+  intended |-> FALSE,
+  gate |-> FALSE,
+  byThief |-> FALSE,
+  beforeExpiry |-> FALSE,
+  regMatch |-> FALSE,
+  epochAtExec |-> 0 ]
+/\ acc = [epoch |-> 0, on |-> FALSE, compromised |-> FALSE]
+/\ rotatedOut = {}
+/\ ecdsaUsedAfterRetire = FALSE
+
+State 4: <AttackerUsesEcdsa line 46, col 5 to line 52, col 56 of module AccountMigration>
+/\ epoch = 1
+/\ signed = {}
+/\ trust = [reg |-> 0, on |-> FALSE, exp |-> 0, revoked |-> FALSE]
+/\ agentNonce = 0
+/\ op = k2
+/\ t = 0
+/\ lastChange = "init"
+/\ applied = {}
+/\ attacker = [ecdsa |-> TRUE, keys |-> {}]
+/\ code = "disabled"
+/\ st = "None"
+/\ ens = [owner |-> "A", addr |-> "A", reg |-> 0]
+/\ assets = 2
+/\ exec = [ done |-> FALSE,
+  intended |-> FALSE,
+  gate |-> FALSE,
+  byThief |-> FALSE,
+  beforeExpiry |-> FALSE,
+  regMatch |-> FALSE,
+  epochAtExec |-> 0 ]
+/\ acc = [epoch |-> 0, on |-> FALSE, compromised |-> FALSE]
+/\ rotatedOut = {}
+/\ ecdsaUsedAfterRetire = TRUE
+
+412 states generated, 275 distinct states found, 233 states left on queue.
+The depth of the complete state graph search is 4.
+Finished in 00s at (2026-12-20 21:26:39)
+exit=12 wall=0s

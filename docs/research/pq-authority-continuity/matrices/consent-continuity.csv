@@ -1,0 +1,10 @@
+artefact,migration,rotation,recovery_after_theft,guaranteed_by,evidence
+recorded acceptance (owner),effective,effective,effective,application (ERC-8001),MEAS
+recorded acceptance (thief),n/a,n/a,effective,application (no retraction),MEAS
+unsubmitted ECDSA acceptance,refused,refused,refused,protocol (EIP-7851 state) and reference code-length rule,MEAS
+unsubmitted PQ acceptance with old key,n/a,refused,refused,wallet (ERC-1271 current-key rule),MEAS
+pending intent proposed by the account,continues,continues,continues,application,MEAS
+proposer nonce,monotonic,monotonic,monotonic,application,MEAS
+proposer cancellation right,retained,retained,retained (thief also had it),application,MEAS
+intent expiry,unaffected,unaffected,unaffected,application,MEAS
+mixed participants (EOA/PQ/1271/7702),errata: all; vendored: 7702 refused,n/a,recovered PQ accepted,application (reference choice),MEAS

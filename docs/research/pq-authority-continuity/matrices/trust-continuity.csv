@@ -1,0 +1,6 @@
+artefact,migration,rotation,recovery,addr_change,parent_reassign,expiry,re_registration,evidence
+attestation naming account as trustee,valid,valid,valid,record valid; gate rejects,valid; gate admits,gate rejects,inherited unless coordinator checks,MEAS (re-registration MODEL)
+attestation issued by account,valid,valid,valid (thief's too),n/a,new controller manages,gate rejects,inherited,MEAS/SPEC
+unsubmitted ECDSA attestation by account,refused with 8151 / accepted without,refused / accepted,refused / accepted,n/a,n/a,n/a,n/a,MEAS/SIM
+unsubmitted PQ attestation old key,n/a,refused (wallet),refused (wallet),n/a,n/a,n/a,n/a,MEAS
+gate verdict for account,admits,admits,admits,rejects,admits,rejects,depends on coordinator check,MEAS/MODEL

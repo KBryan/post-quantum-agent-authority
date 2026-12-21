@@ -1,0 +1,123 @@
+{
+ "test": "test_sponsored_zero_eth_recovery[fork_Bogota-blockchain_test]",
+ "blocks": [
+  "deploy ENS registry stand-in",
+  "deploy ENS resolver stand-in",
+  "deploy ERC-8107 TrustRegistry",
+  "deploy ERC-8001 AgentCoordination (vendored)",
+  "deploy ERC-8001 AgentCoordination (errata, ERCs#2258)",
+  "deploy ERC-20 with permit",
+  "deploy ERC-721",
+  "deploy ERC-1155",
+  "deploy ecrecover app",
+  "deploy SignatureChecker app",
+  "deploy ERC-1271 owner wallet (C)",
+  "deploy trust-gated coordinator",
+  "deploy ERC-20 held by E",
+  "ENS names v, a, b, c, e (stand-in registry)",
+  "B migrates (setup)",
+  "E (0 ETH) migrates, sponsor S pays",
+  "E transfers 1 token, sponsored",
+  "thief: transfers 100 tokens out of E with the stolen key, paying itself",
+  "thief: spends two more of E's nonces",
+  "thief: accepts B's intent Y and attests e->b in E's name (claims by the stolen key)",
+  "E recovers: recovery key signs, S sends and pays",
+  "after recovery: residue of the theft",
+  "E (new key, sponsored) revokes e->b",
+  "after remediation",
+  "refused: the thief's key after recovery"
+ ],
+ "slots": {
+  "4096": {
+   "name": "8001 propose Y by B",
+   "block": 19,
+   "target": "0x153908db234b07405fbd9b8d090ca2733ef50807",
+   "ok": true,
+   "returns": null
+  },
+  "4098": {
+   "name": "8001 accept Y by E, signed by the thief",
+   "block": 19,
+   "target": "0x153908db234b07405fbd9b8d090ca2733ef50807",
+   "ok": true,
+   "returns": 0
+  },
+  "4100": {
+   "name": "8107 setTrust e->b, signed by the thief",
+   "block": 19,
+   "target": "0x17399f16e88bfe77d011299e24db357d619654ee",
+   "ok": true,
+   "returns": null
+  },
+  "4102": {
+   "name": "8001 thief's acceptance of Y still recorded",
+   "block": 21,
+   "target": "0x153908db234b07405fbd9b8d090ca2733ef50807",
+   "ok": true,
+   "returns": 1
+  },
+  "4104": {
+   "name": "8107 thief's e->b still Full",
+   "block": 21,
+   "target": "0x17399f16e88bfe77d011299e24db357d619654ee",
+   "ok": true,
+   "returns": 3
+  },
+  "4106": {
+   "name": "8107 thief's unsubmitted e->c refused after recovery",
+   "block": 21,
+   "target": "0x17399f16e88bfe77d011299e24db357d619654ee",
+   "ok": false,
+   "returns": null
+  },
+  "4108": {
+   "name": "token balance of E after the theft",
+   "block": 21,
+   "target": "0x866121641cbda8c5d069288ffd2a435ab8deebf7",
+   "ok": true,
+   "returns": 999999999999999999899
+  },
+  "4110": {
+   "name": "8107 e->b level None after revocation",
+   "block": 23,
+   "target": "0x17399f16e88bfe77d011299e24db357d619654ee",
+   "ok": true,
+   "returns": 1
+  },
+  "4112": {
+   "name": "8001 B accepts Y: Y becomes Ready with the thief's acceptance",
+   "block": 23,
+   "target": "0x153908db234b07405fbd9b8d090ca2733ef50807",
+   "ok": true,
+   "returns": 1
+  },
+  "4114": {
+   "name": "8001 Y executes on consent the thief gave",
+   "block": 23,
+   "target": "0x153908db234b07405fbd9b8d090ca2733ef50807",
+   "ok": true,
+   "returns": 1
+  },
+  "4116": {
+   "name": "ENS e still owned by E",
+   "block": 23,
+   "target": "0x029c2737397daf3fca0799d1880c6186a9e6045f",
+   "ok": true,
+   "returns": 1281195553793921054618783701297963403179324792567
+  }
+ },
+ "addresses": {
+  "A": "0xa1618c03e24d5278a6ae7222b1a99d4f46ab0bad",
+  "B": "0xdd616a20f3b01fc95e6b1701d8a07331d06dd897",
+  "C": "0x9b137dc470f5a9992e41e6057c322b0e4d8245ed",
+  "E": "0xe06acbab755e05913191e81f55db72a12546def7",
+  "V": "0x1ad9bc24818784172ff393bb6f89f094d4d2ca29",
+  "probe": "0xba8d590ca50fc1dcd288be33f782954d66d393f2",
+  "wallet": "0xf28ef801f1396ab8368eed1be1db68e7a1ca01d5",
+  "coord": "0x153908db234b07405fbd9b8d090ca2733ef50807",
+  "coord_errata": "0xe8df23669167594e9b51840c5395b3b8b973cca9",
+  "registry": "0x17399f16e88bfe77d011299e24db357d619654ee",
+  "token": "0xd1930d8c967ea4047c915fe9f40373f58a0f1d94"
+ },
+ "nonce_before_recovery": 8
+}

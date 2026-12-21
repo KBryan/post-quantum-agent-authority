@@ -1,0 +1,23 @@
+behaviour,category,stage_A,stage_B,stage_C,stage_D,stage_B_without_EIP8151,class_B,evidence_B
+legacy type-2 transaction,protocol transaction authority,accepted,refused SENDER_NOT_EOA,refused (SPEC),refused (SPEC),refused,Intentionally retired,MEAS
+default-code frame transaction,protocol transaction authority,accepted,refused,refused (SPEC),refused (SPEC),refused,Intentionally retired,MEAS
+EIP-7702 authorisation,protocol transaction authority,accepted,skipped (no effect),n/a,n/a,skipped,Intentionally retired,MEAS
+secp256k1 claim via HASCLAIM contract,application acceptance,accepted,accepted,accepted (SPEC),accepted (SPEC),accepted,Application-policy dependent,MEAS
+permit signed before migration,application acceptance,n/a,refused,refused (SPEC),refused (SPEC),accepted,Intentionally retired (needs EIP-8151),MEAS/SIM
+permit signed after migration,application acceptance,n/a,refused,refused (SPEC),refused (SPEC),accepted,Intentionally retired (needs EIP-8151),MEAS/SIM
+ecrecover app,application acceptance,accepted,refused,refused (SPEC),refused (SPEC),accepted,Intentionally retired (needs EIP-8151),MEAS/SIM
+SignatureChecker app,application acceptance,accepted,refused,refused (SPEC),refused (SPEC),refused,Requires reauthorisation,MEAS/SIM
+EIP-712 typed signatures,account signature validation,accepted,via ERC-1271 only,via ERC-1271 only,via ERC-1271 only,ECDSA path accepts,Application-policy dependent,MEAS
+ERC-1271 of the account,account signature validation,n/a,current key only,new key only,current key only,same,Requires application migration,MEAS
+ERC-2098 compact signature,account signature validation,accepted (SPEC),refused (SPEC),refused (SPEC),refused (SPEC),accepted (SPEC),Unverified,SPEC
+ERC-5267 application domain,application,unchanged,unchanged,unchanged,unchanged,unchanged,Preserved,SPEC
+ERC-5267 account domain,account,none,none (wallet choice),none,none,none,Unsupported,INSP
+ERC-20 allowance,on-chain permission,usable,usable,usable (SPEC),usable (SPEC),usable,Preserved,MEAS
+ERC-721/1155 operator approval,on-chain permission,usable,usable,usable (SPEC),usable (SPEC),usable,Preserved,MEAS
+balances and ownership,asset,present,present,present,present,present,Preserved,MEAS
+safe ERC-721 transfer into account,asset,accepted,accepted with wallet hooks,accepted,accepted,accepted,Preserved if wallet has hooks,MEAS
+ERC-8001 recorded acceptance,historical record,effective,effective (executed),effective,effective (executed),effective,Preserved,MEAS
+ERC-8001 unsubmitted ECDSA acceptance,previously issued authorisation,accepted,refused,refused (SPEC),refused (SPEC),refused,Requires reauthorisation,MEAS/SIM
+ERC-8107 recorded trust,historical record,valid,valid,valid,valid,valid,Preserved,MEAS
+ERC-8107 unsubmitted ECDSA attestation,previously issued authorisation,accepted,refused,refused (SPEC),refused (SPEC),accepted,Intentionally retired (needs EIP-8151),MEAS/SIM
+ENS owner and addr,identity,unchanged,unchanged,unchanged,unchanged,unchanged,Preserved,MEAS

@@ -1,0 +1,45 @@
+TLC2 Version 2026.12.06.191047 (rev: 5073dc5)
+Running breadth-first search Model-Checking with fp 87 and seed 8669668269570449438 with 4 workers on 15 cores with 3641MB heap and 64MB offheap memory [pid: 23119] (Mac OS X 26.6.2 aarch64, Homebrew 17.0.21.1 64bit, MSBDiskFPSet, DiskStateQueue).
+Parsing file /Users/archimedes/Documents/GitHub/post-quantum-agent-authority/formal/authority-continuity/AuthorityLifecycle.tla
+Parsing file /Users/archimedes/Documents/GitHub/post-quantum-agent-authority/formal/authority-continuity/AccountMigration.tla
+Parsing file /Users/archimedes/Documents/GitHub/post-quantum-agent-authority/formal/authority-continuity/AccountRecovery.tla
+Parsing file /Users/archimedes/Documents/GitHub/post-quantum-agent-authority/formal/authority-continuity/IdentityContinuity.tla
+Parsing file /Users/archimedes/Documents/GitHub/post-quantum-agent-authority/formal/authority-continuity/TrustContinuity.tla
+Parsing file /Users/archimedes/Documents/GitHub/post-quantum-agent-authority/formal/authority-continuity/CoordinationContinuity.tla
+Parsing file /Users/archimedes/Documents/GitHub/post-quantum-agent-authority/formal/authority-continuity/AccountAuthority.tla
+Parsing file /private/var/folders/j2/1d889q1n46x2bn9n3htbj15m0000gn/T/tlc-7013877474201069443/Naturals.tla (jar:file:/Users/archimedes/Documents/GitHub/post-quantum-agent-authority/tla/tla2tools.jar!/tla2sany/StandardModules/Naturals.tla)
+Parsing file /private/var/folders/j2/1d889q1n46x2bn9n3htbj15m0000gn/T/tlc-7013877474201069443/FiniteSets.tla (jar:file:/Users/archimedes/Documents/GitHub/post-quantum-agent-authority/tla/tla2tools.jar!/tla2sany/StandardModules/FiniteSets.tla)
+Parsing file /private/var/folders/j2/1d889q1n46x2bn9n3htbj15m0000gn/T/tlc-7013877474201069443/Sequences.tla (jar:file:/Users/archimedes/Documents/GitHub/post-quantum-agent-authority/tla/tla2tools.jar!/tla2sany/StandardModules/Sequences.tla)
+Semantic processing of module Naturals
+Semantic processing of module Sequences
+Semantic processing of module FiniteSets
+Semantic processing of module AccountAuthority
+Semantic processing of module AccountMigration
+Semantic processing of module AccountRecovery
+Semantic processing of module IdentityContinuity
+Semantic processing of module TrustContinuity
+Semantic processing of module CoordinationContinuity
+Semantic processing of module AuthorityLifecycle
+Linting of module AccountAuthority
+Linting of module AccountMigration
+Linting of module AccountRecovery
+Linting of module IdentityContinuity
+Linting of module TrustContinuity
+Linting of module CoordinationContinuity
+Linting of module AuthorityLifecycle
+Starting... (2026-12-20 21:25:54)
+Warning: The invariant AddressPreservation is a constant-level formula (i.e., it contains no variables, primes, or temporal operators) and evaluates to TRUE. To assert constant-level formulas in your spec, use ASSUME ConstInv. If you optionally want to give the assumption a name, write ASSUME YourAssumption == ConstInv instead. See https://explain.tlapl.us/assumptions-and-invariants for additional details.
+(Use the -nowarning option to disable this warning.)
+Computing initial states...
+Finished computing initial states: 1 distinct state generated at 2026-12-20 21:25:54.
+Progress(12) at 2026-12-20 21:25:57: 2,902,358 states generated (2,902,358 s/min), 896,365 distinct states found (896,365 ds/min), 458,642 states left on queue.
+Model checking completed. No error has been found.
+  Estimates of the probability that TLC did not check all reachable states
+  because two distinct states had the same fingerprint:
+  calculated (optimistic):  val = 1.9E-5
+  based on the actual fingerprints:  val = 8.9E-6
+43171055 states generated, 10954176 distinct states found, 0 states left on queue.
+The depth of the complete state graph search is 22.
+The average outdegree of the complete state graph is 1 (minimum is 0, the maximum 12 and the 95th percentile is 3).
+Finished in 40s at (2026-12-20 21:26:35)
+exit=0 wall=41s
