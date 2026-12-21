@@ -47,7 +47,9 @@ Machine-readable form: [matrices/protocol-dependency.csv](matrices/protocol-depe
    [MEAS].
 5. **leanSPHINCS.** Verifier `0x81a3`; at c1f411a6 a 36-byte public key and 5,646-byte signature, 21,200 gas,
    message padded with four zero bytes. devnet-0 instead uses claim key `keccak(pk)` and proof `pk ‖ sig`
-   (5,682 bytes). Signatures are stateless; no state management is needed.
+   (5,682 bytes). Signatures are stateless; no state management is needed. *Since 2026-12-21* master
+   (`9d3f9505`, #12932) uses a 40-byte public key and message, a 6,772-byte signature and 23,500 gas; this
+   study was not re-run at that revision.
 6. **Sponsorship.** A payer approves with `APPROVE_PAYMENT`; the sender approves execution separately. The
    payer needs ETH; the sender needs none [SPEC, MEAS].
 7. **Public mempool.** Four recognised validation prefixes: self relay (with or without deploy) and canonical

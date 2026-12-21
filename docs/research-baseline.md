@@ -360,6 +360,26 @@ through EELS PR #4167, merged 2026-12-11 as `8e378e1ca`) and on Nethermind `bogo
 #12966 patches, and on Nethermind PR #17051 ([phase9-measurements.md](phase9-measurements.md)).
 Baseline B (§1) is unchanged.
 
+**Update, 2026-12-21.** Master is now `9d3f9505`. Changes since `d2bd6d42`:
+
+| EIPs commit | PR | Merged | Change |
+|---|---|---|---|
+| `cb3cde07` | #12919 | 2026-12-19 | A protocol verifier's proof bytes are floored at `PROOF_FLOOR_GAS_PER_BYTE` (48), not 64 |
+| `c1f411a6` | #12882 | 2026-12-19 | The transaction hash leaves out proofs |
+| `7b9b4acd` | #12975 | 2026-12-21 | Keyed accounts: an account can delegate to the default code (`DEFAULT_ACCOUNT`, `0x8141`) with a key in state |
+| `857e4343` | #12999 | 2026-12-21 | Gas caps: the total gas limit, execution plus state, must fit EIP-8037's `TX_MAX_TOTAL_GAS_LIMIT` |
+| `992090a6` | #12991 | 2026-12-21 | Public propagation is limited to self-paying senders |
+| `46282a5a` | #12864 | 2026-12-21 | `APPROVE` checks for nonce overflow |
+| `26793eea` | #12863 | 2026-12-21 | Fee fields are capped at 2**128 |
+| `81a298b6`, `1b3cfa3c`, `8ba1260d`, `9d3f9505` | #12776, #12827, #12839, #12821 | 2026-12-21 | Rollback wording; `APPROVE` halts in a static context outside `VERIFY`; approval scope on every mode but `PROOF`; `APPROVE_NONE` constant |
+| `4f04861d` | #12932 | 2026-12-21 | leanSPHINCS follows lean-sphincs `27c690a`: 40-byte public key (the claim key), 40-byte message (the wide signature hash, unpadded), 6,772-byte signature, 23,500 gas. The signature limit is 130,687 signing requests per standard key or 33,981,680 per automated key |
+
+The leanSPHINCS figures elsewhere in this document (36-byte key, 5,646-byte signature, 21,200 gas)
+are those of `2a8d5a46` to `c1f411a6`, and the measurements made with them stand for those
+revisions. Nothing in this repository has been measured at `9d3f9505` yet; the #12845 devnet builder
+already signs with the new parameters (`devnet/treehash/README.md`). `MAX_VERIFY_GAS` is still
+100,000 and `MAX_VERIFY_STATE_GAS` 500,000. Baseline B (§1) is unchanged.
+
 Still open on 2026-12-19: #12644, #12845 (now SHAKE256/320, head `28729d6a`), #12974 and #12882. #12882
 has been rewritten: it no longer proposes verifier-defined claims, and now makes the transaction hash
 independent of proof bytes (head `74a131cd`, draft). Merged outside EIP-8141: #12937 (EIP-8526, `d80f23fc`) and

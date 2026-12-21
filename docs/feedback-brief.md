@@ -539,6 +539,13 @@ Two more changes since then:
 - `cb3cde07` (#12919): the calldata floor prices a protocol verifier's proof bytes at 48 gas, not 64. A contract
   verifier's proof, such as ours, stays at 64. This narrows LMS's cost advantage over leanSPHINCS (§3).
 
+**Update, 2026-12-21.** Master is `9d3f9505`. `4f04861d` (#12932) moves leanSPHINCS to lean-sphincs `27c690a`:
+a 40-byte public key and message, a **6,772-byte signature** and **23,500 gas**, with limits of 130,687 signing
+requests per standard key and 33,981,680 per automated key [SPEC]. §3's leanSPHINCS figures (5,646 bytes,
+21,200 gas, and the costs measured with them) are those of `2a8d5a46`; they have not been re-measured. Master
+also adds keyed accounts (#12975), limits public propagation to self-paying senders (#12991) and caps fees at
+2**128 (#12863) ([research-baseline.md](research-baseline.md) §7).
+
 `PqaaProofAccount` and `LmsProofVerifier` (§5.5) do not run on `17e50434` or later as written. New
 claim accounts do (§7, question 3), and were measured on EELS and Nethermind PR builds
 ([phase9-measurements.md](phase9-measurements.md)). The conclusion on `MAX_VERIFY_GAS` is unchanged: no LMS

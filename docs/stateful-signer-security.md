@@ -79,6 +79,8 @@ The consensus and mempool items of §3 therefore still hold.
 
 **Since 2026-12-17.** Master is `d2bd6d42` (2026-12-18). The signature hash is a 40-byte SHAKE256 output, a claim carries a key and a message of 32 to 64 bytes each, and an account tests for the signature hash with a zero `msg` instead of reading it (#12931, #12954, #12958). The window still moves into the claim key, so the design above carries over, but the claim and `HASCLAIM` encodings in it do not: the 2026-12-08 account must be rebuilt. The claim accounts of Phase 9 are that rebuild for strategy A ([phase9-measurements.md](phase9-measurements.md)). Strategy B has not been ported. The nonce rules and `MAX_VERIFY_GAS` are unchanged [SPEC].
 
+**Since 2026-12-19.** Master is `9d3f9505` (2026-12-21). leanSPHINCS follows lean-sphincs `27c690a` (#12932): a 40-byte public key and message, a 6,772-byte signature, 23,500 gas, and a limit of 130,687 signing requests (standard profile) or 33,981,680 (automated profile) per key; the text now counts every signing request, including repeats and requests that return no signature. Keyed accounts (#12975) and self-paying-only propagation (#12991) are added. `MAX_VERIFY_GAS` and the one-pending-transaction rule are unchanged [SPEC]; nothing in this section has been re-tested at this revision.
+
 **Open:** EIPs PR #12882 was rewritten and no longer changes claims; it now removes proofs from the transaction hash. EIPs PR #12845 moves the transaction to standard SSZ, with SHAKE256/320 tree hashes since it was re-based (head `28729d6a`). Under it, the signature hash becomes the EIP-6493 SSZ signature hash of the payload. `authority-properties.md` §8 describes the fields it commits, as SPEC only.
 
 ### 2.2 Related work (2026-12-13)

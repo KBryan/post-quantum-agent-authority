@@ -118,6 +118,9 @@ As of 2026-12-13 master is `2a8d5a46`: `4ac9c0fd` (frame-byte floor) and `2a8d5a
 As of 2026-12-19 master is `d2bd6d42`: a 40-byte SHAKE256 signature hash, a new claim format, no signature hash in
 `TXPARAM`, and an intrinsic cost of 9,000 ([research-baseline.md](research-baseline.md) §7). No status in this table changes, because
 its evidence stays at `dc5d5fa6`. The evidence on the new rules is in the Phase 9 rows below.
+As of 2026-12-21 master is `9d3f9505`. leanSPHINCS now follows ethereum/lean-sphincs `27c690a` (#12932): a 40-byte public key, a message of exactly 40 bytes (the wide signature hash, unpadded), a 6,772-byte signature and 23,500 gas, against 36 bytes, 32 bytes, 5,646 bytes and 21,200 gas before; master also adds keyed accounts and limits public propagation
+to self-paying senders ([research-baseline.md](research-baseline.md) §7). No row's evidence is at this revision, so no
+status changes.
 
 The frame accounts do not run on these revisions as written, and no evidence here was produced on them. No status
 changes. One assumption is added, A-NONCE ([threat-model.md](threat-model.md) §3, T16): each nonce value is
