@@ -668,6 +668,11 @@ eels/.venv/bin/python frame/nethermind_run.py sponsor-cap # one pending tx per c
   fixture, `RecoveryFixtureSWide`, and has no client to run on: its plan passes #12845's reference, and the fixture
   runs on EELS (`results/sponsor-sender/`). `phase9_floor_12919.py` adds master `9d3f9505`'s leanSPHINCS floor
   [ARITH]: 344,616 gas for the transfer, against 289,800 at `cb3cde07`.
+  Later on 2026-12-21 EIP-8141 is at `19ca3abf`: #13001 lifts #12946's `SELFDESTRUCT` ban. No harness
+  here relied on the ban. `verify-effects`'s `SELFDESTRUCT` case runs in `VERIFY`, a static context,
+  where it halts with or without the ban (not re-run). No account here is created in its own frame
+  transaction or can execute `SELFDESTRUCT`, so the replay the ban closed does not reach them
+  (`docs/threat-model.md` T16).
 
   EELS `forks/bogota` implements proof frames. Only the LMS gas measurement has been run on it
   ([LMS under proof frames](#lms-under-proof-frames-eels-forksbogota-eip-8141-d44d2fd4)). Under EIP-8250

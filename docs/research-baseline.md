@@ -380,6 +380,20 @@ revisions. Nothing in this repository has been measured at `9d3f9505` yet; the #
 already signs with the new parameters (`devnet/treehash/README.md`). `MAX_VERIFY_GAS` is still
 100,000 and `MAX_VERIFY_STATE_GAS` 500,000. Baseline B (§1) is unchanged.
 
+**Update, 2026-12-21 (later).** EIP-8141 is now at `19ca3abf`. Changes since `9d3f9505`:
+
+| EIPs commit | PR | Merged | Change |
+|---|---|---|---|
+| `19ca3abf` | #13001 | 2026-12-21 | Reverts #12946 (`c1574728`): `SELFDESTRUCT` is no longer banned in frame transactions. A protocol verifier can be a `SELFDESTRUCT` beneficiary without being invoked or establishing a claim; EIP-8037 gives `SELFDESTRUCT` no state-gas refill |
+
+The PR names EIP-4758 (`SENDALL`) as the replacement and says that without it the replay #12946 closed
+is open again: a sender that deploys itself in a frame transaction and self-destructs in it is deleted
+under EIP-6780, nonce included, and `tx.nonce == 0` passes again, so the payer can be charged more than
+once [SPEC]. EIP-4758 is Stagnant and only Considered for Hegotá (EIP-8081), where EIP-8141 is Scheduled;
+EELS has it on `eips/bogota/eip-4758`. Master's next commit, `fe87cdec`, changes only EIP-8298 (which
+accounts count as created in the current transaction). The frame accounts here are not exposed
+([threat-model.md](threat-model.md) T16). Baseline B (§1) is unchanged.
+
 Still open on 2026-12-19: #12644, #12845 (now SHAKE256/320, head `28729d6a`), #12974 and #12882. #12882
 has been rewritten: it no longer proposes verifier-defined claims, and now makes the transaction hash
 independent of proof bytes (head `74a131cd`, draft). Merged outside EIP-8141: #12937 (EIP-8526, `d80f23fc`) and

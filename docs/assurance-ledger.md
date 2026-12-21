@@ -121,6 +121,11 @@ its evidence stays at `dc5d5fa6`. The evidence on the new rules is in the Phase 
 As of 2026-12-21 master is `9d3f9505`. leanSPHINCS now follows ethereum/lean-sphincs `27c690a` (#12932): a 40-byte public key, a message of exactly 40 bytes (the wide signature hash, unpadded), a 6,772-byte signature and 23,500 gas, against 36 bytes, 32 bytes, 5,646 bytes and 21,200 gas before; master also adds keyed accounts and limits public propagation
 to self-paying senders ([research-baseline.md](research-baseline.md) §7). No row's evidence is at this revision, so no
 status changes.
+Later on 2026-12-21 EIP-8141 is at `19ca3abf`: #13001 lifts the `SELFDESTRUCT` ban of #12946. AP8's `SELFDESTRUCT`
+case runs in `VERIFY`, a static context, where `SELFDESTRUCT` halts with or without the ban, so its expected result
+is unchanged (not re-run). Lifting the ban reopens a nonce replay for senders created in their own transaction, which
+A-NONCE now also has to exclude; no frame account here is created that way ([threat-model.md](threat-model.md) T16).
+No status changes.
 
 The frame accounts do not run on these revisions as written, and no evidence here was produced on them. No status
 changes. One assumption is added, A-NONCE ([threat-model.md](threat-model.md) §3, T16): each nonce value is

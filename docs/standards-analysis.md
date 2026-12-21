@@ -204,6 +204,11 @@ their dated revisions. Master also adds keyed accounts (#12975), limits public p
 self-paying senders (#12991) and caps fees at 2**128 (#12863). The table is in
 [research-baseline.md](research-baseline.md) §7.
 
+**Update, 2026-12-21 (later).** EIP-8141 is at `19ca3abf`. #13001 lifts the `SELFDESTRUCT` ban in frame
+transactions (#12946) and leaves the self-deploy nonce replay to EIP-4758, which is only Considered for
+Hegotá. No standard analysed here depends on the ban; the frame accounts are not exposed
+([threat-model.md](threat-model.md) T16).
+
 Unchanged at `d44d2fd4`, `8f987970`, `4ac9c0fd`, `2a8d5a46` and `d2bd6d42`:
 - `MAX_VERIFY_GAS` is still `100,000`; #12644 is still open;
 - one pending transaction per sender;
