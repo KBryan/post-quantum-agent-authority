@@ -10,18 +10,98 @@ use crate::vfs::{create_dir_durable, durable_write, LockGuard, Vfs};
 use serde::{Deserialize, Serialize};
 use std::path::{Path, PathBuf};
 
-/// `LEANSPHINCS_VERIFIER` and `SECP256K1_VERIFIER` of EIP-8141 @ `c1f411a6`.
+/// `LEANSPHINCS_VERIFIER` and `SECP256K1_VERIFIER` of EIP-8141 (the same at `c1f411a6` and `9d3f9505`).
 pub const LEAN_VERIFIER: Address = protocol_verifier(0xa3);
 pub const SECP_VERIFIER: Address = protocol_verifier(0xa1);
-pub const LEAN_KEY_LEN: usize = 36;
-pub const LEAN_SIG_LEN: usize = 5646;
-/// Signatures one leanSPHINCS key is specified for (standard profile).
-pub const LEAN_LIMIT: u64 = 340_000;
-
-/// `frame/yul/PqaaLeanAccount.yul`'s runtime without its 85-byte tail.
-pub const RUNTIME_LEN: usize = 533;
-pub const RUNTIME_HASH: &str = "edfd1843607879f5b755a49dac88077934dccf13ae5349a465860f514f2529d2";
 const TAIL_LEN: usize = 85;
+
+/// The leanSPHINCS revision of a key, fixed when its store is made. EIP-8141 `c1f411a6` pins
+/// lean-sphincs `e03316df`; master `9d3f9505` (EIPs #12932) pins `27c690a`. A store written
+/// before revisions were recorded is `e03316df`.
+#[derive(Clone, Copy, Debug, Default, PartialEq, Eq, Serialize, Deserialize)]
+pub enum Revision {
+    #[default]
+    #[serde(rename = "e03316df")]
+    E03316df,
+    #[serde(rename = "27c690a")]
+    L27c690a,
+}
+
+impl Revision {
+    pub const ALL: [Revision; 2] = [Revision::E03316df, Revision::L27c690a];
+
+    pub fn name(self) -> &'static str {
+        match self {
+            Self::E03316df => "e03316df",
+            Self::L27c690a => "27c690a",
+        }
+    }
+
+    pub fn parse(s: &str) -> Result<Self> {
+        Self::ALL
+            .into_iter()
+            .find(|r| r.name() == s)
+            .ok_or_else(|| format!("unknown leanSPHINCS revision {s}: e03316df or 27c690a"))
+    }
+
+    pub const fn key_len(self) -> usize {
+        match self {
+            Self::E03316df => 36,
+            Self::L27c690a => 40,
+        }
+    }
+
+    /// The claim's `msg`: what the key signs. At `e03316df` the verifier appends four zero
+    /// bytes; at `27c690a` it takes exactly 40.
+    pub const fn msg_len(self) -> usize {
+        match self {
+            Self::E03316df => 32,
+            Self::L27c690a => 40,
+        }
+    }
+
+    pub const fn sig_len(self) -> usize {
+        match self {
+            Self::E03316df => 5646,
+            Self::L27c690a => 6772,
+        }
+    }
+
+    /// Signatures one key is specified for (standard profile). At `27c690a` the EIP counts
+    /// every signing request, repeats and requests that return no signature included.
+    pub const fn limit(self) -> u64 {
+        match self {
+            Self::E03316df => 340_000,
+            Self::L27c690a => 130_687,
+        }
+    }
+
+    /// Length and Keccak-256 of `PqaaLeanAccount`'s runtime without its 85-byte tail: the
+    /// runtime in frame/out/PqaaLeanAccount.hex, and for `27c690a` the one in
+    /// frame/out/PqaaLeanAccountWide.hex (frame/lean_wide.py: a 40-byte key gets a 40-byte msg).
+    pub const fn runtime(self) -> (usize, &'static str) {
+        match self {
+            Self::E03316df => {
+                (533, "edfd1843607879f5b755a49dac88077934dccf13ae5349a465860f514f2529d2")
+            }
+            Self::L27c690a => {
+                (571, "e120c31c45e2c744a13c0739451fbe4b07898ff4f014f84ab45db8d9d1f4b36b")
+            }
+        }
+    }
+
+    /// A 32-byte message as the claim's `msg`: zero-padded to [`Revision::msg_len`], as the
+    /// account pads the rotation digest.
+    pub fn message(self, m: &[u8; 32]) -> Vec<u8> {
+        let mut v = m.to_vec();
+        v.resize(self.msg_len(), 0);
+        v
+    }
+
+    fn of_key(key: &[u8]) -> Option<Self> {
+        Self::ALL.into_iter().find(|r| r.key_len() == key.len())
+    }
+}
 
 /// Longest life of a signed rotation. Until it ends the owner cannot safely sign another one.
 pub const MAX_VALID_SECONDS: u64 = 7 * 24 * 3600;
@@ -81,8 +161,8 @@ impl Key {
         if self.key.iter().all(|b| *b == 0) {
             return Err("the key is all zero".into());
         }
-        if self.verifier == LEAN_VERIFIER && self.key.len() != LEAN_KEY_LEN {
-            return Err(format!("a leanSPHINCS key has {LEAN_KEY_LEN} bytes"));
+        if self.verifier == LEAN_VERIFIER && Revision::of_key(&self.key).is_none() {
+            return Err("a leanSPHINCS key has 36 bytes (e03316df) or 40 (27c690a)".into());
         }
         if self.verifier == SECP_VERIFIER && (self.key.len() != 32 || self.key[..12] != [0; 12]) {
             return Err("a secp256k1 key is an address left-padded to 32 bytes".into());
@@ -202,17 +282,20 @@ fn epoch(slot2: &[u8; 32]) -> u64 {
 impl Snapshot {
     /// The account's epoch in the final block and at the head, if this is a `PqaaLeanAccount`
     /// whose recovery key is `recovery` and the state is recent.
-    pub fn check(&self, recovery: &[u8], now: u64) -> Result<(u64, u64)> {
+    pub fn check(&self, rev: Revision, recovery: &[u8], now: u64) -> Result<(u64, u64)> {
+        let (len, hash) = rev.runtime();
+        let not_it =
+            || format!("the account's code is not PqaaLeanAccount for leanSPHINCS {}", rev.name());
         let (runtime, tail) = self
             .code
-            .split_at_checked(RUNTIME_LEN)
+            .split_at_checked(len)
             .filter(|(_, t)| t.len() == TAIL_LEN)
-            .ok_or("the account's code is not PqaaLeanAccount")?;
-        if hex::encode(keccak256(runtime)) != RUNTIME_HASH {
-            return Err("the account's code is not PqaaLeanAccount".into());
+            .ok_or_else(not_it)?;
+        if hex::encode(keccak256(runtime)) != hash {
+            return Err(not_it());
         }
         let mut want = LEAN_VERIFIER.to_vec();
-        want.push(LEAN_KEY_LEN as u8);
+        want.push(recovery.len() as u8);
         want.extend(recovery);
         want.resize(TAIL_LEN, 0);
         if tail != want {
@@ -249,19 +332,21 @@ impl Snapshot {
     }
 }
 
-/// The signature scheme, to be filled by a vetted leanSPHINCS implementation.
+/// The signature scheme, to be filled by a vetted leanSPHINCS implementation. Keys, messages and
+/// signatures have the lengths of one [`Revision`].
 pub trait Scheme {
-    /// The 36-byte public key of the secret key it holds.
+    /// The public key of the secret key it holds.
     fn public_key(&self) -> Result<Vec<u8>>;
-    fn sign(&self, message: &[u8; 32]) -> Result<Vec<u8>>;
-    fn verify(&self, public_key: &[u8], message: &[u8; 32], signature: &[u8]) -> Result<bool>;
+    fn sign(&self, message: &[u8]) -> Result<Vec<u8>>;
+    fn verify(&self, public_key: &[u8], message: &[u8], signature: &[u8]) -> Result<bool>;
     /// True for a scheme that must not hold a key of value. It is refused on Ethereum mainnet.
     fn test_only(&self) -> bool;
 }
 
-fn checked_signature(s: &dyn Scheme, key: &[u8], msg: &[u8; 32]) -> Result<Vec<u8>> {
-    let sig = s.sign(msg)?;
-    if sig.len() != LEAN_SIG_LEN || !s.verify(key, msg, &sig)? {
+fn checked_signature(s: &dyn Scheme, rev: Revision, key: &[u8], msg: &[u8; 32]) -> Result<Vec<u8>> {
+    let msg = rev.message(msg);
+    let sig = s.sign(&msg)?;
+    if sig.len() != rev.sig_len() || !s.verify(key, &msg, &sig)? {
         return Err("the signing code returned a signature that does not verify".into());
     }
     Ok(sig)
@@ -291,6 +376,8 @@ pub struct Record {
 pub struct State {
     version: u32,
     pub role: Role,
+    #[serde(default)]
+    pub lean_sphincs: Revision,
     #[serde(with = "hexbytes")]
     pub public_key: Vec<u8>,
     pub test_only: bool,
@@ -313,13 +400,17 @@ impl<'a> Store<'a> {
         fs: &'a dyn Vfs,
         dir: &Path,
         role: Role,
+        rev: Revision,
         limit: u64,
         scheme: &dyn Scheme,
     ) -> Result<Self> {
-        if limit == 0 || limit > LEAN_LIMIT {
-            return Err(format!("the limit must be 1 to {LEAN_LIMIT}"));
+        if limit == 0 || limit > rev.limit() {
+            return Err(format!("the limit must be 1 to {}", rev.limit()));
         }
         let public_key = scheme.public_key()?;
+        if public_key.len() != rev.key_len() {
+            return Err(format!("a leanSPHINCS {} key has {} bytes", rev.name(), rev.key_len()));
+        }
         Key { verifier: LEAN_VERIFIER, key: public_key.clone() }.check()?;
         create_dir_durable(fs, dir).map_err(|e| format!("creating {}: {e}", dir.display()))?;
         let lock = fs.lock(&dir.join(LOCK_FILE)).map_err(|e| format!("locking: {e}"))?;
@@ -328,7 +419,16 @@ impl<'a> Store<'a> {
             return Err(format!("{} already exists", path.display()));
         }
         let (test_only, rotations) = (scheme.test_only(), vec![]);
-        let state = State { version: 1, role, public_key, test_only, limit, used: 0, rotations };
+        let state = State {
+            version: 1,
+            role,
+            lean_sphincs: rev,
+            public_key,
+            test_only,
+            limit,
+            used: 0,
+            rotations,
+        };
         let s = Self { fs, path, state, _lock: lock };
         s.save()?;
         Ok(s)
@@ -343,7 +443,11 @@ impl<'a> Store<'a> {
         let b = read()?.ok_or_else(missing)?;
         let state: State =
             serde_json::from_slice(&b).map_err(|e| format!("{}: {e}", path.display()))?;
-        if state.version != 1 || state.public_key.len() != LEAN_KEY_LEN {
+        let rev = state.lean_sphincs;
+        if state.version != 1
+            || state.public_key.len() != rev.key_len()
+            || state.limit > rev.limit()
+        {
             return Err(format!("{}: unknown version or key", path.display()));
         }
         Ok(Self { fs, path, state, _lock: lock })
@@ -416,7 +520,8 @@ pub fn prove_new_key(
     let msg = new_key.check_message(chain_id, account)?;
     store.state.used += 1;
     store.save()?;
-    let check_signature = checked_signature(scheme, &new_key.key, &msg)?;
+    let rev = store.state.lean_sphincs;
+    let check_signature = checked_signature(scheme, rev, &new_key.key, &msg)?;
     Ok(NewKeyFile { new_key, check_signature })
 }
 
@@ -473,7 +578,16 @@ pub fn sign_rotation(
     let check_signature = &rq.new_key.check_signature;
     store.check_scheme(Role::Recovery, scheme, snap.chain_id)?;
     new_key.check()?;
-    let (final_epoch, head_epoch) = snap.check(&store.state.public_key, rq.now)?;
+    let rev = store.state.lean_sphincs;
+    if new_key.verifier == LEAN_VERIFIER && new_key.key.len() != rev.key_len() {
+        return Err(format!(
+            "the new key is not a leanSPHINCS {} key, as this account's are: it has {} bytes, not {}",
+            rev.name(),
+            new_key.key.len(),
+            rev.key_len()
+        ));
+    }
+    let (final_epoch, head_epoch) = snap.check(rev, &store.state.public_key, rq.now)?;
     if new_key.key == store.state.public_key {
         return Err("the new key is the recovery key".into());
     }
@@ -547,7 +661,7 @@ pub fn sign_rotation(
     let mut warnings = Vec::new();
     if new_key.verifier == LEAN_VERIFIER && !check_signature.is_empty() {
         let msg = new_key.check_message(snap.chain_id, &snap.account)?;
-        if !scheme.verify(&new_key.key, &msg, check_signature)? {
+        if !scheme.verify(&new_key.key, &rev.message(&msg), check_signature)? {
             return Err("the new key's check signature does not verify".into());
         }
     } else if rq.unchecked_new_key {
@@ -585,7 +699,7 @@ pub fn sign_rotation(
         for r in at.iter().map(|&i| &store.state.rotations[i]) {
             let (rotation, signature) = (r.rotation.clone(), r.signature.clone());
             let digest = rotation.digest()?;
-            if !scheme.verify(&store.state.public_key, &digest, &signature)? {
+            if !scheme.verify(&store.state.public_key, &rev.message(&digest), &signature)? {
                 return Err("a stored signature does not verify: the store is damaged".into());
             }
             signed.push(Signed { rotation, digest, signature });
@@ -639,7 +753,7 @@ pub fn sign_rotation(
     store.save()?;
     for (&i, digest) in at.iter().zip(&digests) {
         if store.state.rotations[i].signature.is_empty() {
-            let signature = checked_signature(scheme, &store.state.public_key, digest)?;
+            let signature = checked_signature(scheme, rev, &store.state.public_key, digest)?;
             store.state.rotations[i].signature = signature;
         }
     }

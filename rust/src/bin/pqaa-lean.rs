@@ -17,9 +17,13 @@ use std::time::{SystemTime, UNIX_EPOCH};
 
 const USAGE: &str = "\
 usage: (TEST KEYS ONLY: there is no vetted leanSPHINCS implementation yet)
-  pqaa-lean init --dir D --role recovery|operational --test-signer PROGRAM [--limit N]
-        (a store for one key: its signature count and the rotations it signed. N is this
-         device's share of the key's 340,000 signatures; default all of them)
+  pqaa-lean init --dir D --role recovery|operational --test-signer PROGRAM
+                 [--lean-sphincs e03316df|27c690a] [--limit N]
+        (a store for one key: its leanSPHINCS revision, its signature count and the rotations it
+         signed. e03316df (the default) is EIP-8141 c1f411a6: a 36-byte key, 32-byte messages,
+         340,000 signatures. 27c690a is master 9d3f9505: a 40-byte key, 40-byte messages,
+         130,687 signing requests, and PqaaLeanAccountWide. N is this device's share of the
+         key's limit; default all of it)
   pqaa-lean status --dir D
   pqaa-lean prove-key --dir D --chain-id N --account 0xA --test-signer PROGRAM
         (with the new operational key: writes the new-key file for `sign` to stdout, and the
@@ -67,11 +71,11 @@ impl Scheme for TestSigner {
     fn public_key(&self) -> Result<Vec<u8>, String> {
         bytes(self.call("public-key", json!({}), "publicKey")?.as_str().unwrap_or_default())
     }
-    fn sign(&self, message: &[u8; 32]) -> Result<Vec<u8>, String> {
+    fn sign(&self, message: &[u8]) -> Result<Vec<u8>, String> {
         let v = self.call("sign", json!({ "message": h(message) }), "signature")?;
         bytes(v.as_str().unwrap_or_default())
     }
-    fn verify(&self, key: &[u8], message: &[u8; 32], sig: &[u8]) -> Result<bool, String> {
+    fn verify(&self, key: &[u8], message: &[u8], sig: &[u8]) -> Result<bool, String> {
         let q = json!({ "publicKey": h(key), "message": h(message), "signature": h(sig) });
         self.call("verify", q, "valid")?.as_bool().ok_or_else(|| "valid is not a boolean".into())
     }
@@ -169,15 +173,24 @@ fn run(cmd: &str, args: &[String]) -> Result<Value, String> {
     let fs = RealFs;
     match cmd {
         "init" => {
-            let a = Args::parse(args, &["--dir", "--role", "--test-signer", "--limit"])?;
+            let names = ["--dir", "--role", "--test-signer", "--lean-sphincs", "--limit"];
+            let a = Args::parse(args, &names)?;
             let role = match a.get("--role")? {
                 "recovery" => Role::Recovery,
                 "operational" => Role::Operational,
                 r => return Err(format!("unknown role {r}")),
             };
-            let limit = a.uint("--limit", Some(LEAN_LIMIT))?;
-            let s = Store::create(&fs, Path::new(a.get("--dir")?), role, limit, &a.signer()?)?;
-            Ok(json!({ "role": role, "publicKey": h(&s.state().public_key), "limit": limit }))
+            let rev = match a.0.get("--lean-sphincs") {
+                Some(r) => Revision::parse(r)?,
+                None => Revision::default(),
+            };
+            let limit = a.uint("--limit", Some(rev.limit()))?;
+            let dir = Path::new(a.get("--dir")?);
+            let s = Store::create(&fs, dir, role, rev, limit, &a.signer()?)?;
+            Ok(json!({
+                "role": role, "leanSphincs": rev, "publicKey": h(&s.state().public_key),
+                "limit": limit,
+            }))
         }
         "status" => {
             let a = Args::parse(args, &["--dir"])?;
@@ -189,7 +202,8 @@ fn run(cmd: &str, args: &[String]) -> Result<Value, String> {
                 .map(|r| json!({ "rotation": r.rotation, "signed": !r.signature.is_empty() }))
                 .collect();
             Ok(json!({
-                "role": s.state().role, "publicKey": h(&s.state().public_key),
+                "role": s.state().role, "leanSphincs": s.state().lean_sphincs,
+                "publicKey": h(&s.state().public_key),
                 "testOnly": s.state().test_only, "used": s.state().used,
                 "limit": s.state().limit, "warning": s.count_warning(), "rotations": rotations,
             }))
@@ -242,10 +256,11 @@ fn run(cmd: &str, args: &[String]) -> Result<Value, String> {
             if x.repeated {
                 eprintln!("This was signed before: here it is again, unchanged.");
             }
+            let rev = s.state().lean_sphincs;
             let one = |r: &Signed| {
-                let mut claim = vec![LEAN_KEY_LEN as u8, 32];
+                let mut claim = vec![rev.key_len() as u8, rev.msg_len() as u8];
                 claim.extend(&s.state().public_key);
-                claim.extend(r.digest);
+                claim.extend(rev.message(&r.digest));
                 json!({
                     "rotation": r.rotation, "digest": h(&r.digest),
                     "calldata": h(&r.rotation.calldata()), "claim": h(&claim),
@@ -253,7 +268,8 @@ fn run(cmd: &str, args: &[String]) -> Result<Value, String> {
                 })
             };
             Ok(json!({
-                "verifier": h(&LEAN_VERIFIER), "signed": x.signed.iter().map(one).collect::<Vec<_>>(),
+                "verifier": h(&LEAN_VERIFIER), "leanSphincs": rev,
+                "signed": x.signed.iter().map(one).collect::<Vec<_>>(),
                 "repeated": x.repeated, "lastOtherEpoch": x.last_other_epoch,
                 "used": s.state().used,
             }))

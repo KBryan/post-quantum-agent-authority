@@ -41,20 +41,33 @@ def world():
     return w, w.case("rotation signed by pqaa-lean")
 
 
+REVISION = "27c690a" if rules.D1 else "e03316df"  # pqaa-lean --lean-sphincs, and lean_test_signer.py's PQAA_TEST_LEAN
+KEY, MSG = (40, 40) if rules.D1 else (36, 32)
+
+
 class Proof:
     """What pqaa-lean printed, as a signer for Case._finish."""
-    limit = run.ss.LEAN_LIMIT
+    limit = run.ss.LEAN_LIMIT_27C690A if rules.D1 else run.ss.LEAN_LIMIT
 
     def __init__(self, out, i=0):
         s = out["signed"][i]
+        assert out["leanSphincs"] == REVISION
         self.call = bytes.fromhex(s["calldata"][2:])
         claim, self.sig = bytes.fromhex(s["claim"][2:]), bytes.fromhex(s["proof"][2:])
-        self.verifier, self.key, self.digest = bytes.fromhex(out["verifier"][2:]), claim[2:38], claim[38:]
-        assert claim[:2] == bytes([36, 32])
-        self.size = len(self.sig)
+        assert claim[:2] == bytes([KEY, MSG]) and len(claim) == 2 + KEY + MSG
+        self.verifier, self.key, self.msg = bytes.fromhex(out["verifier"][2:]), claim[2:2 + KEY], claim[2 + KEY:]
+        self.digest, self.msg_len, self.size = bytes.fromhex(s["digest"][2:]), MSG, len(self.sig)
+        assert self.msg == self.digest.ljust(MSG, b"\0")
+
+    def claim_msg(self, m):
+        assert m == self.digest
+        return self.msg
+
+    def message(self, m, h, wide):
+        return m
 
     def sign(self, msg):
-        assert msg == self.digest
+        assert msg == self.msg
         return self.sig
 
 
@@ -81,7 +94,7 @@ def main(a):
 
     def cli(tag, *args, typed=""):
         p = subprocess.run([a.pqaa_lean, *map(str, args), "--test-signer", signer], input=typed, text=True, capture_output=True,
-                           env=dict(os.environ, PQAA_TEST_KEY=tag))
+                           env=dict(os.environ, PQAA_TEST_KEY=tag, PQAA_TEST_LEAN=REVISION))
         return p, json.loads(p.stdout) if p.returncode == 0 else json.loads(p.stderr.splitlines()[-1])
 
     def send():
@@ -107,7 +120,7 @@ def main(a):
         return [int(s[b]["slot2"], 16) & (1 << 64) - 1 for b in ("head", "finalized")]
 
     def prove(name, tag):
-        p, _ = cli(tag, "init", "--dir", d / name, "--role", "operational")
+        p, _ = cli(tag, "init", "--dir", d / name, "--role", "operational", "--lean-sphincs", REVISION)
         assert p.returncode == 0, p.stderr
         p, out = cli(tag, "prove-key", "--dir", d / name, "--chain-id", w.p.chain_id, "--account", account)
         assert p.returncode == 0, p.stderr
@@ -116,7 +129,7 @@ def main(a):
 
     c.pay(1, "ok")  # a recent head: the genesis block is old
     assert send()[0] == "ok"
-    p, _ = cli("pqaa-lean-recovery", "init", "--dir", d / "recovery", "--role", "recovery")
+    p, _ = cli("pqaa-lean-recovery", "init", "--dir", d / "recovery", "--role", "recovery", "--lean-sphincs", REVISION)
     assert p.returncode == 0, p.stderr
     sign = ["sign", "--dir", d / "recovery", "--state", d / "state.json", "--new-key"]
     fingerprint = prove("op-2", "pqaa-lean-op-2")

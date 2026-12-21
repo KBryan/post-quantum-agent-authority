@@ -83,6 +83,18 @@
    "bad": []
   },
   {
+   "label": "40-byte keys: deployed from PqaaLeanAccountWide's init code, then used",
+   "mutant": null,
+   "step": 0,
+   "what": "deploy",
+   "expect": "ok",
+   "got": "ok",
+   "tx_gas": 1557685,
+   "fee": 1557685010903795,
+   "ok": true,
+   "bad": []
+  },
+  {
    "label": "control: no zeroing",
    "mutant": "wide msg: last 8 bytes not zeroed",
    "step": 0,
@@ -155,6 +167,28 @@
    "bad": []
   },
   {
+   "label": "40-byte keys: deployed from PqaaLeanAccountWide's init code, then used",
+   "mutant": null,
+   "step": 1,
+   "what": "transfer",
+   "expect": "ok",
+   "got": "ok",
+   "tx_gas": 38068,
+   "frame_gas": [
+    10000,
+    6771,
+    3000
+   ],
+   "frame_state_gas": [
+    0,
+    0,
+    0
+   ],
+   "rotated_log": false,
+   "ok": true,
+   "bad": []
+  },
+  {
    "label": "control: no zeroing",
    "mutant": "wide msg: last 8 bytes not zeroed",
    "step": 1,
@@ -213,7 +247,54 @@
    "bad": []
   },
   {
+   "label": "40-byte keys: deployed from PqaaLeanAccountWide's init code, then used",
+   "mutant": null,
+   "step": 2,
+   "what": "rotate",
+   "expect": "ok",
+   "got": "ok",
+   "tx_gas": 71676,
+   "frame_gas": [
+    10000,
+    3100,
+    100,
+    42484
+   ],
+   "frame_state_gas": [
+    0,
+    0,
+    0,
+    0
+   ],
+   "rotated_log": true,
+   "fee": 71676000501732,
+   "ok": true,
+   "bad": []
+  },
+  {
    "label": "40-byte keys: transfer, rotation, old key, new key",
+   "mutant": null,
+   "step": 3,
+   "what": "transfer, new key",
+   "expect": "ok",
+   "got": "ok",
+   "tx_gas": 38068,
+   "frame_gas": [
+    10000,
+    6771,
+    3000
+   ],
+   "frame_state_gas": [
+    0,
+    0,
+    0
+   ],
+   "rotated_log": false,
+   "ok": true,
+   "bad": []
+  },
+  {
+   "label": "40-byte keys: deployed from PqaaLeanAccountWide's init code, then used",
    "mutant": null,
    "step": 3,
    "what": "transfer, new key",

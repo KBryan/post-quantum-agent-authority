@@ -7,6 +7,12 @@ verifier proofs floored at 48) with open PR #17051 @ d0304560 (40-byte SHAKE256 
 claims, zero-msg HASCLAIM). Together these are the rules of EIP-8141 cb3cde07 that the transactions here meet.
 Not cb3cde07: the pool's verify budget is 300,000 (the EIP's MAX_VERIFY_GAS is 100,000).
 
+With PQAA_RULES=1d62dd5e (EIPs #12845 @ 1d62dd5e, which carries master 9d3f9505): leanSPHINCS at lean-sphincs 27c690a,
+signed with leansphincs_27c690a.py (a 40-byte key and claim msg, the wide signature hash unpadded, a 6,772-byte
+signature, 23,500 gas), and the leanSPHINCS cases of eels_leansphincs.py at 23,500, 23,599 and 23,600. No client
+implements it yet, so prepare prints no docker command and the plan is ARITH until a client runs it. Its LMS rows are
+not checked against the EELS gas, which was measured under other rules.
+
     python3 frame/nethermind_proof_floor.py prepare --spaceneth SPACENETH --run-dir DIR   # needs py_lean_pq
     docker run ... (printed)
     python3 frame/nethermind_proof_floor.py run --run-dir DIR [--rpc URL]
@@ -26,22 +32,26 @@ import nethermind_claim_z as nz  # noqa: E402
 import rules  # noqa: E402
 import txid  # noqa: E402
 
-IMAGE = rules.pick(rules.IMAGE, "pqaa-nethermind:master-888e47a1-pr17051")
+IMAGE = None if rules.D1 else rules.pick(rules.IMAGE, "pqaa-nethermind:master-888e47a1-pr17051")
 CHAIN_ID = 99  # spaceneth; run() checks it
 LEAN = (0x81A3).to_bytes(20, "big")
 SECP = (0x81A1).to_bytes(20, "big")
 CALLEE = bytes.fromhex("9A9A0000000000000000000000000000000000CC")
 CALL68 = bytes.fromhex("a9059cbb") + bytes(12) + nz.RECIPIENT + (1).to_bytes(32, "big")
-PK, SIG = 36, 5_646
+SIG_E03316DF = 5_646  # leanSPHINCS at lean-sphincs e03316df (EIPs 2a8d5a46 to c1f411a6), as py_lean_pq signs it
+# leanSPHINCS as the rules pin it: public key, claim msg, signature, verifier gas
+PK, MSG, SIG, LEAN_GAS = (40, 40, 6_772, 23_500) if rules.D1 else (36, 32, SIG_E03316DF, 21_200)
+LEAN_LIMIT = LEAN_GAS + 100  # the frame's limit also pays the warm access to the verifier (eels-leansphincs-4175)
 INTRINSIC, PER_FRAME, VALUE, FLOOR, PROOF_FLOOR = 9_000, 475, 6_000, 64, 48
 EELS = rules.pick(rules.EELS_ROWS, ROOT / "results" / "eels-claim-z-4209-12958-12966" / "claim-key-frames.csv")
 K, PER_HASH = 4, 267
 
 
 def lean_account_code(pk):
-    """VERIFY: HASCLAIM(0x81a3, claim) on 36 || 32 || pk || 0^32 copied from the code's tail, then APPROVE(3)."""
-    claim = bytes([PK, 32]) + pk + bytes(32)
-    head = bytes.fromhex("6046 60 1f 6000 39 6046 6000 61 81a3 b4 15 60 1a 57 6003 6000 6000 aa 5b 6000 6000 fd"
+    """VERIFY: HASCLAIM(0x81a3, claim) on PK || MSG || pk || 0^MSG copied from the code's tail, then APPROVE(3)."""
+    claim = bytes([PK, MSG]) + pk + bytes(MSG)
+    n = f"{len(claim):02x}"
+    head = bytes.fromhex(f"60{n} 60 1f 6000 39 60{n} 6000 61 81a3 b4 15 60 1a 57 6003 6000 6000 aa 5b 6000 6000 fd"
                          .replace(" ", ""))
     fail = head.index(b"\x5b\x60\x00\x60\x00\xfd")
     head = bytearray(head)
@@ -83,10 +93,11 @@ def build(spec):
         if spec.get("extra_contract_proof"):
             frames.append([txid.PROOF, 0, nz.ACCEPT_ALL, [10_000, 0], 0, spec["claim"] + b"\xa5" * SIG])
         frames += [[txid.VERIFY, 3, b"", [spec["verify_limit"], nz.STATE_LIMIT], 0, b""], last]
-        return txid.RlpTx(CHAIN_ID, [], n, acct, frames, [nz.MAX_FEE, nz.PRIO], [])
+        return txid.RlpTx(CHAIN_ID, [], n, acct, rules.frames(frames, acct), [nz.MAX_FEE, nz.PRIO], [])
 
     if spec["scheme"] == "leanSPHINCS":
-        sig = spec["key"].sign(rules.sig_hash_40(tx(bytes(SIG), lim))[:32] + bytes(4))
+        h = rules.sig_hash_40(tx(bytes(SIG), lim))
+        sig = spec["key"].sign(h if rules.D1 else h[:32] + bytes(4))  # 27c690a: the wide hash; e03316df: 32 + 4 zero
         assert len(sig) == SIG
         if spec.get("corrupt"):
             sig = sig[:100] + bytes([sig[100] ^ 1]) + sig[101:]
@@ -116,19 +127,27 @@ def build(spec):
 
 
 def specs():
-    import py_lean_pq
-    sk = py_lean_pq.SphincsSecretKey.from_seed(b"pqaa-leansphincs-0".ljust(32, b"\0"))
-    claim = bytes([PK, 32]) + sk.public_key + bytes(32)
+    if rules.D1:
+        import leansphincs_27c690a
+        sk = leansphincs_27c690a.SecretKey.from_tag("pqaa-leansphincs-0")
+        assert (len(sk.public_key), leansphincs_27c690a.MSG_LEN, leansphincs_27c690a.SIG_LEN) == (PK, MSG, SIG)
+    else:
+        import py_lean_pq
+        sk = py_lean_pq.SphincsSecretKey.from_seed(b"pqaa-leansphincs-0".ljust(32, b"\0"))
+    claim = bytes([PK, MSG]) + sk.public_key + bytes(MSG)
     out = []
 
-    def lean(label, expect="included", limit=21_300, **kw):
+    def lean(label, expect="included", limit=LEAN_LIMIT, **kw):
         out.append(dict(label=label, scheme="leanSPHINCS", key=sk, claim=claim, verifier=LEAN, limit=limit, nonce=1,
                         verify_limit=6_000, expect=expect, **kw))
     lean("leanSPHINCS transfer")
     lean("leanSPHINCS call, 68 B", sender_frame="call68")
     lean("leanSPHINCS transfer + same-length proof to a contract verifier", extra_contract_proof=True)
-    lean("leanSPHINCS limit 21,299", "refused", 21_299)
+    lean(f"leanSPHINCS limit {LEAN_LIMIT - 1:,}", "refused", LEAN_LIMIT - 1)
     lean("leanSPHINCS corrupt signature", "refused", corrupt=True)
+    if rules.D1:  # the rest of eels_leansphincs.py's cases: the verifier's own cost is not enough
+        lean(f"leanSPHINCS limit {LEAN_GAS:,} (the verifier's cost)", "refused", LEAN_GAS)
+        lean(f"leanSPHINCS call, 68 B, limit {LEAN_LIMIT - 1:,}", "refused", LEAN_LIMIT - 1, sender_frame="call68")
     rows = list(csv.DictReader(open(EELS)))
     for lt, ot, name in ((5, 2, "H5/W2"), (6, 2, "H10/W2"), (5, 3, "H5/W4"), (6, 3, "H10/W4")):
         key = nz.make_key(lt, ot)
@@ -176,7 +195,7 @@ def prepare(a):
             if s["scheme"] == "LMS":  # frame gas measured on EELS; the proof frame is charged its limit
                 used = row["limit"] + int(s["eels"]["verify_gas"]) + int(s["eels"]["sender_gas"])
                 row["expected_tx_gas"] = max(p["intrinsic"] + used, p["floor"])
-                if s["limit_kind"] == "worst":
+                if s["limit_kind"] == "worst" and not rules.D1:  # EELS measured these under other rules
                     row["eels_tx_gas"] = int(s["eels"]["tx_gas"])
                     assert row["expected_tx_gas"] == row["eels_tx_gas"], (s["label"], row)
             else:
@@ -187,6 +206,9 @@ def prepare(a):
     (run_dir / "chainspec.json").write_text(json.dumps(chain, indent=2) + "\n")
     (run_dir / "plan.json").write_text(json.dumps(plan, indent=1) + "\n")
     print(f"{len(plan)} cases; chain id {int(str(chain['params'].get('chainID', chain['params'].get('networkID'))), 0)}")
+    if IMAGE is None:
+        print(f"no Nethermind build implements PQAA_RULES={rules.RULES} yet: run the plan on one when it exists")
+        return
     print(f"docker run --rm -d --name pqaa-nm-floor -p 127.0.0.1:8547:8545 -v {run_dir}:/pqaa {IMAGE} --config spaceneth "
           "--Init.ChainSpecPath /pqaa/chainspec.json --JsonRpc.Host 0.0.0.0 --JsonRpc.EnabledModules Eth,Net,Web3,TxPool")
 

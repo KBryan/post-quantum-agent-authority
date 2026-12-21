@@ -143,11 +143,13 @@ The result, in `results/treehash-builder-1d62dd5e/check.json`: 4/4 transactions 
 
 - **The account change, executed:** `frame/wide_msg_eels.py` runs the patched account on EELS. EELS is at
   `c1f411a6`, which already resolves a zero 40-byte msg to the wide hash. The keys are 40 bytes, at a contract
-  verifier that holds every claim. 11/11 as expected (`results/wide-msg-eels/`):
+  verifier that holds every claim. 15/15 as expected (`results/wide-msg-eels/`):
   - transfer, rotation, old key refused, new key;
   - a 32-byte claim for a 40-byte key is refused;
   - an unpadded rotation digest reverts;
   - 32- and 64-byte keys keep a 32-byte msg;
+  - the account deployed from `frame/out/PqaaLeanAccountWide.hex` (the patched init code) has the patched runtime,
+    and a transfer, a rotation and the new key work on it (added later on 12-21, with the fix below);
   - control: without the zeroing of the msg's last 8 bytes, the rotation reverts.
 - **Mutants:** all 26 `lean_account_run.py` mutants apply and compile with the change.
 - **Whole case table:** all 99 frame transactions of `lean_account_run.py`'s case table, built with
@@ -163,5 +165,10 @@ The result, in `results/treehash-builder-1d62dd5e/check.json`: 4/4 transactions 
   `c1f411a6`, with a verifier contract that accepts every proof.
 - The payload hash comes from our `txid.py` alone: the reference module computes no transaction root.
 - `send` has not been run against a node.
+- Until the later commit of 12-21, the case table's deploy case used the unpatched init code under
+  `PQAA_RULES=1d62dd5e`, so it would have deployed the 32-byte-msg account. The builder's transactions do not deploy
+  and were not affected. Fixed: `frame/build.py` builds `PqaaLeanAccountWide`, and the deploy case uses it.
+- The recovery signer, rust `pqaa-lean`, signs for 27c690a with `--lean-sphincs 27c690a`
+  (`docs/lean-recovery-signer.md` §7). Checked offline with real test keys (`frame/lean_signer_offline.py`); not on a node.
 - `m = 40 iff k = 40` fits the two protocol verifiers. A contract verifier with a 40-byte key and a 32-byte message
   could not be used with this account.

@@ -7,6 +7,8 @@ hash, so the account change can run there with 40-byte keys at a contract verifi
 - a 40-byte key: transfer, rotation by a sponsor (recovery key also 40 bytes), old key refused, new key;
 - a 40-byte key whose proof claims a 32-byte msg: refused; a 40-byte recovery key over the bare 32-byte digest: reverted;
 - 32- and 64-byte keys keep a 32-byte msg under the change;
+- the account deployed from frame/out/PqaaLeanAccountWide.hex with 40-byte keys: its code is the patched runtime, and a
+  transfer, a rotation and the new key work;
 - control: the change without its zeroing of the msg's last 8 bytes; the same rotation then reverts, because rotate
   leaves the new key's bytes in that memory.
 
@@ -61,6 +63,11 @@ def cases():
     c.transfer(w.secp, "ok", what="transfer, secp256k1")
     c.rotate(long_key)
     c.transfer(long_key, "ok", what="transfer, 64-byte key")
+    c = w.case("40-byte keys: deployed from PqaaLeanAccountWide's init code, then used", op=k1, balance=0, deployed=False)
+    c.deploy(lr.la.constructor(k1.verifier, k1.key, w.rec.verifier, w.rec.key), lr.TOP_UP, "ok")
+    c.transfer(k1, "ok")
+    c.rotate(k2)
+    c.transfer(k2, "ok", what="transfer, new key")
     c = w.case("control: no zeroing", mutant=NO_ZEROING, op=k1)
     c.transfer(k1, "ok", what="transfer (VERIFY memory is clean)")
     c.rotate(k2, "reverted")

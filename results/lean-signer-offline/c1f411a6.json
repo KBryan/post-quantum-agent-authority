@@ -1,0 +1,27 @@
+{
+ "rules": "c1f411a6",
+ "leanSphincs": "e03316df",
+ "checks": [
+  {
+   "what": "the stores hold World's recovery and second operational keys",
+   "ok": true,
+   "leanSphincs": "e03316df",
+   "key_bytes": 36
+  },
+  {
+   "what": "the claim is k || m || recovery key || Drot padded to m",
+   "ok": true,
+   "claim_bytes": 70,
+   "signature_bytes": 5646
+  },
+  {
+   "what": "the signature verifies (py_lean_pq, e03316df)",
+   "ok": true
+  },
+  {
+   "what": "the rotation transaction carries the claim and the signature",
+   "ok": true,
+   "tx_bytes": 6173
+  }
+ ]
+}
