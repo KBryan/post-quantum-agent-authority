@@ -11,12 +11,19 @@ rotateByTx needs a recovery signature over this transaction; rotateByDigest one 
 account, the chain and a recovery counter. Control, `account is sender`: the shape of nethermind_recovery_floor.py.
 Accounts: yul/RecoveryFixtureS.yul (Nethermind) and RecoveryFixtureSGeth.yul (geth), test fixtures only.
 
+Under PQAA_RULES=1d62dd5e (leanSPHINCS at lean-sphincs 27c690a) the Nethermind plan uses yul/RecoveryFixtureSWide.yul:
+a leanSPHINCS claim has a 40-byte key and msg, rotateByDigest's digest fills the msg's first 32 bytes, and the key
+signs the msg as the 27c690a signer pads it. No client implements that revision, so the plan is only checked against
+#12845's reference (check-reference); prepare-geth and run-nethermind refuse it. The fixture itself runs on EELS
+in sponsor_sender_wide_eels.py.
+
 The two clients differ in format: geth #36447 has 64-byte claims, a Keccak signature hash, and a leanSPHINCS key
 that is the hash of a public key carried in the proof. Both plans hold the same cases.
 
     prepare-nethermind --spaceneth SPACENETH --run-dir DIR;  docker run ... (printed);  run-nethermind --run-dir DIR
     prepare-geth --run-dir DIR;  then geth/pqaa_sponsor_sender_test.go, see its header
-Needs an EELS virtualenv with py_lean_pq.
+    PQAA_RULES=1d62dd5e: prepare-nethermind ...;  check-reference --run-dir DIR   (DIR/reference.json)
+Needs an EELS virtualenv with py_lean_pq (under 1d62dd5e, leansphincs_27c690a).
 """
 import argparse
 import json
@@ -51,9 +58,11 @@ class GethTx(txid.RlpTx):
 
 
 class Profile:
-    def __init__(self, name, chain_id):
+    def __init__(self, name, chain_id, fixture=None):
         self.geth, self.chain_id = name == "geth", chain_id
-        self.code = bytes.fromhex((ROOT / "out" / f"RecoveryFixtureS{'Geth' if self.geth else ''}.hex").read_text().strip())
+        assert not (self.geth and rules.D1), "geth #36447 has no 1d62dd5e rules"
+        self.fixture = fixture or "RecoveryFixtureS" + ("Geth" if self.geth else "Wide" if rules.D1 else "")
+        self.code = bytes.fromhex((ROOT / "out" / f"{self.fixture}.hex").read_text().strip())
         self.fees = [10**15, 2] if self.geth else [nz.MAX_FEE, nz.PRIO]
 
     def tx(self, nonce, sender, frames):
@@ -158,25 +167,28 @@ def build(p, account, recovery, other, sponsor, c):
         fr.append([txid.SENDER, 0, RELAY if c.get("relay") else account, [ROTATE_EXEC, ROTATE_STATE], 0, call(args)])
         return p.tx(nonce, sender, fr)
 
+    msg = signer.claim_msg(msg)
     blank = bytes(signer.size), bytes(65)
-    proof = signer.sign(p.sig_hash(tx(ROTATION, *blank)) if msg == bytes(32) else msg)
+    t = tx(ROTATION, *blank)
+    proof = signer.sign(signer.message(msg, p.sig_hash(t), rules.sig_hash_40(t) if len(msg) == 40 else None))
     if c.get("corrupt"):
         proof = proof[:100 % len(proof)] + bytes([proof[100 % len(proof)] ^ 1]) + proof[100 % len(proof) + 1:]
     args = OTHER_ROTATION if c.get("swap") else ROTATION  # a sponsor can change the call and sign again itself
     return tx(args, proof, sponsor.sign(p.sig_hash(tx(args, *blank))))
 
 
-def plan(p):
+def plan(p, make=Signer, schemes=("leanSPHINCS", "secp256k1"), cases=CASES, first=0):
+    """make(scheme, tag, p) builds the recovery keys; cases may hold (label, steps, code) to give a case other code."""
     old = [int.from_bytes(nz.k0_of(rf.OLD_KEY), "big"), int.from_bytes(rf.OLD_KEY.root, "big"), 0, 0, 0]
     new = [int.from_bytes(nz.k0_of(rf.NEW_KEY), "big"), int.from_bytes(rf.NEW_KEY.root, "big"), N0, 1, 1]
     retired = txid.keccak(bytes(16) + rf.OLD_KEY.I + (6).to_bytes(32, "big"))
     out = []
-    for scheme in ("leanSPHINCS", "secp256k1"):
-        recovery, other = Signer(scheme, "pqaa-recovery", p), Signer(scheme, "pqaa-other-recovery", p)
-        for label, steps in CASES:
-            i = len(out)
+    for scheme in schemes:
+        recovery, other = make(scheme, "pqaa-recovery", p), make(scheme, "pqaa-other-recovery", p)
+        for label, steps, *code in cases:
+            i = first + len(out)
             account = (0x9FC0 << 144 | i + 1).to_bytes(20, "big")
-            tail = recovery.verifier + bytes([len(recovery.key), 32]) + recovery.key + bytes(32)
+            tail = recovery.verifier + bytes([len(recovery.key), recovery.msg_len]) + recovery.key + bytes(recovery.msg_len)
             sponsors = [Signer("secp256k1", f"pqaa-sponsor-sender-{i}-{j}", p) for j in range(2)]
             txs, state = [], old
             for c in steps:
@@ -191,7 +203,7 @@ def plan(p):
                                 declared_prefix=sum(f[3][0] for f in t.frames if f[0] in (txid.PROOF, txid.VERIFY)),
                                 raw="0x" + t.encode().hex(), **({} if p.geth else dict(pf.pricing(t), tx_hash=nz.tx_hash(t)))))
             out.append(dict(label=f"{scheme}: {label}", account="0x" + account.hex(), nonce=ACCOUNT_NONCE,
-                            code="0x" + (p.code + tail + bytes([len(tail) - 20])).hex(), initial=old,
+                            code="0x" + ((code[0] if code else p.code) + tail + bytes([len(tail) - 20])).hex(), initial=old,
                             sponsors=["0x" + s.address.hex() for s in sponsors], txs=txs))
     return dict(relay="0x" + RELAY.hex(), relay_code="0x" + RELAY_CODE.hex(), balance=BAL,
                 slots=["0x" + s.to_bytes(32, "big").hex() for s in (0, 1, 2, 5)] + ["0x" + retired.hex()], cases=out)
@@ -223,11 +235,15 @@ def prepare(a, geth):
         for s in c["sponsors"]:
             acc[s] = {"balance": hex(BAL)}
     (d / "chainspec.json").write_text(json.dumps(chain, indent=2) + "\n")
+    if pf.IMAGE is None:
+        print("no Nethermind build implements leanSPHINCS at lean-sphincs 27c690a: plan only")
+        return
     print(f"docker run --rm -d --name pqaa-nm-sponsor -p 127.0.0.1:8547:8545 -v {d}:/pqaa {pf.IMAGE} --config spaceneth "
           "--Init.ChainSpecPath /pqaa/chainspec.json --JsonRpc.Host 0.0.0.0 --JsonRpc.EnabledModules Eth,Net,Web3,TxPool")
 
 
 def run(a):
+    assert not rules.D1, "no Nethermind build implements 1d62dd5e"
     def get(method, *params):
         return int(nz.rpc(a.rpc, method, [*params, "latest"])["result"], 16)
     client = nz.rpc(a.rpc, "web3_clientVersion", [])["result"]
@@ -266,13 +282,49 @@ def run(a):
     sys.exit(not all(r["ok"] for r in rows))
 
 
+def check_reference(a):
+    """Each transaction of a 1d62dd5e plan against #12845's decoder, hashes and proof checks (treehash_builder.verify_tx).
+    The proof fails only where the protocol is to refuse the transaction for it: a corrupt proof, or rotateByTx's
+    new key changed after signing. The account, not the protocol, refuses the other cases. The account-is-sender
+    cases pay through a sponsor's VERIFY frame, which EIP-8141 allows (APPROVE_PAYMENT by the frame's target) and
+    the devnet builder's own check does not; that one message is expected there."""
+    assert rules.D1, "the reference is #12845 @ 1d62dd5e"
+    import treehash_builder as tb
+    hashes, tests = ref = tb.reference()
+    proof_fails = ("by tx, corrupt recovery proof", "by tx, new key changed after signing")
+    rows = []
+    for c in json.loads((a.run_dir / "plan.json").read_text())["cases"]:
+        label = c["label"].split(": ", 1)[1]
+        for i, t in enumerate(c["txs"]):
+            if t["repeat"]:
+                continue
+            raw = bytes.fromhex(t["raw"][2:])
+            tx = tests.frame_transaction(raw)
+            want = {"sigHash": "0x" + hashes.compute_sig_hash(tx).hex(), "wideSigHash": "0x" + hashes.compute_sig_hash_40(tx).hex(),
+                    "txHash": "0x" + hashes.compute_tx_hash(tx).hex()}
+            bad = tb.verify_tx(raw, want, ref)
+            sponsor_verify = "frame 3: VERIFY target is not the sender"
+            expected = ["frame 0: the proof does not verify against the reference signature hash"] if label in proof_fails else []
+            expected += [sponsor_verify] if not t["sponsor_is_sender"] else []
+            r = dict(label=c["label"], step=i, tx_hash=want["txHash"], reference=bad, expected=expected,
+                     ok=want["txHash"] == t["tx_hash"] and bad == expected)
+            rows.append(r)
+            print("ok " if r["ok"] else "BAD", c["label"], i, "|", "; ".join(bad) or "passes")
+    (a.run_dir / "reference.json").write_text(json.dumps(dict(reference="EIPs #12845 @ 1d62dd5e, treehash_builder.verify_tx",
+                                                              transactions=rows), indent=1) + "\n")
+    print(f"{sum(r['ok'] for r in rows)}/{len(rows)} as expected")
+    sys.exit(not all(r["ok"] for r in rows))
+
+
 if __name__ == "__main__":
     ap = argparse.ArgumentParser()
     sub = ap.add_subparsers(dest="cmd", required=True)
-    n, g, r = (sub.add_parser(x) for x in ("prepare-nethermind", "prepare-geth", "run-nethermind"))
+    n, g, r, k = (sub.add_parser(x) for x in ("prepare-nethermind", "prepare-geth", "run-nethermind", "check-reference"))
     n.add_argument("--spaceneth", required=True, type=pathlib.Path)
     r.add_argument("--rpc", default="http://127.0.0.1:8547")
-    for x in (n, g, r):
+    for x in (n, g, r, k):
         x.add_argument("--run-dir", required=True, type=pathlib.Path)
     a = ap.parse_args()
+    if a.cmd == "check-reference":
+        check_reference(a)
     run(a) if a.cmd == "run-nethermind" else prepare(a, a.cmd == "prepare-geth")

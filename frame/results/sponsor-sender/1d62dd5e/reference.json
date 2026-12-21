@@ -1,0 +1,261 @@
+{
+ "reference": "EIPs #12845 @ 1d62dd5e, treehash_builder.verify_tx",
+ "transactions": [
+  {
+   "label": "leanSPHINCS: by tx",
+   "step": 0,
+   "tx_hash": "0xfb8d746c99d73153eccf3d57af0c8750a52bb2a8f3415f93a2067dbc5e86ffcb",
+   "reference": [],
+   "expected": [],
+   "ok": true
+  },
+  {
+   "label": "leanSPHINCS: by digest, then replayed by another sponsor",
+   "step": 0,
+   "tx_hash": "0x05eadc87bce8b162dfa590e0b1c32d44c8b1987bd2014a635929bfa25c43dd68",
+   "reference": [],
+   "expected": [],
+   "ok": true
+  },
+  {
+   "label": "leanSPHINCS: by digest, then replayed by another sponsor",
+   "step": 1,
+   "tx_hash": "0x7eb712932c724f113c509f1e2b553fe125c814d0dbfa252fda21a814a32650cc",
+   "reference": [],
+   "expected": [],
+   "ok": true
+  },
+  {
+   "label": "leanSPHINCS: by digest, through a relay contract",
+   "step": 0,
+   "tx_hash": "0x6695c3f2b1f720cc4288dae563925fd18b6d4721ed9ee8733d7dfe7578e36db9",
+   "reference": [],
+   "expected": [],
+   "ok": true
+  },
+  {
+   "label": "leanSPHINCS: by tx, through a relay contract",
+   "step": 0,
+   "tx_hash": "0x6ecb2254dc9e8f9e420777d6cf8ccd9f9f19cd00dd1660892b88ccdac9d8fc42",
+   "reference": [],
+   "expected": [],
+   "ok": true
+  },
+  {
+   "label": "leanSPHINCS: by tx, new key changed after signing",
+   "step": 0,
+   "tx_hash": "0xed27037e92fed87e6021598c5bb188e7370a5f5c664a263d6b9e5d9a87c6aec4",
+   "reference": [
+    "frame 0: the proof does not verify against the reference signature hash"
+   ],
+   "expected": [
+    "frame 0: the proof does not verify against the reference signature hash"
+   ],
+   "ok": true
+  },
+  {
+   "label": "leanSPHINCS: by digest, new key changed after signing",
+   "step": 0,
+   "tx_hash": "0x3fa31b3042568857a41c06cb4b24d6d5ccfc5d320b0b5f3920389fafd8171a8f",
+   "reference": [],
+   "expected": [],
+   "ok": true
+  },
+  {
+   "label": "leanSPHINCS: by digest, signed for another account",
+   "step": 0,
+   "tx_hash": "0x823e938ffd31b1175e9faceee409007fa2f8be82494c67bc4f0a553e65f23150",
+   "reference": [],
+   "expected": [],
+   "ok": true
+  },
+  {
+   "label": "leanSPHINCS: digest signature used by tx",
+   "step": 0,
+   "tx_hash": "0x6cd3081225d2a4416f65a7cd02109e750b1e372a03ec3bb0a082293c91ce3858",
+   "reference": [],
+   "expected": [],
+   "ok": true
+  },
+  {
+   "label": "leanSPHINCS: by tx, valid proof by another key",
+   "step": 0,
+   "tx_hash": "0x3c096ee596d65d7dc9154b2cf6a73ca20ccd64fb7080257a09c8dcd0d9e1a036",
+   "reference": [],
+   "expected": [],
+   "ok": true
+  },
+  {
+   "label": "leanSPHINCS: by tx, no recovery proof",
+   "step": 0,
+   "tx_hash": "0xf0ee93ad7a450a3b61ea2786bc4486e222e057fd3293139725fd2ea4e33794fd",
+   "reference": [],
+   "expected": [],
+   "ok": true
+  },
+  {
+   "label": "leanSPHINCS: by tx, corrupt recovery proof",
+   "step": 0,
+   "tx_hash": "0x8080ce1a7fb7f2eff557958519763674bdb171f08d3f5f0760d608357930efbc",
+   "reference": [
+    "frame 0: the proof does not verify against the reference signature hash"
+   ],
+   "expected": [
+    "frame 0: the proof does not verify against the reference signature hash"
+   ],
+   "ok": true
+  },
+  {
+   "label": "leanSPHINCS: account is sender",
+   "step": 0,
+   "tx_hash": "0xcbb0e1156d5e41ec488a82351a467ce9a12e506bcf560ed9a68ff9a672558fbd",
+   "reference": [
+    "frame 3: VERIFY target is not the sender"
+   ],
+   "expected": [
+    "frame 3: VERIFY target is not the sender"
+   ],
+   "ok": true
+  },
+  {
+   "label": "leanSPHINCS: account is sender, its nonce moved on",
+   "step": 0,
+   "tx_hash": "0xff2270ab3be947de28259446bc3607df67f5cd92c39c45fe882c1e01c1ceed26",
+   "reference": [
+    "frame 3: VERIFY target is not the sender"
+   ],
+   "expected": [
+    "frame 3: VERIFY target is not the sender"
+   ],
+   "ok": true
+  },
+  {
+   "label": "secp256k1: by tx",
+   "step": 0,
+   "tx_hash": "0xae7a831fa145495d0271e5950d142c109a0313512d42ee6f64d1ca96db6c4048",
+   "reference": [],
+   "expected": [],
+   "ok": true
+  },
+  {
+   "label": "secp256k1: by digest, then replayed by another sponsor",
+   "step": 0,
+   "tx_hash": "0xeeea34a3c09ef5a9f097dade342f3f41361b70def6c33641a9b8f70ca4417bcc",
+   "reference": [],
+   "expected": [],
+   "ok": true
+  },
+  {
+   "label": "secp256k1: by digest, then replayed by another sponsor",
+   "step": 1,
+   "tx_hash": "0x86c1113fd4fb78effd461dfd163b929663f536f35b20e0c8cc9cec77b34839a7",
+   "reference": [],
+   "expected": [],
+   "ok": true
+  },
+  {
+   "label": "secp256k1: by digest, through a relay contract",
+   "step": 0,
+   "tx_hash": "0xdd48e8fb417147601dfdc3e84ef4ba7fe2ad85c97de237d6fa212834d86a04ea",
+   "reference": [],
+   "expected": [],
+   "ok": true
+  },
+  {
+   "label": "secp256k1: by tx, through a relay contract",
+   "step": 0,
+   "tx_hash": "0xcb580fe66817d9300bb9cfb5ddab977d38ffa178a383580949c138f09470773f",
+   "reference": [],
+   "expected": [],
+   "ok": true
+  },
+  {
+   "label": "secp256k1: by tx, new key changed after signing",
+   "step": 0,
+   "tx_hash": "0x8601ea499e1a6e04ebe8ea6b482b5a399d29e03f5998ae5cde8033f9ecbed678",
+   "reference": [
+    "frame 0: the proof does not verify against the reference signature hash"
+   ],
+   "expected": [
+    "frame 0: the proof does not verify against the reference signature hash"
+   ],
+   "ok": true
+  },
+  {
+   "label": "secp256k1: by digest, new key changed after signing",
+   "step": 0,
+   "tx_hash": "0x91024344d7efbaad70e4b8fe3206f3856407764830d3f32ff2484142b96205e2",
+   "reference": [],
+   "expected": [],
+   "ok": true
+  },
+  {
+   "label": "secp256k1: by digest, signed for another account",
+   "step": 0,
+   "tx_hash": "0x4e9f8ded8e05ce3dba7c6044cab37a453d7d0ab388c17f0178313c0d31680968",
+   "reference": [],
+   "expected": [],
+   "ok": true
+  },
+  {
+   "label": "secp256k1: digest signature used by tx",
+   "step": 0,
+   "tx_hash": "0x6ca719ac706105f9f6e368e56e6a39931bdbed5ce39d1efd15e235d187f961a2",
+   "reference": [],
+   "expected": [],
+   "ok": true
+  },
+  {
+   "label": "secp256k1: by tx, valid proof by another key",
+   "step": 0,
+   "tx_hash": "0xbcdce24800b3bd482a6b0bf67306d7268d2ea1ae20d200a9c73ccde45156f047",
+   "reference": [],
+   "expected": [],
+   "ok": true
+  },
+  {
+   "label": "secp256k1: by tx, no recovery proof",
+   "step": 0,
+   "tx_hash": "0x0a36b8367765f4ab4edaf93201eae7cbd1a3165a82bb1adbde528a2ac463c22f",
+   "reference": [],
+   "expected": [],
+   "ok": true
+  },
+  {
+   "label": "secp256k1: by tx, corrupt recovery proof",
+   "step": 0,
+   "tx_hash": "0xc288d7fc709f820da65879a89950dc2967b4113dddd27812564947c231d0c868",
+   "reference": [
+    "frame 0: the proof does not verify against the reference signature hash"
+   ],
+   "expected": [
+    "frame 0: the proof does not verify against the reference signature hash"
+   ],
+   "ok": true
+  },
+  {
+   "label": "secp256k1: account is sender",
+   "step": 0,
+   "tx_hash": "0x3fa0494a54cbfd87346224b726e300ec5ae719cf5537f0f5b29f3854daf59edf",
+   "reference": [
+    "frame 3: VERIFY target is not the sender"
+   ],
+   "expected": [
+    "frame 3: VERIFY target is not the sender"
+   ],
+   "ok": true
+  },
+  {
+   "label": "secp256k1: account is sender, its nonce moved on",
+   "step": 0,
+   "tx_hash": "0xa45c40aae343bb4ef77f7c2f8b05b4416f7b9bd45ce37a42dc290e31e2dee7bd",
+   "reference": [
+    "frame 3: VERIFY target is not the sender"
+   ],
+   "expected": [
+    "frame 3: VERIFY target is not the sender"
+   ],
+   "ok": true
+  }
+ ]
+}
