@@ -341,7 +341,8 @@ Report: `docs/phase9-report.md`. All of these run without changing the files abo
 - **`commit_reveal.py`**: that account's rotation hidden in EIP-8209's commit-reveal frames, on EELS with a fifth patch of ours,
   `eels-patches/eels-4209-eip8209.patch`. Results: `results/hidden-rotation/`; analysis in `docs/hidden-rotation-study.md`.
 - **`lean_signer_e2e.py`**: that account with its recovery signer, rust `pqaa-lean`, on Nethermind. `lean_state.py` fetches the
-  state it needs; `lean_test_signer.py` signs with test keys. Results: `results/lean-signer/`; `docs/lean-recovery-signer.md`.
+  state it needs; `lean_test_signer.py` signs with test keys. With `--final-tag finalized` it runs on `devnet/finality/run.sh`, a
+  chain that finalises, and waits for the rotations to become final. Results: `results/lean-signer/`; `docs/lean-recovery-signer.md`.
 - **`eels_start_nonce.py`**: which `n0` such a rotation may install, on R's operational path (EELS `52ca492`). Results:
   `results/eels-start-nonce.csv`; analysis in `docs/rotation-start-nonce.md`.
 - **`proof_replacement.py`**: the replacement matrix (24 cases, 26 at `c1f411a6`) and the OTS-reuse experiment.

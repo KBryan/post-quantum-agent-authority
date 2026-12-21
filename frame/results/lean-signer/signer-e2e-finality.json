@@ -1,0 +1,113 @@
+{
+ "client": "Nethermind/v2.4.0-preview+cd4c64c9-fit/linux-arm64/dotnet11.0.1",
+ "image": "pqaa-nethermind:pr17101-cd4c64c",
+ "finalTag": "finalized",
+ "consensus": "ethpandaops/nimbus-eth2:8141-treehash-minimal",
+ "chain": "devnet/finality/run.sh: minimal preset, Gloas at genesis, 6 s slots, 64 validators",
+ "steps": [
+  {
+   "step": "the signer's proof rotates the account",
+   "ok": true,
+   "detail": {
+    "gas": 309688
+   }
+  },
+  {
+   "step": "the new key sends a transaction",
+   "ok": true,
+   "detail": {
+    "gas": 289608
+   }
+  },
+  {
+   "step": "the old key is refused",
+   "ok": true,
+   "detail": "frame transaction validation-prefix simulation failed, validation prefix frame reverted"
+  },
+  {
+   "step": "the same request returns the same signature",
+   "ok": true,
+   "detail": {
+    "used": 1
+   }
+  },
+  {
+   "step": "a further rotation is refused until the first is final",
+   "ok": true,
+   "detail": {
+    "error": "the account's last change is not final yet: wait, then fetch the state again, or use --replace if it must not stand"
+   }
+  },
+  {
+   "step": "--replace signs for both epochs at once",
+   "ok": true,
+   "detail": {
+    "used": 3,
+    "lastOtherEpoch": 1
+   }
+  },
+  {
+   "step": "its second signature installs the third key",
+   "ok": true,
+   "detail": {
+    "gas": 309688
+   }
+  },
+  {
+   "step": "the third key sends a transaction",
+   "ok": true,
+   "detail": {
+    "gas": 289608
+   }
+  },
+  {
+   "step": "the state shows the third key at the head, not yet in the final block",
+   "ok": true,
+   "detail": {
+    "epochs": [
+     3,
+     1
+    ],
+    "head": 55,
+    "finalized": 31
+   }
+  },
+  {
+   "step": "the signer still refuses a plain rotation while that is so",
+   "ok": true,
+   "detail": {
+    "error": "the account's last change is not final yet: wait, then fetch the state again, or use --replace if it must not stand"
+   }
+  },
+  {
+   "step": "the third key becomes final",
+   "ok": true,
+   "detail": {
+    "waited": 102,
+    "head": 72,
+    "finalized": 55
+   }
+  },
+  {
+   "step": "then the signer signs a plain rotation",
+   "ok": true,
+   "detail": {
+    "used": 4
+   }
+  },
+  {
+   "step": "its signature installs the fourth key",
+   "ok": true,
+   "detail": {
+    "gas": 309688
+   }
+  },
+  {
+   "step": "the fourth key sends a transaction",
+   "ok": true,
+   "detail": {
+    "gas": 289608
+   }
+  }
+ ]
+}
