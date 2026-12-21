@@ -198,6 +198,12 @@ signature hash (#12958); the intrinsic cost is 9,000 (#12966); and frame-data co
 outside `MAX_VERIFY_GAS` (#12617). The leanSPHINCS claim key is the 36-byte public key itself. The
 table is in [research-baseline.md](research-baseline.md) §7.
 
+**Update, 2026-12-21.** Master is `9d3f9505`. leanSPHINCS now follows ethereum/lean-sphincs `27c690a` (#12932): a 40-byte public key, a message of exactly 40 bytes (the wide signature hash, unpadded), a 6,772-byte signature and 23,500 gas, against 36 bytes, 32 bytes, 5,646 bytes and 21,200 gas before. Per-key limits are now 130,687 signing requests
+(standard profile) and 33,981,680 (automated profile). The leanSPHINCS figures above are those of
+their dated revisions. Master also adds keyed accounts (#12975), limits public propagation to
+self-paying senders (#12991) and caps fees at 2**128 (#12863). The table is in
+[research-baseline.md](research-baseline.md) §7.
+
 Unchanged at `d44d2fd4`, `8f987970`, `4ac9c0fd`, `2a8d5a46` and `d2bd6d42`:
 - `MAX_VERIFY_GAS` is still `100,000`; #12644 is still open;
 - one pending transaction per sender;

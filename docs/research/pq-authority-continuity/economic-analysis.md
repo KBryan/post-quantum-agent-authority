@@ -49,6 +49,8 @@ participant's leanSPHINCS), so they also pay for a relayer.
 **Proof bytes, not verification, dominate.** On devnet-0 the verifier costs ~21 k gas; carrying the signature
 costs ~330 k. At c1f411a6 the verifier's listed cost is 21,200 gas and the signature 5,646 bytes; proof pricing
 there follows EIP-8141's uniform rule for elided bytes, so the share would be similar, but it was not measured.
+At master `9d3f9505` (2026-12-21, #12932) the signature is 6,772 bytes and the verifier 23,500 gas; not measured
+either.
 
 ## 3. Incremental cost of post-quantum authorisation
 

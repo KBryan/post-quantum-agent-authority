@@ -651,6 +651,11 @@ eels/.venv/bin/python frame/nethermind_run.py sponsor-cap # one pending tx per c
   As of 2026-12-19 master is `d2bd6d42`. Its claim format and signature hash differ, so
   `PqaaProofAccount` and `LmsProofVerifier` do not run on it as written; the claim accounts above do
   (`results/eels-claim-z-4209-12958-12966/`).
+  As of 2026-12-21 master is `9d3f9505`. leanSPHINCS moves to lean-sphincs `27c690a` (#12932):
+  40-byte key and message, 6,772-byte signature, 23,500 gas. The 5,646-byte and 21,200-gas figures
+  in this file and in `results/` belong to the revisions they name. Only the #12845 devnet builder
+  signs with the new parameters (`leansphincs_27c690a.py`); `sponsor_sender.py`'s own flow and
+  `nethermind_proof_floor.py` still use the old ones and refuse to run under `PQAA_RULES=1d62dd5e`.
 
   EELS `forks/bogota` implements proof frames. Only the LMS gas measurement has been run on it
   ([LMS under proof frames](#lms-under-proof-frames-eels-forksbogota-eip-8141-d44d2fd4)). Under EIP-8250
