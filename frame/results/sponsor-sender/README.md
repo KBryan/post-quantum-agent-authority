@@ -68,9 +68,9 @@ pads it, and reads the msg length from the claim, so its secp256k1 claims keep a
 - **`1d62dd5e/reference.json`**: `check-reference`, **28/28 as expected** [TEST]. Each transaction (the two repeats
   excepted) against #12845's own decoder, hashes and proof checks (`treehash_builder.verify_tx`): the reference's
   transaction hash, and every recovery proof verifies, with two exceptions where the protocol is to refuse the transaction:
-  the corrupt proof and `rotateByTx` with the key changed after signing. The account-is-sender cases pay through a sponsor's
-  `VERIFY` frame. EIP-8141 allows that, but the devnet builder's own check requires every `VERIFY` frame to target the
-  sender, so it reports them; that message is the expected one there.
+  the corrupt proof and `rotateByTx` with the key changed after signing. The account-is-sender cases pay through a
+  sponsor's `VERIFY` frame, which EIP-8141 allows. The check first required every `VERIFY` frame to target the sender and
+  reported them; since its approval rule follows the EIP (2026-12-21), it reports nothing else.
 - **`wide-eels/`**: `sponsor_sender_wide_eels.py`, **30/30 as expected** on EELS (c1f411a6 rules) [TEST]. The fixture
   itself, with 40-byte leanSPHINCS-shaped keys and msgs at a contract verifier that holds every claim, and secp256k1
   recovery keys with real signatures. The two cases that only a signature check refuses are left out for the 40-byte

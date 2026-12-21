@@ -109,24 +109,16 @@
    "label": "leanSPHINCS: account is sender",
    "step": 0,
    "tx_hash": "0xcbb0e1156d5e41ec488a82351a467ce9a12e506bcf560ed9a68ff9a672558fbd",
-   "reference": [
-    "frame 3: VERIFY target is not the sender"
-   ],
-   "expected": [
-    "frame 3: VERIFY target is not the sender"
-   ],
+   "reference": [],
+   "expected": [],
    "ok": true
   },
   {
    "label": "leanSPHINCS: account is sender, its nonce moved on",
    "step": 0,
    "tx_hash": "0xff2270ab3be947de28259446bc3607df67f5cd92c39c45fe882c1e01c1ceed26",
-   "reference": [
-    "frame 3: VERIFY target is not the sender"
-   ],
-   "expected": [
-    "frame 3: VERIFY target is not the sender"
-   ],
+   "reference": [],
+   "expected": [],
    "ok": true
   },
   {
@@ -237,24 +229,16 @@
    "label": "secp256k1: account is sender",
    "step": 0,
    "tx_hash": "0x3fa0494a54cbfd87346224b726e300ec5ae719cf5537f0f5b29f3854daf59edf",
-   "reference": [
-    "frame 3: VERIFY target is not the sender"
-   ],
-   "expected": [
-    "frame 3: VERIFY target is not the sender"
-   ],
+   "reference": [],
+   "expected": [],
    "ok": true
   },
   {
    "label": "secp256k1: account is sender, its nonce moved on",
    "step": 0,
    "tx_hash": "0xa45c40aae343bb4ef77f7c2f8b05b4416f7b9bd45ce37a42dc290e31e2dee7bd",
-   "reference": [
-    "frame 3: VERIFY target is not the sender"
-   ],
-   "expected": [
-    "frame 3: VERIFY target is not the sender"
-   ],
+   "reference": [],
+   "expected": [],
    "ok": true
   }
  ]
