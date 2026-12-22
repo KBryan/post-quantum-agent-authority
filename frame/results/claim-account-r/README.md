@@ -1,4 +1,4 @@
-# PqaaClaimAccountR on EELS and Nethermind
+# PqaaClaimAccountR on EELS, Nethermind and go-ethereum's pool
 
 Recorded 2026-12-21 with `frame/claim_account_r_run.py`. Design: [`docs/sponsor-sent-rotation-lms-alternative.md`](../../../docs/sponsor-sent-rotation-lms-alternative.md),
 with the owner's decisions of 2026-12-21: a leanSPHINCS recovery key, no self-paid recovery path, a deadline. Account:
@@ -15,6 +15,7 @@ rotation that any sender can submit with the recovery key's signature over
 | Nethermind #17101 @ `cd4c64c9` | `c1f411a6` | **111/111** |
 | `1d62dd5e/reference.json`: #12845's reference checker; LMS by RFC 8554 | #12845 @ `1d62dd5e`, leanSPHINCS `27c690a` | **97/97** frame transactions |
 | `wide-eels/`: 40-byte recovery keys and msgs, on EELS | `c1f411a6` | **43/43** |
+| `geth.json`: go-ethereum #36447 @ `52f72c8db8fb`, with #12991's pool rules | older, 64-byte claims | **94/94**, the pool as expected for all 70 asked |
 
 EELS and Nethermind run the same signed bytes. Outcome, transaction gas and gas per frame agree in all 110 transactions compared; the
 111th is refused by Nethermind's pool by design (a payer with other code may not read its storage). Each result is also checked
@@ -57,6 +58,28 @@ under #12991, as the design says.
 
 `drot-vectors.json` holds ten vectors for the rotation digest.
 
+## go-ethereum #36447 (§7 step 4)
+
+That client still has the older claim, key (32) || msg (32), and its HASCLAIM takes words. So it runs a variant, both test-only:
+`PqaaClaimAccountRGeth.yul`, the same body with a `hasclaim` that tests a key longer than 32 bytes as its keccak256 hash, and
+`LmsClaimVerifierDGeth.yul`, design D's verifier with the claim key `keccak256(dkey)` and the 64-byte `dkey` at the head of the proof.
+This is how that client's own leanSPHINCS verifier carries its public key. The recovery key is the hash of the leanSPHINCS public key
+(k = 32). `geth/pqaa_claim_account_r_test.go` asks the pool about the first transaction of each case and then executes every
+transaction as in a block.
+
+- **The pool** admits all 57 first transactions sent by a sponsor, including the rotation of a drained account and one through
+  another contract, with 27,400 gas of declared validation. It refuses all 12 with an LMS proof ("expected a protocol proof"),
+  including the account's own rotation, and the corrupt recovery proof. So under #12991 the owner's transfers need a private route,
+  and recovery does not: the design's point.
+- **The cases** are those of EELS and Nethermind without ETH and deployment (ordinary transactions): 67 cases, 26 of the 27 mutants
+  (all but "ETH refused"), each attack succeeding on its mutant.
+- **The verifier's own checks,** which no other case reaches (each fails, if it does, at the account): a stranger's valid proof under
+  our key's hash is refused, and accepted by a control verifier without the hash check, which then lets the stranger spend; a
+  corrupt LMS signature is refused.
+- Gas, under that client's older rules and not comparable with the table above: a transfer 224,034 to 260,091, the first rotation
+  599,712, a later one 501,792, the account's own rotation 750,368. The LMS proof's limit is EELS's, plus 5,000 for the cold access
+  that client charges to the frame and the hash.
+
 ## Model
 
 `tla/ClaimRotation.tla` ([`tla/README.md`](../../../tla/README.md) §28): no signature lands twice, at most one rotation lands per
@@ -68,5 +91,6 @@ check breaks the property it protects.
 
 - **Research only, not audited.** leanSPHINCS is under audit and may change. No recovery signer is built for this account: the design
   puts it in a separate PR (§4, §7 step 5). Tests sign with the Python packages.
-- **go-ethereum #36447 is not covered** (§7 step 4). Its claims are still the older 64-byte format, so it needs a variant.
+- **go-ethereum runs a variant** of the account and of the LMS verifier, test-only, for its older claim format. Its pool is called
+  from a Go test in the package, not over RPC.
 - Nethermind does not apply #12991. The LMS gas limits come from EELS rows measured under `c1f411a6`.
