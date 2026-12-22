@@ -68,6 +68,14 @@ usage:
   pqaa frame-sync --dir D (--account-nonce N | --recovery-floor F) [--witness W]...
                   [--repair-missing-replica R]...
   pqaa frame-rotate-data --dir D [--witness W]...   (the rotate() call installing key D)
+  pqaa claim-sign --dir D --tx FILE --state FILE [--rules c1f411a6|1d62dd5e] [--witness W]...
+                  (PqaaClaimAccountR's operational key, keygen --frame-k 4, H5 or H10: FILE
+                   holds the raw transaction, 0x06..., its LMS proof frame's proof empty;
+                   --state is frame/claim_state.py's output for this key. Checks the
+                   transaction against the state, raises the proof frame's gas limit to what
+                   the leaf's signature needs, and prints the signed transaction. A key made
+                   with --frame-n0-at-first-signature binds n0 from the state's final block.
+                   docs/claim-operational-signer.md)
   (--repair-missing-replica R: rewrite replica R from the others if it has no state file,
    e.g. a new witness. A recorded replica is repaired only if a recorded witness that was
    never the primary still has its state file; otherwise the key is refused for good)
@@ -610,6 +618,7 @@ fn run(argv: &[String]) -> Result<Value, Fail> {
                 &ks,
             ))
         }
+        "claim-sign" => claim_sign(rest),
         "frame-sync" => {
             let a = Args::parse(
                 rest,
@@ -712,6 +721,39 @@ fn run(argv: &[String]) -> Result<Value, Fail> {
         "help" | "--help" | "-h" => Ok(json!({"usage": USAGE})),
         other => Err(usage(format!("unknown command {other:?}"))),
     }
+}
+
+/// `claim-sign`: PqaaClaimAccountR's operational signer (docs/claim-operational-signer.md).
+fn claim_sign(rest: &[String]) -> Result<Value, Fail> {
+    use pqaa_signer::claim_operational::{sign_operational, OpRequest};
+    use pqaa_signer::claim_tx::{ClaimTx, Rules};
+    let a = Args::parse(rest, &["dir", "witness", "tx", "state", "rules", "insecure-no-witness"])?;
+    let rules = Rules::parse(a.get("rules").unwrap_or("c1f411a6"))
+        .ok_or_else(|| usage("--rules must be c1f411a6 or 1d62dd5e"))?;
+    let path = a.req("tx")?;
+    let text = std::fs::read_to_string(path).map_err(|e| Fail::Run(format!("--tx {path}: {e}")))?;
+    let text = text.trim();
+    let raw = hex::decode(text.strip_prefix("0x").unwrap_or(text))
+        .map_err(|e| usage(format!("--tx {path}: not hex: {e}")))?;
+    let tx = ClaimTx::decode(&raw).map_err(|e| Fail::Run(format!("--tx {path}: {e}")))?;
+    let state = serde_json::from_value(read_json("state", a.req("state")?)?)
+        .map_err(|e| Fail::Run(format!("--state: {e}")))?;
+    let now = std::time::SystemTime::now()
+        .duration_since(std::time::UNIX_EPOCH)
+        .map_err(|e| Fail::Run(e.to_string()))?
+        .as_secs();
+    let ks = open(&a)?;
+    let s = sign_operational(&ks, &OpRequest { tx: &tx, state: &state, rules, now })
+        .map_err(Fail::Run)?;
+    pause_point("generated");
+    Ok(with_warnings(
+        json!({"raw": hx(&s.tx.encode()), "txHash": hx(&s.sig_hash[..32]),
+               "sigHash": hx(&s.sig_hash), "rules": rules.name(), "nonce": s.tx.nonce,
+               "n0": s.n0, "window": s.window, "leaf": s.leaf, "reused": s.reused,
+               "proofFrame": s.frame, "proofLimit": {"given": s.given_limit,
+               "signed": s.limit, "needed": s.need}}),
+        &ks,
+    ))
 }
 
 /// `frame-sign --recovery-floor F --retiring-key K --tx FILE`: a recovery key signs a

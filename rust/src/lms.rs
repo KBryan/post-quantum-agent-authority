@@ -450,6 +450,13 @@ impl PrivateKey {
     }
 }
 
+/// The chain hashes a verifier computes for an LM-OTS signature by leaf `q` of tree `id`, with
+/// randomiser `c`, over `msg`: the sum of `2^w - 1 - digit`. Public: `c` is in the signature.
+pub fn chain_hashes_at(id: &[u8; 16], ots: OtsType, q: u32, c: &[u8; 32], msg: &[u8]) -> u32 {
+    let h = msg_hash(&iq(id, q), c, msg);
+    digits(ots, &h).into_iter().map(|a| (1 << ots.w()) - 1 - a).sum()
+}
+
 /// All `2^(h+1) − 1` nodes of an LMS tree, indexed as in RFC 8554 (root = 1).
 #[derive(Clone, PartialEq, Eq)]
 pub struct Tree {

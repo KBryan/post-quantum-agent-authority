@@ -11,6 +11,8 @@ The Rust half of the PQAA research prototype. It contains:
   scheme and for test keys only ([`docs/lean-recovery-signer.md`](../docs/lean-recovery-signer.md)).
 - `claim_recovery` and `pqaa-lean sign-claim-r`: the recovery signer of `PqaaClaimAccountR`, on the same store,
   test keys only ([`docs/claim-recovery-signer.md`](../docs/claim-recovery-signer.md)).
+- `claim_operational`, `claim_tx` and `pqaa claim-sign`: the operational signer of `PqaaClaimAccountR`, on the LMS key store,
+  test keys only ([`docs/claim-operational-signer.md`](../docs/claim-operational-signer.md)).
 
 [`docs/protocol-spec.md`](../docs/protocol-spec.md) is normative. This file records how the
 code implements it, where it interprets the spec, and what is tested versus assumed.
@@ -37,6 +39,7 @@ Dependencies: `sha2` (`compress` feature), `getrandom`, `hex`, `serde` + `serde_
 | `src/main.rs` | CLI | `pqaa …` |
 | `src/lean_recovery.rs`, `src/bin/pqaa-lean.rs` | `PqaaLeanAccount` | recovery signer, test keys only |
 | `src/claim_recovery.rs` | `PqaaClaimAccountR` | recovery signer (`pqaa-lean sign-claim-r`), test keys only |
+| `src/claim_operational.rs`, `src/claim_tx.rs` | `PqaaClaimAccountR` | operational signer (`pqaa claim-sign`): proof frames, both signature hashes, the gas fit; test keys only |
 
 ## CLI
 
@@ -62,6 +65,8 @@ pqaa frame-sign --dir D --recovery-floor F --retiring-key 0x.. --tx FILE [--witn
                                                                                   -> {recoveryFloor,retiringKey,nonce,recoveryDigest,leaf,reused,signature}
 pqaa frame-sync --dir D (--account-nonce N | --recovery-floor F) [--witness W]...  -> {next,burnt}
 pqaa frame-rotate-data --dir D [--witness W]...                                   -> {data,startNonce,n0AtFirstSignature}
+pqaa claim-sign --dir D --tx FILE --state FILE [--rules c1f411a6|1d62dd5e] [--witness W]...   (PqaaClaimAccountR)
+                                                                                  -> {raw,txHash,sigHash,rules,nonce,n0,window,leaf,reused,proofFrame,proofLimit}
 ```
 
 `status` and `sync` also take `--repair-missing-replica DIR` (repeatable), for a replica

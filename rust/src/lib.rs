@@ -2,7 +2,9 @@
 //! PQAA EIP-712 digests. See `README.md` and `docs/protocol-spec.md`.
 #![forbid(unsafe_code)]
 
+pub mod claim_operational;
 pub mod claim_recovery;
+pub mod claim_tx;
 #[cfg(feature = "crash-points")]
 pub mod crash_points;
 pub mod eip712;

@@ -1,0 +1,119 @@
+{
+ "client": "EELS #4209 @ 23830a199 + frame/eels-patches/",
+ "timestamp": 1000,
+ "transactions": [
+  {
+   "label": "pqaa claim-sign, then a rotation, then the new tree",
+   "mutant": null,
+   "step": 0,
+   "what": "A transfer, window 1",
+   "expect": "ok",
+   "got": "ok",
+   "tx_gas": 215196,
+   "frame_gas": [
+    150333,
+    6778,
+    3000
+   ],
+   "frame_state_gas": [
+    0,
+    0,
+    0
+   ],
+   "rotated_log": false,
+   "ok": true,
+   "bad": []
+  },
+  {
+   "label": "pqaa claim-sign, then a rotation, then the new tree",
+   "mutant": null,
+   "step": 1,
+   "what": "A transfer, window 2",
+   "expect": "ok",
+   "got": "ok",
+   "tx_gas": 211197,
+   "frame_gas": [
+    146334,
+    6778,
+    3000
+   ],
+   "frame_state_gas": [
+    0,
+    0,
+    0
+   ],
+   "rotated_log": false,
+   "ok": true,
+   "bad": []
+  },
+  {
+   "label": "pqaa claim-sign, then a rotation, then the new tree",
+   "mutant": null,
+   "step": 2,
+   "what": "rotate",
+   "expect": "ok",
+   "got": "ok",
+   "tx_gas": 503544,
+   "frame_gas": [
+    21300,
+    3100,
+    100,
+    56280
+   ],
+   "frame_state_gas": [
+    0,
+    0,
+    0,
+    195840
+   ],
+   "rotated_log": true,
+   "fee": 503544003524808,
+   "ok": true,
+   "bad": []
+  },
+  {
+   "label": "pqaa claim-sign, then a rotation, then the new tree",
+   "mutant": null,
+   "step": 3,
+   "what": "B transfer, window 0, binds n0",
+   "expect": "ok",
+   "got": "ok",
+   "tx_gas": 219173,
+   "frame_gas": [
+    154322,
+    6778,
+    3000
+   ],
+   "frame_state_gas": [
+    0,
+    0,
+    0
+   ],
+   "rotated_log": false,
+   "ok": true,
+   "bad": []
+  },
+  {
+   "label": "pqaa claim-sign, then a rotation, then the new tree",
+   "mutant": null,
+   "step": 4,
+   "what": "B transfer, window 1, limit kept",
+   "expect": "ok",
+   "got": "ok",
+   "tx_gas": 464863,
+   "frame_gas": [
+    400000,
+    6778,
+    3000
+   ],
+   "frame_state_gas": [
+    0,
+    0,
+    0
+   ],
+   "rotated_log": false,
+   "ok": true,
+   "bad": []
+  }
+ ]
+}

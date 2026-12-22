@@ -354,6 +354,10 @@ Report: `docs/phase9-report.md`. All of these run without changing the files abo
 - **`claim_signer_eels.py`**: that account with its recovery signer, rust `pqaa-lean sign-claim-r`, and real leanSPHINCS test keys:
   the signed rotation runs on EELS (`e03316df`), or is checked against #12845's reference (`PQAA_RULES=1d62dd5e`). `claim_state.py`
   fetches the state it needs. Results: `results/claim-signer/`; `docs/claim-recovery-signer.md`.
+- **`claim_op_signer_eels.py`**: that account with both signers, rust `pqaa claim-sign` (operational) and `pqaa-lean sign-claim-r`
+  (recovery), and real keys: two transfers, a rotation, two transfers with the new tree, on EELS or checked against #12845's
+  reference. Each proof frame's gas is traced against what the signer fitted its limit to. `claim_tx_vectors.py` writes the
+  signature-hash vectors of `rust/src/claim_tx.rs`. Results: `results/claim-op-signer/`; `docs/claim-operational-signer.md`.
 - **`commit_reveal.py`**: that account's rotation hidden in EIP-8209's commit-reveal frames, on EELS with a fifth patch of ours,
   `eels-patches/eels-4209-eip8209.patch`. Results: `results/hidden-rotation/`; analysis in `docs/hidden-rotation-study.md`.
 - **`lean_signer_e2e.py`**: that account with its recovery signer, rust `pqaa-lean`, on Nethermind. `lean_state.py` fetches the

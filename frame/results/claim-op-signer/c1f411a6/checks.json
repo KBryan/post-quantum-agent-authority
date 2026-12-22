@@ -1,0 +1,200 @@
+{
+ "rules": "c1f411a6",
+ "leanSphincs": "e03316df",
+ "checks": [
+  {
+   "what": "A transfer, window 1: only the proof frame's limit and proof changed",
+   "ok": true
+  },
+  {
+   "what": "A transfer, window 1: signature and transaction hashes are txid.py's",
+   "ok": true
+  },
+  {
+   "what": "A transfer, window 1: the proof verifies at leaf 4, in window 1",
+   "ok": true,
+   "limit": {
+    "given": 10000,
+    "needed": 146327,
+    "signed": 150333
+   }
+  },
+  {
+   "what": "A transfer, window 1: the same request returns the same bytes",
+   "ok": true
+  },
+  {
+   "what": "A transfer, window 2: only the proof frame's limit and proof changed",
+   "ok": true
+  },
+  {
+   "what": "A transfer, window 2: signature and transaction hashes are txid.py's",
+   "ok": true
+  },
+  {
+   "what": "A transfer, window 2: the proof verifies at leaf 8, in window 2",
+   "ok": true,
+   "limit": {
+    "given": 10000,
+    "needed": 146327,
+    "signed": 146334
+   }
+  },
+  {
+   "what": "A transfer, window 2: the same request returns the same bytes",
+   "ok": true
+  },
+  {
+   "what": "the recovery store holds World's recovery key",
+   "ok": true
+  },
+  {
+   "what": "the rotation's n0 is the account's nonce in the final block",
+   "ok": true,
+   "n0": 3
+  },
+  {
+   "what": "tree A's signer refuses once the account holds B",
+   "ok": true,
+   "error": "{\"error\":\"this key is not the account's tree at the head\"}"
+  },
+  {
+   "what": "tree B's signer refuses while the rotation is not final",
+   "ok": true,
+   "error": "{\"error\":\"this key's n0 is not bound yet, and binds from the final block: wait until the rotation that installed it is final\"}"
+  },
+  {
+   "what": "no leaf of B was used by the refusals",
+   "ok": true
+  },
+  {
+   "what": "B transfer, window 0, binds n0: only the proof frame's limit and proof changed",
+   "ok": true
+  },
+  {
+   "what": "B transfer, window 0, binds n0: signature and transaction hashes are txid.py's",
+   "ok": true
+  },
+  {
+   "what": "B transfer, window 0, binds n0: the proof verifies at leaf 0, in window 0",
+   "ok": true,
+   "limit": {
+    "given": 10000,
+    "needed": 150317,
+    "signed": 154322
+   }
+  },
+  {
+   "what": "B transfer, window 0, binds n0: the same request returns the same bytes",
+   "ok": true
+  },
+  {
+   "what": "B's n0 is bound to 3",
+   "ok": true
+  },
+  {
+   "what": "B transfer, window 1, limit kept: only the proof frame's limit and proof changed",
+   "ok": true
+  },
+  {
+   "what": "B transfer, window 1, limit kept: signature and transaction hashes are txid.py's",
+   "ok": true
+  },
+  {
+   "what": "B transfer, window 1, limit kept: the proof verifies at leaf 4, in window 1",
+   "ok": true,
+   "limit": {
+    "given": 400000,
+    "needed": 174362,
+    "signed": 400000
+   }
+  },
+  {
+   "what": "B transfer, window 1, limit kept: the same request returns the same bytes",
+   "ok": true
+  },
+  {
+   "what": "a limit above the need is kept",
+   "ok": true
+  },
+  {
+   "what": "EELS: A transfer, window 1 ok",
+   "ok": true,
+   "tx_gas": 215196,
+   "frame_gas": [
+    150333,
+    6778,
+    3000
+   ]
+  },
+  {
+   "what": "EELS: A transfer, window 2 ok",
+   "ok": true,
+   "tx_gas": 211197,
+   "frame_gas": [
+    146334,
+    6778,
+    3000
+   ]
+  },
+  {
+   "what": "EELS: rotate ok",
+   "ok": true,
+   "tx_gas": 503544,
+   "frame_gas": [
+    21300,
+    3100,
+    100,
+    56280
+   ]
+  },
+  {
+   "what": "EELS: B transfer, window 0, binds n0 ok",
+   "ok": true,
+   "tx_gas": 219173,
+   "frame_gas": [
+    154322,
+    6778,
+    3000
+   ]
+  },
+  {
+   "what": "EELS: B transfer, window 1, limit kept ok",
+   "ok": true,
+   "tx_gas": 464863,
+   "frame_gas": [
+    400000,
+    6778,
+    3000
+   ]
+  },
+  {
+   "what": "EELS: A transfer, window 1: the proof frame used exactly the gas the signer said it needs",
+   "ok": true,
+   "used": 146327,
+   "needed": 146327,
+   "signed": 150333
+  },
+  {
+   "what": "EELS: A transfer, window 2: the proof frame used exactly the gas the signer said it needs",
+   "ok": true,
+   "used": 146327,
+   "needed": 146327,
+   "signed": 146334
+  },
+  {
+   "what": "EELS: B transfer, window 0, binds n0: the proof frame used exactly the gas the signer said it needs",
+   "ok": true,
+   "used": 150317,
+   "needed": 150317,
+   "signed": 154322
+  },
+  {
+   "what": "EELS: B transfer, window 1, limit kept: the proof frame used exactly the gas the signer said it needs",
+   "ok": true,
+   "used": 174362,
+   "needed": 174362,
+   "signed": 400000
+  }
+ ]
+}
