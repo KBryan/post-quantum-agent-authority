@@ -209,7 +209,6 @@
     "B09:T>U",
     "B10a:T>U",
     "B10b:T>U",
-    "B10c:A>U",
     "C01:T>U",
     "C02:T>U",
     "C03:T>U",
@@ -251,7 +250,9 @@
  {
   "withheld": "a coordinator the verifier recognises",
   "changed": {
-   "executed": [],
+   "executed": [
+    "D02c:T>U"
+   ],
    "identity": [],
    "signing": [],
    "trust": [
@@ -306,7 +307,12 @@
    ],
    "consent": [
     "A01:T>U",
+    "A03:F>U",
+    "A04:F>U",
+    "A05:F>U",
     "A06:T>U",
+    "A07:F>U",
+    "A08:F>U",
     "B01:T>U",
     "B02:T>U",
     "B03:T>U",
@@ -324,6 +330,7 @@
     "C01:T>U",
     "C02:T>U",
     "C03:T>U",
+    "C03g:F>U",
     "C04:T>U",
     "C05:T>U",
     "C05b:T>U",
@@ -345,6 +352,8 @@
     "D07:T>U",
     "D08:T>U",
     "E03b:T>U",
+    "E04:F>U",
+    "E05:F>U",
     "X01:T>U",
     "X03:T>U"
    ],
@@ -403,7 +412,12 @@
    "attested": [],
    "authorised": [
     "A01:T>U",
+    "A03:F>U",
+    "A04:F>U",
+    "A05:F>U",
     "A06:F>U",
+    "A07:F>U",
+    "A08:F>U",
     "B01:T>U",
     "B02:T>U",
     "B03:T>U",

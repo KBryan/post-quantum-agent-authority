@@ -9,8 +9,8 @@
    "trust": "true",
    "consent": "true",
    "mandate": "true",
-   "attested": "true",
    "authorised": "true",
+   "attested": "true",
    "integrity": "true",
    "response": 100,
    "completeness": "true",
@@ -31,9 +31,10 @@
    "position": [
     36,
     0,
-    -1
+    0
    ],
    "tx": "0xa1643e2ed526b05875865d2d444caa6a43ee9d4b11850994c898108d9941903e",
+   "matches": 1,
    "completeness": {
     "source": "eip155:31337/transfer-from",
     "tokens": [
@@ -64,8 +65,8 @@
    "trust": "unknown",
    "consent": "false",
    "mandate": "unknown",
-   "attested": "true",
    "authorised": "false",
+   "attested": "true",
    "integrity": "true",
    "response": 100,
    "completeness": "true",
@@ -86,9 +87,10 @@
    "position": [
     33,
     0,
-    -1
+    0
    ],
    "tx": "0x989a438c48d6434ff357cb5ec17ff7d60acfa84da6b96e29329ef910b3e48363",
+   "matches": 1,
    "completeness": {
     "source": "eip155:31337/transfer-from",
     "tokens": [
@@ -119,8 +121,8 @@
    "trust": "true",
    "consent": "false",
    "mandate": "true",
-   "attested": "true",
    "authorised": "false",
+   "attested": "true",
    "integrity": "true",
    "response": 100,
    "completeness": "true",
@@ -141,9 +143,10 @@
    "position": [
     37,
     0,
-    -1
+    0
    ],
    "tx": "0xa713b46f439e1e17c6958a103b7bcea741a016fa8855e759f9f8dd4e759b64d9",
+   "matches": 1,
    "completeness": {
     "source": "eip155:31337/transfer-from",
     "tokens": [
@@ -174,8 +177,8 @@
    "trust": "true",
    "consent": "false",
    "mandate": "true",
-   "attested": "true",
    "authorised": "false",
+   "attested": "true",
    "integrity": "true",
    "response": 100,
    "completeness": "true",
@@ -196,9 +199,10 @@
    "position": [
     38,
     0,
-    -1
+    0
    ],
    "tx": "0x776cd2237940d32b1139fd65d41a21815cabd7a2a8078ca7996c5c92f21e4adb",
+   "matches": 1,
    "completeness": {
     "source": "eip155:31337/transfer-from",
     "tokens": [
@@ -229,8 +233,8 @@
    "trust": "true",
    "consent": "false",
    "mandate": "true",
-   "attested": "true",
    "authorised": "false",
+   "attested": "true",
    "integrity": "true",
    "response": 100,
    "completeness": "true",
@@ -251,9 +255,10 @@
    "position": [
     36,
     0,
-    -1
+    0
    ],
    "tx": "0xa713b46f439e1e17c6958a103b7bcea741a016fa8855e759f9f8dd4e759b64d9",
+   "matches": 1,
    "completeness": {
     "source": "eip155:31337/transfer-from",
     "tokens": [
@@ -284,8 +289,8 @@
    "trust": "true",
    "consent": "true",
    "mandate": "false",
-   "attested": "true",
    "authorised": "false",
+   "attested": "true",
    "integrity": "true",
    "response": 100,
    "completeness": "true",
@@ -306,9 +311,10 @@
    "position": [
     36,
     0,
-    -1
+    0
    ],
    "tx": "0x5c41752d44a9ca210295937682d70641d4fffc2b56d758ccb608b30685e69b7d",
+   "matches": 1,
    "completeness": {
     "source": "eip155:31337/transfer-from",
     "tokens": [
@@ -339,8 +345,8 @@
    "trust": "true",
    "consent": "false",
    "mandate": "true",
-   "attested": "true",
    "authorised": "false",
+   "attested": "true",
    "integrity": "true",
    "response": 100,
    "completeness": "true",
@@ -361,9 +367,10 @@
    "position": [
     37,
     0,
-    -1
+    0
    ],
    "tx": "0xeb780811809405161ee3bb6ccfd3ed9b2f08af57e97fc955c0b4fb4085ea7705",
+   "matches": 1,
    "completeness": {
     "source": "eip155:31337/transfer-from",
     "tokens": [
@@ -394,8 +401,8 @@
    "trust": "true",
    "consent": "false",
    "mandate": "true",
-   "attested": "true",
    "authorised": "false",
+   "attested": "true",
    "integrity": "true",
    "response": 100,
    "completeness": "true",
@@ -416,9 +423,10 @@
    "position": [
     36,
     0,
-    -1
+    0
    ],
    "tx": "0x26bf00f27223bad75f945811ef3b2429e8b5ac0968003ba1619e25e36e1b65ca",
+   "matches": 1,
    "completeness": {
     "source": "eip155:31337/transfer-from",
     "tokens": [
@@ -449,8 +457,8 @@
    "trust": "true",
    "consent": "true",
    "mandate": "true",
-   "attested": "true",
    "authorised": "true",
+   "attested": "true",
    "integrity": "true",
    "response": 100,
    "completeness": "true",
@@ -471,9 +479,10 @@
    "position": [
     37,
     0,
-    -1
+    0
    ],
    "tx": "0xc2e9e92c3fb77678d03c680f5b2da8a3612e3f7eeff98a92eb5cf63a7ae77a7c",
+   "matches": 1,
    "completeness": {
     "source": "eip155:31337/transfer-from",
     "tokens": [
@@ -504,8 +513,8 @@
    "trust": "true",
    "consent": "true",
    "mandate": "true",
-   "attested": "true",
    "authorised": "true",
+   "attested": "true",
    "integrity": "true",
    "response": 100,
    "completeness": "true",
@@ -526,9 +535,10 @@
    "position": [
     37,
     0,
-    -1
+    0
    ],
    "tx": "0xc2e9e92c3fb77678d03c680f5b2da8a3612e3f7eeff98a92eb5cf63a7ae77a7c",
+   "matches": 1,
    "completeness": {
     "source": "eip155:31337/transfer-from",
     "tokens": [
@@ -559,8 +569,8 @@
    "trust": "true",
    "consent": "true",
    "mandate": "true",
-   "attested": "true",
    "authorised": "true",
+   "attested": "true",
    "integrity": "true",
    "response": 100,
    "completeness": "true",
@@ -581,9 +591,10 @@
    "position": [
     37,
     0,
-    -1
+    0
    ],
    "tx": "0xc2e9e92c3fb77678d03c680f5b2da8a3612e3f7eeff98a92eb5cf63a7ae77a7c",
+   "matches": 1,
    "completeness": {
     "source": "eip155:31337/transfer-from",
     "tokens": [
@@ -614,8 +625,8 @@
    "trust": "true",
    "consent": "true",
    "mandate": "true",
-   "attested": "true",
    "authorised": "true",
+   "attested": "true",
    "integrity": "true",
    "response": 0,
    "completeness": "true",
@@ -639,9 +650,10 @@
    "position": [
     37,
     0,
-    -1
+    0
    ],
    "tx": "0xc2e9e92c3fb77678d03c680f5b2da8a3612e3f7eeff98a92eb5cf63a7ae77a7c",
+   "matches": 1,
    "completeness": {
     "source": "eip155:31337/transfer-from",
     "tokens": [
@@ -672,8 +684,8 @@
    "trust": "true",
    "consent": "true",
    "mandate": "true",
-   "attested": "true",
    "authorised": "true",
+   "attested": "true",
    "integrity": "true",
    "response": 100,
    "completeness": "true",
@@ -695,9 +707,10 @@
    "position": [
     36,
     0,
-    -1
+    0
    ],
    "tx": "0xa1643e2ed526b05875865d2d444caa6a43ee9d4b11850994c898108d9941903e",
+   "matches": 1,
    "completeness": {
     "source": "eip155:31337/transfer-from",
     "tokens": [
@@ -728,8 +741,8 @@
    "trust": "true",
    "consent": "true",
    "mandate": "true",
-   "attested": "true",
    "authorised": "true",
+   "attested": "true",
    "integrity": "true",
    "response": 100,
    "completeness": "true",
@@ -751,9 +764,10 @@
    "position": [
     36,
     0,
-    -1
+    0
    ],
    "tx": "0xa1643e2ed526b05875865d2d444caa6a43ee9d4b11850994c898108d9941903e",
+   "matches": 1,
    "completeness": {
     "source": "eip155:31337/transfer-from",
     "tokens": [
@@ -784,8 +798,8 @@
    "trust": "true",
    "consent": "true",
    "mandate": "true",
-   "attested": "true",
    "authorised": "true",
+   "attested": "true",
    "integrity": "true",
    "response": 100,
    "completeness": "true",
@@ -806,9 +820,10 @@
    "position": [
     36,
     0,
-    -1
+    0
    ],
    "tx": "0xa1643e2ed526b05875865d2d444caa6a43ee9d4b11850994c898108d9941903e",
+   "matches": 1,
    "completeness": {
     "source": "eip155:31337/transfer-from",
     "tokens": [
@@ -839,8 +854,8 @@
    "trust": "true",
    "consent": "true",
    "mandate": "true",
-   "attested": "true",
    "authorised": "true",
+   "attested": "true",
    "integrity": "true",
    "response": 100,
    "completeness": "unknown",
@@ -863,9 +878,10 @@
    "position": [
     40,
     0,
-    -1
+    0
    ],
    "tx": "0xf7eb162cc2a866afb2141e8951a512e63a645ca2f6f3af8a86d81eb71ee28e99",
+   "matches": 1,
    "completeness": {
     "source": "eip155:31337/transfer-from",
     "tokens": [
@@ -896,8 +912,8 @@
    "trust": "true",
    "consent": "true",
    "mandate": "true",
-   "attested": "true",
    "authorised": "false",
+   "attested": "true",
    "integrity": "true",
    "response": 100,
    "completeness": "true",
@@ -915,15 +931,16 @@
    ],
    "actionTimeAuthority": "the binding is not yet, or no longer, in force",
    "anchorTimeAuthority": "the binding is not yet, or no longer, in force",
-   "currentAuthority": "the owner changed",
+   "currentAuthority": "the owner changed; read by the file alone it would be true",
    "trust": "",
    "consent": "",
    "position": [
     37,
     0,
-    -1
+    0
    ],
    "tx": "0xc2e9e92c3fb77678d03c680f5b2da8a3612e3f7eeff98a92eb5cf63a7ae77a7c",
+   "matches": 1,
    "completeness": {
     "source": "eip155:31337/transfer-from",
     "tokens": [
@@ -957,19 +974,19 @@
    "trust": "true",
    "consent": "true",
    "mandate": "true",
-   "attested": "true",
    "authorised": "true",
+   "attested": "true",
    "integrity": "true",
    "response": 100,
    "completeness": "true",
    "historicalAttribution": "true",
    "actionTimeAuthority": "false",
    "anchorTimeAuthority": "false",
-   "currentAuthority": "ambiguous"
+   "currentAuthority": "unknown"
   },
   "asserted": 14,
   "ambiguous": {
-   "currentAuthority": "ambiguous"
+   "currentAuthority": "unknown"
   },
   "mismatches": {},
   "trace": {
@@ -978,15 +995,16 @@
    ],
    "actionTimeAuthority": "the binding is not yet, or no longer, in force",
    "anchorTimeAuthority": "the binding is not yet, or no longer, in force",
-   "currentAuthority": "ended binding, same owner, still listed in the file",
+   "currentAuthority": "ambiguous: ended binding, same owner, still listed in the file",
    "trust": "",
    "consent": "",
    "position": [
     38,
     0,
-    -1
+    0
    ],
    "tx": "0xc2e9e92c3fb77678d03c680f5b2da8a3612e3f7eeff98a92eb5cf63a7ae77a7c",
+   "matches": 1,
    "completeness": {
     "source": "eip155:31337/transfer-from",
     "tokens": [
@@ -1017,8 +1035,8 @@
    "trust": "true",
    "consent": "true",
    "mandate": "true",
-   "attested": "true",
    "authorised": "true",
+   "attested": "true",
    "integrity": "true",
    "response": 100,
    "completeness": "true",
@@ -1039,9 +1057,10 @@
    "position": [
     39,
     0,
-    -1
+    0
    ],
    "tx": "0x6121d6ab3be13a712560263a0929c66ec81981b34ee314f84f5b6d81ca52096b",
+   "matches": 1,
    "completeness": {
     "source": "eip155:31337/transfer-from",
     "tokens": [
@@ -1072,8 +1091,8 @@
    "trust": "true",
    "consent": "true",
    "mandate": "true",
-   "attested": "true",
    "authorised": "true",
+   "attested": "true",
    "integrity": "true",
    "response": 100,
    "completeness": "true",
@@ -1094,9 +1113,10 @@
    "position": [
     35,
     1,
-    -1
+    1
    ],
    "tx": "0xa1643e2ed526b05875865d2d444caa6a43ee9d4b11850994c898108d9941903e",
+   "matches": 1,
    "completeness": {
     "source": "eip155:31337/transfer-from",
     "tokens": [
@@ -1127,8 +1147,8 @@
    "trust": "true",
    "consent": "true",
    "mandate": "true",
-   "attested": "true",
    "authorised": "true",
+   "attested": "true",
    "integrity": "true",
    "response": 100,
    "completeness": "true",
@@ -1149,9 +1169,10 @@
    "position": [
     35,
     0,
-    -1
+    0
    ],
    "tx": "0xc2498769c5c32de1798a35faea0e0ea207a3aab379a5f6a97ad30fea3b3f71de",
+   "matches": 1,
    "completeness": {
     "source": "eip155:31337/transfer-from",
     "tokens": [
@@ -1178,39 +1199,40 @@
   "observed": {
    "executed": "true",
    "identity": "true",
-   "signing": "ambiguous",
+   "signing": "unknown",
    "trust": "true",
    "consent": "true",
    "mandate": "true",
-   "attested": "true",
    "authorised": "true",
+   "attested": "true",
    "integrity": "true",
    "response": 100,
    "completeness": "true",
    "historicalAttribution": "unknown",
-   "actionTimeAuthority": "ambiguous",
+   "actionTimeAuthority": "unknown",
    "anchorTimeAuthority": "true",
    "currentAuthority": "true"
   },
   "asserted": 13,
   "ambiguous": {
-   "signing": "ambiguous",
-   "actionTimeAuthority": "ambiguous"
+   "signing": "unknown",
+   "actionTimeAuthority": "unknown"
   },
   "mismatches": {},
   "trace": {
    "response": [
     "pass: sender-or-recipient"
    ],
-   "actionTimeAuthority": "timestamp rule against owner-at-the-time rule",
+   "actionTimeAuthority": "ambiguous: timestamp rule against owner-at-the-time rule",
    "trust": "",
    "consent": "",
    "position": [
     36,
     0,
-    -1
+    0
    ],
    "tx": "0xa1643e2ed526b05875865d2d444caa6a43ee9d4b11850994c898108d9941903e",
+   "matches": 1,
    "completeness": {
     "source": "eip155:31337/transfer-from",
     "tokens": [
@@ -1244,8 +1266,8 @@
    "trust": "true",
    "consent": "true",
    "mandate": "true",
-   "attested": "true",
    "authorised": "true",
+   "attested": "true",
    "integrity": "true",
    "response": 100,
    "completeness": "true",
@@ -1266,9 +1288,10 @@
    "position": [
     36,
     0,
-    -1
+    0
    ],
    "tx": "0x6f2df43f43d8e2f4bba7af6659009acacaae81173b55f69c6c436ffc56d57718",
+   "matches": 1,
    "completeness": {
     "source": "eip155:31337/transfer-from",
     "tokens": [
@@ -1299,8 +1322,8 @@
    "trust": "false",
    "consent": "true",
    "mandate": "true",
-   "attested": "true",
    "authorised": "false",
+   "attested": "true",
    "integrity": "true",
    "response": 100,
    "completeness": "true",
@@ -1321,9 +1344,10 @@
    "position": [
     37,
     0,
-    -1
+    0
    ],
    "tx": "0xa1643e2ed526b05875865d2d444caa6a43ee9d4b11850994c898108d9941903e",
+   "matches": 1,
    "completeness": {
     "source": "eip155:31337/transfer-from",
     "tokens": [
@@ -1354,8 +1378,8 @@
    "trust": "false",
    "consent": "true",
    "mandate": "true",
-   "attested": "true",
    "authorised": "false",
+   "attested": "true",
    "integrity": "true",
    "response": 100,
    "completeness": "true",
@@ -1376,9 +1400,10 @@
    "position": [
     37,
     0,
-    -1
+    0
    ],
    "tx": "0xa1643e2ed526b05875865d2d444caa6a43ee9d4b11850994c898108d9941903e",
+   "matches": 1,
    "completeness": {
     "source": "eip155:31337/transfer-from",
     "tokens": [
@@ -1409,8 +1434,8 @@
    "trust": "false",
    "consent": "false",
    "mandate": "true",
-   "attested": "true",
    "authorised": "false",
+   "attested": "true",
    "integrity": "true",
    "response": 100,
    "completeness": "true",
@@ -1432,6 +1457,7 @@
     "end"
    ],
    "tx": null,
+   "matches": 0,
    "completeness": {
     "source": "eip155:31337/transfer-from",
     "tokens": [
@@ -1462,8 +1488,8 @@
    "trust": "true",
    "consent": "true",
    "mandate": "true",
-   "attested": "true",
    "authorised": "true",
+   "attested": "true",
    "integrity": "true",
    "response": 100,
    "completeness": "true",
@@ -1484,9 +1510,10 @@
    "position": [
     36,
     0,
-    -1
+    0
    ],
    "tx": "0xa1643e2ed526b05875865d2d444caa6a43ee9d4b11850994c898108d9941903e",
+   "matches": 1,
    "completeness": {
     "source": "eip155:31337/transfer-from",
     "tokens": [
@@ -1517,8 +1544,8 @@
    "trust": "true",
    "consent": "true",
    "mandate": "true",
-   "attested": "true",
    "authorised": "true",
+   "attested": "true",
    "integrity": "true",
    "response": 100,
    "completeness": "true",
@@ -1539,9 +1566,10 @@
    "position": [
     36,
     0,
-    -1
+    0
    ],
    "tx": "0xa1643e2ed526b05875865d2d444caa6a43ee9d4b11850994c898108d9941903e",
+   "matches": 1,
    "completeness": {
     "source": "eip155:31337/transfer-from",
     "tokens": [
@@ -1572,8 +1600,8 @@
    "trust": "true",
    "consent": "true",
    "mandate": "true",
-   "attested": "true",
    "authorised": "true",
+   "attested": "true",
    "integrity": "true",
    "response": 100,
    "completeness": "true",
@@ -1594,9 +1622,10 @@
    "position": [
     36,
     0,
-    -1
+    0
    ],
    "tx": "0xa1643e2ed526b05875865d2d444caa6a43ee9d4b11850994c898108d9941903e",
+   "matches": 1,
    "completeness": {
     "source": "eip155:31337/transfer-from",
     "tokens": [
@@ -1627,8 +1656,8 @@
    "trust": "false",
    "consent": "true",
    "mandate": "true",
-   "attested": "true",
    "authorised": "false",
+   "attested": "true",
    "integrity": "true",
    "response": 100,
    "completeness": "true",
@@ -1649,9 +1678,10 @@
    "position": [
     37,
     0,
-    -1
+    0
    ],
    "tx": "0xa1643e2ed526b05875865d2d444caa6a43ee9d4b11850994c898108d9941903e",
+   "matches": 1,
    "completeness": {
     "source": "eip155:31337/transfer-from",
     "tokens": [
@@ -1682,8 +1712,8 @@
    "trust": "unknown",
    "consent": "true",
    "mandate": "true",
-   "attested": "true",
    "authorised": "unknown",
+   "attested": "true",
    "integrity": "true",
    "response": 100,
    "completeness": "true",
@@ -1704,9 +1734,10 @@
    "position": [
     36,
     0,
-    -1
+    0
    ],
    "tx": "0xa1643e2ed526b05875865d2d444caa6a43ee9d4b11850994c898108d9941903e",
+   "matches": 1,
    "completeness": {
     "source": "eip155:31337/transfer-from",
     "tokens": [
@@ -1737,8 +1768,8 @@
    "trust": "true",
    "consent": "true",
    "mandate": "true",
-   "attested": "true",
    "authorised": "true",
+   "attested": "true",
    "integrity": "true",
    "response": 100,
    "completeness": "true",
@@ -1759,9 +1790,10 @@
    "position": [
     38,
     0,
-    -1
+    0
    ],
    "tx": "0xa1643e2ed526b05875865d2d444caa6a43ee9d4b11850994c898108d9941903e",
+   "matches": 1,
    "completeness": {
     "source": "eip155:31337/transfer-from",
     "tokens": [
@@ -1792,8 +1824,8 @@
    "trust": "false",
    "consent": "true",
    "mandate": "true",
-   "attested": "true",
    "authorised": "false",
+   "attested": "true",
    "integrity": "true",
    "response": 100,
    "completeness": "true",
@@ -1814,9 +1846,10 @@
    "position": [
     37,
     0,
-    -1
+    0
    ],
    "tx": "0xa1643e2ed526b05875865d2d444caa6a43ee9d4b11850994c898108d9941903e",
+   "matches": 1,
    "completeness": {
     "source": "eip155:31337/transfer-from",
     "tokens": [
@@ -1847,8 +1880,8 @@
    "trust": "true",
    "consent": "true",
    "mandate": "true",
-   "attested": "true",
    "authorised": "true",
+   "attested": "true",
    "integrity": "true",
    "response": 100,
    "completeness": "true",
@@ -1869,9 +1902,10 @@
    "position": [
     36,
     0,
-    -1
+    0
    ],
    "tx": "0xa1643e2ed526b05875865d2d444caa6a43ee9d4b11850994c898108d9941903e",
+   "matches": 1,
    "completeness": {
     "source": "eip155:31337/transfer-from",
     "tokens": [
@@ -1902,8 +1936,8 @@
    "trust": "false",
    "consent": "true",
    "mandate": "true",
-   "attested": "true",
    "authorised": "false",
+   "attested": "true",
    "integrity": "true",
    "response": 100,
    "completeness": "true",
@@ -1924,9 +1958,10 @@
    "position": [
     37,
     0,
-    -1
+    0
    ],
    "tx": "0xa1643e2ed526b05875865d2d444caa6a43ee9d4b11850994c898108d9941903e",
+   "matches": 1,
    "completeness": {
     "source": "eip155:31337/transfer-from",
     "tokens": [
@@ -1957,8 +1992,8 @@
    "trust": "true",
    "consent": "true",
    "mandate": "true",
-   "attested": "true",
    "authorised": "true",
+   "attested": "true",
    "integrity": "true",
    "response": 100,
    "completeness": "true",
@@ -1979,9 +2014,10 @@
    "position": [
     36,
     0,
-    -1
+    0
    ],
    "tx": "0xa1643e2ed526b05875865d2d444caa6a43ee9d4b11850994c898108d9941903e",
+   "matches": 1,
    "completeness": {
     "source": "eip155:31337/transfer-from",
     "tokens": [
@@ -2012,8 +2048,8 @@
    "trust": "false",
    "consent": "true",
    "mandate": "true",
-   "attested": "true",
    "authorised": "false",
+   "attested": "true",
    "integrity": "true",
    "response": 100,
    "completeness": "true",
@@ -2034,9 +2070,10 @@
    "position": [
     36,
     1,
-    -1
+    1
    ],
    "tx": "0xa1643e2ed526b05875865d2d444caa6a43ee9d4b11850994c898108d9941903e",
+   "matches": 1,
    "completeness": {
     "source": "eip155:31337/transfer-from",
     "tokens": [
@@ -2067,8 +2104,8 @@
    "trust": "unknown",
    "consent": "true",
    "mandate": "true",
-   "attested": "true",
    "authorised": "unknown",
+   "attested": "true",
    "integrity": "true",
    "response": 100,
    "completeness": "true",
@@ -2089,9 +2126,10 @@
    "position": [
     36,
     0,
-    -1
+    0
    ],
    "tx": "0xa1643e2ed526b05875865d2d444caa6a43ee9d4b11850994c898108d9941903e",
+   "matches": 1,
    "completeness": {
     "source": "eip155:31337/transfer-from",
     "tokens": [
@@ -2122,8 +2160,8 @@
    "trust": "true",
    "consent": "true",
    "mandate": "true",
-   "attested": "true",
    "authorised": "true",
+   "attested": "true",
    "integrity": "true",
    "response": 100,
    "completeness": "unknown",
@@ -2146,9 +2184,10 @@
    "position": [
     39,
     0,
-    -1
+    0
    ],
    "tx": "0x9a5106024f0d1e21637b3c3f056c5f4850edf20e88ed757e03c537d2ce11ef0d",
+   "matches": 1,
    "completeness": {
     "source": "eip155:31337/transfer-from",
     "tokens": [
@@ -2179,8 +2218,8 @@
    "trust": "true",
    "consent": "true",
    "mandate": "true",
-   "attested": "true",
    "authorised": "true",
+   "attested": "true",
    "integrity": "true",
    "response": 100,
    "completeness": "true",
@@ -2201,9 +2240,10 @@
    "position": [
     36,
     0,
-    -1
+    0
    ],
    "tx": "0xb160f07235e5de668461e885380e2fddfe04da75aacac928a3034ebfc503bcdd",
+   "matches": 1,
    "completeness": {
     "source": "eip155:31337/transfer-from",
     "tokens": [
@@ -2234,8 +2274,8 @@
    "trust": "true",
    "consent": "true",
    "mandate": "true",
-   "attested": "true",
    "authorised": "true",
+   "attested": "true",
    "integrity": "true",
    "response": 0,
    "completeness": "true",
@@ -2256,9 +2296,10 @@
    "position": [
     36,
     0,
-    -1
+    0
    ],
    "tx": "0xb160f07235e5de668461e885380e2fddfe04da75aacac928a3034ebfc503bcdd",
+   "matches": 1,
    "completeness": {
     "source": "eip155:31337/transfer-from",
     "tokens": [],
@@ -2287,8 +2328,8 @@
    "trust": "true",
    "consent": "true",
    "mandate": "true",
-   "attested": "true",
    "authorised": "true",
+   "attested": "true",
    "integrity": "true",
    "response": 0,
    "completeness": "true",
@@ -2309,9 +2350,10 @@
    "position": [
     36,
     0,
-    -1
+    0
    ],
    "tx": "0x8ff6f839f70a1609e37a1cf586547fc24ab15493c44ad1b725e5a260fbb3a478",
+   "matches": 1,
    "completeness": {
     "source": "eip155:31337/transfer-from",
     "tokens": [
@@ -2342,8 +2384,8 @@
    "trust": "true",
    "consent": "true",
    "mandate": "true",
-   "attested": "true",
    "authorised": "true",
+   "attested": "true",
    "integrity": "true",
    "response": 100,
    "completeness": "unknown",
@@ -2366,9 +2408,10 @@
    "position": [
     39,
     0,
-    -1
+    0
    ],
    "tx": "0xae862b202dd7dffa110e7d17de68f9516fee7ccbd29f5c05f1c072d4d89d84d8",
+   "matches": 1,
    "completeness": {
     "source": "eip155:31337/transfer-from",
     "tokens": [
@@ -2399,8 +2442,8 @@
    "trust": "true",
    "consent": "true",
    "mandate": "true",
-   "attested": "true",
    "authorised": "true",
+   "attested": "true",
    "integrity": "true",
    "response": 100,
    "completeness": "unknown",
@@ -2423,9 +2466,10 @@
    "position": [
     40,
     0,
-    -1
+    0
    ],
    "tx": "0xf7eb162cc2a866afb2141e8951a512e63a645ca2f6f3af8a86d81eb71ee28e99",
+   "matches": 1,
    "completeness": {
     "source": "eip155:31337/transfer-from",
     "tokens": [
@@ -2456,8 +2500,8 @@
    "trust": "true",
    "consent": "true",
    "mandate": "true",
-   "attested": "true",
    "authorised": "true",
+   "attested": "true",
    "integrity": "true",
    "response": 100,
    "completeness": "unknown",
@@ -2480,9 +2524,10 @@
    "position": [
     39,
     0,
-    -1
+    0
    ],
    "tx": "0x9a5106024f0d1e21637b3c3f056c5f4850edf20e88ed757e03c537d2ce11ef0d",
+   "matches": 1,
    "completeness": {
     "source": "eip155:31337/transfer-from",
     "tokens": [
@@ -2513,8 +2558,8 @@
    "trust": "true",
    "consent": "true",
    "mandate": "true",
-   "attested": "true",
    "authorised": "true",
+   "attested": "true",
    "integrity": "true",
    "response": 100,
    "completeness": "unknown",
@@ -2535,9 +2580,10 @@
    "position": [
     37,
     0,
-    -1
+    0
    ],
    "tx": "0xc2e9e92c3fb77678d03c680f5b2da8a3612e3f7eeff98a92eb5cf63a7ae77a7c",
+   "matches": 1,
    "completeness": {
     "source": "eip155:31337/transfer-from",
     "tokens": [
@@ -2568,8 +2614,8 @@
    "trust": "unknown",
    "consent": "false",
    "mandate": "unknown",
-   "attested": "true",
    "authorised": "false",
+   "attested": "true",
    "integrity": "true",
    "response": 100,
    "completeness": "true",
@@ -2594,6 +2640,7 @@
     "end"
    ],
    "tx": null,
+   "matches": 0,
    "completeness": {
     "source": "eip155:31337/transfer-from",
     "tokens": [
@@ -2624,8 +2671,8 @@
    "trust": "unknown",
    "consent": "false",
    "mandate": "unknown",
-   "attested": "true",
    "authorised": "false",
+   "attested": "true",
    "integrity": "true",
    "response": 100,
    "completeness": "false",
@@ -2647,9 +2694,10 @@
    "position": [
     33,
     0,
-    -1
+    0
    ],
    "tx": "0x989a438c48d6434ff357cb5ec17ff7d60acfa84da6b96e29329ef910b3e48363",
+   "matches": 1,
    "completeness": {
     "source": "eip155:31337/transfer-from",
     "tokens": [
@@ -2682,8 +2730,8 @@
    "trust": "unknown",
    "consent": "false",
    "mandate": "unknown",
-   "attested": "true",
    "authorised": "false",
+   "attested": "true",
    "integrity": "true",
    "response": 100,
    "completeness": "true",
@@ -2708,6 +2756,7 @@
     "end"
    ],
    "tx": null,
+   "matches": 0,
    "completeness": {
     "source": "eip155:31337/transfer-from",
     "tokens": [
@@ -2738,8 +2787,8 @@
    "trust": "true",
    "consent": "true",
    "mandate": "true",
-   "attested": "true",
    "authorised": "true",
+   "attested": "true",
    "integrity": "true",
    "response": 100,
    "completeness": "true",
@@ -2761,9 +2810,10 @@
    "position": [
     36,
     0,
-    -1
+    0
    ],
    "tx": "0xa1643e2ed526b05875865d2d444caa6a43ee9d4b11850994c898108d9941903e",
+   "matches": 1,
    "completeness": {
     "source": "eip155:31337/transfer-from",
     "tokens": [
@@ -2794,8 +2844,8 @@
    "trust": "true",
    "consent": "false",
    "mandate": "true",
-   "attested": "true",
    "authorised": "false",
+   "attested": "true",
    "integrity": "true",
    "response": 100,
    "completeness": "true",
@@ -2820,6 +2870,7 @@
     "end"
    ],
    "tx": null,
+   "matches": 0,
    "completeness": {
     "source": "eip155:31337/transfer-from",
     "tokens": [
@@ -2850,8 +2901,8 @@
    "trust": "true",
    "consent": "false",
    "mandate": "true",
-   "attested": "true",
    "authorised": "false",
+   "attested": "true",
    "integrity": "true",
    "response": 100,
    "completeness": "true",
@@ -2876,6 +2927,7 @@
     "end"
    ],
    "tx": null,
+   "matches": 0,
    "completeness": {
     "source": "eip155:31337/transfer-from",
     "tokens": [
@@ -2906,8 +2958,8 @@
    "trust": "unknown",
    "consent": "unknown",
    "mandate": "unknown",
-   "attested": "unknown",
    "authorised": "unknown",
+   "attested": "unknown",
    "integrity": "true",
    "response": 100,
    "completeness": "unknown",
@@ -2929,6 +2981,7 @@
    "consent": "history",
    "position": null,
    "tx": null,
+   "matches": 0,
    "completeness": {
     "source": "eip155:31337/transfer-from",
     "tokens": [
@@ -2959,8 +3012,8 @@
    "trust": "unknown",
    "consent": "false",
    "mandate": "unknown",
-   "attested": "true",
    "authorised": "false",
+   "attested": "true",
    "integrity": "true",
    "response": 100,
    "completeness": "false",
@@ -2982,9 +3035,10 @@
    "position": [
     33,
     0,
-    -1
+    0
    ],
    "tx": "0x5d42c25b083efd8d0b6e4c33058ca0a102c9afb940f7d586fbbab54f1384f84a",
+   "matches": 1,
    "completeness": {
     "source": "eip155:31337/transfer-from",
     "tokens": [
@@ -3017,8 +3071,8 @@
    "trust": "true",
    "consent": "true",
    "mandate": "true",
-   "attested": "unknown",
    "authorised": "true",
+   "attested": "unknown",
    "integrity": "true",
    "response": 100,
    "completeness": "true",
@@ -3040,9 +3094,10 @@
    "position": [
     36,
     0,
-    -1
+    0
    ],
    "tx": "0xa1643e2ed526b05875865d2d444caa6a43ee9d4b11850994c898108d9941903e",
+   "matches": 1,
    "completeness": {
     "source": "eip155:31337/transfer-from",
     "tokens": [
@@ -3073,8 +3128,8 @@
    "trust": "unknown",
    "consent": "unknown",
    "mandate": "unknown",
-   "attested": "true",
    "authorised": "unknown",
+   "attested": "true",
    "integrity": "true",
    "response": 100,
    "completeness": "true",
@@ -3095,9 +3150,10 @@
    "position": [
     36,
     0,
-    -1
+    0
    ],
    "tx": "0x553632588a97373bf0c0c5a8486b5c44249d035b10778a1b9dea632a08c4beea",
+   "matches": 1,
    "completeness": {
     "source": "eip155:31337/transfer-from",
     "tokens": [
@@ -3128,13 +3184,13 @@
    "trust": "true",
    "consent": "true",
    "mandate": "true",
-   "attested": "false",
    "authorised": "true",
+   "attested": "false",
    "integrity": "false",
    "response": 0,
-   "completeness": "true",
-   "historicalAttribution": "true",
-   "actionTimeAuthority": "true",
+   "completeness": "unknown",
+   "historicalAttribution": "unknown",
+   "actionTimeAuthority": "unknown",
    "anchorTimeAuthority": "unknown",
    "currentAuthority": "true"
   },
@@ -3152,9 +3208,10 @@
    "position": [
     36,
     0,
-    -1
+    0
    ],
    "tx": "0xa1643e2ed526b05875865d2d444caa6a43ee9d4b11850994c898108d9941903e",
+   "matches": 1,
    "completeness": {
     "source": "eip155:31337/transfer-from",
     "tokens": [

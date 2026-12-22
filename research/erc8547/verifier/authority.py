@@ -1,5 +1,7 @@
 """The six ERC-8547 results, plus the ERC-8373 subset they need: genesis, rotation and succession bindings, no
 terminal records and no revocations (none occur in the corpus; a statement that needs them is refused)."""
+import json
+
 from .core import (content_address, fold, hx, integrity, k256, key_for_day, leaf, leaf_v2, low, parse_entry, parse_time,
                    step4, transfers, unhex, user_ops, verify_sig, word_addr)
 from .evidence import INF, b32
@@ -32,10 +34,11 @@ class Identity:
         return o
 
     def agent_wallet(self, pos):
+        """ERC-8004: a transfer clears agentWallet. Applied here whether or not the registry emitted an event for it."""
         w = None
         for p, a in self.wallets:
             if p < pos:
-                w = a
+                w = None if any(p < q < pos and frm != Z for q, frm, _ in self.moves) else a
         return w
 
     def leaves(self, owner, after):
@@ -44,19 +47,33 @@ class Identity:
 
     def in_day(self, ts0, ts1):
         """Every owner or agentWallet at any block of [ts0, ts1), and whether a transfer lies in the day."""
-        a, b = self.ev.last_before(ts0), None
+        a = self.ev.last_before(ts0)
+        if a is None:                                                  # the evidence does not reach back to the day's start
+            return set(), True
         out = {self.owner(a), self.agent_wallet(a)}
         inside = lambda p: ts0 <= self.ev.ts[p[0]] < ts1
         out |= {to for p, _, to in self.moves if inside(p)} | {w for p, w in self.wallets if inside(p)}
         return out - {None}, any(inside(p) and frm != Z for p, frm, _ in self.moves)
 
 
+class Chain(list):
+    """Admitted bindings. From `withheld` (a time) on, the chain holds a digest the owner anchored whose statement was not
+    supplied: it may be a rotation, so no later position can be decided. From `malformed` on, ERC-8373 calls the chain
+    unverifiable; only a key whose owner has sold the identity is still decided, by ERC-8547's own rule."""
+    withheld = malformed = INF
+
+
 def bindings(ev, ident, docs):
     """Admitted bindings in anchor order: dicts with owner, key, anchor position, start time B and end position."""
-    out = []
+    out = Chain()
+    if not ev.complete("digest"):
+        out.withheld = -INF
     anchored = {}
     for l in ev.of("digest", "anchored"):
         anchored.setdefault(l["topics"][2], (l["pos"], word_addr(l["topics"][1]), ev.txs[l["tx"]]))
+    given = {hx(content_address(d["statement"])) for d in docs}
+    gaps = [ev.ts[p[0]] for ca, (p, by, _) in anchored.items() if ca not in given and ident.owner(p) == by]
+    out.withheld = min([out.withheld, *gaps])
     cands = []
     for d in docs:
         s, ca = d["statement"], content_address(d["statement"])
@@ -82,6 +99,10 @@ def bindings(ev, ident, docs):
         elif out and not verify_sig(out[-1]["alg"], bytes.fromhex(out[-1]["key"][2:]), ca, unhex(d["continuity"])):
             continue
         start = max(ts, s.get("activated_at", ts))
+        # ERC-8373 Resolution: B not before the anchor or the predecessor's B, anchors strictly later; else malformed.
+        if s.get("activated_at", ts) < ts or out and (ts <= ev.ts[out[-1]["pos"][0]] or start < out[-1]["B"]):
+            out.malformed = ts
+            break
         out.append({"owner": who, "key": "0x" + s["pq_pubkey"], "alg": s["algorithm"], "pos": pos, "B": start, "ca": ca,
                     "end": ident.leaves(who, pos)})
     return out
@@ -91,6 +112,11 @@ def key_authority(ev, ident, binds, key, pos, ts):
     """(value, reason). Position decides ownership and the end of a binding; block timestamp decides activation."""
     if not ident.ok or pos is None:
         return "unknown", "history incomplete"
+    if ts >= binds.withheld:
+        return "unknown", "a digest the owner anchored was not supplied"
+    if ts >= binds.malformed:
+        mine = [b for b in binds if b["key"] == low(key)]
+        return ("false", "the owner changed") if mine and all(b["end"] <= pos for b in mine) else ("unknown", "malformed chain")
     if not binds:
         return "unknown", "never bound"
     owner = ident.owner(pos)
@@ -99,22 +125,22 @@ def key_authority(ev, ident, binds, key, pos, ts):
     # A binding made later in this block by an address that owns the identity only later in this block: the timestamp
     # rule covers this position, the owner-at-the-time rule does not.
     if any(b["owner"] != owner and b["pos"][0] == pos[0] for b in inside) and len({b["owner"] for b in inside}) > 1:
-        return "ambiguous", "timestamp rule against owner-at-the-time rule"
+        return "unknown", "ambiguous: timestamp rule against owner-at-the-time rule"
     inside = [b for b in inside if b["owner"] == owner]
     if inside:
         return ("true", "") if inside[-1]["key"] == low(key) else ("false", "another key governs")
-    if live or any(b["key"] == low(key) for b in binds):
+    if any(b["key"] == low(key) for b in binds):
         return "false", "the binding is not yet, or no longer, in force"
-    return "unknown", "no binding governs"
+    return "unknown", "no binding governs, and this key was never bound"
 
 
-def completeness(ev, att_wallets, day_wallets, tokens, day, entries):
-    """transfer-from over the day. Returns (value, report object)."""
+def completeness(ev, signed, chain_wallets, day_wallets, tokens, day, entries):
+    """transfer-from over the day. `signed` is the signed wallet set, None for a version 1 message; then only wallets
+    the registry shows during the day count as the agent's. Returns (value, report object)."""
     t0 = parse_time(day + "T00:00:00Z")[1]
     code = {low(a) for a, spans in ev.d["code"].items() if any(x < t0 + 86400 and y >= t0 for x, y in spans)}
-    signed = set(att_wallets)
-    known = signed if signed else day_wallets
-    cited = {parse_entry(e, ev.chain_id)["tx"] for e in entries} - {None}
+    known = chain_wallets if signed is None else signed
+    cited = {p["tx"] for p in (entry(e, ev.chain_id) for e in entries) if p} - {None}
     found = {}
     for h, t in ev.txs.items():
         if t["status"] != 1 or not t0 <= t["blockTimestamp"] < t0 + 86400:
@@ -125,7 +151,7 @@ def completeness(ev, att_wallets, day_wallets, tokens, day, entries):
                 found.setdefault(h, set()).add(frm)
     missing = sorted(h for h, w in found.items() if h not in cited and w & known)
     disputed = sorted(h for h, w in found.items() if h not in cited and not w & known)
-    whole = ev.blocks[-1]["timestamp"] >= t0 + 86400
+    whole = ev.last_before(t0 + 86400) is not None and day_wallets <= {low(a) for a in ev.d["code"]}
     evidence = "available" if whole and not (day_wallets & code) else "partial"
     unsigned = sorted(day_wallets - known)
     value = "false" if missing else "true" if evidence == "available" and not disputed else "unknown"
@@ -133,6 +159,30 @@ def completeness(ev, att_wallets, day_wallets, tokens, day, entries):
                    "to": parse_day_after(day), "wallets": sorted(day_wallets), "removedWallets": None,
                    "rules": "non-zero Transfer from a listed wallet, in a transaction it executed or of a listed token",
                    "exclusions": [], "evidence": evidence, "missing": missing, "unsignedWallets": unsigned, "disputed": disputed}
+
+
+def entry(e, chain):
+    """The parsed entry, or None when it is malformed (step 4 then fails for it)."""
+    try:
+        return parse_entry(e, chain)
+    except ValueError:
+        return None
+
+
+def own_registry(ev, att):
+    return low(att["agentRegistry"]) == f"eip155:{ev.chain_id}:{ev.c['identity']}"
+
+
+def current_authority(ident, binds, reg_key, key):
+    """The registration file as read now. The draft has two rules for a sold agent whose file still lists the old key:
+    "the current registration file" (true) and "from the transfer on, that key is false". We apply the second."""
+    listed, mine = low(reg_key) == low(key), [b for b in binds if b["key"] == low(key)]
+    head = (INF, INF, INF)
+    if listed and mine and ident.owner(head) != mine[-1]["owner"]:
+        return "false", "the owner changed; read by the file alone it would be true"
+    if listed and mine and mine[-1]["end"] != head:
+        return "unknown", "ambiguous: ended binding, same owner, still listed in the file"
+    return ("true" if listed else "false"), ""
 
 
 def parse_day_after(day):
@@ -150,44 +200,44 @@ def six_results(ev, claim, tokens):
     binds = bindings(ev, ident, claim["bindings"])
     res = {}
     res["integrity"], why["integrity"] = integrity(att)
+    if not own_registry(ev, att):                                      # step 2: "for this agent"
+        res = dict.fromkeys(("completeness", "historicalAttribution", "actionTimeAuthority", "anchorTimeAuthority", "currentAuthority"), "unknown")
+        return res | {"integrity": "false", "response": 0}, {"integrity": "names another registry"}, None, ident, binds, "false"
     t0 = parse_time(day + "T00:00:00Z")[1]
     owners, transferred = ident.in_day(t0, t0 + 86400)
-    wallets = owners | set(att.get("wallets", [])) | {low(w) for w in reg.get("wallets", [])}
-    parsed = [parse_entry(e, ev.chain_id) for e in att["entries"]]
-    steps = [step4(e, day, ev.txs.get(p["tx"]), wallets, tokens, ev.chain_id) for e, p in zip(att["entries"], parsed)]
+    signed = set(att["wallets"]) if res["integrity"] == "true" and json.loads(att["message"])["v"] >= 2 else None
+    wallets = owners | (signed or set()) | {low(w) for w in reg.get("wallets", [])}
+    parsed = [entry(e, ev.chain_id) for e in att["entries"]]
+    steps = [step4(e, day, ev.txs.get(p["tx"]) if p else None, wallets, tokens, ev.chain_id) for e, p in zip(att["entries"], parsed)]
     key_ok = low(key_for_day(reg, day)) == low(att["publicKey"])
     res["response"] = 100 if res["integrity"] == "true" and key_ok and all(s[0] != "fail" for s in steps) else 0
     why["response"] = [f"{a}: {b}" for a, b in steps] + ([] if key_ok else ["not the registration file's key for the day"])
-    res["completeness"], comp = completeness(ev, att.get("wallets", []), wallets, tokens, day, att["entries"])
+    res["completeness"], comp = completeness(ev, signed, owners, wallets, tokens, day, att["entries"])
 
-    cited = [ev.txs[p["tx"]] for p in parsed if p["cited"] and p["tx"] in ev.txs]
-    pos = lambda t: (t["block"], t["transactionIndex"], -1)
+    cited = [ev.txs[p["tx"]] for p in parsed if p and p["cited"] and p["tx"] in ev.txs]
     if not cited:
         res["historicalAttribution"] = res["actionTimeAuthority"] = "unknown"
         why["actionTimeAuthority"] = "no cited action: the draft gives no position to evaluate"
     else:
         res["historicalAttribution"] = "unknown" if transferred or not ident.ok else "true"
-        v = [key_authority(ev, ident, binds, att["publicKey"], pos(t), t["blockTimestamp"]) for t in cited]
+        # An entry cites a transaction, not a log. If the answer changes inside the transaction, it is not decided.
+        v = []
+        for t in cited:
+            a, b = (key_authority(ev, ident, binds, att["publicKey"], (t["block"], t["transactionIndex"], i), t["blockTimestamp"]) for i in (-1, INF))
+            v.append(a if a[0] == b[0] else ("unknown", "changes inside the cited transaction"))
         vals = {x for x, _ in v}
-        res["actionTimeAuthority"] = next(x for x in ("false", "ambiguous", "unknown", "true") if x in vals)
+        res["actionTimeAuthority"] = next(x for x in ("false", "unknown", "true") if x in vals)
         why["actionTimeAuthority"] = "; ".join(sorted({y for _, y in v if y}))
 
+    if res["integrity"] != "true":                                     # unauthenticated entries and wallets decide nothing
+        res["completeness"] = res["historicalAttribution"] = res["actionTimeAuthority"] = "unknown"
     att_ok, anchor = attested(ev, att)
     if anchor is None:
         res["anchorTimeAuthority"], why["anchorTimeAuthority"] = "unknown", "not anchored"
     else:
         res["anchorTimeAuthority"], why["anchorTimeAuthority"] = key_authority(
             ev, ident, binds, att["publicKey"], anchor, ev.ts[anchor[0]])
-    # Current authority: the registration file as read now; a sale ends the previous owner's key by itself.
-    head = (INF, INF, INF)
-    listed = low(reg["publicKey"]) == low(att["publicKey"])
-    mine = [b for b in binds if b["key"] == low(att["publicKey"])]
-    if listed and mine and ident.owner(head) != mine[-1]["owner"]:
-        res["currentAuthority"], why["currentAuthority"] = "false", "the owner changed"
-    elif listed and mine and mine[-1]["end"] != (INF, INF, INF):
-        res["currentAuthority"], why["currentAuthority"] = "ambiguous", "ended binding, same owner, still listed in the file"
-    else:
-        res["currentAuthority"] = "true" if listed else "false"
+    res["currentAuthority"], why["currentAuthority"] = current_authority(ident, binds, reg["publicKey"], att["publicKey"])
     return res, why, comp, ident, binds, att_ok
 
 

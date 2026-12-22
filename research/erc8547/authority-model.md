@@ -34,18 +34,20 @@ These are boundaries, not defects.
 
 ## Predicates
 
-Each is `true`, `false` or `unknown`. The evaluation position *p* is the execution's (block, transaction index, log index). State is read just
-before *p*, from finalised blocks only.
+Each is `true`, `false` or `unknown`. The evaluation position *p* is that of the transfer's own log (block, transaction index, log index);
+state is read just before it, from final blocks only.
 
 | Predicate | True when, at *p* | Source |
 |---|---|---|
 | ExecutionObserved | the claimed transfer is in a successful transaction | receipt |
-| IdentityAt | the acting wallet's owner owns the agent identity | ERC-8004 `Transfer` history |
-| SigningAuthorityAt | the last admitted binding with B ≤ t governs and its owner still holds the identity | ERC-8373 |
-| TrustSatisfiedAt | a path satisfying the committed policy exists | ERC-8107 and ENS events |
-| CoordinationConsent | a recognised coordinator executed this intent, with every acceptance, unexpired and not cancelled | ERC-8001 events and proposal calldata |
-| MandateSatisfied | token, amount, recipient and time fit the document committed in `conditionsHash` | ERC-8001 payload |
-| AttestationVerified | the log verifies, cites the action and is anchored with its key in force | ERC-8547 |
+| IdentityAt | the paying wallet is the identity's owner or its `agentWallet` | ERC-8004 events |
+| SigningAuthorityAt | the last admitted binding with B ≤ t names this key, and its owner still holds the identity | ERC-8373 |
+| TrustSatisfiedAt | a path satisfying the committed policy exists to every participant | ERC-8107 and ENS events |
+| CoordinationConsent | a recognised coordinator executed an intent **whose payload is this transfer, proposed by the payer**, with every acceptance, unexpired and not cancelled | ERC-8001 events and proposal calldata |
+| MandateSatisfied | registry, agent, principal, token, amount, recipient and time fit the document committed in `conditionsHash` | ERC-8001 payload |
+| AttestationVerified | the log verifies for this agent and proves into an anchored root. Whether its key was in force is the authority results' question | ERC-8547 |
+
+If several transfers match a claim that names no transaction, a value is given only when it is the same for all of them.
 
 **Authorised** = ExecutionObserved ∧ IdentityAt ∧ TrustSatisfiedAt ∧ CoordinationConsent ∧ MandateSatisfied (Kleene: any `false` gives `false`;
 otherwise any `unknown` gives `unknown`). It is this study's definition, not a term from any ERC.
@@ -66,16 +68,21 @@ log key does not make an authorised payment unauthorised (B03k), and a perfect l
 
 ## Formal model
 
-[`formal/HistoricalAuthority.tla`](formal/HistoricalAuthority.tla): one agent, one two-party intent, one trust edge and one log on an
-append-only chain of up to 9 events, two or three to a block. The verifier waits for the execution's block to be complete.
+[`formal/HistoricalAuthority.tla`](formal/HistoricalAuthority.tla): one agent, one two-party intent, one trust edge, up to 8 events, two or three
+to a block. The world keeps live state and records what it said when the intent executed. The verifier sees only the event log and replays it.
 
 | Property | Meaning |
 |---|---|
-| Sound | verdict `true` ⇒ owner, consent and trust all held at the execution |
-| NoFalseDenial | verdict `false` ⇒ one of them did not |
-| NoRewrite, SigningStable | a decided verdict never changes as the chain grows |
+| Sound | verdict `true` ⇒ the live state had the right owner and valid trust at the execution |
+| NoFalseDenial | verdict `false` ⇒ one of them failed |
+| SigningTrue | the replayed key verdict equals the live key |
+| DirectNever | a transfer outside the coordinator is never authorised |
+| NoRewrite, SigningStable | a decided verdict never changes as the log grows |
 
-All hold in the three safe configurations. Each of five defective ones breaks the expected property, and three reachability checks show that the
-model is not vacuous. `NoRewrite` follows from reading only an append-only prefix; the model's use is in showing which shortcuts lose it.
+All hold in the three safe configurations (886,206, 848,538 and 886,206 states). Each of five shortcuts breaks the property it should, and four
+reachability checks confirm that the interesting cases occur. One of them is an authorised execution after an account recovery, using consent
+recorded before it.
+
+The model shows that replaying to the right position is enough and which shortcuts are not. It does not verify the Python code.
 Not modelled: cryptography, reorganisations, paths longer than one edge, amounts, and partial histories other than trust.
 Bounded checking is not a proof for longer chains. TLC results: [`evidence/tlc.json`](evidence/tlc.json).

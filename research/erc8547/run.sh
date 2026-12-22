@@ -26,8 +26,11 @@ part refusals-js bash -c "cd .cache/erc-profiles/erc-8547/refusals && node check
 part refusals-py bash -c "cd .cache/erc-profiles/erc-8547/refusals && '$P' -B check.py" &
 wait
 for n in tests ablation sdk refusals-js refusals-py; do show $n; done
-part mutants "$P" mutate.py; show mutants
+"$P" report.py
 JAR=${TLA2TOOLS:-../../tla/tla2tools.jar}
-if [ -f "$JAR" ]; then part model "$P" formal/run.py --jar "$JAR"; show model; else say SKIPPED "model: no tla2tools.jar (set TLA2TOOLS)"; skip=1; fi
+part mutants "$P" mutate.py &
+if [ -f "$JAR" ]; then part model "$P" formal/run.py --jar "$JAR" & fi
+wait; show mutants
+if [ -f "$JAR" ]; then show model; else say SKIPPED "model: no tla2tools.jar (set TLA2TOOLS)"; skip=1; fi
 say NOTE "D04 and D05 run in EELS with frame/continuity/run.sh; evidence/eels.json records the last run"
 [ $fail = 0 ] || exit 1; [ $skip = 0 ] || exit 2

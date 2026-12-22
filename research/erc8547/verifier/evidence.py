@@ -21,7 +21,9 @@ T = {n: topic(s) for n, s in {
 
 class Evidence:
     """`coverage[address]` is the first block from which the verifier holds every log of that contract. A history that
-    starts after the contract's deployment is incomplete. `finalized` is the last block the verifier may use."""
+    starts after the contract's deployment, or that is not declared, is incomplete, and so is any history with a block
+    missing. `finalized` is the last block the verifier may use. A transaction or log left out of a block that is present
+    cannot be seen offline: that needs the receipts root, which this format does not carry (limitations.md)."""
 
     def __init__(self, d):
         self.d, self.chain_id, self.finalized = d, d["chainId"], d["finalized"]
@@ -32,15 +34,18 @@ class Evidence:
         self.logs = []
         for b in self.blocks:
             for t in b["transactions"]:
-                t = dict(t, block=b["number"], blockTimestamp=b["timestamp"], chainId=self.chain_id)
+                # A log without topics (LOG0) gets one that matches nothing, so that callers can read topics[0].
+                t = dict(t, logs=[l if l["topics"] else dict(l, topics=["0x"]) for l in t["logs"]], block=b["number"], blockTimestamp=b["timestamp"], chainId=self.chain_id)
                 self.txs[t["transactionHash"]] = t
                 for l in t["logs"]:
                     self.logs.append(dict(l, pos=(b["number"], t["transactionIndex"], l["logIndex"]), tx=t["transactionHash"],
                                           address=low(l["address"])))
+        self.contiguous = [b["number"] for b in self.blocks] == list(range(self.blocks[0]["number"], self.blocks[-1]["number"] + 1))
         self.block_only = {low(a) for a in d.get("blockPrecision", [])}
 
     def complete(self, name):
-        return self.d["coverage"].get(name, 0) <= self.d["deployed"].get(name, 0)
+        c, d = self.d["coverage"].get(name), self.d["deployed"].get(name)
+        return self.contiguous and None not in (c, d) and c <= d
 
     def of(self, name, kind, *topics, before=None):
         a, t0 = self.c[name], T[kind]
@@ -51,7 +56,7 @@ class Evidence:
 
     def last_before(self, ts):
         """Position after everything in blocks whose timestamp is below ts, or None if ts is not covered by final blocks."""
-        if self.blocks[-1]["timestamp"] < ts:
+        if not self.contiguous or self.blocks[-1]["timestamp"] < ts or self.blocks[0]["timestamp"] >= ts:
             return None
         return (max(n for n, t in self.ts.items() if t < ts), INF, INF)
 

@@ -4,7 +4,7 @@ import pytest, rfc8785
 from dilithium_py.ml_dsa import ML_DSA_65
 from run_verifier import load, run
 from verifier import core
-from verifier.authority import Identity, bindings, key_authority
+from verifier.authority import Identity, bindings, current_authority, key_authority
 from verifier.evidence import Evidence, T, b32, pad
 from verifier.predicates import _trust, coordination_consent, intent_from_chain, mandate_satisfied
 
@@ -83,13 +83,14 @@ def synth(inp):
             if tr:
                 s["succession_transfer"] = {"chainId": 1, "blockNumber": tr[-1] + 1 + inp.get("shift", 0), "transactionIndex": 0, "logIndex": 0}
         ca = hashlib.sha256(rfc8785.dumps(s)).digest()
-        docs.append({"statement": s, "possession": "0x" + ML_DSA_65.sign(sk, ca, deterministic=True).hex(), "continuity": "0x00"})
+        cont = ML_DSA_65.sign(prev[2], ca, deterministic=True) if prev and "succession_transfer" not in s else b"\0"
+        docs.append({"statement": s, "possession": "0x" + ML_DSA_65.sign(sk, ca, deterministic=True).hex(), "continuity": "0x" + cont.hex()})
         at[b["anchor"]].append((digest_c, [T["anchored"], pad(who), "0x" + ca.hex()], "0x", who))
-        prev = (ca, b["anchor"])
+        prev = (ca, b["anchor"], sk)
     blocks = [{"number": t + 1, "timestamp": t, "transactions": [
         {"transactionHash": b32(t * 100 + i), "transactionIndex": i, "from": frm, "to": a, "status": 1, "input": "0x",
-         "logs": [{"address": a, "topics": tp, "data": dt, "logIndex": 0}]} for i, (a, tp, dt, frm) in enumerate(at[t])]} for t in sorted(at)]
-    ev = Evidence({"chainId": 1, "finalized": 10**9, "contracts": {"identity": ident_c, "digest": digest_c}, "coverage": {}, "deployed": {},
+         "logs": [{"address": a, "topics": tp, "data": dt, "logIndex": 0}]} for i, (a, tp, dt, frm) in enumerate(at.get(t, []))]} for t in range(max(at) + 1)]
+    ev = Evidence({"chainId": 1, "finalized": 10**9, "contracts": {"identity": ident_c, "digest": digest_c}, "coverage": {"identity": 1, "digest": 1}, "deployed": {"identity": 1, "digest": 1},
                    "blocks": blocks, "code": {}})
     ident = Identity(ev, 1)
     return ev, ident, bindings(ev, ident, docs)
@@ -108,7 +109,46 @@ def test_against_merlini_binding_cases(c):
         if out in c["expected"] and t is not None:
             assert key_authority(ev, ident, binds, pk, (t + 1, 50, 0), t)[0] == c["expected"][out], (out, c["derivation"])
             n += 1
-    assert n or set(c["expected"]) == {"currentAuthority"}
+    if "currentAuthority" in c["expected"]:
+        got = current_authority(ident, binds, "0x" + KEYS.setdefault(inp["registration_key"], ML_DSA_65.key_derive(
+            hashlib.sha256(inp["registration_key"].encode()).digest()))[0].hex(), pk)[0]
+        if c["id"] == "transfer-pre-activation-after-transfer":
+            assert (got, c["expected"]["currentAuthority"]) == ("false", "true")   # known disagreement: findings.md, F5
+        else:
+            assert got == c["expected"]["currentAuthority"]
+        n += 1
+    assert n
+
+
+def test_sellers_activation_time_binds_the_buyer():
+    """Finding F1. K is bound with activated_at = 2000, the identity is sold at 1500, the buyer binds N at 1600. Under
+    ERC-8373 the buyer's B (1600) precedes its predecessor's (2000), so the chain is malformed from 1600 on."""
+    inp = {"owners": [[0, "A"], [1500, "C"]], "binding": {"key": "K", "anchor": 1000, "anchored_by": "A"},
+           "new_owner_binding": {"key": "N", "anchor": 1600, "anchored_by": "C"}}
+    key = lambda k: "0x" + KEYS[k][0].hex()
+    ev, ident, binds = synth(inp)
+    assert key_authority(ev, ident, binds, key("N"), (1701, 0, 0), 1700)[0] == "true"
+    for at in (1700, 2500):                                       # still unverifiable once the seller's time has passed
+        inp["binding"]["activated_at"] = 2000
+        inp["owners"] = [[0, "A"], [1500, "C"], [2600, "D"]]      # only to extend the chain past 2500
+        ev, ident, binds = synth(inp)
+        assert key_authority(ev, ident, binds, key("N"), (at + 1, 0, 0), at)[0] == "unknown"
+        assert key_authority(ev, ident, binds, key("K"), (at + 1, 0, 0), at)[0] == "false"
+    inp["new_owner_binding"]["activated_at"] = 2000               # the buyer's only way out: wait as long as the seller chose
+    ev, ident, binds = synth(inp)
+    assert key_authority(ev, ident, binds, key("N"), (1701, 0, 0), 1700)[0] == "false"
+    assert key_authority(ev, ident, binds, key("N"), (2501, 0, 0), 2500)[0] == "true"
+
+
+def test_malformed_rotation_leaves_no_key_in_force():
+    """ERC-8373 Resolution: B not earlier than the predecessor's, anchors strictly later; otherwise unverifiable."""
+    key = lambda k: "0x" + KEYS[k][0].hex()
+    for first, second, old in (({"anchor": 1000}, {"anchor": 1600}, "false"), ({"anchor": 1000, "activated_at": 2000}, {"anchor": 1600}, "unknown"),
+                               ({"anchor": 1600}, {"anchor": 1600}, "unknown")):
+        inp = {"owners": [[0, "A"], [2600, "C"]], "binding": {"key": "K", "anchored_by": "A"} | first, "new_owner_binding": {"key": "N", "anchored_by": "A"} | second}
+        ev, ident, binds = synth(inp)
+        got = [key_authority(ev, ident, binds, key(k), (2501, 0, 0), 2500)[0] for k in "KN"]
+        assert got == [old, "true" if old == "false" else "unknown"]
 
 
 def test_succession_must_name_the_transfer_that_made_the_binder_owner():
@@ -153,7 +193,7 @@ def test_consent_acceptance_expiry_is_read_from_ready():
     ev = Evidence(d["evidence"])
     tx = next(t for t in ev.txs.values() if any(l["topics"][0] == T["executed"] for l in t["logs"]))
     pos = (tx["block"], tx["transactionIndex"], -1)
-    assert coordination_consent(ev, None, tx, pos, tx["blockTimestamp"]) == ("false", "expired")
+    assert coordination_consent(ev, None, tx, pos, tx["blockTimestamp"], d["claim"]["action"]) == ("false", "expired")
 
 
 # --- mandate ---
@@ -161,12 +201,14 @@ def test_mandate_limits():
     d = load("A01")
     cond, act = d["claim"]["conditions"][0], d["claim"]["action"]
     ts = d["claim"]["window"][0] + 1
-    assert mandate_satisfied(cond, act, 0, ts) == "true"
-    assert mandate_satisfied(cond, dict(act, amount=1000), 0, ts) == "true"
+    reg = cond["mandate"]["agentRegistry"]
+    assert mandate_satisfied(cond, act, 0, ts, reg) == "true"
+    assert mandate_satisfied(cond, dict(act, amount=1000), 0, ts, reg) == "true"
+    assert mandate_satisfied(cond, act, 0, ts, reg.replace("31337", "1")) == "false"
     for a, agent, t in ((dict(act, amount=1001), 0, ts), (dict(act, to="0x" + "12" * 20), 0, ts), (dict(act, token="0x" + "12" * 20), 0, ts),
                         (act, 1, ts), (dict(act, **{"from": "0x" + "12" * 20}), 0, ts), (act, 0, cond["mandate"]["notAfter"]),
                         (act, 0, cond["mandate"]["notBefore"] - 1)):
-        assert mandate_satisfied(cond, a, agent, t) == "false"
+        assert mandate_satisfied(cond, a, agent, t, reg) == "false"
 
 
 # --- trust ---

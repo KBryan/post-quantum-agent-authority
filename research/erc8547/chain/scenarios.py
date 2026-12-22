@@ -208,7 +208,7 @@ def _play(w, fid, o):
         fin = max(n for n in range(1, w.w3.eth.block_number + 1) if w.w3.eth.get_block(n)["timestamp"] <= get("finalized_at"))
     ev = w.dump([principal, addr["A"], addr["C"]], fin)
     if get("coverage"):
-        ev["coverage"] = {get("coverage"): ev["deployed"][get("coverage")] + 60}
+        ev["coverage"][get("coverage")] += 60
     if get("block_precision"):
         ev["blockPrecision"] = [c["trust"].address]
     n = get("direct", amount)

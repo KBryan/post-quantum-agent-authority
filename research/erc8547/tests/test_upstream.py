@@ -150,7 +150,7 @@ def test_10_epoch_records_chain():
 
 
 def test_registry_letter_case_changes_the_signed_bytes():
-    """Finding F4. The draft does not say in which letter case the registry address is written."""
+    """Finding F7. The draft does not say in which letter case the registry address is written."""
     low = REG.lower()
     assert core.build_message(1, low, AGENT, "2026-12-04", 3, T["entriesRoot"]) != T["message"]
     att = copy.deepcopy(V["request"]["cases"][0]["payload"]["attestation"])

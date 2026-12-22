@@ -218,7 +218,7 @@ class World:
             has = [b["timestamp"] for b in blocks if b["number"] >= base and len(w3.eth.get_code(Web3.to_checksum_address(a), b["number"]))]
             code[a.lower()] = [[has[0], blocks[-1]["timestamp"]]] if has else []
         return {"chainId": 31337, "finalized": finalized or head, "contracts": {n: c.address for n, c in self.c.items()},
-                "deployed": self.deployed_at, "coverage": {}, "code": code, "blocks": blocks, "stateReads": self.reads}
+                "deployed": self.deployed_at, "coverage": dict(self.deployed_at), "code": code, "blocks": blocks, "stateReads": self.reads}
 
     def read_gate(self, label, path, who, block):
         """What an archive node answers for this gate at the end of a block: for comparison, not used as evidence."""

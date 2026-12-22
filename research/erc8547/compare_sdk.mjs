@@ -17,3 +17,4 @@ cmp("canonical message v1", sdk.dayMessage(21409, "2026-12-04", 3, v.entriesRoot
 cmp("agentId above 2^53 is exact", /"agent":(\d+)/.exec(sdk.dayMessage("9007199254740993", "2026-12-04", 0, v.emptyRoot))[1], "9007199254740993");
 writeFileSync(new URL("evidence/sdk-comparison.json", here), JSON.stringify({ sdk: "flyai-agent-log 0.15.0 @ c9a70610", results: out }, null, 1) + "\n");
 for (const r of out) console.log(r.agrees ? "agrees  " : "DIVERGES", r.item);
+console.log(`${out.filter((r) => r.agrees).length} items agree, ${out.filter((r) => !r.agrees).length} diverge (F10)`);
