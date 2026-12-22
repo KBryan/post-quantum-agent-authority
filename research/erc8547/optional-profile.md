@@ -1,8 +1,8 @@
 # Optional profile: coordinated executions (sketch)
 
-Status: unpublished sketch for discussion. On 2026-12-22 ERC-8547's author asked for it as a pull request
-([post 53](https://ethereum-magicians.org/t/30655/53)): recognised coordinators, how to read their payloads, and its own result next to the core's.
-It still has to be written, with vectors. It adds no signed field and changes none of ERC-8547's results.
+**Superseded, 2026-12-22,** by the written profile in [`coordinations/`](coordinations/README.md), which the ERC's author asked for
+([post 53](https://ethereum-magicians.org/t/30655/53)). It differs from this sketch: the coordinator is in the entry, there are two entry forms,
+and trust and conditions are left out. Kept as the record of how it began. It adds no signed field and changes none of ERC-8547's results.
 
 **Why so small.** Nine candidate fields were tested by withholding them ([interoperability-matrix.md](interoperability-matrix.md)). Each was
 either derivable from the cited transaction, already committed by ERC-8001's `conditionsHash`, or unsafe as a bare block number. What was missing
