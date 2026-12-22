@@ -1,19 +1,23 @@
-# Draft reply for the Magicians thread (not posted)
+# Magicians thread: what was posted, and a draft follow-up
 
-For Kwame's review. Written against the thread as of post 47 (2026-12-21). Check that the pull request head is still `eeee9afd` before posting. 249 words.
+**Posted by the owner (KBryan), 2026-12-22 02:28 UTC:** [post 49](https://ethereum-magicians.org/t/30655/49), a shorter form of the first draft, with F3, F1 and F4 and the
+offer of a profile for coordinated executions. **Answered 10:36 UTC:** [post 53](https://ethereum-magicians.org/t/30655/53). F3 and F4 led to changes in `303b7d12`, F1 is
+called intended, and the profile is welcome as a pull request to the `pq-agent-attestations` branch, under `assets/eip-8547/`, CC0.
+
+## Draft follow-up (not posted)
+
+For Kwame's review. Written against the thread as of post 53, with the pull request head at `303b7d12`. Check both before posting. It commits Kwame
+to writing the profile.
 
 ---
 
-I've been testing the draft at `eeee9afd` with a verifier written separately from the SDK. The published message, tree, key, request and report vectors all reproduce, and TMerlini's binding cases and pipavlo82's audits saved me a lot of time.
+@alextitonis thanks for the quick changes. I ran `303b7d12`: every receipt vector passes, including F11 and O3, and relayed coordinations no longer turn `response` to 0.
 
-Three things came up:
+Two follow-ups:
 
-1. Receipt vector P4 looks older than the token-list rule added on 21 December. It passes only if the token is on the validator's list, and the file doesn't name one.
-2. ERC-8373 says a successor's activation can't precede its predecessor's. If a seller binds with a far-future `activated_at` and then sells, an ordinary binding by the buyer makes the chain malformed, and a delayed one leaves no key in force until the seller's date. Is that intended?
-3. A coordination executed by a relayer gets `response` 0 when no listed token moves, although the entry is truthful. Smart accounts had the same gap before the EntryPoint list.
+1. **ERC-8373:** I should have said that I meant a sale. A seller binds their first key with a far-future `activated_at`, then sells. No key governs yet, and nothing was revoked. If the buyer binds now, their key activates before its predecessor and the chain is malformed. If they delay, they wait until the seller's date. Should a succession be exempt from that ordering rule?
+2. **Relayed entries:** the right form depends on the validator's token list, which an agent may not know when it signs. If a relayed transfer cites its hash and the token isn't listed, `response` is 0. If the hash goes in the earlier field and the token is listed, `transfer-from` completeness is `false`. Could an uncited entry's earlier hash count for completeness only?
 
-I wrote ERC-8001 and ERC-8107, so I also checked how they fit. They cover a different question: who agreed to an action, and who was trusted when it ran. Your results rightly leave that open, and I found no need for new signed fields.
-
-I see you're taking the refusals profile as an optional file. Would a short one for reading coordinated executions be useful in the same form? It would cover which coordinators to recognise and how to read their payloads, with no change to the core. If so, I can write it up with the fixtures.
+And yes, I'll draft the coordination profile: recognised coordinators, how to read their payloads, and a separate result, with vectors.
 
 ---

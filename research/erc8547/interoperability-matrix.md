@@ -18,7 +18,7 @@
 |---|---|---|---|---|
 | EOA | 100 | true | decided | yes |
 | EOA, execution relayed, token listed (D02) | 100 | true | decided | yes |
-| EOA, execution relayed, token not listed or none moved (D02b, D02c) | **0** | true | decided | yes |
+| EOA, execution relayed, token not listed or none moved (D02b, D02c) | **0** (100 with the entry form of `303b7d12`, F4) | true | decided | yes |
 | Smart account owning the identity (D01, D03, D06, D07) | 100 | unknown | unknown | yes |
 | EIP-7702 delegated EOA (D08) | 100 | unknown | decided | yes |
 | EIP-8141 account (D04, D05) | not tested | not tested | not tested | execution and gates tested in EELS |

@@ -5,6 +5,11 @@ keys, Anvil, no public network. Commands run from this directory after `./run.sh
 The classes are *ambiguity*, *interoperability*, *stale asset*, *observed divergence*, *consumer guidance* and *optional extension*. None is an
 exploitable defect in a deployed contract.
 
+**Update, 2026-12-22.** F1, F3 and F4 were raised with the author ([post 49](https://ethereum-magicians.org/t/30655/49)), who answered all three
+([post 53](https://ethereum-magicians.org/t/30655/53)) and revised the draft at `303b7d12`. F3 is repaired. F4 no longer fails the day, but
+leaves a dependence on the validator's token list. F1 was answered for a rotation, not for a sale. Dated notes below; everything else, and all
+recorded evidence, is about `eeee9afd`.
+
 ## Ranked summary
 
 | ID | Finding | Class | Confidence |
@@ -35,6 +40,10 @@ exploitable defect in a deployed contract.
   evaluated. Under v1, earlier artifacts of the identity become unverifiable too.
 - **Reproduce:** `pytest -q tests/test_controls.py -k sellers`
 - **Evidence:** real ML-DSA signatures over constructed chain evidence. The control without `activated_at` gives `true`.
+- **Author's answer, 2026-12-22 ([post 53](https://ethereum-magicians.org/t/30655/53)):** intended. The predecessor governs until a delayed successor activates, a gap needs a
+  revocation, and a successor that would activate first malforms the chain. That describes a rotation. Our question did not mention the sale, and
+  there it does not hold: the delayed binding is the seller's own, first one, so nothing governs before it, no revocation is involved, and the
+  buyer cannot choose an earlier B. ERC-8373's text on this is unchanged at `b2998577` (2026-12-22). Still open.
 - **Limitations:** our reading of the text, in our verifier. The published succession vectors (32 cases) contain no `activated_at`. A buyer can
   see the seller's binding before buying.
 - **Confidence:** high that the two passages conflict; the authors may intend another reading.
@@ -70,6 +79,8 @@ exploitable defect in a deployed contract.
 - **Limitations:** none known.
 - **Confidence:** high.
 - **Possible repair:** add the list to the vector file, and a second case without it.
+- **Repaired at `303b7d12`, 2026-12-22:** the file now has `tokens`, and a case F11 whose token is not on it. The unchanged verifier agrees with
+  every case, F11 and O3 included: `pytest -q tests/test_upstream_303b7d12.py`.
 
 ## F4. A relayed ERC-8001 execution that moves no listed token fails step 4
 
@@ -84,6 +95,19 @@ exploitable defect in a deployed contract.
 - **Confidence:** high.
 - **Earlier work:** the same gap for smart accounts was closed with a list of recognised EntryPoints, after review on the pull request.
 - **Possible extension:** a list of recognised coordinators ([optional-profile.md](optional-profile.md)).
+- **Changed at `303b7d12`, 2026-12-22:** the entry of an execution that involves none of the wallets now ends without a hash and carries it in an
+  earlier field. It counts in `uncitedEntries`, and the core makes no claim about it. With the logs of D02b and D02c rewritten that way and
+  signed again, `response` is 100. `historicalAttribution` and `actionTimeAuthority` go from `true` to `unknown`, since no action is cited.
+- **What remains:** "involves" is defined by step 4, so the right form depends on the validator's token list, which the agent may not know when it
+  signs. D02 and D02b are one execution under two lists:
+
+  | Entry | Token listed | Token not listed |
+  |---|---|---|
+  | Ends with the hash | `response` 100, completeness `true` | `response` **0**, completeness `true` |
+  | Hash in an earlier field | `response` 100, completeness **`false`** | `response` 100, completeness `true` |
+
+  Completeness is `false` because the listed token's `Transfer` leaves a wallet and no entry cites its transaction. This applies only where a
+  listed or listable token moves; D02c, where none does, has one right form. Reproduce: `pytest -q tests/test_upstream_303b7d12.py -k f4`.
 
 ## F5. Current authority after a sale
 

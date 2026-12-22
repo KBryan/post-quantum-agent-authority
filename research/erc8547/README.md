@@ -11,7 +11,8 @@ authorised, and does not claim to. No new signed field was needed, because this 
 - [findings.md](findings.md): ten findings, ranked, with reproduction commands
 - [authority-model.md](authority-model.md): what each result guarantees, the seven predicates, the formal model
 - [interoperability-matrix.md](interoperability-matrix.md): composition, account types, candidate fields
-- [optional-profile.md](optional-profile.md) and [discussion-draft.md](discussion-draft.md): unpublished drafts
+- [optional-profile.md](optional-profile.md) and [discussion-draft.md](discussion-draft.md): an unpublished sketch, and the
+  record of the Magicians exchange with an unposted follow-up
 - [specification-snapshot.md](specification-snapshot.md), [limitations.md](limitations.md)
 - [evidence/fixtures.md](evidence/fixtures.md): every fixture and its results
 
@@ -44,7 +45,7 @@ Machine-readable results are in `evidence/`.
 | 13 | Source-relative completeness (`transfer-from`) | Specification-derived expectation; `tx-from`: outside tested scope | D01–D08, E02, E07 |
 | 14 | Uncited and off-chain entries | Independently reproduced | `test_14_*`, E01 |
 | 15 | Refusals profile | Reference implementation reproduced (31 and 35 checks) | `run.sh` |
-| – | Receipt vectors (step 4) | Independently reproduced, except P4, which needs an unstated token list (F3) | `test_step4_*` |
+| – | Receipt vectors (step 4) | Independently reproduced, except P4, which needs an unstated token list (F3). At `303b7d12`: all cases | `test_step4_*`, `test_upstream_303b7d12.py` |
 | – | 4 December evidence package | Reference implementation reproduced (119 checks, publisher's script); not part of `run.sh` | limitations.md |
 
 ## Counts
@@ -52,7 +53,7 @@ Machine-readable results are in `evidence/`.
 | Suite | Result |
 |---|---|
 | Fixtures on Anvil | 57 fixtures, 832 asserted values, 0 mismatches |
-| Test suite | 282 passed, 0 failed, 0 skipped |
+| Test suite | 307 passed, 0 failed, 0 skipped (25 of them on `303b7d12`, added 2026-12-22) |
 | Verifier mutants | 97 of 98 killed, 1 survivor explained |
 | TLA+ | 13 of 13 configurations as expected |
 | EIP-8141 cases D04, D05 (EELS, separate harness) | 46 fills passed; 174 of 174 recorded expectations, byte-identical to the earlier run |

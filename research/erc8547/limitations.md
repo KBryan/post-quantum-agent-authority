@@ -28,4 +28,5 @@ input reaches.
 **EIP-8141** cases (D04, D05) ran in the existing EELS harness on `devnets/hegota/0`, not with the ERC-8547 verifier. D05's gate and D04's
 recovery are shown there; a day log for such an account is untested.
 
-**The specification moves.** ERC-8547 changed several times in the days before this snapshot.
+**The specification moves.** ERC-8547 changed several times in the days before this snapshot, and again the day after it. Only the receipt vectors
+and the relayed entry form of `303b7d12` were checked.
