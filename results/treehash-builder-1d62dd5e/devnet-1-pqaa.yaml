@@ -1,7 +1,7 @@
 # devnet-1-treehash.yaml with PqaaLeanAccount, its sponsors and the recipient preloaded (frame/treehash_builder.py).
 # Devnet-1 for EIPs#12845 (SSZ tree hashes), verbatim from Etan Kissling:
-# https://github.com/ethereum/EIPs/pull/12845#issuecomment-7893564092 (2026-12-20, PR head c3fefb29)
-# Uncomment a participant and set its el_image once that client publishes a build of #12845.
+# https://github.com/ethereum/EIPs/pull/12845#issuecomment-7893564092 (posted 2026-12-20 at PR head c3fefb29,
+# edited 2026-12-21 15:06 UTC to add the Nethermind and nimbus-eth1 builds).
 # ready.sh reports which builds exist; README.md says how to run it.
 
 participants:
@@ -25,16 +25,16 @@ participants:
   #   cl_type: nimbus
   #   cl_image: ethpandaops/nimbus-eth2:8141-treehash-minimal
   #   count: 1
-  # - el_type: nethermind
-  #   el_image: <nethermind build of EIPs#12845>
-  #   cl_type: nimbus
-  #   cl_image: ethpandaops/nimbus-eth2:8141-treehash-minimal
-  #   count: 1
-  # - el_type: nimbus
-  #   el_image: <nimbus-eth1 build of EIPs#12845>
-  #   cl_type: nimbus
-  #   cl_image: ethpandaops/nimbus-eth2:8141-treehash-minimal
-  #   count: 1
+  - el_type: nethermind
+    el_image: nethermindeth/nethermind:hegota-devnet-1-treehash-02db62f
+    cl_type: nimbus
+    cl_image: ethpandaops/nimbus-eth2:8141-treehash-minimal
+    count: 1
+  - el_type: nimbus
+    el_image: ethpandaops/nimbus-eth1:hegota-devnet-1-ssz
+    cl_type: nimbus
+    cl_image: ethpandaops/nimbus-eth2:8141-treehash-minimal
+    count: 1
   # - el_type: reth
   #   el_image: <reth build of EIPs#12845>
   #   cl_type: nimbus

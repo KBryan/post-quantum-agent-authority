@@ -38,6 +38,13 @@ State on 2026-12-20, on an arm64 Mac (15 CPU, 12 GB for Docker):
   then was removed.
 - **No execution-client build of #12845 exists yet.**
 
+Update, 2026-12-21: Etan's recipe now names Nethermind `hegota-devnet-1-treehash-02db62f` and nimbus-eth1
+`hegota-devnet-1-ssz`, and `devnet-1-treehash.yaml` follows it. Both images have arm64 builds. The first run
+(`results/treehash-devnet-1-a33d1465/`) split the chain on our first leanSPHINCS transaction: Nethermind included
+all three valid transactions and refused the retired key. nimbus-eth1 rejected the block, because its build still
+implements the leanSPHINCS from before lean-sphincs `27c690a` (36-byte key, 5,646-byte signature). `ready.sh` did not
+list these builds: it searches only `ethpandaops/*` for tags containing `treehash`.
+
 ## When a build appears
 
 1. Run `ready.sh`. If the PR head or the recipe has moved, re-pin first: add the new vectors to `frame/upstream/`
