@@ -10,7 +10,7 @@ exploitable defect in a deployed contract.
 | ID | Finding | Class | Confidence |
 |---|---|---|---|
 | F1 | A seller's future `activated_at` keeps the buyer from having any key in force | interoperability, 8373 and 8547 | High on the text; not run in another implementation |
-| F4 | A relayed ERC-8001 execution gets `response` 0 for a truthful entry | interoperability | High |
+| F4 | A relayed ERC-8001 execution that moves no listed token gets `response` 0 | optional extension | High |
 | F3 | Receipt vector P4 predates the token-list rule | stale asset | High |
 | F2 | A block number is not enough to name a past trust state | consumer guidance, 8107 | High |
 | F5 | Two rules answer "current authority" for a sold agent | ambiguity | High |
@@ -24,13 +24,15 @@ exploitable defect in a deployed contract.
 
 - **Question:** does a new owner's key take effect from its own activation boundary?
 - **Revision and section:** ERC-8373 *Resolution*: a successor's "`B` is not earlier than its predecessor's", else the chain is malformed and
-  "unverifiable"; *Succession of ownership*: the previous owner "has no say over the new owner's binding". ERC-8547 *Registration file extension*:
-  "the new owner makes its own binding".
+  artifacts are "unverifiable". Against it, ERC-8373 *Succession of ownership*: "Once admitted, `b` is the tip and governs from its activation
+  boundary", and the previous owner "has no say over the new owner's binding". The admission steps do not check B.
 - **Fixture:** `test_sellers_activation_time_binds_the_buyer`. K bound at 1000 with `activated_at` 2000, sale at 1500, buyer binds N at 1600.
-- **Expected:** N in force from 1600, as the succession text suggests.
-- **Observed:** the buyer's B (1600) precedes the seller's (2000), so from 1600 the chain is malformed and N is `unknown`, also after 2000.
-  The buyer's only way out is to bind with `activated_at` ≥ 2000. No upper limit on `activated_at` is given, so a seller can choose a date
-  decades away.
+- **Expected:** N in force from 1600, as the succession text says.
+- **Observed:** B = 1600 precedes 2000, so the chain is malformed and N is `unknown`, still so after 2000. We found no repair in the text once
+  such a binding is anchored. A buyer who first waits, or sets `activated_at` ≥ 2000, has no key in force until then. No upper limit on
+  `activated_at` is given, so a seller can choose a date decades away.
+- **Profile:** the rule applies under both. Under `pq_key_binding.v2` it takes effect from the buyer's anchor (1600), which is what we
+  evaluated. Under v1, earlier artifacts of the identity become unverifiable too.
 - **Reproduce:** `pytest -q tests/test_controls.py -k sellers`
 - **Evidence:** real ML-DSA signatures over constructed chain evidence. The control without `activated_at` gives `true`.
 - **Limitations:** our reading of the text, in our verifier. The published succession vectors (32 cases) contain no `activated_at`. A buyer can
@@ -43,7 +45,8 @@ exploitable defect in a deployed contract.
 ## F2. Position, not block, for past trust
 
 - **Question:** what reference identifies the trust state an execution relied on?
-- **Revision and section:** ERC-8107 *Registration continuity*: order "by block number, transaction index and log index, not by block timestamp".
+- **Revision and section:** ERC-8107 *Registration continuity*: order "by block number, transaction index and log index, not by block
+  timestamp". The text says this of trust and registration events; applying it to revocation and execution is our extension.
 - **Fixtures:** C10a (revoked later in the execution's block), C10b (earlier in it), C10c (order unknown).
 - **Expected and observed:** trust `true`, `false`, `unknown`.
 - **Also observed:** an archive node answers "admitted" at block N−1 and "not admitted" at N in both C10a and C10b, though the right answers are
@@ -68,7 +71,7 @@ exploitable defect in a deployed contract.
 - **Confidence:** high.
 - **Possible repair:** add the list to the vector file, and a second case without it.
 
-## F4. Relayed ERC-8001 executions fail step 4
+## F4. A relayed ERC-8001 execution that moves no listed token fails step 4
 
 - **Question:** does a truthful log of a relayed coordination validate?
 - **Revision and section:** ERC-8547 *Daily action log*: an entry for an on-chain transaction MUST end with its hash. *Validation*, step 4: "an
@@ -102,7 +105,7 @@ exploitable defect in a deployed contract.
 - **Fixture:** `test_09_only_a_foreign_chain_leaves_step4`: a non-existent transaction with a field `order:123`.
 - **Expected:** `response` 0.
 - **Observed:** read by shape, `order:123` is a valid CAIP-2 id, the entry leaves step 4 and `response` is 100. Our first version did this. With a
-  list of known namespaces the result is 0.
+  list of known namespaces the result is 0. A list has its own cost: a real chain missing from it is read as the home chain and fails.
 - **Reproduce:** `pytest -q tests/test_review.py -k test_09`
 - **Evidence:** `verifier/core.py`, `FOREIGN`.
 - **Limitations:** such an entry still counts in `uncitedEntries`, and an agent can always name a real foreign chain. The risk is two validators

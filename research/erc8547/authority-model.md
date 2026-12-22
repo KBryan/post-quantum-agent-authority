@@ -3,8 +3,8 @@
 **Question.** Can an independent verifier establish that an agent was authorised to perform an action when it executed, after keys, ownership,
 agreements and trust have since changed?
 
-**Answer.** Yes, for an action executed through an ERC-8001 coordinator, if the verifier has the event history and the document behind
-`conditionsHash`. No single specification gives that answer, and ERC-8547 does not claim to.
+**Answer.** Yes, for an action executed through an ERC-8001 coordinator the verifier recognises, with a payload format it knows, if it has the
+complete event history and the document behind `conditionsHash`. No single specification gives that answer, and ERC-8547 does not claim to.
 
 ## What ERC-8547's results establish
 
@@ -47,7 +47,8 @@ state is read just before it, from final blocks only.
 | MandateSatisfied | registry, agent, principal, token, amount, recipient and time fit the document committed in `conditionsHash` | ERC-8001 payload |
 | AttestationVerified | the log verifies for this agent and proves into an anchored root. Whether its key was in force is the authority results' question | ERC-8547 |
 
-If several transfers match a claim that names no transaction, a value is given only when it is the same for all of them.
+If several transfers match a claim that names no transaction, or several coordinations in one transaction could have caused a transfer, a value
+is given only when it is the same for every pairing.
 
 **Authorised** = ExecutionObserved ∧ IdentityAt ∧ TrustSatisfiedAt ∧ CoordinationConsent ∧ MandateSatisfied (Kleene: any `false` gives `false`;
 otherwise any `unknown` gives `unknown`). It is this study's definition, not a term from any ERC.
@@ -76,7 +77,7 @@ to a block. The world keeps live state and records what it said when the intent 
 | Sound | verdict `true` ⇒ the live state had the right owner and valid trust at the execution |
 | NoFalseDenial | verdict `false` ⇒ one of them failed |
 | SigningTrue | the replayed key verdict equals the live key |
-| DirectNever | a transfer outside the coordinator is never authorised |
+| DirectNever | a transfer outside the coordinator is never authorised (true by the definition of consent) |
 | NoRewrite, SigningStable | a decided verdict never changes as the log grows |
 
 All hold in the three safe configurations (886,206, 848,538 and 886,206 states). Each of five shortcuts breaks the property it should, and four

@@ -6,7 +6,7 @@ from run_verifier import load, run
 from verifier import core
 from verifier.authority import Identity, bindings, current_authority, key_authority
 from verifier.evidence import Evidence, T, b32, pad
-from verifier.predicates import _trust, coordination_consent, intent_from_chain, mandate_satisfied
+from verifier.predicates import _trust, coordination_consent, coordinations_of, intent_from_chain, mandate_satisfied
 
 ROOT = pathlib.Path(__file__).resolve().parents[1]
 
@@ -193,7 +193,7 @@ def test_consent_acceptance_expiry_is_read_from_ready():
     ev = Evidence(d["evidence"])
     tx = next(t for t in ev.txs.values() if any(l["topics"][0] == T["executed"] for l in t["logs"]))
     pos = (tx["block"], tx["transactionIndex"], -1)
-    assert coordination_consent(ev, None, tx, pos, tx["blockTimestamp"], d["claim"]["action"]) == ("false", "expired")
+    assert coordination_consent(ev, None, tx, pos, tx["blockTimestamp"], d["claim"]["action"], coordinations_of(ev, tx, d["claim"]["action"])[0]) == ("false", "expired")
 
 
 # --- mandate ---

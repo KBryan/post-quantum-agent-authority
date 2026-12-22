@@ -58,7 +58,8 @@ class Identity:
 
 class Chain(list):
     """Admitted bindings. From `withheld` (a time) on, the chain holds a digest the owner anchored whose statement was not
-    supplied: it may be a rotation, so no later position can be decided. From `malformed` on, ERC-8373 calls the chain
+    supplied, or was supplied with a signature that fails (signatures are outside the digest, so a claimant can spoil one):
+    it may be a rotation, so no later position can be decided. From `malformed` on, ERC-8373 calls the chain
     unverifiable; only a key whose owner has sold the identity is still decided, by ERC-8547's own rule."""
     withheld = malformed = INF
 
@@ -85,6 +86,7 @@ def bindings(ev, ident, docs):
         if by != who or low(tx["from"]) != who:                        # anchored by the bound address itself
             continue
         if not verify_sig(s["algorithm"], pk, ca, unhex(d["possession"])):
+            out.withheld = min(out.withheld, ts if ident.owner(pos) == who else INF)
             continue
         if ident.owner(pos) != who:                                    # ERC-8547: owner at the anchoring position
             continue
@@ -97,6 +99,7 @@ def bindings(ev, ident, docs):
             if not any(p == sp and to == who for p, _, to in ident.moves) or not out[-1]["pos"] < sp < pos:
                 continue
         elif out and not verify_sig(out[-1]["alg"], bytes.fromhex(out[-1]["key"][2:]), ca, unhex(d["continuity"])):
+            out.withheld = min(out.withheld, ts)
             continue
         start = max(ts, s.get("activated_at", ts))
         # ERC-8373 Resolution: B not before the anchor or the predecessor's B, anchors strictly later; else malformed.
@@ -134,7 +137,7 @@ def key_authority(ev, ident, binds, key, pos, ts):
     return "unknown", "no binding governs, and this key was never bound"
 
 
-def completeness(ev, signed, chain_wallets, day_wallets, tokens, day, entries):
+def completeness(ev, owners_known, signed, chain_wallets, day_wallets, tokens, day, entries):
     """transfer-from over the day. `signed` is the signed wallet set, None for a version 1 message; then only wallets
     the registry shows during the day count as the agent's. Returns (value, report object)."""
     t0 = parse_time(day + "T00:00:00Z")[1]
@@ -151,7 +154,7 @@ def completeness(ev, signed, chain_wallets, day_wallets, tokens, day, entries):
                 found.setdefault(h, set()).add(frm)
     missing = sorted(h for h, w in found.items() if h not in cited and w & known)
     disputed = sorted(h for h, w in found.items() if h not in cited and not w & known)
-    whole = ev.last_before(t0 + 86400) is not None and day_wallets <= {low(a) for a in ev.d["code"]}
+    whole = owners_known and ev.covers(t0, t0 + 86400) and day_wallets <= {low(a) for a in ev.d["code"]}
     evidence = "available" if whole and not (day_wallets & code) else "partial"
     unsigned = sorted(day_wallets - known)
     value = "false" if missing else "true" if evidence == "available" and not disputed else "unknown"
@@ -201,8 +204,8 @@ def six_results(ev, claim, tokens):
     res = {}
     res["integrity"], why["integrity"] = integrity(att)
     if not own_registry(ev, att):                                      # step 2: "for this agent"
-        res = dict.fromkeys(("completeness", "historicalAttribution", "actionTimeAuthority", "anchorTimeAuthority", "currentAuthority"), "unknown")
-        return res | {"integrity": "false", "response": 0}, {"integrity": "names another registry"}, None, ident, binds, "false"
+        res = dict.fromkeys(("integrity", "completeness", "historicalAttribution", "actionTimeAuthority", "anchorTimeAuthority", "currentAuthority"), "unknown")
+        return res | {"response": 0}, {"integrity": "names another registry: not evaluated"}, None, ident, binds, "unknown"
     t0 = parse_time(day + "T00:00:00Z")[1]
     owners, transferred = ident.in_day(t0, t0 + 86400)
     signed = set(att["wallets"]) if res["integrity"] == "true" and json.loads(att["message"])["v"] >= 2 else None
@@ -212,7 +215,7 @@ def six_results(ev, claim, tokens):
     key_ok = low(key_for_day(reg, day)) == low(att["publicKey"])
     res["response"] = 100 if res["integrity"] == "true" and key_ok and all(s[0] != "fail" for s in steps) else 0
     why["response"] = [f"{a}: {b}" for a, b in steps] + ([] if key_ok else ["not the registration file's key for the day"])
-    res["completeness"], comp = completeness(ev, signed, owners, wallets, tokens, day, att["entries"])
+    res["completeness"], comp = completeness(ev, ident.ok, signed, owners, wallets, tokens, day, att["entries"])
 
     cited = [ev.txs[p["tx"]] for p in parsed if p and p["cited"] and p["tx"] in ev.txs]
     if not cited:

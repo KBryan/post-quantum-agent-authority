@@ -181,6 +181,16 @@ M = [
      'if self.blocks[-1]["timestamp"] < ts or'),
     ('evidence.py', 'l if l["topics"] else dict(l, topics=["0x"])',
      'l'),
+    ('authority.py', 'out.withheld = min(out.withheld, ts if ident.owner(pos) == who else INF)', 'pass'),
+    ('authority.py', '            out.withheld = min(out.withheld, ts)\n', '            pass\n'),
+    ('authority.py', 'whole = owners_known and ev', 'whole = ev'),
+    ('authority.py', 'ev.covers(t0, t0 + 86400)', 'ev.last_before(t0 + 86400) is not None'),
+    ('evidence.py', ' and self.blocks[0]["number"] <= d', ''),
+    ('evidence.py', ' and len(l["topics"]) > len(topics)', ''),
+    ('predicates.py', 'if ev.covers(*claim["window"]) else None', ''),
+    ('predicates.py', 'return some if want else some[:1]', 'return some[:1]'),
+    ('predicates.py', 'for want in (True, None, False):', 'for want in (True, False, None):'),
+    ('predicates.py', 'and well_formed(d)', ''),
 ]
 NOTE = {11: "The libraries never disagree on the corpus, so the branch that refuses a disagreement is unreachable here. Accepted survivor."}
 

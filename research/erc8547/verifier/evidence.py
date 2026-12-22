@@ -45,14 +45,18 @@ class Evidence:
 
     def complete(self, name):
         c, d = self.d["coverage"].get(name), self.d["deployed"].get(name)
-        return self.contiguous and None not in (c, d) and c <= d
+        return self.contiguous and None not in (c, d) and c <= d and self.blocks[0]["number"] <= d
 
     def of(self, name, kind, *topics, before=None):
         a, t0 = self.c[name], T[kind]
         for l in self.logs:
-            if l["address"] == a and l["topics"][0] == t0 and all(x is None or l["topics"][i + 1] == x for i, x in enumerate(topics)):
+            if l["address"] == a and l["topics"][0] == t0 and len(l["topics"]) > len(topics) and all(x is None or l["topics"][i + 1] == x for i, x in enumerate(topics)):
                 if before is None or l["pos"] < before:
                     yield l
+
+    def covers(self, t0, t1):
+        """Every block of [t0, t1) is present and final."""
+        return self.last_before(t0) is not None and self.last_before(t1) is not None
 
     def last_before(self, ts):
         """Position after everything in blocks whose timestamp is below ts, or None if ts is not covered by final blocks."""

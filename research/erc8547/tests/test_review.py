@@ -229,7 +229,7 @@ def test_08_several_matching_actions():
 
 
 # --- 9 to 14: ERC-8547 and ERC-8373 ---
-@pytest.mark.parametrize("field,want", [("order:123", 0), ("order-123", 0), ("solana:5eykt4UsFv8P8NJdTREpY1vzqKqZKvdp", 100)])
+@pytest.mark.parametrize("field,want", [("order:123", 0), ("order-123", 0), ("solana:5eykt4UsFv8P8NJdTREpY1vzqKqZKvdp", 100), ("cip34:1-764824073", 100)])
 def test_09_only_a_foreign_chain_leaves_step4(field, want):
     d = load("A01")
     resign(d, entries=[f"2026-12-10T12:00:00Z|swap|{field}|0x{'de' * 32}"])
@@ -259,7 +259,7 @@ def test_11_attestation_for_another_registry():
     d = load("A01")
     resign(d, agentRegistry="eip155:1:0x" + "99" * 20)
     got = run(d)[0]
-    assert (got["integrity"], got["response"], got["actionTimeAuthority"], got["attested"]) == ("false", 0, "unknown", "false")
+    assert (got["integrity"], got["response"], got["actionTimeAuthority"], got["attested"]) == ("unknown", 0, "unknown", "unknown")
 
 
 def test_12_activation_before_the_anchor():
@@ -315,3 +315,94 @@ def test_17_fake_coordinator_beside_the_real_one():
     _, t, l = ex(d)
     t["logs"].insert(0, dict(copy.deepcopy(l), address="0x" + "fa" * 20))
     assert run(d)[0]["authorised"] == "true"
+
+
+# --- Second pass, on the corrected verifier ---
+@pytest.mark.parametrize("field", ["possession", "continuity"])
+def test_a_spoiled_signature_does_not_hide_a_rotation(field):
+    d = load("B03k")
+    s = d["claim"]["bindings"][1][field]
+    d["claim"]["bindings"][1][field] = s[:-1] + ("0" if s[-1] != "0" else "1")
+    got = run(d)[0]
+    assert (got["signing"], got["actionTimeAuthority"], got["anchorTimeAuthority"]) == ("unknown",) * 3
+
+
+def test_b_history_missing_at_the_front():
+    d = load("E02")
+    at = next(b["number"] for b in d["evidence"]["blocks"] if b["timestamp"] >= d["claim"]["window"][0]
+              and any(l["address"] == d["claim"]["action"]["token"] for t in b["transactions"] for l in t["logs"]))
+    d["evidence"]["blocks"] = [b for b in d["evidence"]["blocks"] if b["number"] > at]
+    assert (run(d)[0]["completeness"], run(d)[0]["executed"]) == ("unknown", "unknown")
+    d["evidence"]["deployed"] = {k: at + 1 for k in d["evidence"]["deployed"]}   # even if the contracts were that young
+    d["evidence"]["coverage"] = dict(d["evidence"]["deployed"])
+    assert (run(d)[0]["completeness"], run(d)[0]["executed"]) == ("unknown", "unknown")
+    d = load("A01")
+    last = max(b["number"] for b in d["evidence"]["blocks"] for t in b["transactions"] for l in t["logs"] if l["topics"][0] == T["trust"])
+    d["evidence"]["blocks"] = [b for b in d["evidence"]["blocks"] if b["number"] > last]
+    assert (run(d)[0]["trust"], run(d)[0]["authorised"]) == ("unknown", "unknown")
+
+
+def second_intent(d, change=None, readable=True, data=None):
+    """Add another executed coordination to the executing transaction, copied from the first with a changed mandate."""
+    d["claim"]["conditions"] = [copy.deepcopy(d["claim"]["conditions"][0])]
+    e = copy.deepcopy(d)
+    c = copy.deepcopy(d["claim"]["conditions"][0])
+    c["mandate"].update(change or {})
+    old = ex(d)[2]["topics"][1]
+    reintent(e, cond=c, data=data)
+    new = ex(e)[2]["topics"][1]
+    assert new != old
+    for b, b2 in zip(d["evidence"]["blocks"], e["evidence"]["blocks"]):
+        extra = []
+        for t, t2 in zip(b["transactions"], b2["transactions"]):
+            ls = [l for l in t2["logs"] if len(l["topics"]) > 1 and l["topics"][1] == new]
+            if ls and ls[0]["topics"][0] == T["executed"]:
+                pay = [l for l in t2["logs"] if l["address"] == d["claim"]["action"]["token"]] if data is None else []
+                t["logs"] += [dict(l, logIndex=l["logIndex"] + 50) for l in pay + ls]
+            elif ls:
+                extra.append(dict(t2, transactionHash="0x" + k256(t2["transactionHash"].encode()).hex(), transactionIndex=t2["transactionIndex"] + 20,
+                                  logs=ls, input=t2["input"] if readable else "0x"))
+        b["transactions"] += extra
+    d["claim"]["conditions"].append(c)
+    return new
+
+
+def test_c_batched_identical_payments():
+    d = load("A01")
+    second_intent(d, {"maxAmount": "900"})                        # both mandates allow it
+    assert run(d)[0]["authorised"] == "true"
+    d = load("A01")
+    second_intent(d, {"maxAmount": "100"})
+    assert (run(d)[0]["consent"], run(d)[0]["mandate"], run(d)[0]["authorised"]) == ("true", "unknown", "unknown")
+
+
+def test_d_an_unreadable_coordination_is_unknown():
+    d = load("A01")
+    second_intent(d, readable=False, data=encode(["address"] * 2 + ["uint256"], ["0x" + "11" * 20, "0x" + "12" * 20, 7]))
+    assert run(d)[0]["authorised"] == "true"                      # the readable one still covers the payment
+    d["claim"]["action"]["amount"] = 7
+    ex(d)[1]["logs"].append(moved(d, d["claim"]["action"]["to"], 7))
+    assert run(d)[0]["consent"] == "unknown"
+
+
+def test_e_malformed_events_and_conditions():
+    d = load("A01")
+    for b in d["evidence"]["blocks"]:
+        for t in b["transactions"]:
+            for a in ("0x" + "ab" * 20, d["evidence"]["contracts"]["coordinator"].lower()):
+                t["logs"] += [{"address": a, "topics": [T[k]], "data": "0x", "logIndex": 200} for k in ("executed", "proposed", "accepted", "ready", "cancelled")]
+    assert run(d)[0]["authorised"] == "true"
+    base = load("A01")["claim"]["conditions"][0]
+    for part, key, value in (("trustPolicy", "enforceExpiry", None), ("trustPolicy", "names", ["agent", "partner"]), ("trustPolicy", "scope", "0x00"),
+                             ("mandate", "maxAmount", "lots"), ("mandate", "payees", None), ("mandate", "token", 7), ("mandate", "notAfter", "x")):
+        d, c = load("A01"), copy.deepcopy(base)
+        c[part].pop(key) if value is None else c[part].update({key: value})
+        reintent(d, cond=c)
+        got = run(d)[0]
+        assert (got["mandate"], got["trust"], got["consent"]) == ("unknown", "unknown", "true"), key
+
+
+def test_f_unknown_owners_leave_completeness_open():
+    d = load("A01")
+    d["evidence"]["coverage"].pop("identity")
+    assert run(d)[0]["completeness"] == "unknown"

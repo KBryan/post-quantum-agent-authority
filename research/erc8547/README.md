@@ -2,9 +2,11 @@
 
 Can an independent verifier establish that an agent was authorised to act when it acted, after its keys, owner, agreements and trust have changed?
 
-**Yes, for actions executed through an ERC-8001 coordinator**, given the event history and the document its participants committed to. The answer
+**Yes, under conditions:** the action ran through an ERC-8001 coordinator the verifier recognises, in a payload format it knows, and it has the
+complete event history and the document the participants committed to. The answer
 comes from composing ERC-8004, 8001 and 8107. ERC-8547 supplies an authenticated record of the action. It does not establish that the action was
-authorised, and does not claim to. No new signed field was needed.
+authorised, and does not claim to. No new signed field was needed, because this study's conditions document fits under ERC-8001's existing
+`conditionsHash`.
 
 - [findings.md](findings.md): ten findings, ranked, with reproduction commands
 - [authority-model.md](authority-model.md): what each result guarantees, the seven predicates, the formal model
@@ -50,13 +52,13 @@ Machine-readable results are in `evidence/`.
 | Suite | Result |
 |---|---|
 | Fixtures on Anvil | 57 fixtures, 832 asserted values, 0 mismatches |
-| Test suite | 274 passed, 0 failed, 0 skipped |
-| Verifier mutants | 87 of 88 killed, 1 survivor explained |
+| Test suite | 282 passed, 0 failed, 0 skipped |
+| Verifier mutants | 97 of 98 killed, 1 survivor explained |
 | TLA+ | 13 of 13 configurations as expected |
 | EIP-8141 cases D04, D05 (EELS, separate harness) | 46 fills passed; 174 of 174 recorded expectations, byte-identical to the earlier run |
 
 Existing regressions, run on the same commit: Foundry 145 passed, 0 failed, 3 skipped (two suites and one FFI test skip themselves); Rust 213
-passed, 0 failed; authority-continuity TLA+ REGRESSION_LINE.
+passed, 0 failed; authority-continuity TLA+ 16 of 16 configurations as expected.
 
 ## Layout
 

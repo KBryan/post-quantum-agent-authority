@@ -3,8 +3,9 @@
 **What the results are.** Outputs of one verifier on a local Anvil chain with synthetic keys. They say nothing about any deployed validator,
 anchor, registry or agent. The publisher's own check of its 4 December package was run and passed (119 checks), but we did not re-derive it.
 
-**Evidence is taken as given.** The verifier detects a missing block, undeclared coverage, missing code data and a digest whose statement was
-withheld. It cannot detect a transaction or log removed from a block that is present: that needs receipts-root proofs, which the evidence format
+**Evidence is taken as given.** The verifier detects missing blocks (inside the history or at its start), undeclared coverage, missing code
+data, and an anchored digest whose statement was withheld or carries a spoiled signature. The last is conservative: an owner who anchors any
+unrelated digest through the same contract makes later signing results `unknown`. It cannot detect a transaction or log removed from a block that is present: that needs receipts-root proofs, which the evidence format
 does not carry. An online verifier inherits its node's honesty.
 
 **Study definitions, not standards.** The seven predicates, "authorised", the conditions document, the payload format
@@ -15,10 +16,11 @@ verdicts (only its record format is built, and no vector exists to check it); `t
 
 **Test independence.** Expected results were committed (`50386b1`) before the verifier. One person's reading of the specifications produced both,
 so a shared misreading would not show. The fixtures did not catch the worst defects in the first verifier: an independent review did, by editing
-evidence. It found, among others, that consent was not tied to the payment. All its cases are now in `tests/test_review.py`, which edits logs and
+evidence. It found, among others, that consent was not tied to the payment. A second pass on the
+corrected code found six more cases, one of which hid a key rotation. No third pass was made. All the confirmed cases are now in `tests/test_review.py`, which edits logs and
 calldata rather than replaying them on a chain. No fixture expectation was changed.
 
-**Mutation testing** covers only checks that exist. One of 88 mutants survives: the branch taken when the two ML-DSA libraries disagree, which no
+**Mutation testing** covers only checks that exist. One of 98 mutants survives: the branch taken when the two ML-DSA libraries disagree, which no
 input reaches.
 
 **The TLA+ model** is bounded (8 events, one intent, one edge) and abstract. It supports the evaluation rules, not the code.

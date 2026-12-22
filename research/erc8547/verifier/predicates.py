@@ -58,7 +58,7 @@ def effects(ev, tx, action):
     if tx["status"] != 1:
         return []
     if action["token"] is None:
-        return [l["logIndex"] for l in tx["logs"] if l["topics"][0] == T["executed"] and low(l["address"]) == ev.c["coordinator"]
+        return [l["logIndex"] for l in tx["logs"] if l["topics"][0] == T["executed"] and len(l["topics"]) == 3 and low(l["address"]) == ev.c["coordinator"]
                 and l["topics"][1] == action["intentHash"] and int(words(l["data"])[0], 16)]
     want = (low(action["token"]), low(action["from"]), low(action["to"]), action["amount"])
     return [i for t, f, to, n, i in transfers(tx) if (t, f, to, n) == want]
@@ -91,21 +91,24 @@ def covered(got, action):
     return len(p[2]) == 96 and (low(token), low(to), n) == (low(action["token"]), low(action["to"]), action["amount"])
 
 
-def coordination_of(ev, tx, action):
-    """The recognised coordinator's execution in this transaction that covers the action, else its first one, else None."""
-    done = [l for l in tx["logs"] if l["topics"][0] == T["executed"] and low(l["address"]) == ev.c["coordinator"]
+def coordinations_of(ev, tx, action):
+    """The recognised coordinator's executions in this transaction that cover the action; without one, an execution whose
+    intent cannot be read; then any other; else [None]."""
+    done = [l for l in tx["logs"] if l["topics"][0] == T["executed"] and len(l["topics"]) == 3 and low(l["address"]) == ev.c["coordinator"]
             and (action["token"] is not None or l["topics"][1] == action["intentHash"])]
-    got = {l["logIndex"]: intent_from_chain(ev, l["topics"][1]) for l in done}
-    return next((l for l in done if got[l["logIndex"]] and covered(got[l["logIndex"]], action)), done[0] if done else None)
+    match = [(got := intent_from_chain(ev, l["topics"][1])) and covered(got, action) for l in done]
+    for want in (True, None, False):
+        if some := [l for l, m in zip(done, match) if m is want]:
+            return some if want else some[:1]
+    return [None]
 
 
-def coordination_consent(ev, ih, tx, pos, ts, action):
+def coordination_consent(ev, ih, tx, pos, ts, action, done=None):
     """Did every participant consent to this action, and did the coordinator execute it under that consent? The
     coordinator is one the verifier recognises: events of any other contract prove nothing."""
     if pos is None or not ev.complete("coordinator"):
         return "unknown", "history"
     if tx is not None:
-        done = coordination_of(ev, tx, action)
         if done is None and any(l["topics"][0] == T["executed"] for l in tx["logs"]):
             return "unknown", "coordinator_not_recognised"
         if done:
@@ -119,7 +122,7 @@ def coordination_consent(ev, ih, tx, pos, ts, action):
             if not match:
                 return "false", "the coordination covers another action"
             # The transfer log does not say who caused it: with more matching transfers than consented executions, one is not covered.
-            runs = [l for l in tx["logs"] if l["topics"][0] == T["executed"] and low(l["address"]) == ev.c["coordinator"]
+            runs = [l for l in tx["logs"] if l["topics"][0] == T["executed"] and len(l["topics"]) == 3 and low(l["address"]) == ev.c["coordinator"]
                     and int(words(l["data"])[0], 16) and (g := intent_from_chain(ev, l["topics"][1])) and covered(g, action)]
             if len(effects(ev, tx, action)) > max(1, len(runs)):
                 return "unknown", "more matching transfers than consented executions"
@@ -135,7 +138,7 @@ def coordination_consent(ev, ih, tx, pos, ts, action):
     if ih is None:
         return "false", "no coordination"
     if next(ev.of("coordinator", "proposed", ih, before=pos), None) is None:
-        if any(l["topics"][0] == T["proposed"] and l["topics"][1] == ih for l in ev.logs):
+        if any(l["topics"][:2] == [T["proposed"], ih] for l in ev.logs):
             return "unknown", "coordinator_not_recognised"
         return "false", "unknown intent"
     if next(ev.of("coordinator", "cancelled", ih, before=pos), None):
@@ -148,13 +151,26 @@ def coordination_consent(ev, ih, tx, pos, ts, action):
     return "false", "not executed by the coordinator"
 
 
+def well_formed(d):
+    """This study's format for the conditions document. Anything else is not understood, so it decides nothing."""
+    try:
+        m, t = d["mandate"], d["trustPolicy"]
+        return (all(isinstance(m[k], str) for k in ("agentRegistry", "agentId", "principal", "token")) and str(int(m["maxAmount"])) == m["maxAmount"]
+                and all(isinstance(p, str) for p in m["payees"]) and all(type(m[k]) is int for k in ("notBefore", "notAfter"))
+                and all(type(t[k]) is int for k in ("maxPathLength", "minEdgeTrust")) and type(t["enforceExpiry"]) is bool
+                and len(unhex(t["scope"])) == 32 and all(isinstance(n, str) for n in [*t["names"], *t.get("requiredAnchors", [])])
+                and t["gatekeeper"] in t["names"])
+    except (KeyError, TypeError, ValueError, AttributeError):
+        return False
+
+
 def conditions_for(ev, ih, docs):
     """The mandate and trust policy the participants committed to: the document whose hash is the payload's
     conditionsHash. No signed field is added to any ERC for this."""
     got = intent_from_chain(ev, ih) if ih else None
     if not got:
         return None
-    return next((d for d in docs if k256(rfc8785.dumps(d)) == got[1][3]), None)
+    return next((d for d in docs if k256(rfc8785.dumps(d)) == got[1][3] and well_formed(d)), None)
 
 
 def mandate_satisfied(cond, action, agent, ts, registry, data=b""):
@@ -261,10 +277,9 @@ def _trust(ev, cond, participants, pos, ts):
     return k_and(out)
 
 
-def evaluate_at(ev, claim, ident, binds, executed, pos, h):
+def evaluate_at(ev, claim, ident, binds, executed, pos, h, done):
     action, tx = claim["action"], ev.txs.get(h)
     ts = tx["blockTimestamp"] if tx else claim["window"][1] - 1       # the last instant inside the window
-    done = coordination_of(ev, tx, action) if tx else None
     # An execution names its intent itself.
     ih = done["topics"][1] if done else claim.get("intentHash") or (action["intentHash"] if action["token"] is None else None)
     got = intent_from_chain(ev, ih) if ih else None
@@ -272,7 +287,7 @@ def evaluate_at(ev, claim, ident, binds, executed, pos, h):
     out, registry = {"executed": executed, "identity": identity_at(ident, action["from"], pos)}, f"eip155:{ev.chain_id}:{ev.c['identity']}"
     out["signing"] = key_authority(ev, ident, binds, claim["attestation"]["publicKey"], pos, ts)[0]
     out["trust"], t_why = trust_satisfied(ev, cond, got[0]["participants"] if got else [], pos, ts)
-    out["consent"], c_why = coordination_consent(ev, ih, tx, pos, ts, action)
+    out["consent"], c_why = coordination_consent(ev, ih, tx, pos, ts, action, done)
     out["mandate"] = mandate_satisfied(cond, action, claim["attestation"]["agentId"], ts, registry, got[1][2] if got else b"") if pos else "unknown"
     # Neither the log nor the log-signing key authorises an execution: they are reported, not composed.
     out["authorised"] = k_and([out[k] for k in ("executed", "identity", "trust", "consent", "mandate")])
@@ -281,13 +296,14 @@ def evaluate_at(ev, claim, ident, binds, executed, pos, h):
 
 def evaluate(ev, claim, ident, binds, attested):
     """All seven predicates at the action's position, or at the end of the window when nothing was observed. When several
-    effects match and the claim names no transaction, a value is reported only if it is the same for all of them."""
+    effects match and the claim names no transaction, or several coordinations could have caused one, a value is reported
+    only if it is the same for every pairing."""
     found = executions(ev, claim["action"], claim["window"])
     if found:
-        rows = [evaluate_at(ev, claim, ident, binds, "true", pos, h) for pos, h in found]
+        rows = [evaluate_at(ev, claim, ident, binds, "true", pos, h, c) for pos, h in found for c in coordinations_of(ev, ev.txs[h], claim["action"])]
     else:
-        end = ev.last_before(claim["window"][1])
-        spoof = claim["action"]["token"] is None and any(l["topics"][0] == T["executed"] and l["topics"][1] == claim["action"]["intentHash"] for l in ev.logs)
-        rows = [evaluate_at(ev, claim, ident, binds, "false" if end and not spoof else "unknown", end, None)]
+        end = ev.last_before(claim["window"][1]) if ev.covers(*claim["window"]) else None
+        spoof = claim["action"]["token"] is None and any(l["topics"][:2] == [T["executed"], claim["action"]["intentHash"]] for l in ev.logs)
+        rows = [evaluate_at(ev, claim, ident, binds, "false" if end and not spoof else "unknown", end, None, None)]
     out = {k: v if all(r[0][k] == v for r in rows) else "unknown" for k, v in rows[0][0].items()}
     return out | {"attested": attested}, rows[0][1] | {"matches": len(found)}

@@ -16,7 +16,7 @@ HASH = re.compile(r"0x[0-9a-fA-F]{64}\Z")
 ADDR = re.compile(r"0x[0-9a-fA-F]{40}\Z")
 # Namespaces read as naming a chain outside eip155. The draft gives no list, and any "abc:def" has the shape of a CAIP-2
 # id: read by shape alone, a field such as "order:123" would take its entry out of step 4 (findings.md, F6).
-FOREIGN = "algorand|antelope|aptos|arweave|bip122|cosmos|fil|hedera|mina|near|polkadot|solana|starknet|stellar|sui|tezos|ton|tron|xrpl"
+FOREIGN = "algorand|antelope|aptos|arweave|bip122|cip34|cosmos|eosio|fil|hedera|mina|near|polkadot|solana|stacks|starknet|stellar|sui|tezos|ton|tron|tvm|waves|xrpl"
 CAIP2 = re.compile(rf"(?:{FOREIGN}|eip155):[-_a-zA-Z0-9]{{1,32}}\Z")
 TIME = re.compile(r"(\d{4}-\d\d-\d\d)T(\d\d:\d\d:\d\d)(\.\d+)?Z\Z")
 
