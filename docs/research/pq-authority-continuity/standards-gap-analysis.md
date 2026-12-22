@@ -10,7 +10,7 @@ Summary:
 | G1 | EIP-8081 / EIP-7851 / EIP-8141 | Clarify status | Meta |
 | G2 | EIP-8151 | Schedule with EIP-8141, or state the consequence in Hegotá documentation | Protocol (fork scope) |
 | G3 | EIP-8141 `HASCLAIM` | No change; guidance already in the text | Wallet/application |
-| G4 | EIP-8209 | Two changes needed for claim-checked reveals | Protocol (draft) |
+| G4 | EIP-8209 | Two changes needed for claim-checked reveals; merged 2026-12-22 | Protocol (draft) |
 | G5 | ERC-1271 | No change; wallet guidance | Wallet |
 | G6 | ERC-8001 | No change to the Final text; optional retraction module; clarify extra execute conditions | Application |
 | G7 | ERC-8001 reference | Already covered by errata ERCs#2258 | Reference code |
@@ -83,6 +83,9 @@ Summary:
 8. **Compatibility.** Draft; no deployments.
 9. **Complexity.** Small (prototype patch exists).
 10. **Cost.** +4% for a hidden rotation, plus a 1,000,000-gas reservation at risk [REPRO].
+
+**Closed in the text, 2026-12-22.** [ethereum/EIPs#13000](https://github.com/ethereum/EIPs/pull/13000) made both changes (`643ad71e`).
+The fields above describe `cae82202`.
 
 ## G5. ERC-1271 is "valid now"; rotation and pending consent
 

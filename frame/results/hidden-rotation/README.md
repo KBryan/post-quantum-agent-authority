@@ -4,6 +4,8 @@ Recorded 2026-12-20 with `frame/commit_reveal.py`. Analysis: [`docs/hidden-rotat
 
 - **Client:** EELS PR #4209 @ `23830a199` with the five patches of `frame/eels-patches/`. The fifth, `eip8209`, is our prototype of
   EIP-8209 as merged on 2026-10-20. It is not an upstream implementation.
+- **Since 2026-12-22 the EIP's text is the `bound` rule** (EIPs #13000). `eip8209` and "the merged text", here and in the patch,
+  mean the text of 2026-10-20. The rule names, the patch and the results are unchanged.
 - **Result:** 26 of 26 scenarios, 104 of 104 steps as expected [TEST]. The four with two `REVEAL` frames were added on
   2026-12-21; the first 22 are unchanged.
 - **Frame modes** are 5 (`COMMIT`) and 6 (`REVEAL`), as merged. EIPs #12869 (open) would make them 6 and 7.
@@ -13,9 +15,9 @@ Recorded 2026-12-20 with `frame/commit_reveal.py`. Analysis: [`docs/hidden-rotat
 
 | Rule | Scenarios | What they show |
 |---|---|---|
-| `eip8209`, the merged text | 3 | a call without a proof works; the rotation does not, with or without its proof |
+| `eip8209`, the text of 2026-10-20 | 3 | a call without a proof works; the rotation does not, with or without its proof |
 | `proofs`, reveals may carry proofs | 3 | the rotation works, but an observer can use up its commitment in two ways |
-| `bound`, the commitment also covers the claims | 16 | both attacks fail; timing, replay, copied commitments, escrow, guessing |
+| `bound`, the commitment also covers the claims (the current text) | 16 | both attacks fail; timing, replay, copied commitments, escrow, guessing |
 | `frames` and `bound`, two `REVEAL` frames | 4 | one commitment per frame lets an observer land the second frame alone; one per transaction refuses it |
 
 One scenario under `bound` is a control with a public rotation, where the thief goes first.
