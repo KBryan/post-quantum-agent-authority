@@ -1,0 +1,884 @@
+[
+ {
+  "id": 0,
+  "file": "core.py",
+  "from": "k256(b\"\\x00\", data)",
+  "to": "k256(b\"\\x01\", data)",
+  "killed": true,
+  "by": "FAILED tests/test_controls.py::test_failed_execution_in_a_successful_transaction_passes_step4",
+  "note": null
+ },
+ {
+  "id": 1,
+  "file": "core.py",
+  "from": "k256(b\"\\x01\", l, r)",
+  "to": "k256(b\"\\x01\", r, l)",
+  "killed": true,
+  "by": "FAILED tests/test_upstream.py::test_03_merkle_root_and_proof - AssertionError...",
+  "note": null
+ },
+ {
+  "id": 2,
+  "file": "core.py",
+  "from": "EMPTY_ROOT = k256(b\"\\x02\")",
+  "to": "EMPTY_ROOT = k256(b\"\")",
+  "killed": true,
+  "by": "FAILED tests/test_upstream.py::test_06_empty_day - AssertionError: assert '0x...",
+  "note": null
+ },
+ {
+  "id": 3,
+  "file": "core.py",
+  "from": "k256(b\"\\x03\", k256(message.encode()), k256(signature))",
+  "to": "k256(b\"\\x03\", k256(message.encode()))",
+  "killed": true,
+  "by": "FAILED tests/test_upstream.py::test_04_05_leaf_formats - AssertionError: asse...",
+  "note": null
+ },
+ {
+  "id": 4,
+  "file": "core.py",
+  "from": "if rcpt[\"status\"] != 1:",
+  "to": "if False:",
+  "killed": true,
+  "by": "FAILED tests/test_upstream.py::test_step4_with_the_named_token_on_the_list[F1]",
+  "note": null
+ },
+ {
+  "id": 5,
+  "file": "core.py",
+  "from": "e[\"token\"] in tokens and any(",
+  "to": "any(",
+  "killed": true,
+  "by": "FAILED tests/test_upstream.py::test_step4_vector_file_names_no_token_list - A...",
+  "note": null
+ },
+ {
+  "id": 6,
+  "file": "core.py",
+  "from": "start + 86400:\n        return \"fail\", \"block",
+  "to": "start + 86401:\n        return \"fail\", \"block",
+  "killed": true,
+  "by": "FAILED tests/test_controls.py::test_day_boundaries - AssertionError: assert '...",
+  "note": null
+ },
+ {
+  "id": 7,
+  "file": "core.py",
+  "from": "if ops and not any(ops):",
+  "to": "if False:",
+  "killed": true,
+  "by": "FAILED tests/test_upstream.py::test_step4_with_the_named_token_on_the_list[F10]",
+  "note": null
+ },
+ {
+  "id": 8,
+  "file": "core.py",
+  "from": "p[\"until\"] > day)",
+  "to": "p[\"until\"] >= day)",
+  "killed": true,
+  "by": "FAILED tests/test_upstream.py::test_key_in_effect[2026-12-05] - AssertionErro...",
+  "note": null
+ },
+ {
+  "id": 9,
+  "file": "core.py",
+  "from": "after[0][\"publicKey\"] if after",
+  "to": "after[-1][\"publicKey\"] if after",
+  "killed": true,
+  "by": "FAILED tests/test_upstream.py::test_key_in_effect[2026-12-01] - AssertionErro...",
+  "note": null
+ },
+ {
+  "id": 10,
+  "file": "core.py",
+  "from": "if want != att[\"message\"]:",
+  "to": "if False:",
+  "killed": true,
+  "by": "FAILED tests/test_review.py::test_13_unauthenticated_entries_hide_nothing - A...",
+  "note": null
+ },
+ {
+  "id": 11,
+  "file": "core.py",
+  "from": "if a != b:\n        raise RuntimeError",
+  "to": "if a and not b:\n        raise RuntimeError",
+  "killed": false,
+  "by": "",
+  "note": "The libraries never disagree on the corpus, so the branch that refuses a disagreement is unreachable here. Accepted survivor."
+ },
+ {
+  "id": 12,
+  "file": "core.py",
+  "from": "if rcpt[\"chainId\"] != e[\"chain\"]:",
+  "to": "if False:",
+  "killed": true,
+  "by": "FAILED tests/test_upstream.py::test_step4_with_the_named_token_on_the_list[F9]",
+  "note": null
+ },
+ {
+  "id": 13,
+  "file": "core.py",
+  "from": "if e[\"day\"] != day:",
+  "to": "if False:",
+  "killed": true,
+  "by": "FAILED tests/test_upstream.py::test_step4_with_the_named_token_on_the_list[F4]",
+  "note": null
+ },
+ {
+  "id": 14,
+  "file": "authority.py",
+  "from": "if ident.owner(pos) != who:",
+  "to": "if False:",
+  "killed": true,
+  "by": "FAILED tests/test_controls.py::test_against_merlini_binding_cases[binder-not-owner]",
+  "note": null
+ },
+ {
+  "id": 15,
+  "file": "authority.py",
+  "from": "\"end\": ident.leaves(who, pos)",
+  "to": "\"end\": (INF, INF, INF)",
+  "killed": true,
+  "by": "FAILED tests/test_controls.py::test_against_merlini_binding_cases[transfer-pre-activation-new-owner-key]",
+  "note": null
+ },
+ {
+  "id": 16,
+  "file": "authority.py",
+  "from": "live = [b for b in binds if b[\"B\"] <= ts]",
+  "to": "live = [b for b in binds if b[\"B\"] < ts]",
+  "killed": true,
+  "by": "FAILED tests/test_controls.py::test_against_merlini_binding_cases[act-at-activation]",
+  "note": null
+ },
+ {
+  "id": 17,
+  "file": "authority.py",
+  "from": "max(ts, s.get(\"activated_at\", ts))",
+  "to": "ts",
+  "killed": true,
+  "by": "FAILED tests/test_controls.py::test_against_merlini_binding_cases[act-before-activation]",
+  "note": null
+ },
+ {
+  "id": 18,
+  "file": "authority.py",
+  "from": "if not verify_sig(s[\"algorithm\"], pk, ca, unhex(d[\"possession\"])):",
+  "to": "if False:",
+  "killed": true,
+  "by": "FAILED tests/test_review.py::test_a_spoiled_signature_does_not_hide_a_rotation[possession]",
+  "note": null
+ },
+ {
+  "id": 19,
+  "file": "authority.py",
+  "from": "elif out and not verify_sig(",
+  "to": "elif out and False and not verify_sig(",
+  "killed": true,
+  "by": "FAILED tests/test_review.py::test_a_spoiled_signature_does_not_hide_a_rotation[continuity]",
+  "note": null
+ },
+ {
+  "id": 20,
+  "file": "authority.py",
+  "from": "if by != who or low(tx[\"from\"]) != who:",
+  "to": "if False:",
+  "killed": true,
+  "by": "FAILED tests/test_controls.py::test_binding_controls - AssertionError: assert...",
+  "note": null
+ },
+ {
+  "id": 21,
+  "file": "authority.py",
+  "from": "(\"true\", \"\") if inside[-1][\"key\"] == low(key)",
+  "to": "(\"true\", \"\") if any(b[\"key\"] == low(key) for b in inside)",
+  "killed": true,
+  "by": "FAILED tests/test_review.py::test_05_withheld_rotation - AssertionError: asse...",
+  "note": null
+ },
+ {
+  "id": 22,
+  "file": "authority.py",
+  "from": "own or tok in tokens",
+  "to": "own",
+  "killed": true,
+  "by": "FAILED tests/test_corpus.py::test_fixture[E07] - AssertionError: ('completene...",
+  "note": null
+ },
+ {
+  "id": 23,
+  "file": "authority.py",
+  "from": "whole and not (day_wallets & code)",
+  "to": "whole",
+  "killed": true,
+  "by": "FAILED tests/test_corpus.py::test_fixture[B06] - AssertionError: ('completene...",
+  "note": null
+ },
+ {
+  "id": 24,
+  "file": "authority.py",
+  "from": "h not in cited and w & known",
+  "to": "False",
+  "killed": true,
+  "by": "FAILED tests/test_review.py::test_10_version_1_wallets - AssertionError: asse...",
+  "note": null
+ },
+ {
+  "id": 25,
+  "file": "authority.py",
+  "from": "ident.owner(head) != mine[-1][\"owner\"]",
+  "to": "False",
+  "killed": true,
+  "by": "FAILED tests/test_controls.py::test_against_merlini_binding_cases[transfer-pre-activation-after-transfer]",
+  "note": null
+ },
+ {
+  "id": 26,
+  "file": "authority.py",
+  "from": "and key_ok and all(",
+  "to": "and all(",
+  "killed": true,
+  "by": "FAILED tests/test_corpus.py::test_fixture[B03k] - AssertionError: ('response'...",
+  "note": null
+ },
+ {
+  "id": 27,
+  "file": "authority.py",
+  "from": "\"unknown\" if transferred or not ident.ok",
+  "to": "\"unknown\" if not ident.ok",
+  "killed": true,
+  "by": "FAILED tests/test_corpus.py::test_fixture[B07] - AssertionError: ('historical...",
+  "note": null
+ },
+ {
+  "id": 28,
+  "file": "authority.py",
+  "from": "att[\"publicKey\"], anchor, ev.ts[anchor[0]])",
+  "to": "att[\"publicKey\"], pos(cited[0]) if cited else anchor, ev.ts[anchor[0]])",
+  "killed": true,
+  "by": "FAILED tests/test_review.py::test_01_consent_covers_only_the_payload - NameEr...",
+  "note": null
+ },
+ {
+  "id": 29,
+  "file": "authority.py",
+  "from": "if log is None:\n        return \"unknown\", None",
+  "to": "if log is None:\n        return \"true\", None",
+  "killed": true,
+  "by": "FAILED tests/test_corpus.py::test_fixture[E06] - AssertionError: ('attested',...",
+  "note": null
+ },
+ {
+  "id": 30,
+  "file": "authority.py",
+  "from": "if not any(p == sp and to == who for p, _, to in ident.moves) or not out[-1][\"pos\"] < sp < pos:",
+  "to": "if False:",
+  "killed": true,
+  "by": "FAILED tests/test_controls.py::test_succession_must_name_the_transfer_that_made_the_binder_owner",
+  "note": null
+ },
+ {
+  "id": 31,
+  "file": "predicates.py",
+  "from": "\"false\" if \"false\" in values else \"unknown\" if set(values) != {\"true\"}",
+  "to": "\"unknown\" if \"unknown\" in values else \"false\" if set(values) != {\"true\"}",
+  "killed": true,
+  "by": "FAILED tests/test_review.py::test_08_several_matching_actions - AssertionErro...",
+  "note": null
+ },
+ {
+  "id": 32,
+  "file": "predicates.py",
+  "from": "if ts > min(got[0][\"expiry\"], int(words(ready[\"data\"])[1], 16)):",
+  "to": "if ts > got[0][\"expiry\"]:",
+  "killed": true,
+  "by": "FAILED tests/test_controls.py::test_consent_acceptance_expiry_is_read_from_ready",
+  "note": null
+ },
+ {
+  "id": 33,
+  "file": "predicates.py",
+  "from": "if next(ev.of(\"coordinator\", \"cancelled\", ih, before=pos), None):",
+  "to": "if False:",
+  "killed": true,
+  "by": "FAILED tests/test_controls.py::test_consent_reasons - AssertionError: assert ...",
+  "note": null
+ },
+ {
+  "id": 34,
+  "file": "predicates.py",
+  "from": "if hx(intent_hash(intent)) == ih and payload_hash(p) == intent[\"payloadHash\"]:",
+  "to": "if True:",
+  "killed": true,
+  "by": "FAILED tests/test_controls.py::test_consent_needs_every_acceptance_and_a_successful_execution",
+  "note": null
+ },
+ {
+  "id": 35,
+  "file": "predicates.py",
+  "from": "if k256(rfc8785.dumps(d)) == got[1][3]",
+  "to": "if True",
+  "killed": true,
+  "by": "FAILED tests/test_review.py::test_c_batched_identical_payments - AssertionErr...",
+  "note": null
+ },
+ {
+  "id": 36,
+  "file": "predicates.py",
+  "from": "m[\"notBefore\"] <= ts < m[\"notAfter\"]",
+  "to": "True",
+  "killed": true,
+  "by": "FAILED tests/test_controls.py::test_mandate_limits - AssertionError: assert '...",
+  "note": null
+ },
+ {
+  "id": 37,
+  "file": "predicates.py",
+  "from": "l[\"address\"] == ev.c[name] and l[\"pos\"] < pos",
+  "to": "l[\"address\"] == ev.c[name] and l[\"pos\"][0] <= pos[0]",
+  "killed": true,
+  "by": "FAILED tests/test_corpus.py::test_fixture[C10a] - AssertionError: ('trust', {...",
+  "note": null
+ },
+ {
+  "id": 38,
+  "file": "predicates.py",
+  "from": "l[\"address\"] == ev.c[name] and l[\"pos\"] < pos",
+  "to": "l[\"address\"] == ev.c[name] and l[\"pos\"][0] < pos[0]",
+  "killed": true,
+  "by": "FAILED tests/test_review.py::test_03_changes_earlier_in_the_same_transaction_count",
+  "note": null
+ },
+ {
+  "id": 39,
+  "file": "predicates.py",
+  "from": "and reg[label[n]] < at for n",
+  "to": "for n",
+  "killed": true,
+  "by": "FAILED tests/test_corpus.py::test_fixture[C06] - AssertionError: ('trust', {'...",
+  "note": null
+ },
+ {
+  "id": 40,
+  "file": "predicates.py",
+  "from": "elif name == \"trust\" and t[0] == T[\"revoked\"]:",
+  "to": "elif False:",
+  "killed": true,
+  "by": "FAILED tests/test_review.py::test_03_changes_earlier_in_the_same_transaction_count",
+  "note": null
+ },
+ {
+  "id": 41,
+  "file": "predicates.py",
+  "from": "if denied or u[0] == 1:",
+  "to": "if u[0] == 1:",
+  "killed": true,
+  "by": "FAILED tests/test_controls.py::test_denial_by_an_intermediary_voids_its_edge",
+  "note": null
+ },
+ {
+  "id": 42,
+  "file": "predicates.py",
+  "from": "if len(path) - 1 >= c[\"maxPathLength\"]:",
+  "to": "if len(path) > 9:",
+  "killed": true,
+  "by": "FAILED tests/test_controls.py::test_trust_parameters - AssertionError: assert...",
+  "note": null
+ },
+ {
+  "id": 43,
+  "file": "predicates.py",
+  "from": "if ev.block_only:",
+  "to": "if False:",
+  "killed": true,
+  "by": "FAILED tests/test_corpus.py::test_fixture[C10c] - AssertionError: ('trust', {...",
+  "note": null
+ },
+ {
+  "id": 44,
+  "file": "predicates.py",
+  "from": "if not all(ev.complete(n) for n in (\"trust\", \"ens\", \"registrar\", \"resolver\")):",
+  "to": "if False:",
+  "killed": true,
+  "by": "FAILED tests/test_review.py::test_06_missing_blocks_and_code - AssertionError...",
+  "note": null
+ },
+ {
+  "id": 45,
+  "file": "predicates.py",
+  "from": "if not ident.ok or pos is None:\n        return \"unknown\"",
+  "to": "if not ident.ok or pos is None:\n        return \"false\"",
+  "killed": true,
+  "by": "FAILED tests/test_review.py::test_06_missing_blocks_and_code - AssertionError...",
+  "note": null
+ },
+ {
+  "id": 46,
+  "file": "predicates.py",
+  "from": "if done is None and any(",
+  "to": "if False and any(",
+  "killed": true,
+  "by": "FAILED tests/test_controls.py::test_consent_reasons - AssertionError: assert ...",
+  "note": null
+ },
+ {
+  "id": 47,
+  "file": "predicates.py",
+  "from": "if not match:\n                return \"false\"",
+  "to": "if False:\n                return \"false\"",
+  "killed": true,
+  "by": "FAILED tests/test_review.py::test_01_consent_covers_only_the_payload - Assert...",
+  "note": null
+ },
+ {
+  "id": 48,
+  "file": "predicates.py",
+  "from": "if match is None:",
+  "to": "if False:",
+  "killed": true,
+  "by": "FAILED tests/test_review.py::test_01_helper_keeps_a_valid_case_valid_and_unknown_payloads_unknown",
+  "note": null
+ },
+ {
+  "id": 49,
+  "file": "predicates.py",
+  "from": "if len(effects(ev, tx, action)) > max(1, len(runs)):",
+  "to": "if False:",
+  "killed": true,
+  "by": "FAILED tests/test_review.py::test_01_consent_covers_only_the_payload - Assert...",
+  "note": null
+ },
+ {
+  "id": 50,
+  "file": "predicates.py",
+  "from": "if int(words(done[\"data\"])[0], 16) != 1 or need != have or not ready:",
+  "to": "if int(words(done[\"data\"])[0], 16) != 1 or not ready:",
+  "killed": true,
+  "by": "FAILED tests/test_controls.py::test_consent_needs_every_acceptance_and_a_successful_execution",
+  "note": null
+ },
+ {
+  "id": 51,
+  "file": "predicates.py",
+  "from": "if int(words(done[\"data\"])[0], 16) != 1 or need != have or not ready:",
+  "to": "if need != have or not ready:",
+  "killed": true,
+  "by": "FAILED tests/test_controls.py::test_consent_needs_every_acceptance_and_a_successful_execution",
+  "note": null
+ },
+ {
+  "id": 52,
+  "file": "predicates.py",
+  "from": "if low(intent[\"agentId\"]) != low(action[\"from\"]):",
+  "to": "if False:",
+  "killed": true,
+  "by": "FAILED tests/test_review.py::test_01_consent_by_others_is_not_the_payers - As...",
+  "note": null
+ },
+ {
+  "id": 53,
+  "file": "predicates.py",
+  "from": "if token is None and data:",
+  "to": "if False:",
+  "killed": true,
+  "by": "FAILED tests/test_review.py::test_02_mandate_applies_to_an_action_named_by_its_intent",
+  "note": null
+ },
+ {
+  "id": 54,
+  "file": "predicates.py",
+  "from": "if low(m[\"agentRegistry\"]) != registry or (",
+  "to": "if (",
+  "killed": true,
+  "by": "FAILED tests/test_review.py::test_04_expiry_only_when_enforced_and_mandate_registry",
+  "note": null
+ },
+ {
+  "id": 55,
+  "file": "predicates.py",
+  "from": "amount <= int(m[\"maxAmount\"]) and",
+  "to": "True and",
+  "killed": true,
+  "by": "FAILED tests/test_review.py::test_02_mandate_applies_to_an_action_named_by_its_intent",
+  "note": null
+ },
+ {
+  "id": 56,
+  "file": "predicates.py",
+  "from": "and low(to) in [low(p) for p in m[\"payees\"]]",
+  "to": "",
+  "killed": true,
+  "by": "FAILED tests/test_controls.py::test_mandate_limits - AssertionError: assert '...",
+  "note": null
+ },
+ {
+  "id": 57,
+  "file": "predicates.py",
+  "from": "(c[\"enforceExpiry\"] and expiry and expiry <= ts)",
+  "to": "(expiry and expiry <= ts)",
+  "killed": true,
+  "by": "FAILED tests/test_review.py::test_04_expiry_only_when_enforced_and_mandate_registry",
+  "note": null
+ },
+ {
+  "id": 58,
+  "file": "predicates.py",
+  "from": "(c[\"enforceExpiry\"] and expiry and expiry <= ts)",
+  "to": "False",
+  "killed": true,
+  "by": "FAILED tests/test_review.py::test_04_expiry_only_when_enforced_and_mandate_registry",
+  "note": null
+ },
+ {
+  "id": 59,
+  "file": "predicates.py",
+  "from": "(not anchors or anchors & set(path[1:]))",
+  "to": "True",
+  "killed": true,
+  "by": "FAILED tests/test_review.py::test_04_policy_fields[change0-false] - Assertion...",
+  "note": null
+ },
+ {
+  "id": 60,
+  "file": "predicates.py",
+  "from": "(not anchors or anchors & set(path[1:]))",
+  "to": "(not anchors or anchors & set(path + [n]))",
+  "killed": true,
+  "by": "FAILED tests/test_review.py::test_04_anchor_must_be_an_intermediary - Asserti...",
+  "note": null
+ },
+ {
+  "id": 61,
+  "file": "predicates.py",
+  "from": "if not (1 <= c[\"maxPathLength\"] <= 10 and c[\"minEdgeTrust\"] >= 2 and participants):",
+  "to": "if False:",
+  "killed": true,
+  "by": "FAILED tests/test_review.py::test_04_policy_fields[change2-unknown] - Asserti...",
+  "note": null
+ },
+ {
+  "id": 62,
+  "file": "predicates.py",
+  "from": "\"unknown\" if any(res.get(n, Z32[:42])",
+  "to": "\"false\" if any(res.get(n, Z32[:42])",
+  "killed": true,
+  "by": "FAILED tests/test_review.py::test_07_unknown_resolver - AssertionError: asser...",
+  "note": null
+ },
+ {
+  "id": 63,
+  "file": "predicates.py",
+  "from": "v if all(r[0][k] == v for r in rows) else \"unknown\"",
+  "to": "v",
+  "killed": true,
+  "by": "FAILED tests/test_review.py::test_08_several_matching_actions - AssertionErro...",
+  "note": null
+ },
+ {
+  "id": 64,
+  "file": "predicates.py",
+  "from": "action.get(\"tx\") in (None, h)",
+  "to": "True",
+  "killed": true,
+  "by": "FAILED tests/test_review.py::test_08_several_matching_actions - AssertionErro...",
+  "note": null
+ },
+ {
+  "id": 65,
+  "file": "predicates.py",
+  "from": "return [((tx[\"block\"], tx[\"transactionIndex\"], i), h)",
+  "to": "return [((tx[\"block\"], tx[\"transactionIndex\"], -1), h)",
+  "killed": true,
+  "by": "FAILED tests/test_review.py::test_03_changes_earlier_in_the_same_transaction_count",
+  "note": null
+ },
+ {
+  "id": 66,
+  "file": "predicates.py",
+  "from": "\"false\" if end and not spoof else \"unknown\"",
+  "to": "\"false\" if end else \"unknown\"",
+  "killed": true,
+  "by": "FAILED tests/test_review.py::test_06_execution_event_of_another_contract - As...",
+  "note": null
+ },
+ {
+  "id": 67,
+  "file": "predicates.py",
+  "from": "claim[\"window\"][1] - 1 ",
+  "to": "claim[\"window\"][1] ",
+  "killed": true,
+  "by": "FAILED tests/test_corpus.py::test_fixture[C03g] - AssertionError: ('mandate',...",
+  "note": null
+ },
+ {
+  "id": 68,
+  "file": "predicates.py",
+  "from": "if len(path) - 1 >= c[\"maxPathLength\"]:",
+  "to": "if len(path) > 11:",
+  "killed": true,
+  "by": "FAILED tests/test_controls.py::test_trust_parameters - AssertionError: assert...",
+  "note": null
+ },
+ {
+  "id": 69,
+  "file": "authority.py",
+  "from": "if not ev.complete(\"digest\"):",
+  "to": "if False:",
+  "killed": true,
+  "by": "FAILED tests/test_review.py::test_05_withheld_rotation - AssertionError: asse...",
+  "note": null
+ },
+ {
+  "id": 70,
+  "file": "authority.py",
+  "from": "    if ts >= binds.withheld:",
+  "to": "    if False:",
+  "killed": true,
+  "by": "FAILED tests/test_review.py::test_05_withheld_rotation - AssertionError: asse...",
+  "note": null
+ },
+ {
+  "id": 71,
+  "file": "authority.py",
+  "from": "    if ts >= binds.malformed:",
+  "to": "    if False:",
+  "killed": true,
+  "by": "FAILED tests/test_controls.py::test_malformed_rotation_leaves_no_key_in_force",
+  "note": null
+ },
+ {
+  "id": 72,
+  "file": "authority.py",
+  "from": "if s.get(\"activated_at\", ts) < ts or out",
+  "to": "if out",
+  "killed": true,
+  "by": "FAILED tests/test_review.py::test_12_activation_before_the_anchor - Assertion...",
+  "note": null
+ },
+ {
+  "id": 73,
+  "file": "authority.py",
+  "from": "or start < out[-1][\"B\"]",
+  "to": "or False",
+  "killed": true,
+  "by": "FAILED tests/test_controls.py::test_sellers_activation_time_binds_the_buyer",
+  "note": null
+ },
+ {
+  "id": 74,
+  "file": "authority.py",
+  "from": "ts <= ev.ts[out[-1][\"pos\"][0]] or",
+  "to": "False or",
+  "killed": true,
+  "by": "FAILED tests/test_controls.py::test_malformed_rotation_leaves_no_key_in_force",
+  "note": null
+ },
+ {
+  "id": 75,
+  "file": "authority.py",
+  "from": "mine and all(b[\"end\"] <= pos for b in mine)",
+  "to": "mine",
+  "killed": true,
+  "by": "FAILED tests/test_controls.py::test_malformed_rotation_leaves_no_key_in_force",
+  "note": null
+ },
+ {
+  "id": 76,
+  "file": "authority.py",
+  "from": "if any(b[\"key\"] == low(key) for b in binds):\n        return \"false\"",
+  "to": "if live or any(b[\"key\"] == low(key) for b in binds):\n        return \"false\"",
+  "killed": true,
+  "by": "FAILED tests/test_review.py::test_16_new_owners_unbound_key - AssertionError:...",
+  "note": null
+ },
+ {
+  "id": 77,
+  "file": "authority.py",
+  "from": "known = chain_wallets if signed is None else signed",
+  "to": "known = day_wallets if signed is None else signed",
+  "killed": true,
+  "by": "FAILED tests/test_review.py::test_10_version_1_wallets - AssertionError: asse...",
+  "note": null
+ },
+ {
+  "id": 78,
+  "file": "authority.py",
+  "from": "and day_wallets <= {low(a) for a in ev.d[\"code\"]}",
+  "to": "",
+  "killed": true,
+  "by": "FAILED tests/test_review.py::test_06_missing_blocks_and_code - AssertionError...",
+  "note": null
+ },
+ {
+  "id": 79,
+  "file": "authority.py",
+  "from": "if not own_registry(ev, att):",
+  "to": "if False:",
+  "killed": true,
+  "by": "FAILED tests/test_review.py::test_11_attestation_for_another_registry - Asser...",
+  "note": null
+ },
+ {
+  "id": 80,
+  "file": "authority.py",
+  "from": "v.append(a if a[0] == b[0] else",
+  "to": "v.append(a if True else",
+  "killed": true,
+  "by": "FAILED tests/test_review.py::test_03_changes_earlier_in_the_same_transaction_count",
+  "note": null
+ },
+ {
+  "id": 81,
+  "file": "authority.py",
+  "from": "    if res[\"integrity\"] != \"true\":   ",
+  "to": "    if False:   ",
+  "killed": true,
+  "by": "FAILED tests/test_review.py::test_13_unauthenticated_entries_hide_nothing - A...",
+  "note": null
+ },
+ {
+  "id": 82,
+  "file": "authority.py",
+  "from": "w = None if any(p < q < pos and frm != Z for q, frm, _ in self.moves) else a",
+  "to": "w = a",
+  "killed": true,
+  "by": "FAILED tests/test_review.py::test_03_changes_earlier_in_the_same_transaction_count",
+  "note": null
+ },
+ {
+  "id": 83,
+  "file": "authority.py",
+  "from": "if listed and mine and ident.owner(head) != mine[-1][\"owner\"]:",
+  "to": "if False:",
+  "killed": true,
+  "by": "FAILED tests/test_controls.py::test_against_merlini_binding_cases[transfer-pre-activation-after-transfer]",
+  "note": null
+ },
+ {
+  "id": 84,
+  "file": "evidence.py",
+  "from": "return self.contiguous and None not in (c, d) and c <= d",
+  "to": "return None not in (c, d) and c <= d",
+  "killed": true,
+  "by": "FAILED tests/test_review.py::test_06_a_gap_anywhere_in_the_history_counts - A...",
+  "note": null
+ },
+ {
+  "id": 85,
+  "file": "evidence.py",
+  "from": "return self.contiguous and None not in (c, d) and c <= d",
+  "to": "return self.contiguous and (c or 0) <= (d or 0)",
+  "killed": true,
+  "by": "FAILED tests/test_review.py::test_06_missing_blocks_and_code - AssertionError...",
+  "note": null
+ },
+ {
+  "id": 86,
+  "file": "evidence.py",
+  "from": "if not self.contiguous or self.blocks[-1][\"timestamp\"] < ts or",
+  "to": "if self.blocks[-1][\"timestamp\"] < ts or",
+  "killed": true,
+  "by": "FAILED tests/test_review.py::test_06_missing_blocks_and_code - AssertionError...",
+  "note": null
+ },
+ {
+  "id": 87,
+  "file": "evidence.py",
+  "from": "l if l[\"topics\"] else dict(l, topics=[\"0x\"])",
+  "to": "l",
+  "killed": true,
+  "by": "FAILED tests/test_review.py::test_14_malformed_input_gets_a_verdict - IndexEr...",
+  "note": null
+ },
+ {
+  "id": 88,
+  "file": "authority.py",
+  "from": "out.withheld = min(out.withheld, ts if ident.owner(pos) == who else INF)",
+  "to": "pass",
+  "killed": true,
+  "by": "FAILED tests/test_review.py::test_a_spoiled_signature_does_not_hide_a_rotation[possession]",
+  "note": null
+ },
+ {
+  "id": 89,
+  "file": "authority.py",
+  "from": "            out.withheld = min(out.withheld, ts)\n",
+  "to": "            pass\n",
+  "killed": true,
+  "by": "FAILED tests/test_review.py::test_a_spoiled_signature_does_not_hide_a_rotation[continuity]",
+  "note": null
+ },
+ {
+  "id": 90,
+  "file": "authority.py",
+  "from": "whole = owners_known and ev",
+  "to": "whole = ev",
+  "killed": true,
+  "by": "FAILED tests/test_review.py::test_f_unknown_owners_leave_completeness_open - ...",
+  "note": null
+ },
+ {
+  "id": 91,
+  "file": "authority.py",
+  "from": "ev.covers(t0, t0 + 86400)",
+  "to": "ev.last_before(t0 + 86400) is not None",
+  "killed": true,
+  "by": "FAILED tests/test_review.py::test_b_history_missing_at_the_front - AssertionE...",
+  "note": null
+ },
+ {
+  "id": 92,
+  "file": "evidence.py",
+  "from": " and self.blocks[0][\"number\"] <= d",
+  "to": "",
+  "killed": true,
+  "by": "FAILED tests/test_review.py::test_b_history_missing_at_the_front - AssertionE...",
+  "note": null
+ },
+ {
+  "id": 93,
+  "file": "evidence.py",
+  "from": " and len(l[\"topics\"]) > len(topics)",
+  "to": "",
+  "killed": true,
+  "by": "FAILED tests/test_review.py::test_e_malformed_events_and_conditions - IndexEr...",
+  "note": null
+ },
+ {
+  "id": 94,
+  "file": "predicates.py",
+  "from": "if ev.covers(*claim[\"window\"]) else None",
+  "to": "",
+  "killed": true,
+  "by": "FAILED tests/test_review.py::test_b_history_missing_at_the_front - AssertionE...",
+  "note": null
+ },
+ {
+  "id": 95,
+  "file": "predicates.py",
+  "from": "return some if want else some[:1]",
+  "to": "return some[:1]",
+  "killed": true,
+  "by": "FAILED tests/test_review.py::test_c_batched_identical_payments - AssertionErr...",
+  "note": null
+ },
+ {
+  "id": 96,
+  "file": "predicates.py",
+  "from": "for want in (True, None, False):",
+  "to": "for want in (True, False, None):",
+  "killed": true,
+  "by": "FAILED tests/test_review.py::test_d_an_unreadable_coordination_is_unknown - A...",
+  "note": null
+ },
+ {
+  "id": 97,
+  "file": "predicates.py",
+  "from": "and well_formed(d)",
+  "to": "",
+  "killed": true,
+  "by": "FAILED tests/test_review.py::test_e_malformed_events_and_conditions - KeyErro...",
+  "note": null
+ }
+]

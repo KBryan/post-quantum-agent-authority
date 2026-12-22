@@ -1,0 +1,73 @@
+{
+ "retrieved": "2026-12-21",
+ "specifications": {
+  "ERC-8547": {
+   "repo": "ethereum/ERCs",
+   "ref": "PR 2319 head",
+   "commit": "eeee9afd613f5cc2075759add0b8286cd70cb08e",
+   "status": "Draft, unmerged"
+  },
+  "ERC-8373": {
+   "repo": "ethereum/ERCs",
+   "commit": "5b768841e1cad79d3e105cea89b89a9a63d20d74",
+   "status": "Draft",
+   "date": "2026-12-20T16:45:16Z"
+  },
+  "ERC-8004": {
+   "repo": "ethereum/ERCs",
+   "commit": "503591a6e80e6e1affdd6403341e25269141f046",
+   "status": "Draft",
+   "date": "2026-01-25T18:11:58Z"
+  },
+  "ERC-8001": {
+   "repo": "ethereum/ERCs",
+   "commit": "110d5c24b0ce6ee0043f2aeb1d4f575c7673d298",
+   "status": "Final",
+   "date": "2025-12-16T16:05:38Z"
+  },
+  "ERC-8107": {
+   "repo": "ethereum/ERCs",
+   "commit": "831b1c15a6d83bf3fbb46c6ce4c2c8ec13a59743",
+   "status": "Review",
+   "date": "2026-10-23T12:23:57Z"
+  },
+  "EIP-8141": {
+   "repo": "ethereum/EIPs",
+   "commit": "19ca3abf6cd6c1ded15cc53ac2dfc9f414987ab0",
+   "status": "Draft",
+   "date": "2026-12-21T15:32:50Z"
+  },
+  "EIP-8209": {
+   "repo": "ethereum/EIPs",
+   "commit": "cae82202be652e492ef28d2d03202a270a376dad",
+   "status": "Draft",
+   "date": "2026-10-20T19:50:01Z"
+  },
+  "ERC-1271": {
+   "repo": "ethereum/ERCs",
+   "commit": "8dd085d159cb123f545c272c0d871a5339550e79",
+   "date": "2023-10-25T15:11:14Z",
+   "status": "Final"
+  },
+  "ERC-4337": {
+   "repo": "ethereum/ERCs",
+   "commit": "c8d8c2107f63c996fe8b60af20081d4d911e1f9d",
+   "date": "2026-06-02T16:29:59Z",
+   "status": "Final"
+  },
+  "EIP-7702": {
+   "repo": "ethereum/EIPs",
+   "commit": "bbc3f95844c37612a2f1b9e7477990bb717ecfa0",
+   "date": "2025-10-07T21:29:56Z",
+   "status": "Final"
+  }
+ },
+ "repositories": {
+  "alextitonis/flyai-sdk": "c9a70610a6636a138f1d1064e35c8055030c3d9f",
+  "pipavlo82/erc8373-independent-review": "1691f0d0c8f945a222712d52d5bf03c1f001c54a",
+  "Echo-Merlini/independent-runs": "f8a22bc363e317f6ae2ed3908968d539092af914",
+  "nirium-protocol/erc-profiles": "baeca170548787395ee29a186af824bf0ccdd4b3",
+  "erc-8004/erc-8004-contracts": "b9e466c250744a7e06b13dff9d3c2844ed64f825",
+  "ensdomains/ens-contracts": "ea3dc37a8610fd5b2806bc07cc4b2284c7fad8c3"
+ }
+}

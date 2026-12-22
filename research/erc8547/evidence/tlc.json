@@ -1,0 +1,264 @@
+[
+ {
+  "config": "Base",
+  "constants": {
+   "MaxLen": 8,
+   "BlockSize": 2,
+   "Precise": true,
+   "AtExecution": true,
+   "Gated": false,
+   "MissingIsFalse": false
+  },
+  "checked": [
+   "Sound",
+   "NoFalseDenial",
+   "SigningTrue",
+   "DirectNever",
+   "NoRewrite",
+   "SigningStable"
+  ],
+  "expected": null,
+  "observed": null,
+  "ok": true,
+  "distinctStates": 886206,
+  "trace": null
+ },
+ {
+  "config": "Gated",
+  "constants": {
+   "MaxLen": 8,
+   "BlockSize": 2,
+   "Precise": true,
+   "AtExecution": true,
+   "Gated": true,
+   "MissingIsFalse": false
+  },
+  "checked": [
+   "Sound",
+   "NoFalseDenial",
+   "SigningTrue",
+   "DirectNever",
+   "NoRewrite",
+   "SigningStable"
+  ],
+  "expected": null,
+  "observed": null,
+  "ok": true,
+  "distinctStates": 848538,
+  "trace": null
+ },
+ {
+  "config": "Block3",
+  "constants": {
+   "MaxLen": 8,
+   "BlockSize": 3,
+   "Precise": true,
+   "AtExecution": true,
+   "Gated": false,
+   "MissingIsFalse": false
+  },
+  "checked": [
+   "Sound",
+   "NoFalseDenial",
+   "SigningTrue",
+   "DirectNever",
+   "NoRewrite",
+   "SigningStable"
+  ],
+  "expected": null,
+  "observed": null,
+  "ok": true,
+  "distinctStates": 886206,
+  "trace": null
+ },
+ {
+  "config": "Bug_BlockPrecision",
+  "constants": {
+   "MaxLen": 8,
+   "BlockSize": 2,
+   "Precise": false,
+   "AtExecution": true,
+   "Gated": false,
+   "MissingIsFalse": false
+  },
+  "checked": [
+   "Sound"
+  ],
+  "expected": "Sound",
+  "observed": "Sound",
+  "ok": true,
+  "distinctStates": null,
+  "trace": "<<\"propose\", \"acceptA\", \"acceptB\", \"rotate\", \"execute\", \"trust\">>"
+ },
+ {
+  "config": "Bug_BlockPrecision_Denial",
+  "constants": {
+   "MaxLen": 8,
+   "BlockSize": 2,
+   "Precise": false,
+   "AtExecution": true,
+   "Gated": false,
+   "MissingIsFalse": false
+  },
+  "checked": [
+   "NoFalseDenial"
+  ],
+  "expected": "NoFalseDenial",
+  "observed": "NoFalseDenial",
+  "ok": true,
+  "distinctStates": null,
+  "trace": "<<\"propose\", \"acceptA\", \"acceptB\", \"trust\", \"execute\", \"sell\">>"
+ },
+ {
+  "config": "Bug_CurrentState",
+  "constants": {
+   "MaxLen": 8,
+   "BlockSize": 2,
+   "Precise": true,
+   "AtExecution": false,
+   "Gated": false,
+   "MissingIsFalse": false
+  },
+  "checked": [
+   "NoRewrite"
+  ],
+  "expected": "NoRewrite",
+  "observed": "NoRewrite",
+  "ok": true,
+  "distinctStates": null,
+  "trace": "<<\"propose\", \"acceptA\", \"acceptB\", \"execute\", \"trust\">>"
+ },
+ {
+  "config": "Bug_CurrentKey",
+  "constants": {
+   "MaxLen": 8,
+   "BlockSize": 2,
+   "Precise": true,
+   "AtExecution": false,
+   "Gated": false,
+   "MissingIsFalse": false
+  },
+  "checked": [
+   "SigningStable"
+  ],
+  "expected": "SigningStable",
+  "observed": "SigningStable",
+  "ok": true,
+  "distinctStates": null,
+  "trace": "<<\"propose\", \"acceptA\", \"acceptB\", \"execute\", \"rotate\">>"
+ },
+ {
+  "config": "Bug_MissingIsFalse",
+  "constants": {
+   "MaxLen": 8,
+   "BlockSize": 2,
+   "Precise": true,
+   "AtExecution": true,
+   "Gated": false,
+   "MissingIsFalse": true
+  },
+  "checked": [
+   "NoFalseDenial"
+  ],
+  "expected": "NoFalseDenial",
+  "observed": "NoFalseDenial",
+  "ok": true,
+  "distinctStates": null,
+  "trace": "<<\"propose\", \"acceptA\", \"acceptB\", \"trust\", \"rotate\", \"execute\">>"
+ },
+ {
+  "config": "Gate_NoUntrusted",
+  "constants": {
+   "MaxLen": 8,
+   "BlockSize": 2,
+   "Precise": true,
+   "AtExecution": true,
+   "Gated": true,
+   "MissingIsFalse": false
+  },
+  "checked": [
+   "NeverExecutedUntrusted"
+  ],
+  "expected": null,
+  "observed": null,
+  "ok": true,
+  "distinctStates": 848538,
+  "trace": null
+ },
+ {
+  "config": "Can_Authorise",
+  "constants": {
+   "MaxLen": 8,
+   "BlockSize": 2,
+   "Precise": true,
+   "AtExecution": true,
+   "Gated": false,
+   "MissingIsFalse": false
+  },
+  "checked": [
+   "NeverAuthorised"
+  ],
+  "expected": "NeverAuthorised",
+  "observed": "NeverAuthorised",
+  "ok": true,
+  "distinctStates": null,
+  "trace": "<<\"propose\", \"acceptA\", \"acceptB\", \"trust\", \"rotate\", \"execute\">>"
+ },
+ {
+  "config": "Can_ExecuteUntrusted",
+  "constants": {
+   "MaxLen": 8,
+   "BlockSize": 2,
+   "Precise": true,
+   "AtExecution": true,
+   "Gated": false,
+   "MissingIsFalse": false
+  },
+  "checked": [
+   "NeverExecutedUntrusted"
+  ],
+  "expected": "NeverExecutedUntrusted",
+  "observed": "NeverExecutedUntrusted",
+  "ok": true,
+  "distinctStates": null,
+  "trace": "<<\"propose\", \"acceptA\", \"acceptB\", \"execute\">>"
+ },
+ {
+  "config": "Can_RetiredLogKey",
+  "constants": {
+   "MaxLen": 8,
+   "BlockSize": 2,
+   "Precise": true,
+   "AtExecution": true,
+   "Gated": false,
+   "MissingIsFalse": false
+  },
+  "checked": [
+   "NeverAuthorisedWithRetiredKey"
+  ],
+  "expected": "NeverAuthorisedWithRetiredKey",
+  "observed": "NeverAuthorisedWithRetiredKey",
+  "ok": true,
+  "distinctStates": null,
+  "trace": "<<\"propose\", \"acceptA\", \"acceptB\", \"trust\", \"rotate\", \"execute\">>"
+ },
+ {
+  "config": "Can_AfterRecovery",
+  "constants": {
+   "MaxLen": 8,
+   "BlockSize": 2,
+   "Precise": true,
+   "AtExecution": true,
+   "Gated": false,
+   "MissingIsFalse": false
+  },
+  "checked": [
+   "NeverAuthorisedAfterRecovery"
+  ],
+  "expected": "NeverAuthorisedAfterRecovery",
+  "observed": "NeverAuthorisedAfterRecovery",
+  "ok": true,
+  "distinctStates": null,
+  "trace": "<<\"propose\", \"acceptA\", \"acceptB\", \"trust\", \"recover\", \"execute\">>"
+ }
+]
