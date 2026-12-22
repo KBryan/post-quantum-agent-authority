@@ -232,6 +232,8 @@ pub enum Error {
     InvalidArgument(String),
     /// The rotation cannot land with the leaf it would use (R20); no leaf was used.
     RotationRefused(String),
+    /// The transaction would fail with the leaf it would use; no leaf was used.
+    TransactionRefused(String),
     /// A frame-transaction key used through the ERC-1271 allocator, or the reverse.
     WrongPurpose(String),
     /// Every leaf of this nonce's window is already used (`K` variants signed, or the window
@@ -421,6 +423,7 @@ impl fmt::Display for Error {
             Self::LeafOutOfRange { leaf, capacity } => write!(f, "leaf {leaf} out of range (capacity {capacity})"),
             Self::InvalidArgument(s) => write!(f, "invalid argument: {s}"),
             Self::RotationRefused(s) => write!(f, "not a rotation the account accepts: {s}"),
+            Self::TransactionRefused(s) => write!(f, "not a transaction the account accepts: {s}"),
             Self::WrongPurpose(s) => write!(f, "wrong key purpose: {s}"),
             Self::NonceWindowExhausted { nonce, lo, hi, next } => write!(
                 f,
@@ -1734,6 +1737,61 @@ impl KeyStore {
             allocate(st, lo, hi, digest, |next| Error::NonceWindowExhausted { nonce, lo, hi, next })
         })?;
         Ok((leaf, self.sign(leaf, digest)?, reused))
+    }
+
+    /// [`KeyStore::frame_sign_with_n0`] for a digest that depends on the leaf: `fit(leaf,
+    /// hashes)` returns the digest to sign with `leaf`, and a value for the caller, where
+    /// `hashes(d)` is the number of chain hashes a verifier computes for that leaf's signature
+    /// over `d`. `PqaaClaimAccountR`'s operational signer fits its proof frame's gas limit to
+    /// the leaf this way (docs/claim-operational-signer.md).
+    ///
+    /// A leaf of the window already bound to the digest `fit` gives for it is signed again
+    /// (`reused`). Otherwise `fit` is asked for the leaf `allocate` would take, and that leaf is
+    /// bound to its digest in one durable write before anything is signed. If `fit` fails,
+    /// nothing is written and no leaf is used.
+    pub fn frame_sign_fitted<T>(
+        &self,
+        nonce: u64,
+        n0: Option<u64>,
+        mut fit: impl FnMut(u32, &dyn Fn(&Digest32) -> u32) -> Result<(Digest32, T), String>,
+    ) -> Result<(u32, Vec<u8>, bool, T), Error> {
+        let fp = self.require_frame("frame-sign", WindowBy::Nonce)?;
+        let capacity = self.capacity();
+        let (leaf, digest, reused, value) = self.transact(|st| {
+            let eff = effective_n0(&fp, st, n0, true)?;
+            let fp = fp.with_start_nonce(eff);
+            let (lo, hi) = fp.window(nonce, capacity).ok_or(Error::NonceOutOfRange { nonce })?;
+            let bound: Vec<(u32, Digest32)> =
+                st.bound.range(lo..hi).map(|(&n, d)| (n, *d)).collect();
+            for (n, d) in bound {
+                let (want, value) = fit(n, &|m| self.sk.verifier_chain_hashes(n, m))
+                    .map_err(Error::TransactionRefused)?;
+                if want == d {
+                    return Ok((n, d, true, value));
+                }
+            }
+            let n = st.next.max(lo);
+            if n >= hi {
+                return Err(Error::NonceWindowExhausted { nonce, lo, hi, next: st.next });
+            }
+            let (digest, value) = fit(n, &|m| self.sk.verifier_chain_hashes(n, m))
+                .map_err(Error::TransactionRefused)?;
+            let got = allocate(st, lo, hi, &digest, |next| Error::NonceWindowExhausted {
+                nonce,
+                lo,
+                hi,
+                next,
+            })?;
+            if got != (n, false) {
+                // The digest is bound to another leaf of the window, for which it was not fitted.
+                return Err(Error::TransactionRefused(format!(
+                    "its digest is already bound to leaf {}, fitted to another leaf",
+                    got.0
+                )));
+            }
+            Ok((n, digest, false, value))
+        })?;
+        Ok((leaf, self.sign(leaf, &digest)?, reused, value))
     }
 
     /// The key's `n0`: from `key.json`, or as bound at the first signature (G4). `None` while

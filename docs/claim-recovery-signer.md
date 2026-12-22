@@ -84,8 +84,8 @@ that finalises, and a reorg, were not tried, as `lean_signer_e2e.py` did for the
 
 ## 5. Not built
 
-- **The operational signer of this account.** `pqaa frame-sign` signs for `PqaaFrameAccountR`, not design D's proof frames. When it
-  is built, its tree binds `n0` from the final `Rotated(n0, key, root)` log (the design's §4: the event's layout, and `n0` = 0 is
-  possible here).
+- **The operational signer of this account:** built 2026-12-22 as `pqaa claim-sign`
+  ([`claim-operational-signer.md`](claim-operational-signer.md)). Its tree binds `n0` from the final block's storage, in the state
+  file this signer uses too, rather than from the `Rotated` log foreseen here.
 - **`--replace`,** see §2.
 - **A vetted leanSPHINCS,** as for `PqaaLeanAccount` (`lean-recovery-signer.md` §4).

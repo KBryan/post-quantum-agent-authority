@@ -4,8 +4,8 @@
     python3 frame/claim_state.py --rpc URL --account 0xA --new-tree NEW_TREE.json > state.json
 
 NEW_TREE.json is `pqaa pubkey` of the new tree: the state holds the account's record of whether that tree was retired.
-The signer is offline and trusts this file, so ask a node you run. docs/claim-recovery-signer.md lists what a wrong one
-can do.
+For `pqaa claim-sign`, the operational signer, give it the tree that signs. The signers are offline and trust this file,
+so ask a node you run. docs/claim-recovery-signer.md and docs/claim-operational-signer.md list what a wrong one can do.
 """
 import argparse
 import json

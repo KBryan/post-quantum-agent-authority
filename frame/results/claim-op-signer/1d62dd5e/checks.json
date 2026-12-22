@@ -1,0 +1,154 @@
+{
+ "rules": "1d62dd5e",
+ "leanSphincs": "27c690a",
+ "checks": [
+  {
+   "what": "A transfer, window 1: only the proof frame's limit and proof changed",
+   "ok": true
+  },
+  {
+   "what": "A transfer, window 1: signature and transaction hashes are txid.py's",
+   "ok": true
+  },
+  {
+   "what": "A transfer, window 1: the proof verifies at leaf 4, in window 1",
+   "ok": true,
+   "limit": {
+    "given": 10000,
+    "needed": 150332,
+    "signed": 150332
+   }
+  },
+  {
+   "what": "A transfer, window 1: the same request returns the same bytes",
+   "ok": true
+  },
+  {
+   "what": "A transfer, window 2: only the proof frame's limit and proof changed",
+   "ok": true
+  },
+  {
+   "what": "A transfer, window 2: signature and transaction hashes are txid.py's",
+   "ok": true
+  },
+  {
+   "what": "A transfer, window 2: the proof verifies at leaf 8, in window 2",
+   "ok": true,
+   "limit": {
+    "given": 10000,
+    "needed": 142322,
+    "signed": 146327
+   }
+  },
+  {
+   "what": "A transfer, window 2: the same request returns the same bytes",
+   "ok": true
+  },
+  {
+   "what": "the recovery store holds World's recovery key",
+   "ok": true
+  },
+  {
+   "what": "the rotation's n0 is the account's nonce in the final block",
+   "ok": true,
+   "n0": 3
+  },
+  {
+   "what": "tree A's signer refuses once the account holds B",
+   "ok": true,
+   "error": "{\"error\":\"this key is not the account's tree at the head\"}"
+  },
+  {
+   "what": "tree B's signer refuses while the rotation is not final",
+   "ok": true,
+   "error": "{\"error\":\"this key's n0 is not bound yet, and binds from the final block: wait until the rotation that installed it is final\"}"
+  },
+  {
+   "what": "no leaf of B was used by the refusals",
+   "ok": true
+  },
+  {
+   "what": "B transfer, window 0, binds n0: only the proof frame's limit and proof changed",
+   "ok": true
+  },
+  {
+   "what": "B transfer, window 0, binds n0: signature and transaction hashes are txid.py's",
+   "ok": true
+  },
+  {
+   "what": "B transfer, window 0, binds n0: the proof verifies at leaf 0, in window 0",
+   "ok": true,
+   "limit": {
+    "given": 10000,
+    "needed": 134297,
+    "signed": 134308
+   }
+  },
+  {
+   "what": "B transfer, window 0, binds n0: the same request returns the same bytes",
+   "ok": true
+  },
+  {
+   "what": "B's n0 is bound to 3",
+   "ok": true
+  },
+  {
+   "what": "B transfer, window 1, limit kept: only the proof frame's limit and proof changed",
+   "ok": true
+  },
+  {
+   "what": "B transfer, window 1, limit kept: signature and transaction hashes are txid.py's",
+   "ok": true
+  },
+  {
+   "what": "B transfer, window 1, limit kept: the proof verifies at leaf 4, in window 1",
+   "ok": true,
+   "limit": {
+    "given": 400000,
+    "needed": 154337,
+    "signed": 400000
+   }
+  },
+  {
+   "what": "B transfer, window 1, limit kept: the same request returns the same bytes",
+   "ok": true
+  },
+  {
+   "what": "a limit above the need is kept",
+   "ok": true
+  },
+  {
+   "what": "#12845's reference: A transfer, window 1",
+   "ok": true,
+   "lms_proofs_verify": [
+    true
+   ]
+  },
+  {
+   "what": "#12845's reference: A transfer, window 2",
+   "ok": true,
+   "lms_proofs_verify": [
+    true
+   ]
+  },
+  {
+   "what": "#12845's reference: rotate",
+   "ok": true,
+   "lms_proofs_verify": []
+  },
+  {
+   "what": "#12845's reference: B transfer, window 0, binds n0",
+   "ok": true,
+   "lms_proofs_verify": [
+    true
+   ]
+  },
+  {
+   "what": "#12845's reference: B transfer, window 1, limit kept",
+   "ok": true,
+   "lms_proofs_verify": [
+    true
+   ]
+  }
+ ]
+}

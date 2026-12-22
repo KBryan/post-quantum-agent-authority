@@ -24,8 +24,8 @@ pub const K: u64 = 4;
 /// in frame/out/PqaaClaimAccountR.hex. One runtime serves both leanSPHINCS revisions.
 pub const RUNTIME: (usize, &str) =
     (594, "ced03a49f5ba439f205757e6501d0b6ac1f3dd69928fe8e4a8dd44b272fcb781");
-const TAIL_LEN: usize = 105;
-const MAX_CLOCK_LAG: u64 = 60;
+pub(crate) const TAIL_LEN: usize = 105;
+pub(crate) const MAX_CLOCK_LAG: u64 = 60;
 
 type Result<T> = std::result::Result<T, String>;
 
@@ -198,18 +198,18 @@ pub struct Block {
 }
 
 impl Block {
-    fn tree(&self) -> Tree {
+    pub(crate) fn tree(&self) -> Tree {
         Tree { key: self.slot0, root: self.slot1 }
     }
 
-    fn n0(&self) -> Result<u64> {
+    pub(crate) fn n0(&self) -> Result<u64> {
         if self.slot2[..24] != [0; 24] {
             return Err("storage slot 2 is malformed".into());
         }
         Ok(u64::from_be_bytes(self.slot2[24..].try_into().expect("8 bytes")))
     }
 
-    fn holds(&self) -> ([u8; 32], [u8; 32], [u8; 32]) {
+    pub(crate) fn holds(&self) -> ([u8; 32], [u8; 32], [u8; 32]) {
         (self.slot0, self.slot1, self.slot2)
     }
 }
