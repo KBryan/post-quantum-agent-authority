@@ -6,7 +6,11 @@ posted the same day on Ethereum Magicians as [post #11](https://ethereum-magicia
 **Question.** Can `PqaaLeanAccount`'s rotation stay hidden until its place in the chain is fixed, using the commit-reveal frames of
 [EIP-8209](https://eips.ethereum.org/EIPS/eip-8209) (Draft, not on Hegotá's list)?
 
-**Answer.** Not as EIP-8209 is written. It works if a reveal may carry proof frames **and** the commitment covers their claims.
+**Answer.** Yes, as EIP-8209 is written since 2026-12-22, apart from its fork-choice rule, which was not tested (§6). A reveal may
+carry proof frames and the commitment covers every frame, proofs elided. The text studied here, of 2026-10-20 (`cae82202`), had
+neither, and the rotation did not work under it. [ethereum/EIPs#13000](https://github.com/ethereum/EIPs/pull/13000) made both changes (§8).
+
+"Merged text" below means the text of 2026-10-20. Findings 1, 2 and 6 describe problems that the current text no longer has.
 
 Labels: [SPEC] read in the EIP, [TEST] run here, [ARITH] calculated, [ASSUMED] not checked.
 
@@ -62,7 +66,7 @@ The prototype had to choose an answer for each:
 
 | Open point | Choice made here |
 |---|---|
-| How the payload is encoded before hashing | `keccak256(rlp(frame))`, or the list of frames under finding 3. EIPs #12845 proposes `hash_tree_root` |
+| How the payload is encoded before hashing | `keccak256(rlp(frame))`, or the list of frames under finding 3. Settled by EIPs #13000 as that list. EIPs #12845 proposes `hash_tree_root` |
 | Two commitments to the same hash | the oldest is used first |
 | What `sender` and `nonce` mean in a reveal | ignored |
 | Whether the calldata floor counts against the 1,000,000 | yes |
@@ -77,7 +81,7 @@ The prototype had to choose an answer for each:
 
 | Option | Assessment |
 |---|---|
-| **Suggest findings 1 to 3 to EIP-8209's authors** | Recommended, and posted (§8). A small change, useful to any account that tests claims. The authors aim at the fork after Hegotá and invited collaboration in the [discussion](https://ethereum-magicians.org/t/eip-8209-commit-reveal-transaction-frames/28105) |
+| **Suggest findings 1 to 3 to EIP-8209's authors** | Done: posted, then merged with finding 6 as EIPs #13000 (§8). A small change, useful to any account that tests claims. The authors aim at the fork after Hegotá and invited collaboration in the [discussion](https://ethereum-magicians.org/t/eip-8209-commit-reveal-transaction-frames/28105) |
 | Check the recovery signature from calldata with a contract verifier | Fits the merged text. LMS H10/W4 needs about 150,000 to 175,000 gas, inside the reservation [ARITH]. It needs another account, and brings back LMS's signer rules |
 | Put the proof in the commit transaction | Works against the purpose: the claim shows the recovery key, so the thief is warned |
 | Change `PqaaLeanAccount` | Not needed. The account ran unchanged |
@@ -116,3 +120,7 @@ The post offers a draft of the change to the EIP. The author replied on 2026-12-
 allowing a `PROOF` frame in the reveal "is becoming essential in the PQ model", and they will review the change. Finding 6 was
 tested before drafting it. The change was opened as [ethereum/EIPs#13000](https://github.com/ethereum/EIPs/pull/13000) and announced in
 [post #13](https://ethereum-magicians.org/t/eip-8209-commit-reveal-transaction-frames/28105/13) the same day.
+
+It was merged on 2026-12-22 at 12:01 UTC (`643ad71e`), as submitted. The merged rule is the prototype's `bound`: one commitment per
+reveal transaction, `keccak256(rlp([elide(frame) for frame in tx.frames]))`. Proof frames count against the 1,000,000 gas reservation.
+The other open points of §4 remain. The frame modes are still 5 and 6; EIPs #12869, which would make them 6 and 7, is open.

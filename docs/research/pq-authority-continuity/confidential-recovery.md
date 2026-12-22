@@ -44,3 +44,7 @@ simulated honestly without a concrete release protocol. Recorded as **not run**.
 (1) a REVEAL may carry PROOF frames and (2) the commitment covers every frame of the reveal with proofs elided.
 Both changes were posted for discussion by the repository's author earlier (Magicians 28105/11); EIP-8209 is
 not scheduled for Hegotá. Ordering guarantees beyond inclusion were not tested.
+
+**Update, 2026-12-22.** [ethereum/EIPs#13000](https://github.com/ethereum/EIPs/pull/13000) merged both changes (`643ad71e`), so model D is
+now EIP-8209's text and model C is its earlier text (`cae82202`). The classification stands: EIP-8209 is still a
+Draft, is not scheduled, and has no client implementation that we know of.

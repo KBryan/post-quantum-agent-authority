@@ -3,10 +3,10 @@
 
 Study: docs/hidden-rotation-study.md. Block N-1 holds a COMMIT to a hash, paid by a sponsor; block N starts with the
 REVEAL, a call of rotate() by ENTRY_POINT. Each scenario runs on its own chain under one of four rules:
-    eip8209   the merged text: a reveal holds only REVEAL frames
+    eip8209   the text of 2026-10-20 (cae82202): a reveal holds only REVEAL frames
     proofs    a reveal may start with PROOF frames; the commitment covers the REVEAL frame alone
     bound     as proofs, and the commitment also covers the proof frames with their proofs elided; one commitment per
-              reveal transaction, which may hold several REVEAL frames
+              reveal transaction, which may hold several REVEAL frames. EIP-8209's text since EIPs#13000 (2026-12-22)
     frames    as bound, but each REVEAL frame consumes a commitment of its own, to that frame and the proof frames
 
 Needs the EELS of frame/rules.py with a fifth patch, eels-patches/eels-4209-eip8209.patch (a prototype of ours):

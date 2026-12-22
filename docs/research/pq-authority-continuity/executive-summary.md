@@ -29,6 +29,7 @@ changes: H8 confidential recovery.
 3. ERC-8107 (in Review): attempt ECDSA only for controllers with empty or `0xef0100` code.
 4. ERC-8001 applications: short acceptance expiries for valuable intents; an optional retraction module.
 5. EIP-8209, if confidential recovery is wanted: proof frames in reveals and a commitment over all frames.
+   (Merged into the EIP on 2026-12-22, EIPs#13000.)
 
 No change is recommended for `HASCLAIM` or ERC-1271.
 

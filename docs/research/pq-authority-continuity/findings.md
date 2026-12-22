@@ -22,6 +22,9 @@ Environment unless stated: EELS `devnets/hegota/0` `f3ca78c8` (unmodified), repl
 | F13 | Confidential recovery is not possible with EIP-8209 as written; it is with two changes (proof frames in reveals; commitment over all frames) | [REPRO] | Protocol (draft) |
 | F14 | Post-quantum cost is dominated by **proof bytes** (≈ 85% of a 389,664-gas transfer on devnet-0), not by verification (21,300) | [MEAS] | Economics |
 
+**Update to F13 and H8, 2026-12-22.** EIP-8209 now has both changes (EIPs#13000); it is still an unscheduled Draft. See
+[confidential-recovery.md](confidential-recovery.md) §4.
+
 Formal model (bounded): every safety property of the brief holds under the study's design; each safeguard was
 shown necessary by a configuration that removes it and reaches a violation; with the thief-consent finding, 11 violations, every one expected.
 
@@ -62,7 +65,7 @@ records consent or trust keyed by address inherits it across key changes, honest
 5. **Can an account recover without holding ETH?** Yes, with a sponsor that sends the rotation [MEAS]; not without
    one [MODEL].
 6. **Can recovery remain confidential until transaction ordering?** Not with current EIP-8209; yes until inclusion
-   with two changes [REPRO]. Ordering after inclusion was not tested.
+   with two changes [REPRO], merged into the EIP on 2026-12-22. Ordering after inclusion was not tested.
 7. **Can an agent preserve its ENS identity through migration?** Yes; ENS is untouched [MEAS]. ENS lifecycle events
    (expiry, re-registration) are independent of the key and were modelled, not tested on ENS.
 8. **Does previously recorded coordination consent survive rotation?** Yes, in ERC-8001 it always does [MEAS].
@@ -86,7 +89,7 @@ records consent or trust keyed by address inherits it across key changes, honest
 16. **Which findings generalise beyond autonomous agents?** All protocol and asset findings (F1–F7, F13, F14), and the
     rule that address-keyed records survive any key change, including a thief's.
 17. **Which protocol changes, if any, are justified by the evidence?** Scheduling EIP-8151 with EIP-8141's set-delegate
-    (G2); the two EIP-8209 changes if confidential recovery is wanted (G4); a status clarification for EIP-7851 (G1).
+    (G2); the two EIP-8209 changes if confidential recovery is wanted (G4, merged 2026-12-22); a status clarification for EIP-7851 (G1).
     No change is justified for `HASCLAIM` or ERC-1271.
 18. **What remains unresolved before production deployment?** Measurement at the current EIP-8141 revision; a third
     client; public-mempool admission of sponsored migration; ENS lifecycle on real ENS; recovery-key replacement and

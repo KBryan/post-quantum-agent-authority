@@ -56,7 +56,7 @@ Status on 2026-12-20. "Done" means executed with recorded output, not proven in 
 |---|---|---|
 | EIP-8151 in Hegotá | CFI, not SFI | H3 in full; legacy ecrecover retirement |
 | EIP-8141 c1f411a6 client implementations | EELS devnet-0 implements an older revision; no client at c1f411a6 with set-delegate | Exact current-revision measurement |
-| EIP-8209 | Draft, not in EIP-8081, no client | H8 |
+| EIP-8209 | Draft, not in EIP-8081, no client. 2026-12-22: both needed changes merged (EIPs#13000) | H8 |
 | Public frame mempool rules | Draft (EIPs#12991); geth fork restricts public frames to self-payment | H4 mempool part |
 | Mainnet ENS fork (`MAINNET_RPC_URL`) | Not available here | 8107-E lifecycle |
 | Nethermind build with devnet-0 rules | Not available as a fixture runner | Third client |
