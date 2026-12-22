@@ -6,6 +6,7 @@ from eth_abi import encode
 from chain.world import Key
 from run_verifier import load, run
 from verifier import core, predicates as P
+from verifier.authority import completeness
 from verifier.core import hx, k256
 from verifier.evidence import Evidence, T, b32, pad
 
@@ -335,7 +336,10 @@ def test_b_history_missing_at_the_front():
     assert (run(d)[0]["completeness"], run(d)[0]["executed"]) == ("unknown", "unknown")
     d["evidence"]["deployed"] = {k: at + 1 for k in d["evidence"]["deployed"]}   # even if the contracts were that young
     d["evidence"]["coverage"] = dict(d["evidence"]["deployed"])
+    d["evidence"]["blocks"][0]["timestamp"] = d["claim"]["window"][1] - 10       # evidence that starts inside the day
     assert (run(d)[0]["completeness"], run(d)[0]["executed"]) == ("unknown", "unknown")
+    ev, w = Evidence(d["evidence"]), {d["claim"]["action"]["from"]}
+    assert completeness(ev, True, w, w, w, set(d["claim"]["tokens"]), "2026-12-10", [])[0] == "unknown"
     d = load("A01")
     last = max(b["number"] for b in d["evidence"]["blocks"] for t in b["transactions"] for l in t["logs"] if l["topics"][0] == T["trust"])
     d["evidence"]["blocks"] = [b for b in d["evidence"]["blocks"] if b["number"] > last]
