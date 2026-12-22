@@ -1,0 +1,331 @@
+[
+ {
+  "file": "check.py",
+  "from": "address_word(p) for p in i[\"participants\"]",
+  "to": "raw(p) for p in i[\"participants\"]",
+  "killed": true,
+  "by": "vectors"
+ },
+ {
+  "file": "check.py",
+  "from": "return value if value and function(value) == want else None",
+  "to": "return value",
+  "killed": true,
+  "by": "vectors"
+ },
+ {
+  "file": "check.py",
+  "from": "if signed is None:",
+  "to": "if signed is None and False or signed is None and not (signed := []):\n        pass\n    if False:",
+  "killed": true,
+  "by": "vectors"
+ },
+ {
+  "file": "check.py",
+  "from": "if chain != source[\"chain\"]:",
+  "to": "if False:",
+  "killed": true,
+  "by": "vectors"
+ },
+ {
+  "file": "check.py",
+  "from": "tx[\"block\"] > source[\"finalizedBlock\"]",
+  "to": "tx[\"block\"] >= source[\"finalizedBlock\"] + 99",
+  "killed": true,
+  "by": "vectors"
+ },
+ {
+  "file": "check.py",
+  "from": "if tx[\"status\"] != 1:",
+  "to": "if False:",
+  "killed": true,
+  "by": "vectors"
+ },
+ {
+  "file": "check.py",
+  "from": "- seconds(day + \"T00:00:00Z\") < 86400:\n        return refuted",
+  "to": "- seconds(day + \"T00:00:00Z\") <= 86400:\n        return refuted",
+  "killed": true,
+  "by": "vectors"
+ },
+ {
+  "file": "check.py",
+  "from": "(l[\"address\"], l[\"topics\"][1]) == (coordinator, ih) for l",
+  "to": "l[\"topics\"][1] == ih for l",
+  "killed": true,
+  "by": "vectors"
+ },
+ {
+  "file": "check.py",
+  "from": "(l[\"address\"], l[\"topics\"][1]) == (coordinator, ih) for l",
+  "to": "l[\"address\"] == coordinator for l",
+  "killed": true,
+  "by": "vectors"
+ },
+ {
+  "file": "check.py",
+  "from": "and int(l[\"data\"][2:66], 16) == 1]",
+  "to": "]",
+  "killed": true,
+  "by": "vectors"
+ },
+ {
+  "file": "check.py",
+  "from": "if not set(signed) & set(intent[\"participants\"]):",
+  "to": "if False:",
+  "killed": true,
+  "by": "vectors"
+ },
+ {
+  "file": "check.py",
+  "from": "tx[\"blockTimestamp\"] >= int(intent[\"expiry\"])",
+  "to": "tx[\"blockTimestamp\"] > int(intent[\"expiry\"])",
+  "killed": true,
+  "by": "vectors"
+ },
+ {
+  "file": "check.py",
+  "from": "and l[\"address\"] == coordinator\n",
+  "to": "\n",
+  "killed": true,
+  "by": "vectors"
+ },
+ {
+  "file": "check.py",
+  "from": "l[\"logIndex\"]) < here}",
+  "to": "l[\"logIndex\"]) != here}",
+  "killed": true,
+  "by": "vectors"
+ },
+ {
+  "file": "check.py",
+  "from": "if not set(intent[\"participants\"]) <= accepted:",
+  "to": "if not set(intent[\"participants\"]) & accepted:",
+  "killed": true,
+  "by": "vectors"
+ },
+ {
+  "file": "check.py",
+  "from": "\"proposer\" if intent[\"agentId\"] in signed else \"participant\"",
+  "to": "\"proposer\"",
+  "killed": true,
+  "by": "vectors"
+ },
+ {
+  "file": "check.py",
+  "from": "or not any(d[64:])",
+  "to": "",
+  "killed": true,
+  "by": "vectors"
+ },
+ {
+  "file": "check.py",
+  "from": "len(d) != 96 or",
+  "to": "",
+  "killed": true,
+  "by": "vectors"
+ },
+ {
+  "file": "check.py",
+  "from": "any(d[:12]) or ",
+  "to": "",
+  "killed": true,
+  "by": "vectors"
+ },
+ {
+  "file": "check.py",
+  "from": "None not in runs and runs.count(terms) == seen",
+  "to": "None not in runs",
+  "killed": true,
+  "by": "vectors"
+ },
+ {
+  "file": "check.py",
+  "from": "None not in runs and runs.count(terms) == seen",
+  "to": "runs.count(terms) == seen",
+  "killed": true,
+  "by": "vectors"
+ },
+ {
+  "file": "check.py",
+  "from": "if entry in first else {}",
+  "to": "if False else {}",
+  "killed": true,
+  "by": "vectors"
+ },
+ {
+  "file": "check.py",
+  "from": ") == terms for l in tx[\"logs\"]",
+  "to": ")[1:] == terms[1:] for l in tx[\"logs\"]",
+  "killed": true,
+  "by": "vectors"
+ },
+ {
+  "file": "check.py",
+  "from": "(f[\"coordinationType\"], f[\"version\"]) == (payload[\"coordinationType\"], payload[\"version\"])",
+  "to": "True",
+  "killed": true,
+  "by": "vectors"
+ },
+ {
+  "file": "check.mjs",
+  "from": "i.participants.map(addr)",
+  "to": "i.participants.map((a) => bytes(a))",
+  "killed": true,
+  "by": "vectors"
+ },
+ {
+  "file": "check.mjs",
+  "from": "value && hash(value) === want ? value : null",
+  "to": "value",
+  "killed": true,
+  "by": "vectors"
+ },
+ {
+  "file": "check.mjs",
+  "from": "if (signed === null) return unknown('no_signed_wallet_set');",
+  "to": "signed ??= [];",
+  "killed": true,
+  "by": "vectors"
+ },
+ {
+  "file": "check.mjs",
+  "from": "e.chain !== source.chain",
+  "to": "false",
+  "killed": true,
+  "by": "vectors"
+ },
+ {
+  "file": "check.mjs",
+  "from": "tx.block > source.finalizedBlock",
+  "to": "false",
+  "killed": true,
+  "by": "vectors"
+ },
+ {
+  "file": "check.mjs",
+  "from": "tx.status !== 1",
+  "to": "false",
+  "killed": true,
+  "by": "vectors"
+ },
+ {
+  "file": "check.mjs",
+  "from": ".slice(0, 10) !== day",
+  "to": ".slice(0, 7) !== day.slice(0, 7)",
+  "killed": true,
+  "by": "vectors"
+ },
+ {
+  "file": "check.mjs",
+  "from": "x.coordinator === e.coordinator && x.intent === e.intent",
+  "to": "x.intent === e.intent",
+  "killed": true,
+  "by": "vectors"
+ },
+ {
+  "file": "check.mjs",
+  "from": "x.coordinator === e.coordinator && x.intent === e.intent",
+  "to": "x.coordinator === e.coordinator",
+  "killed": true,
+  "by": "vectors"
+ },
+ {
+  "file": "check.mjs",
+  "from": "runs.filter((x) => x.ok)",
+  "to": "runs",
+  "killed": true,
+  "by": "vectors"
+ },
+ {
+  "file": "check.mjs",
+  "from": "!intent.participants.some((p) => signed.includes(p))",
+  "to": "false",
+  "killed": true,
+  "by": "vectors"
+ },
+ {
+  "file": "check.mjs",
+  "from": "BigInt(tx.blockTimestamp) >= BigInt(intent.expiry)",
+  "to": "BigInt(tx.blockTimestamp) > BigInt(intent.expiry)",
+  "killed": true,
+  "by": "vectors"
+ },
+ {
+  "file": "check.mjs",
+  "from": "l.address === e.coordinator && l.topics.length",
+  "to": "l.topics.length",
+  "killed": true,
+  "by": "vectors"
+ },
+ {
+  "file": "check.mjs",
+  "from": "l.logIndex - done.logIndex) < 0",
+  "to": "l.logIndex - done.logIndex) !== 0",
+  "killed": true,
+  "by": "vectors"
+ },
+ {
+  "file": "check.mjs",
+  "from": "!intent.participants.every(",
+  "to": "!intent.participants.some(",
+  "killed": true,
+  "by": "vectors"
+ },
+ {
+  "file": "check.mjs",
+  "from": "signed.includes(intent.agentId) ? 'proposer' : 'participant'",
+  "to": "'proposer'",
+  "killed": true,
+  "by": "vectors"
+ },
+ {
+  "file": "check.mjs",
+  "from": "|| BigInt('0x' + m[3]) === 0n",
+  "to": "",
+  "killed": true,
+  "by": "vectors"
+ },
+ {
+  "file": "check.mjs",
+  "from": "clear ? ",
+  "to": "true ? ",
+  "killed": true,
+  "by": "vectors"
+ },
+ {
+  "file": "check.mjs",
+  "from": "all.every(Boolean) && ",
+  "to": "",
+  "killed": true,
+  "by": "vectors"
+ },
+ {
+  "file": "check.mjs",
+  "from": "(m[3].length === 66) === (m[6] !== '')",
+  "to": "false",
+  "killed": true,
+  "by": "vectors"
+ },
+ {
+  "file": "check.mjs",
+  "from": "|| at < start || at >= start + DAY",
+  "to": "",
+  "killed": true,
+  "by": "vectors"
+ },
+ {
+  "file": "check.mjs",
+  "from": "x.coordinationType === p.coordinationType && x.version === p.version",
+  "to": "true",
+  "killed": true,
+  "by": "vectors"
+ },
+ {
+  "file": "check.mjs",
+  "from": "...(first !== undefined && { sameAs: first })",
+  "to": "",
+  "killed": true,
+  "by": "vectors"
+ }
+]

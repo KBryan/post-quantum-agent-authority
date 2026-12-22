@@ -18,19 +18,21 @@ show() { local r; r=$(cat "$L/$1.rc"); say "$r" "$1: $(tail -1 "$L/$1.log")"; [ 
 part fetch "$P" fetch.py; show fetch
 command -v anvil >/dev/null || { say SKIPPED "everything on chain evidence: anvil is not installed"; exit 2; }
 # The expected results must be the committed ones: they were written before the verifier.
+part coordination-vectors bash -c "PYTHONPATH=. '$P' vectors/gen_coordination.py >/dev/null && git diff --exit-code --stat -- coordinations/coordination-vectors.json && echo unchanged"; show coordination-vectors
 part expected bash -c "'$P' vectors/gen_expected.py >/dev/null && git diff --exit-code --stat -- vectors/expected.json && echo unchanged"; show expected
 part fixtures "$P" chain/scenarios.py evidence/chain; show fixtures
 part verdicts "$P" run_verifier.py; show verdicts
 part tests "$P" -m pytest -q -p no:cacheprovider tests & part ablation "$P" ablate.py & part sdk node compare_sdk.mjs &
+part coordination-py "$P" -B coordinations/check.py & part coordination-js node coordinations/check.mjs &
 part refusals-js bash -c "cd .cache/erc-profiles/erc-8547/refusals && node check.mjs" &
 part refusals-py bash -c "cd .cache/erc-profiles/erc-8547/refusals && '$P' -B check.py" &
 wait
-for n in tests ablation sdk refusals-js refusals-py; do show $n; done
+for n in tests ablation sdk refusals-js refusals-py coordination-py coordination-js; do show $n; done
 "$P" report.py
 JAR=${TLA2TOOLS:-../../tla/tla2tools.jar}
-part mutants "$P" mutate.py &
+part mutants "$P" mutate.py & part coordination-mutants "$P" mutate_coordination.py &
 if [ -f "$JAR" ]; then part model "$P" formal/run.py --jar "$JAR" & fi
-wait; show mutants
+wait; show mutants; show coordination-mutants
 if [ -f "$JAR" ]; then show model; else say SKIPPED "model: no tla2tools.jar (set TLA2TOOLS)"; skip=1; fi
 say NOTE "D04 and D05 run in EELS with frame/continuity/run.sh; evidence/eels.json records the last run"
 [ $fail = 0 ] || exit 1; [ $skip = 0 ] || exit 2
