@@ -1,0 +1,8 @@
+BAD transfer, operational key 1 | A 0x1 352744 0x18 | B None | frames A/B True False
+BAD rotation to key 2, signed by the recovery key, sent and paid by a sponsor | A 0x1 375064 0x19 | B None | frames A/B True False
+skip (not included): transfer, old key 1
+BAD transfer, new key 2 | A 0x1 352744 0x1a | B None | frames A/B True False
+BAD account storage False
+BAD block 26 hash 0x4429ef780bac4f85 0xb062b5170aa949c3
+clients: Nethermind/v2.4.0-preview+02db62f0-fit/linux-arm64/dotnet11.0.1 | Nimbus/v0.4.5-63429cba/linux-arm64/Nim-2.4.4
+DISAGREE
