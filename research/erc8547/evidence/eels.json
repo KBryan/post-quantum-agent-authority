@@ -1,0 +1,29 @@
+{
+ "harness": "frame/continuity/run.sh (existing), EELS devnets/hegota/0, unmodified",
+ "rerun": "2026-12-21",
+ "summary": {
+  "eels_commit": "f3ca78c8393dc172aa26a4bce905dd209c48f240",
+  "fork": "Bogota (devnets/hegota/0)",
+  "tests": 23,
+  "expectations": 174,
+  "expectations_pass": 174,
+  "fill": "46 passed in 11.43s"
+ },
+ "note": "This run also filled the engine fixture format, which extract.py does not read; its manifest files were left out. Compared with frame/results/continuity: expectations.json, blocks.json, costs.csv and lastblockhash.json are byte-identical; summary.json differs only in the fill line.",
+ "fixtures": {
+  "D04": {
+   "test": "test_sponsored_zero_eth_recovery",
+   "shows": [
+    "an account with a zero balance rotates its key in a sponsor-sent frame transaction",
+    "an ERC-8001 acceptance signed by the thief before recovery is still recorded after it, and the intent then executes"
+   ]
+  },
+  "D05": {
+   "test": "test_trust_gated_workflow",
+   "shows": [
+    "proof-frame acceptances and executions through an ERC-8107 gate succeed after rotation and recovery",
+    "the gate rejects revoked and expired trust and a changed address record; it admits a reassigned name"
+   ]
+  }
+ }
+}

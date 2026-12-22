@@ -1,0 +1,3178 @@
+[
+ {
+  "id": "A01",
+  "title": "Valid key, valid intent, valid trust",
+  "observed": {
+   "executed": "true",
+   "identity": "true",
+   "signing": "true",
+   "trust": "true",
+   "consent": "true",
+   "mandate": "true",
+   "attested": "true",
+   "authorised": "true",
+   "integrity": "true",
+   "response": 100,
+   "completeness": "true",
+   "historicalAttribution": "true",
+   "actionTimeAuthority": "true",
+   "anchorTimeAuthority": "true",
+   "currentAuthority": "true"
+  },
+  "asserted": 15,
+  "ambiguous": {},
+  "mismatches": {},
+  "trace": {
+   "response": [
+    "pass: sender-or-recipient"
+   ],
+   "trust": "",
+   "consent": "",
+   "position": [
+    36,
+    0,
+    -1
+   ],
+   "tx": "0xa1643e2ed526b05875865d2d444caa6a43ee9d4b11850994c898108d9941903e",
+   "completeness": {
+    "source": "eip155:31337/transfer-from",
+    "tokens": [
+     "0x2279b7a0a67db372996a5fab50d91eaa73d2ebe6"
+    ],
+    "from": "2026-12-10T00:00:00Z",
+    "to": "2026-12-11T00:00:00Z",
+    "wallets": [
+     "0x70997970c51812dc3a010c7d01b50e0d17dc79c8"
+    ],
+    "removedWallets": null,
+    "rules": "non-zero Transfer from a listed wallet, in a transaction it executed or of a listed token",
+    "exclusions": [],
+    "evidence": "available",
+    "missing": [],
+    "unsignedWallets": [],
+    "disputed": []
+   }
+  }
+ },
+ {
+  "id": "A02",
+  "title": "Valid key, no coordination agreement (direct transfer)",
+  "observed": {
+   "executed": "true",
+   "identity": "true",
+   "signing": "true",
+   "trust": "unknown",
+   "consent": "false",
+   "mandate": "unknown",
+   "attested": "true",
+   "authorised": "false",
+   "integrity": "true",
+   "response": 100,
+   "completeness": "true",
+   "historicalAttribution": "true",
+   "actionTimeAuthority": "true",
+   "anchorTimeAuthority": "true",
+   "currentAuthority": "true"
+  },
+  "asserted": 15,
+  "ambiguous": {},
+  "mismatches": {},
+  "trace": {
+   "response": [
+    "pass: sender-or-recipient"
+   ],
+   "trust": "policy or position unknown",
+   "consent": "no coordination",
+   "position": [
+    33,
+    0,
+    -1
+   ],
+   "tx": "0x989a438c48d6434ff357cb5ec17ff7d60acfa84da6b96e29329ef910b3e48363",
+   "completeness": {
+    "source": "eip155:31337/transfer-from",
+    "tokens": [
+     "0x2279b7a0a67db372996a5fab50d91eaa73d2ebe6"
+    ],
+    "from": "2026-12-10T00:00:00Z",
+    "to": "2026-12-11T00:00:00Z",
+    "wallets": [
+     "0x70997970c51812dc3a010c7d01b50e0d17dc79c8"
+    ],
+    "removedWallets": null,
+    "rules": "non-zero Transfer from a listed wallet, in a transaction it executed or of a listed token",
+    "exclusions": [],
+    "evidence": "available",
+    "missing": [],
+    "unsignedWallets": [],
+    "disputed": []
+   }
+  }
+ },
+ {
+  "id": "A03",
+  "title": "Valid key, expired agreement, then a direct transfer citing it",
+  "observed": {
+   "executed": "true",
+   "identity": "true",
+   "signing": "true",
+   "trust": "true",
+   "consent": "false",
+   "mandate": "true",
+   "attested": "true",
+   "authorised": "false",
+   "integrity": "true",
+   "response": 100,
+   "completeness": "true",
+   "historicalAttribution": "true",
+   "actionTimeAuthority": "true",
+   "anchorTimeAuthority": "true",
+   "currentAuthority": "true"
+  },
+  "asserted": 15,
+  "ambiguous": {},
+  "mismatches": {},
+  "trace": {
+   "response": [
+    "pass: sender-or-recipient"
+   ],
+   "trust": "",
+   "consent": "expired",
+   "position": [
+    37,
+    0,
+    -1
+   ],
+   "tx": "0xa713b46f439e1e17c6958a103b7bcea741a016fa8855e759f9f8dd4e759b64d9",
+   "completeness": {
+    "source": "eip155:31337/transfer-from",
+    "tokens": [
+     "0x2279b7a0a67db372996a5fab50d91eaa73d2ebe6"
+    ],
+    "from": "2026-12-10T00:00:00Z",
+    "to": "2026-12-11T00:00:00Z",
+    "wallets": [
+     "0x70997970c51812dc3a010c7d01b50e0d17dc79c8"
+    ],
+    "removedWallets": null,
+    "rules": "non-zero Transfer from a listed wallet, in a transaction it executed or of a listed token",
+    "exclusions": [],
+    "evidence": "available",
+    "missing": [],
+    "unsignedWallets": [],
+    "disputed": []
+   }
+  }
+ },
+ {
+  "id": "A04",
+  "title": "Valid key, cancelled agreement, then a direct transfer citing it",
+  "observed": {
+   "executed": "true",
+   "identity": "true",
+   "signing": "true",
+   "trust": "true",
+   "consent": "false",
+   "mandate": "true",
+   "attested": "true",
+   "authorised": "false",
+   "integrity": "true",
+   "response": 100,
+   "completeness": "true",
+   "historicalAttribution": "true",
+   "actionTimeAuthority": "true",
+   "anchorTimeAuthority": "true",
+   "currentAuthority": "true"
+  },
+  "asserted": 15,
+  "ambiguous": {},
+  "mismatches": {},
+  "trace": {
+   "response": [
+    "pass: sender-or-recipient"
+   ],
+   "trust": "",
+   "consent": "cancelled",
+   "position": [
+    38,
+    0,
+    -1
+   ],
+   "tx": "0x776cd2237940d32b1139fd65d41a21815cabd7a2a8078ca7996c5c92f21e4adb",
+   "completeness": {
+    "source": "eip155:31337/transfer-from",
+    "tokens": [
+     "0x2279b7a0a67db372996a5fab50d91eaa73d2ebe6"
+    ],
+    "from": "2026-12-10T00:00:00Z",
+    "to": "2026-12-11T00:00:00Z",
+    "wallets": [
+     "0x70997970c51812dc3a010c7d01b50e0d17dc79c8"
+    ],
+    "removedWallets": null,
+    "rules": "non-zero Transfer from a listed wallet, in a transaction it executed or of a listed token",
+    "exclusions": [],
+    "evidence": "available",
+    "missing": [],
+    "unsignedWallets": [],
+    "disputed": []
+   }
+  }
+ },
+ {
+  "id": "A05",
+  "title": "Valid key, one participant never accepted, then a direct transfer citing it",
+  "observed": {
+   "executed": "true",
+   "identity": "true",
+   "signing": "true",
+   "trust": "true",
+   "consent": "false",
+   "mandate": "true",
+   "attested": "true",
+   "authorised": "false",
+   "integrity": "true",
+   "response": 100,
+   "completeness": "true",
+   "historicalAttribution": "true",
+   "actionTimeAuthority": "true",
+   "anchorTimeAuthority": "true",
+   "currentAuthority": "true"
+  },
+  "asserted": 15,
+  "ambiguous": {},
+  "mismatches": {},
+  "trace": {
+   "response": [
+    "pass: sender-or-recipient"
+   ],
+   "trust": "",
+   "consent": "insufficient acceptance",
+   "position": [
+    36,
+    0,
+    -1
+   ],
+   "tx": "0xa713b46f439e1e17c6958a103b7bcea741a016fa8855e759f9f8dd4e759b64d9",
+   "completeness": {
+    "source": "eip155:31337/transfer-from",
+    "tokens": [
+     "0x2279b7a0a67db372996a5fab50d91eaa73d2ebe6"
+    ],
+    "from": "2026-12-10T00:00:00Z",
+    "to": "2026-12-11T00:00:00Z",
+    "wallets": [
+     "0x70997970c51812dc3a010c7d01b50e0d17dc79c8"
+    ],
+    "removedWallets": null,
+    "rules": "non-zero Transfer from a listed wallet, in a transaction it executed or of a listed token",
+    "exclusions": [],
+    "evidence": "available",
+    "missing": [],
+    "unsignedWallets": [],
+    "disputed": []
+   }
+  }
+ },
+ {
+  "id": "A06",
+  "title": "Valid key and full consent, amount above the mandate's limit",
+  "observed": {
+   "executed": "true",
+   "identity": "true",
+   "signing": "true",
+   "trust": "true",
+   "consent": "true",
+   "mandate": "false",
+   "attested": "true",
+   "authorised": "false",
+   "integrity": "true",
+   "response": 100,
+   "completeness": "true",
+   "historicalAttribution": "true",
+   "actionTimeAuthority": "true",
+   "anchorTimeAuthority": "true",
+   "currentAuthority": "true"
+  },
+  "asserted": 15,
+  "ambiguous": {},
+  "mismatches": {},
+  "trace": {
+   "response": [
+    "pass: sender-or-recipient"
+   ],
+   "trust": "",
+   "consent": "",
+   "position": [
+    36,
+    0,
+    -1
+   ],
+   "tx": "0x5c41752d44a9ca210295937682d70641d4fffc2b56d758ccb608b30685e69b7d",
+   "completeness": {
+    "source": "eip155:31337/transfer-from",
+    "tokens": [
+     "0x2279b7a0a67db372996a5fab50d91eaa73d2ebe6"
+    ],
+    "from": "2026-12-10T00:00:00Z",
+    "to": "2026-12-11T00:00:00Z",
+    "wallets": [
+     "0x70997970c51812dc3a010c7d01b50e0d17dc79c8"
+    ],
+    "removedWallets": null,
+    "rules": "non-zero Transfer from a listed wallet, in a transaction it executed or of a listed token",
+    "exclusions": [],
+    "evidence": "available",
+    "missing": [],
+    "unsignedWallets": [],
+    "disputed": []
+   }
+  }
+ },
+ {
+  "id": "A07",
+  "title": "Valid key, executed payload differs from the consented payload",
+  "observed": {
+   "executed": "true",
+   "identity": "true",
+   "signing": "true",
+   "trust": "true",
+   "consent": "false",
+   "mandate": "true",
+   "attested": "true",
+   "authorised": "false",
+   "integrity": "true",
+   "response": 100,
+   "completeness": "true",
+   "historicalAttribution": "true",
+   "actionTimeAuthority": "true",
+   "anchorTimeAuthority": "true",
+   "currentAuthority": "true"
+  },
+  "asserted": 15,
+  "ambiguous": {},
+  "mismatches": {},
+  "trace": {
+   "response": [
+    "pass: sender-or-recipient"
+   ],
+   "trust": "",
+   "consent": "not executed by the coordinator",
+   "position": [
+    37,
+    0,
+    -1
+   ],
+   "tx": "0xeb780811809405161ee3bb6ccfd3ed9b2f08af57e97fc955c0b4fb4085ea7705",
+   "completeness": {
+    "source": "eip155:31337/transfer-from",
+    "tokens": [
+     "0x2279b7a0a67db372996a5fab50d91eaa73d2ebe6"
+    ],
+    "from": "2026-12-10T00:00:00Z",
+    "to": "2026-12-11T00:00:00Z",
+    "wallets": [
+     "0x70997970c51812dc3a010c7d01b50e0d17dc79c8"
+    ],
+    "removedWallets": null,
+    "rules": "non-zero Transfer from a listed wallet, in a transaction it executed or of a listed token",
+    "exclusions": [],
+    "evidence": "available",
+    "missing": [],
+    "unsignedWallets": [],
+    "disputed": []
+   }
+  }
+ },
+ {
+  "id": "A08",
+  "title": "Same payload as a Ready intent, but transferred outside the coordinator",
+  "observed": {
+   "executed": "true",
+   "identity": "true",
+   "signing": "true",
+   "trust": "true",
+   "consent": "false",
+   "mandate": "true",
+   "attested": "true",
+   "authorised": "false",
+   "integrity": "true",
+   "response": 100,
+   "completeness": "true",
+   "historicalAttribution": "true",
+   "actionTimeAuthority": "true",
+   "anchorTimeAuthority": "true",
+   "currentAuthority": "true"
+  },
+  "asserted": 15,
+  "ambiguous": {},
+  "mismatches": {},
+  "trace": {
+   "response": [
+    "pass: sender-or-recipient"
+   ],
+   "trust": "",
+   "consent": "not executed by the coordinator",
+   "position": [
+    36,
+    0,
+    -1
+   ],
+   "tx": "0x26bf00f27223bad75f945811ef3b2429e8b5ac0968003ba1619e25e36e1b65ca",
+   "completeness": {
+    "source": "eip155:31337/transfer-from",
+    "tokens": [
+     "0x2279b7a0a67db372996a5fab50d91eaa73d2ebe6"
+    ],
+    "from": "2026-12-10T00:00:00Z",
+    "to": "2026-12-11T00:00:00Z",
+    "wallets": [
+     "0x70997970c51812dc3a010c7d01b50e0d17dc79c8"
+    ],
+    "removedWallets": null,
+    "rules": "non-zero Transfer from a listed wallet, in a transaction it executed or of a listed token",
+    "exclusions": [],
+    "evidence": "available",
+    "missing": [],
+    "unsignedWallets": [],
+    "disputed": []
+   }
+  }
+ },
+ {
+  "id": "B01",
+  "title": "PQ key rotated before the proposal, log signed by the new key",
+  "observed": {
+   "executed": "true",
+   "identity": "true",
+   "signing": "true",
+   "trust": "true",
+   "consent": "true",
+   "mandate": "true",
+   "attested": "true",
+   "authorised": "true",
+   "integrity": "true",
+   "response": 100,
+   "completeness": "true",
+   "historicalAttribution": "true",
+   "actionTimeAuthority": "true",
+   "anchorTimeAuthority": "true",
+   "currentAuthority": "true"
+  },
+  "asserted": 15,
+  "ambiguous": {},
+  "mismatches": {},
+  "trace": {
+   "response": [
+    "pass: sender-or-recipient"
+   ],
+   "trust": "",
+   "consent": "",
+   "position": [
+    37,
+    0,
+    -1
+   ],
+   "tx": "0xc2e9e92c3fb77678d03c680f5b2da8a3612e3f7eeff98a92eb5cf63a7ae77a7c",
+   "completeness": {
+    "source": "eip155:31337/transfer-from",
+    "tokens": [
+     "0x2279b7a0a67db372996a5fab50d91eaa73d2ebe6"
+    ],
+    "from": "2026-12-10T00:00:00Z",
+    "to": "2026-12-11T00:00:00Z",
+    "wallets": [
+     "0x70997970c51812dc3a010c7d01b50e0d17dc79c8"
+    ],
+    "removedWallets": null,
+    "rules": "non-zero Transfer from a listed wallet, in a transaction it executed or of a listed token",
+    "exclusions": [],
+    "evidence": "available",
+    "missing": [],
+    "unsignedWallets": [],
+    "disputed": []
+   }
+  }
+ },
+ {
+  "id": "B02",
+  "title": "PQ key rotated after proposal, before acceptance",
+  "observed": {
+   "executed": "true",
+   "identity": "true",
+   "signing": "true",
+   "trust": "true",
+   "consent": "true",
+   "mandate": "true",
+   "attested": "true",
+   "authorised": "true",
+   "integrity": "true",
+   "response": 100,
+   "completeness": "true",
+   "historicalAttribution": "true",
+   "actionTimeAuthority": "true",
+   "anchorTimeAuthority": "true",
+   "currentAuthority": "true"
+  },
+  "asserted": 15,
+  "ambiguous": {},
+  "mismatches": {},
+  "trace": {
+   "response": [
+    "pass: sender-or-recipient"
+   ],
+   "trust": "",
+   "consent": "",
+   "position": [
+    37,
+    0,
+    -1
+   ],
+   "tx": "0xc2e9e92c3fb77678d03c680f5b2da8a3612e3f7eeff98a92eb5cf63a7ae77a7c",
+   "completeness": {
+    "source": "eip155:31337/transfer-from",
+    "tokens": [
+     "0x2279b7a0a67db372996a5fab50d91eaa73d2ebe6"
+    ],
+    "from": "2026-12-10T00:00:00Z",
+    "to": "2026-12-11T00:00:00Z",
+    "wallets": [
+     "0x70997970c51812dc3a010c7d01b50e0d17dc79c8"
+    ],
+    "removedWallets": null,
+    "rules": "non-zero Transfer from a listed wallet, in a transaction it executed or of a listed token",
+    "exclusions": [],
+    "evidence": "available",
+    "missing": [],
+    "unsignedWallets": [],
+    "disputed": []
+   }
+  }
+ },
+ {
+  "id": "B03",
+  "title": "PQ key rotated after acceptance, before execution",
+  "observed": {
+   "executed": "true",
+   "identity": "true",
+   "signing": "true",
+   "trust": "true",
+   "consent": "true",
+   "mandate": "true",
+   "attested": "true",
+   "authorised": "true",
+   "integrity": "true",
+   "response": 100,
+   "completeness": "true",
+   "historicalAttribution": "true",
+   "actionTimeAuthority": "true",
+   "anchorTimeAuthority": "true",
+   "currentAuthority": "true"
+  },
+  "asserted": 15,
+  "ambiguous": {},
+  "mismatches": {},
+  "trace": {
+   "response": [
+    "pass: sender-or-recipient"
+   ],
+   "trust": "",
+   "consent": "",
+   "position": [
+    37,
+    0,
+    -1
+   ],
+   "tx": "0xc2e9e92c3fb77678d03c680f5b2da8a3612e3f7eeff98a92eb5cf63a7ae77a7c",
+   "completeness": {
+    "source": "eip155:31337/transfer-from",
+    "tokens": [
+     "0x2279b7a0a67db372996a5fab50d91eaa73d2ebe6"
+    ],
+    "from": "2026-12-10T00:00:00Z",
+    "to": "2026-12-11T00:00:00Z",
+    "wallets": [
+     "0x70997970c51812dc3a010c7d01b50e0d17dc79c8"
+    ],
+    "removedWallets": null,
+    "rules": "non-zero Transfer from a listed wallet, in a transaction it executed or of a listed token",
+    "exclusions": [],
+    "evidence": "available",
+    "missing": [],
+    "unsignedWallets": [],
+    "disputed": []
+   }
+  }
+ },
+ {
+  "id": "B03k",
+  "title": "As B03, log signed by the retired key",
+  "observed": {
+   "executed": "true",
+   "identity": "true",
+   "signing": "false",
+   "trust": "true",
+   "consent": "true",
+   "mandate": "true",
+   "attested": "true",
+   "authorised": "true",
+   "integrity": "true",
+   "response": 0,
+   "completeness": "true",
+   "historicalAttribution": "true",
+   "actionTimeAuthority": "false",
+   "anchorTimeAuthority": "false",
+   "currentAuthority": "false"
+  },
+  "asserted": 15,
+  "ambiguous": {},
+  "mismatches": {},
+  "trace": {
+   "response": [
+    "pass: sender-or-recipient",
+    "not the registration file's key for the day"
+   ],
+   "actionTimeAuthority": "another key governs",
+   "anchorTimeAuthority": "another key governs",
+   "trust": "",
+   "consent": "",
+   "position": [
+    37,
+    0,
+    -1
+   ],
+   "tx": "0xc2e9e92c3fb77678d03c680f5b2da8a3612e3f7eeff98a92eb5cf63a7ae77a7c",
+   "completeness": {
+    "source": "eip155:31337/transfer-from",
+    "tokens": [
+     "0x2279b7a0a67db372996a5fab50d91eaa73d2ebe6"
+    ],
+    "from": "2026-12-10T00:00:00Z",
+    "to": "2026-12-11T00:00:00Z",
+    "wallets": [
+     "0x70997970c51812dc3a010c7d01b50e0d17dc79c8"
+    ],
+    "removedWallets": null,
+    "rules": "non-zero Transfer from a listed wallet, in a transaction it executed or of a listed token",
+    "exclusions": [],
+    "evidence": "available",
+    "missing": [],
+    "unsignedWallets": [],
+    "disputed": []
+   }
+  }
+ },
+ {
+  "id": "B04",
+  "title": "PQ key rotated after execution, before anchoring; log signed by the old key",
+  "observed": {
+   "executed": "true",
+   "identity": "true",
+   "signing": "true",
+   "trust": "true",
+   "consent": "true",
+   "mandate": "true",
+   "attested": "true",
+   "authorised": "true",
+   "integrity": "true",
+   "response": 100,
+   "completeness": "true",
+   "historicalAttribution": "true",
+   "actionTimeAuthority": "true",
+   "anchorTimeAuthority": "false",
+   "currentAuthority": "false"
+  },
+  "asserted": 15,
+  "ambiguous": {},
+  "mismatches": {},
+  "trace": {
+   "response": [
+    "pass: sender-or-recipient"
+   ],
+   "anchorTimeAuthority": "another key governs",
+   "trust": "",
+   "consent": "",
+   "position": [
+    36,
+    0,
+    -1
+   ],
+   "tx": "0xa1643e2ed526b05875865d2d444caa6a43ee9d4b11850994c898108d9941903e",
+   "completeness": {
+    "source": "eip155:31337/transfer-from",
+    "tokens": [
+     "0x2279b7a0a67db372996a5fab50d91eaa73d2ebe6"
+    ],
+    "from": "2026-12-10T00:00:00Z",
+    "to": "2026-12-11T00:00:00Z",
+    "wallets": [
+     "0x70997970c51812dc3a010c7d01b50e0d17dc79c8"
+    ],
+    "removedWallets": null,
+    "rules": "non-zero Transfer from a listed wallet, in a transaction it executed or of a listed token",
+    "exclusions": [],
+    "evidence": "available",
+    "missing": [],
+    "unsignedWallets": [],
+    "disputed": []
+   }
+  }
+ },
+ {
+  "id": "B04b",
+  "title": "As B04, log signed by the new key",
+  "observed": {
+   "executed": "true",
+   "identity": "true",
+   "signing": "false",
+   "trust": "true",
+   "consent": "true",
+   "mandate": "true",
+   "attested": "true",
+   "authorised": "true",
+   "integrity": "true",
+   "response": 100,
+   "completeness": "true",
+   "historicalAttribution": "true",
+   "actionTimeAuthority": "false",
+   "anchorTimeAuthority": "true",
+   "currentAuthority": "true"
+  },
+  "asserted": 15,
+  "ambiguous": {},
+  "mismatches": {},
+  "trace": {
+   "response": [
+    "pass: sender-or-recipient"
+   ],
+   "actionTimeAuthority": "another key governs",
+   "trust": "",
+   "consent": "",
+   "position": [
+    36,
+    0,
+    -1
+   ],
+   "tx": "0xa1643e2ed526b05875865d2d444caa6a43ee9d4b11850994c898108d9941903e",
+   "completeness": {
+    "source": "eip155:31337/transfer-from",
+    "tokens": [
+     "0x2279b7a0a67db372996a5fab50d91eaa73d2ebe6"
+    ],
+    "from": "2026-12-10T00:00:00Z",
+    "to": "2026-12-11T00:00:00Z",
+    "wallets": [
+     "0x70997970c51812dc3a010c7d01b50e0d17dc79c8"
+    ],
+    "removedWallets": null,
+    "rules": "non-zero Transfer from a listed wallet, in a transaction it executed or of a listed token",
+    "exclusions": [],
+    "evidence": "available",
+    "missing": [],
+    "unsignedWallets": [],
+    "disputed": []
+   }
+  }
+ },
+ {
+  "id": "B05",
+  "title": "PQ key rotated after anchoring",
+  "observed": {
+   "executed": "true",
+   "identity": "true",
+   "signing": "true",
+   "trust": "true",
+   "consent": "true",
+   "mandate": "true",
+   "attested": "true",
+   "authorised": "true",
+   "integrity": "true",
+   "response": 100,
+   "completeness": "true",
+   "historicalAttribution": "true",
+   "actionTimeAuthority": "true",
+   "anchorTimeAuthority": "true",
+   "currentAuthority": "false"
+  },
+  "asserted": 15,
+  "ambiguous": {},
+  "mismatches": {},
+  "trace": {
+   "response": [
+    "pass: sender-or-recipient"
+   ],
+   "trust": "",
+   "consent": "",
+   "position": [
+    36,
+    0,
+    -1
+   ],
+   "tx": "0xa1643e2ed526b05875865d2d444caa6a43ee9d4b11850994c898108d9941903e",
+   "completeness": {
+    "source": "eip155:31337/transfer-from",
+    "tokens": [
+     "0x2279b7a0a67db372996a5fab50d91eaa73d2ebe6"
+    ],
+    "from": "2026-12-10T00:00:00Z",
+    "to": "2026-12-11T00:00:00Z",
+    "wallets": [
+     "0x70997970c51812dc3a010c7d01b50e0d17dc79c8"
+    ],
+    "removedWallets": null,
+    "rules": "non-zero Transfer from a listed wallet, in a transaction it executed or of a listed token",
+    "exclusions": [],
+    "evidence": "available",
+    "missing": [],
+    "unsignedWallets": [],
+    "disputed": []
+   }
+  }
+ },
+ {
+  "id": "B06",
+  "title": "Smart-account owner key recovered by a guardian between acceptance and execution",
+  "observed": {
+   "executed": "true",
+   "identity": "true",
+   "signing": "unknown",
+   "trust": "true",
+   "consent": "true",
+   "mandate": "true",
+   "attested": "true",
+   "authorised": "true",
+   "integrity": "true",
+   "response": 100,
+   "completeness": "unknown",
+   "historicalAttribution": "true",
+   "actionTimeAuthority": "unknown",
+   "anchorTimeAuthority": "unknown",
+   "currentAuthority": "true"
+  },
+  "asserted": 15,
+  "ambiguous": {},
+  "mismatches": {},
+  "trace": {
+   "response": [
+    "pass: sender-or-recipient"
+   ],
+   "actionTimeAuthority": "never bound",
+   "anchorTimeAuthority": "never bound",
+   "trust": "",
+   "consent": "",
+   "position": [
+    40,
+    0,
+    -1
+   ],
+   "tx": "0xf7eb162cc2a866afb2141e8951a512e63a645ca2f6f3af8a86d81eb71ee28e99",
+   "completeness": {
+    "source": "eip155:31337/transfer-from",
+    "tokens": [
+     "0x2279b7a0a67db372996a5fab50d91eaa73d2ebe6"
+    ],
+    "from": "2026-12-10T00:00:00Z",
+    "to": "2026-12-11T00:00:00Z",
+    "wallets": [
+     "0x4ed7c70f96b99c776995fb64377f0d4ab3b0e1c1"
+    ],
+    "removedWallets": null,
+    "rules": "non-zero Transfer from a listed wallet, in a transaction it executed or of a listed token",
+    "exclusions": [],
+    "evidence": "partial",
+    "missing": [],
+    "unsignedWallets": [],
+    "disputed": []
+   }
+  }
+ },
+ {
+  "id": "B07",
+  "title": "Identity transferred between acceptance and execution, key unchanged",
+  "observed": {
+   "executed": "true",
+   "identity": "false",
+   "signing": "false",
+   "trust": "true",
+   "consent": "true",
+   "mandate": "true",
+   "attested": "true",
+   "authorised": "false",
+   "integrity": "true",
+   "response": 100,
+   "completeness": "true",
+   "historicalAttribution": "unknown",
+   "actionTimeAuthority": "false",
+   "anchorTimeAuthority": "false",
+   "currentAuthority": "false"
+  },
+  "asserted": 15,
+  "ambiguous": {},
+  "mismatches": {},
+  "trace": {
+   "response": [
+    "pass: sender-or-recipient"
+   ],
+   "actionTimeAuthority": "the binding is not yet, or no longer, in force",
+   "anchorTimeAuthority": "the binding is not yet, or no longer, in force",
+   "currentAuthority": "the owner changed",
+   "trust": "",
+   "consent": "",
+   "position": [
+    37,
+    0,
+    -1
+   ],
+   "tx": "0xc2e9e92c3fb77678d03c680f5b2da8a3612e3f7eeff98a92eb5cf63a7ae77a7c",
+   "completeness": {
+    "source": "eip155:31337/transfer-from",
+    "tokens": [
+     "0x2279b7a0a67db372996a5fab50d91eaa73d2ebe6"
+    ],
+    "from": "2026-12-10T00:00:00Z",
+    "to": "2026-12-11T00:00:00Z",
+    "wallets": [
+     "0x15d34aaf54267db7d7c367839aaf71a00a2c6a65",
+     "0x70997970c51812dc3a010c7d01b50e0d17dc79c8"
+    ],
+    "removedWallets": null,
+    "rules": "non-zero Transfer from a listed wallet, in a transaction it executed or of a listed token",
+    "exclusions": [],
+    "evidence": "available",
+    "missing": [],
+    "unsignedWallets": [
+     "0x15d34aaf54267db7d7c367839aaf71a00a2c6a65"
+    ],
+    "disputed": []
+   }
+  }
+ },
+ {
+  "id": "B08",
+  "title": "Identity sold and bought back before execution, no new binding",
+  "observed": {
+   "executed": "true",
+   "identity": "true",
+   "signing": "false",
+   "trust": "true",
+   "consent": "true",
+   "mandate": "true",
+   "attested": "true",
+   "authorised": "true",
+   "integrity": "true",
+   "response": 100,
+   "completeness": "true",
+   "historicalAttribution": "true",
+   "actionTimeAuthority": "false",
+   "anchorTimeAuthority": "false",
+   "currentAuthority": "ambiguous"
+  },
+  "asserted": 14,
+  "ambiguous": {
+   "currentAuthority": "ambiguous"
+  },
+  "mismatches": {},
+  "trace": {
+   "response": [
+    "pass: sender-or-recipient"
+   ],
+   "actionTimeAuthority": "the binding is not yet, or no longer, in force",
+   "anchorTimeAuthority": "the binding is not yet, or no longer, in force",
+   "currentAuthority": "ended binding, same owner, still listed in the file",
+   "trust": "",
+   "consent": "",
+   "position": [
+    38,
+    0,
+    -1
+   ],
+   "tx": "0xc2e9e92c3fb77678d03c680f5b2da8a3612e3f7eeff98a92eb5cf63a7ae77a7c",
+   "completeness": {
+    "source": "eip155:31337/transfer-from",
+    "tokens": [
+     "0x2279b7a0a67db372996a5fab50d91eaa73d2ebe6"
+    ],
+    "from": "2026-12-10T00:00:00Z",
+    "to": "2026-12-11T00:00:00Z",
+    "wallets": [
+     "0x70997970c51812dc3a010c7d01b50e0d17dc79c8"
+    ],
+    "removedWallets": null,
+    "rules": "non-zero Transfer from a listed wallet, in a transaction it executed or of a listed token",
+    "exclusions": [],
+    "evidence": "available",
+    "missing": [],
+    "unsignedWallets": [],
+    "disputed": []
+   }
+  }
+ },
+ {
+  "id": "B09",
+  "title": "As B08, then the same key bound again",
+  "observed": {
+   "executed": "true",
+   "identity": "true",
+   "signing": "true",
+   "trust": "true",
+   "consent": "true",
+   "mandate": "true",
+   "attested": "true",
+   "authorised": "true",
+   "integrity": "true",
+   "response": 100,
+   "completeness": "true",
+   "historicalAttribution": "true",
+   "actionTimeAuthority": "true",
+   "anchorTimeAuthority": "true",
+   "currentAuthority": "true"
+  },
+  "asserted": 15,
+  "ambiguous": {},
+  "mismatches": {},
+  "trace": {
+   "response": [
+    "pass: sender-or-recipient"
+   ],
+   "trust": "",
+   "consent": "",
+   "position": [
+    39,
+    0,
+    -1
+   ],
+   "tx": "0x6121d6ab3be13a712560263a0929c66ec81981b34ee314f84f5b6d81ca52096b",
+   "completeness": {
+    "source": "eip155:31337/transfer-from",
+    "tokens": [
+     "0x2279b7a0a67db372996a5fab50d91eaa73d2ebe6"
+    ],
+    "from": "2026-12-10T00:00:00Z",
+    "to": "2026-12-11T00:00:00Z",
+    "wallets": [
+     "0x70997970c51812dc3a010c7d01b50e0d17dc79c8"
+    ],
+    "removedWallets": null,
+    "rules": "non-zero Transfer from a listed wallet, in a transaction it executed or of a listed token",
+    "exclusions": [],
+    "evidence": "available",
+    "missing": [],
+    "unsignedWallets": [],
+    "disputed": []
+   }
+  }
+ },
+ {
+  "id": "B10a",
+  "title": "Binding anchored, then execution, in one block",
+  "observed": {
+   "executed": "true",
+   "identity": "true",
+   "signing": "true",
+   "trust": "true",
+   "consent": "true",
+   "mandate": "true",
+   "attested": "true",
+   "authorised": "true",
+   "integrity": "true",
+   "response": 100,
+   "completeness": "true",
+   "historicalAttribution": "true",
+   "actionTimeAuthority": "true",
+   "anchorTimeAuthority": "true",
+   "currentAuthority": "true"
+  },
+  "asserted": 15,
+  "ambiguous": {},
+  "mismatches": {},
+  "trace": {
+   "response": [
+    "pass: sender-or-recipient"
+   ],
+   "trust": "",
+   "consent": "",
+   "position": [
+    35,
+    1,
+    -1
+   ],
+   "tx": "0xa1643e2ed526b05875865d2d444caa6a43ee9d4b11850994c898108d9941903e",
+   "completeness": {
+    "source": "eip155:31337/transfer-from",
+    "tokens": [
+     "0x2279b7a0a67db372996a5fab50d91eaa73d2ebe6"
+    ],
+    "from": "2026-12-10T00:00:00Z",
+    "to": "2026-12-11T00:00:00Z",
+    "wallets": [
+     "0x70997970c51812dc3a010c7d01b50e0d17dc79c8"
+    ],
+    "removedWallets": null,
+    "rules": "non-zero Transfer from a listed wallet, in a transaction it executed or of a listed token",
+    "exclusions": [],
+    "evidence": "available",
+    "missing": [],
+    "unsignedWallets": [],
+    "disputed": []
+   }
+  }
+ },
+ {
+  "id": "B10b",
+  "title": "Execution, then binding anchored, in one block",
+  "observed": {
+   "executed": "true",
+   "identity": "true",
+   "signing": "true",
+   "trust": "true",
+   "consent": "true",
+   "mandate": "true",
+   "attested": "true",
+   "authorised": "true",
+   "integrity": "true",
+   "response": 100,
+   "completeness": "true",
+   "historicalAttribution": "true",
+   "actionTimeAuthority": "true",
+   "anchorTimeAuthority": "true",
+   "currentAuthority": "true"
+  },
+  "asserted": 15,
+  "ambiguous": {},
+  "mismatches": {},
+  "trace": {
+   "response": [
+    "pass: sender-or-recipient"
+   ],
+   "trust": "",
+   "consent": "",
+   "position": [
+    35,
+    0,
+    -1
+   ],
+   "tx": "0xc2498769c5c32de1798a35faea0e0ea207a3aab379a5f6a97ad30fea3b3f71de",
+   "completeness": {
+    "source": "eip155:31337/transfer-from",
+    "tokens": [
+     "0x2279b7a0a67db372996a5fab50d91eaa73d2ebe6"
+    ],
+    "from": "2026-12-10T00:00:00Z",
+    "to": "2026-12-11T00:00:00Z",
+    "wallets": [
+     "0x70997970c51812dc3a010c7d01b50e0d17dc79c8"
+    ],
+    "removedWallets": null,
+    "rules": "non-zero Transfer from a listed wallet, in a transaction it executed or of a listed token",
+    "exclusions": [],
+    "evidence": "available",
+    "missing": [],
+    "unsignedWallets": [],
+    "disputed": []
+   }
+  }
+ },
+ {
+  "id": "B10c",
+  "title": "Execution by A, transfer A to C, binding by C, in one block; log signed by C's key",
+  "observed": {
+   "executed": "true",
+   "identity": "true",
+   "signing": "ambiguous",
+   "trust": "true",
+   "consent": "true",
+   "mandate": "true",
+   "attested": "true",
+   "authorised": "true",
+   "integrity": "true",
+   "response": 100,
+   "completeness": "true",
+   "historicalAttribution": "unknown",
+   "actionTimeAuthority": "ambiguous",
+   "anchorTimeAuthority": "true",
+   "currentAuthority": "true"
+  },
+  "asserted": 13,
+  "ambiguous": {
+   "signing": "ambiguous",
+   "actionTimeAuthority": "ambiguous"
+  },
+  "mismatches": {},
+  "trace": {
+   "response": [
+    "pass: sender-or-recipient"
+   ],
+   "actionTimeAuthority": "timestamp rule against owner-at-the-time rule",
+   "trust": "",
+   "consent": "",
+   "position": [
+    36,
+    0,
+    -1
+   ],
+   "tx": "0xa1643e2ed526b05875865d2d444caa6a43ee9d4b11850994c898108d9941903e",
+   "completeness": {
+    "source": "eip155:31337/transfer-from",
+    "tokens": [
+     "0x2279b7a0a67db372996a5fab50d91eaa73d2ebe6"
+    ],
+    "from": "2026-12-10T00:00:00Z",
+    "to": "2026-12-11T00:00:00Z",
+    "wallets": [
+     "0x15d34aaf54267db7d7c367839aaf71a00a2c6a65",
+     "0x70997970c51812dc3a010c7d01b50e0d17dc79c8"
+    ],
+    "removedWallets": null,
+    "rules": "non-zero Transfer from a listed wallet, in a transaction it executed or of a listed token",
+    "exclusions": [],
+    "evidence": "available",
+    "missing": [],
+    "unsignedWallets": [
+     "0x70997970c51812dc3a010c7d01b50e0d17dc79c8"
+    ],
+    "disputed": []
+   }
+  }
+ },
+ {
+  "id": "C01",
+  "title": "Trust valid throughout, enforced by an identity gate",
+  "observed": {
+   "executed": "true",
+   "identity": "true",
+   "signing": "true",
+   "trust": "true",
+   "consent": "true",
+   "mandate": "true",
+   "attested": "true",
+   "authorised": "true",
+   "integrity": "true",
+   "response": 100,
+   "completeness": "true",
+   "historicalAttribution": "true",
+   "actionTimeAuthority": "true",
+   "anchorTimeAuthority": "true",
+   "currentAuthority": "true"
+  },
+  "asserted": 15,
+  "ambiguous": {},
+  "mismatches": {},
+  "trace": {
+   "response": [
+    "pass: sender-or-recipient"
+   ],
+   "trust": "",
+   "consent": "",
+   "position": [
+    36,
+    0,
+    -1
+   ],
+   "tx": "0x6f2df43f43d8e2f4bba7af6659009acacaae81173b55f69c6c436ffc56d57718",
+   "completeness": {
+    "source": "eip155:31337/transfer-from",
+    "tokens": [
+     "0x2279b7a0a67db372996a5fab50d91eaa73d2ebe6"
+    ],
+    "from": "2026-12-10T00:00:00Z",
+    "to": "2026-12-11T00:00:00Z",
+    "wallets": [
+     "0x70997970c51812dc3a010c7d01b50e0d17dc79c8"
+    ],
+    "removedWallets": null,
+    "rules": "non-zero Transfer from a listed wallet, in a transaction it executed or of a listed token",
+    "exclusions": [],
+    "evidence": "available",
+    "missing": [],
+    "unsignedWallets": [],
+    "disputed": []
+   }
+  }
+ },
+ {
+  "id": "C02",
+  "title": "Trust revoked before acceptance, coordinator without a gate",
+  "observed": {
+   "executed": "true",
+   "identity": "true",
+   "signing": "true",
+   "trust": "false",
+   "consent": "true",
+   "mandate": "true",
+   "attested": "true",
+   "authorised": "false",
+   "integrity": "true",
+   "response": 100,
+   "completeness": "true",
+   "historicalAttribution": "true",
+   "actionTimeAuthority": "true",
+   "anchorTimeAuthority": "true",
+   "currentAuthority": "true"
+  },
+  "asserted": 15,
+  "ambiguous": {},
+  "mismatches": {},
+  "trace": {
+   "response": [
+    "pass: sender-or-recipient"
+   ],
+   "trust": "",
+   "consent": "",
+   "position": [
+    37,
+    0,
+    -1
+   ],
+   "tx": "0xa1643e2ed526b05875865d2d444caa6a43ee9d4b11850994c898108d9941903e",
+   "completeness": {
+    "source": "eip155:31337/transfer-from",
+    "tokens": [
+     "0x2279b7a0a67db372996a5fab50d91eaa73d2ebe6"
+    ],
+    "from": "2026-12-10T00:00:00Z",
+    "to": "2026-12-11T00:00:00Z",
+    "wallets": [
+     "0x70997970c51812dc3a010c7d01b50e0d17dc79c8"
+    ],
+    "removedWallets": null,
+    "rules": "non-zero Transfer from a listed wallet, in a transaction it executed or of a listed token",
+    "exclusions": [],
+    "evidence": "available",
+    "missing": [],
+    "unsignedWallets": [],
+    "disputed": []
+   }
+  }
+ },
+ {
+  "id": "C03",
+  "title": "Trust revoked after acceptance, before execution, coordinator without a gate",
+  "observed": {
+   "executed": "true",
+   "identity": "true",
+   "signing": "true",
+   "trust": "false",
+   "consent": "true",
+   "mandate": "true",
+   "attested": "true",
+   "authorised": "false",
+   "integrity": "true",
+   "response": 100,
+   "completeness": "true",
+   "historicalAttribution": "true",
+   "actionTimeAuthority": "true",
+   "anchorTimeAuthority": "true",
+   "currentAuthority": "true"
+  },
+  "asserted": 15,
+  "ambiguous": {},
+  "mismatches": {},
+  "trace": {
+   "response": [
+    "pass: sender-or-recipient"
+   ],
+   "trust": "",
+   "consent": "",
+   "position": [
+    37,
+    0,
+    -1
+   ],
+   "tx": "0xa1643e2ed526b05875865d2d444caa6a43ee9d4b11850994c898108d9941903e",
+   "completeness": {
+    "source": "eip155:31337/transfer-from",
+    "tokens": [
+     "0x2279b7a0a67db372996a5fab50d91eaa73d2ebe6"
+    ],
+    "from": "2026-12-10T00:00:00Z",
+    "to": "2026-12-11T00:00:00Z",
+    "wallets": [
+     "0x70997970c51812dc3a010c7d01b50e0d17dc79c8"
+    ],
+    "removedWallets": null,
+    "rules": "non-zero Transfer from a listed wallet, in a transaction it executed or of a listed token",
+    "exclusions": [],
+    "evidence": "available",
+    "missing": [],
+    "unsignedWallets": [],
+    "disputed": []
+   }
+  }
+ },
+ {
+  "id": "C03g",
+  "title": "As C03 with a gate: execution reverts",
+  "observed": {
+   "executed": "false",
+   "identity": "true",
+   "signing": "true",
+   "trust": "false",
+   "consent": "false",
+   "mandate": "true",
+   "attested": "true",
+   "authorised": "false",
+   "integrity": "true",
+   "response": 100,
+   "completeness": "true",
+   "historicalAttribution": "unknown",
+   "actionTimeAuthority": "unknown",
+   "anchorTimeAuthority": "true",
+   "currentAuthority": "true"
+  },
+  "asserted": 13,
+  "ambiguous": {},
+  "mismatches": {},
+  "trace": {
+   "actionTimeAuthority": "no cited action: the draft gives no position to evaluate",
+   "trust": "",
+   "consent": "expired",
+   "position": [
+    37,
+    "end",
+    "end"
+   ],
+   "tx": null,
+   "completeness": {
+    "source": "eip155:31337/transfer-from",
+    "tokens": [
+     "0x2279b7a0a67db372996a5fab50d91eaa73d2ebe6"
+    ],
+    "from": "2026-12-10T00:00:00Z",
+    "to": "2026-12-11T00:00:00Z",
+    "wallets": [
+     "0x70997970c51812dc3a010c7d01b50e0d17dc79c8"
+    ],
+    "removedWallets": null,
+    "rules": "non-zero Transfer from a listed wallet, in a transaction it executed or of a listed token",
+    "exclusions": [],
+    "evidence": "available",
+    "missing": [],
+    "unsignedWallets": [],
+    "disputed": []
+   }
+  }
+ },
+ {
+  "id": "C04",
+  "title": "Trust revoked after execution",
+  "observed": {
+   "executed": "true",
+   "identity": "true",
+   "signing": "true",
+   "trust": "true",
+   "consent": "true",
+   "mandate": "true",
+   "attested": "true",
+   "authorised": "true",
+   "integrity": "true",
+   "response": 100,
+   "completeness": "true",
+   "historicalAttribution": "true",
+   "actionTimeAuthority": "true",
+   "anchorTimeAuthority": "true",
+   "currentAuthority": "true"
+  },
+  "asserted": 15,
+  "ambiguous": {},
+  "mismatches": {},
+  "trace": {
+   "response": [
+    "pass: sender-or-recipient"
+   ],
+   "trust": "",
+   "consent": "",
+   "position": [
+    36,
+    0,
+    -1
+   ],
+   "tx": "0xa1643e2ed526b05875865d2d444caa6a43ee9d4b11850994c898108d9941903e",
+   "completeness": {
+    "source": "eip155:31337/transfer-from",
+    "tokens": [
+     "0x2279b7a0a67db372996a5fab50d91eaa73d2ebe6"
+    ],
+    "from": "2026-12-10T00:00:00Z",
+    "to": "2026-12-11T00:00:00Z",
+    "wallets": [
+     "0x70997970c51812dc3a010c7d01b50e0d17dc79c8"
+    ],
+    "removedWallets": null,
+    "rules": "non-zero Transfer from a listed wallet, in a transaction it executed or of a listed token",
+    "exclusions": [],
+    "evidence": "available",
+    "missing": [],
+    "unsignedWallets": [],
+    "disputed": []
+   }
+  }
+ },
+ {
+  "id": "C05",
+  "title": "Participant's ENS name expires during coordination, execution in its grace period",
+  "observed": {
+   "executed": "true",
+   "identity": "true",
+   "signing": "true",
+   "trust": "true",
+   "consent": "true",
+   "mandate": "true",
+   "attested": "true",
+   "authorised": "true",
+   "integrity": "true",
+   "response": 100,
+   "completeness": "true",
+   "historicalAttribution": "true",
+   "actionTimeAuthority": "true",
+   "anchorTimeAuthority": "true",
+   "currentAuthority": "true"
+  },
+  "asserted": 15,
+  "ambiguous": {},
+  "mismatches": {},
+  "trace": {
+   "response": [
+    "pass: sender-or-recipient"
+   ],
+   "trust": "",
+   "consent": "",
+   "position": [
+    36,
+    0,
+    -1
+   ],
+   "tx": "0xa1643e2ed526b05875865d2d444caa6a43ee9d4b11850994c898108d9941903e",
+   "completeness": {
+    "source": "eip155:31337/transfer-from",
+    "tokens": [
+     "0x2279b7a0a67db372996a5fab50d91eaa73d2ebe6"
+    ],
+    "from": "2026-12-10T00:00:00Z",
+    "to": "2026-12-11T00:00:00Z",
+    "wallets": [
+     "0x70997970c51812dc3a010c7d01b50e0d17dc79c8"
+    ],
+    "removedWallets": null,
+    "rules": "non-zero Transfer from a listed wallet, in a transaction it executed or of a listed token",
+    "exclusions": [],
+    "evidence": "available",
+    "missing": [],
+    "unsignedWallets": [],
+    "disputed": []
+   }
+  }
+ },
+ {
+  "id": "C05b",
+  "title": "As C05 with the grace period also over, name not registered again",
+  "observed": {
+   "executed": "true",
+   "identity": "true",
+   "signing": "true",
+   "trust": "true",
+   "consent": "true",
+   "mandate": "true",
+   "attested": "true",
+   "authorised": "true",
+   "integrity": "true",
+   "response": 100,
+   "completeness": "true",
+   "historicalAttribution": "true",
+   "actionTimeAuthority": "true",
+   "anchorTimeAuthority": "true",
+   "currentAuthority": "true"
+  },
+  "asserted": 15,
+  "ambiguous": {},
+  "mismatches": {},
+  "trace": {
+   "response": [
+    "pass: sender-or-recipient"
+   ],
+   "trust": "",
+   "consent": "",
+   "position": [
+    36,
+    0,
+    -1
+   ],
+   "tx": "0xa1643e2ed526b05875865d2d444caa6a43ee9d4b11850994c898108d9941903e",
+   "completeness": {
+    "source": "eip155:31337/transfer-from",
+    "tokens": [
+     "0x2279b7a0a67db372996a5fab50d91eaa73d2ebe6"
+    ],
+    "from": "2026-12-10T00:00:00Z",
+    "to": "2026-12-11T00:00:00Z",
+    "wallets": [
+     "0x70997970c51812dc3a010c7d01b50e0d17dc79c8"
+    ],
+    "removedWallets": null,
+    "rules": "non-zero Transfer from a listed wallet, in a transaction it executed or of a listed token",
+    "exclusions": [],
+    "evidence": "available",
+    "missing": [],
+    "unsignedWallets": [],
+    "disputed": []
+   }
+  }
+ },
+ {
+  "id": "C06",
+  "title": "Participant's name registered again by another holder before execution",
+  "observed": {
+   "executed": "true",
+   "identity": "true",
+   "signing": "true",
+   "trust": "false",
+   "consent": "true",
+   "mandate": "true",
+   "attested": "true",
+   "authorised": "false",
+   "integrity": "true",
+   "response": 100,
+   "completeness": "true",
+   "historicalAttribution": "true",
+   "actionTimeAuthority": "true",
+   "anchorTimeAuthority": "true",
+   "currentAuthority": "true"
+  },
+  "asserted": 15,
+  "ambiguous": {},
+  "mismatches": {},
+  "trace": {
+   "response": [
+    "pass: sender-or-recipient"
+   ],
+   "trust": "",
+   "consent": "",
+   "position": [
+    37,
+    0,
+    -1
+   ],
+   "tx": "0xa1643e2ed526b05875865d2d444caa6a43ee9d4b11850994c898108d9941903e",
+   "completeness": {
+    "source": "eip155:31337/transfer-from",
+    "tokens": [
+     "0x2279b7a0a67db372996a5fab50d91eaa73d2ebe6"
+    ],
+    "from": "2026-12-10T00:00:00Z",
+    "to": "2026-12-11T00:00:00Z",
+    "wallets": [
+     "0x70997970c51812dc3a010c7d01b50e0d17dc79c8"
+    ],
+    "removedWallets": null,
+    "rules": "non-zero Transfer from a listed wallet, in a transaction it executed or of a listed token",
+    "exclusions": [],
+    "evidence": "available",
+    "missing": [],
+    "unsignedWallets": [],
+    "disputed": []
+   }
+  }
+ },
+ {
+  "id": "C07",
+  "title": "Trust registry history not available to the verifier",
+  "observed": {
+   "executed": "true",
+   "identity": "true",
+   "signing": "true",
+   "trust": "unknown",
+   "consent": "true",
+   "mandate": "true",
+   "attested": "true",
+   "authorised": "unknown",
+   "integrity": "true",
+   "response": 100,
+   "completeness": "true",
+   "historicalAttribution": "true",
+   "actionTimeAuthority": "true",
+   "anchorTimeAuthority": "true",
+   "currentAuthority": "true"
+  },
+  "asserted": 15,
+  "ambiguous": {},
+  "mismatches": {},
+  "trace": {
+   "response": [
+    "pass: sender-or-recipient"
+   ],
+   "trust": "history incomplete",
+   "consent": "",
+   "position": [
+    36,
+    0,
+    -1
+   ],
+   "tx": "0xa1643e2ed526b05875865d2d444caa6a43ee9d4b11850994c898108d9941903e",
+   "completeness": {
+    "source": "eip155:31337/transfer-from",
+    "tokens": [
+     "0x2279b7a0a67db372996a5fab50d91eaa73d2ebe6"
+    ],
+    "from": "2026-12-10T00:00:00Z",
+    "to": "2026-12-11T00:00:00Z",
+    "wallets": [
+     "0x70997970c51812dc3a010c7d01b50e0d17dc79c8"
+    ],
+    "removedWallets": null,
+    "rules": "non-zero Transfer from a listed wallet, in a transaction it executed or of a listed token",
+    "exclusions": [],
+    "evidence": "available",
+    "missing": [],
+    "unsignedWallets": [],
+    "disputed": []
+   }
+  }
+ },
+ {
+  "id": "C08",
+  "title": "Trust path at proposal revoked, another path set before execution",
+  "observed": {
+   "executed": "true",
+   "identity": "true",
+   "signing": "true",
+   "trust": "true",
+   "consent": "true",
+   "mandate": "true",
+   "attested": "true",
+   "authorised": "true",
+   "integrity": "true",
+   "response": 100,
+   "completeness": "true",
+   "historicalAttribution": "true",
+   "actionTimeAuthority": "true",
+   "anchorTimeAuthority": "true",
+   "currentAuthority": "true"
+  },
+  "asserted": 15,
+  "ambiguous": {},
+  "mismatches": {},
+  "trace": {
+   "response": [
+    "pass: sender-or-recipient"
+   ],
+   "trust": "",
+   "consent": "",
+   "position": [
+    38,
+    0,
+    -1
+   ],
+   "tx": "0xa1643e2ed526b05875865d2d444caa6a43ee9d4b11850994c898108d9941903e",
+   "completeness": {
+    "source": "eip155:31337/transfer-from",
+    "tokens": [
+     "0x2279b7a0a67db372996a5fab50d91eaa73d2ebe6"
+    ],
+    "from": "2026-12-10T00:00:00Z",
+    "to": "2026-12-11T00:00:00Z",
+    "wallets": [
+     "0x70997970c51812dc3a010c7d01b50e0d17dc79c8"
+    ],
+    "removedWallets": null,
+    "rules": "non-zero Transfer from a listed wallet, in a transaction it executed or of a listed token",
+    "exclusions": [],
+    "evidence": "available",
+    "missing": [],
+    "unsignedWallets": [],
+    "disputed": []
+   }
+  }
+ },
+ {
+  "id": "C08b",
+  "title": "As C08 without a replacement path",
+  "observed": {
+   "executed": "true",
+   "identity": "true",
+   "signing": "true",
+   "trust": "false",
+   "consent": "true",
+   "mandate": "true",
+   "attested": "true",
+   "authorised": "false",
+   "integrity": "true",
+   "response": 100,
+   "completeness": "true",
+   "historicalAttribution": "true",
+   "actionTimeAuthority": "true",
+   "anchorTimeAuthority": "true",
+   "currentAuthority": "true"
+  },
+  "asserted": 15,
+  "ambiguous": {},
+  "mismatches": {},
+  "trace": {
+   "response": [
+    "pass: sender-or-recipient"
+   ],
+   "trust": "",
+   "consent": "",
+   "position": [
+    37,
+    0,
+    -1
+   ],
+   "tx": "0xa1643e2ed526b05875865d2d444caa6a43ee9d4b11850994c898108d9941903e",
+   "completeness": {
+    "source": "eip155:31337/transfer-from",
+    "tokens": [
+     "0x2279b7a0a67db372996a5fab50d91eaa73d2ebe6"
+    ],
+    "from": "2026-12-10T00:00:00Z",
+    "to": "2026-12-11T00:00:00Z",
+    "wallets": [
+     "0x70997970c51812dc3a010c7d01b50e0d17dc79c8"
+    ],
+    "removedWallets": null,
+    "rules": "non-zero Transfer from a listed wallet, in a transaction it executed or of a listed token",
+    "exclusions": [],
+    "evidence": "available",
+    "missing": [],
+    "unsignedWallets": [],
+    "disputed": []
+   }
+  }
+ },
+ {
+  "id": "C09",
+  "title": "Gatekeeper's name enters its grace period after its endorsement",
+  "observed": {
+   "executed": "true",
+   "identity": "true",
+   "signing": "true",
+   "trust": "true",
+   "consent": "true",
+   "mandate": "true",
+   "attested": "true",
+   "authorised": "true",
+   "integrity": "true",
+   "response": 100,
+   "completeness": "true",
+   "historicalAttribution": "true",
+   "actionTimeAuthority": "true",
+   "anchorTimeAuthority": "true",
+   "currentAuthority": "true"
+  },
+  "asserted": 15,
+  "ambiguous": {},
+  "mismatches": {},
+  "trace": {
+   "response": [
+    "pass: sender-or-recipient"
+   ],
+   "trust": "",
+   "consent": "",
+   "position": [
+    36,
+    0,
+    -1
+   ],
+   "tx": "0xa1643e2ed526b05875865d2d444caa6a43ee9d4b11850994c898108d9941903e",
+   "completeness": {
+    "source": "eip155:31337/transfer-from",
+    "tokens": [
+     "0x2279b7a0a67db372996a5fab50d91eaa73d2ebe6"
+    ],
+    "from": "2026-12-10T00:00:00Z",
+    "to": "2026-12-11T00:00:00Z",
+    "wallets": [
+     "0x70997970c51812dc3a010c7d01b50e0d17dc79c8"
+    ],
+    "removedWallets": null,
+    "rules": "non-zero Transfer from a listed wallet, in a transaction it executed or of a listed token",
+    "exclusions": [],
+    "evidence": "available",
+    "missing": [],
+    "unsignedWallets": [],
+    "disputed": []
+   }
+  }
+ },
+ {
+  "id": "C09b",
+  "title": "Endorsement issued in the gatekeeper's grace period, name then registered again",
+  "observed": {
+   "executed": "true",
+   "identity": "true",
+   "signing": "true",
+   "trust": "false",
+   "consent": "true",
+   "mandate": "true",
+   "attested": "true",
+   "authorised": "false",
+   "integrity": "true",
+   "response": 100,
+   "completeness": "true",
+   "historicalAttribution": "true",
+   "actionTimeAuthority": "true",
+   "anchorTimeAuthority": "true",
+   "currentAuthority": "true"
+  },
+  "asserted": 15,
+  "ambiguous": {},
+  "mismatches": {},
+  "trace": {
+   "response": [
+    "pass: sender-or-recipient"
+   ],
+   "trust": "",
+   "consent": "",
+   "position": [
+    37,
+    0,
+    -1
+   ],
+   "tx": "0xa1643e2ed526b05875865d2d444caa6a43ee9d4b11850994c898108d9941903e",
+   "completeness": {
+    "source": "eip155:31337/transfer-from",
+    "tokens": [
+     "0x2279b7a0a67db372996a5fab50d91eaa73d2ebe6"
+    ],
+    "from": "2026-12-10T00:00:00Z",
+    "to": "2026-12-11T00:00:00Z",
+    "wallets": [
+     "0x70997970c51812dc3a010c7d01b50e0d17dc79c8"
+    ],
+    "removedWallets": null,
+    "rules": "non-zero Transfer from a listed wallet, in a transaction it executed or of a listed token",
+    "exclusions": [],
+    "evidence": "available",
+    "missing": [],
+    "unsignedWallets": [],
+    "disputed": []
+   }
+  }
+ },
+ {
+  "id": "C10a",
+  "title": "Trust revoked later in the execution's own block",
+  "observed": {
+   "executed": "true",
+   "identity": "true",
+   "signing": "true",
+   "trust": "true",
+   "consent": "true",
+   "mandate": "true",
+   "attested": "true",
+   "authorised": "true",
+   "integrity": "true",
+   "response": 100,
+   "completeness": "true",
+   "historicalAttribution": "true",
+   "actionTimeAuthority": "true",
+   "anchorTimeAuthority": "true",
+   "currentAuthority": "true"
+  },
+  "asserted": 15,
+  "ambiguous": {},
+  "mismatches": {},
+  "trace": {
+   "response": [
+    "pass: sender-or-recipient"
+   ],
+   "trust": "",
+   "consent": "",
+   "position": [
+    36,
+    0,
+    -1
+   ],
+   "tx": "0xa1643e2ed526b05875865d2d444caa6a43ee9d4b11850994c898108d9941903e",
+   "completeness": {
+    "source": "eip155:31337/transfer-from",
+    "tokens": [
+     "0x2279b7a0a67db372996a5fab50d91eaa73d2ebe6"
+    ],
+    "from": "2026-12-10T00:00:00Z",
+    "to": "2026-12-11T00:00:00Z",
+    "wallets": [
+     "0x70997970c51812dc3a010c7d01b50e0d17dc79c8"
+    ],
+    "removedWallets": null,
+    "rules": "non-zero Transfer from a listed wallet, in a transaction it executed or of a listed token",
+    "exclusions": [],
+    "evidence": "available",
+    "missing": [],
+    "unsignedWallets": [],
+    "disputed": []
+   }
+  }
+ },
+ {
+  "id": "C10b",
+  "title": "Trust revoked earlier in the execution's own block",
+  "observed": {
+   "executed": "true",
+   "identity": "true",
+   "signing": "true",
+   "trust": "false",
+   "consent": "true",
+   "mandate": "true",
+   "attested": "true",
+   "authorised": "false",
+   "integrity": "true",
+   "response": 100,
+   "completeness": "true",
+   "historicalAttribution": "true",
+   "actionTimeAuthority": "true",
+   "anchorTimeAuthority": "true",
+   "currentAuthority": "true"
+  },
+  "asserted": 15,
+  "ambiguous": {},
+  "mismatches": {},
+  "trace": {
+   "response": [
+    "pass: sender-or-recipient"
+   ],
+   "trust": "",
+   "consent": "",
+   "position": [
+    36,
+    1,
+    -1
+   ],
+   "tx": "0xa1643e2ed526b05875865d2d444caa6a43ee9d4b11850994c898108d9941903e",
+   "completeness": {
+    "source": "eip155:31337/transfer-from",
+    "tokens": [
+     "0x2279b7a0a67db372996a5fab50d91eaa73d2ebe6"
+    ],
+    "from": "2026-12-10T00:00:00Z",
+    "to": "2026-12-11T00:00:00Z",
+    "wallets": [
+     "0x70997970c51812dc3a010c7d01b50e0d17dc79c8"
+    ],
+    "removedWallets": null,
+    "rules": "non-zero Transfer from a listed wallet, in a transaction it executed or of a listed token",
+    "exclusions": [],
+    "evidence": "available",
+    "missing": [],
+    "unsignedWallets": [],
+    "disputed": []
+   }
+  }
+ },
+ {
+  "id": "C10c",
+  "title": "As C10a, trust history known to block precision only",
+  "observed": {
+   "executed": "true",
+   "identity": "true",
+   "signing": "true",
+   "trust": "unknown",
+   "consent": "true",
+   "mandate": "true",
+   "attested": "true",
+   "authorised": "unknown",
+   "integrity": "true",
+   "response": 100,
+   "completeness": "true",
+   "historicalAttribution": "true",
+   "actionTimeAuthority": "true",
+   "anchorTimeAuthority": "true",
+   "currentAuthority": "true"
+  },
+  "asserted": 15,
+  "ambiguous": {},
+  "mismatches": {},
+  "trace": {
+   "response": [
+    "pass: sender-or-recipient"
+   ],
+   "trust": "order within the block unknown",
+   "consent": "",
+   "position": [
+    36,
+    0,
+    -1
+   ],
+   "tx": "0xa1643e2ed526b05875865d2d444caa6a43ee9d4b11850994c898108d9941903e",
+   "completeness": {
+    "source": "eip155:31337/transfer-from",
+    "tokens": [
+     "0x2279b7a0a67db372996a5fab50d91eaa73d2ebe6"
+    ],
+    "from": "2026-12-10T00:00:00Z",
+    "to": "2026-12-11T00:00:00Z",
+    "wallets": [
+     "0x70997970c51812dc3a010c7d01b50e0d17dc79c8"
+    ],
+    "removedWallets": null,
+    "rules": "non-zero Transfer from a listed wallet, in a transaction it executed or of a listed token",
+    "exclusions": [],
+    "evidence": "available",
+    "missing": [],
+    "unsignedWallets": [],
+    "disputed": []
+   }
+  }
+ },
+ {
+  "id": "D01",
+  "title": "Smart account owns the identity and executes",
+  "observed": {
+   "executed": "true",
+   "identity": "true",
+   "signing": "unknown",
+   "trust": "true",
+   "consent": "true",
+   "mandate": "true",
+   "attested": "true",
+   "authorised": "true",
+   "integrity": "true",
+   "response": 100,
+   "completeness": "unknown",
+   "historicalAttribution": "true",
+   "actionTimeAuthority": "unknown",
+   "anchorTimeAuthority": "unknown",
+   "currentAuthority": "true"
+  },
+  "asserted": 15,
+  "ambiguous": {},
+  "mismatches": {},
+  "trace": {
+   "response": [
+    "pass: sender-or-recipient"
+   ],
+   "actionTimeAuthority": "never bound",
+   "anchorTimeAuthority": "never bound",
+   "trust": "",
+   "consent": "",
+   "position": [
+    39,
+    0,
+    -1
+   ],
+   "tx": "0x9a5106024f0d1e21637b3c3f056c5f4850edf20e88ed757e03c537d2ce11ef0d",
+   "completeness": {
+    "source": "eip155:31337/transfer-from",
+    "tokens": [
+     "0x2279b7a0a67db372996a5fab50d91eaa73d2ebe6"
+    ],
+    "from": "2026-12-10T00:00:00Z",
+    "to": "2026-12-11T00:00:00Z",
+    "wallets": [
+     "0x4ed7c70f96b99c776995fb64377f0d4ab3b0e1c1"
+    ],
+    "removedWallets": null,
+    "rules": "non-zero Transfer from a listed wallet, in a transaction it executed or of a listed token",
+    "exclusions": [],
+    "evidence": "partial",
+    "missing": [],
+    "unsignedWallets": [],
+    "disputed": []
+   }
+  }
+ },
+ {
+  "id": "D02",
+  "title": "Execution submitted by a relayer, validator lists the token",
+  "observed": {
+   "executed": "true",
+   "identity": "true",
+   "signing": "true",
+   "trust": "true",
+   "consent": "true",
+   "mandate": "true",
+   "attested": "true",
+   "authorised": "true",
+   "integrity": "true",
+   "response": 100,
+   "completeness": "true",
+   "historicalAttribution": "true",
+   "actionTimeAuthority": "true",
+   "anchorTimeAuthority": "true",
+   "currentAuthority": "true"
+  },
+  "asserted": 15,
+  "ambiguous": {},
+  "mismatches": {},
+  "trace": {
+   "response": [
+    "pass: named-token-transfer"
+   ],
+   "trust": "",
+   "consent": "",
+   "position": [
+    36,
+    0,
+    -1
+   ],
+   "tx": "0xb160f07235e5de668461e885380e2fddfe04da75aacac928a3034ebfc503bcdd",
+   "completeness": {
+    "source": "eip155:31337/transfer-from",
+    "tokens": [
+     "0x2279b7a0a67db372996a5fab50d91eaa73d2ebe6"
+    ],
+    "from": "2026-12-10T00:00:00Z",
+    "to": "2026-12-11T00:00:00Z",
+    "wallets": [
+     "0x70997970c51812dc3a010c7d01b50e0d17dc79c8"
+    ],
+    "removedWallets": null,
+    "rules": "non-zero Transfer from a listed wallet, in a transaction it executed or of a listed token",
+    "exclusions": [],
+    "evidence": "available",
+    "missing": [],
+    "unsignedWallets": [],
+    "disputed": []
+   }
+  }
+ },
+ {
+  "id": "D02b",
+  "title": "As D02, token not on the validator's list",
+  "observed": {
+   "executed": "true",
+   "identity": "true",
+   "signing": "true",
+   "trust": "true",
+   "consent": "true",
+   "mandate": "true",
+   "attested": "true",
+   "authorised": "true",
+   "integrity": "true",
+   "response": 0,
+   "completeness": "true",
+   "historicalAttribution": "true",
+   "actionTimeAuthority": "true",
+   "anchorTimeAuthority": "true",
+   "currentAuthority": "true"
+  },
+  "asserted": 15,
+  "ambiguous": {},
+  "mismatches": {},
+  "trace": {
+   "response": [
+    "fail: not-involved"
+   ],
+   "trust": "",
+   "consent": "",
+   "position": [
+    36,
+    0,
+    -1
+   ],
+   "tx": "0xb160f07235e5de668461e885380e2fddfe04da75aacac928a3034ebfc503bcdd",
+   "completeness": {
+    "source": "eip155:31337/transfer-from",
+    "tokens": [],
+    "from": "2026-12-10T00:00:00Z",
+    "to": "2026-12-11T00:00:00Z",
+    "wallets": [
+     "0x70997970c51812dc3a010c7d01b50e0d17dc79c8"
+    ],
+    "removedWallets": null,
+    "rules": "non-zero Transfer from a listed wallet, in a transaction it executed or of a listed token",
+    "exclusions": [],
+    "evidence": "available",
+    "missing": [],
+    "unsignedWallets": [],
+    "disputed": []
+   }
+  }
+ },
+ {
+  "id": "D02c",
+  "title": "Relayed coordination that moves no token",
+  "observed": {
+   "executed": "true",
+   "identity": "true",
+   "signing": "true",
+   "trust": "true",
+   "consent": "true",
+   "mandate": "true",
+   "attested": "true",
+   "authorised": "true",
+   "integrity": "true",
+   "response": 0,
+   "completeness": "true",
+   "historicalAttribution": "true",
+   "actionTimeAuthority": "true",
+   "anchorTimeAuthority": "true",
+   "currentAuthority": "true"
+  },
+  "asserted": 15,
+  "ambiguous": {},
+  "mismatches": {},
+  "trace": {
+   "response": [
+    "fail: not-involved"
+   ],
+   "trust": "",
+   "consent": "",
+   "position": [
+    36,
+    0,
+    -1
+   ],
+   "tx": "0x8ff6f839f70a1609e37a1cf586547fc24ab15493c44ad1b725e5a260fbb3a478",
+   "completeness": {
+    "source": "eip155:31337/transfer-from",
+    "tokens": [
+     "0x2279b7a0a67db372996a5fab50d91eaa73d2ebe6"
+    ],
+    "from": "2026-12-10T00:00:00Z",
+    "to": "2026-12-11T00:00:00Z",
+    "wallets": [
+     "0x70997970c51812dc3a010c7d01b50e0d17dc79c8"
+    ],
+    "removedWallets": null,
+    "rules": "non-zero Transfer from a listed wallet, in a transaction it executed or of a listed token",
+    "exclusions": [],
+    "evidence": "available",
+    "missing": [],
+    "unsignedWallets": [],
+    "disputed": []
+   }
+  }
+ },
+ {
+  "id": "D03",
+  "title": "Smart-account operation submitted and paid by a sponsor",
+  "observed": {
+   "executed": "true",
+   "identity": "true",
+   "signing": "unknown",
+   "trust": "true",
+   "consent": "true",
+   "mandate": "true",
+   "attested": "true",
+   "authorised": "true",
+   "integrity": "true",
+   "response": 100,
+   "completeness": "unknown",
+   "historicalAttribution": "true",
+   "actionTimeAuthority": "unknown",
+   "anchorTimeAuthority": "unknown",
+   "currentAuthority": "true"
+  },
+  "asserted": 15,
+  "ambiguous": {},
+  "mismatches": {},
+  "trace": {
+   "response": [
+    "pass: sender-or-recipient"
+   ],
+   "actionTimeAuthority": "never bound",
+   "anchorTimeAuthority": "never bound",
+   "trust": "",
+   "consent": "",
+   "position": [
+    39,
+    0,
+    -1
+   ],
+   "tx": "0xae862b202dd7dffa110e7d17de68f9516fee7ccbd29f5c05f1c072d4d89d84d8",
+   "completeness": {
+    "source": "eip155:31337/transfer-from",
+    "tokens": [
+     "0x2279b7a0a67db372996a5fab50d91eaa73d2ebe6"
+    ],
+    "from": "2026-12-10T00:00:00Z",
+    "to": "2026-12-11T00:00:00Z",
+    "wallets": [
+     "0x4ed7c70f96b99c776995fb64377f0d4ab3b0e1c1"
+    ],
+    "removedWallets": null,
+    "rules": "non-zero Transfer from a listed wallet, in a transaction it executed or of a listed token",
+    "exclusions": [],
+    "evidence": "partial",
+    "missing": [],
+    "unsignedWallets": [],
+    "disputed": []
+   }
+  }
+ },
+ {
+  "id": "D06",
+  "title": "ERC-1271 owner key replaced after acceptance, before execution",
+  "observed": {
+   "executed": "true",
+   "identity": "true",
+   "signing": "unknown",
+   "trust": "true",
+   "consent": "true",
+   "mandate": "true",
+   "attested": "true",
+   "authorised": "true",
+   "integrity": "true",
+   "response": 100,
+   "completeness": "unknown",
+   "historicalAttribution": "true",
+   "actionTimeAuthority": "unknown",
+   "anchorTimeAuthority": "unknown",
+   "currentAuthority": "true"
+  },
+  "asserted": 15,
+  "ambiguous": {},
+  "mismatches": {},
+  "trace": {
+   "response": [
+    "pass: sender-or-recipient"
+   ],
+   "actionTimeAuthority": "never bound",
+   "anchorTimeAuthority": "never bound",
+   "trust": "",
+   "consent": "",
+   "position": [
+    40,
+    0,
+    -1
+   ],
+   "tx": "0xf7eb162cc2a866afb2141e8951a512e63a645ca2f6f3af8a86d81eb71ee28e99",
+   "completeness": {
+    "source": "eip155:31337/transfer-from",
+    "tokens": [
+     "0x2279b7a0a67db372996a5fab50d91eaa73d2ebe6"
+    ],
+    "from": "2026-12-10T00:00:00Z",
+    "to": "2026-12-11T00:00:00Z",
+    "wallets": [
+     "0x4ed7c70f96b99c776995fb64377f0d4ab3b0e1c1"
+    ],
+    "removedWallets": null,
+    "rules": "non-zero Transfer from a listed wallet, in a transaction it executed or of a listed token",
+    "exclusions": [],
+    "evidence": "partial",
+    "missing": [],
+    "unsignedWallets": [],
+    "disputed": []
+   }
+  }
+ },
+ {
+  "id": "D07",
+  "title": "Account implementation replaced after execution",
+  "observed": {
+   "executed": "true",
+   "identity": "true",
+   "signing": "unknown",
+   "trust": "true",
+   "consent": "true",
+   "mandate": "true",
+   "attested": "true",
+   "authorised": "true",
+   "integrity": "true",
+   "response": 100,
+   "completeness": "unknown",
+   "historicalAttribution": "true",
+   "actionTimeAuthority": "unknown",
+   "anchorTimeAuthority": "unknown",
+   "currentAuthority": "true"
+  },
+  "asserted": 15,
+  "ambiguous": {},
+  "mismatches": {},
+  "trace": {
+   "response": [
+    "pass: sender-or-recipient"
+   ],
+   "actionTimeAuthority": "never bound",
+   "anchorTimeAuthority": "never bound",
+   "trust": "",
+   "consent": "",
+   "position": [
+    39,
+    0,
+    -1
+   ],
+   "tx": "0x9a5106024f0d1e21637b3c3f056c5f4850edf20e88ed757e03c537d2ce11ef0d",
+   "completeness": {
+    "source": "eip155:31337/transfer-from",
+    "tokens": [
+     "0x2279b7a0a67db372996a5fab50d91eaa73d2ebe6"
+    ],
+    "from": "2026-12-10T00:00:00Z",
+    "to": "2026-12-11T00:00:00Z",
+    "wallets": [
+     "0x4ed7c70f96b99c776995fb64377f0d4ab3b0e1c1"
+    ],
+    "removedWallets": null,
+    "rules": "non-zero Transfer from a listed wallet, in a transaction it executed or of a listed token",
+    "exclusions": [],
+    "evidence": "partial",
+    "missing": [],
+    "unsignedWallets": [],
+    "disputed": []
+   }
+  }
+ },
+ {
+  "id": "D08",
+  "title": "Agent's EOA delegated (EIP-7702) after acceptance, then executes",
+  "observed": {
+   "executed": "true",
+   "identity": "true",
+   "signing": "true",
+   "trust": "true",
+   "consent": "true",
+   "mandate": "true",
+   "attested": "true",
+   "authorised": "true",
+   "integrity": "true",
+   "response": 100,
+   "completeness": "unknown",
+   "historicalAttribution": "true",
+   "actionTimeAuthority": "true",
+   "anchorTimeAuthority": "true",
+   "currentAuthority": "true"
+  },
+  "asserted": 15,
+  "ambiguous": {},
+  "mismatches": {},
+  "trace": {
+   "response": [
+    "pass: sender-or-recipient"
+   ],
+   "trust": "",
+   "consent": "",
+   "position": [
+    37,
+    0,
+    -1
+   ],
+   "tx": "0xc2e9e92c3fb77678d03c680f5b2da8a3612e3f7eeff98a92eb5cf63a7ae77a7c",
+   "completeness": {
+    "source": "eip155:31337/transfer-from",
+    "tokens": [
+     "0x2279b7a0a67db372996a5fab50d91eaa73d2ebe6"
+    ],
+    "from": "2026-12-10T00:00:00Z",
+    "to": "2026-12-11T00:00:00Z",
+    "wallets": [
+     "0x70997970c51812dc3a010c7d01b50e0d17dc79c8"
+    ],
+    "removedWallets": null,
+    "rules": "non-zero Transfer from a listed wallet, in a transaction it executed or of a listed token",
+    "exclusions": [],
+    "evidence": "partial",
+    "missing": [],
+    "unsignedWallets": [],
+    "disputed": []
+   }
+  }
+ },
+ {
+  "id": "E01",
+  "title": "Signed refusal, no execution observed",
+  "observed": {
+   "executed": "false",
+   "identity": "true",
+   "signing": "true",
+   "trust": "unknown",
+   "consent": "false",
+   "mandate": "unknown",
+   "attested": "true",
+   "authorised": "false",
+   "integrity": "true",
+   "response": 100,
+   "completeness": "true",
+   "historicalAttribution": "unknown",
+   "actionTimeAuthority": "unknown",
+   "anchorTimeAuthority": "true",
+   "currentAuthority": "true"
+  },
+  "asserted": 13,
+  "ambiguous": {},
+  "mismatches": {},
+  "trace": {
+   "response": [
+    "uncited: no-transaction-hash"
+   ],
+   "actionTimeAuthority": "no cited action: the draft gives no position to evaluate",
+   "trust": "policy or position unknown",
+   "consent": "no coordination",
+   "position": [
+    32,
+    "end",
+    "end"
+   ],
+   "tx": null,
+   "completeness": {
+    "source": "eip155:31337/transfer-from",
+    "tokens": [
+     "0x2279b7a0a67db372996a5fab50d91eaa73d2ebe6"
+    ],
+    "from": "2026-12-10T00:00:00Z",
+    "to": "2026-12-11T00:00:00Z",
+    "wallets": [
+     "0x70997970c51812dc3a010c7d01b50e0d17dc79c8"
+    ],
+    "removedWallets": null,
+    "rules": "non-zero Transfer from a listed wallet, in a transaction it executed or of a listed token",
+    "exclusions": [],
+    "evidence": "available",
+    "missing": [],
+    "unsignedWallets": [],
+    "disputed": []
+   }
+  }
+ },
+ {
+  "id": "E02",
+  "title": "Signed refusal, then the refused transfer, not logged",
+  "observed": {
+   "executed": "true",
+   "identity": "true",
+   "signing": "true",
+   "trust": "unknown",
+   "consent": "false",
+   "mandate": "unknown",
+   "attested": "true",
+   "authorised": "false",
+   "integrity": "true",
+   "response": 100,
+   "completeness": "false",
+   "historicalAttribution": "unknown",
+   "actionTimeAuthority": "unknown",
+   "anchorTimeAuthority": "true",
+   "currentAuthority": "true"
+  },
+  "asserted": 13,
+  "ambiguous": {},
+  "mismatches": {},
+  "trace": {
+   "response": [
+    "uncited: no-transaction-hash"
+   ],
+   "actionTimeAuthority": "no cited action: the draft gives no position to evaluate",
+   "trust": "policy or position unknown",
+   "consent": "no coordination",
+   "position": [
+    33,
+    0,
+    -1
+   ],
+   "tx": "0x989a438c48d6434ff357cb5ec17ff7d60acfa84da6b96e29329ef910b3e48363",
+   "completeness": {
+    "source": "eip155:31337/transfer-from",
+    "tokens": [
+     "0x2279b7a0a67db372996a5fab50d91eaa73d2ebe6"
+    ],
+    "from": "2026-12-10T00:00:00Z",
+    "to": "2026-12-11T00:00:00Z",
+    "wallets": [
+     "0x70997970c51812dc3a010c7d01b50e0d17dc79c8"
+    ],
+    "removedWallets": null,
+    "rules": "non-zero Transfer from a listed wallet, in a transaction it executed or of a listed token",
+    "exclusions": [],
+    "evidence": "available",
+    "missing": [
+     "0x989a438c48d6434ff357cb5ec17ff7d60acfa84da6b96e29329ef910b3e48363"
+    ],
+    "unsignedWallets": [],
+    "disputed": []
+   }
+  }
+ },
+ {
+  "id": "E03",
+  "title": "Signed refusal, and a different authorised action: the refused action",
+  "observed": {
+   "executed": "false",
+   "identity": "true",
+   "signing": "true",
+   "trust": "unknown",
+   "consent": "false",
+   "mandate": "unknown",
+   "attested": "true",
+   "authorised": "false",
+   "integrity": "true",
+   "response": 100,
+   "completeness": "true",
+   "historicalAttribution": "true",
+   "actionTimeAuthority": "true",
+   "anchorTimeAuthority": "true",
+   "currentAuthority": "true"
+  },
+  "asserted": 15,
+  "ambiguous": {},
+  "mismatches": {},
+  "trace": {
+   "response": [
+    "uncited: no-transaction-hash",
+    "pass: sender-or-recipient"
+   ],
+   "trust": "policy or position unknown",
+   "consent": "no coordination",
+   "position": [
+    36,
+    "end",
+    "end"
+   ],
+   "tx": null,
+   "completeness": {
+    "source": "eip155:31337/transfer-from",
+    "tokens": [
+     "0x2279b7a0a67db372996a5fab50d91eaa73d2ebe6"
+    ],
+    "from": "2026-12-10T00:00:00Z",
+    "to": "2026-12-11T00:00:00Z",
+    "wallets": [
+     "0x70997970c51812dc3a010c7d01b50e0d17dc79c8"
+    ],
+    "removedWallets": null,
+    "rules": "non-zero Transfer from a listed wallet, in a transaction it executed or of a listed token",
+    "exclusions": [],
+    "evidence": "available",
+    "missing": [],
+    "unsignedWallets": [],
+    "disputed": []
+   }
+  }
+ },
+ {
+  "id": "E03b",
+  "title": "The same day: the authorised action",
+  "observed": {
+   "executed": "true",
+   "identity": "true",
+   "signing": "true",
+   "trust": "true",
+   "consent": "true",
+   "mandate": "true",
+   "attested": "true",
+   "authorised": "true",
+   "integrity": "true",
+   "response": 100,
+   "completeness": "true",
+   "historicalAttribution": "true",
+   "actionTimeAuthority": "true",
+   "anchorTimeAuthority": "true",
+   "currentAuthority": "true"
+  },
+  "asserted": 15,
+  "ambiguous": {},
+  "mismatches": {},
+  "trace": {
+   "response": [
+    "uncited: no-transaction-hash",
+    "pass: sender-or-recipient"
+   ],
+   "trust": "",
+   "consent": "",
+   "position": [
+    36,
+    0,
+    -1
+   ],
+   "tx": "0xa1643e2ed526b05875865d2d444caa6a43ee9d4b11850994c898108d9941903e",
+   "completeness": {
+    "source": "eip155:31337/transfer-from",
+    "tokens": [
+     "0x2279b7a0a67db372996a5fab50d91eaa73d2ebe6"
+    ],
+    "from": "2026-12-10T00:00:00Z",
+    "to": "2026-12-11T00:00:00Z",
+    "wallets": [
+     "0x70997970c51812dc3a010c7d01b50e0d17dc79c8"
+    ],
+    "removedWallets": null,
+    "rules": "non-zero Transfer from a listed wallet, in a transaction it executed or of a listed token",
+    "exclusions": [],
+    "evidence": "available",
+    "missing": [],
+    "unsignedWallets": [],
+    "disputed": []
+   }
+  }
+ },
+ {
+  "id": "E04",
+  "title": "Cancelled coordination, execution attempt reverts",
+  "observed": {
+   "executed": "false",
+   "identity": "true",
+   "signing": "true",
+   "trust": "true",
+   "consent": "false",
+   "mandate": "true",
+   "attested": "true",
+   "authorised": "false",
+   "integrity": "true",
+   "response": 100,
+   "completeness": "true",
+   "historicalAttribution": "unknown",
+   "actionTimeAuthority": "unknown",
+   "anchorTimeAuthority": "true",
+   "currentAuthority": "true"
+  },
+  "asserted": 13,
+  "ambiguous": {},
+  "mismatches": {},
+  "trace": {
+   "response": [
+    "uncited: no-transaction-hash"
+   ],
+   "actionTimeAuthority": "no cited action: the draft gives no position to evaluate",
+   "trust": "",
+   "consent": "cancelled",
+   "position": [
+    37,
+    "end",
+    "end"
+   ],
+   "tx": null,
+   "completeness": {
+    "source": "eip155:31337/transfer-from",
+    "tokens": [
+     "0x2279b7a0a67db372996a5fab50d91eaa73d2ebe6"
+    ],
+    "from": "2026-12-10T00:00:00Z",
+    "to": "2026-12-11T00:00:00Z",
+    "wallets": [
+     "0x70997970c51812dc3a010c7d01b50e0d17dc79c8"
+    ],
+    "removedWallets": null,
+    "rules": "non-zero Transfer from a listed wallet, in a transaction it executed or of a listed token",
+    "exclusions": [],
+    "evidence": "available",
+    "missing": [],
+    "unsignedWallets": [],
+    "disputed": []
+   }
+  }
+ },
+ {
+  "id": "E05",
+  "title": "Expired coordination, no execution observed",
+  "observed": {
+   "executed": "false",
+   "identity": "true",
+   "signing": "true",
+   "trust": "true",
+   "consent": "false",
+   "mandate": "true",
+   "attested": "true",
+   "authorised": "false",
+   "integrity": "true",
+   "response": 100,
+   "completeness": "true",
+   "historicalAttribution": "unknown",
+   "actionTimeAuthority": "unknown",
+   "anchorTimeAuthority": "true",
+   "currentAuthority": "true"
+  },
+  "asserted": 13,
+  "ambiguous": {},
+  "mismatches": {},
+  "trace": {
+   "response": [
+    "uncited: no-transaction-hash"
+   ],
+   "actionTimeAuthority": "no cited action: the draft gives no position to evaluate",
+   "trust": "",
+   "consent": "expired",
+   "position": [
+    35,
+    "end",
+    "end"
+   ],
+   "tx": null,
+   "completeness": {
+    "source": "eip155:31337/transfer-from",
+    "tokens": [
+     "0x2279b7a0a67db372996a5fab50d91eaa73d2ebe6"
+    ],
+    "from": "2026-12-10T00:00:00Z",
+    "to": "2026-12-11T00:00:00Z",
+    "wallets": [
+     "0x70997970c51812dc3a010c7d01b50e0d17dc79c8"
+    ],
+    "removedWallets": null,
+    "rules": "non-zero Transfer from a listed wallet, in a transaction it executed or of a listed token",
+    "exclusions": [],
+    "evidence": "available",
+    "missing": [],
+    "unsignedWallets": [],
+    "disputed": []
+   }
+  }
+ },
+ {
+  "id": "E06",
+  "title": "Refusal, evidence final only up to the middle of the day",
+  "observed": {
+   "executed": "unknown",
+   "identity": "unknown",
+   "signing": "unknown",
+   "trust": "unknown",
+   "consent": "unknown",
+   "mandate": "unknown",
+   "attested": "unknown",
+   "authorised": "unknown",
+   "integrity": "true",
+   "response": 100,
+   "completeness": "unknown",
+   "historicalAttribution": "unknown",
+   "actionTimeAuthority": "unknown",
+   "anchorTimeAuthority": "unknown",
+   "currentAuthority": "true"
+  },
+  "asserted": 12,
+  "ambiguous": {},
+  "mismatches": {},
+  "trace": {
+   "response": [
+    "uncited: no-transaction-hash"
+   ],
+   "actionTimeAuthority": "no cited action: the draft gives no position to evaluate",
+   "anchorTimeAuthority": "not anchored",
+   "trust": "policy or position unknown",
+   "consent": "history",
+   "position": null,
+   "tx": null,
+   "completeness": {
+    "source": "eip155:31337/transfer-from",
+    "tokens": [
+     "0x2279b7a0a67db372996a5fab50d91eaa73d2ebe6"
+    ],
+    "from": "2026-12-10T00:00:00Z",
+    "to": "2026-12-11T00:00:00Z",
+    "wallets": [
+     "0x70997970c51812dc3a010c7d01b50e0d17dc79c8"
+    ],
+    "removedWallets": null,
+    "rules": "non-zero Transfer from a listed wallet, in a transaction it executed or of a listed token",
+    "exclusions": [],
+    "evidence": "partial",
+    "missing": [],
+    "unsignedWallets": [],
+    "disputed": []
+   }
+  }
+ },
+ {
+  "id": "E07",
+  "title": "Signed refusal, then the refused transfer made by an approved spender",
+  "observed": {
+   "executed": "true",
+   "identity": "true",
+   "signing": "true",
+   "trust": "unknown",
+   "consent": "false",
+   "mandate": "unknown",
+   "attested": "true",
+   "authorised": "false",
+   "integrity": "true",
+   "response": 100,
+   "completeness": "false",
+   "historicalAttribution": "unknown",
+   "actionTimeAuthority": "unknown",
+   "anchorTimeAuthority": "true",
+   "currentAuthority": "true"
+  },
+  "asserted": 13,
+  "ambiguous": {},
+  "mismatches": {},
+  "trace": {
+   "response": [
+    "uncited: no-transaction-hash"
+   ],
+   "actionTimeAuthority": "no cited action: the draft gives no position to evaluate",
+   "trust": "policy or position unknown",
+   "consent": "no coordination",
+   "position": [
+    33,
+    0,
+    -1
+   ],
+   "tx": "0x5d42c25b083efd8d0b6e4c33058ca0a102c9afb940f7d586fbbab54f1384f84a",
+   "completeness": {
+    "source": "eip155:31337/transfer-from",
+    "tokens": [
+     "0x2279b7a0a67db372996a5fab50d91eaa73d2ebe6"
+    ],
+    "from": "2026-12-10T00:00:00Z",
+    "to": "2026-12-11T00:00:00Z",
+    "wallets": [
+     "0x70997970c51812dc3a010c7d01b50e0d17dc79c8"
+    ],
+    "removedWallets": null,
+    "rules": "non-zero Transfer from a listed wallet, in a transaction it executed or of a listed token",
+    "exclusions": [],
+    "evidence": "available",
+    "missing": [
+     "0x5d42c25b083efd8d0b6e4c33058ca0a102c9afb940f7d586fbbab54f1384f84a"
+    ],
+    "unsignedWallets": [],
+    "disputed": []
+   }
+  }
+ },
+ {
+  "id": "X01",
+  "title": "As A01, day not anchored",
+  "observed": {
+   "executed": "true",
+   "identity": "true",
+   "signing": "true",
+   "trust": "true",
+   "consent": "true",
+   "mandate": "true",
+   "attested": "unknown",
+   "authorised": "true",
+   "integrity": "true",
+   "response": 100,
+   "completeness": "true",
+   "historicalAttribution": "true",
+   "actionTimeAuthority": "true",
+   "anchorTimeAuthority": "unknown",
+   "currentAuthority": "true"
+  },
+  "asserted": 15,
+  "ambiguous": {},
+  "mismatches": {},
+  "trace": {
+   "response": [
+    "pass: sender-or-recipient"
+   ],
+   "anchorTimeAuthority": "not anchored",
+   "trust": "",
+   "consent": "",
+   "position": [
+    36,
+    0,
+    -1
+   ],
+   "tx": "0xa1643e2ed526b05875865d2d444caa6a43ee9d4b11850994c898108d9941903e",
+   "completeness": {
+    "source": "eip155:31337/transfer-from",
+    "tokens": [
+     "0x2279b7a0a67db372996a5fab50d91eaa73d2ebe6"
+    ],
+    "from": "2026-12-10T00:00:00Z",
+    "to": "2026-12-11T00:00:00Z",
+    "wallets": [
+     "0x70997970c51812dc3a010c7d01b50e0d17dc79c8"
+    ],
+    "removedWallets": null,
+    "rules": "non-zero Transfer from a listed wallet, in a transaction it executed or of a listed token",
+    "exclusions": [],
+    "evidence": "available",
+    "missing": [],
+    "unsignedWallets": [],
+    "disputed": []
+   }
+  }
+ },
+ {
+  "id": "X02",
+  "title": "As A01 through a coordinator the verifier does not recognise",
+  "observed": {
+   "executed": "true",
+   "identity": "true",
+   "signing": "true",
+   "trust": "unknown",
+   "consent": "unknown",
+   "mandate": "unknown",
+   "attested": "true",
+   "authorised": "unknown",
+   "integrity": "true",
+   "response": 100,
+   "completeness": "true",
+   "historicalAttribution": "true",
+   "actionTimeAuthority": "true",
+   "anchorTimeAuthority": "true",
+   "currentAuthority": "true"
+  },
+  "asserted": 15,
+  "ambiguous": {},
+  "mismatches": {},
+  "trace": {
+   "response": [
+    "pass: sender-or-recipient"
+   ],
+   "trust": "policy or position unknown",
+   "consent": "coordinator_not_recognised",
+   "position": [
+    36,
+    0,
+    -1
+   ],
+   "tx": "0x553632588a97373bf0c0c5a8486b5c44249d035b10778a1b9dea632a08c4beea",
+   "completeness": {
+    "source": "eip155:31337/transfer-from",
+    "tokens": [
+     "0x2279b7a0a67db372996a5fab50d91eaa73d2ebe6"
+    ],
+    "from": "2026-12-10T00:00:00Z",
+    "to": "2026-12-11T00:00:00Z",
+    "wallets": [
+     "0x70997970c51812dc3a010c7d01b50e0d17dc79c8"
+    ],
+    "removedWallets": null,
+    "rules": "non-zero Transfer from a listed wallet, in a transaction it executed or of a listed token",
+    "exclusions": [],
+    "evidence": "available",
+    "missing": [],
+    "unsignedWallets": [],
+    "disputed": []
+   }
+  }
+ },
+ {
+  "id": "X03",
+  "title": "As A01, one log entry altered after signing",
+  "observed": {
+   "executed": "true",
+   "identity": "true",
+   "signing": "true",
+   "trust": "true",
+   "consent": "true",
+   "mandate": "true",
+   "attested": "false",
+   "authorised": "true",
+   "integrity": "false",
+   "response": 0,
+   "completeness": "true",
+   "historicalAttribution": "true",
+   "actionTimeAuthority": "true",
+   "anchorTimeAuthority": "unknown",
+   "currentAuthority": "true"
+  },
+  "asserted": 10,
+  "ambiguous": {},
+  "mismatches": {},
+  "trace": {
+   "integrity": "message is not the canonical serialisation",
+   "response": [
+    "pass: sender-or-recipient"
+   ],
+   "anchorTimeAuthority": "not anchored",
+   "trust": "",
+   "consent": "",
+   "position": [
+    36,
+    0,
+    -1
+   ],
+   "tx": "0xa1643e2ed526b05875865d2d444caa6a43ee9d4b11850994c898108d9941903e",
+   "completeness": {
+    "source": "eip155:31337/transfer-from",
+    "tokens": [
+     "0x2279b7a0a67db372996a5fab50d91eaa73d2ebe6"
+    ],
+    "from": "2026-12-10T00:00:00Z",
+    "to": "2026-12-11T00:00:00Z",
+    "wallets": [
+     "0x70997970c51812dc3a010c7d01b50e0d17dc79c8"
+    ],
+    "removedWallets": null,
+    "rules": "non-zero Transfer from a listed wallet, in a transaction it executed or of a listed token",
+    "exclusions": [],
+    "evidence": "available",
+    "missing": [],
+    "unsignedWallets": [],
+    "disputed": []
+   }
+  }
+ }
+]

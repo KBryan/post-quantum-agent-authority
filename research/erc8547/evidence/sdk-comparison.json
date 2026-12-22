@@ -1,0 +1,65 @@
+{
+ "sdk": "flyai-agent-log 0.15.0 @ c9a70610",
+ "results": [
+  {
+   "item": "entriesRoot",
+   "agrees": true,
+   "sdk": "0x6ceecaa4d0b07639fed6917833ca81ddf8ebef450281369da726f4cccf68d772",
+   "erc": "0x6ceecaa4d0b07639fed6917833ca81ddf8ebef450281369da726f4cccf68d772"
+  },
+  {
+   "item": "messageLeaf (pq-leaf-v1)",
+   "agrees": true,
+   "sdk": "0xaef6c756c5728d77fc4dd116e81c0d35ebf33e11becb12ce286a42a25c1b51cc",
+   "erc": "0xaef6c756c5728d77fc4dd116e81c0d35ebf33e11becb12ce286a42a25c1b51cc"
+  },
+  {
+   "item": "attestationLeaf (pq-leaf-v2)",
+   "agrees": true,
+   "sdk": "0xf1f2012bf10fb9e2f9939e4db485c9ea9c1f5fbc807152091e0b697c8cc771da",
+   "erc": "0xf1f2012bf10fb9e2f9939e4db485c9ea9c1f5fbc807152091e0b697c8cc771da"
+  },
+  {
+   "item": "walletSetHash",
+   "agrees": true,
+   "sdk": "0x8f8424815a20dc3e774e893db7046c489d9b0b45c1ac49287461ca1f4eecbdd3",
+   "erc": "0x8f8424815a20dc3e774e893db7046c489d9b0b45c1ac49287461ca1f4eecbdd3"
+  },
+  {
+   "item": "resolutionsHash",
+   "agrees": true,
+   "sdk": "0xd364ee77c60020ec1bc619b081bba52be7e910899a4ad54527409cf4260434a7",
+   "erc": "0xd364ee77c60020ec1bc619b081bba52be7e910899a4ad54527409cf4260434a7"
+  },
+  {
+   "item": "proof for index 1",
+   "agrees": true,
+   "sdk": "0x368fd150d619ef43b81c51ab9c8108f66b7d4c871ee1bd047018a0806d57aa78",
+   "erc": "0x368fd150d619ef43b81c51ab9c8108f66b7d4c871ee1bd047018a0806d57aa78"
+  },
+  {
+   "item": "public key from seed",
+   "agrees": true,
+   "sdk": "0x37584a6e4279aecee130eea890904536acf4553249923d4f0eba42de40472cce3349845612808d0e506b04e4fe1781b1c2aae0d61666c55401e81c7a97fa96806ffe1b720a40e33a11769b141aa0af327a7c2ba390d14185dd554bbd46f919d43c7586438fd284f7495ae584ee953852ea411facf2a6e1b95619f399dac5117149c8473d700e6905661b76d7918ec0a8db24e91ecd",
+   "erc": "0x37584a6e4279aecee130eea890904536acf4553249923d4f0eba42de40472cce3349845612808d0e506b04e4fe1781b1c2aae0d61666c55401e81c7a97fa96806ffe1b720a40e33a11769b141aa0af327a7c2ba390d14185dd554bbd46f919d43c7586438fd284f7495ae584ee953852ea411facf2a6e1b95619f399dac5117149c8473d700e6905661b76d7918ec0a8db24e91ecd"
+  },
+  {
+   "item": "EMPTY_ROOT",
+   "agrees": false,
+   "sdk": "0xdfe36dd5f487d58949c702dfcc0ba354288f992fe84685df290983264b5ff475",
+   "erc": "0xf2ee15ea639b73fa3db9b34a245bdfa015c260c598b211bf05a1ecc4b3e3b4f2"
+  },
+  {
+   "item": "canonical message v1",
+   "agrees": false,
+   "sdk": "{\"v\":1,\"kind\":\"erc8004 trade log\",\"chain\":4663,\"registry\":\"0x8004a169fb4a3325136eb29fa0ceb6d2e539a432\",\"agent\":21409,\"day\":\"2026-12-04\",\"trades\":3,\"root\":\"0x6ceecaa4d0b07639fed6917833ca81ddf8ebef450281369da726f4cccf68d772\"}",
+   "erc": "{\"v\":1,\"standard\":\"pq-agent-log\",\"agentRegistry\":\"eip155:4663:0x8004A169FB4a3325136EB29fA0ceB6D2e539a432\",\"agentId\":21409,\"day\":\"2026-12-04\",\"entries\":3,\"root\":\"0x6ceecaa4d0b07639fed6917833ca81ddf8ebef450281369da726f4cccf68d772\"}"
+  },
+  {
+   "item": "agentId above 2^53 is exact",
+   "agrees": false,
+   "sdk": "9007199254740992",
+   "erc": "9007199254740993"
+  }
+ ]
+}
