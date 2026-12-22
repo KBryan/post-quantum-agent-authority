@@ -3,7 +3,8 @@
 **Built 2026-12-21** (steps 1 to 4 of §7) as `PqaaClaimAccountR`, on the owner's decisions: a leanSPHINCS recovery key, R's own
 recovery path dropped, a deadline. Results: [`frame/results/claim-account-r/`](../frame/results/claim-account-r/README.md); model:
 `tla/ClaimRotation.tla`. go-ethereum #36447's pool admits every rotation sent by a sponsor and refuses every LMS transaction
-(step 4, a test-only variant for its older claims). Not built: the signer (step 5). The text below is the design as
+(step 4, a test-only variant for its older claims). The recovery signer (step 5) is `pqaa-lean sign-claim-r`, for test keys only:
+[`claim-recovery-signer.md`](claim-recovery-signer.md). Not built: the operational signer of this account. The text below is the design as
 written; the build follows it.
 
 **Not the chosen design.** On 2026-12-19 the owner chose leanSPHINCS for both keys:

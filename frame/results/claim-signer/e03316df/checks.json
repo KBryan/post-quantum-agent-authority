@@ -1,0 +1,74 @@
+{
+ "rules": "c1f411a6",
+ "leanSphincs": "e03316df",
+ "checks": [
+  {
+   "what": "`pqaa pubkey` shows the tree's fingerprint",
+   "ok": true,
+   "fingerprint": "28b4-d0d9-ec0b-d5fe"
+  },
+  {
+   "what": "the store holds World's recovery key",
+   "ok": true,
+   "leanSphincs": "e03316df",
+   "key_bytes": 36
+  },
+  {
+   "what": "n0 is the final block's nonce, not the head's",
+   "ok": true,
+   "n0": 1,
+   "head_nonce": 3
+  },
+  {
+   "what": "the owner is shown the 2 transactions since the final block",
+   "ok": true
+  },
+  {
+   "what": "the digest and calldata are claim_account_r.py's",
+   "ok": true
+  },
+  {
+   "what": "the claim is k || m || recovery key || Drot padded to m",
+   "ok": true,
+   "claim_bytes": 70,
+   "signature_bytes": 5646
+  },
+  {
+   "what": "the same request returns the same signature",
+   "ok": true
+  },
+  {
+   "what": "another tree is refused while the first rotation can land",
+   "ok": true
+  },
+  {
+   "what": "the rotation transaction carries the claim and the signature",
+   "ok": true
+  },
+  {
+   "what": "EELS: thief's transfer ok",
+   "ok": true,
+   "tx_gas": 235280
+  },
+  {
+   "what": "EELS: thief's transfer ok",
+   "ok": true,
+   "tx_gas": 219260
+  },
+  {
+   "what": "EELS: rotate ok",
+   "ok": true,
+   "tx_gas": 503544
+  },
+  {
+   "what": "EELS: transfer, old tree refused",
+   "ok": true,
+   "tx_gas": null
+  },
+  {
+   "what": "EELS: transfer, new tree at window 2 ok",
+   "ok": true,
+   "tx_gas": 235280
+  }
+ ]
+}

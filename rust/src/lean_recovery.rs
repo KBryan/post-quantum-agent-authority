@@ -123,7 +123,7 @@ const fn protocol_verifier(last: u8) -> Address {
 
 type Result<T> = std::result::Result<T, String>;
 
-mod hexbytes {
+pub(crate) mod hexbytes {
     use serde::{Deserialize, Deserializer, Serializer};
     pub fn serialize<S: Serializer>(b: &[u8], s: S) -> Result<S::Ok, S::Error> {
         s.serialize_str(&format!("0x{}", hex::encode(b)))
@@ -343,7 +343,12 @@ pub trait Scheme {
     fn test_only(&self) -> bool;
 }
 
-fn checked_signature(s: &dyn Scheme, rev: Revision, key: &[u8], msg: &[u8; 32]) -> Result<Vec<u8>> {
+pub(crate) fn checked_signature(
+    s: &dyn Scheme,
+    rev: Revision,
+    key: &[u8],
+    msg: &[u8; 32],
+) -> Result<Vec<u8>> {
     let msg = rev.message(msg);
     let sig = s.sign(&msg)?;
     if sig.len() != rev.sig_len() || !s.verify(key, &msg, &sig)? {
@@ -385,6 +390,10 @@ pub struct State {
     pub limit: u64,
     pub used: u64,
     pub rotations: Vec<Record>,
+    /// Rotations of `PqaaClaimAccountR` (src/claim_recovery.rs), counted with the others. Left out
+    /// while empty, so a store that never signed one stays readable by an older `pqaa-lean`.
+    #[serde(default, skip_serializing_if = "Vec::is_empty")]
+    pub claim_rotations: Vec<crate::claim_recovery::ClaimRecord>,
 }
 
 /// A key's count and signed rotations, held under an exclusive lock. It holds no secret.
@@ -428,6 +437,7 @@ impl<'a> Store<'a> {
             limit,
             used: 0,
             rotations,
+            claim_rotations: vec![],
         };
         let s = Self { fs, path, state, _lock: lock };
         s.save()?;
@@ -457,13 +467,22 @@ impl<'a> Store<'a> {
         &self.state
     }
 
-    fn save(&self) -> Result<()> {
+    pub(crate) fn state_mut(&mut self) -> &mut State {
+        &mut self.state
+    }
+
+    pub(crate) fn save(&self) -> Result<()> {
         let b = serde_json::to_vec_pretty(&self.state).map_err(|e| e.to_string())?;
         durable_write(self.fs, &self.path, &b, 0o600)
             .map_err(|e| format!("writing {}: {e}", self.path.display()))
     }
 
-    fn check_scheme(&self, role: Role, scheme: &dyn Scheme, chain_id: u64) -> Result<()> {
+    pub(crate) fn check_scheme(
+        &self,
+        role: Role,
+        scheme: &dyn Scheme,
+        chain_id: u64,
+    ) -> Result<()> {
         if self.state.role != role {
             return Err(match role {
                 Role::Recovery => "this is an operational key: only the recovery key rotates",
@@ -482,7 +501,7 @@ impl<'a> Store<'a> {
         Ok(())
     }
 
-    fn check_count(&self, more: u64) -> Result<()> {
+    pub(crate) fn check_count(&self, more: u64) -> Result<()> {
         if self.state.used.saturating_add(more) > self.state.limit {
             return Err(format!("the key has used its {} signatures", self.state.limit));
         }

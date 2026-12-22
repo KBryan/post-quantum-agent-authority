@@ -260,6 +260,10 @@ fn key_info(ks: &KeyStore) -> Value {
         "lmsType": pk.lms.name(),
         "otsType": pk.ots.name(),
         "signatureLength": lms::hss1_sig_len(pk.lms, pk.ots),
+        // What the owner types on the recovery device of a PqaaClaimAccountR to install this tree
+        "fingerprint": pqaa_signer::claim_recovery::Tree::from_public_key(ks.public_key())
+            .and_then(|t| t.fingerprint())
+            .ok(),
     });
     if let Some(fp) = ks.frame_params() {
         // A first-signature key's n0 is null until its first signature binds it (G4).

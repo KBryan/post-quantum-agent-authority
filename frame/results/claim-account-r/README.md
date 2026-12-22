@@ -89,8 +89,9 @@ check breaks the property it protects.
 
 ## Limits
 
-- **Research only, not audited.** leanSPHINCS is under audit and may change. No recovery signer is built for this account: the design
-  puts it in a separate PR (§4, §7 step 5). Tests sign with the Python packages.
+- **Research only, not audited.** leanSPHINCS is under audit and may change. Tests sign with the Python packages. Its recovery
+  signer, `pqaa-lean sign-claim-r` (test keys only), is in [`docs/claim-recovery-signer.md`](../../../docs/claim-recovery-signer.md);
+  results in `../claim-signer/`. No operational signer is built for this account.
 - **go-ethereum runs a variant** of the account and of the LMS verifier, test-only, for its older claim format. Its pool is called
   from a Go test in the package, not over RPC.
 - Nethermind does not apply #12991. The LMS gas limits come from EELS rows measured under `c1f411a6`.

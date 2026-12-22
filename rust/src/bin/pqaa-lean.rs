@@ -1,10 +1,14 @@
-//! `pqaa-lean`: the recovery signer of `PqaaLeanAccount` (docs/lean-recovery-signer.md).
+//! `pqaa-lean`: the recovery signer of `PqaaLeanAccount` (docs/lean-recovery-signer.md) and of
+//! `PqaaClaimAccountR` (docs/claim-recovery-signer.md).
 //! Prints one JSON object on stdout; what the owner must read goes to stderr.
 //!
 //! It has no signing code of its own. `--test-signer PROGRAM` runs a program for that, with test
 //! keys only: see [`TestSigner`].
 #![forbid(unsafe_code)]
 
+use pqaa_signer::claim_recovery::{
+    sign_claim_rotation, ClaimRequest, ClaimRotation, ClaimSnapshot, Shown, Tree,
+};
 use pqaa_signer::eip712::{parse_uint, Address};
 use pqaa_signer::lean_recovery::*;
 use pqaa_signer::vfs::RealFs;
@@ -35,7 +39,13 @@ usage: (TEST KEYS ONLY: there is no vetted leanSPHINCS implementation yet)
          frame/lean_state.py. Shows the rotation, then asks for the new key's fingerprint: read
          it on the device that made the key. Default 24 hours, at most 168.
          --replace: an earlier rotation can still land, or the last one is not final, and it must
-         not stand. Signs one rotation for every epoch the account can be in)";
+         not stand. Signs one rotation for every epoch the account can be in)
+  pqaa-lean sign-claim-r --dir D --state FILE --new-tree FILE --test-signer PROGRAM [--valid-hours N]
+        (with the recovery key of a PqaaClaimAccountR: signs its rotation to a new LMS tree.
+         --new-tree is `pqaa pubkey` of the tree; --state is from frame/claim_state.py, fetched
+         with that file. n0 is the account's nonce in the final block. Shows the rotation, then asks
+         for the tree's fingerprint: read it in `pqaa pubkey` on the device that holds the tree.
+         One at a time: refused while an earlier rotation to another tree can still land)";
 
 /// Runs `PROGRAM public-key|sign|verify`, with a JSON object on stdin and one on stdout:
 /// `{}` to `{publicKey}`, `{message}` to `{signature}`, `{publicKey, message, signature}` to
@@ -169,6 +179,52 @@ fn ask(rotations: &[Rotation], warnings: &[String], now: u64) -> Result<String, 
     Ok(line)
 }
 
+fn ask_claim(r: &ClaimRotation, x: &Shown, now: u64) -> Result<String, String> {
+    let f = x.final_block;
+    eprintln!("Replace the operational LMS tree of this PqaaClaimAccountR:");
+    eprintln!("  account   {}", h(&r.account));
+    eprintln!("  chain     {}", r.chain_id);
+    eprintln!("  final     block {} {}", f.number, h(&f.hash));
+    eprintln!("  current   {}", x.old_tree.describe());
+    eprintln!("  new tree  {}, {} windows", r.new_tree.describe(), r.new_tree.windows());
+    eprintln!("  n0        {} (the account's nonce in that block)", r.n0);
+    let left = r.deadline.saturating_sub(now);
+    let (hours, minutes) = (left / 3600, left % 3600 / 60);
+    eprintln!("  deadline  {} (in {hours} h {minutes} min)", r.deadline);
+    for w in x.warnings {
+        eprintln!("WARNING: {w}");
+    }
+    eprintln!(
+        "Check the account and the chain. Then type the new tree's fingerprint, as `pqaa pubkey`"
+    );
+    eprintln!("shows it on the device that holds the tree:");
+    let mut line = String::new();
+    std::io::stdin().lock().read_line(&mut line).map_err(|e| e.to_string())?;
+    Ok(line)
+}
+
+/// The new tree from `pqaa pubkey`'s output. A frame key must use the account's K leaves per nonce.
+fn new_tree(path: &str) -> Result<Tree, String> {
+    let v: Value = read_json(path)?;
+    let pk = v["publicKey"].as_str().ok_or_else(|| format!("{path}: no publicKey"))?;
+    if let Some(k) = v.get("frame").map(|f| &f["keysPerNonce"]) {
+        if k.as_u64() != Some(pqaa_signer::claim_recovery::K) {
+            return Err(format!(
+                "{path}: the key signs {k} leaves per nonce; PqaaClaimAccountR uses {}",
+                pqaa_signer::claim_recovery::K
+            ));
+        }
+    }
+    Tree::from_public_key(&bytes(pk)?).map_err(|e| format!("{path}: {e}"))
+}
+
+fn now() -> Result<u64, String> {
+    Ok(SystemTime::now()
+        .duration_since(UNIX_EPOCH)
+        .map_err(|_| "this computer's clock is before 1970")?
+        .as_secs())
+}
+
 fn run(cmd: &str, args: &[String]) -> Result<Value, String> {
     let fs = RealFs;
     match cmd {
@@ -201,11 +257,18 @@ fn run(cmd: &str, args: &[String]) -> Result<Value, String> {
                 .iter()
                 .map(|r| json!({ "rotation": r.rotation, "signed": !r.signature.is_empty() }))
                 .collect();
+            let claim: Vec<Value> = s
+                .state()
+                .claim_rotations
+                .iter()
+                .map(|r| json!({ "rotation": r.rotation, "signed": !r.signature.is_empty() }))
+                .collect();
             Ok(json!({
                 "role": s.state().role, "leanSphincs": s.state().lean_sphincs,
                 "publicKey": h(&s.state().public_key),
                 "testOnly": s.state().test_only, "used": s.state().used,
                 "limit": s.state().limit, "warning": s.count_warning(), "rotations": rotations,
+                "claimRotations": claim,
             }))
         }
         "prove-key" => {
@@ -240,10 +303,7 @@ fn run(cmd: &str, args: &[String]) -> Result<Value, String> {
             let state: Snapshot = read_json(a.get("--state")?)?;
             let new_key: NewKeyFile = read_json(a.get("--new-key")?)?;
             let mut s = Store::open(&fs, Path::new(a.get("--dir")?))?;
-            let now = SystemTime::now()
-                .duration_since(UNIX_EPOCH)
-                .map_err(|_| "this computer's clock is before 1970")?
-                .as_secs();
+            let now = now()?;
             let rq = Request {
                 state: &state,
                 new_key: &new_key,
@@ -272,6 +332,34 @@ fn run(cmd: &str, args: &[String]) -> Result<Value, String> {
                 "signed": x.signed.iter().map(one).collect::<Vec<_>>(),
                 "repeated": x.repeated, "lastOtherEpoch": x.last_other_epoch,
                 "used": s.state().used,
+            }))
+        }
+        "sign-claim-r" => {
+            let names = ["--dir", "--state", "--new-tree", "--test-signer", "--valid-hours"];
+            let a = Args::parse(args, &names)?;
+            let state: ClaimSnapshot = read_json(a.get("--state")?)?;
+            let tree = new_tree(a.get("--new-tree")?)?;
+            let mut s = Store::open(&fs, Path::new(a.get("--dir")?))?;
+            let now = now()?;
+            let rq = ClaimRequest {
+                state: &state,
+                new_tree: &tree,
+                valid_seconds: a.uint("--valid-hours", Some(24))?.saturating_mul(3600),
+                now,
+            };
+            let x =
+                sign_claim_rotation(&mut s, &a.signer()?, &rq, &mut |r, w| ask_claim(r, w, now))?;
+            if x.repeated {
+                eprintln!("This was signed before: here it is again, unchanged.");
+            }
+            let rev = s.state().lean_sphincs;
+            let mut claim = vec![rev.key_len() as u8, rev.msg_len() as u8];
+            claim.extend(&s.state().public_key);
+            claim.extend(rev.message(&x.digest));
+            Ok(json!({
+                "verifier": h(&LEAN_VERIFIER), "leanSphincs": rev, "rotation": x.rotation,
+                "digest": h(&x.digest), "calldata": h(&x.rotation.calldata()), "claim": h(&claim),
+                "proof": h(&x.signature), "repeated": x.repeated, "used": s.state().used,
             }))
         }
         _ => Err(format!("unknown command {cmd}\n{USAGE}")),
