@@ -26,8 +26,9 @@ The script checks five things:
 - our `frame/txid.py` reproduces the hash vectors of the pinned head, `1d62dd5e`
   (`--profile SSZ-45U SSZ-45U-8250 SSZ-45U-mixed`);
 - all three images pull;
-- what has moved upstream: the PR head, the recipe, and execution-client builds tagged `treehash` under
-  `ethpandaops/*` on Docker Hub.
+- what has moved upstream: the PR head, the recipe, and the newest execution-client builds on Docker Hub. It searches
+  `ethpandaops/*` and `nethermindeth/nethermind` for `treehash` and `devnet-1-ssz` tags, and marks a build `NEW` if its
+  digest is not one we last ran (`LAST_RUN` in the script; update it after each run).
 
 Upstream news never fails the check. `--upstream` runs only the upstream part.
 
@@ -43,7 +44,7 @@ Update, 2026-12-21: Etan's recipe now names Nethermind `hegota-devnet-1-treehash
 (`results/treehash-devnet-1-a33d1465/`) split the chain on our first leanSPHINCS transaction: Nethermind included
 all three valid transactions and refused the retired key. nimbus-eth1 rejected the block, because its build still
 implements the leanSPHINCS from before lean-sphincs `27c690a` (36-byte key, 5,646-byte signature). `ready.sh` did not
-list these builds: it searches only `ethpandaops/*` for tags containing `treehash`.
+list these builds, because it searched only `ethpandaops/*` for tags containing `treehash` (fixed 2026-12-22).
 
 Update, 2026-12-22: nimbus-eth1 `204f3026` fixes leanSPHINCS and includes our three valid transactions. The re-run
 (`results/treehash-devnet-1-204f3026/`) split at the first Heze block instead: nimbus-eth1 charges a frame
@@ -102,8 +103,10 @@ It writes `devnet-run.json` next to the plan.
 `a33d1465` (2026-12-21) is `1d62dd5e` with master `fe87cdec` merged in. Between the two heads only `eip-8141.md`
 and `eip-8298.md` change: #13001 lifts the `SELFDESTRUCT` ban in frame transactions, and EIP-8298 rewords
 which accounts count as created in the current transaction. The hash vectors, the mixed-signature vectors and
-`frame_tx_hashes.py` are unchanged, so the `1d62dd5e` pins and `PQAA_RULES=1d62dd5e` stand. `ready.sh` tracks
-`a33d1465`.
+`frame_tx_hashes.py` are unchanged, so the `1d62dd5e` pins and `PQAA_RULES=1d62dd5e` stand.
+
+`be55bc25` (2026-12-22) merges master again and changes only `eip-4758.md` and `eip-8209.md`, so the same holds.
+`ready.sh` tracks `be55bc25`.
 
 ### What changed at `1d62dd5e`
 
