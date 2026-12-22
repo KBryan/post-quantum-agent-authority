@@ -1,0 +1,35 @@
+ok  1 a selectors: unknown and old 4-byte forms, other target, DEFAULT mode are no-ops | block 18 Nimbus/v0.4.5-204f3026 | gas 86352
+ok  1 a selectors: 12 malformed or unproven operations revert | block 18 Nimbus/v0.4.5-204f3026 | gas 108176
+ok  1 a set-delegate, then the delegate's code runs; ecRecover of the account is empty | block 18 Nimbus/v0.4.5-204f3026 | gas 99142
+ok  1 a set-key to leanSPHINCS, vouch with the new key in the same transaction | block 18 Nimbus/v0.4.5-204f3026 | gas 636486
+ok  1 a vouch gas on an account without code: 199 halts, 200 suffices | block 18 Nimbus/v0.4.5-204f3026 | gas 58256
+ok  1 a VOUCH: set, other input, cleared, reverted, static, DEFAULT mode | block 18 Nimbus/v0.4.5-204f3026 | gas 159952
+ok  1 a SELFDESTRUCT in frames: new beneficiary, DEFAULT mode to a verifier address, itself, twice, unrolled batch | block 18 Nimbus/v0.4.5-204f3026 | gas 278105
+ok  1 a EIP-4758 in frames: create, destroy, destroy again in a later frame | block 18 Nimbus/v0.4.5-204f3026 | gas 551465
+ok  1 a EIP-4758, type 2: SELFDESTRUCT of an old contract | block 18 Nimbus/v0.4.5-204f3026 | gas 215769
+ok  1 a EIP-4758, type 2: created and destroyed in one transaction | block 18 Nimbus/v0.4.5-204f3026 | gas 533528
+ok  1 a EIP-4758, type 2: SELFDESTRUCT in init code | block 18 Nimbus/v0.4.5-204f3026 | gas 212636
+ok  1 b selectors: unknown and old 4-byte forms, other target, DEFAULT mode are no-ops | block 18 Nimbus/v0.4.5-204f3026 | gas 86352
+ok  1 b selectors: 12 malformed or unproven operations revert | block 18 Nimbus/v0.4.5-204f3026 | gas 108176
+ok  1 b set-delegate, then the delegate's code runs; ecRecover of the account is empty | block 18 Nimbus/v0.4.5-204f3026 | gas 99142
+ok  1 b set-key to leanSPHINCS, vouch with the new key in the same transaction | block 18 Nimbus/v0.4.5-204f3026 | gas 636486
+ok  1 b vouch gas on an account without code: 199 halts, 200 suffices | block 18 Nimbus/v0.4.5-204f3026 | gas 58256
+ok  1 b VOUCH: set, other input, cleared, reverted, static, DEFAULT mode | block 18 Nimbus/v0.4.5-204f3026 | gas 159952
+ok  1 b SELFDESTRUCT in frames: new beneficiary, DEFAULT mode to a verifier address, itself, twice, unrolled batch | block 18 Nimbus/v0.4.5-204f3026 | gas 470753
+ok  1 b EIP-4758 in frames: create, destroy, destroy again in a later frame | block 18 Nimbus/v0.4.5-204f3026 | gas 551489
+ok  1 b EIP-4758, type 2: SELFDESTRUCT of an old contract | block 18 Nimbus/v0.4.5-204f3026 | gas 215781
+ok  1 b EIP-4758, type 2: created and destroyed in one transaction | block 18 Nimbus/v0.4.5-204f3026 | gas 533540
+ok  1 b EIP-4758, type 2: SELFDESTRUCT in init code | block 18 Nimbus/v0.4.5-204f3026 | gas 212636
+ok  2 a vouch: set, other input, cleared, unrolled with its batch | block 19 Nimbus/v0.4.5-204f3026 | gas 445024
+ok  2 a EIP-4758 in frames: the same CREATE2 address is still taken | block 19 Nimbus/v0.4.5-204f3026 | gas 1007347
+ok  2 a EIP-4758, type 2: the contract still runs, sends again | block 19 Nimbus/v0.4.5-204f3026 | gas 29169
+ok  2 a EIP-4758, type 2: the same CREATE2 address is still taken | block 19 Nimbus/v0.4.5-204f3026 | gas 2957693
+ok  2 b vouch: set, other input, cleared, unrolled with its batch | block 19 Nimbus/v0.4.5-204f3026 | gas 445024
+ok  2 b EIP-4758 in frames: the same CREATE2 address is still taken | block 19 Nimbus/v0.4.5-204f3026 | gas 1007359
+ok  2 b EIP-4758, type 2: the contract still runs, sends again | block 19 Nimbus/v0.4.5-204f3026 | gas 29181
+ok  2 b EIP-4758, type 2: the same CREATE2 address is still taken | block 19 Nimbus/v0.4.5-204f3026 | gas 2957694
+ok  3 a vouch is gone in the next transaction; key replaced by secp256k1 | block 20 Nimbus/v0.4.5-204f3026 | gas 383632
+ok  3 b vouch is gone in the next transaction; key replaced by secp256k1 | block 20 Nimbus/v0.4.5-204f3026 | gas 383632
+ok  4 a vouch gas on a keyed account: 399 halts, 400 suffices | block 21 Nimbus/v0.4.5-204f3026 | gas 70928
+ok  4 b vouch gas on a keyed account: 399 halts, 400 suffices | block 21 Nimbus/v0.4.5-204f3026 | gas 70928
+transactions 34/34, state 36/36 at block 21

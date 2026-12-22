@@ -1,0 +1,111 @@
+{
+ "clients": {
+  "A": "Nethermind/v2.4.0-preview+13f3c725-fit/linux-arm64/dotnet11.0.1",
+  "B": "Nimbus/v0.4.5-204f3026/linux-arm64/Nim-2.4.4"
+ },
+ "rows": [
+  {
+   "what": "transfer, operational key 1",
+   "expect": "ok",
+   "sentTo": [
+    "Nethermind/v2.4.0-preview+13f3c725-fit/linux-arm64/dotnet11.0.1"
+   ],
+   "accountNonce": {
+    "A": "0x1",
+    "B": "0x1"
+   },
+   "hashAgrees": true,
+   "slotsAgree": {
+    "A": true,
+    "B": true
+   },
+   "receipt": {
+    "status": "0x1",
+    "frames": [
+     "0x1",
+     "0x1",
+     "0x1"
+    ],
+    "gasUsed": 355744,
+    "block": 24,
+    "blockHash": "0x48ccddae0fb1b13cc9ccae830e5d4701e878567b135428a6a1580a14aae1e272"
+   },
+   "receiptsAgree": true,
+   "ok": true
+  },
+  {
+   "what": "rotation to key 2, signed by the recovery key, sent and paid by a sponsor",
+   "expect": "ok",
+   "sentTo": [
+    "Nethermind/v2.4.0-preview+13f3c725-fit/linux-arm64/dotnet11.0.1"
+   ],
+   "accountNonce": {
+    "A": "0x2",
+    "B": "0x2"
+   },
+   "hashAgrees": true,
+   "slotsAgree": {
+    "A": true,
+    "B": true
+   },
+   "receipt": {
+    "status": "0x1",
+    "frames": [
+     "0x1",
+     "0x1",
+     "0x1",
+     "0x1"
+    ],
+    "gasUsed": 378064,
+    "block": 25,
+    "blockHash": "0x85a9881e0281f89b84bd353f051ebdd7c319de47d646c9fd898ea6fbf86da261"
+   },
+   "receiptsAgree": true,
+   "ok": true
+  },
+  {
+   "what": "transfer, old key 1",
+   "expect": "refused",
+   "sentTo": [
+    "Nethermind/v2.4.0-preview+13f3c725-fit/linux-arm64/dotnet11.0.1",
+    "Nimbus/v0.4.5-204f3026/linux-arm64/Nim-2.4.4"
+   ],
+   "accountNonce": {
+    "A": "0x2",
+    "B": "0x2"
+   },
+   "got": {
+    "A": {
+     "jsonrpc": "2.0",
+     "error": {
+      "code": -32000,
+      "message": "frame transaction validation-prefix simulation failed, validation prefix frame reverted"
+     },
+     "id": 1
+    },
+    "B": {
+     "jsonrpc": "2.0",
+     "result": "0x0e95659886e3283335c86e7e4b7fb479137c9495996d3138f43708681e16c61b",
+     "id": 1
+    }
+   },
+   "ok": false
+  },
+  {
+   "what": "transfer, new key 2",
+   "expect": "ok",
+   "sentTo": [
+    "Nimbus/v0.4.5-204f3026/linux-arm64/Nim-2.4.4"
+   ],
+   "accountNonce": {
+    "A": "0x2",
+    "B": "0x2"
+   },
+   "got": "refused",
+   "detail": {
+    "B": "`eth_sendRawTransaction` raised an exception"
+   },
+   "ok": false
+  }
+ ]
+}

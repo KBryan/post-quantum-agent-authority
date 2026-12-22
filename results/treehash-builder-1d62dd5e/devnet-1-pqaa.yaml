@@ -1,7 +1,7 @@
 # devnet-1-treehash.yaml with PqaaLeanAccount, its sponsors and the recipient preloaded (frame/treehash_builder.py).
 # Devnet-1 for EIPs#12845 (SSZ tree hashes), verbatim from Etan Kissling:
 # https://github.com/ethereum/EIPs/pull/12845#issuecomment-7893564092 (posted 2026-12-20 at PR head c3fefb29,
-# edited 2026-12-21 15:06 UTC to add the Nethermind and nimbus-eth1 builds).
+# edited since to add the Nethermind and nimbus-eth1 builds; this is the version of 2026-12-22, with Nethermind 13f3c72).
 # ready.sh reports which builds exist; README.md says how to run it.
 
 participants:
@@ -26,7 +26,7 @@ participants:
   #   cl_image: ethpandaops/nimbus-eth2:8141-treehash-minimal
   #   count: 1
   - el_type: nethermind
-    el_image: nethermindeth/nethermind:hegota-devnet-1-treehash-02db62f
+    el_image: nethermindeth/nethermind:hegota-devnet-1-treehash-13f3c72@sha256:fc7345c690438caf272274049b8a6571b3e45a3a57514cb665ef2b3c0567a8ca
     cl_type: nimbus
     cl_image: ethpandaops/nimbus-eth2:8141-treehash-minimal
     count: 1
@@ -47,6 +47,7 @@ network_params:
   preset: minimal
   gloas_fork_epoch: 0
   heze_fork_epoch: 2
+  genesis_delay: 120
 
 ethereum_genesis_generator_params:
   image: ethpandaops/ethereum-genesis-generator:6.2.15
