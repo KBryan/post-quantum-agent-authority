@@ -50,6 +50,10 @@ Update, 2026-12-22: nimbus-eth1 `204f3026` fixes leanSPHINCS and includes our th
 (`results/treehash-devnet-1-204f3026/`) split at the first Heze block instead: nimbus-eth1 charges a frame
 transaction's base cost at 12,000 gas, as devnet-1 specifies, and Nethermind `02db62f` charges 9,000, as the EIP says.
 
+Update, 2026-12-22, later: Nethermind `13f3c72` charges 12,000 too, and the split is gone
+(`results/treehash-devnet-1-13f3c72/`). The clients also agree on the 1-byte default-code selectors, vouch,
+`SELFDESTRUCT` in frame transactions and EIP-4758.
+
 ## When a build appears
 
 1. Run `ready.sh`. If the PR head or the recipe has moved, re-pin first: add the new vectors to `frame/upstream/`

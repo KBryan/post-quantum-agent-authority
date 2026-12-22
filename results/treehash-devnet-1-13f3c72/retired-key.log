@@ -1,0 +1,7 @@
+before {'A': {'head': 26, 'nonce': '0x2', 'oldReceipt': None, 'oldBlock': 'unknown tx'}, 'B': {'head': 26, 'nonce': '0x2', 'oldReceipt': None, 'oldBlock': None}}
+producers since 26: [(26, 'Nethermind v2.4.0a', 10)]
+new key to B again: {'jsonrpc': '2.0', 'error': {'code': -32000, 'message': '`eth_sendRawTransaction` raised an exception', 'data': 'txErrorReplacementGasTooLow'}, 'id': 1}
+new key to A: {'jsonrpc': '2.0', 'result': '0x57dcf099dd37fa9887f7e089acebc4186d1609f31553c53881d8c96f9ac66f77', 'id': 1}
+new key receipts: {'A': ('0x1', 355744, 28, '0x28799193acab5f4f4c3d7f94755234db001652a38af41800c85f5ae10aaa82b5', ['0x1', '0x1', '0x1']), 'B': ('0x1', 355744, 28, '0x28799193acab5f4f4c3d7f94755234db001652a38af41800c85f5ae10aaa82b5', ['0x1', '0x1', '0x1'])}
+slots: {'A': True, 'B': True}
+after {'A': {'head': 28, 'nonce': '0x3', 'oldReceipt': None, 'oldBlock': 'unknown tx'}, 'B': {'head': 28, 'nonce': '0x3', 'oldReceipt': None, 'oldBlock': None}}

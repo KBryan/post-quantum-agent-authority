@@ -22,9 +22,9 @@ IMAGES=(
 # Docker Hub repositories that may publish an EL build of #12845; Nethermind's are under its own organisation
 EL_REPOS=(ethpandaops/{besu,erigon,ethrex,geth,nethermind,nimbus-eth1,reth} nethermindeth/nethermind
           ${PQAA_PROBE_REPO:+ethpandaops/$PQAA_PROBE_REPO})
-# The builds of our last devnet run (results/treehash-devnet-1-204f3026/). Update them after each run. Digests, because
+# The builds of our last devnet run (results/treehash-devnet-1-13f3c72/). Update them after each run. Digests, because
 # nimbus-eth1 is pushed again under the same tag.
-LAST_RUN="sha256:cda0d236b31f sha256:8b3dc3e88c29"
+LAST_RUN="sha256:fc7345c69043 sha256:8b3dc3e88c29"
 fail=0
 ok()  { printf '  ok    %s\n' "$*"; }
 bad() { printf '  FAIL  %s\n' "$*"; fail=1; }
