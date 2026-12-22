@@ -19,6 +19,7 @@ part fetch "$P" fetch.py; show fetch
 command -v anvil >/dev/null || { say SKIPPED "everything on chain evidence: anvil is not installed"; exit 2; }
 # The expected results must be the committed ones: they were written before the verifier.
 part coordination-vectors bash -c "PYTHONPATH=. '$P' vectors/gen_coordination.py >/dev/null && git diff --exit-code --stat -- coordinations/coordination-vectors.json && echo unchanged"; show coordination-vectors
+part public-run bash -c "PYTHONPATH=. '$P' vectors/gen_run.py && git diff --exit-code --stat -- coordinations/runs/base-sepolia.json && echo unchanged"; show public-run
 part expected bash -c "'$P' vectors/gen_expected.py >/dev/null && git diff --exit-code --stat -- vectors/expected.json && echo unchanged"; show expected
 part fixtures "$P" chain/scenarios.py evidence/chain; show fixtures
 part verdicts "$P" run_verifier.py; show verdicts

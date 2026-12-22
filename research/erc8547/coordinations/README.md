@@ -44,21 +44,37 @@ The coordinator is in the entry because an `intentHash` names no contract or cha
 ## 2. Recognised coordinators
 
 Any contract can emit ERC-8001's events. A verifier MUST publish the list of coordinators it recognises and apply it to every agent alike, as the
-core requires for tokens. Listing one says that the verifier has checked that the contract at that address enforces ERC-8001, and, if its code can
-be replaced, who can replace it. Each listed coordinator has `formats`: the payloads the verifier can read there (section 4).
+core requires for tokens. Listing one says that the verifier has checked that the contract at that address enforces ERC-8001 and emits its events
+with exactly the standard's signatures, and, if its code can be replaced, who can replace it. Each listed coordinator has:
+
+- `payloadHash`: how the contract computes that field of the intent (below);
+- `formats`: the payloads the verifier can read there (section 4).
+
+ERC-8001 describes `payloadHash` as `keccak256(CoordinationPayload)` and does not fix the encoding, and implementations differ. A verifier MUST take
+the form from the contract's code:
+
+| `payloadHash` | keccak256 of | Used by |
+|---|---|---|
+| `abi` | `abi.encode(version, coordinationType, coordinationData, conditionsHash, timestamp, metadata)`: the six members, not the struct, whose encoding would begin with an offset | ERC-8001's reference implementation |
+| `abi-hashed` | the same, with `keccak256(coordinationData)` and `keccak256(metadata)` in place of the two `bytes` members | the repositories KBryan/erc8001-sdk and KBryan/erc8001atomicswap |
+| `eip712` | the EIP-712 encoding of the struct: the type hash of `CoordinationPayload(bytes32 version,bytes32 coordinationType,bytes coordinationData,bytes32 conditionsHash,uint256 timestamp,bytes metadata)`, then the words of `abi-hashed` | the coordinator read in section 7 |
+
+A coordinator that uses another form can still be listed. Its payloads are then never available to this profile.
 
 ## 3. Evidence and outcome
 
 The verifier reads, from a node the agent does not control:
 
 - the named transaction: status, block, block time and logs;
-- the `CoordinationAccepted` events of the coordinator for the intent;
+- the `CoordinationProposed` and `CoordinationAccepted` events of the coordinator for the intent;
 - the preimages: the intent, and if possible the payload. They are in the calldata of `proposeCoordination`, but may come from anywhere, the
   agent included, since the verifier MUST recompute `intentHash` and `payloadHash` and MUST treat a preimage that does not match as absent.
 
-Two encodings are easy to get wrong. In `intentHash`, `abi.encodePacked(participants)` pads each address to 32 bytes. `payloadHash` is
-`keccak256(abi.encode(version, coordinationType, coordinationData, conditionsHash, timestamp, metadata))`, as ERC-8001's reference
-implementation computes it: the six members, not the struct, whose encoding would begin with an offset.
+`payloadHash` is recomputed in the coordinator's listed form. In `intentHash`, `abi.encodePacked(participants)` pads each address to 32 bytes.
+
+A participant's acceptance is a `CoordinationAccepted` that names it. For the proposer, the intent's `agentId`, a `CoordinationProposed` that names it
+serves as well: a recognised coordinator has verified the proposer's signature on the intent by then, and some record the proposer's acceptance at that
+moment without a second event. ERC-8001 does not say whether they may.
 
 Each entry gets one outcome, from the first line that applies. A verifier MUST NOT collapse it into the core's results.
 
@@ -76,7 +92,7 @@ Each entry gets one outcome, from the first line that applies. A verifier MUST N
 | 10 | no intent that hashes to `intentHash` | `unknown` | `intent_not_available` |
 | 11 | no signed wallet of the day is a participant | `refuted` | `not_a_party` |
 | 12 | block time at or after the intent's `expiry` | `refuted` | `expired` |
-| 13 | for some participant, no `CoordinationAccepted` by the coordinator at an earlier position (block, transaction, log) | `unknown` | `acceptance_not_found` |
+| 13 | for some participant, no acceptance event by the coordinator at an earlier position (block, transaction, log) | `unknown` | `acceptance_not_found` |
 | 14 | none of the above | `confirmed` | – |
 
 Line 13 is `unknown` because a recognised coordinator does not execute without every acceptance: a missing one means that the events were not read
@@ -90,7 +106,11 @@ in full. For the same reason no line needs a complete history, only the facts it
 coordinator's payload can compare it with the transaction. `formats` maps a (`coordinationType`, `version`) pair of one coordinator to a reader. The
 pair means nothing on another coordinator, so a verifier MUST NOT carry it over.
 
-This profile defines one reader, `payment.v1`. `coordinationData` is `abi.encode(address token, address to, uint256 amount)`, 96 bytes with a
+This profile defines one reader, `payment.v1`, as an example of what a reader has to settle. Its layout is this profile's own: it is not part of
+ERC-8001, and no deployed coordinator is known to use it. A verifier MAY define readers for the coordinators it lists. It MUST then publish their
+rules, and their names start with `x-`. The outcome never depends on a reader.
+
+In `payment.v1`, `coordinationData` is `abi.encode(address token, address to, uint256 amount)`, 96 bytes with a
 non-zero amount, paid by the intent's `agentId`. The effect is:
 
 - `observed`: the transaction has as many `Transfer` events with exactly this token, payer, payee and amount as it has successful executions by
@@ -98,7 +118,8 @@ non-zero amount, paid by the intent's `agentId`. The effect is:
 - `not_observed`: it has none;
 - `ambiguous`: it has some, but the counts differ, or another successful execution of a recognised coordinator in it cannot be read. A `Transfer` does not say
   which call caused it;
-- `unread`, with the first `reason` that applies: `payload_not_available`, `format_not_listed`, `undecodable`.
+- `unread`, with the first `reason` that applies: `payload_not_available`, `format_not_listed` (also for a reader the program
+  does not have), `undecodable`.
 
 The effect never changes the outcome.
 
@@ -109,7 +130,7 @@ A profile report is a separate document, serialised with RFC 8785:
 ```json
 {"v":1,"standard":"pq-agent-log-coordination-report","messageHash":"0x…",
  "source":{"chain":"eip155:8453","finalizedBlock":200,"coordinators":[{"address":"0x…",
-   "formats":[{"coordinationType":"0x…","version":"0x…","reader":"payment.v1"}]}]},
+   "payloadHash":"abi","formats":[{"coordinationType":"0x…","version":"0x…","reader":"payment.v1"}]}]},
  "coordinations":[{"entry":0,"outcome":"confirmed","role":"proposer","participants":["0x…","0x…"],"conditionsHash":"0x…",
    "payload":{"reader":"payment.v1","effect":"observed"}}]}
 ```
@@ -146,8 +167,25 @@ node check.mjs       # Node 24 or later, no dependencies
 ```
 
 Neither reads a chain: they take the evidence from the file. Both were also run on 43 executions recorded on a local chain, through the ERC-8001 reference
-implementation with a payment added. No public network has been read yet.
+implementation with a payment added.
 
+`read.mjs` reads the chain itself. It walks back from each execution to the intent's `CoordinationProposed`, collects the acceptances on the way, and
+takes the preimages from the calldata of the proposal:
+
+```
+node read.mjs <rpc-url> runs/base-sepolia.json
+```
+
+It reads finalized blocks only. A node that no longer serves the blocks gives an error and no report.
+
+`runs/base-sepolia.json` is a day of existing executions on Base Sepolia: seven entries about coordinator
+`0xc5E3F06AbC4FD34Cc39D42b62064AA159CB4e8B5` (`VoxelVerseCoordination`, verified source, by this profile's author) on 2025-12-25. The log was made
+afterwards and signed with the public test key, so the file shows the method, not anybody's conduct. `runs/base-sepolia.report.json` is what `read.mjs`
+returned on 2026-12-22: the six executions are `confirmed`, and the entry that cites the acceptance of an intent that was never executed is `refuted`
+(`not_executed`). A second node gave the same coordinations.
+
+This coordinator hashes payloads in the `eip712` form and emits no `CoordinationAccepted` for the proposer. The six payments are `unread`: its purchase
+payload is not a `payment.v1`, and no reader for it is defined here.
 ## Copyright
 
 Copyright and related rights waived via CC0.

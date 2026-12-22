@@ -41,7 +41,7 @@ def profile_input(fid):
     gated = d["evidence"]["contracts"].get("gated")
     known = sorted({ev.c["coordinator"]} | ({gated.lower()} if gated else set()))
     source = {"chain": f"eip155:{ev.chain_id}", "finalizedBlock": ev.finalized, "coordinators": [
-        {"address": a, "formats": [{"coordinationType": t, "version": v, "reader": "payment.v1"} for t, v in formats]} for a in known]}
+        {"address": a, "payloadHash": "abi", "formats": [{"coordinationType": t, "version": v, "reader": "payment.v1"} for t, v in formats]} for a in known]}
     txs = {h: {"block": t["block"], "transactionIndex": t["transactionIndex"], "blockTimestamp": t["blockTimestamp"], "status": t["status"],
                "logs": [{k: l[k] for k in ("logIndex", "topics", "data")} | {"address": l["address"].lower()} for l in t["logs"]]}
            for h, t in ev.txs.items()}
@@ -107,3 +107,47 @@ def test_intent_hash_is_the_contracts():
     assert any(ih in l["topics"] and l["address"] == ev.c["coordinator"] for l in ev.logs)
     unpadded = dict(pre["intent"])
     assert k256(b"".join(bytes.fromhex(p[2:]) for p in unpadded["participants"])) != k256(b"".join(check.address_word(p) for p in unpadded["participants"]))
+
+
+# --- the public run: executions of VoxelVerseCoordination on Base Sepolia, read by read.mjs, repeated from the node's recorded answers
+
+@pytest.fixture(scope="module")
+def reader():
+    return json.loads(subprocess.run(["node", ROOT / "tests/reader_scenarios.mjs"], capture_output=True, text=True, check=True).stdout)
+
+
+def test_public_run(reader):
+    run = json.loads((P / "runs/base-sepolia.json").read_text())
+    att, got = run["attestation"], reader["recorded"]
+    assert check.expected_message(att) == att["message"] and check.signature_ok(att)
+    assert got["report"] == (P / "runs/base-sepolia.report.json").read_text().strip()
+    # The other implementation, on the same evidence.
+    assert check.evaluate(att["day"], att["entries"], att["wallets"], got["source"], got["evidence"]) == got["results"]
+    assert [r["outcome"] for r in got["results"]] == ["confirmed"] * 5 + ["refuted", "confirmed"]
+    assert got["results"][5]["reason"] == "not_executed"
+    for r in got["results"][:5] + got["results"][6:]:
+        assert r["role"] == "proposer" and r["conditionsHash"] == "0x" + "0" * 64
+        assert r["payload"] == {"effect": "unread", "reason": "format_not_listed"}
+
+
+def test_the_public_run_needs_both_rules(reader):
+    """Without the proposal as acceptance nothing is confirmed, and in the reference form no payload is available."""
+    att, got = json.loads((P / "runs/base-sepolia.json").read_text())["attestation"], reader["recorded"]
+    judge = lambda source, evidence: check.evaluate(att["day"], att["entries"][:1], att["wallets"], source, evidence)[0]
+    txs = {h: {**t, "logs": [l for l in t["logs"] if l["topics"][0] != check.PROPOSED]} for h, t in got["evidence"]["transactions"].items()}
+    assert judge(got["source"], {**got["evidence"], "transactions": txs})["reason"] == "acceptance_not_found"
+    source = {**got["source"], "coordinators": [{**c, "payloadHash": "abi"} for c in got["source"]["coordinators"]]}
+    assert judge(source, got["evidence"])["payload"]["reason"] == "payload_not_available"
+
+
+def test_reader_faults(reader):
+    outcomes = lambda name: [r.get("reason", r["outcome"]) for r in reader[name]["results"]]
+    usual = outcomes("recorded")
+    assert outcomes("narrow") == outcomes("narrow2") == usual
+    assert outcomes("missing") == ["transaction_not_found", *usual[1:]]
+    assert outcomes("open") == ["not_final"] * 7
+    assert outcomes("silent") == ["intent_not_available"] * 5 + ["not_executed", "intent_not_available"]
+    assert reader["pruned"] == {"error": "pruned history unavailable"}          # no report rather than a wrong one
+    assert len(reader["shared"]["intents"]) == 2
+    c = reader["calldata"]
+    assert c["found"] and c["wrapped"] and c["shifted"] is c["cut"] is c["none"] is None

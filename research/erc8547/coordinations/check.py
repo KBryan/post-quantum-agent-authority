@@ -79,9 +79,12 @@ def tail(b):
 
 EXECUTED = hexed(keccak256(b"CoordinationExecuted(bytes32,address,bool,uint256,bytes)"))
 ACCEPTED = hexed(keccak256(b"CoordinationAccepted(bytes32,address,bytes32,uint256,uint256)"))
+PROPOSED = hexed(keccak256(b"CoordinationProposed(bytes32,address,bytes32,uint256,uint256)"))
 TRANSFER = hexed(keccak256(b"Transfer(address,address,uint256)"))
 INTENT_TYPE = keccak256(b"AgentIntent(bytes32 payloadHash,uint64 expiry,uint64 nonce,address agentId,bytes32 coordinationType,"
                         b"uint256 coordinationValue,address[] participants)")
+PAYLOAD_TYPE = keccak256(b"CoordinationPayload(bytes32 version,bytes32 coordinationType,bytes coordinationData,bytes32 conditionsHash,"
+                         b"uint256 timestamp,bytes metadata)")
 
 
 def intent_hash(i):
@@ -90,11 +93,17 @@ def intent_hash(i):
         word(i["coordinationValue"]), keccak256(b"".join(address_word(p) for p in i["participants"]))])))
 
 
-def payload_hash(p):
-    data, meta = tail(raw(p["coordinationData"])), tail(raw(p["metadata"]))
-    return hexed(keccak256(b"".join([
-        raw(p["version"], 32), raw(p["coordinationType"], 32), word(192), raw(p["conditionsHash"], 32), word(p["timestamp"]), word(192 + len(data)),
-        data, meta])))
+def payload_hash(p, form):
+    """ERC-8001 fixes no encoding: `form` is what the listed coordinator computes. ValueError for a form this program does not know."""
+    data, meta = raw(p["coordinationData"]), raw(p["metadata"])
+    head = [raw(p["version"], 32), raw(p["coordinationType"], 32)], [raw(p["conditionsHash"], 32), word(p["timestamp"])]
+    if form == "abi":
+        parts = [*head[0], word(192), *head[1], word(192 + len(tail(data))), tail(data), tail(meta)]
+    elif form in ("abi-hashed", "eip712"):
+        parts = [*([PAYLOAD_TYPE] if form == "eip712" else []), *head[0], keccak256(data), *head[1], keccak256(meta)]
+    else:
+        raise ValueError("payloadHash form")
+    return hexed(keccak256(b"".join(parts)))
 
 
 def checked(function, value, want):
@@ -139,11 +148,16 @@ def topic_address(t):
     return "0x" + t[26:]
 
 
-def payment(evidence, listed, coordinator, ih):
-    """(terms, None) of an executed payment.v1 coordination, or (None, why it was not read)."""
+def preimage(evidence, coordinator, ih):
+    """(intent, payload) as far as they are available and match their hashes."""
     pre = evidence["preimages"].get(ih, {})
     intent = checked(intent_hash, pre.get("intent"), ih)
-    payload = intent and checked(payload_hash, pre.get("payload"), intent["payloadHash"])
+    return intent, intent and checked(lambda p: payload_hash(p, coordinator.get("payloadHash")), pre.get("payload"), intent["payloadHash"])
+
+
+def payment(evidence, listed, coordinator, ih):
+    """(terms, None) of an executed payment.v1 coordination, or (None, why it was not read)."""
+    intent, payload = preimage(evidence, listed[coordinator], ih)
     if not payload:
         return None, {"reason": "payload_not_available"}
     reader = next((f["reader"] for f in listed[coordinator]["formats"]
@@ -191,7 +205,7 @@ def judge(entry, day, signed, source, evidence):
     at = [n for n, c, h in executions(tx, listed) if (c, h) == (coordinator, ih)]
     if not at:
         return refuted("execution_failed")
-    intent = checked(intent_hash, evidence["preimages"].get(ih, {}).get("intent"), ih)
+    intent, payload = preimage(evidence, listed[coordinator], ih)
     if not intent:
         return unknown("intent_not_available")
     if not set(signed) & set(intent["participants"]):
@@ -200,13 +214,14 @@ def judge(entry, day, signed, source, evidence):
         return refuted("expired")
     here = (tx["block"], tx["transactionIndex"], min(at))
     accepted = {topic_address(l["topics"][2]) for t in evidence["transactions"].values() for l in t["logs"]
-                if len(l["topics"]) == 3 and l["topics"][:2] == [ACCEPTED, ih] and l["address"] == coordinator
+                if len(l["topics"]) == 3 and l["topics"][1] == ih and l["address"] == coordinator
+                and (l["topics"][0] == ACCEPTED or l["topics"][0] == PROPOSED and topic_address(l["topics"][2]) == intent["agentId"])
                 and (t["block"], t["transactionIndex"], l["logIndex"]) < here}
     if not set(intent["participants"]) <= accepted:
         return unknown("acceptance_not_found")
     out = {"outcome": "confirmed", "role": "proposer" if intent["agentId"] in signed else "participant", "participants": intent["participants"],
            "payload": read_payload(evidence, listed, coordinator, ih, tx)}
-    if payload := checked(payload_hash, evidence["preimages"][ih].get("payload"), intent["payloadHash"]):
+    if payload:
         out["conditionsHash"] = payload["conditionsHash"]
     return out
 

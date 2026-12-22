@@ -54,8 +54,9 @@ Machine-readable results are in `evidence/`.
 | Suite | Result |
 |---|---|
 | Fixtures on Anvil | 57 fixtures, 832 asserted values, 0 mismatches |
-| Test suite | 312 passed, 0 failed, 0 skipped (25 on `303b7d12` and 5 on the coordination profile, added 2026-12-22) |
-| Coordination profile | 47 vectors, 52 of 52 checks in both checkers; 43 recorded executions; 47 of 47 mutants killed |
+| Test suite | 315 passed, 0 failed, 0 skipped (25 on `303b7d12` and 8 on the coordination profile, added 2026-12-22) |
+| Coordination profile | 63 vectors, 68 of 68 checks in both checkers; 43 recorded executions; 66 of 66 mutants killed |
+| Coordination profile on a public chain | Base Sepolia, 7 entries: 6 `confirmed`, 1 `refuted` as expected; read from two nodes, repeated offline in the test suite |
 | Verifier mutants | 97 of 98 killed, 1 survivor explained |
 | TLA+ | 13 of 13 configurations as expected |
 | EIP-8141 cases D04, D05 (EELS, separate harness) | 46 fills passed; 174 of 174 recorded expectations, byte-identical to the earlier run |
