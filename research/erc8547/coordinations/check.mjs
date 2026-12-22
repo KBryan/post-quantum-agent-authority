@@ -59,16 +59,24 @@ const dynamic = (b) => Buffer.concat([uint(b.length), b, Buffer.alloc((32 - (b.l
 
 const EXECUTED = hashOf(utf8('CoordinationExecuted(bytes32,address,bool,uint256,bytes)'));
 const ACCEPTED = hashOf(utf8('CoordinationAccepted(bytes32,address,bytes32,uint256,uint256)'));
+const PROPOSED = hashOf(utf8('CoordinationProposed(bytes32,address,bytes32,uint256,uint256)'));
 const TRANSFER = hashOf(utf8('Transfer(address,address,uint256)'));
 const INTENT_TYPE = keccak256(utf8('AgentIntent(bytes32 payloadHash,uint64 expiry,uint64 nonce,address agentId,bytes32 coordinationType,uint256 coordinationValue,address[] participants)'));
+const PAYLOAD_TYPE = keccak256(utf8('CoordinationPayload(bytes32 version,bytes32 coordinationType,bytes coordinationData,bytes32 conditionsHash,uint256 timestamp,bytes metadata)'));
 
 export const intentHash = (i) => hashOf(INTENT_TYPE, bytes(i.payloadHash, 32), uint(i.expiry), uint(i.nonce), addr(i.agentId),
   bytes(i.coordinationType, 32), uint(i.coordinationValue), keccak256(Buffer.concat(i.participants.map(addr))));
-export function payloadHash(p) {
-  const data = dynamic(bytes(p.coordinationData));
-  return hashOf(bytes(p.version, 32), bytes(p.coordinationType, 32), uint(192), bytes(p.conditionsHash, 32), uint(p.timestamp),
-    uint(192 + data.length), data, dynamic(bytes(p.metadata)));
-}
+// ERC-8001 fixes no encoding for payloadHash: each listed coordinator names the one it computes.
+const members = (p, data, meta, ...rest) => [bytes(p.version, 32), bytes(p.coordinationType, 32), data, bytes(p.conditionsHash, 32), uint(p.timestamp), meta, ...rest];
+const short = (p) => members(p, keccak256(bytes(p.coordinationData)), keccak256(bytes(p.metadata)));
+export const payloadHash = new Map([
+  ['abi', (p) => {
+    const data = dynamic(bytes(p.coordinationData));
+    return hashOf(...members(p, uint(192), uint(192 + data.length), data, dynamic(bytes(p.metadata))));
+  }],
+  ['abi-hashed', (p) => hashOf(...short(p))],
+  ['eip712', (p) => hashOf(PAYLOAD_TYPE, ...short(p))],
+]);
 
 const DAY = 86400000;
 const H = '0x[0-9a-f]{64}', A = '0x[0-9a-f]{40}';
@@ -93,9 +101,9 @@ class Reader {
     try { return value && hash(value) === want ? value : null; } catch { return null; }
   }
   intent(ih) { return this.verified(this.pre[ih]?.intent, intentHash, ih); }
-  payload(ih) {
-    const i = this.intent(ih);
-    return i && this.verified(this.pre[ih].payload, payloadHash, i.payloadHash);
+  payload(coordinator, ih) {
+    const i = this.intent(ih), hash = payloadHash.get(this.coordinators.get(coordinator).payloadHash);
+    return i && hash ? this.verified(this.pre[ih].payload, hash, i.payloadHash) : null;
   }
   executionLogs(tx) {
     return tx.logs.filter((l) => l.topics.length === 3 && l.topics[0] === EXECUTED && this.coordinators.has(l.address))
@@ -103,7 +111,7 @@ class Reader {
   }
   // A payment.v1 payload as "token|payer|payee|amount".
   terms({ coordinator, intent }) {
-    const p = this.payload(intent);
+    const p = this.payload(coordinator, intent);
     if (!p) return { reason: 'payload_not_available' };
     const f = this.coordinators.get(coordinator).formats.find((x) => x.coordinationType === p.coordinationType && x.version === p.version);
     if (f?.reader !== 'payment.v1') return { reason: 'format_not_listed' };
@@ -142,9 +150,10 @@ function judge(e, day, signed, source, r) {
   if (BigInt(tx.blockTimestamp) >= BigInt(intent.expiry)) return refuted('expired');
   const before = (t, l) => (t.block - tx.block || t.transactionIndex - tx.transactionIndex || l.logIndex - done.logIndex) < 0;
   const accepted = new Set(Object.values(r.txs).flatMap((t) => t.logs.filter((l) => l.address === e.coordinator && l.topics.length === 3
-    && l.topics[0] === ACCEPTED && l.topics[1] === e.intent && before(t, l)).map((l) => '0x' + l.topics[2].slice(26))));
+    && l.topics[1] === e.intent && before(t, l)).map((l) => ({ event: l.topics[0], who: '0x' + l.topics[2].slice(26) }))
+    .filter(({ event, who }) => event === ACCEPTED || (event === PROPOSED && who === intent.agentId)).map((x) => x.who)));
   if (!intent.participants.every((p) => accepted.has(p))) return unknown('acceptance_not_found');
-  const payload = r.payload(e.intent);
+  const payload = r.payload(e.coordinator, e.intent);
   return { outcome: 'confirmed', role: signed.includes(intent.agentId) ? 'proposer' : 'participant', participants: intent.participants,
     ...(payload && { conditionsHash: payload.conditionsHash }), payload: r.effect(e, tx) };
 }
@@ -177,6 +186,9 @@ function signatureOk(att) {
   const pub = bytes(att.publicKey).toString('base64url');
   return verify(null, utf8(att.message), createPublicKey({ key: { kty: 'AKP', alg: 'ML-DSA-65', pub }, format: 'jwk' }), bytes(att.signature));
 }
+
+// The three offline checks of the core, for the message version 2 this profile's examples use.
+export const integrity = (att) => expectedMessage(att) === att.message && signatureOk(att);
 
 if (process.argv[1] && import.meta.url === pathToFileURL(process.argv[1]).href) {
   const data = JSON.parse(readFileSync(new URL('./coordination-vectors.json', import.meta.url), 'utf8'));

@@ -85,8 +85,78 @@
  },
  {
   "file": "check.py",
-  "from": "and l[\"address\"] == coordinator\n",
-  "to": "\n",
+  "from": "l[\"topics\"][1] == ih and l[\"address\"] == coordinator\n",
+  "to": "l[\"topics\"][1] == ih\n",
+  "killed": true,
+  "by": "vectors"
+ },
+ {
+  "file": "check.py",
+  "from": "l[\"topics\"][1] == ih and l[\"address\"] == coordinator\n",
+  "to": "l[\"address\"] == coordinator\n",
+  "killed": true,
+  "by": "vectors"
+ },
+ {
+  "file": "check.py",
+  "from": " and topic_address(l[\"topics\"][2]) == intent[\"agentId\"])",
+  "to": ")",
+  "killed": true,
+  "by": "vectors"
+ },
+ {
+  "file": "check.py",
+  "from": "l[\"topics\"][0] == ACCEPTED or l[\"topics\"][0] == PROPOSED and",
+  "to": "l[\"topics\"][0] == ACCEPTED or False and",
+  "killed": true,
+  "by": "vectors"
+ },
+ {
+  "file": "check.py",
+  "from": "(l[\"topics\"][0] == ACCEPTED or l[\"topics\"][0] == PROPOSED and topic_address(l[\"topics\"][2]) == intent[\"agentId\"])",
+  "to": "topic_address(l[\"topics\"][2])",
+  "killed": true,
+  "by": "vectors"
+ },
+ {
+  "file": "check.py",
+  "from": "if form == \"eip712\" else []",
+  "to": "if False else []",
+  "killed": true,
+  "by": "vectors"
+ },
+ {
+  "file": "check.py",
+  "from": "[PAYLOAD_TYPE] if form == \"eip712\" else []",
+  "to": "[PAYLOAD_TYPE]",
+  "killed": true,
+  "by": "vectors"
+ },
+ {
+  "file": "check.py",
+  "from": "word(192 + len(tail(data)))",
+  "to": "word(224)",
+  "killed": true,
+  "by": "vectors"
+ },
+ {
+  "file": "check.py",
+  "from": "form in (\"abi-hashed\", \"eip712\")",
+  "to": "True",
+  "killed": true,
+  "by": "vectors"
+ },
+ {
+  "file": "check.py",
+  "from": "keccak256(data), *head[1], keccak256(meta)",
+  "to": "keccak256(meta), *head[1], keccak256(data)",
+  "killed": true,
+  "by": "vectors"
+ },
+ {
+  "file": "check.py",
+  "from": "payment(evidence, listed, c, h)[0] for _, c, h",
+  "to": "payment(evidence, listed, coordinator, h)[0] for _, c, h",
   "killed": true,
   "by": "vectors"
  },
@@ -255,6 +325,69 @@
   "file": "check.mjs",
   "from": "l.address === e.coordinator && l.topics.length",
   "to": "l.topics.length",
+  "killed": true,
+  "by": "vectors"
+ },
+ {
+  "file": "check.mjs",
+  "from": "(event === PROPOSED && who === intent.agentId)",
+  "to": "(event === PROPOSED)",
+  "killed": true,
+  "by": "vectors"
+ },
+ {
+  "file": "check.mjs",
+  "from": "|| (event === PROPOSED && who === intent.agentId)",
+  "to": "",
+  "killed": true,
+  "by": "vectors"
+ },
+ {
+  "file": "check.mjs",
+  "from": "event === ACCEPTED || (event === PROPOSED && who === intent.agentId)",
+  "to": "true",
+  "killed": true,
+  "by": "vectors"
+ },
+ {
+  "file": "check.mjs",
+  "from": "&& l.topics[1] === e.intent && before(t, l)",
+  "to": "&& before(t, l)",
+  "killed": true,
+  "by": "vectors"
+ },
+ {
+  "file": "check.mjs",
+  "from": "hashOf(PAYLOAD_TYPE, ...short(p))",
+  "to": "hashOf(...short(p))",
+  "killed": true,
+  "by": "vectors"
+ },
+ {
+  "file": "check.mjs",
+  "from": "(p) => hashOf(...short(p))]",
+  "to": "(p) => hashOf(PAYLOAD_TYPE, ...short(p))]",
+  "killed": true,
+  "by": "vectors"
+ },
+ {
+  "file": "check.mjs",
+  "from": "uint(192 + data.length), data,",
+  "to": "uint(224), data,",
+  "killed": true,
+  "by": "vectors"
+ },
+ {
+  "file": "check.mjs",
+  "from": "payloadHash.get(this.coordinators.get(coordinator).payloadHash)",
+  "to": "payloadHash.get(this.coordinators.get(coordinator).payloadHash) ?? payloadHash.get('abi')",
+  "killed": true,
+  "by": "vectors"
+ },
+ {
+  "file": "check.mjs",
+  "from": "payloadHash.get(this.coordinators.get(coordinator).payloadHash)",
+  "to": "payloadHash.get([...this.coordinators.values()][0].payloadHash)",
   "killed": true,
   "by": "vectors"
  },

@@ -18,8 +18,8 @@
  },
  "report": {
   "case": "A",
-  "bytes": "{\"coordinations\":[{\"conditionsHash\":\"0x78a410b4895d980b53bbdfee47a0f203b448a089fb0114d039bbde19a0515375\",\"entry\":0,\"outcome\":\"confirmed\",\"participants\":[\"0xa1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1\",\"0xb2b2b2b2b2b2b2b2b2b2b2b2b2b2b2b2b2b2b2b2\"],\"payload\":{\"effect\":\"observed\",\"reader\":\"payment.v1\"},\"role\":\"proposer\"}],\"messageHash\":\"0x441d1d07a3e68b1647f437f320a1c61acf7ea4e0e0cd0eb25a6069396a79f31f\",\"source\":{\"chain\":\"eip155:8453\",\"coordinators\":[{\"address\":\"0x8080808080808080808080808080808080808080\",\"formats\":[{\"coordinationType\":\"0xfaf36fe5eab87beded75fb33d42fbf7adb09b5a28767bbe61b13820624293da3\",\"reader\":\"payment.v1\",\"version\":\"0x40dc528a5a750530ff1932da67009011733dac118efa23326bf2ffba67240a0f\"}]}],\"finalizedBlock\":200},\"standard\":\"pq-agent-log-coordination-report\",\"v\":1}",
-  "keccak256": "0x99e9fa3cebc5b5d718c31c7cb173a90bf6758f74fb6125052fce18bd51cf9f22"
+  "bytes": "{\"coordinations\":[{\"conditionsHash\":\"0x78a410b4895d980b53bbdfee47a0f203b448a089fb0114d039bbde19a0515375\",\"entry\":0,\"outcome\":\"confirmed\",\"participants\":[\"0xa1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1\",\"0xb2b2b2b2b2b2b2b2b2b2b2b2b2b2b2b2b2b2b2b2\"],\"payload\":{\"effect\":\"observed\",\"reader\":\"payment.v1\"},\"role\":\"proposer\"}],\"messageHash\":\"0x441d1d07a3e68b1647f437f320a1c61acf7ea4e0e0cd0eb25a6069396a79f31f\",\"source\":{\"chain\":\"eip155:8453\",\"coordinators\":[{\"address\":\"0x8080808080808080808080808080808080808080\",\"formats\":[{\"coordinationType\":\"0xfaf36fe5eab87beded75fb33d42fbf7adb09b5a28767bbe61b13820624293da3\",\"reader\":\"payment.v1\",\"version\":\"0x40dc528a5a750530ff1932da67009011733dac118efa23326bf2ffba67240a0f\"}],\"payloadHash\":\"abi\"}],\"finalizedBlock\":200},\"standard\":\"pq-agent-log-coordination-report\",\"v\":1}",
+  "keccak256": "0x69cfb67a5d5f318113a50282203c750de07693779baa4613fdc6d416c018abd3"
  },
  "cases": [
   {
@@ -38,6 +38,7 @@
     "coordinators": [
      {
       "address": "0x8080808080808080808080808080808080808080",
+      "payloadHash": "abi",
       "formats": [
        {
         "coordinationType": "0xfaf36fe5eab87beded75fb33d42fbf7adb09b5a28767bbe61b13820624293da3",
@@ -174,6 +175,7 @@
     "coordinators": [
      {
       "address": "0x8080808080808080808080808080808080808080",
+      "payloadHash": "abi",
       "formats": [
        {
         "coordinationType": "0xfaf36fe5eab87beded75fb33d42fbf7adb09b5a28767bbe61b13820624293da3",
@@ -309,6 +311,7 @@
     "coordinators": [
      {
       "address": "0x8080808080808080808080808080808080808080",
+      "payloadHash": "abi",
       "formats": [
        {
         "coordinationType": "0xfaf36fe5eab87beded75fb33d42fbf7adb09b5a28767bbe61b13820624293da3",
@@ -444,6 +447,7 @@
     "coordinators": [
      {
       "address": "0x8080808080808080808080808080808080808080",
+      "payloadHash": "abi",
       "formats": [
        {
         "coordinationType": "0xfaf36fe5eab87beded75fb33d42fbf7adb09b5a28767bbe61b13820624293da3",
@@ -579,6 +583,7 @@
     "coordinators": [
      {
       "address": "0x8080808080808080808080808080808080808080",
+      "payloadHash": "abi",
       "formats": [
        {
         "coordinationType": "0xfaf36fe5eab87beded75fb33d42fbf7adb09b5a28767bbe61b13820624293da3",
@@ -705,6 +710,7 @@
     "coordinators": [
      {
       "address": "0x8080808080808080808080808080808080808080",
+      "payloadHash": "abi",
       "formats": [
        {
         "coordinationType": "0xfaf36fe5eab87beded75fb33d42fbf7adb09b5a28767bbe61b13820624293da3",
@@ -831,6 +837,7 @@
     "coordinators": [
      {
       "address": "0x8080808080808080808080808080808080808080",
+      "payloadHash": "abi",
       "formats": [
        {
         "coordinationType": "0xfaf36fe5eab87beded75fb33d42fbf7adb09b5a28767bbe61b13820624293da3",
@@ -957,6 +964,7 @@
     "coordinators": [
      {
       "address": "0x8080808080808080808080808080808080808080",
+      "payloadHash": "abi",
       "formats": [
        {
         "coordinationType": "0xfaf36fe5eab87beded75fb33d42fbf7adb09b5a28767bbe61b13820624293da3",
@@ -967,6 +975,7 @@
      },
      {
       "address": "0x8181818181818181818181818181818181818181",
+      "payloadHash": "abi",
       "formats": []
      }
     ]
@@ -1077,6 +1086,7 @@
     "coordinators": [
      {
       "address": "0x8080808080808080808080808080808080808080",
+      "payloadHash": "abi",
       "formats": [
        {
         "coordinationType": "0xfaf36fe5eab87beded75fb33d42fbf7adb09b5a28767bbe61b13820624293da3",
@@ -1193,6 +1203,7 @@
     "coordinators": [
      {
       "address": "0x8080808080808080808080808080808080808080",
+      "payloadHash": "abi",
       "formats": [
        {
         "coordinationType": "0xfaf36fe5eab87beded75fb33d42fbf7adb09b5a28767bbe61b13820624293da3",
@@ -1298,6 +1309,7 @@
     "coordinators": [
      {
       "address": "0x8080808080808080808080808080808080808080",
+      "payloadHash": "abi",
       "formats": [
        {
         "coordinationType": "0xfaf36fe5eab87beded75fb33d42fbf7adb09b5a28767bbe61b13820624293da3",
@@ -1424,6 +1436,7 @@
     "coordinators": [
      {
       "address": "0x8080808080808080808080808080808080808080",
+      "payloadHash": "abi",
       "formats": [
        {
         "coordinationType": "0xfaf36fe5eab87beded75fb33d42fbf7adb09b5a28767bbe61b13820624293da3",
@@ -1550,6 +1563,7 @@
     "coordinators": [
      {
       "address": "0x8080808080808080808080808080808080808080",
+      "payloadHash": "abi",
       "formats": [
        {
         "coordinationType": "0xfaf36fe5eab87beded75fb33d42fbf7adb09b5a28767bbe61b13820624293da3",
@@ -1674,6 +1688,7 @@
     "coordinators": [
      {
       "address": "0x8080808080808080808080808080808080808080",
+      "payloadHash": "abi",
       "formats": [
        {
         "coordinationType": "0xfaf36fe5eab87beded75fb33d42fbf7adb09b5a28767bbe61b13820624293da3",
@@ -1800,6 +1815,7 @@
     "coordinators": [
      {
       "address": "0x8080808080808080808080808080808080808080",
+      "payloadHash": "abi",
       "formats": [
        {
         "coordinationType": "0xfaf36fe5eab87beded75fb33d42fbf7adb09b5a28767bbe61b13820624293da3",
@@ -1926,6 +1942,7 @@
     "coordinators": [
      {
       "address": "0x8080808080808080808080808080808080808080",
+      "payloadHash": "abi",
       "formats": [
        {
         "coordinationType": "0xfaf36fe5eab87beded75fb33d42fbf7adb09b5a28767bbe61b13820624293da3",
@@ -2052,6 +2069,7 @@
     "coordinators": [
      {
       "address": "0x8080808080808080808080808080808080808080",
+      "payloadHash": "abi",
       "formats": [
        {
         "coordinationType": "0xfaf36fe5eab87beded75fb33d42fbf7adb09b5a28767bbe61b13820624293da3",
@@ -2178,6 +2196,7 @@
     "coordinators": [
      {
       "address": "0x8080808080808080808080808080808080808080",
+      "payloadHash": "abi",
       "formats": [
        {
         "coordinationType": "0xfaf36fe5eab87beded75fb33d42fbf7adb09b5a28767bbe61b13820624293da3",
@@ -2281,6 +2300,7 @@
     "coordinators": [
      {
       "address": "0x8080808080808080808080808080808080808080",
+      "payloadHash": "abi",
       "formats": [
        {
         "coordinationType": "0xfaf36fe5eab87beded75fb33d42fbf7adb09b5a28767bbe61b13820624293da3",
@@ -2406,6 +2426,7 @@
     "coordinators": [
      {
       "address": "0x8080808080808080808080808080808080808080",
+      "payloadHash": "abi",
       "formats": [
        {
         "coordinationType": "0xfaf36fe5eab87beded75fb33d42fbf7adb09b5a28767bbe61b13820624293da3",
@@ -2514,6 +2535,7 @@
     "coordinators": [
      {
       "address": "0x8080808080808080808080808080808080808080",
+      "payloadHash": "abi",
       "formats": [
        {
         "coordinationType": "0xfaf36fe5eab87beded75fb33d42fbf7adb09b5a28767bbe61b13820624293da3",
@@ -2640,6 +2662,7 @@
     "coordinators": [
      {
       "address": "0x8080808080808080808080808080808080808080",
+      "payloadHash": "abi",
       "formats": [
        {
         "coordinationType": "0xfaf36fe5eab87beded75fb33d42fbf7adb09b5a28767bbe61b13820624293da3",
@@ -2766,6 +2789,7 @@
     "coordinators": [
      {
       "address": "0x8080808080808080808080808080808080808080",
+      "payloadHash": "abi",
       "formats": [
        {
         "coordinationType": "0xfaf36fe5eab87beded75fb33d42fbf7adb09b5a28767bbe61b13820624293da3",
@@ -2892,6 +2916,7 @@
     "coordinators": [
      {
       "address": "0x8080808080808080808080808080808080808080",
+      "payloadHash": "abi",
       "formats": [
        {
         "coordinationType": "0xfaf36fe5eab87beded75fb33d42fbf7adb09b5a28767bbe61b13820624293da3",
@@ -3026,6 +3051,7 @@
     "coordinators": [
      {
       "address": "0x8080808080808080808080808080808080808080",
+      "payloadHash": "abi",
       "formats": []
      }
     ]
@@ -3155,6 +3181,7 @@
     "coordinators": [
      {
       "address": "0x8080808080808080808080808080808080808080",
+      "payloadHash": "abi",
       "formats": [
        {
         "coordinationType": "0xfaf36fe5eab87beded75fb33d42fbf7adb09b5a28767bbe61b13820624293da3",
@@ -3291,6 +3318,7 @@
     "coordinators": [
      {
       "address": "0x8080808080808080808080808080808080808080",
+      "payloadHash": "abi",
       "formats": [
        {
         "coordinationType": "0xfaf36fe5eab87beded75fb33d42fbf7adb09b5a28767bbe61b13820624293da3",
@@ -3426,6 +3454,7 @@
     "coordinators": [
      {
       "address": "0x8080808080808080808080808080808080808080",
+      "payloadHash": "abi",
       "formats": [
        {
         "coordinationType": "0xfaf36fe5eab87beded75fb33d42fbf7adb09b5a28767bbe61b13820624293da3",
@@ -3561,6 +3590,7 @@
     "coordinators": [
      {
       "address": "0x8080808080808080808080808080808080808080",
+      "payloadHash": "abi",
       "formats": [
        {
         "coordinationType": "0xfaf36fe5eab87beded75fb33d42fbf7adb09b5a28767bbe61b13820624293da3",
@@ -3707,6 +3737,7 @@
     "coordinators": [
      {
       "address": "0x8080808080808080808080808080808080808080",
+      "payloadHash": "abi",
       "formats": [
        {
         "coordinationType": "0xfaf36fe5eab87beded75fb33d42fbf7adb09b5a28767bbe61b13820624293da3",
@@ -3934,6 +3965,7 @@
     "coordinators": [
      {
       "address": "0x8080808080808080808080808080808080808080",
+      "payloadHash": "abi",
       "formats": [
        {
         "coordinationType": "0xfaf36fe5eab87beded75fb33d42fbf7adb09b5a28767bbe61b13820624293da3",
@@ -4126,6 +4158,7 @@
     "coordinators": [
      {
       "address": "0x8080808080808080808080808080808080808080",
+      "payloadHash": "abi",
       "formats": [
        {
         "coordinationType": "0xfaf36fe5eab87beded75fb33d42fbf7adb09b5a28767bbe61b13820624293da3",
@@ -4282,6 +4315,7 @@
     "coordinators": [
      {
       "address": "0x8080808080808080808080808080808080808080",
+      "payloadHash": "abi",
       "formats": [
        {
         "coordinationType": "0xfaf36fe5eab87beded75fb33d42fbf7adb09b5a28767bbe61b13820624293da3",
@@ -4425,6 +4459,7 @@
     "coordinators": [
      {
       "address": "0x8080808080808080808080808080808080808080",
+      "payloadHash": "abi",
       "formats": [
        {
         "coordinationType": "0xfaf36fe5eab87beded75fb33d42fbf7adb09b5a28767bbe61b13820624293da3",
@@ -4551,6 +4586,7 @@
     "coordinators": [
      {
       "address": "0x8080808080808080808080808080808080808080",
+      "payloadHash": "abi",
       "formats": [
        {
         "coordinationType": "0xfaf36fe5eab87beded75fb33d42fbf7adb09b5a28767bbe61b13820624293da3",
@@ -4677,6 +4713,7 @@
     "coordinators": [
      {
       "address": "0x8080808080808080808080808080808080808080",
+      "payloadHash": "abi",
       "formats": [
        {
         "coordinationType": "0xfaf36fe5eab87beded75fb33d42fbf7adb09b5a28767bbe61b13820624293da3",
@@ -4803,6 +4840,7 @@
     "coordinators": [
      {
       "address": "0x8080808080808080808080808080808080808080",
+      "payloadHash": "abi",
       "formats": [
        {
         "coordinationType": "0xfaf36fe5eab87beded75fb33d42fbf7adb09b5a28767bbe61b13820624293da3",
@@ -4908,6 +4946,7 @@
     "coordinators": [
      {
       "address": "0x8080808080808080808080808080808080808080",
+      "payloadHash": "abi",
       "formats": [
        {
         "coordinationType": "0xfaf36fe5eab87beded75fb33d42fbf7adb09b5a28767bbe61b13820624293da3",
@@ -4998,6 +5037,7 @@
     "coordinators": [
      {
       "address": "0x8080808080808080808080808080808080808080",
+      "payloadHash": "abi",
       "formats": [
        {
         "coordinationType": "0xfaf36fe5eab87beded75fb33d42fbf7adb09b5a28767bbe61b13820624293da3",
@@ -5088,6 +5128,7 @@
     "coordinators": [
      {
       "address": "0x8080808080808080808080808080808080808080",
+      "payloadHash": "abi",
       "formats": [
        {
         "coordinationType": "0xfaf36fe5eab87beded75fb33d42fbf7adb09b5a28767bbe61b13820624293da3",
@@ -5224,6 +5265,7 @@
     "coordinators": [
      {
       "address": "0x8080808080808080808080808080808080808080",
+      "payloadHash": "abi",
       "formats": [
        {
         "coordinationType": "0xfaf36fe5eab87beded75fb33d42fbf7adb09b5a28767bbe61b13820624293da3",
@@ -5360,6 +5402,7 @@
     "coordinators": [
      {
       "address": "0x8080808080808080808080808080808080808080",
+      "payloadHash": "abi",
       "formats": [
        {
         "coordinationType": "0xfaf36fe5eab87beded75fb33d42fbf7adb09b5a28767bbe61b13820624293da3",
@@ -5496,6 +5539,7 @@
     "coordinators": [
      {
       "address": "0x8080808080808080808080808080808080808080",
+      "payloadHash": "abi",
       "formats": [
        {
         "coordinationType": "0xfaf36fe5eab87beded75fb33d42fbf7adb09b5a28767bbe61b13820624293da3",
@@ -5631,6 +5675,7 @@
     "coordinators": [
      {
       "address": "0x8080808080808080808080808080808080808080",
+      "payloadHash": "abi",
       "formats": [
        {
         "coordinationType": "0x0000000000000000000000000000000000000000000000000000000000000002",
@@ -5766,6 +5811,7 @@
     "coordinators": [
      {
       "address": "0x8080808080808080808080808080808080808080",
+      "payloadHash": "abi",
       "formats": [
        {
         "coordinationType": "0xfaf36fe5eab87beded75fb33d42fbf7adb09b5a28767bbe61b13820624293da3",
@@ -5911,6 +5957,7 @@
     "coordinators": [
      {
       "address": "0x8080808080808080808080808080808080808080",
+      "payloadHash": "abi",
       "formats": [
        {
         "coordinationType": "0xfaf36fe5eab87beded75fb33d42fbf7adb09b5a28767bbe61b13820624293da3",
@@ -6056,6 +6103,7 @@
     "coordinators": [
      {
       "address": "0x8080808080808080808080808080808080808080",
+      "payloadHash": "abi",
       "formats": [
        {
         "coordinationType": "0xfaf36fe5eab87beded75fb33d42fbf7adb09b5a28767bbe61b13820624293da3",
@@ -6181,6 +6229,2184 @@
      "payload": {
       "reader": "payment.v1",
       "effect": "observed"
+     }
+    }
+   ]
+  },
+  {
+   "id": "AV",
+   "title": "the proposer's acceptance is its proposal",
+   "day": "2026-12-20",
+   "signedWallets": [
+    "0xa1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1"
+   ],
+   "entries": [
+    "2026-12-20T12:00:00Z|erc8001|eip155:8453|0x0000000000000000000000000000000000000000000000000000000000000009|0x8080808080808080808080808080808080808080|0x23674fbb9f423c6d955e59e1aef2784c79cc7fdd1def4a9e0067b09fa31c9df5|"
+   ],
+   "source": {
+    "chain": "eip155:8453",
+    "finalizedBlock": 200,
+    "coordinators": [
+     {
+      "address": "0x8080808080808080808080808080808080808080",
+      "payloadHash": "abi",
+      "formats": [
+       {
+        "coordinationType": "0xfaf36fe5eab87beded75fb33d42fbf7adb09b5a28767bbe61b13820624293da3",
+        "reader": "payment.v1",
+        "version": "0x40dc528a5a750530ff1932da67009011733dac118efa23326bf2ffba67240a0f"
+       }
+      ]
+     }
+    ]
+   },
+   "evidence": {
+    "transactions": {
+     "0x0000000000000000000000000000000000000000000000000000000000000007": {
+      "block": 100,
+      "transactionIndex": 0,
+      "blockTimestamp": 1797764400,
+      "status": 1,
+      "logs": [
+       {
+        "logIndex": 0,
+        "address": "0x8080808080808080808080808080808080808080",
+        "topics": [
+         "0x4a2ab4d283695ba88a29902489ba60a30360715a4c78d7bbd0d8a32832f2827a",
+         "0x23674fbb9f423c6d955e59e1aef2784c79cc7fdd1def4a9e0067b09fa31c9df5",
+         "0x000000000000000000000000b2b2b2b2b2b2b2b2b2b2b2b2b2b2b2b2b2b2b2b2"
+        ],
+        "data": "0x55bd9d4e84702528ef04bdbeb7c5e8d76c1f1a9fd2b1877a070de0745a50a18900000000000000000000000000000000000000000000000000000000000000010000000000000000000000000000000000000000000000000000000000000002"
+       }
+      ]
+     },
+     "0x0000000000000000000000000000000000000000000000000000000000000009": {
+      "block": 150,
+      "transactionIndex": 0,
+      "blockTimestamp": 1797768000,
+      "status": 1,
+      "logs": [
+       {
+        "logIndex": 0,
+        "address": "0x7070707070707070707070707070707070707070",
+        "topics": [
+         "0xddf252ad1be2c89b69c2b068fc378daa952ba7f163c4a11628f55a4df523b3ef",
+         "0x000000000000000000000000a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1",
+         "0x000000000000000000000000bebebebebebebebebebebebebebebebebebebebe"
+        ],
+        "data": "0x00000000000000000000000000000000000000000000000000000000000001f4"
+       },
+       {
+        "logIndex": 1,
+        "address": "0x8080808080808080808080808080808080808080",
+        "topics": [
+         "0x043fce3906c170ea7e42dc454dc9505fde973726bf40487d684a5c6ec0baa1d7",
+         "0x23674fbb9f423c6d955e59e1aef2784c79cc7fdd1def4a9e0067b09fa31c9df5",
+         "0x000000000000000000000000d4d4d4d4d4d4d4d4d4d4d4d4d4d4d4d4d4d4d4d4"
+        ],
+        "data": "0x0000000000000000000000000000000000000000000000000000000000000001000000000000000000000000000000000000000000000000000000000000c35000000000000000000000000000000000000000000000000000000000000000600000000000000000000000000000000000000000000000000000000000000000"
+       }
+      ]
+     },
+     "0x0000000000000000000000000000000000000000000000000000000000000006": {
+      "block": 99,
+      "transactionIndex": 1,
+      "blockTimestamp": 1797764300,
+      "status": 1,
+      "logs": [
+       {
+        "logIndex": 0,
+        "address": "0x8080808080808080808080808080808080808080",
+        "topics": [
+         "0xacde37a8bdf1b4e8d860c0bc7761700998c645538e0b0e82d4ddb849408becc9",
+         "0x23674fbb9f423c6d955e59e1aef2784c79cc7fdd1def4a9e0067b09fa31c9df5",
+         "0x000000000000000000000000a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1"
+        ],
+        "data": "0xfaf36fe5eab87beded75fb33d42fbf7adb09b5a28767bbe61b13820624293da300000000000000000000000000000000000000000000000000000000000000020000000000000000000000000000000000000000000000000000000000000000"
+       }
+      ]
+     }
+    },
+    "preimages": {
+     "0x23674fbb9f423c6d955e59e1aef2784c79cc7fdd1def4a9e0067b09fa31c9df5": {
+      "intent": {
+       "payloadHash": "0xf98e882355810c2c9c669916e96c58c21a0d196ab10011754ac3e07cd91256ed",
+       "expiry": "1797771600",
+       "nonce": "1",
+       "agentId": "0xa1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1",
+       "coordinationType": "0xfaf36fe5eab87beded75fb33d42fbf7adb09b5a28767bbe61b13820624293da3",
+       "coordinationValue": "0",
+       "participants": [
+        "0xa1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1",
+        "0xb2b2b2b2b2b2b2b2b2b2b2b2b2b2b2b2b2b2b2b2"
+       ]
+      },
+      "payload": {
+       "version": "0x40dc528a5a750530ff1932da67009011733dac118efa23326bf2ffba67240a0f",
+       "coordinationType": "0xfaf36fe5eab87beded75fb33d42fbf7adb09b5a28767bbe61b13820624293da3",
+       "coordinationData": "0x0000000000000000000000007070707070707070707070707070707070707070000000000000000000000000bebebebebebebebebebebebebebebebebebebebe00000000000000000000000000000000000000000000000000000000000001f4",
+       "conditionsHash": "0x78a410b4895d980b53bbdfee47a0f203b448a089fb0114d039bbde19a0515375",
+       "timestamp": "1797760800",
+       "metadata": "0x"
+      }
+     }
+    }
+   },
+   "expected": [
+    {
+     "entry": 0,
+     "outcome": "confirmed",
+     "role": "proposer",
+     "participants": [
+      "0xa1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1",
+      "0xb2b2b2b2b2b2b2b2b2b2b2b2b2b2b2b2b2b2b2b2"
+     ],
+     "conditionsHash": "0x78a410b4895d980b53bbdfee47a0f203b448a089fb0114d039bbde19a0515375",
+     "payload": {
+      "reader": "payment.v1",
+      "effect": "observed"
+     }
+    }
+   ]
+  },
+  {
+   "id": "AW",
+   "title": "a proposal is not the acceptance of the other participant",
+   "day": "2026-12-20",
+   "signedWallets": [
+    "0xa1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1"
+   ],
+   "entries": [
+    "2026-12-20T12:00:00Z|erc8001|eip155:8453|0x0000000000000000000000000000000000000000000000000000000000000009|0x8080808080808080808080808080808080808080|0x23674fbb9f423c6d955e59e1aef2784c79cc7fdd1def4a9e0067b09fa31c9df5|"
+   ],
+   "source": {
+    "chain": "eip155:8453",
+    "finalizedBlock": 200,
+    "coordinators": [
+     {
+      "address": "0x8080808080808080808080808080808080808080",
+      "payloadHash": "abi",
+      "formats": [
+       {
+        "coordinationType": "0xfaf36fe5eab87beded75fb33d42fbf7adb09b5a28767bbe61b13820624293da3",
+        "reader": "payment.v1",
+        "version": "0x40dc528a5a750530ff1932da67009011733dac118efa23326bf2ffba67240a0f"
+       }
+      ]
+     }
+    ]
+   },
+   "evidence": {
+    "transactions": {
+     "0x0000000000000000000000000000000000000000000000000000000000000007": {
+      "block": 100,
+      "transactionIndex": 0,
+      "blockTimestamp": 1797764400,
+      "status": 1,
+      "logs": [
+       {
+        "logIndex": 0,
+        "address": "0x8080808080808080808080808080808080808080",
+        "topics": [
+         "0x4a2ab4d283695ba88a29902489ba60a30360715a4c78d7bbd0d8a32832f2827a",
+         "0x23674fbb9f423c6d955e59e1aef2784c79cc7fdd1def4a9e0067b09fa31c9df5",
+         "0x000000000000000000000000a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1"
+        ],
+        "data": "0x965f430d6f02593e4c7c3ab6d96eb9915537447bab2d55a547f53113d52bfab500000000000000000000000000000000000000000000000000000000000000010000000000000000000000000000000000000000000000000000000000000002"
+       }
+      ]
+     },
+     "0x0000000000000000000000000000000000000000000000000000000000000009": {
+      "block": 150,
+      "transactionIndex": 0,
+      "blockTimestamp": 1797768000,
+      "status": 1,
+      "logs": [
+       {
+        "logIndex": 0,
+        "address": "0x7070707070707070707070707070707070707070",
+        "topics": [
+         "0xddf252ad1be2c89b69c2b068fc378daa952ba7f163c4a11628f55a4df523b3ef",
+         "0x000000000000000000000000a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1",
+         "0x000000000000000000000000bebebebebebebebebebebebebebebebebebebebe"
+        ],
+        "data": "0x00000000000000000000000000000000000000000000000000000000000001f4"
+       },
+       {
+        "logIndex": 1,
+        "address": "0x8080808080808080808080808080808080808080",
+        "topics": [
+         "0x043fce3906c170ea7e42dc454dc9505fde973726bf40487d684a5c6ec0baa1d7",
+         "0x23674fbb9f423c6d955e59e1aef2784c79cc7fdd1def4a9e0067b09fa31c9df5",
+         "0x000000000000000000000000d4d4d4d4d4d4d4d4d4d4d4d4d4d4d4d4d4d4d4d4"
+        ],
+        "data": "0x0000000000000000000000000000000000000000000000000000000000000001000000000000000000000000000000000000000000000000000000000000c35000000000000000000000000000000000000000000000000000000000000000600000000000000000000000000000000000000000000000000000000000000000"
+       }
+      ]
+     },
+     "0x0000000000000000000000000000000000000000000000000000000000000006": {
+      "block": 99,
+      "transactionIndex": 1,
+      "blockTimestamp": 1797764300,
+      "status": 1,
+      "logs": [
+       {
+        "logIndex": 0,
+        "address": "0x8080808080808080808080808080808080808080",
+        "topics": [
+         "0xacde37a8bdf1b4e8d860c0bc7761700998c645538e0b0e82d4ddb849408becc9",
+         "0x23674fbb9f423c6d955e59e1aef2784c79cc7fdd1def4a9e0067b09fa31c9df5",
+         "0x000000000000000000000000a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1"
+        ],
+        "data": "0xfaf36fe5eab87beded75fb33d42fbf7adb09b5a28767bbe61b13820624293da300000000000000000000000000000000000000000000000000000000000000020000000000000000000000000000000000000000000000000000000000000000"
+       }
+      ]
+     }
+    },
+    "preimages": {
+     "0x23674fbb9f423c6d955e59e1aef2784c79cc7fdd1def4a9e0067b09fa31c9df5": {
+      "intent": {
+       "payloadHash": "0xf98e882355810c2c9c669916e96c58c21a0d196ab10011754ac3e07cd91256ed",
+       "expiry": "1797771600",
+       "nonce": "1",
+       "agentId": "0xa1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1",
+       "coordinationType": "0xfaf36fe5eab87beded75fb33d42fbf7adb09b5a28767bbe61b13820624293da3",
+       "coordinationValue": "0",
+       "participants": [
+        "0xa1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1",
+        "0xb2b2b2b2b2b2b2b2b2b2b2b2b2b2b2b2b2b2b2b2"
+       ]
+      },
+      "payload": {
+       "version": "0x40dc528a5a750530ff1932da67009011733dac118efa23326bf2ffba67240a0f",
+       "coordinationType": "0xfaf36fe5eab87beded75fb33d42fbf7adb09b5a28767bbe61b13820624293da3",
+       "coordinationData": "0x0000000000000000000000007070707070707070707070707070707070707070000000000000000000000000bebebebebebebebebebebebebebebebebebebebe00000000000000000000000000000000000000000000000000000000000001f4",
+       "conditionsHash": "0x78a410b4895d980b53bbdfee47a0f203b448a089fb0114d039bbde19a0515375",
+       "timestamp": "1797760800",
+       "metadata": "0x"
+      }
+     }
+    }
+   },
+   "expected": [
+    {
+     "entry": 0,
+     "outcome": "unknown",
+     "reason": "acceptance_not_found"
+    }
+   ]
+  },
+  {
+   "id": "AX",
+   "title": "a proposal that names someone else as proposer is nobody's acceptance",
+   "day": "2026-12-20",
+   "signedWallets": [
+    "0xa1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1"
+   ],
+   "entries": [
+    "2026-12-20T12:00:00Z|erc8001|eip155:8453|0x0000000000000000000000000000000000000000000000000000000000000009|0x8080808080808080808080808080808080808080|0x23674fbb9f423c6d955e59e1aef2784c79cc7fdd1def4a9e0067b09fa31c9df5|"
+   ],
+   "source": {
+    "chain": "eip155:8453",
+    "finalizedBlock": 200,
+    "coordinators": [
+     {
+      "address": "0x8080808080808080808080808080808080808080",
+      "payloadHash": "abi",
+      "formats": [
+       {
+        "coordinationType": "0xfaf36fe5eab87beded75fb33d42fbf7adb09b5a28767bbe61b13820624293da3",
+        "reader": "payment.v1",
+        "version": "0x40dc528a5a750530ff1932da67009011733dac118efa23326bf2ffba67240a0f"
+       }
+      ]
+     }
+    ]
+   },
+   "evidence": {
+    "transactions": {
+     "0x0000000000000000000000000000000000000000000000000000000000000007": {
+      "block": 100,
+      "transactionIndex": 0,
+      "blockTimestamp": 1797764400,
+      "status": 1,
+      "logs": [
+       {
+        "logIndex": 0,
+        "address": "0x8080808080808080808080808080808080808080",
+        "topics": [
+         "0x4a2ab4d283695ba88a29902489ba60a30360715a4c78d7bbd0d8a32832f2827a",
+         "0x23674fbb9f423c6d955e59e1aef2784c79cc7fdd1def4a9e0067b09fa31c9df5",
+         "0x000000000000000000000000a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1"
+        ],
+        "data": "0x965f430d6f02593e4c7c3ab6d96eb9915537447bab2d55a547f53113d52bfab500000000000000000000000000000000000000000000000000000000000000010000000000000000000000000000000000000000000000000000000000000002"
+       }
+      ]
+     },
+     "0x0000000000000000000000000000000000000000000000000000000000000009": {
+      "block": 150,
+      "transactionIndex": 0,
+      "blockTimestamp": 1797768000,
+      "status": 1,
+      "logs": [
+       {
+        "logIndex": 0,
+        "address": "0x7070707070707070707070707070707070707070",
+        "topics": [
+         "0xddf252ad1be2c89b69c2b068fc378daa952ba7f163c4a11628f55a4df523b3ef",
+         "0x000000000000000000000000a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1",
+         "0x000000000000000000000000bebebebebebebebebebebebebebebebebebebebe"
+        ],
+        "data": "0x00000000000000000000000000000000000000000000000000000000000001f4"
+       },
+       {
+        "logIndex": 1,
+        "address": "0x8080808080808080808080808080808080808080",
+        "topics": [
+         "0x043fce3906c170ea7e42dc454dc9505fde973726bf40487d684a5c6ec0baa1d7",
+         "0x23674fbb9f423c6d955e59e1aef2784c79cc7fdd1def4a9e0067b09fa31c9df5",
+         "0x000000000000000000000000d4d4d4d4d4d4d4d4d4d4d4d4d4d4d4d4d4d4d4d4"
+        ],
+        "data": "0x0000000000000000000000000000000000000000000000000000000000000001000000000000000000000000000000000000000000000000000000000000c35000000000000000000000000000000000000000000000000000000000000000600000000000000000000000000000000000000000000000000000000000000000"
+       }
+      ]
+     },
+     "0x0000000000000000000000000000000000000000000000000000000000000006": {
+      "block": 99,
+      "transactionIndex": 1,
+      "blockTimestamp": 1797764300,
+      "status": 1,
+      "logs": [
+       {
+        "logIndex": 0,
+        "address": "0x8080808080808080808080808080808080808080",
+        "topics": [
+         "0xacde37a8bdf1b4e8d860c0bc7761700998c645538e0b0e82d4ddb849408becc9",
+         "0x23674fbb9f423c6d955e59e1aef2784c79cc7fdd1def4a9e0067b09fa31c9df5",
+         "0x000000000000000000000000b2b2b2b2b2b2b2b2b2b2b2b2b2b2b2b2b2b2b2b2"
+        ],
+        "data": "0xfaf36fe5eab87beded75fb33d42fbf7adb09b5a28767bbe61b13820624293da300000000000000000000000000000000000000000000000000000000000000020000000000000000000000000000000000000000000000000000000000000000"
+       }
+      ]
+     }
+    },
+    "preimages": {
+     "0x23674fbb9f423c6d955e59e1aef2784c79cc7fdd1def4a9e0067b09fa31c9df5": {
+      "intent": {
+       "payloadHash": "0xf98e882355810c2c9c669916e96c58c21a0d196ab10011754ac3e07cd91256ed",
+       "expiry": "1797771600",
+       "nonce": "1",
+       "agentId": "0xa1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1",
+       "coordinationType": "0xfaf36fe5eab87beded75fb33d42fbf7adb09b5a28767bbe61b13820624293da3",
+       "coordinationValue": "0",
+       "participants": [
+        "0xa1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1",
+        "0xb2b2b2b2b2b2b2b2b2b2b2b2b2b2b2b2b2b2b2b2"
+       ]
+      },
+      "payload": {
+       "version": "0x40dc528a5a750530ff1932da67009011733dac118efa23326bf2ffba67240a0f",
+       "coordinationType": "0xfaf36fe5eab87beded75fb33d42fbf7adb09b5a28767bbe61b13820624293da3",
+       "coordinationData": "0x0000000000000000000000007070707070707070707070707070707070707070000000000000000000000000bebebebebebebebebebebebebebebebebebebebe00000000000000000000000000000000000000000000000000000000000001f4",
+       "conditionsHash": "0x78a410b4895d980b53bbdfee47a0f203b448a089fb0114d039bbde19a0515375",
+       "timestamp": "1797760800",
+       "metadata": "0x"
+      }
+     }
+    }
+   },
+   "expected": [
+    {
+     "entry": 0,
+     "outcome": "unknown",
+     "reason": "acceptance_not_found"
+    }
+   ]
+  },
+  {
+   "id": "AY",
+   "title": "a proposal event of another contract does not count",
+   "day": "2026-12-20",
+   "signedWallets": [
+    "0xa1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1"
+   ],
+   "entries": [
+    "2026-12-20T12:00:00Z|erc8001|eip155:8453|0x0000000000000000000000000000000000000000000000000000000000000009|0x8080808080808080808080808080808080808080|0x23674fbb9f423c6d955e59e1aef2784c79cc7fdd1def4a9e0067b09fa31c9df5|"
+   ],
+   "source": {
+    "chain": "eip155:8453",
+    "finalizedBlock": 200,
+    "coordinators": [
+     {
+      "address": "0x8080808080808080808080808080808080808080",
+      "payloadHash": "abi",
+      "formats": [
+       {
+        "coordinationType": "0xfaf36fe5eab87beded75fb33d42fbf7adb09b5a28767bbe61b13820624293da3",
+        "reader": "payment.v1",
+        "version": "0x40dc528a5a750530ff1932da67009011733dac118efa23326bf2ffba67240a0f"
+       }
+      ]
+     }
+    ]
+   },
+   "evidence": {
+    "transactions": {
+     "0x0000000000000000000000000000000000000000000000000000000000000007": {
+      "block": 100,
+      "transactionIndex": 0,
+      "blockTimestamp": 1797764400,
+      "status": 1,
+      "logs": [
+       {
+        "logIndex": 0,
+        "address": "0x8080808080808080808080808080808080808080",
+        "topics": [
+         "0x4a2ab4d283695ba88a29902489ba60a30360715a4c78d7bbd0d8a32832f2827a",
+         "0x23674fbb9f423c6d955e59e1aef2784c79cc7fdd1def4a9e0067b09fa31c9df5",
+         "0x000000000000000000000000b2b2b2b2b2b2b2b2b2b2b2b2b2b2b2b2b2b2b2b2"
+        ],
+        "data": "0x55bd9d4e84702528ef04bdbeb7c5e8d76c1f1a9fd2b1877a070de0745a50a18900000000000000000000000000000000000000000000000000000000000000010000000000000000000000000000000000000000000000000000000000000002"
+       }
+      ]
+     },
+     "0x0000000000000000000000000000000000000000000000000000000000000009": {
+      "block": 150,
+      "transactionIndex": 0,
+      "blockTimestamp": 1797768000,
+      "status": 1,
+      "logs": [
+       {
+        "logIndex": 0,
+        "address": "0x7070707070707070707070707070707070707070",
+        "topics": [
+         "0xddf252ad1be2c89b69c2b068fc378daa952ba7f163c4a11628f55a4df523b3ef",
+         "0x000000000000000000000000a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1",
+         "0x000000000000000000000000bebebebebebebebebebebebebebebebebebebebe"
+        ],
+        "data": "0x00000000000000000000000000000000000000000000000000000000000001f4"
+       },
+       {
+        "logIndex": 1,
+        "address": "0x8080808080808080808080808080808080808080",
+        "topics": [
+         "0x043fce3906c170ea7e42dc454dc9505fde973726bf40487d684a5c6ec0baa1d7",
+         "0x23674fbb9f423c6d955e59e1aef2784c79cc7fdd1def4a9e0067b09fa31c9df5",
+         "0x000000000000000000000000d4d4d4d4d4d4d4d4d4d4d4d4d4d4d4d4d4d4d4d4"
+        ],
+        "data": "0x0000000000000000000000000000000000000000000000000000000000000001000000000000000000000000000000000000000000000000000000000000c35000000000000000000000000000000000000000000000000000000000000000600000000000000000000000000000000000000000000000000000000000000000"
+       }
+      ]
+     },
+     "0x0000000000000000000000000000000000000000000000000000000000000006": {
+      "block": 99,
+      "transactionIndex": 1,
+      "blockTimestamp": 1797764300,
+      "status": 1,
+      "logs": [
+       {
+        "logIndex": 0,
+        "address": "0x9999999999999999999999999999999999999999",
+        "topics": [
+         "0xacde37a8bdf1b4e8d860c0bc7761700998c645538e0b0e82d4ddb849408becc9",
+         "0x23674fbb9f423c6d955e59e1aef2784c79cc7fdd1def4a9e0067b09fa31c9df5",
+         "0x000000000000000000000000a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1"
+        ],
+        "data": "0xfaf36fe5eab87beded75fb33d42fbf7adb09b5a28767bbe61b13820624293da300000000000000000000000000000000000000000000000000000000000000020000000000000000000000000000000000000000000000000000000000000000"
+       }
+      ]
+     }
+    },
+    "preimages": {
+     "0x23674fbb9f423c6d955e59e1aef2784c79cc7fdd1def4a9e0067b09fa31c9df5": {
+      "intent": {
+       "payloadHash": "0xf98e882355810c2c9c669916e96c58c21a0d196ab10011754ac3e07cd91256ed",
+       "expiry": "1797771600",
+       "nonce": "1",
+       "agentId": "0xa1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1",
+       "coordinationType": "0xfaf36fe5eab87beded75fb33d42fbf7adb09b5a28767bbe61b13820624293da3",
+       "coordinationValue": "0",
+       "participants": [
+        "0xa1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1",
+        "0xb2b2b2b2b2b2b2b2b2b2b2b2b2b2b2b2b2b2b2b2"
+       ]
+      },
+      "payload": {
+       "version": "0x40dc528a5a750530ff1932da67009011733dac118efa23326bf2ffba67240a0f",
+       "coordinationType": "0xfaf36fe5eab87beded75fb33d42fbf7adb09b5a28767bbe61b13820624293da3",
+       "coordinationData": "0x0000000000000000000000007070707070707070707070707070707070707070000000000000000000000000bebebebebebebebebebebebebebebebebebebebe00000000000000000000000000000000000000000000000000000000000001f4",
+       "conditionsHash": "0x78a410b4895d980b53bbdfee47a0f203b448a089fb0114d039bbde19a0515375",
+       "timestamp": "1797760800",
+       "metadata": "0x"
+      }
+     }
+    }
+   },
+   "expected": [
+    {
+     "entry": 0,
+     "outcome": "unknown",
+     "reason": "acceptance_not_found"
+    }
+   ]
+  },
+  {
+   "id": "AZ",
+   "title": "a proposal event after the execution does not count",
+   "day": "2026-12-20",
+   "signedWallets": [
+    "0xa1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1"
+   ],
+   "entries": [
+    "2026-12-20T12:00:00Z|erc8001|eip155:8453|0x0000000000000000000000000000000000000000000000000000000000000009|0x8080808080808080808080808080808080808080|0x23674fbb9f423c6d955e59e1aef2784c79cc7fdd1def4a9e0067b09fa31c9df5|"
+   ],
+   "source": {
+    "chain": "eip155:8453",
+    "finalizedBlock": 200,
+    "coordinators": [
+     {
+      "address": "0x8080808080808080808080808080808080808080",
+      "payloadHash": "abi",
+      "formats": [
+       {
+        "coordinationType": "0xfaf36fe5eab87beded75fb33d42fbf7adb09b5a28767bbe61b13820624293da3",
+        "reader": "payment.v1",
+        "version": "0x40dc528a5a750530ff1932da67009011733dac118efa23326bf2ffba67240a0f"
+       }
+      ]
+     }
+    ]
+   },
+   "evidence": {
+    "transactions": {
+     "0x0000000000000000000000000000000000000000000000000000000000000007": {
+      "block": 100,
+      "transactionIndex": 0,
+      "blockTimestamp": 1797764400,
+      "status": 1,
+      "logs": [
+       {
+        "logIndex": 0,
+        "address": "0x8080808080808080808080808080808080808080",
+        "topics": [
+         "0x4a2ab4d283695ba88a29902489ba60a30360715a4c78d7bbd0d8a32832f2827a",
+         "0x23674fbb9f423c6d955e59e1aef2784c79cc7fdd1def4a9e0067b09fa31c9df5",
+         "0x000000000000000000000000b2b2b2b2b2b2b2b2b2b2b2b2b2b2b2b2b2b2b2b2"
+        ],
+        "data": "0x55bd9d4e84702528ef04bdbeb7c5e8d76c1f1a9fd2b1877a070de0745a50a18900000000000000000000000000000000000000000000000000000000000000010000000000000000000000000000000000000000000000000000000000000002"
+       }
+      ]
+     },
+     "0x0000000000000000000000000000000000000000000000000000000000000009": {
+      "block": 150,
+      "transactionIndex": 0,
+      "blockTimestamp": 1797768000,
+      "status": 1,
+      "logs": [
+       {
+        "logIndex": 0,
+        "address": "0x7070707070707070707070707070707070707070",
+        "topics": [
+         "0xddf252ad1be2c89b69c2b068fc378daa952ba7f163c4a11628f55a4df523b3ef",
+         "0x000000000000000000000000a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1",
+         "0x000000000000000000000000bebebebebebebebebebebebebebebebebebebebe"
+        ],
+        "data": "0x00000000000000000000000000000000000000000000000000000000000001f4"
+       },
+       {
+        "logIndex": 1,
+        "address": "0x8080808080808080808080808080808080808080",
+        "topics": [
+         "0x043fce3906c170ea7e42dc454dc9505fde973726bf40487d684a5c6ec0baa1d7",
+         "0x23674fbb9f423c6d955e59e1aef2784c79cc7fdd1def4a9e0067b09fa31c9df5",
+         "0x000000000000000000000000d4d4d4d4d4d4d4d4d4d4d4d4d4d4d4d4d4d4d4d4"
+        ],
+        "data": "0x0000000000000000000000000000000000000000000000000000000000000001000000000000000000000000000000000000000000000000000000000000c35000000000000000000000000000000000000000000000000000000000000000600000000000000000000000000000000000000000000000000000000000000000"
+       }
+      ]
+     },
+     "0x000000000000000000000000000000000000000000000000000000000000000c": {
+      "block": 150,
+      "transactionIndex": 1,
+      "blockTimestamp": 1797768000,
+      "status": 1,
+      "logs": [
+       {
+        "logIndex": 0,
+        "address": "0x8080808080808080808080808080808080808080",
+        "topics": [
+         "0xacde37a8bdf1b4e8d860c0bc7761700998c645538e0b0e82d4ddb849408becc9",
+         "0x23674fbb9f423c6d955e59e1aef2784c79cc7fdd1def4a9e0067b09fa31c9df5",
+         "0x000000000000000000000000a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1"
+        ],
+        "data": "0xfaf36fe5eab87beded75fb33d42fbf7adb09b5a28767bbe61b13820624293da300000000000000000000000000000000000000000000000000000000000000020000000000000000000000000000000000000000000000000000000000000000"
+       }
+      ]
+     }
+    },
+    "preimages": {
+     "0x23674fbb9f423c6d955e59e1aef2784c79cc7fdd1def4a9e0067b09fa31c9df5": {
+      "intent": {
+       "payloadHash": "0xf98e882355810c2c9c669916e96c58c21a0d196ab10011754ac3e07cd91256ed",
+       "expiry": "1797771600",
+       "nonce": "1",
+       "agentId": "0xa1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1",
+       "coordinationType": "0xfaf36fe5eab87beded75fb33d42fbf7adb09b5a28767bbe61b13820624293da3",
+       "coordinationValue": "0",
+       "participants": [
+        "0xa1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1",
+        "0xb2b2b2b2b2b2b2b2b2b2b2b2b2b2b2b2b2b2b2b2"
+       ]
+      },
+      "payload": {
+       "version": "0x40dc528a5a750530ff1932da67009011733dac118efa23326bf2ffba67240a0f",
+       "coordinationType": "0xfaf36fe5eab87beded75fb33d42fbf7adb09b5a28767bbe61b13820624293da3",
+       "coordinationData": "0x0000000000000000000000007070707070707070707070707070707070707070000000000000000000000000bebebebebebebebebebebebebebebebebebebebe00000000000000000000000000000000000000000000000000000000000001f4",
+       "conditionsHash": "0x78a410b4895d980b53bbdfee47a0f203b448a089fb0114d039bbde19a0515375",
+       "timestamp": "1797760800",
+       "metadata": "0x"
+      }
+     }
+    }
+   },
+   "expected": [
+    {
+     "entry": 0,
+     "outcome": "unknown",
+     "reason": "acceptance_not_found"
+    }
+   ]
+  },
+  {
+   "id": "BA",
+   "title": "a proposal of another intent does not count",
+   "day": "2026-12-20",
+   "signedWallets": [
+    "0xa1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1"
+   ],
+   "entries": [
+    "2026-12-20T12:00:00Z|erc8001|eip155:8453|0x0000000000000000000000000000000000000000000000000000000000000009|0x8080808080808080808080808080808080808080|0x23674fbb9f423c6d955e59e1aef2784c79cc7fdd1def4a9e0067b09fa31c9df5|"
+   ],
+   "source": {
+    "chain": "eip155:8453",
+    "finalizedBlock": 200,
+    "coordinators": [
+     {
+      "address": "0x8080808080808080808080808080808080808080",
+      "payloadHash": "abi",
+      "formats": [
+       {
+        "coordinationType": "0xfaf36fe5eab87beded75fb33d42fbf7adb09b5a28767bbe61b13820624293da3",
+        "reader": "payment.v1",
+        "version": "0x40dc528a5a750530ff1932da67009011733dac118efa23326bf2ffba67240a0f"
+       }
+      ]
+     }
+    ]
+   },
+   "evidence": {
+    "transactions": {
+     "0x0000000000000000000000000000000000000000000000000000000000000007": {
+      "block": 100,
+      "transactionIndex": 0,
+      "blockTimestamp": 1797764400,
+      "status": 1,
+      "logs": [
+       {
+        "logIndex": 0,
+        "address": "0x8080808080808080808080808080808080808080",
+        "topics": [
+         "0x4a2ab4d283695ba88a29902489ba60a30360715a4c78d7bbd0d8a32832f2827a",
+         "0x23674fbb9f423c6d955e59e1aef2784c79cc7fdd1def4a9e0067b09fa31c9df5",
+         "0x000000000000000000000000b2b2b2b2b2b2b2b2b2b2b2b2b2b2b2b2b2b2b2b2"
+        ],
+        "data": "0x55bd9d4e84702528ef04bdbeb7c5e8d76c1f1a9fd2b1877a070de0745a50a18900000000000000000000000000000000000000000000000000000000000000010000000000000000000000000000000000000000000000000000000000000002"
+       }
+      ]
+     },
+     "0x0000000000000000000000000000000000000000000000000000000000000009": {
+      "block": 150,
+      "transactionIndex": 0,
+      "blockTimestamp": 1797768000,
+      "status": 1,
+      "logs": [
+       {
+        "logIndex": 0,
+        "address": "0x7070707070707070707070707070707070707070",
+        "topics": [
+         "0xddf252ad1be2c89b69c2b068fc378daa952ba7f163c4a11628f55a4df523b3ef",
+         "0x000000000000000000000000a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1",
+         "0x000000000000000000000000bebebebebebebebebebebebebebebebebebebebe"
+        ],
+        "data": "0x00000000000000000000000000000000000000000000000000000000000001f4"
+       },
+       {
+        "logIndex": 1,
+        "address": "0x8080808080808080808080808080808080808080",
+        "topics": [
+         "0x043fce3906c170ea7e42dc454dc9505fde973726bf40487d684a5c6ec0baa1d7",
+         "0x23674fbb9f423c6d955e59e1aef2784c79cc7fdd1def4a9e0067b09fa31c9df5",
+         "0x000000000000000000000000d4d4d4d4d4d4d4d4d4d4d4d4d4d4d4d4d4d4d4d4"
+        ],
+        "data": "0x0000000000000000000000000000000000000000000000000000000000000001000000000000000000000000000000000000000000000000000000000000c35000000000000000000000000000000000000000000000000000000000000000600000000000000000000000000000000000000000000000000000000000000000"
+       }
+      ]
+     },
+     "0x0000000000000000000000000000000000000000000000000000000000000006": {
+      "block": 99,
+      "transactionIndex": 1,
+      "blockTimestamp": 1797764300,
+      "status": 1,
+      "logs": [
+       {
+        "logIndex": 0,
+        "address": "0x8080808080808080808080808080808080808080",
+        "topics": [
+         "0xacde37a8bdf1b4e8d860c0bc7761700998c645538e0b0e82d4ddb849408becc9",
+         "0xea8f9bf49488cc93c5b7c638d58c07b3720eef6f1141b5a0a7670c04158d153d",
+         "0x000000000000000000000000a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1"
+        ],
+        "data": "0xfaf36fe5eab87beded75fb33d42fbf7adb09b5a28767bbe61b13820624293da300000000000000000000000000000000000000000000000000000000000000020000000000000000000000000000000000000000000000000000000000000000"
+       }
+      ]
+     }
+    },
+    "preimages": {
+     "0x23674fbb9f423c6d955e59e1aef2784c79cc7fdd1def4a9e0067b09fa31c9df5": {
+      "intent": {
+       "payloadHash": "0xf98e882355810c2c9c669916e96c58c21a0d196ab10011754ac3e07cd91256ed",
+       "expiry": "1797771600",
+       "nonce": "1",
+       "agentId": "0xa1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1",
+       "coordinationType": "0xfaf36fe5eab87beded75fb33d42fbf7adb09b5a28767bbe61b13820624293da3",
+       "coordinationValue": "0",
+       "participants": [
+        "0xa1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1",
+        "0xb2b2b2b2b2b2b2b2b2b2b2b2b2b2b2b2b2b2b2b2"
+       ]
+      },
+      "payload": {
+       "version": "0x40dc528a5a750530ff1932da67009011733dac118efa23326bf2ffba67240a0f",
+       "coordinationType": "0xfaf36fe5eab87beded75fb33d42fbf7adb09b5a28767bbe61b13820624293da3",
+       "coordinationData": "0x0000000000000000000000007070707070707070707070707070707070707070000000000000000000000000bebebebebebebebebebebebebebebebebebebebe00000000000000000000000000000000000000000000000000000000000001f4",
+       "conditionsHash": "0x78a410b4895d980b53bbdfee47a0f203b448a089fb0114d039bbde19a0515375",
+       "timestamp": "1797760800",
+       "metadata": "0x"
+      }
+     }
+    }
+   },
+   "expected": [
+    {
+     "entry": 0,
+     "outcome": "unknown",
+     "reason": "acceptance_not_found"
+    }
+   ]
+  },
+  {
+   "id": "BB",
+   "title": "payloadHash form abi",
+   "day": "2026-12-20",
+   "signedWallets": [
+    "0xa1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1"
+   ],
+   "entries": [
+    "2026-12-20T12:00:00Z|erc8001|eip155:8453|0x0000000000000000000000000000000000000000000000000000000000000009|0x8080808080808080808080808080808080808080|0x037d0ec37ec3b04451024cb4c53a81d9f4ccce72a2652f71832d12e16b1ee3af|"
+   ],
+   "source": {
+    "chain": "eip155:8453",
+    "finalizedBlock": 200,
+    "coordinators": [
+     {
+      "address": "0x8080808080808080808080808080808080808080",
+      "payloadHash": "abi",
+      "formats": [
+       {
+        "coordinationType": "0xfaf36fe5eab87beded75fb33d42fbf7adb09b5a28767bbe61b13820624293da3",
+        "reader": "payment.v1",
+        "version": "0x40dc528a5a750530ff1932da67009011733dac118efa23326bf2ffba67240a0f"
+       }
+      ]
+     }
+    ]
+   },
+   "evidence": {
+    "transactions": {
+     "0x0000000000000000000000000000000000000000000000000000000000000007": {
+      "block": 100,
+      "transactionIndex": 0,
+      "blockTimestamp": 1797764400,
+      "status": 1,
+      "logs": [
+       {
+        "logIndex": 0,
+        "address": "0x8080808080808080808080808080808080808080",
+        "topics": [
+         "0x4a2ab4d283695ba88a29902489ba60a30360715a4c78d7bbd0d8a32832f2827a",
+         "0x037d0ec37ec3b04451024cb4c53a81d9f4ccce72a2652f71832d12e16b1ee3af",
+         "0x000000000000000000000000a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1"
+        ],
+        "data": "0x965f430d6f02593e4c7c3ab6d96eb9915537447bab2d55a547f53113d52bfab500000000000000000000000000000000000000000000000000000000000000010000000000000000000000000000000000000000000000000000000000000002"
+       }
+      ]
+     },
+     "0x0000000000000000000000000000000000000000000000000000000000000008": {
+      "block": 101,
+      "transactionIndex": 0,
+      "blockTimestamp": 1797764460,
+      "status": 1,
+      "logs": [
+       {
+        "logIndex": 0,
+        "address": "0x8080808080808080808080808080808080808080",
+        "topics": [
+         "0x4a2ab4d283695ba88a29902489ba60a30360715a4c78d7bbd0d8a32832f2827a",
+         "0x037d0ec37ec3b04451024cb4c53a81d9f4ccce72a2652f71832d12e16b1ee3af",
+         "0x000000000000000000000000b2b2b2b2b2b2b2b2b2b2b2b2b2b2b2b2b2b2b2b2"
+        ],
+        "data": "0x55bd9d4e84702528ef04bdbeb7c5e8d76c1f1a9fd2b1877a070de0745a50a18900000000000000000000000000000000000000000000000000000000000000020000000000000000000000000000000000000000000000000000000000000002"
+       }
+      ]
+     },
+     "0x0000000000000000000000000000000000000000000000000000000000000009": {
+      "block": 150,
+      "transactionIndex": 0,
+      "blockTimestamp": 1797768000,
+      "status": 1,
+      "logs": [
+       {
+        "logIndex": 0,
+        "address": "0x7070707070707070707070707070707070707070",
+        "topics": [
+         "0xddf252ad1be2c89b69c2b068fc378daa952ba7f163c4a11628f55a4df523b3ef",
+         "0x000000000000000000000000a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1",
+         "0x000000000000000000000000bebebebebebebebebebebebebebebebebebebebe"
+        ],
+        "data": "0x00000000000000000000000000000000000000000000000000000000000001f4"
+       },
+       {
+        "logIndex": 1,
+        "address": "0x8080808080808080808080808080808080808080",
+        "topics": [
+         "0x043fce3906c170ea7e42dc454dc9505fde973726bf40487d684a5c6ec0baa1d7",
+         "0x037d0ec37ec3b04451024cb4c53a81d9f4ccce72a2652f71832d12e16b1ee3af",
+         "0x000000000000000000000000d4d4d4d4d4d4d4d4d4d4d4d4d4d4d4d4d4d4d4d4"
+        ],
+        "data": "0x0000000000000000000000000000000000000000000000000000000000000001000000000000000000000000000000000000000000000000000000000000c35000000000000000000000000000000000000000000000000000000000000000600000000000000000000000000000000000000000000000000000000000000000"
+       }
+      ]
+     }
+    },
+    "preimages": {
+     "0x037d0ec37ec3b04451024cb4c53a81d9f4ccce72a2652f71832d12e16b1ee3af": {
+      "intent": {
+       "payloadHash": "0x8848553bb0bad1248e6ffb056ec922a3154250c5e5fe71924f3816506eb0c6d0",
+       "expiry": "1797771600",
+       "nonce": "1",
+       "agentId": "0xa1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1",
+       "coordinationType": "0xfaf36fe5eab87beded75fb33d42fbf7adb09b5a28767bbe61b13820624293da3",
+       "coordinationValue": "0",
+       "participants": [
+        "0xa1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1",
+        "0xb2b2b2b2b2b2b2b2b2b2b2b2b2b2b2b2b2b2b2b2"
+       ]
+      },
+      "payload": {
+       "version": "0x40dc528a5a750530ff1932da67009011733dac118efa23326bf2ffba67240a0f",
+       "coordinationType": "0xfaf36fe5eab87beded75fb33d42fbf7adb09b5a28767bbe61b13820624293da3",
+       "coordinationData": "0x0000000000000000000000007070707070707070707070707070707070707070000000000000000000000000bebebebebebebebebebebebebebebebebebebebe00000000000000000000000000000000000000000000000000000000000001f4",
+       "conditionsHash": "0x78a410b4895d980b53bbdfee47a0f203b448a089fb0114d039bbde19a0515375",
+       "timestamp": "1797760800",
+       "metadata": "0x6e6f7465"
+      }
+     }
+    }
+   },
+   "expected": [
+    {
+     "entry": 0,
+     "outcome": "confirmed",
+     "role": "proposer",
+     "participants": [
+      "0xa1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1",
+      "0xb2b2b2b2b2b2b2b2b2b2b2b2b2b2b2b2b2b2b2b2"
+     ],
+     "conditionsHash": "0x78a410b4895d980b53bbdfee47a0f203b448a089fb0114d039bbde19a0515375",
+     "payload": {
+      "reader": "payment.v1",
+      "effect": "observed"
+     }
+    }
+   ]
+  },
+  {
+   "id": "BC",
+   "title": "payloadHash form abi-hashed",
+   "day": "2026-12-20",
+   "signedWallets": [
+    "0xa1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1"
+   ],
+   "entries": [
+    "2026-12-20T12:00:00Z|erc8001|eip155:8453|0x0000000000000000000000000000000000000000000000000000000000000009|0x8080808080808080808080808080808080808080|0x285c1664f28f9227bbedb94c43f629ced621a172346e075141e7a673aed3aaeb|"
+   ],
+   "source": {
+    "chain": "eip155:8453",
+    "finalizedBlock": 200,
+    "coordinators": [
+     {
+      "address": "0x8080808080808080808080808080808080808080",
+      "payloadHash": "abi-hashed",
+      "formats": [
+       {
+        "coordinationType": "0xfaf36fe5eab87beded75fb33d42fbf7adb09b5a28767bbe61b13820624293da3",
+        "reader": "payment.v1",
+        "version": "0x40dc528a5a750530ff1932da67009011733dac118efa23326bf2ffba67240a0f"
+       }
+      ]
+     }
+    ]
+   },
+   "evidence": {
+    "transactions": {
+     "0x0000000000000000000000000000000000000000000000000000000000000007": {
+      "block": 100,
+      "transactionIndex": 0,
+      "blockTimestamp": 1797764400,
+      "status": 1,
+      "logs": [
+       {
+        "logIndex": 0,
+        "address": "0x8080808080808080808080808080808080808080",
+        "topics": [
+         "0x4a2ab4d283695ba88a29902489ba60a30360715a4c78d7bbd0d8a32832f2827a",
+         "0x285c1664f28f9227bbedb94c43f629ced621a172346e075141e7a673aed3aaeb",
+         "0x000000000000000000000000a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1"
+        ],
+        "data": "0x965f430d6f02593e4c7c3ab6d96eb9915537447bab2d55a547f53113d52bfab500000000000000000000000000000000000000000000000000000000000000010000000000000000000000000000000000000000000000000000000000000002"
+       }
+      ]
+     },
+     "0x0000000000000000000000000000000000000000000000000000000000000008": {
+      "block": 101,
+      "transactionIndex": 0,
+      "blockTimestamp": 1797764460,
+      "status": 1,
+      "logs": [
+       {
+        "logIndex": 0,
+        "address": "0x8080808080808080808080808080808080808080",
+        "topics": [
+         "0x4a2ab4d283695ba88a29902489ba60a30360715a4c78d7bbd0d8a32832f2827a",
+         "0x285c1664f28f9227bbedb94c43f629ced621a172346e075141e7a673aed3aaeb",
+         "0x000000000000000000000000b2b2b2b2b2b2b2b2b2b2b2b2b2b2b2b2b2b2b2b2"
+        ],
+        "data": "0x55bd9d4e84702528ef04bdbeb7c5e8d76c1f1a9fd2b1877a070de0745a50a18900000000000000000000000000000000000000000000000000000000000000020000000000000000000000000000000000000000000000000000000000000002"
+       }
+      ]
+     },
+     "0x0000000000000000000000000000000000000000000000000000000000000009": {
+      "block": 150,
+      "transactionIndex": 0,
+      "blockTimestamp": 1797768000,
+      "status": 1,
+      "logs": [
+       {
+        "logIndex": 0,
+        "address": "0x7070707070707070707070707070707070707070",
+        "topics": [
+         "0xddf252ad1be2c89b69c2b068fc378daa952ba7f163c4a11628f55a4df523b3ef",
+         "0x000000000000000000000000a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1",
+         "0x000000000000000000000000bebebebebebebebebebebebebebebebebebebebe"
+        ],
+        "data": "0x00000000000000000000000000000000000000000000000000000000000001f4"
+       },
+       {
+        "logIndex": 1,
+        "address": "0x8080808080808080808080808080808080808080",
+        "topics": [
+         "0x043fce3906c170ea7e42dc454dc9505fde973726bf40487d684a5c6ec0baa1d7",
+         "0x285c1664f28f9227bbedb94c43f629ced621a172346e075141e7a673aed3aaeb",
+         "0x000000000000000000000000d4d4d4d4d4d4d4d4d4d4d4d4d4d4d4d4d4d4d4d4"
+        ],
+        "data": "0x0000000000000000000000000000000000000000000000000000000000000001000000000000000000000000000000000000000000000000000000000000c35000000000000000000000000000000000000000000000000000000000000000600000000000000000000000000000000000000000000000000000000000000000"
+       }
+      ]
+     }
+    },
+    "preimages": {
+     "0x285c1664f28f9227bbedb94c43f629ced621a172346e075141e7a673aed3aaeb": {
+      "intent": {
+       "payloadHash": "0x74dc617bbef1d54d038d59537b7270581204cbacc06dffc90eba3459961cb350",
+       "expiry": "1797771600",
+       "nonce": "1",
+       "agentId": "0xa1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1",
+       "coordinationType": "0xfaf36fe5eab87beded75fb33d42fbf7adb09b5a28767bbe61b13820624293da3",
+       "coordinationValue": "0",
+       "participants": [
+        "0xa1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1",
+        "0xb2b2b2b2b2b2b2b2b2b2b2b2b2b2b2b2b2b2b2b2"
+       ]
+      },
+      "payload": {
+       "version": "0x40dc528a5a750530ff1932da67009011733dac118efa23326bf2ffba67240a0f",
+       "coordinationType": "0xfaf36fe5eab87beded75fb33d42fbf7adb09b5a28767bbe61b13820624293da3",
+       "coordinationData": "0x0000000000000000000000007070707070707070707070707070707070707070000000000000000000000000bebebebebebebebebebebebebebebebebebebebe00000000000000000000000000000000000000000000000000000000000001f4",
+       "conditionsHash": "0x78a410b4895d980b53bbdfee47a0f203b448a089fb0114d039bbde19a0515375",
+       "timestamp": "1797760800",
+       "metadata": "0x6e6f7465"
+      }
+     }
+    }
+   },
+   "expected": [
+    {
+     "entry": 0,
+     "outcome": "confirmed",
+     "role": "proposer",
+     "participants": [
+      "0xa1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1",
+      "0xb2b2b2b2b2b2b2b2b2b2b2b2b2b2b2b2b2b2b2b2"
+     ],
+     "conditionsHash": "0x78a410b4895d980b53bbdfee47a0f203b448a089fb0114d039bbde19a0515375",
+     "payload": {
+      "reader": "payment.v1",
+      "effect": "observed"
+     }
+    }
+   ]
+  },
+  {
+   "id": "BD",
+   "title": "payloadHash form eip712",
+   "day": "2026-12-20",
+   "signedWallets": [
+    "0xa1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1"
+   ],
+   "entries": [
+    "2026-12-20T12:00:00Z|erc8001|eip155:8453|0x0000000000000000000000000000000000000000000000000000000000000009|0x8080808080808080808080808080808080808080|0x0caab4c16909e893cf8bfca7eafdf7f59159294c172f3ce0ad8ff7daea73a335|"
+   ],
+   "source": {
+    "chain": "eip155:8453",
+    "finalizedBlock": 200,
+    "coordinators": [
+     {
+      "address": "0x8080808080808080808080808080808080808080",
+      "payloadHash": "eip712",
+      "formats": [
+       {
+        "coordinationType": "0xfaf36fe5eab87beded75fb33d42fbf7adb09b5a28767bbe61b13820624293da3",
+        "reader": "payment.v1",
+        "version": "0x40dc528a5a750530ff1932da67009011733dac118efa23326bf2ffba67240a0f"
+       }
+      ]
+     }
+    ]
+   },
+   "evidence": {
+    "transactions": {
+     "0x0000000000000000000000000000000000000000000000000000000000000007": {
+      "block": 100,
+      "transactionIndex": 0,
+      "blockTimestamp": 1797764400,
+      "status": 1,
+      "logs": [
+       {
+        "logIndex": 0,
+        "address": "0x8080808080808080808080808080808080808080",
+        "topics": [
+         "0x4a2ab4d283695ba88a29902489ba60a30360715a4c78d7bbd0d8a32832f2827a",
+         "0x0caab4c16909e893cf8bfca7eafdf7f59159294c172f3ce0ad8ff7daea73a335",
+         "0x000000000000000000000000a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1"
+        ],
+        "data": "0x965f430d6f02593e4c7c3ab6d96eb9915537447bab2d55a547f53113d52bfab500000000000000000000000000000000000000000000000000000000000000010000000000000000000000000000000000000000000000000000000000000002"
+       }
+      ]
+     },
+     "0x0000000000000000000000000000000000000000000000000000000000000008": {
+      "block": 101,
+      "transactionIndex": 0,
+      "blockTimestamp": 1797764460,
+      "status": 1,
+      "logs": [
+       {
+        "logIndex": 0,
+        "address": "0x8080808080808080808080808080808080808080",
+        "topics": [
+         "0x4a2ab4d283695ba88a29902489ba60a30360715a4c78d7bbd0d8a32832f2827a",
+         "0x0caab4c16909e893cf8bfca7eafdf7f59159294c172f3ce0ad8ff7daea73a335",
+         "0x000000000000000000000000b2b2b2b2b2b2b2b2b2b2b2b2b2b2b2b2b2b2b2b2"
+        ],
+        "data": "0x55bd9d4e84702528ef04bdbeb7c5e8d76c1f1a9fd2b1877a070de0745a50a18900000000000000000000000000000000000000000000000000000000000000020000000000000000000000000000000000000000000000000000000000000002"
+       }
+      ]
+     },
+     "0x0000000000000000000000000000000000000000000000000000000000000009": {
+      "block": 150,
+      "transactionIndex": 0,
+      "blockTimestamp": 1797768000,
+      "status": 1,
+      "logs": [
+       {
+        "logIndex": 0,
+        "address": "0x7070707070707070707070707070707070707070",
+        "topics": [
+         "0xddf252ad1be2c89b69c2b068fc378daa952ba7f163c4a11628f55a4df523b3ef",
+         "0x000000000000000000000000a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1",
+         "0x000000000000000000000000bebebebebebebebebebebebebebebebebebebebe"
+        ],
+        "data": "0x00000000000000000000000000000000000000000000000000000000000001f4"
+       },
+       {
+        "logIndex": 1,
+        "address": "0x8080808080808080808080808080808080808080",
+        "topics": [
+         "0x043fce3906c170ea7e42dc454dc9505fde973726bf40487d684a5c6ec0baa1d7",
+         "0x0caab4c16909e893cf8bfca7eafdf7f59159294c172f3ce0ad8ff7daea73a335",
+         "0x000000000000000000000000d4d4d4d4d4d4d4d4d4d4d4d4d4d4d4d4d4d4d4d4"
+        ],
+        "data": "0x0000000000000000000000000000000000000000000000000000000000000001000000000000000000000000000000000000000000000000000000000000c35000000000000000000000000000000000000000000000000000000000000000600000000000000000000000000000000000000000000000000000000000000000"
+       }
+      ]
+     }
+    },
+    "preimages": {
+     "0x0caab4c16909e893cf8bfca7eafdf7f59159294c172f3ce0ad8ff7daea73a335": {
+      "intent": {
+       "payloadHash": "0x4765806d2c1df0de12c6471b7291779a838e8220da8b5b5df22f70d7205b8732",
+       "expiry": "1797771600",
+       "nonce": "1",
+       "agentId": "0xa1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1",
+       "coordinationType": "0xfaf36fe5eab87beded75fb33d42fbf7adb09b5a28767bbe61b13820624293da3",
+       "coordinationValue": "0",
+       "participants": [
+        "0xa1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1",
+        "0xb2b2b2b2b2b2b2b2b2b2b2b2b2b2b2b2b2b2b2b2"
+       ]
+      },
+      "payload": {
+       "version": "0x40dc528a5a750530ff1932da67009011733dac118efa23326bf2ffba67240a0f",
+       "coordinationType": "0xfaf36fe5eab87beded75fb33d42fbf7adb09b5a28767bbe61b13820624293da3",
+       "coordinationData": "0x0000000000000000000000007070707070707070707070707070707070707070000000000000000000000000bebebebebebebebebebebebebebebebebebebebe00000000000000000000000000000000000000000000000000000000000001f4",
+       "conditionsHash": "0x78a410b4895d980b53bbdfee47a0f203b448a089fb0114d039bbde19a0515375",
+       "timestamp": "1797760800",
+       "metadata": "0x6e6f7465"
+      }
+     }
+    }
+   },
+   "expected": [
+    {
+     "entry": 0,
+     "outcome": "confirmed",
+     "role": "proposer",
+     "participants": [
+      "0xa1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1",
+      "0xb2b2b2b2b2b2b2b2b2b2b2b2b2b2b2b2b2b2b2b2"
+     ],
+     "conditionsHash": "0x78a410b4895d980b53bbdfee47a0f203b448a089fb0114d039bbde19a0515375",
+     "payload": {
+      "reader": "payment.v1",
+      "effect": "observed"
+     }
+    }
+   ]
+  },
+  {
+   "id": "BE",
+   "title": "payloadHash form abi, but the coordinator is listed with eip712",
+   "day": "2026-12-20",
+   "signedWallets": [
+    "0xa1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1"
+   ],
+   "entries": [
+    "2026-12-20T12:00:00Z|erc8001|eip155:8453|0x0000000000000000000000000000000000000000000000000000000000000009|0x8080808080808080808080808080808080808080|0x037d0ec37ec3b04451024cb4c53a81d9f4ccce72a2652f71832d12e16b1ee3af|"
+   ],
+   "source": {
+    "chain": "eip155:8453",
+    "finalizedBlock": 200,
+    "coordinators": [
+     {
+      "address": "0x8080808080808080808080808080808080808080",
+      "payloadHash": "eip712",
+      "formats": [
+       {
+        "coordinationType": "0xfaf36fe5eab87beded75fb33d42fbf7adb09b5a28767bbe61b13820624293da3",
+        "reader": "payment.v1",
+        "version": "0x40dc528a5a750530ff1932da67009011733dac118efa23326bf2ffba67240a0f"
+       }
+      ]
+     }
+    ]
+   },
+   "evidence": {
+    "transactions": {
+     "0x0000000000000000000000000000000000000000000000000000000000000007": {
+      "block": 100,
+      "transactionIndex": 0,
+      "blockTimestamp": 1797764400,
+      "status": 1,
+      "logs": [
+       {
+        "logIndex": 0,
+        "address": "0x8080808080808080808080808080808080808080",
+        "topics": [
+         "0x4a2ab4d283695ba88a29902489ba60a30360715a4c78d7bbd0d8a32832f2827a",
+         "0x037d0ec37ec3b04451024cb4c53a81d9f4ccce72a2652f71832d12e16b1ee3af",
+         "0x000000000000000000000000a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1"
+        ],
+        "data": "0x965f430d6f02593e4c7c3ab6d96eb9915537447bab2d55a547f53113d52bfab500000000000000000000000000000000000000000000000000000000000000010000000000000000000000000000000000000000000000000000000000000002"
+       }
+      ]
+     },
+     "0x0000000000000000000000000000000000000000000000000000000000000008": {
+      "block": 101,
+      "transactionIndex": 0,
+      "blockTimestamp": 1797764460,
+      "status": 1,
+      "logs": [
+       {
+        "logIndex": 0,
+        "address": "0x8080808080808080808080808080808080808080",
+        "topics": [
+         "0x4a2ab4d283695ba88a29902489ba60a30360715a4c78d7bbd0d8a32832f2827a",
+         "0x037d0ec37ec3b04451024cb4c53a81d9f4ccce72a2652f71832d12e16b1ee3af",
+         "0x000000000000000000000000b2b2b2b2b2b2b2b2b2b2b2b2b2b2b2b2b2b2b2b2"
+        ],
+        "data": "0x55bd9d4e84702528ef04bdbeb7c5e8d76c1f1a9fd2b1877a070de0745a50a18900000000000000000000000000000000000000000000000000000000000000020000000000000000000000000000000000000000000000000000000000000002"
+       }
+      ]
+     },
+     "0x0000000000000000000000000000000000000000000000000000000000000009": {
+      "block": 150,
+      "transactionIndex": 0,
+      "blockTimestamp": 1797768000,
+      "status": 1,
+      "logs": [
+       {
+        "logIndex": 0,
+        "address": "0x7070707070707070707070707070707070707070",
+        "topics": [
+         "0xddf252ad1be2c89b69c2b068fc378daa952ba7f163c4a11628f55a4df523b3ef",
+         "0x000000000000000000000000a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1",
+         "0x000000000000000000000000bebebebebebebebebebebebebebebebebebebebe"
+        ],
+        "data": "0x00000000000000000000000000000000000000000000000000000000000001f4"
+       },
+       {
+        "logIndex": 1,
+        "address": "0x8080808080808080808080808080808080808080",
+        "topics": [
+         "0x043fce3906c170ea7e42dc454dc9505fde973726bf40487d684a5c6ec0baa1d7",
+         "0x037d0ec37ec3b04451024cb4c53a81d9f4ccce72a2652f71832d12e16b1ee3af",
+         "0x000000000000000000000000d4d4d4d4d4d4d4d4d4d4d4d4d4d4d4d4d4d4d4d4"
+        ],
+        "data": "0x0000000000000000000000000000000000000000000000000000000000000001000000000000000000000000000000000000000000000000000000000000c35000000000000000000000000000000000000000000000000000000000000000600000000000000000000000000000000000000000000000000000000000000000"
+       }
+      ]
+     }
+    },
+    "preimages": {
+     "0x037d0ec37ec3b04451024cb4c53a81d9f4ccce72a2652f71832d12e16b1ee3af": {
+      "intent": {
+       "payloadHash": "0x8848553bb0bad1248e6ffb056ec922a3154250c5e5fe71924f3816506eb0c6d0",
+       "expiry": "1797771600",
+       "nonce": "1",
+       "agentId": "0xa1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1",
+       "coordinationType": "0xfaf36fe5eab87beded75fb33d42fbf7adb09b5a28767bbe61b13820624293da3",
+       "coordinationValue": "0",
+       "participants": [
+        "0xa1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1",
+        "0xb2b2b2b2b2b2b2b2b2b2b2b2b2b2b2b2b2b2b2b2"
+       ]
+      },
+      "payload": {
+       "version": "0x40dc528a5a750530ff1932da67009011733dac118efa23326bf2ffba67240a0f",
+       "coordinationType": "0xfaf36fe5eab87beded75fb33d42fbf7adb09b5a28767bbe61b13820624293da3",
+       "coordinationData": "0x0000000000000000000000007070707070707070707070707070707070707070000000000000000000000000bebebebebebebebebebebebebebebebebebebebe00000000000000000000000000000000000000000000000000000000000001f4",
+       "conditionsHash": "0x78a410b4895d980b53bbdfee47a0f203b448a089fb0114d039bbde19a0515375",
+       "timestamp": "1797760800",
+       "metadata": "0x6e6f7465"
+      }
+     }
+    }
+   },
+   "expected": [
+    {
+     "entry": 0,
+     "outcome": "confirmed",
+     "role": "proposer",
+     "participants": [
+      "0xa1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1",
+      "0xb2b2b2b2b2b2b2b2b2b2b2b2b2b2b2b2b2b2b2b2"
+     ],
+     "payload": {
+      "effect": "unread",
+      "reason": "payload_not_available"
+     }
+    }
+   ]
+  },
+  {
+   "id": "BF",
+   "title": "payloadHash form abi-hashed, but the coordinator is listed with abi",
+   "day": "2026-12-20",
+   "signedWallets": [
+    "0xa1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1"
+   ],
+   "entries": [
+    "2026-12-20T12:00:00Z|erc8001|eip155:8453|0x0000000000000000000000000000000000000000000000000000000000000009|0x8080808080808080808080808080808080808080|0x285c1664f28f9227bbedb94c43f629ced621a172346e075141e7a673aed3aaeb|"
+   ],
+   "source": {
+    "chain": "eip155:8453",
+    "finalizedBlock": 200,
+    "coordinators": [
+     {
+      "address": "0x8080808080808080808080808080808080808080",
+      "payloadHash": "abi",
+      "formats": [
+       {
+        "coordinationType": "0xfaf36fe5eab87beded75fb33d42fbf7adb09b5a28767bbe61b13820624293da3",
+        "reader": "payment.v1",
+        "version": "0x40dc528a5a750530ff1932da67009011733dac118efa23326bf2ffba67240a0f"
+       }
+      ]
+     }
+    ]
+   },
+   "evidence": {
+    "transactions": {
+     "0x0000000000000000000000000000000000000000000000000000000000000007": {
+      "block": 100,
+      "transactionIndex": 0,
+      "blockTimestamp": 1797764400,
+      "status": 1,
+      "logs": [
+       {
+        "logIndex": 0,
+        "address": "0x8080808080808080808080808080808080808080",
+        "topics": [
+         "0x4a2ab4d283695ba88a29902489ba60a30360715a4c78d7bbd0d8a32832f2827a",
+         "0x285c1664f28f9227bbedb94c43f629ced621a172346e075141e7a673aed3aaeb",
+         "0x000000000000000000000000a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1"
+        ],
+        "data": "0x965f430d6f02593e4c7c3ab6d96eb9915537447bab2d55a547f53113d52bfab500000000000000000000000000000000000000000000000000000000000000010000000000000000000000000000000000000000000000000000000000000002"
+       }
+      ]
+     },
+     "0x0000000000000000000000000000000000000000000000000000000000000008": {
+      "block": 101,
+      "transactionIndex": 0,
+      "blockTimestamp": 1797764460,
+      "status": 1,
+      "logs": [
+       {
+        "logIndex": 0,
+        "address": "0x8080808080808080808080808080808080808080",
+        "topics": [
+         "0x4a2ab4d283695ba88a29902489ba60a30360715a4c78d7bbd0d8a32832f2827a",
+         "0x285c1664f28f9227bbedb94c43f629ced621a172346e075141e7a673aed3aaeb",
+         "0x000000000000000000000000b2b2b2b2b2b2b2b2b2b2b2b2b2b2b2b2b2b2b2b2"
+        ],
+        "data": "0x55bd9d4e84702528ef04bdbeb7c5e8d76c1f1a9fd2b1877a070de0745a50a18900000000000000000000000000000000000000000000000000000000000000020000000000000000000000000000000000000000000000000000000000000002"
+       }
+      ]
+     },
+     "0x0000000000000000000000000000000000000000000000000000000000000009": {
+      "block": 150,
+      "transactionIndex": 0,
+      "blockTimestamp": 1797768000,
+      "status": 1,
+      "logs": [
+       {
+        "logIndex": 0,
+        "address": "0x7070707070707070707070707070707070707070",
+        "topics": [
+         "0xddf252ad1be2c89b69c2b068fc378daa952ba7f163c4a11628f55a4df523b3ef",
+         "0x000000000000000000000000a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1",
+         "0x000000000000000000000000bebebebebebebebebebebebebebebebebebebebe"
+        ],
+        "data": "0x00000000000000000000000000000000000000000000000000000000000001f4"
+       },
+       {
+        "logIndex": 1,
+        "address": "0x8080808080808080808080808080808080808080",
+        "topics": [
+         "0x043fce3906c170ea7e42dc454dc9505fde973726bf40487d684a5c6ec0baa1d7",
+         "0x285c1664f28f9227bbedb94c43f629ced621a172346e075141e7a673aed3aaeb",
+         "0x000000000000000000000000d4d4d4d4d4d4d4d4d4d4d4d4d4d4d4d4d4d4d4d4"
+        ],
+        "data": "0x0000000000000000000000000000000000000000000000000000000000000001000000000000000000000000000000000000000000000000000000000000c35000000000000000000000000000000000000000000000000000000000000000600000000000000000000000000000000000000000000000000000000000000000"
+       }
+      ]
+     }
+    },
+    "preimages": {
+     "0x285c1664f28f9227bbedb94c43f629ced621a172346e075141e7a673aed3aaeb": {
+      "intent": {
+       "payloadHash": "0x74dc617bbef1d54d038d59537b7270581204cbacc06dffc90eba3459961cb350",
+       "expiry": "1797771600",
+       "nonce": "1",
+       "agentId": "0xa1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1",
+       "coordinationType": "0xfaf36fe5eab87beded75fb33d42fbf7adb09b5a28767bbe61b13820624293da3",
+       "coordinationValue": "0",
+       "participants": [
+        "0xa1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1",
+        "0xb2b2b2b2b2b2b2b2b2b2b2b2b2b2b2b2b2b2b2b2"
+       ]
+      },
+      "payload": {
+       "version": "0x40dc528a5a750530ff1932da67009011733dac118efa23326bf2ffba67240a0f",
+       "coordinationType": "0xfaf36fe5eab87beded75fb33d42fbf7adb09b5a28767bbe61b13820624293da3",
+       "coordinationData": "0x0000000000000000000000007070707070707070707070707070707070707070000000000000000000000000bebebebebebebebebebebebebebebebebebebebe00000000000000000000000000000000000000000000000000000000000001f4",
+       "conditionsHash": "0x78a410b4895d980b53bbdfee47a0f203b448a089fb0114d039bbde19a0515375",
+       "timestamp": "1797760800",
+       "metadata": "0x6e6f7465"
+      }
+     }
+    }
+   },
+   "expected": [
+    {
+     "entry": 0,
+     "outcome": "confirmed",
+     "role": "proposer",
+     "participants": [
+      "0xa1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1",
+      "0xb2b2b2b2b2b2b2b2b2b2b2b2b2b2b2b2b2b2b2b2"
+     ],
+     "payload": {
+      "effect": "unread",
+      "reason": "payload_not_available"
+     }
+    }
+   ]
+  },
+  {
+   "id": "BG",
+   "title": "payloadHash form eip712, but the coordinator is listed with abi-hashed",
+   "day": "2026-12-20",
+   "signedWallets": [
+    "0xa1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1"
+   ],
+   "entries": [
+    "2026-12-20T12:00:00Z|erc8001|eip155:8453|0x0000000000000000000000000000000000000000000000000000000000000009|0x8080808080808080808080808080808080808080|0x0caab4c16909e893cf8bfca7eafdf7f59159294c172f3ce0ad8ff7daea73a335|"
+   ],
+   "source": {
+    "chain": "eip155:8453",
+    "finalizedBlock": 200,
+    "coordinators": [
+     {
+      "address": "0x8080808080808080808080808080808080808080",
+      "payloadHash": "abi-hashed",
+      "formats": [
+       {
+        "coordinationType": "0xfaf36fe5eab87beded75fb33d42fbf7adb09b5a28767bbe61b13820624293da3",
+        "reader": "payment.v1",
+        "version": "0x40dc528a5a750530ff1932da67009011733dac118efa23326bf2ffba67240a0f"
+       }
+      ]
+     }
+    ]
+   },
+   "evidence": {
+    "transactions": {
+     "0x0000000000000000000000000000000000000000000000000000000000000007": {
+      "block": 100,
+      "transactionIndex": 0,
+      "blockTimestamp": 1797764400,
+      "status": 1,
+      "logs": [
+       {
+        "logIndex": 0,
+        "address": "0x8080808080808080808080808080808080808080",
+        "topics": [
+         "0x4a2ab4d283695ba88a29902489ba60a30360715a4c78d7bbd0d8a32832f2827a",
+         "0x0caab4c16909e893cf8bfca7eafdf7f59159294c172f3ce0ad8ff7daea73a335",
+         "0x000000000000000000000000a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1"
+        ],
+        "data": "0x965f430d6f02593e4c7c3ab6d96eb9915537447bab2d55a547f53113d52bfab500000000000000000000000000000000000000000000000000000000000000010000000000000000000000000000000000000000000000000000000000000002"
+       }
+      ]
+     },
+     "0x0000000000000000000000000000000000000000000000000000000000000008": {
+      "block": 101,
+      "transactionIndex": 0,
+      "blockTimestamp": 1797764460,
+      "status": 1,
+      "logs": [
+       {
+        "logIndex": 0,
+        "address": "0x8080808080808080808080808080808080808080",
+        "topics": [
+         "0x4a2ab4d283695ba88a29902489ba60a30360715a4c78d7bbd0d8a32832f2827a",
+         "0x0caab4c16909e893cf8bfca7eafdf7f59159294c172f3ce0ad8ff7daea73a335",
+         "0x000000000000000000000000b2b2b2b2b2b2b2b2b2b2b2b2b2b2b2b2b2b2b2b2"
+        ],
+        "data": "0x55bd9d4e84702528ef04bdbeb7c5e8d76c1f1a9fd2b1877a070de0745a50a18900000000000000000000000000000000000000000000000000000000000000020000000000000000000000000000000000000000000000000000000000000002"
+       }
+      ]
+     },
+     "0x0000000000000000000000000000000000000000000000000000000000000009": {
+      "block": 150,
+      "transactionIndex": 0,
+      "blockTimestamp": 1797768000,
+      "status": 1,
+      "logs": [
+       {
+        "logIndex": 0,
+        "address": "0x7070707070707070707070707070707070707070",
+        "topics": [
+         "0xddf252ad1be2c89b69c2b068fc378daa952ba7f163c4a11628f55a4df523b3ef",
+         "0x000000000000000000000000a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1",
+         "0x000000000000000000000000bebebebebebebebebebebebebebebebebebebebe"
+        ],
+        "data": "0x00000000000000000000000000000000000000000000000000000000000001f4"
+       },
+       {
+        "logIndex": 1,
+        "address": "0x8080808080808080808080808080808080808080",
+        "topics": [
+         "0x043fce3906c170ea7e42dc454dc9505fde973726bf40487d684a5c6ec0baa1d7",
+         "0x0caab4c16909e893cf8bfca7eafdf7f59159294c172f3ce0ad8ff7daea73a335",
+         "0x000000000000000000000000d4d4d4d4d4d4d4d4d4d4d4d4d4d4d4d4d4d4d4d4"
+        ],
+        "data": "0x0000000000000000000000000000000000000000000000000000000000000001000000000000000000000000000000000000000000000000000000000000c35000000000000000000000000000000000000000000000000000000000000000600000000000000000000000000000000000000000000000000000000000000000"
+       }
+      ]
+     }
+    },
+    "preimages": {
+     "0x0caab4c16909e893cf8bfca7eafdf7f59159294c172f3ce0ad8ff7daea73a335": {
+      "intent": {
+       "payloadHash": "0x4765806d2c1df0de12c6471b7291779a838e8220da8b5b5df22f70d7205b8732",
+       "expiry": "1797771600",
+       "nonce": "1",
+       "agentId": "0xa1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1",
+       "coordinationType": "0xfaf36fe5eab87beded75fb33d42fbf7adb09b5a28767bbe61b13820624293da3",
+       "coordinationValue": "0",
+       "participants": [
+        "0xa1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1",
+        "0xb2b2b2b2b2b2b2b2b2b2b2b2b2b2b2b2b2b2b2b2"
+       ]
+      },
+      "payload": {
+       "version": "0x40dc528a5a750530ff1932da67009011733dac118efa23326bf2ffba67240a0f",
+       "coordinationType": "0xfaf36fe5eab87beded75fb33d42fbf7adb09b5a28767bbe61b13820624293da3",
+       "coordinationData": "0x0000000000000000000000007070707070707070707070707070707070707070000000000000000000000000bebebebebebebebebebebebebebebebebebebebe00000000000000000000000000000000000000000000000000000000000001f4",
+       "conditionsHash": "0x78a410b4895d980b53bbdfee47a0f203b448a089fb0114d039bbde19a0515375",
+       "timestamp": "1797760800",
+       "metadata": "0x6e6f7465"
+      }
+     }
+    }
+   },
+   "expected": [
+    {
+     "entry": 0,
+     "outcome": "confirmed",
+     "role": "proposer",
+     "participants": [
+      "0xa1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1",
+      "0xb2b2b2b2b2b2b2b2b2b2b2b2b2b2b2b2b2b2b2b2"
+     ],
+     "payload": {
+      "effect": "unread",
+      "reason": "payload_not_available"
+     }
+    }
+   ]
+  },
+  {
+   "id": "BH",
+   "title": "a coordinator listed without a payloadHash form",
+   "day": "2026-12-20",
+   "signedWallets": [
+    "0xa1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1"
+   ],
+   "entries": [
+    "2026-12-20T12:00:00Z|erc8001|eip155:8453|0x0000000000000000000000000000000000000000000000000000000000000009|0x8080808080808080808080808080808080808080|0x23674fbb9f423c6d955e59e1aef2784c79cc7fdd1def4a9e0067b09fa31c9df5|"
+   ],
+   "source": {
+    "chain": "eip155:8453",
+    "finalizedBlock": 200,
+    "coordinators": [
+     {
+      "address": "0x8080808080808080808080808080808080808080",
+      "formats": [
+       {
+        "coordinationType": "0xfaf36fe5eab87beded75fb33d42fbf7adb09b5a28767bbe61b13820624293da3",
+        "reader": "payment.v1",
+        "version": "0x40dc528a5a750530ff1932da67009011733dac118efa23326bf2ffba67240a0f"
+       }
+      ]
+     }
+    ]
+   },
+   "evidence": {
+    "transactions": {
+     "0x0000000000000000000000000000000000000000000000000000000000000007": {
+      "block": 100,
+      "transactionIndex": 0,
+      "blockTimestamp": 1797764400,
+      "status": 1,
+      "logs": [
+       {
+        "logIndex": 0,
+        "address": "0x8080808080808080808080808080808080808080",
+        "topics": [
+         "0x4a2ab4d283695ba88a29902489ba60a30360715a4c78d7bbd0d8a32832f2827a",
+         "0x23674fbb9f423c6d955e59e1aef2784c79cc7fdd1def4a9e0067b09fa31c9df5",
+         "0x000000000000000000000000a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1"
+        ],
+        "data": "0x965f430d6f02593e4c7c3ab6d96eb9915537447bab2d55a547f53113d52bfab500000000000000000000000000000000000000000000000000000000000000010000000000000000000000000000000000000000000000000000000000000002"
+       }
+      ]
+     },
+     "0x0000000000000000000000000000000000000000000000000000000000000008": {
+      "block": 101,
+      "transactionIndex": 0,
+      "blockTimestamp": 1797764460,
+      "status": 1,
+      "logs": [
+       {
+        "logIndex": 0,
+        "address": "0x8080808080808080808080808080808080808080",
+        "topics": [
+         "0x4a2ab4d283695ba88a29902489ba60a30360715a4c78d7bbd0d8a32832f2827a",
+         "0x23674fbb9f423c6d955e59e1aef2784c79cc7fdd1def4a9e0067b09fa31c9df5",
+         "0x000000000000000000000000b2b2b2b2b2b2b2b2b2b2b2b2b2b2b2b2b2b2b2b2"
+        ],
+        "data": "0x55bd9d4e84702528ef04bdbeb7c5e8d76c1f1a9fd2b1877a070de0745a50a18900000000000000000000000000000000000000000000000000000000000000020000000000000000000000000000000000000000000000000000000000000002"
+       }
+      ]
+     },
+     "0x0000000000000000000000000000000000000000000000000000000000000009": {
+      "block": 150,
+      "transactionIndex": 0,
+      "blockTimestamp": 1797768000,
+      "status": 1,
+      "logs": [
+       {
+        "logIndex": 0,
+        "address": "0x7070707070707070707070707070707070707070",
+        "topics": [
+         "0xddf252ad1be2c89b69c2b068fc378daa952ba7f163c4a11628f55a4df523b3ef",
+         "0x000000000000000000000000a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1",
+         "0x000000000000000000000000bebebebebebebebebebebebebebebebebebebebe"
+        ],
+        "data": "0x00000000000000000000000000000000000000000000000000000000000001f4"
+       },
+       {
+        "logIndex": 1,
+        "address": "0x8080808080808080808080808080808080808080",
+        "topics": [
+         "0x043fce3906c170ea7e42dc454dc9505fde973726bf40487d684a5c6ec0baa1d7",
+         "0x23674fbb9f423c6d955e59e1aef2784c79cc7fdd1def4a9e0067b09fa31c9df5",
+         "0x000000000000000000000000d4d4d4d4d4d4d4d4d4d4d4d4d4d4d4d4d4d4d4d4"
+        ],
+        "data": "0x0000000000000000000000000000000000000000000000000000000000000001000000000000000000000000000000000000000000000000000000000000c35000000000000000000000000000000000000000000000000000000000000000600000000000000000000000000000000000000000000000000000000000000000"
+       }
+      ]
+     }
+    },
+    "preimages": {
+     "0x23674fbb9f423c6d955e59e1aef2784c79cc7fdd1def4a9e0067b09fa31c9df5": {
+      "intent": {
+       "payloadHash": "0xf98e882355810c2c9c669916e96c58c21a0d196ab10011754ac3e07cd91256ed",
+       "expiry": "1797771600",
+       "nonce": "1",
+       "agentId": "0xa1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1",
+       "coordinationType": "0xfaf36fe5eab87beded75fb33d42fbf7adb09b5a28767bbe61b13820624293da3",
+       "coordinationValue": "0",
+       "participants": [
+        "0xa1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1",
+        "0xb2b2b2b2b2b2b2b2b2b2b2b2b2b2b2b2b2b2b2b2"
+       ]
+      },
+      "payload": {
+       "version": "0x40dc528a5a750530ff1932da67009011733dac118efa23326bf2ffba67240a0f",
+       "coordinationType": "0xfaf36fe5eab87beded75fb33d42fbf7adb09b5a28767bbe61b13820624293da3",
+       "coordinationData": "0x0000000000000000000000007070707070707070707070707070707070707070000000000000000000000000bebebebebebebebebebebebebebebebebebebebe00000000000000000000000000000000000000000000000000000000000001f4",
+       "conditionsHash": "0x78a410b4895d980b53bbdfee47a0f203b448a089fb0114d039bbde19a0515375",
+       "timestamp": "1797760800",
+       "metadata": "0x"
+      }
+     }
+    }
+   },
+   "expected": [
+    {
+     "entry": 0,
+     "outcome": "confirmed",
+     "role": "proposer",
+     "participants": [
+      "0xa1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1",
+      "0xb2b2b2b2b2b2b2b2b2b2b2b2b2b2b2b2b2b2b2b2"
+     ],
+     "payload": {
+      "effect": "unread",
+      "reason": "payload_not_available"
+     }
+    }
+   ]
+  },
+  {
+   "id": "BI",
+   "title": "a payloadHash form this profile does not define",
+   "day": "2026-12-20",
+   "signedWallets": [
+    "0xa1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1"
+   ],
+   "entries": [
+    "2026-12-20T12:00:00Z|erc8001|eip155:8453|0x0000000000000000000000000000000000000000000000000000000000000009|0x8080808080808080808080808080808080808080|0x285c1664f28f9227bbedb94c43f629ced621a172346e075141e7a673aed3aaeb|"
+   ],
+   "source": {
+    "chain": "eip155:8453",
+    "finalizedBlock": 200,
+    "coordinators": [
+     {
+      "address": "0x8080808080808080808080808080808080808080",
+      "payloadHash": "other",
+      "formats": [
+       {
+        "coordinationType": "0xfaf36fe5eab87beded75fb33d42fbf7adb09b5a28767bbe61b13820624293da3",
+        "reader": "payment.v1",
+        "version": "0x40dc528a5a750530ff1932da67009011733dac118efa23326bf2ffba67240a0f"
+       }
+      ]
+     }
+    ]
+   },
+   "evidence": {
+    "transactions": {
+     "0x0000000000000000000000000000000000000000000000000000000000000007": {
+      "block": 100,
+      "transactionIndex": 0,
+      "blockTimestamp": 1797764400,
+      "status": 1,
+      "logs": [
+       {
+        "logIndex": 0,
+        "address": "0x8080808080808080808080808080808080808080",
+        "topics": [
+         "0x4a2ab4d283695ba88a29902489ba60a30360715a4c78d7bbd0d8a32832f2827a",
+         "0x285c1664f28f9227bbedb94c43f629ced621a172346e075141e7a673aed3aaeb",
+         "0x000000000000000000000000a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1"
+        ],
+        "data": "0x965f430d6f02593e4c7c3ab6d96eb9915537447bab2d55a547f53113d52bfab500000000000000000000000000000000000000000000000000000000000000010000000000000000000000000000000000000000000000000000000000000002"
+       }
+      ]
+     },
+     "0x0000000000000000000000000000000000000000000000000000000000000008": {
+      "block": 101,
+      "transactionIndex": 0,
+      "blockTimestamp": 1797764460,
+      "status": 1,
+      "logs": [
+       {
+        "logIndex": 0,
+        "address": "0x8080808080808080808080808080808080808080",
+        "topics": [
+         "0x4a2ab4d283695ba88a29902489ba60a30360715a4c78d7bbd0d8a32832f2827a",
+         "0x285c1664f28f9227bbedb94c43f629ced621a172346e075141e7a673aed3aaeb",
+         "0x000000000000000000000000b2b2b2b2b2b2b2b2b2b2b2b2b2b2b2b2b2b2b2b2"
+        ],
+        "data": "0x55bd9d4e84702528ef04bdbeb7c5e8d76c1f1a9fd2b1877a070de0745a50a18900000000000000000000000000000000000000000000000000000000000000020000000000000000000000000000000000000000000000000000000000000002"
+       }
+      ]
+     },
+     "0x0000000000000000000000000000000000000000000000000000000000000009": {
+      "block": 150,
+      "transactionIndex": 0,
+      "blockTimestamp": 1797768000,
+      "status": 1,
+      "logs": [
+       {
+        "logIndex": 0,
+        "address": "0x7070707070707070707070707070707070707070",
+        "topics": [
+         "0xddf252ad1be2c89b69c2b068fc378daa952ba7f163c4a11628f55a4df523b3ef",
+         "0x000000000000000000000000a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1",
+         "0x000000000000000000000000bebebebebebebebebebebebebebebebebebebebe"
+        ],
+        "data": "0x00000000000000000000000000000000000000000000000000000000000001f4"
+       },
+       {
+        "logIndex": 1,
+        "address": "0x8080808080808080808080808080808080808080",
+        "topics": [
+         "0x043fce3906c170ea7e42dc454dc9505fde973726bf40487d684a5c6ec0baa1d7",
+         "0x285c1664f28f9227bbedb94c43f629ced621a172346e075141e7a673aed3aaeb",
+         "0x000000000000000000000000d4d4d4d4d4d4d4d4d4d4d4d4d4d4d4d4d4d4d4d4"
+        ],
+        "data": "0x0000000000000000000000000000000000000000000000000000000000000001000000000000000000000000000000000000000000000000000000000000c35000000000000000000000000000000000000000000000000000000000000000600000000000000000000000000000000000000000000000000000000000000000"
+       }
+      ]
+     }
+    },
+    "preimages": {
+     "0x285c1664f28f9227bbedb94c43f629ced621a172346e075141e7a673aed3aaeb": {
+      "intent": {
+       "payloadHash": "0x74dc617bbef1d54d038d59537b7270581204cbacc06dffc90eba3459961cb350",
+       "expiry": "1797771600",
+       "nonce": "1",
+       "agentId": "0xa1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1",
+       "coordinationType": "0xfaf36fe5eab87beded75fb33d42fbf7adb09b5a28767bbe61b13820624293da3",
+       "coordinationValue": "0",
+       "participants": [
+        "0xa1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1",
+        "0xb2b2b2b2b2b2b2b2b2b2b2b2b2b2b2b2b2b2b2b2"
+       ]
+      },
+      "payload": {
+       "version": "0x40dc528a5a750530ff1932da67009011733dac118efa23326bf2ffba67240a0f",
+       "coordinationType": "0xfaf36fe5eab87beded75fb33d42fbf7adb09b5a28767bbe61b13820624293da3",
+       "coordinationData": "0x0000000000000000000000007070707070707070707070707070707070707070000000000000000000000000bebebebebebebebebebebebebebebebebebebebe00000000000000000000000000000000000000000000000000000000000001f4",
+       "conditionsHash": "0x78a410b4895d980b53bbdfee47a0f203b448a089fb0114d039bbde19a0515375",
+       "timestamp": "1797760800",
+       "metadata": "0x6e6f7465"
+      }
+     }
+    }
+   },
+   "expected": [
+    {
+     "entry": 0,
+     "outcome": "confirmed",
+     "role": "proposer",
+     "participants": [
+      "0xa1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1",
+      "0xb2b2b2b2b2b2b2b2b2b2b2b2b2b2b2b2b2b2b2b2"
+     ],
+     "payload": {
+      "effect": "unread",
+      "reason": "payload_not_available"
+     }
+    }
+   ]
+  },
+  {
+   "id": "BJ",
+   "title": "each execution in the transaction is read in its own coordinator's form",
+   "day": "2026-12-20",
+   "signedWallets": [
+    "0xa1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1"
+   ],
+   "entries": [
+    "2026-12-20T12:00:00Z|erc8001|eip155:8453|0x0000000000000000000000000000000000000000000000000000000000000009|0x8080808080808080808080808080808080808080|0x23674fbb9f423c6d955e59e1aef2784c79cc7fdd1def4a9e0067b09fa31c9df5|"
+   ],
+   "source": {
+    "chain": "eip155:8453",
+    "finalizedBlock": 200,
+    "coordinators": [
+     {
+      "address": "0x8080808080808080808080808080808080808080",
+      "payloadHash": "abi",
+      "formats": [
+       {
+        "coordinationType": "0xfaf36fe5eab87beded75fb33d42fbf7adb09b5a28767bbe61b13820624293da3",
+        "reader": "payment.v1",
+        "version": "0x40dc528a5a750530ff1932da67009011733dac118efa23326bf2ffba67240a0f"
+       }
+      ]
+     },
+     {
+      "address": "0x8181818181818181818181818181818181818181",
+      "payloadHash": "eip712",
+      "formats": [
+       {
+        "coordinationType": "0xfaf36fe5eab87beded75fb33d42fbf7adb09b5a28767bbe61b13820624293da3",
+        "reader": "payment.v1",
+        "version": "0x40dc528a5a750530ff1932da67009011733dac118efa23326bf2ffba67240a0f"
+       }
+      ]
+     }
+    ]
+   },
+   "evidence": {
+    "transactions": {
+     "0x0000000000000000000000000000000000000000000000000000000000000007": {
+      "block": 100,
+      "transactionIndex": 0,
+      "blockTimestamp": 1797764400,
+      "status": 1,
+      "logs": [
+       {
+        "logIndex": 0,
+        "address": "0x8080808080808080808080808080808080808080",
+        "topics": [
+         "0x4a2ab4d283695ba88a29902489ba60a30360715a4c78d7bbd0d8a32832f2827a",
+         "0x23674fbb9f423c6d955e59e1aef2784c79cc7fdd1def4a9e0067b09fa31c9df5",
+         "0x000000000000000000000000a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1"
+        ],
+        "data": "0x965f430d6f02593e4c7c3ab6d96eb9915537447bab2d55a547f53113d52bfab500000000000000000000000000000000000000000000000000000000000000010000000000000000000000000000000000000000000000000000000000000002"
+       }
+      ]
+     },
+     "0x0000000000000000000000000000000000000000000000000000000000000008": {
+      "block": 101,
+      "transactionIndex": 0,
+      "blockTimestamp": 1797764460,
+      "status": 1,
+      "logs": [
+       {
+        "logIndex": 0,
+        "address": "0x8080808080808080808080808080808080808080",
+        "topics": [
+         "0x4a2ab4d283695ba88a29902489ba60a30360715a4c78d7bbd0d8a32832f2827a",
+         "0x23674fbb9f423c6d955e59e1aef2784c79cc7fdd1def4a9e0067b09fa31c9df5",
+         "0x000000000000000000000000b2b2b2b2b2b2b2b2b2b2b2b2b2b2b2b2b2b2b2b2"
+        ],
+        "data": "0x55bd9d4e84702528ef04bdbeb7c5e8d76c1f1a9fd2b1877a070de0745a50a18900000000000000000000000000000000000000000000000000000000000000020000000000000000000000000000000000000000000000000000000000000002"
+       }
+      ]
+     },
+     "0x0000000000000000000000000000000000000000000000000000000000000009": {
+      "block": 150,
+      "transactionIndex": 0,
+      "blockTimestamp": 1797768000,
+      "status": 1,
+      "logs": [
+       {
+        "logIndex": 0,
+        "address": "0x7070707070707070707070707070707070707070",
+        "topics": [
+         "0xddf252ad1be2c89b69c2b068fc378daa952ba7f163c4a11628f55a4df523b3ef",
+         "0x000000000000000000000000a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1",
+         "0x000000000000000000000000bebebebebebebebebebebebebebebebebebebebe"
+        ],
+        "data": "0x00000000000000000000000000000000000000000000000000000000000001f4"
+       },
+       {
+        "logIndex": 1,
+        "address": "0x8080808080808080808080808080808080808080",
+        "topics": [
+         "0x043fce3906c170ea7e42dc454dc9505fde973726bf40487d684a5c6ec0baa1d7",
+         "0x23674fbb9f423c6d955e59e1aef2784c79cc7fdd1def4a9e0067b09fa31c9df5",
+         "0x000000000000000000000000d4d4d4d4d4d4d4d4d4d4d4d4d4d4d4d4d4d4d4d4"
+        ],
+        "data": "0x0000000000000000000000000000000000000000000000000000000000000001000000000000000000000000000000000000000000000000000000000000c35000000000000000000000000000000000000000000000000000000000000000600000000000000000000000000000000000000000000000000000000000000000"
+       },
+       {
+        "logIndex": 2,
+        "address": "0x7070707070707070707070707070707070707070",
+        "topics": [
+         "0xddf252ad1be2c89b69c2b068fc378daa952ba7f163c4a11628f55a4df523b3ef",
+         "0x000000000000000000000000a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1",
+         "0x000000000000000000000000bebebebebebebebebebebebebebebebebebebebe"
+        ],
+        "data": "0x00000000000000000000000000000000000000000000000000000000000001f4"
+       },
+       {
+        "logIndex": 3,
+        "address": "0x8181818181818181818181818181818181818181",
+        "topics": [
+         "0x043fce3906c170ea7e42dc454dc9505fde973726bf40487d684a5c6ec0baa1d7",
+         "0x4b4be608dbc3e15e1988db290c6c003144ee56b4929df3603eb3b37c1d22b9a8",
+         "0x000000000000000000000000d4d4d4d4d4d4d4d4d4d4d4d4d4d4d4d4d4d4d4d4"
+        ],
+        "data": "0x0000000000000000000000000000000000000000000000000000000000000001000000000000000000000000000000000000000000000000000000000000c35000000000000000000000000000000000000000000000000000000000000000600000000000000000000000000000000000000000000000000000000000000000"
+       }
+      ]
+     }
+    },
+    "preimages": {
+     "0x23674fbb9f423c6d955e59e1aef2784c79cc7fdd1def4a9e0067b09fa31c9df5": {
+      "intent": {
+       "payloadHash": "0xf98e882355810c2c9c669916e96c58c21a0d196ab10011754ac3e07cd91256ed",
+       "expiry": "1797771600",
+       "nonce": "1",
+       "agentId": "0xa1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1",
+       "coordinationType": "0xfaf36fe5eab87beded75fb33d42fbf7adb09b5a28767bbe61b13820624293da3",
+       "coordinationValue": "0",
+       "participants": [
+        "0xa1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1",
+        "0xb2b2b2b2b2b2b2b2b2b2b2b2b2b2b2b2b2b2b2b2"
+       ]
+      },
+      "payload": {
+       "version": "0x40dc528a5a750530ff1932da67009011733dac118efa23326bf2ffba67240a0f",
+       "coordinationType": "0xfaf36fe5eab87beded75fb33d42fbf7adb09b5a28767bbe61b13820624293da3",
+       "coordinationData": "0x0000000000000000000000007070707070707070707070707070707070707070000000000000000000000000bebebebebebebebebebebebebebebebebebebebe00000000000000000000000000000000000000000000000000000000000001f4",
+       "conditionsHash": "0x78a410b4895d980b53bbdfee47a0f203b448a089fb0114d039bbde19a0515375",
+       "timestamp": "1797760800",
+       "metadata": "0x"
+      }
+     },
+     "0x4b4be608dbc3e15e1988db290c6c003144ee56b4929df3603eb3b37c1d22b9a8": {
+      "intent": {
+       "payloadHash": "0x6752c0eef4ce68a4e1003c1e3011ad1d75f9bba0cb9e8fd09ebc8037356bfd84",
+       "expiry": "1797771600",
+       "nonce": "2",
+       "agentId": "0xa1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1",
+       "coordinationType": "0xfaf36fe5eab87beded75fb33d42fbf7adb09b5a28767bbe61b13820624293da3",
+       "coordinationValue": "0",
+       "participants": [
+        "0xa1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1",
+        "0xb2b2b2b2b2b2b2b2b2b2b2b2b2b2b2b2b2b2b2b2"
+       ]
+      },
+      "payload": {
+       "version": "0x40dc528a5a750530ff1932da67009011733dac118efa23326bf2ffba67240a0f",
+       "coordinationType": "0xfaf36fe5eab87beded75fb33d42fbf7adb09b5a28767bbe61b13820624293da3",
+       "coordinationData": "0x0000000000000000000000007070707070707070707070707070707070707070000000000000000000000000bebebebebebebebebebebebebebebebebebebebe00000000000000000000000000000000000000000000000000000000000001f4",
+       "conditionsHash": "0x78a410b4895d980b53bbdfee47a0f203b448a089fb0114d039bbde19a0515375",
+       "timestamp": "1797760800",
+       "metadata": "0x"
+      }
+     }
+    }
+   },
+   "expected": [
+    {
+     "entry": 0,
+     "outcome": "confirmed",
+     "role": "proposer",
+     "participants": [
+      "0xa1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1",
+      "0xb2b2b2b2b2b2b2b2b2b2b2b2b2b2b2b2b2b2b2b2"
+     ],
+     "conditionsHash": "0x78a410b4895d980b53bbdfee47a0f203b448a089fb0114d039bbde19a0515375",
+     "payload": {
+      "reader": "payment.v1",
+      "effect": "observed"
+     }
+    }
+   ]
+  },
+  {
+   "id": "BK",
+   "title": "a reader this program does not have",
+   "day": "2026-12-20",
+   "signedWallets": [
+    "0xa1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1"
+   ],
+   "entries": [
+    "2026-12-20T12:00:00Z|erc8001|eip155:8453|0x0000000000000000000000000000000000000000000000000000000000000009|0x8080808080808080808080808080808080808080|0x23674fbb9f423c6d955e59e1aef2784c79cc7fdd1def4a9e0067b09fa31c9df5|"
+   ],
+   "source": {
+    "chain": "eip155:8453",
+    "finalizedBlock": 200,
+    "coordinators": [
+     {
+      "address": "0x8080808080808080808080808080808080808080",
+      "payloadHash": "abi",
+      "formats": [
+       {
+        "coordinationType": "0xfaf36fe5eab87beded75fb33d42fbf7adb09b5a28767bbe61b13820624293da3",
+        "reader": "x-other",
+        "version": "0x40dc528a5a750530ff1932da67009011733dac118efa23326bf2ffba67240a0f"
+       }
+      ]
+     }
+    ]
+   },
+   "evidence": {
+    "transactions": {
+     "0x0000000000000000000000000000000000000000000000000000000000000007": {
+      "block": 100,
+      "transactionIndex": 0,
+      "blockTimestamp": 1797764400,
+      "status": 1,
+      "logs": [
+       {
+        "logIndex": 0,
+        "address": "0x8080808080808080808080808080808080808080",
+        "topics": [
+         "0x4a2ab4d283695ba88a29902489ba60a30360715a4c78d7bbd0d8a32832f2827a",
+         "0x23674fbb9f423c6d955e59e1aef2784c79cc7fdd1def4a9e0067b09fa31c9df5",
+         "0x000000000000000000000000a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1"
+        ],
+        "data": "0x965f430d6f02593e4c7c3ab6d96eb9915537447bab2d55a547f53113d52bfab500000000000000000000000000000000000000000000000000000000000000010000000000000000000000000000000000000000000000000000000000000002"
+       }
+      ]
+     },
+     "0x0000000000000000000000000000000000000000000000000000000000000008": {
+      "block": 101,
+      "transactionIndex": 0,
+      "blockTimestamp": 1797764460,
+      "status": 1,
+      "logs": [
+       {
+        "logIndex": 0,
+        "address": "0x8080808080808080808080808080808080808080",
+        "topics": [
+         "0x4a2ab4d283695ba88a29902489ba60a30360715a4c78d7bbd0d8a32832f2827a",
+         "0x23674fbb9f423c6d955e59e1aef2784c79cc7fdd1def4a9e0067b09fa31c9df5",
+         "0x000000000000000000000000b2b2b2b2b2b2b2b2b2b2b2b2b2b2b2b2b2b2b2b2"
+        ],
+        "data": "0x55bd9d4e84702528ef04bdbeb7c5e8d76c1f1a9fd2b1877a070de0745a50a18900000000000000000000000000000000000000000000000000000000000000020000000000000000000000000000000000000000000000000000000000000002"
+       }
+      ]
+     },
+     "0x0000000000000000000000000000000000000000000000000000000000000009": {
+      "block": 150,
+      "transactionIndex": 0,
+      "blockTimestamp": 1797768000,
+      "status": 1,
+      "logs": [
+       {
+        "logIndex": 0,
+        "address": "0x7070707070707070707070707070707070707070",
+        "topics": [
+         "0xddf252ad1be2c89b69c2b068fc378daa952ba7f163c4a11628f55a4df523b3ef",
+         "0x000000000000000000000000a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1",
+         "0x000000000000000000000000bebebebebebebebebebebebebebebebebebebebe"
+        ],
+        "data": "0x00000000000000000000000000000000000000000000000000000000000001f4"
+       },
+       {
+        "logIndex": 1,
+        "address": "0x8080808080808080808080808080808080808080",
+        "topics": [
+         "0x043fce3906c170ea7e42dc454dc9505fde973726bf40487d684a5c6ec0baa1d7",
+         "0x23674fbb9f423c6d955e59e1aef2784c79cc7fdd1def4a9e0067b09fa31c9df5",
+         "0x000000000000000000000000d4d4d4d4d4d4d4d4d4d4d4d4d4d4d4d4d4d4d4d4"
+        ],
+        "data": "0x0000000000000000000000000000000000000000000000000000000000000001000000000000000000000000000000000000000000000000000000000000c35000000000000000000000000000000000000000000000000000000000000000600000000000000000000000000000000000000000000000000000000000000000"
+       }
+      ]
+     }
+    },
+    "preimages": {
+     "0x23674fbb9f423c6d955e59e1aef2784c79cc7fdd1def4a9e0067b09fa31c9df5": {
+      "intent": {
+       "payloadHash": "0xf98e882355810c2c9c669916e96c58c21a0d196ab10011754ac3e07cd91256ed",
+       "expiry": "1797771600",
+       "nonce": "1",
+       "agentId": "0xa1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1",
+       "coordinationType": "0xfaf36fe5eab87beded75fb33d42fbf7adb09b5a28767bbe61b13820624293da3",
+       "coordinationValue": "0",
+       "participants": [
+        "0xa1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1",
+        "0xb2b2b2b2b2b2b2b2b2b2b2b2b2b2b2b2b2b2b2b2"
+       ]
+      },
+      "payload": {
+       "version": "0x40dc528a5a750530ff1932da67009011733dac118efa23326bf2ffba67240a0f",
+       "coordinationType": "0xfaf36fe5eab87beded75fb33d42fbf7adb09b5a28767bbe61b13820624293da3",
+       "coordinationData": "0x0000000000000000000000007070707070707070707070707070707070707070000000000000000000000000bebebebebebebebebebebebebebebebebebebebe00000000000000000000000000000000000000000000000000000000000001f4",
+       "conditionsHash": "0x78a410b4895d980b53bbdfee47a0f203b448a089fb0114d039bbde19a0515375",
+       "timestamp": "1797760800",
+       "metadata": "0x"
+      }
+     }
+    }
+   },
+   "expected": [
+    {
+     "entry": 0,
+     "outcome": "confirmed",
+     "role": "proposer",
+     "participants": [
+      "0xa1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1",
+      "0xb2b2b2b2b2b2b2b2b2b2b2b2b2b2b2b2b2b2b2b2"
+     ],
+     "conditionsHash": "0x78a410b4895d980b53bbdfee47a0f203b448a089fb0114d039bbde19a0515375",
+     "payload": {
+      "effect": "unread",
+      "reason": "format_not_listed"
      }
     }
    ]

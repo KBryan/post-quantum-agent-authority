@@ -20,17 +20,21 @@ W = lambda a: "0x" + "0" * 24 + a[2:]
 TYPE, VERSION = hx(k256(b"example.payment")), hx(k256(b"example.payload.v1"))
 CONDITIONS = hx(k256(b"example conditions"))
 EXECUTED = topic("CoordinationExecuted(bytes32,address,bool,uint256,bytes)")
+PROPOSED = topic("CoordinationProposed(bytes32,address,bytes32,uint256,uint256)")
+PAYLOAD = k256(b"CoordinationPayload(bytes32 version,bytes32 coordinationType,bytes coordinationData,bytes32 conditionsHash,"
+               b"uint256 timestamp,bytes metadata)")
 ACCEPTED = topic("CoordinationAccepted(bytes32,address,bytes32,uint256,uint256)")
 INTENT = k256(b"AgentIntent(bytes32 payloadHash,uint64 expiry,uint64 nonce,address agentId,bytes32 coordinationType,"
               b"uint256 coordinationValue,address[] participants)")
 
 
-def coordination(nonce=1, proposer=AGENT, others=(PARTNER,), data=None, expiry=NOON + 3600, ctype=TYPE):
+def coordination(nonce=1, proposer=AGENT, others=(PARTNER,), data=None, expiry=NOON + 3600, ctype=TYPE, form="abi", meta=b""):
     data = encode(["address", "address", "uint256"], [TOKEN, PAYEE, 500]) if data is None else data
     p = {"version": VERSION, "coordinationType": ctype, "coordinationData": hx(data), "conditionsHash": CONDITIONS,
-         "timestamp": str(NOON - 7200), "metadata": "0x"}
-    ph = k256(encode(["bytes32", "bytes32", "bytes", "bytes32", "uint256", "bytes"],
-                     [unhex(VERSION), unhex(ctype), data, unhex(CONDITIONS), NOON - 7200, b""]))
+         "timestamp": str(NOON - 7200), "metadata": hx(meta)}
+    dyn, d, m = ("bytes", data, meta) if form == "abi" else ("bytes32", k256(data), k256(meta))
+    types, values = ["bytes32", "bytes32", dyn, "bytes32", "uint256", dyn], [unhex(VERSION), unhex(ctype), d, unhex(CONDITIONS), NOON - 7200, m]
+    ph = k256(encode(["bytes32", *types], [PAYLOAD, *values]) if form == "eip712" else encode(types, values))
     parts = sorted([proposer, *others])
     i = {"payloadHash": hx(ph), "expiry": str(expiry), "nonce": str(nonce), "agentId": proposer, "coordinationType": ctype,
          "coordinationValue": "0", "participants": parts}
@@ -55,13 +59,17 @@ def accepted(n, ih, who, k, coord=COORD, total=2):
     return log(n, coord, [ACCEPTED, ih, W(who)], hx(encode(["bytes32", "uint256", "uint256"], [k256(who.encode()), k, total])))
 
 
+def proposed(n, ih, who=AGENT, coord=COORD, total=2):
+    return log(n, coord, [PROPOSED, ih, W(who)], hx(encode(["bytes32", "uint256", "uint256"], [unhex(TYPE), total, 0])))
+
+
 def tx(n, block, ts, logs, index=0, status=1):
     return TX(n), {"block": block, "transactionIndex": index, "blockTimestamp": ts, "status": status, "logs": logs}
 
 
 ih, doc = coordination()
 SOURCE = {"chain": CHAIN, "finalizedBlock": 200, "coordinators": [
-    {"address": COORD, "formats": [{"coordinationType": TYPE, "reader": "payment.v1", "version": VERSION}]}]}
+    {"address": COORD, "payloadHash": "abi", "formats": [{"coordinationType": TYPE, "reader": "payment.v1", "version": VERSION}]}]}
 time = "2026-12-20T12:00:00Z"
 uncited = lambda h=ih, n=9, c=COORD, t=time, chain=CHAIN: f"{t}|erc8001|{chain}|{TX(n)}|{c}|{h}|"
 cited = lambda h=ih, n=9, c=COORD, token="": f"{time}|erc8001|{CHAIN}|{token}|{c}|{h}|{TX(n)}"
@@ -102,7 +110,7 @@ case("F", "a contract that is not the named coordinator emits the execution even
      ev=evidence(logs=[transfer(0), executed(1, ih, FAKE)]))
 case("G", "the transaction executes another intent", refuted("not_executed"), ev=evidence(logs=[transfer(0), executed(1, h2)]))
 case("H", "two recognised coordinators: the event is the other one's", refuted("not_executed"), ev=evidence(logs=[executed(0, ih, COORD2)]),
-     source=src(coordinators=SOURCE["coordinators"] + [{"address": COORD2, "formats": []}]))
+     source=src(coordinators=SOURCE["coordinators"] + [{"address": COORD2, "payloadHash": "abi", "formats": []}]))
 case("I", "execution reported success false", refuted("execution_failed"), ev=evidence(logs=[executed(0, ih, ok=False)]))
 case("J", "transaction reverted", refuted("reverted"), ev=evidence(logs=[], status=0))
 case("K", "transaction of the next day", refuted("block_outside_day"), ev=evidence(ts=NOON + 43200))
@@ -129,7 +137,7 @@ case("W", "payload not available", ok(conditionsHash=None, payload=unread("paylo
 ev = evidence(); ev["preimages"][ih] = copy.deepcopy(doc); ev["preimages"][ih]["payload"]["conditionsHash"] = TX(1)
 case("X", "a payload that does not hash to payloadHash is not read", ok(conditionsHash=None, payload=unread("payload_not_available")), ev=ev)
 case("Y", "no reader listed for this coordinator, type and version", ok(payload=unread("format_not_listed")),
-     source=src(coordinators=[{"address": COORD, "formats": []}]))
+     source=src(coordinators=[{"address": COORD, "payloadHash": "abi", "formats": []}]))
 h3, d3 = coordination(data=b"\x01" * 95)
 case("Z", "payload data that is not a payment", ok(payload={"reader": "payment.v1", **unread("undecodable")}), [uncited(h3)], evidence(h3, d3))
 eff = lambda e: ok(payload={"reader": "payment.v1", "effect": e})
@@ -166,10 +174,49 @@ for id, title, data, amount in (("AN", "a payment of zero is not read", abi(0), 
     case(id, title, undecodable, [uncited(h5)], evidence(h5, d5, [transfer(0, amount), executed(1, h5)]))
 for id, title, t, v in (("AQ", "a format listed for another version is not used", TYPE, TX(2)), ("AR", "a format listed for another type is not used", TX(2), VERSION)):
     case(id, title, ok(payload=unread("format_not_listed")), source=src(coordinators=[
-        {"address": COORD, "formats": [{"coordinationType": t, "reader": "payment.v1", "version": v}]}]))
+        {"address": COORD, "payloadHash": "abi", "formats": [{"coordinationType": t, "reader": "payment.v1", "version": v}]}]))
 case("AS", "one matching transfer, but another execution cannot be read", eff("ambiguous"), ev=evidence(logs=[transfer(0), executed(1, ih), executed(2, h4)]))
 case("AT", "an unlisted contract's execution event does not make the payment ambiguous", OK, ev=evidence(logs=[transfer(0), executed(1, ih), executed(2, h4, FAKE)]))
 case("AU", "a failed execution of another intent does not make the payment ambiguous", OK, ev=evidence(logs=[transfer(0), executed(1, ih), executed(2, h4, ok=False)]))
+
+
+# The proposer's acceptance, when the coordinator records it at the proposal and emits no CoordinationAccepted for it.
+def with_proposal(accepts=(PARTNER,), at=(6, 99, NOON - 3700), **kw):
+    e = evidence(accepts=accepts)
+    n, block, ts = at
+    e["transactions"].update([tx(n, block, ts, [proposed(0, ih, **kw)], index=1)])
+    return e
+
+
+missing = unknown("acceptance_not_found")
+case("AV", "the proposer's acceptance is its proposal", OK, ev=with_proposal())
+case("AW", "a proposal is not the acceptance of the other participant", missing, ev=with_proposal((AGENT,)))
+case("AX", "a proposal that names someone else as proposer is nobody's acceptance", missing, ev=with_proposal((AGENT,), who=PARTNER))
+case("AY", "a proposal event of another contract does not count", missing, ev=with_proposal(coord=FAKE))
+case("AZ", "a proposal event after the execution does not count", missing, ev=with_proposal(at=(12, 150, NOON)))
+e2 = with_proposal(); e2["transactions"][TX(6)]["logs"] = [proposed(0, h2)]
+case("BA", "a proposal of another intent does not count", missing, ev=e2)
+
+# The three encodings of payloadHash, each with metadata, and a payload that is right only in a form the coordinator does not use.
+listed_as = lambda form, address=COORD: {**SOURCE["coordinators"][0], "address": address, **({"payloadHash": form} if form else {})}
+absent = ok(conditionsHash=None, payload=unread("payload_not_available"))
+made = {f: coordination(form=f, meta=b"note") for f in ("abi", "abi-hashed", "eip712")}
+for id, f in (("BB", "abi"), ("BC", "abi-hashed"), ("BD", "eip712")):
+    h, d = made[f]
+    case(id, f"payloadHash form {f}", OK, [uncited(h)], evidence(h, d), source=src(coordinators=[listed_as(f)]))
+for id, f, other in (("BE", "abi", "eip712"), ("BF", "abi-hashed", "abi"), ("BG", "eip712", "abi-hashed")):
+    h, d = made[f]
+    case(id, f"payloadHash form {f}, but the coordinator is listed with {other}", absent, [uncited(h)], evidence(h, d), source=src(coordinators=[listed_as(other)]))
+no_form = {k: v for k, v in listed_as("abi").items() if k != "payloadHash"}
+case("BH", "a coordinator listed without a payloadHash form", absent, source=src(coordinators=[no_form]))
+h, d = made["abi-hashed"]
+case("BI", "a payloadHash form this profile does not define", absent, [uncited(h)], evidence(h, d), source=src(coordinators=[listed_as("other")]))
+h6, d6 = coordination(nonce=2, form="eip712")
+ev = evidence(logs=[transfer(0), executed(1, ih), transfer(2), executed(3, h6, COORD2)]); ev["preimages"][h6] = d6
+case("BJ", "each execution in the transaction is read in its own coordinator's form", OK, ev=ev,
+     source=src(coordinators=[listed_as("abi"), listed_as("eip712", COORD2)]))
+case("BK", "a reader this program does not have", ok(payload=unread("format_not_listed")), source=src(coordinators=[
+    {**listed_as("abi"), "formats": [{"coordinationType": TYPE, "reader": "x-other", "version": VERSION}]}]))
 
 pk, sk = ML_DSA_65.key_derive(unhex(T["seed"]))
 att = {"agentRegistry": T["message"].split('"agentRegistry":"')[1].split('"')[0], "agentId": 21409, "day": DAY, "alg": "ML-DSA-65",
