@@ -57,7 +57,7 @@ Machine-readable results are in `evidence/`.
 | TLA+ | 13 of 13 configurations as expected |
 | EIP-8141 cases D04, D05 (EELS, separate harness) | 46 fills passed; 174 of 174 recorded expectations, byte-identical to the earlier run |
 
-Existing regressions, run on the same commit: Foundry 145 passed, 0 failed, 3 skipped (two suites and one FFI test skip themselves); Rust 213
+Existing regressions, run on the same commit: Foundry 145 passed, 0 failed, 3 skipped (two suites and one FFI test skip themselves; the `GasBench` contracts were excluded with `--no-match-contract GasBench` and not run); Rust 213
 passed, 0 failed; authority-continuity TLA+ 16 of 16 configurations as expected.
 
 ## Layout
