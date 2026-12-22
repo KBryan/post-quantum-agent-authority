@@ -11,15 +11,20 @@ set -uo pipefail
 
 HERE="$(cd "$(dirname "$0")" && pwd)"
 ROOT="$(cd "$HERE/../.." && pwd)"
-# a33d1465 = 1d62dd5e + master fe87cdec: prose only (SELFDESTRUCT, EIP-8298), vectors unchanged (README)
-PINNED_HEAD=a33d1465d750826232c1c7ce5d434b8419559f47
+# be55bc25 = 1d62dd5e + later master merges: prose only, vectors unchanged (README)
+PINNED_HEAD=be55bc25bb200ac70ab6438b51e03df6bc8d6bbf
 COMMENT_ID=7893564092
 IMAGES=(
   ethpandaops/nimbus-eth2:8141-treehash-minimal
   ghcr.io/etan-status/spamoor:8141-treehash
   ethpandaops/ethereum-genesis-generator:6.2.15
 )
-ELS=(besu erigon ethrex geth nethermind nimbus-eth1 reth ${PQAA_PROBE_REPO:-})
+# Docker Hub repositories that may publish an EL build of #12845; Nethermind's are under its own organisation
+EL_REPOS=(ethpandaops/{besu,erigon,ethrex,geth,nethermind,nimbus-eth1,reth} nethermindeth/nethermind
+          ${PQAA_PROBE_REPO:+ethpandaops/$PQAA_PROBE_REPO})
+# The builds of our last devnet run (results/treehash-devnet-1-204f3026/). Update them after each run. Digests, because
+# nimbus-eth1 is pushed again under the same tag.
+LAST_RUN="sha256:cda0d236b31f sha256:8b3dc3e88c29"
 fail=0
 ok()  { printf '  ok    %s\n' "$*"; }
 bad() { printf '  FAIL  %s\n' "$*"; fail=1; }
@@ -78,17 +83,31 @@ upstream_checks() {
     note "Etan's devnet-1 config changed: diff it against devnet-1-treehash.yaml"
   fi
 
-  found=0
-  for el in "${ELS[@]}"; do
-    tags="$(curl -fsS "https://hub.docker.com/v2/repositories/ethpandaops/$el/tags?page_size=100&name=treehash" 2>/dev/null \
-            | python3 -c 'import json,sys; print(" ".join([t["name"] for t in json.load(sys.stdin).get("results", []) if "-linux-" not in t["name"]][:3]))' 2>/dev/null)"
-    if [ -n "$tags" ]; then note "EL build: ethpandaops/$el: $tags"; found=1; fi
+  found=0 unread=0
+  for repo in "${EL_REPOS[@]}"; do
+    for name in treehash devnet-1-ssz; do  # nimbus-eth1 tags its builds hegota-devnet-1-ssz
+      if ! line="$(curl -fsS -m 20 "https://hub.docker.com/v2/repositories/$repo/tags?page_size=100&ordering=last_updated&name=$name" 2>/dev/null \
+                   | python3 -c '
+import json, sys
+tags = [t for t in json.load(sys.stdin)["results"] if "-linux-" not in t["name"]]
+if tags:
+    t = max(tags, key=lambda t: t["last_updated"])
+    digest = (t.get("digest") or "")[:19]
+    ran = digest in sys.argv[1].split()
+    print("ran" if ran else "NEW", t["name"], digest, "pushed", t["last_updated"][:16] + "Z")' "$LAST_RUN" 2>/dev/null)"; then
+        note "could not read the tags of $repo ($name)"; unread=1; continue
+      fi
+      case "$line" in
+        ran*) ok "EL build already run: $repo:${line#ran }"; found=1 ;;
+        NEW*) note "NEW EL build, not run yet: $repo:${line#NEW }"; found=1 ;;
+      esac
+    done
   done
-  [ "$found" = 1 ] || note "no EL build of #12845 on Docker Hub ethpandaops/* yet (searched 'treehash')"
+  [ "$found" = 1 ] || [ "$unread" = 1 ] || note "no EL build of #12845 on Docker Hub (searched 'treehash' and 'devnet-1-ssz')"
 }
 
 [ "${1:-}" = "--upstream" ] || local_checks
 upstream_checks
 echo
-[ "$fail" = 0 ] && echo "READY: the environment can run devnet-1 as soon as an EL build exists." || echo "NOT READY: see FAIL lines."
+[ "$fail" = 0 ] && echo "READY: the environment can run devnet-1." || echo "NOT READY: see FAIL lines."
 exit "$fail"
