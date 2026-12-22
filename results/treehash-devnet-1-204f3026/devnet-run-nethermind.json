@@ -1,0 +1,46 @@
+{
+ "client": "Nethermind/v2.4.0-preview+02db62f0-fit/linux-arm64/dotnet11.0.1",
+ "rows": [
+  {
+   "what": "transfer, operational key 1",
+   "expect": "ok",
+   "txHash": "0xb5f3283e9d9f9d33d9134c9d13ddfdf6554d0202a08f3663988bc899fb880c70",
+   "nodeHash": "0xb5f3283e9d9f9d33d9134c9d13ddfdf6554d0202a08f3663988bc899fb880c70",
+   "hashAgrees": true,
+   "got": "ok",
+   "gasUsed": 352744,
+   "slotsAgree": true,
+   "ok": true
+  },
+  {
+   "what": "rotation to key 2, signed by the recovery key, sent and paid by a sponsor",
+   "expect": "ok",
+   "txHash": "0x52720fccf34061e79cf16dc913fdd4a810cc813d88d72d2e0eafdf172b70be00",
+   "nodeHash": "0x52720fccf34061e79cf16dc913fdd4a810cc813d88d72d2e0eafdf172b70be00",
+   "hashAgrees": true,
+   "got": "ok",
+   "gasUsed": 375064,
+   "slotsAgree": true,
+   "ok": true
+  },
+  {
+   "what": "transfer, old key 1",
+   "expect": "refused",
+   "txHash": "0x0e95659886e3283335c86e7e4b7fb479137c9495996d3138f43708681e16c61b",
+   "got": "refused",
+   "detail": "frame transaction validation-prefix simulation failed, validation prefix frame reverted",
+   "ok": true
+  },
+  {
+   "what": "transfer, new key 2",
+   "expect": "ok",
+   "txHash": "0x57dcf099dd37fa9887f7e089acebc4186d1609f31553c53881d8c96f9ac66f77",
+   "nodeHash": "0x57dcf099dd37fa9887f7e089acebc4186d1609f31553c53881d8c96f9ac66f77",
+   "hashAgrees": true,
+   "got": "ok",
+   "gasUsed": 352744,
+   "slotsAgree": true,
+   "ok": true
+  }
+ ]
+}

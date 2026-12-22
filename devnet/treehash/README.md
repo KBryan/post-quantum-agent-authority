@@ -45,6 +45,10 @@ all three valid transactions and refused the retired key. nimbus-eth1 rejected t
 implements the leanSPHINCS from before lean-sphincs `27c690a` (36-byte key, 5,646-byte signature). `ready.sh` did not
 list these builds: it searches only `ethpandaops/*` for tags containing `treehash`.
 
+Update, 2026-12-22: nimbus-eth1 `204f3026` fixes leanSPHINCS and includes our three valid transactions. The re-run
+(`results/treehash-devnet-1-204f3026/`) split at the first Heze block instead: nimbus-eth1 charges a frame
+transaction's base cost at 12,000 gas, as devnet-1 specifies, and Nethermind `02db62f` charges 9,000, as the EIP says.
+
 ## When a build appears
 
 1. Run `ready.sh`. If the PR head or the recipe has moved, re-pin first: add the new vectors to `frame/upstream/`

@@ -1,0 +1,3 @@
+nimbus block 16 tx 0: 0x74816eccba7a80e765415764f96b772f4f9b2e30dddc231d55318125e508cd0e type 0x6 from 0x3652304f4cce5c53922e1022f506fb8fb05ffff2
+gasUsed N 43224 E 46224 | N block 0x10
+sum of frame gas 6500 frames 6 => remainder N 36724 E 39724
