@@ -1,8 +1,9 @@
 # Alternative: a sponsor-sent rotation with an LMS operational key
 
-**Built 2026-12-21** (steps 1 to 3 of §7) as `PqaaClaimAccountR`, on the owner's decisions: a leanSPHINCS recovery key, R's own
+**Built 2026-12-21** (steps 1 to 4 of §7) as `PqaaClaimAccountR`, on the owner's decisions: a leanSPHINCS recovery key, R's own
 recovery path dropped, a deadline. Results: [`frame/results/claim-account-r/`](../frame/results/claim-account-r/README.md); model:
-`tla/ClaimRotation.tla`. Not built: the go-ethereum variant (step 4) and the signer (step 5). The text below is the design as
+`tla/ClaimRotation.tla`. go-ethereum #36447's pool admits every rotation sent by a sponsor and refuses every LMS transaction
+(step 4, a test-only variant for its older claims). Not built: the signer (step 5). The text below is the design as
 written; the build follows it.
 
 **Not the chosen design.** On 2026-12-19 the owner chose leanSPHINCS for both keys:

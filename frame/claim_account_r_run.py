@@ -1,5 +1,6 @@
 #!/usr/bin/env python3
-"""PqaaClaimAccountR on EELS and Nethermind (docs/sponsor-sent-rotation-lms-alternative.md §7, step 3).
+"""PqaaClaimAccountR on EELS, Nethermind and go-ethereum #36447 (docs/sponsor-sent-rotation-lms-alternative.md §7,
+steps 3 and 4).
 
 One table of cases (cases()) gives signed transactions and the storage and balance expected after each. EELS and
 Nethermind run the same bytes. Every check in the account also has a mutant: the same account with that check removed,
@@ -12,6 +13,11 @@ as the rules pin it (sponsor_sender.Signer).
     docker run ... (printed by prepare);  nethermind --run-dir DIR    # DIR/nethermind.json
     PQAA_RULES=1d62dd5e: prepare ...;  check-reference --run-dir DIR  # no client runs it: DIR/reference.json
     wide-eels --run-dir DIR                        # c1f411a6 rules: 40-byte recovery keys at ACCEPT_ALL, on EELS
+    prepare-geth --run-dir DIR;  then geth/pqaa_claim_account_r_test.go, see its header
+
+go-ethereum #36447 still has the older claim, key (32) || msg (32): there the account is PqaaClaimAccountRGeth, the LMS
+verifier LmsClaimVerifierDGeth (the claim key is the hash of design D's 64-byte key, which travels in the proof) and the
+recovery key the hash of the leanSPHINCS public key. Each transaction also says whether that pool should admit it.
 
 Needs the patched EELS virtualenv of frame/rules.py. Outcomes: ok (every frame succeeds), reverted (included, the last
 frame or the call fails, nothing changes), refused (the transaction is invalid).
@@ -81,13 +87,22 @@ MUTANTS = {
 WIDE_ONLY = {"32-byte msg for a 40-byte key"}
 
 
-def runtime(mutant=None):
+def runtime(mutant=None, geth=False):
     body = BODY
     for a, b in MUTANTS[mutant] if mutant else []:
         assert body.count(a) == 1, (mutant, a, body.count(a))
         body = body.replace(a, b)
-    src = 'object "R" { code {' + WRAPPER.split('object "runtime" {\n        code {')[1].rsplit("}", 1)[0]
+    src = ((ROOT / "yul" / "PqaaClaimAccountRGeth.yul").read_text() if geth else
+           'object "R" { code {' + WRAPPER.split('object "runtime" {\n        code {')[1].rsplit("}", 1)[0])
     return bytes.fromhex(yul.compile_yul(str(yul.DEFAULT_SOLC), src.replace("//@include claim_account_r.yul", body)))
+
+
+def geth_verifier(nohash=False):
+    src = yul.expand(ROOT / "yul" / "LmsClaimVerifierDGeth.yul")
+    if nohash:
+        assert src.count(NOHASH_CHECK) == 1
+        src = src.replace(NOHASH_CHECK, "")
+    return bytes.fromhex(yul.compile_yul(str(yul.DEFAULT_SOLC), src))
 
 
 def lms_fixed():
@@ -96,13 +111,17 @@ def lms_fixed():
 
 
 FIXED = None
+# go-ethereum only, a control: LmsClaimVerifierDGeth without its check that the claim key is the hash of the proof's key
+LMS_V_NOHASH = (0x9B9B << 144 | 0xD0).to_bytes(20, "big")
+NOHASH_CHECK = "if iszero(eq(keccak256(0x80, 64), calldataload(0))) { revert(0, 0) }"
+GETH_LMS_EXTRA = 5_000  # go-ethereum charges a contract verifier's cold access to its frame, and LmsClaimVerifierDGeth hashes
 
 
 class Lms:
     """An operational LMS tree: k0 and T1 as the account stores them."""
 
-    def __init__(self, tag):
-        self.lms = nz.make_key(LT, OT, tag)
+    def __init__(self, tag, geth=False):
+        self.lms, self.geth = nz.make_key(LT, OT, tag), geth
         self.key, self.root = nz.k0_of(self.lms), self.lms.root
 
     def at(self, window, q=None):
@@ -116,11 +135,13 @@ class LmsProof:
         global FIXED
         FIXED = FIXED or lms_fixed()
         self.tree, self.q = tree, nz.K * window if q is None else q
-        self.verifier, self.key, self.msg_len = LMS_V, ca.claim_key(tree.key, tree.root, window), 32
-        self.size, self.limit = tree.lms.signature_length(), FIXED
+        self.verifier, self.dkey, self.msg_len = LMS_V, ca.claim_key(tree.key, tree.root, window), 32
+        self.key = txid.keccak(self.dkey) if tree.geth else self.dkey
+        self.size, self.limit = tree.lms.signature_length() + 64 * tree.geth, FIXED
 
     def need(self, h):
-        return FIXED + pf.PER_HASH * self.tree.lms.chain_hashes(self.q, h, self.tree.lms.randomiser(self.q))
+        return (FIXED + pf.PER_HASH * self.tree.lms.chain_hashes(self.q, h, self.tree.lms.randomiser(self.q))
+                + GETH_LMS_EXTRA * self.tree.geth)
 
     def claim_msg(self, m):
         return m
@@ -129,7 +150,7 @@ class LmsProof:
         return h if m == bytes(32) else m
 
     def sign(self, h):
-        return self.tree.lms.sign(self.q, h, self.tree.lms.randomiser(self.q))
+        return (self.dkey if self.tree.geth else b"") + self.tree.lms.sign(self.q, h, self.tree.lms.randomiser(self.q))
 
 
 def accept_all(tag, k=40):
@@ -142,36 +163,38 @@ def accept_all(tag, k=40):
 
 
 class World:
-    def __init__(self, wide_eels=False):
-        self.p = ss.Profile("nethermind", pf.CHAIN_ID)
-        self.out, self.codes, self.wide_eels = [], {}, wide_eels
-        self.k1, self.k2, self.k3, self.stranger_op = (Lms(f"pqaa-claim-r-{t}") for t in ("op-1", "op-2", "op-3", "stranger"))
+    def __init__(self, wide_eels=False, geth=False):
+        self.p = ss.Profile("geth", 1337) if geth else ss.Profile("nethermind", pf.CHAIN_ID)
+        self.out, self.codes, self.wide_eels, self.geth = [], {}, wide_eels, geth
+        self.k1, self.k2, self.k3, self.stranger_op = (Lms(f"pqaa-claim-r-{t}", geth) for t in ("op-1", "op-2", "op-3", "stranger"))
         make = accept_all if wide_eels else (lambda t: ss.Signer("leanSPHINCS", t, self.p))
         self.rec, self.stranger = make("pqaa-claim-r-recovery"), make("pqaa-claim-r-stranger")
 
     def code(self, mutant):
         if mutant not in self.codes:
-            self.codes[mutant] = runtime(mutant)
+            self.codes[mutant] = runtime(mutant, self.geth)
         return self.codes[mutant]
 
-    def case(self, label, mutant=None, op=None, balance=START, deployed=True):
-        return Case(self, label, mutant, op or self.k1, balance, deployed)
+    def case(self, label, mutant=None, op=None, balance=START, deployed=True, lms_v=LMS_V):
+        return Case(self, label, mutant, op or self.k1, balance, deployed, lms_v)
 
 
 class Case:
-    def __init__(self, w, label, mutant, op, balance, deployed):
-        self.w, self.i, self.txs, self.nonce, self.op = w, len(w.out), [], ACCOUNT_NONCE, op
+    def __init__(self, w, label, mutant, op, balance, deployed, lms_v=LMS_V):
+        self.w, self.i, self.txs, self.nonce, self.op, self.lms_v = w, len(w.out), [], ACCOUNT_NONCE, op, lms_v
         self.account = (0x9FF0 << 144 | self.i + 1).to_bytes(20, "big")
         self.sponsors = [ss.Signer("secp256k1", f"pqaa-claim-r-sponsor-{self.i}-{j}", w.p) for j in range(2)]
         self.sponsor_nonce = [0, 0]
         self.slots = ca.slots(op.key, op.root, 0) if deployed else [0, 0, 0]
         self.rec = dict(label=label, mutant=mutant, deployed=deployed, account="0x" + self.account.hex(),
-                        code="0x" + (w.code(mutant) + ca.tail(LMS_V, w.rec.verifier, w.rec.key)).hex(), nonce=ACCOUNT_NONCE,
+                        code="0x" + (w.code(mutant) + ca.tail(lms_v, w.rec.verifier, w.rec.key)).hex(), nonce=ACCOUNT_NONCE,
                         balance=balance, initial=list(self.slots), txs=self.txs,
                         sponsors=["0x" + s.address.hex() for s in self.sponsors])
         w.out.append(self.rec)
 
-    def _add(self, what, raw, expect, received=0, spent=0, payer="sponsor", **kw):
+    def _add(self, what, raw, expect, received=0, spent=0, payer="sponsor", lms=False, **kw):
+        if self.w.geth:  # #12991: the public pool admits protocol proofs only, so no LMS proof
+            kw["pool"] = "refused" if lms or expect == "refused" else "admitted"
         self.txs.append(dict(what=what, raw="0x" + raw.hex(), expect=expect, slots=[hex(x) for x in self.slots],
                              received=received, spent=spent, payer=payer, **kw))
 
@@ -186,24 +209,28 @@ class Case:
             return p.tx(nonce, sender, [f[:5] + [f[5] + x] for f, x in zip(heads, ps)] + rest)
         while True:
             blank = tx([bytes(s.size) for s, _ in proofs])
-            h, wide = p.sig_hash(blank), rules.sig_hash_40(blank)
+            h, wide = p.sig_hash(blank), None if p.geth else rules.sig_hash_40(blank)
             need = [s.need(h) if isinstance(s, LmsProof) else lim for (s, _), lim in zip(proofs, limits)]
             if all(n <= lim for n, lim in zip(need, limits)):
                 return tx([s.sign(s.message(s.claim_msg(m), h, wide)) for s, m in proofs])
             limits = [max(n, lim) for n, lim in zip(need, limits)]
 
     def _cost(self, t):
-        return dict({k: v for k, v in pf.pricing(t).items() if k in ("intrinsic", "floor")}, tx_hash="0x" + rules.tx_hash(t).hex(),
+        lms = dict(lms=any(f[0] == txid.PROOF and f[2] in (LMS_V, LMS_V_NOHASH) for f in t.frames))
+        if self.w.geth:
+            return lms
+        return dict(lms,
+                    **{k: v for k, v in pf.pricing(t).items() if k in ("intrinsic", "floor")}, tx_hash="0x" + rules.tx_hash(t).hex(),
                     declared_prefix=sum(f[3][0] for f in t.frames if f[0] in (txid.PROOF, txid.VERIFY)))
 
     def window(self):
         return self.nonce - self.slots[2]
 
-    def transfer(self, tree, expect, window=None, nonce=None, data=b"", what="transfer"):
-        """The account sends 1 wei, its operational path proved by `tree` at `window` (default n - n0)."""
+    def transfer(self, tree, expect, window=None, nonce=None, data=b"", what="transfer", proof=None):
+        """The account sends 1 wei, its operational path proved by `tree` at `window` (default n - n0), or by `proof`."""
         n = self.nonce if nonce is None else nonce
         w = n - self.slots[2] if window is None else window
-        t = self._finish(self.account, n, [(tree.at(max(w, 0)), bytes(32))], [
+        t = self._finish(self.account, n, [(proof or tree.at(max(w, 0)), bytes(32))], [
             [txid.VERIFY, 3, b"", [VERIFY_LIMIT, 0], 0, data],
             [txid.SENDER, 0, nz.RECIPIENT, [nz.SENDER_LIMIT, nz.STATE_LIMIT], 1, b""]])
         self._add(what, t.encode(), expect, spent=1 if expect == "ok" else 0, payer="account", **self._cost(t))
@@ -312,7 +339,7 @@ def cases(w):
     c.transfer(k2, "ok", what="transfer, new key at window 3")
     c = w.case("drained account: rotation by a sponsor", balance=0)
     c.rotate(k2)
-    if not w.wide_eels:
+    if not (w.wide_eels or w.geth):
         c.pay(TOP_UP, "ok")
         c.transfer(k2, "ok")
     c = w.case("rotation through another contract")
@@ -448,6 +475,9 @@ def cases(w):
     c.rotate(k2, "refused", corrupt=True)
     c = w.case("a sponsor sends the rotation [mutant]", "only itself can rotate")
     c.rotate(k2, "reverted")
+    if w.geth:  # ETH and deployment are ordinary transactions, tested on EELS and Nethermind
+        geth_verifier_cases(w)
+        return w.out
 
     # ETH and deployment
     c = w.case("plain ETH", balance=0)
@@ -473,15 +503,52 @@ def cases(w):
     return w.out
 
 
+class Borrowed(LmsProof):
+    """A claim for `tree` at `window`, its proof another tree's key and valid signature (for LmsClaimVerifierDGeth)."""
+
+    def __init__(self, tree, other, window, verifier):
+        super().__init__(tree, window, None)
+        self.other, self.verifier = other.at(window), verifier
+
+    def need(self, h):
+        return self.other.need(h)
+
+    def sign(self, h):
+        return self.other.sign(h)
+
+
+class Corrupt(LmsProof):
+    """A valid proof with one byte of the LMS signature flipped: in y[0], after dkey, Nspk, q, the OTS type and C."""
+
+    def sign(self, h):
+        x = bytearray(super().sign(h))
+        x[64 + 12 + 32 + 1] ^= 1
+        return bytes(x)
+
+
+def geth_verifier_cases(w):
+    """LmsClaimVerifierDGeth's own checks. Every other case fails, if it does, at the account."""
+    c = w.case("a stranger's proof under our key's hash")
+    c.transfer(None, "refused", proof=Borrowed(w.k1, w.stranger_op, c.window(), LMS_V))
+    c = w.case("a stranger's proof under our key's hash [verifier without the hash check]", lms_v=LMS_V_NOHASH)
+    c.transfer(None, "ok", proof=Borrowed(w.k1, w.stranger_op, c.window(), LMS_V_NOHASH))
+    c = w.case("a corrupt LMS signature")
+    c.transfer(None, "refused", proof=Corrupt(w.k1, c.window(), None))
+
+
 def write_plan(d, w):
     d.mkdir(parents=True, exist_ok=True)
     out = cases(w)
     unused = set(MUTANTS) - WIDE_ONLY - {c["mutant"] for c in out}
-    assert w.wide_eels or not unused, unused
+    assert not unused - ({"ETH refused"} if w.geth else set()) or w.wide_eels, unused
     for c in out:
         c["initial"] = [hex(x) for x in c["initial"]]
         c["balance"] = hex(c["balance"])
-    (d / "plan.json").write_text(json.dumps(dict(chain_id=w.p.chain_id, cases=out), indent=1) + "\n")
+    extra = dict(relay="0x" + ss.RELAY.hex(), relay_code="0x" + ss.RELAY_CODE.hex(), recipient="0x" + nz.RECIPIENT.hex(),
+                 lms_verifier="0x" + LMS_V.hex(),
+                 lms_verifier_code="0x" + (ROOT / "out" / "LmsClaimVerifierDGeth.hex").read_text().strip(),
+                 nohash_verifier="0x" + LMS_V_NOHASH.hex(), nohash_verifier_code="0x" + geth_verifier(True).hex()) if w.geth else {}
+    (d / "plan.json").write_text(json.dumps(dict(chain_id=w.p.chain_id, **extra, cases=out), indent=1) + "\n")
     print(len(out), "cases,", sum(len(c["txs"]) for c in out), "transactions,", len({c["mutant"] for c in out} - {None}), "mutants")
     return out
 
@@ -676,11 +743,11 @@ def wide_eels(a):
 if __name__ == "__main__":
     ap = argparse.ArgumentParser()
     sub = ap.add_subparsers(dest="cmd", required=True)
-    n, e, r, k, wd = (sub.add_parser(x) for x in ("prepare", "eels", "nethermind", "check-reference", "wide-eels"))
+    n, e, r, k, wd, g = (sub.add_parser(x) for x in ("prepare", "eels", "nethermind", "check-reference", "wide-eels", "prepare-geth"))
     n.add_argument("--spaceneth", required=True, type=pathlib.Path)
     r.add_argument("--rpc", default="http://127.0.0.1:8547")
-    for x in (n, e, r, k, wd):
+    for x in (n, e, r, k, wd, g):
         x.add_argument("--run-dir", required=True, type=pathlib.Path)
     a = ap.parse_args()
     {"prepare": prepare, "eels": run_eels, "nethermind": run_nethermind, "check-reference": check_reference,
-     "wide-eels": wide_eels}[a.cmd](a)
+     "wide-eels": wide_eels, "prepare-geth": lambda a: write_plan(a.run_dir.resolve(), World(geth=True))}[a.cmd](a)
