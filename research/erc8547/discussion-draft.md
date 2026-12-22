@@ -1,6 +1,6 @@
 # Draft reply for the Magicians thread (not posted)
 
-For Kwame's review. Check that the pull request head is still `eeee9afd` before posting. 221 words.
+For Kwame's review. Written against the thread as of post 47 (2026-12-21). Check that the pull request head is still `eeee9afd` before posting. 249 words.
 
 ---
 
@@ -14,6 +14,6 @@ Three things came up:
 
 I wrote ERC-8001 and ERC-8107, so I also checked how they fit. They cover a different question: who agreed to an action, and who was trusted when it ran. Your results rightly leave that open, and I found no need for new signed fields.
 
-Would a short optional profile for reading coordinated executions be useful, or is that better kept outside this ERC? I can share the fixtures either way.
+I see you're taking the refusals profile as an optional file. Would a short one for reading coordinated executions be useful in the same form? It would cover which coordinators to recognise and how to read their payloads, with no change to the core. If so, I can write it up with the fixtures.
 
 ---
