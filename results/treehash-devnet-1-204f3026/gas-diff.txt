@@ -1,0 +1,47 @@
+block 15 header fields that differ:
+block 16 header fields that differ:
+   blockAccessListHash 0xd6816f8767c521c267fac832d13f29ef34c57c0557e68d23dc6b73b59e0ea707 | 0x39a83a2d40c204b5eae7b226794a02c5dd3866828a0eca8434226c4190e665f7
+   extraData 0x4e65746865726d696e642076322e342e3061 | 0x4e696d6275732f76302e342e352d3230346633303236
+   gasUsed 0x10b528 | 0x3f1e8
+   hash 0xbdfe99d1ff5ee253a058563a80ce3eb23407f12f14a1f96c457e6d148bb543b7 | 0x7a008faec9df50f3f8107cbf4b96e093aede261187ecd89868d2aa5c133d6770
+   logsBloom 0x00008020400000000000000000000000000000000000000000800840000000000000 | 0x00000020000000000000000000000000000000000000000000000840000000000000
+   mixHash 0x672ea46b3a9f85ecb6c0c91cf2b079d2f98f91b9d562ec8e64beeb5b85e07b25 | 0x3c78900f13a0ed0c800f70aa071adee24e5cf0623cdef798e99f455436e92cc2
+   parentBeaconBlockRoot 0xdd48eb7993b6d11eb5068991a7e9bfa7e63b7335a2aad4729fa0c2a73067bf63 | 0xca8ab5b029c1e74a34166dd0b18c1e222a754ef9db85c64965b6053c9a9726a5
+   receiptsRoot 0xf234af8616da1a17537fe5f2c86914a8b771f26571c2bb5b423765e44eccfee9 | 0x59e4a5d7cef02981053be5478bf6bb57bfd657e146befb135e2350b78928b235
+   size 0x23a5 | 0x9f3
+   slotNumber 0x14 | 0x11
+   stateRoot 0x2ddc100fa8f8501a5001f64695df626f2b8fc836e0e7699466037244fe1c0cd4 | 0x492f8f5e3512ca3c22fa7dc16f8eba6c3279b960379a6754b875916b095aff6e
+   timestamp 0x6b2a7b6e | 0x6b2a7b5c
+   transactionsRoot 0xc93ac6ca74ec4fb06fc441ad4176f76457b9c199078de87fed6dd461a4751cab | 0x79bdfd9ba352dd58f704b27f2dd3e6e85c0c6dcbcc30d286054ea86643b1a374
+tx presence on both chains, receipts that differ (blocks 16+):
+N 177 E 177 common 177
+0x8794ae6269b5 ('0x6', (('0x3', 131), ('0x1', 0), ('0x2', 0)), '0x1', '0x1', 3000) 
+   N [('0x1', {'gasUsed': '0xc1c', 'executionGasUsed': '0xc1c', 'stateGasUsed': '0x0'}), ('0x1', {'gasUsed': '0x64', 'executionGasUsed': '0x64', 'stateGasUsed': '0x0'}), ('0x1', {'gasUsed': '0xbb8', 'executionGasUsed': '0xbb8', 'stateGasUsed': '0x0'})] 
+   E [('0x1', {'gasUsed': '0xc1c', 'executionGasUsed': '0xc1c', 'stateGasUsed': '0x0'}), ('0x1', {'gasUsed': '0x64', 'executionGasUsed': '0x64', 'stateGasUsed': '0x0'}), ('0x1', {'gasUsed': '0xbb8', 'executionGasUsed': '0xbb8', 'stateGasUsed': '0x0'})]
+0x330becad9cad ('0x6', (('0x3', 131), ('0x1', 8), ('0x1', 0), ('0x2', 0)), '0x1', '0x1', 3000) 
+   N [('0x1', {'gasUsed': '0xc1c', 'executionGasUsed': '0xc1c', 'stateGasUsed': '0x0'}), ('0x1', {'gasUsed': '0xbeb', 'executionGasUsed': '0xbeb', 'stateGasUsed': '0x0'}), ('0x1', {'gasUsed': '0x64', 'executionGasUsed': '0x64', 'stateGasUsed': '0x0'}), ('0x1', {'gasUsed': '0xbb8', 'executionGasUsed': '0xbb8', 'stateGasUsed': '0x0'})] 
+   E [('0x1', {'gasUsed': '0xc1c', 'executionGasUsed': '0xc1c', 'stateGasUsed': '0x0'}), ('0x1', {'gasUsed': '0xbeb', 'executionGasUsed': '0xbeb', 'stateGasUsed': '0x0'}), ('0x1', {'gasUsed': '0x64', 'executionGasUsed': '0x64', 'stateGasUsed': '0x0'}), ('0x1', {'gasUsed': '0xbb8', 'executionGasUsed': '0xbb8', 'stateGasUsed': '0x0'})]
+0x653c150e9478 ('0x6', (('0x3', 131), ('0x1', 0), ('0x2', 0), ('0x2', 0), ('0x2', 0)), '0x0', '0x0', 3000) 
+   N [('0x1', {'gasUsed': '0xc1c', 'executionGasUsed': '0xc1c', 'stateGasUsed': '0x0'}), ('0x1', {'gasUsed': '0x64', 'executionGasUsed': '0x64', 'stateGasUsed': '0x0'}), ('0x1', {'gasUsed': '0xbb8', 'executionGasUsed': '0xbb8', 'stateGasUsed': '0x0'}), ('0x0', {'gasUsed': '0x1', 'executionGasUsed': '0x1', 'stateGasUsed': '0x0'}), ('0x2', {'gasUsed': '0x0', 'executionGasUsed': '0x0', 'stateGasUsed': '0x0'})] 
+   E [('0x1', {'gasUsed': '0xc1c', 'executionGasUsed': '0xc1c', 'stateGasUsed': '0x0'}), ('0x1', {'gasUsed': '0x64', 'executionGasUsed': '0x64', 'stateGasUsed': '0x0'}), ('0x1', {'gasUsed': '0xbb8', 'executionGasUsed': '0xbb8', 'stateGasUsed': '0x0'}), ('0x0', {'gasUsed': '0x1', 'executionGasUsed': '0x1', 'stateGasUsed': '0x0'}), ('0x2', {'gasUsed': '0x0', 'executionGasUsed': '0x0', 'stateGasUsed': '0x0'})]
+0xa4b02b066f79 ('0x6', (('0x3', 131), ('0x1', 0), ('0x2', 0), ('0x2', 0), ('0x2', 0)), '0x1', '0x1', 3000) 
+   N [('0x1', {'gasUsed': '0xc1c', 'executionGasUsed': '0xc1c', 'stateGasUsed': '0x0'}), ('0x1', {'gasUsed': '0x64', 'executionGasUsed': '0x64', 'stateGasUsed': '0x0'}), ('0x1', {'gasUsed': '0xbb8', 'executionGasUsed': '0xbb8', 'stateGasUsed': '0x0'}), ('0x1', {'gasUsed': '0x64', 'executionGasUsed': '0x64', 'stateGasUsed': '0x0'}), ('0x1', {'gasUsed': '0x64', 'executionGasUsed': '0x64', 'stateGasUsed': '0x0'})] 
+   E [('0x1', {'gasUsed': '0xc1c', 'executionGasUsed': '0xc1c', 'stateGasUsed': '0x0'}), ('0x1', {'gasUsed': '0x64', 'executionGasUsed': '0x64', 'stateGasUsed': '0x0'}), ('0x1', {'gasUsed': '0xbb8', 'executionGasUsed': '0xbb8', 'stateGasUsed': '0x0'}), ('0x1', {'gasUsed': '0x64', 'executionGasUsed': '0x64', 'stateGasUsed': '0x0'}), ('0x1', {'gasUsed': '0x64', 'executionGasUsed': '0x64', 'stateGasUsed': '0x0'})]
+0x74816eccba7a ('0x6', (('0x3', 131), ('0x1', 0), ('0x2', 0), ('0x2', 0), ('0x2', 0), ('0x2', 0)), '0x1', '0x1', 3000) 
+   N [('0x1', {'gasUsed': '0xc1c', 'executionGasUsed': '0xc1c', 'stateGasUsed': '0x0'}), ('0x1', {'gasUsed': '0x64', 'executionGasUsed': '0x64', 'stateGasUsed': '0x0'}), ('0x1', {'gasUsed': '0xbb8', 'executionGasUsed': '0xbb8', 'stateGasUsed': '0x0'}), ('0x1', {'gasUsed': '0x64', 'executionGasUsed': '0x64', 'stateGasUsed': '0x0'}), ('0x1', {'gasUsed': '0x64', 'executionGasUsed': '0x64', 'stateGasUsed': '0x0'}), ('0x1', {'gasUsed': '0x64', 'executionGasUsed': '0x64', 'stateGasUsed': '0x0'})] 
+   E [('0x1', {'gasUsed': '0xc1c', 'executionGasUsed': '0xc1c', 'stateGasUsed': '0x0'}), ('0x1', {'gasUsed': '0x64', 'executionGasUsed': '0x64', 'stateGasUsed': '0x0'}), ('0x1', {'gasUsed': '0xbb8', 'executionGasUsed': '0xbb8', 'stateGasUsed': '0x0'}), ('0x1', {'gasUsed': '0x64', 'executionGasUsed': '0x64', 'stateGasUsed': '0x0'}), ('0x1', {'gasUsed': '0x64', 'executionGasUsed': '0x64', 'stateGasUsed': '0x0'}), ('0x1', {'gasUsed': '0x64', 'executionGasUsed': '0x64', 'stateGasUsed': '0x0'})]
+0xb5f3283e9d9f ('0x6', (('0x3', 6854), ('0x1', 0), ('0x2', 0)), '0x1', '0x1', 3000) 
+   N [('0x1', {'gasUsed': '0x5c30', 'executionGasUsed': '0x5c30', 'stateGasUsed': '0x0'}), ('0x1', {'gasUsed': '0x1a73', 'executionGasUsed': '0x1a73', 'stateGasUsed': '0x0'}), ('0x1', {'gasUsed': '0xbb8', 'executionGasUsed': '0xbb8', 'stateGasUsed': '0x0'})] 
+   E [('0x1', {'gasUsed': '0x5c30', 'executionGasUsed': '0x5c30', 'stateGasUsed': '0x0'}), ('0x1', {'gasUsed': '0x1a73', 'executionGasUsed': '0x1a73', 'stateGasUsed': '0x0'}), ('0x1', {'gasUsed': '0xbb8', 'executionGasUsed': '0xbb8', 'stateGasUsed': '0x0'})]
+0x52720fccf340 ('0x6', (('0x3', 6854), ('0x3', 131), ('0x1', 0), ('0x2', 164)), '0x1', '0x1', 3000) 
+   N [('0x1', {'gasUsed': '0x5c30', 'executionGasUsed': '0x5c30', 'stateGasUsed': '0x0'}), ('0x1', {'gasUsed': '0xc1c', 'executionGasUsed': '0xc1c', 'stateGasUsed': '0x0'}), ('0x1', {'gasUsed': '0x64', 'executionGasUsed': '0x64', 'stateGasUsed': '0x0'}), ('0x1', {'gasUsed': '0xa5f4', 'executionGasUsed': '0xa5f4', 'stateGasUsed': '0x0'})] 
+   E [('0x1', {'gasUsed': '0x5c30', 'executionGasUsed': '0x5c30', 'stateGasUsed': '0x0'}), ('0x1', {'gasUsed': '0xc1c', 'executionGasUsed': '0xc1c', 'stateGasUsed': '0x0'}), ('0x1', {'gasUsed': '0x64', 'executionGasUsed': '0x64', 'stateGasUsed': '0x0'}), ('0x1', {'gasUsed': '0xa5f4', 'executionGasUsed': '0xa5f4', 'stateGasUsed': '0x0'})]
+--- counts
+28 ('0x6', (('0x3', 131), ('0x1', 0), ('0x2', 0)), '0x1', '0x1', 3000)
+14 ('0x6', (('0x3', 131), ('0x1', 8), ('0x1', 0), ('0x2', 0)), '0x1', '0x1', 3000)
+14 ('0x6', (('0x3', 131), ('0x1', 0), ('0x2', 0), ('0x2', 0), ('0x2', 0)), '0x0', '0x0', 3000)
+14 ('0x6', (('0x3', 131), ('0x1', 0), ('0x2', 0), ('0x2', 0), ('0x2', 0)), '0x1', '0x1', 3000)
+14 ('0x6', (('0x3', 131), ('0x1', 0), ('0x2', 0), ('0x2', 0), ('0x2', 0), ('0x2', 0)), '0x1', '0x1', 3000)
+90 ('0x2', (), '0x1', '0x1', 0)
+2 ('0x6', (('0x3', 6854), ('0x1', 0), ('0x2', 0)), '0x1', '0x1', 3000)
+1 ('0x6', (('0x3', 6854), ('0x3', 131), ('0x1', 0), ('0x2', 164)), '0x1', '0x1', 3000)
