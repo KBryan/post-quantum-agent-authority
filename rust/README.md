@@ -9,6 +9,8 @@ The Rust half of the PQAA research prototype. It contains:
 - `pqaa`: a CLI that prints JSON.
 - `lean_recovery` and `pqaa-lean`: the recovery signer of `PqaaLeanAccount`, without the signature
   scheme and for test keys only ([`docs/lean-recovery-signer.md`](../docs/lean-recovery-signer.md)).
+- `claim_recovery` and `pqaa-lean sign-claim-r`: the recovery signer of `PqaaClaimAccountR`, on the same store,
+  test keys only ([`docs/claim-recovery-signer.md`](../docs/claim-recovery-signer.md)).
 
 [`docs/protocol-spec.md`](../docs/protocol-spec.md) is normative. This file records how the
 code implements it, where it interprets the spec, and what is tested versus assumed.
@@ -34,6 +36,7 @@ Dependencies: `sha2` (`compress` feature), `getrandom`, `hex`, `serde` + `serde_
 | `src/vectors.rs` | Foundry vectors | deterministic `rust-lms.json` generator |
 | `src/main.rs` | CLI | `pqaa …` |
 | `src/lean_recovery.rs`, `src/bin/pqaa-lean.rs` | `PqaaLeanAccount` | recovery signer, test keys only |
+| `src/claim_recovery.rs` | `PqaaClaimAccountR` | recovery signer (`pqaa-lean sign-claim-r`), test keys only |
 
 ## CLI
 

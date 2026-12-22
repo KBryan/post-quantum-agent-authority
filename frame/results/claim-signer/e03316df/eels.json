@@ -1,0 +1,108 @@
+{
+ "client": "EELS #4209 @ 23830a199 + frame/eels-patches/",
+ "timestamp": 1000,
+ "transactions": [
+  {
+   "label": "pqaa-lean sign-claim-r",
+   "mutant": null,
+   "step": 0,
+   "what": "thief's transfer",
+   "expect": "ok",
+   "got": "ok",
+   "tx_gas": 235280,
+   "frame_gas": [
+    170417,
+    6778,
+    3000
+   ],
+   "frame_state_gas": [
+    0,
+    0,
+    0
+   ],
+   "rotated_log": false,
+   "ok": true,
+   "bad": []
+  },
+  {
+   "label": "pqaa-lean sign-claim-r",
+   "mutant": null,
+   "step": 1,
+   "what": "thief's transfer",
+   "expect": "ok",
+   "got": "ok",
+   "tx_gas": 219260,
+   "frame_gas": [
+    154397,
+    6778,
+    3000
+   ],
+   "frame_state_gas": [
+    0,
+    0,
+    0
+   ],
+   "rotated_log": false,
+   "ok": true,
+   "bad": []
+  },
+  {
+   "label": "pqaa-lean sign-claim-r",
+   "mutant": null,
+   "step": 2,
+   "what": "rotate",
+   "expect": "ok",
+   "got": "ok",
+   "tx_gas": 503544,
+   "frame_gas": [
+    21300,
+    3100,
+    100,
+    56280
+   ],
+   "frame_state_gas": [
+    0,
+    0,
+    0,
+    195840
+   ],
+   "rotated_log": true,
+   "fee": 503544003524808,
+   "ok": true,
+   "bad": []
+  },
+  {
+   "label": "pqaa-lean sign-claim-r",
+   "mutant": null,
+   "step": 3,
+   "what": "transfer, old tree",
+   "expect": "refused",
+   "got": "refused",
+   "error": "[TransactionException.TYPE_6_INVALID_FRAME_EXECUTION] Failed transaction: FrameTransactionExecutionError('VERIFY frame failed')",
+   "ok": true,
+   "bad": []
+  },
+  {
+   "label": "pqaa-lean sign-claim-r",
+   "mutant": null,
+   "step": 4,
+   "what": "transfer, new tree at window 2",
+   "expect": "ok",
+   "got": "ok",
+   "tx_gas": 235280,
+   "frame_gas": [
+    170417,
+    6778,
+    3000
+   ],
+   "frame_state_gas": [
+    0,
+    0,
+    0
+   ],
+   "rotated_log": false,
+   "ok": true,
+   "bad": []
+  }
+ ]
+}

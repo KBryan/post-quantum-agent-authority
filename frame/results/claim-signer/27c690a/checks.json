@@ -1,0 +1,86 @@
+{
+ "rules": "1d62dd5e",
+ "leanSphincs": "27c690a",
+ "checks": [
+  {
+   "what": "`pqaa pubkey` shows the tree's fingerprint",
+   "ok": true,
+   "fingerprint": "61c6-ba0c-6164-bb53"
+  },
+  {
+   "what": "the store holds World's recovery key",
+   "ok": true,
+   "leanSphincs": "27c690a",
+   "key_bytes": 40
+  },
+  {
+   "what": "n0 is the final block's nonce, not the head's",
+   "ok": true,
+   "n0": 1,
+   "head_nonce": 3
+  },
+  {
+   "what": "the owner is shown the 2 transactions since the final block",
+   "ok": true
+  },
+  {
+   "what": "the digest and calldata are claim_account_r.py's",
+   "ok": true
+  },
+  {
+   "what": "the claim is k || m || recovery key || Drot padded to m",
+   "ok": true,
+   "claim_bytes": 82,
+   "signature_bytes": 6772
+  },
+  {
+   "what": "the same request returns the same signature",
+   "ok": true
+  },
+  {
+   "what": "another tree is refused while the first rotation can land",
+   "ok": true
+  },
+  {
+   "what": "the rotation transaction carries the claim and the signature",
+   "ok": true
+  },
+  {
+   "what": "#12845's reference: thief's transfer",
+   "ok": true,
+   "lms_proofs_verify": [
+    true
+   ]
+  },
+  {
+   "what": "#12845's reference: thief's transfer",
+   "ok": true,
+   "lms_proofs_verify": [
+    true
+   ]
+  },
+  {
+   "what": "#12845's reference: rotate",
+   "ok": true,
+   "lms_proofs_verify": []
+  },
+  {
+   "what": "#12845's reference: transfer, old tree",
+   "ok": true,
+   "lms_proofs_verify": [
+    true
+   ]
+  },
+  {
+   "what": "#12845's reference: transfer, new tree at window 2",
+   "ok": true,
+   "lms_proofs_verify": [
+    true
+   ]
+  },
+  {
+   "what": "the signature verifies (lean-sphincs 27c690a, its own Keccak)",
+   "ok": true
+  }
+ ]
+}
