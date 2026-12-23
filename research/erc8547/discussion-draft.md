@@ -5,7 +5,7 @@ offer of a profile for coordinated executions. **Answered 10:36 UTC:** [post 53]
 called intended, and the profile is welcome as a pull request to the `pq-agent-attestations` branch, under `assets/eip-8547/`, CC0.
 
 **Posted by the owner, 2026-12-23 03:00 UTC:** [post 56](https://ethereum-magicians.org/t/30655/56), which announces the coordination profile, proposed as
-[alextitonis/ERCs#2](https://github.com/alextitonis/ERCs/pull/2). No reply when recorded. The text:
+[alextitonis/ERCs#2](https://github.com/alextitonis/ERCs/pull/2). Answered the same day, below. The text:
 
 > @alextitonis The coordination profile is ready for review: https://github.com/alextitonis/ERCs/pull/2
 >
@@ -26,6 +26,17 @@ called intended, and the profile is welcome as a pull request to the `pq-agent-a
 > @locopolk, if you're testing the core vectors, `check.py` and `check.mjs` can run these offline too.
 
 The entries are existing executions on Base Sepolia, by a coordinator contract the owner wrote. The log about them was made afterwards.
+
+**Answered 2026-12-23 08:47 UTC:** [post 59](https://ethereum-magicians.org/t/30655/59), by the ERC's author. The profile is merged (`2d90ea70`), and the ERC
+draft names it as optional in `7cf48698`. As the author reports it:
+
+- The checkers pass, 68/68 in Node and 67/67 in Python with the signature check skipped. `read.mjs` gives the published coordinations on three nodes:
+  Tenderly, thirdweb and OnFinality. This is the first run by somebody else.
+- Payload hash: agreed, the form is listed per coordinator, and an unknown form stays unavailable.
+- Proposer acceptance: agreed. A line in ERC-8001 saying whether it is allowed would settle it at the source.
+- Our README was wrong about nodes that no longer serve the blocks. dRPC and PublicNode returned no receipt instead of an error, so the report had all seven
+  entries `unknown` (`transaction_not_found`). Corrected here, and proposed
+  upstream as [alextitonis/ERCs#3](https://github.com/alextitonis/ERCs/pull/3).
 
 ## Draft follow-up (not posted)
 
