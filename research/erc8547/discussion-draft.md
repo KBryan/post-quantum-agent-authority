@@ -4,10 +4,33 @@
 offer of a profile for coordinated executions. **Answered 10:36 UTC:** [post 53](https://ethereum-magicians.org/t/30655/53). F3 and F4 led to changes in `303b7d12`, F1 is
 called intended, and the profile is welcome as a pull request to the `pq-agent-attestations` branch, under `assets/eip-8547/`, CC0.
 
+**Posted by the owner, 2026-12-23 03:00 UTC:** [post 56](https://ethereum-magicians.org/t/30655/56), which announces the coordination profile, proposed as
+[alextitonis/ERCs#2](https://github.com/alextitonis/ERCs/pull/2). No reply when recorded. The text:
+
+> @alextitonis The coordination profile is ready for review: https://github.com/alextitonis/ERCs/pull/2
+>
+> It's an optional CC0 addition, with no changes to the ERC or existing profiles.
+>
+> It checks whether a recognised ERC-8001 coordinator executed an intent with all required acceptances, returning `confirmed`, `refuted` or `unknown`. Trust and authorisation stay out of scope.
+>
+> I tested seven Base Sepolia entries: six confirmed, one refuted. These are my own fixtures, so independent testing would be valuable.
+>
+> Two things I'd welcome feedback on:
+>
+> 1. **Payload hash:** Encoding isn't fixed by ERC-8001, so the profile specifies it per coordinator.
+>
+> 2. **Proposer acceptance:** The profile treats `CoordinationProposed` as the proposer's acceptance when there's no separate event.
+>
+> Payment decoding is still limited, so we're confirming executions, not payment details.
+>
+> @locopolk, if you're testing the core vectors, `check.py` and `check.mjs` can run these offline too.
+
+The entries are existing executions on Base Sepolia, by a coordinator contract the owner wrote. The log about them was made afterwards.
+
 ## Draft follow-up (not posted)
 
-For Kwame's review. Written against the thread as of post 53, with the pull request head at `303b7d12`. Check both before posting. It commits Kwame
-to writing the profile.
+For Kwame's review. Written against the thread as of post 53, with the pull request head at `303b7d12`. Check both before posting. Its
+last paragraph is out of date, since the profile is written. Its two questions have not been asked.
 
 ---
 
