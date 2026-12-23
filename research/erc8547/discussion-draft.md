@@ -38,6 +38,16 @@ draft names it as optional in `7cf48698`. As the author reports it:
   entries `unknown` (`transaction_not_found`). Corrected here, and proposed
   upstream as [alextitonis/ERCs#3](https://github.com/alextitonis/ERCs/pull/3).
 
+**Posted by the owner, 2026-12-23 13:21 UTC:** [post 60](https://ethereum-magicians.org/t/30655/60). No reply when recorded, and ERCs#3 is still open. The text:
+
+> @alextitonis Thanks for merging and testing on three nodes! Great to have the first independent run.
+>
+> You're right about the README. A missing receipt returns `unknown (transaction_not_found)`, not an error. I've opened a small fix in [#3](https://github.com/alextitonis/ERCs/pull/3).
+>
+> I agree proposer acceptance belongs in ERC-8001. Since it's Final, we're limited to errata and non-normative clarifications. I'll look into what's possible. For now, the profile keeps its own rule.
+
+Open for the owner: what a non-normative clarification in ERC-8001 could say about proposer acceptance.
+
 ## Draft follow-up (not posted)
 
 For Kwame's review. Written against the thread as of post 53, with the pull request head at `303b7d12`. Check both before posting. Its
