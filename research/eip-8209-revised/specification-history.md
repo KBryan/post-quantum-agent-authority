@@ -12,6 +12,7 @@ Read from GitHub, the forum and eips.ethereum.org at 2026-12-23 02:00 to 02:30 U
 | 2026-12-21 08:07 | [post #12](https://ethereum-magicians.org/t/eip-8209-commit-reveal-transaction-frames/28105/12) | alex-forshtat-tbk | | "allowing a PROOF frame in the reveal part is becoming essential in the PQ model! I will be glad to review the changes" |
 | 2026-12-21 10:22 | #13000 opened | KBryan | | |
 | 2026-12-22 12:01 | **`643ad71e`, [#13000](https://github.com/ethereum/EIPs/pull/13000)** | **KBryan** | forshtat, no comments | **`PROOF` frames in a reveal, and the elided commitment, in one commit** |
+| 2026-12-23 02:44 | [post #14](https://ethereum-magicians.org/t/eip-8209-commit-reveal-transaction-frames/28105/14) | KBryan | | we report the `sender` gap and propose the signature hash |
 
 ## Is there a link between our feedback and the revision?
 

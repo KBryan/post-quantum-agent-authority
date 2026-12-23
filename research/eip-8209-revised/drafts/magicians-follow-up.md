@@ -1,6 +1,7 @@
 # Draft: reply in the EIP-8209 thread
 
-**Not posted.** For the owner to approve. Topic: https://ethereum-magicians.org/t/eip-8209-commit-reveal-transaction-frames/28105. The links work once this study is on `main`.
+**Posted** on 2026-12-23 at 02:44 UTC as [post #14](https://ethereum-magicians.org/t/eip-8209-commit-reveal-transaction-frames/28105/14), in a shorter wording.
+The points and questions are the same. Below is the draft; the post is what counts.
 
 ---
 
@@ -18,7 +19,7 @@ A simple fix might be to commit to the reveal's signature hash:
 
 It already covers every field and elides the proofs. In our model it stops the attack and the other tests still pass. Until then, setting gas limits for a cold account avoids the problem.
 
-No client supports COMMIT or REVEAL yet, so this is all from our own model. geth, Nethermind and Nimbus do confirm the gas difference with ordinary frame transactions.
+I found no client that supports COMMIT or REVEAL yet, so this is all from our own model. geth, Nethermind and Nimbus do confirm the gas difference with ordinary frame transactions.
 
 Two questions I couldn't answer from the text:
 

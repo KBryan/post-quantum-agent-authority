@@ -22,5 +22,5 @@ Two limits on every result here:
 | [visibility-matrix.md](visibility-matrix.md) | who can see what, and when |
 | [interoperability.md](interoperability.md) | EELS, geth, Nethermind, Nimbus |
 | [agent-coordination.md](agent-coordination.md) | ERC-8001, ERC-8107, ERC-8547 |
-| [drafts/magicians-follow-up.md](drafts/magicians-follow-up.md) | reply for the forum, **not posted** |
+| [drafts/magicians-follow-up.md](drafts/magicians-follow-up.md) | draft of our forum reply, posted as [#14](https://ethereum-magicians.org/t/eip-8209-commit-reveal-transaction-frames/28105/14) |
 | `results/results.json` | everything above, machine-readable |
