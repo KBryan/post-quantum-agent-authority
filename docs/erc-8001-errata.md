@@ -5,7 +5,7 @@ recommended options D1-A, D2-A, D3 (note) and D4 (leave as is). The PR's asset t
 specification-derived tests. Against the previous contract, 7 of them fail, each on its erratum.
 Editing the file also triggered current `eipw` rules on pre-existing lines. Those were fixed editorially
 (straight quotes, `ERC-` prefixes, link references above Copyright, no links to Draft proposals).
-All CI checks pass. The PR awaits 2 editor reviews.
+All CI checks pass. The PR awaits 2 editor reviews. **D1 and D2 were revised on 2026-12-23**, see the end of §3.
 
 Target: `ethereum/ERCs`, commit `d4ede02`. Covers `ERCS/erc-8001.md` (status **Final**, last changed
 2025-12-16 in `110d5c24`) and `assets/erc-8001/` (last changed in `212d0167`).
@@ -78,6 +78,20 @@ so two implementations can disagree on it and reject each other's intents. The r
 The spec SHOULD-recommends `ERC8001_*` custom errors, and the reference uses revert strings. This is
 not an erratum (SHOULD). Changing it would break existing `expectRevert` tests downstream.
 **Recommended: leave as is.**
+
+### Revision of D1 and D2 (2026-12-23, pushed to #2258 as `0b1b0541`)
+
+- **D1:** ERC-8001 keeps its text, and the reference gains the caller check. Any participant may submit another's attestation, so this is milder
+  than option B. Two reasons: #2258 then changes no rule of a Final ERC, and ERC-8448 builds on the caller rule. Relaying by outsiders, which PQAA
+  uses, moves to an optional extension with one function: [erc-8001-relayed-acceptance.md](erc-8001-relayed-acceptance.md).
+- **D2:** the reference reports `Expired`, not `Ready`, once every participant has accepted and an acceptance has lapsed. The intent can never execute,
+  and ERC-8448 requires `Expired`. The note in the text stays non-normative. This matches ethereum/ERCs#2357, which
+  #2258 now covers and which was closed the same day.
+- **D5, proposer acceptance: no change.** Some coordinators (VoxelVerse, Autonomous Acres) record the proposer's acceptance in `proposeCoordination`, without
+  a `CoordinationAccepted`. The reference does not. A note describing both was drafted and dropped: ERC-8448 says that proposing does not count as an
+  acceptance, and a note could read as approval. Each profile states its own rule.
+
+`contracts/errata/erc8001/` and its tests still show the options chosen on 2026-12-01.
 
 ## 4. Proposed PR (one PR, author-approved)
 

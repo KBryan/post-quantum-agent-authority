@@ -1,0 +1,26 @@
+--- assets/erc-8001/contracts/AgentCoordination.sol (ethereum/ERCs#2258, corrected reference)
++++ contracts/extensions/erc8001-relayed/AgentCoordination.sol
+@@ -284,6 +284,14 @@
+     function acceptCoordination(bytes32 intentHash, AcceptanceAttestation calldata attestation)
+     external
+     nonReentrant
++    returns (bool allAccepted)
++    {
++        return _accept(intentHash, attestation, msg.sender);
++    }
++
++    /// @dev `submitter` is the address held to ERC-8001's rule that the caller be a participant
++    function _accept(bytes32 intentHash, AcceptanceAttestation calldata attestation, address submitter)
++    internal
+     returns (bool allAccepted)
+     {
+         CoordinationState storage st = states[intentHash];
+@@ -302,7 +310,7 @@
+         require(isParticipant, "Not participant");
+ 
+         // The caller must be a participant, and may submit another participant's attestation
+-        (bool isCallerParticipant,) = _binarySearch(st.participants, msg.sender);
++        (bool isCallerParticipant,) = _binarySearch(st.participants, submitter);
+         require(isCallerParticipant, "Caller not participant");
+ 
+         require(!st.accepted[attestation.participant], "Already accepted");
