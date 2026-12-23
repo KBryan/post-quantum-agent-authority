@@ -1,0 +1,625 @@
+{
+ "kind": "reference model, not a client; the trust gate is a stub",
+ "tests": [
+  {
+   "label": "AC-01 a reveal executes a ready coordination; the other agent pays",
+   "ok": true,
+   "steps": [
+    {
+     "block": 1,
+     "slot": 1,
+     "what": "deploy",
+     "expect": "ok",
+     "bytes": 9270,
+     "got": "ok",
+     "gas": 14032823,
+     "ok": true
+    },
+    {
+     "block": 2,
+     "slot": 2,
+     "what": "propose",
+     "expect": "ok",
+     "bytes": 949,
+     "got": "ok",
+     "gas": 813435,
+     "ok": true
+    },
+    {
+     "block": 2,
+     "slot": 2,
+     "what": "acceptance 0",
+     "expect": "ok",
+     "bytes": 501,
+     "got": "ok",
+     "gas": 384496,
+     "ok": true
+    },
+    {
+     "block": 2,
+     "slot": 2,
+     "what": "acceptance 1",
+     "expect": "ok",
+     "bytes": 501,
+     "got": "ok",
+     "gas": 287902,
+     "ok": true
+    },
+    {
+     "block": 2,
+     "what": "check: the coordination's status is 2",
+     "ok": true,
+     "status": 2
+    },
+    {
+     "block": 3,
+     "slot": 3,
+     "what": "commit",
+     "expect": "ok",
+     "bytes": 283,
+     "got": "ok",
+     "gas": 26128,
+     "base_fee": 1000000000,
+     "frame_gas": [
+      3100,
+      100,
+      0
+     ],
+     "frame_state_gas": [
+      0,
+      0,
+      0
+     ],
+     "ok": true
+    },
+    {
+     "block": 4,
+     "slot": 4,
+     "what": "reveal",
+     "expect": "ok",
+     "bytes": 506,
+     "got": "ok",
+     "gas": 43723,
+     "base_fee": 1000000000,
+     "frame_gas": [
+      38548
+     ],
+     "frame_state_gas": [
+      0
+     ],
+     "ok": true
+    },
+    {
+     "block": 4,
+     "what": "check: the coordination's status is 3",
+     "ok": true,
+     "status": 3
+    }
+   ]
+  },
+  {
+   "label": "AC-02 the proposer cancels after the commit",
+   "ok": true,
+   "steps": [
+    {
+     "block": 1,
+     "slot": 1,
+     "what": "deploy",
+     "expect": "ok",
+     "bytes": 9270,
+     "got": "ok",
+     "gas": 14032823,
+     "ok": true
+    },
+    {
+     "block": 2,
+     "slot": 2,
+     "what": "propose",
+     "expect": "ok",
+     "bytes": 949,
+     "got": "ok",
+     "gas": 813435,
+     "ok": true
+    },
+    {
+     "block": 2,
+     "slot": 2,
+     "what": "acceptance 0",
+     "expect": "ok",
+     "bytes": 501,
+     "got": "ok",
+     "gas": 384496,
+     "ok": true
+    },
+    {
+     "block": 2,
+     "slot": 2,
+     "what": "acceptance 1",
+     "expect": "ok",
+     "bytes": 501,
+     "got": "ok",
+     "gas": 287902,
+     "ok": true
+    },
+    {
+     "block": 2,
+     "what": "check: the coordination's status is 2",
+     "ok": true,
+     "status": 2
+    },
+    {
+     "block": 3,
+     "slot": 3,
+     "what": "commit",
+     "expect": "ok",
+     "bytes": 283,
+     "got": "ok",
+     "gas": 26128,
+     "base_fee": 1000000000,
+     "frame_gas": [
+      3100,
+      100,
+      0
+     ],
+     "frame_state_gas": [
+      0,
+      0,
+      0
+     ],
+     "ok": true
+    },
+    {
+     "block": 3,
+     "slot": 3,
+     "what": "cancel",
+     "expect": "ok",
+     "bytes": 243,
+     "got": "ok",
+     "gas": 37717,
+     "ok": true
+    },
+    {
+     "block": 4,
+     "slot": 4,
+     "what": "reveal",
+     "expect": "reverted",
+     "bytes": 506,
+     "got": "reverted",
+     "gas": 41376,
+     "base_fee": 1000000000,
+     "frame_gas": [
+      20810
+     ],
+     "frame_state_gas": [
+      0
+     ],
+     "layer": "account",
+     "ok": true
+    },
+    {
+     "block": 4,
+     "what": "check: the coordination's status is 4",
+     "ok": true,
+     "status": 4
+    }
+   ]
+  },
+  {
+   "label": "AC-03 an acceptance expires between commit and reveal",
+   "ok": true,
+   "steps": [
+    {
+     "block": 1,
+     "slot": 1,
+     "what": "deploy",
+     "expect": "ok",
+     "bytes": 9270,
+     "got": "ok",
+     "gas": 14032823,
+     "ok": true
+    },
+    {
+     "block": 2,
+     "slot": 2,
+     "what": "propose",
+     "expect": "ok",
+     "bytes": 949,
+     "got": "ok",
+     "gas": 813435,
+     "ok": true
+    },
+    {
+     "block": 2,
+     "slot": 2,
+     "what": "acceptance 0",
+     "expect": "ok",
+     "bytes": 501,
+     "got": "ok",
+     "gas": 384472,
+     "ok": true
+    },
+    {
+     "block": 2,
+     "slot": 2,
+     "what": "acceptance 1",
+     "expect": "ok",
+     "bytes": 501,
+     "got": "ok",
+     "gas": 287928,
+     "ok": true
+    },
+    {
+     "block": 2,
+     "what": "check: the coordination's status is 2",
+     "ok": true,
+     "status": 2
+    },
+    {
+     "block": 3,
+     "slot": 3,
+     "what": "commit",
+     "expect": "ok",
+     "bytes": 283,
+     "got": "ok",
+     "gas": 26128,
+     "base_fee": 1000000000,
+     "frame_gas": [
+      3100,
+      100,
+      0
+     ],
+     "frame_state_gas": [
+      0,
+      0,
+      0
+     ],
+     "ok": true
+    },
+    {
+     "block": 4,
+     "slot": 4,
+     "what": "reveal",
+     "expect": "reverted",
+     "bytes": 506,
+     "got": "reverted",
+     "gas": 41376,
+     "base_fee": 1000000000,
+     "frame_gas": [
+      24211
+     ],
+     "frame_state_gas": [
+      0
+     ],
+     "layer": "account",
+     "ok": true
+    },
+    {
+     "block": 4,
+     "what": "check: the coordination's status is 2",
+     "ok": true,
+     "status": 2
+    }
+   ]
+  },
+  {
+   "label": "AC-04 trust is withdrawn after the commit (stub gate)",
+   "ok": true,
+   "steps": [
+    {
+     "block": 1,
+     "slot": 1,
+     "what": "deploy",
+     "expect": "ok",
+     "bytes": 9270,
+     "got": "ok",
+     "gas": 14032823,
+     "ok": true
+    },
+    {
+     "block": 2,
+     "slot": 2,
+     "what": "propose",
+     "expect": "ok",
+     "bytes": 949,
+     "got": "ok",
+     "gas": 813435,
+     "ok": true
+    },
+    {
+     "block": 2,
+     "slot": 2,
+     "what": "acceptance 0",
+     "expect": "ok",
+     "bytes": 501,
+     "got": "ok",
+     "gas": 384496,
+     "ok": true
+    },
+    {
+     "block": 2,
+     "slot": 2,
+     "what": "acceptance 1",
+     "expect": "ok",
+     "bytes": 501,
+     "got": "ok",
+     "gas": 287902,
+     "ok": true
+    },
+    {
+     "block": 2,
+     "what": "check: the coordination's status is 2",
+     "ok": true,
+     "status": 2
+    },
+    {
+     "block": 3,
+     "slot": 3,
+     "what": "commit",
+     "expect": "ok",
+     "bytes": 283,
+     "got": "ok",
+     "gas": 26128,
+     "base_fee": 1000000000,
+     "frame_gas": [
+      3100,
+      100,
+      0
+     ],
+     "frame_state_gas": [
+      0,
+      0,
+      0
+     ],
+     "ok": true
+    },
+    {
+     "block": 3,
+     "slot": 3,
+     "what": "trust withdrawn",
+     "expect": "ok",
+     "bytes": 114,
+     "got": "ok",
+     "gas": 22267,
+     "ok": true
+    },
+    {
+     "block": 4,
+     "slot": 4,
+     "what": "reveal",
+     "expect": "reverted",
+     "bytes": 506,
+     "got": "reverted",
+     "gas": 49779,
+     "base_fee": 1000000000,
+     "frame_gas": [
+      34604
+     ],
+     "frame_state_gas": [
+      0
+     ],
+     "layer": "account",
+     "ok": true
+    },
+    {
+     "block": 4,
+     "what": "check: the coordination's status is 2",
+     "ok": true,
+     "status": 2
+    }
+   ]
+  },
+  {
+   "label": "AC-05 what an observer knows after the acceptances",
+   "ok": true,
+   "steps": [
+    {
+     "block": 1,
+     "slot": 1,
+     "what": "deploy",
+     "expect": "ok",
+     "bytes": 9270,
+     "got": "ok",
+     "gas": 14032823,
+     "ok": true
+    },
+    {
+     "block": 2,
+     "slot": 2,
+     "what": "propose",
+     "expect": "ok",
+     "bytes": 949,
+     "got": "ok",
+     "gas": 813435,
+     "ok": true
+    },
+    {
+     "block": 2,
+     "slot": 2,
+     "what": "acceptance 0",
+     "expect": "ok",
+     "bytes": 501,
+     "got": "ok",
+     "gas": 384496,
+     "ok": true
+    },
+    {
+     "block": 2,
+     "slot": 2,
+     "what": "acceptance 1",
+     "expect": "ok",
+     "bytes": 501,
+     "got": "ok",
+     "gas": 287902,
+     "ok": true
+    },
+    {
+     "block": 2,
+     "what": "check: the coordination's status is 2",
+     "ok": true,
+     "status": 2
+    },
+    {
+     "block": 2,
+     "what": "check: the commitment is found from public data",
+     "ok": true
+    },
+    {
+     "block": 2,
+     "what": "check: 32 unknown bytes in executionData change that",
+     "ok": true
+    },
+    {
+     "block": 3,
+     "slot": 3,
+     "what": "commit, salted",
+     "expect": "ok",
+     "bytes": 283,
+     "got": "ok",
+     "gas": 26128,
+     "base_fee": 1000000000,
+     "frame_gas": [
+      3100,
+      100,
+      0
+     ],
+     "frame_state_gas": [
+      0,
+      0,
+      0
+     ],
+     "ok": true
+    },
+    {
+     "block": 4,
+     "slot": 4,
+     "what": "reveal, salted",
+     "expect": "ok",
+     "bytes": 538,
+     "got": "ok",
+     "gas": 44247,
+     "base_fee": 1000000000,
+     "frame_gas": [
+      38548
+     ],
+     "frame_state_gas": [
+      0
+     ],
+     "ok": true
+    },
+    {
+     "block": 4,
+     "what": "check: the coordination's status is 3",
+     "ok": true,
+     "status": 3
+    }
+   ]
+  },
+  {
+   "label": "AC-06 anyone executes in public after the commit",
+   "ok": true,
+   "steps": [
+    {
+     "block": 1,
+     "slot": 1,
+     "what": "deploy",
+     "expect": "ok",
+     "bytes": 9270,
+     "got": "ok",
+     "gas": 14032823,
+     "ok": true
+    },
+    {
+     "block": 2,
+     "slot": 2,
+     "what": "propose",
+     "expect": "ok",
+     "bytes": 949,
+     "got": "ok",
+     "gas": 813435,
+     "ok": true
+    },
+    {
+     "block": 2,
+     "slot": 2,
+     "what": "acceptance 0",
+     "expect": "ok",
+     "bytes": 501,
+     "got": "ok",
+     "gas": 384496,
+     "ok": true
+    },
+    {
+     "block": 2,
+     "slot": 2,
+     "what": "acceptance 1",
+     "expect": "ok",
+     "bytes": 501,
+     "got": "ok",
+     "gas": 287902,
+     "ok": true
+    },
+    {
+     "block": 2,
+     "what": "check: the coordination's status is 2",
+     "ok": true,
+     "status": 2
+    },
+    {
+     "block": 3,
+     "slot": 3,
+     "what": "commit",
+     "expect": "ok",
+     "bytes": 283,
+     "got": "ok",
+     "gas": 26128,
+     "base_fee": 1000000000,
+     "frame_gas": [
+      3100,
+      100,
+      0
+     ],
+     "frame_state_gas": [
+      0,
+      0,
+      0
+     ],
+     "ok": true
+    },
+    {
+     "block": 3,
+     "slot": 3,
+     "what": "public execution",
+     "expect": "ok",
+     "bytes": 533,
+     "got": "ok",
+     "gas": 43248,
+     "ok": true
+    },
+    {
+     "block": 4,
+     "slot": 4,
+     "what": "reveal",
+     "expect": "reverted",
+     "bytes": 506,
+     "got": "reverted",
+     "gas": 41376,
+     "base_fee": 1000000000,
+     "frame_gas": [
+      20810
+     ],
+     "frame_state_gas": [
+      0
+     ],
+     "layer": "account",
+     "ok": true
+    },
+    {
+     "block": 4,
+     "what": "check: the coordination's status is 3",
+     "ok": true,
+     "status": 3
+    }
+   ]
+  }
+ ]
+}

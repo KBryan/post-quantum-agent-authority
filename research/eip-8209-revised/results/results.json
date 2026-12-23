@@ -1,0 +1,1404 @@
+{
+ "retrieved": "2026-12-23T02:30Z",
+ "specifications": {
+  "ethereum/EIPs HEAD": "255a0b123e449404e1fa8c732cd14a5afda3ca2b",
+  "EIP-8209": {
+   "commit": "643ad71e33f3da8282ef38d7a658d395fdd79086",
+   "sha256": "3e0c77e27f9b5213616e89bea322ff36661a38d2f6c822dc25e5c36562b284ef"
+  },
+  "EIP-8209 before": {
+   "commit": "cae82202be652e492ef28d2d03202a270a376dad",
+   "sha256": "531f14afa80594cda7a2856a8d0762ba63c168e86182b62a5130925bd8167533"
+  },
+  "EIP-8141": {
+   "commit": "3c628d5200",
+   "sha256": "642292d8eacf2e2233b17e16a449a7be9919aef8aef87315771f690a5be8d7c6"
+  }
+ },
+ "clients": {
+  "model": "ethereum/execution-specs forks/bogota 468aed2e7e5d04ee23afc8df9e6c814f1027651c + model/eels-468aed2e-eip8209.patch",
+  "native EELS": "unpatched ethereum/execution-specs devnets/hegota/1 8f251b1893d798e4477fd5ffabb50683e4307d87",
+  "geth": "ethpandaops/geth:hegota-devnet-1-137e737@sha256:db74f364ceace68e70ebc2107429dfaa18bbd8efb3696dcbc21c8d87cb649be1",
+  "nethermind": "ethpandaops/nethermind:hegota-devnet-1-e16518a@sha256:7ba697ac4ccd3c29e73e4989bbbda4b2b06e1d85ee7c8debeb511856df563fdb",
+  "nimbus-eth1": "ethpandaops/nimbus-eth1:hegota-devnet-1-f72a88f@sha256:479587c00a8b185fcdd6d2f3524d25a7531d53eac84d0cae719bfdeb01d7db6d"
+ },
+ "tests": [
+  {
+   "id": "CR-01",
+   "scenario": "valid sponsored rotation",
+   "specification": "8209 COMMIT Frame, REVEAL Frame, At Revelation Time; 8141 HASCLAIM",
+   "expected": "ok",
+   "observed": [
+    {
+     "case": "valid sponsored rotation",
+     "preconditions": "account with leanSPHINCS keys; two funded payers",
+     "steps": [
+      {
+       "what": "commit by the sponsor",
+       "outcome": "ok",
+       "gas": 26128
+      },
+      {
+       "what": "reveal",
+       "outcome": "ok",
+       "gas": 357344
+      }
+     ]
+    },
+    {
+     "case": "the call's context",
+     "preconditions": "account with leanSPHINCS keys; two funded payers",
+     "steps": [
+      {
+       "what": "commit",
+       "outcome": "ok",
+       "gas": 26128
+      },
+      {
+       "what": "reveal of a probe",
+       "outcome": "ok",
+       "gas": 455720
+      }
+     ]
+    }
+   ],
+   "verdict": "pass",
+   "note": "",
+   "environment": "reference model on EELS 468aed2e",
+   "command": "python research/eip-8209-revised/model/run.py --results DIR --only CR-01"
+  },
+  {
+   "id": "CR-02",
+   "scenario": "rotation with zero account ETH and a sponsor",
+   "specification": "8209 Gas Reservation; 8141 APPROVE",
+   "expected": "evaluate",
+   "observed": [
+    {
+     "case": "rotation with zero account ETH and a sponsor",
+     "preconditions": "account with leanSPHINCS keys; two funded payers",
+     "steps": [
+      {
+       "what": "commit by the sponsor",
+       "outcome": "ok",
+       "gas": 26128
+      },
+      {
+       "what": "reveal",
+       "outcome": "ok",
+       "gas": 357344
+      },
+      {
+       "what": "the new key acts, another sponsor pays",
+       "outcome": "ok",
+       "gas": 752720
+      }
+     ]
+    }
+   ],
+   "verdict": "pass",
+   "note": "",
+   "environment": "reference model on EELS 468aed2e",
+   "command": "python research/eip-8209-revised/model/run.py --results DIR --only CR-02"
+  },
+  {
+   "id": "CR-03",
+   "scenario": "valid transfer using the rotated key",
+   "specification": "8141 VERIFY, HASCLAIM",
+   "expected": "ok",
+   "observed": [
+    {
+     "case": "valid transfer using the rotated key",
+     "preconditions": "account with leanSPHINCS keys; two funded payers",
+     "steps": [
+      {
+       "what": "commit",
+       "outcome": "ok",
+       "gas": 26128
+      },
+      {
+       "what": "reveal",
+       "outcome": "ok",
+       "gas": 357344
+      },
+      {
+       "what": "transfer by the new key, same block",
+       "outcome": "ok",
+       "gas": 347424
+      },
+      {
+       "what": "transfer by the new key, next block",
+       "outcome": "ok",
+       "gas": 347424
+      }
+     ]
+    }
+   ],
+   "verdict": "pass",
+   "note": "",
+   "environment": "reference model on EELS 468aed2e",
+   "command": "python research/eip-8209-revised/model/run.py --results DIR --only CR-03"
+  },
+  {
+   "id": "CR-04",
+   "scenario": "transfer using the retired key",
+   "specification": "8209 Block Validity; 8141 VERIFY",
+   "expected": "refused",
+   "observed": [
+    {
+     "case": "transfer using the retired key",
+     "preconditions": "account with leanSPHINCS keys; two funded payers",
+     "steps": [
+      {
+       "what": "commit",
+       "outcome": "ok",
+       "gas": 26128
+      },
+      {
+       "what": "reveal",
+       "outcome": "ok",
+       "gas": 357344
+      },
+      {
+       "what": "transfer by the retired key, same block",
+       "outcome": "refused",
+       "layer": "account",
+       "error": "FrameTransactionExecutionError('VERIFY frame failed')"
+      },
+      {
+       "what": "transfer by the retired key, next block",
+       "outcome": "refused",
+       "layer": "account",
+       "error": "FrameTransactionExecutionError('VERIFY frame failed')"
+      }
+     ]
+    },
+    {
+     "case": "the retired key's transfer placed before the reveal",
+     "preconditions": "account with leanSPHINCS keys; two funded payers",
+     "steps": [
+      {
+       "what": "commit",
+       "outcome": "ok",
+       "gas": 26128
+      },
+      {
+       "what": "transfer by the retired key",
+       "outcome": "ok",
+       "gas": 347424
+      },
+      {
+       "what": "reveal",
+       "outcome": "refused",
+       "layer": "protocol",
+       "error": "FrameTransactionExecutionError('reveal after other transactions')"
+      }
+     ]
+    },
+    {
+     "case": "limit of the protection: the retired key acts in block N-1, after the commit",
+     "preconditions": "account with leanSPHINCS keys; two funded payers",
+     "steps": [
+      {
+       "what": "commit",
+       "outcome": "ok",
+       "gas": 26128
+      },
+      {
+       "what": "transfer by the retired key",
+       "outcome": "ok",
+       "gas": 347424
+      },
+      {
+       "what": "reveal",
+       "outcome": "ok",
+       "gas": 357344
+      }
+     ]
+    }
+   ],
+   "verdict": "pass",
+   "note": "",
+   "environment": "reference model on EELS 468aed2e",
+   "command": "python research/eip-8209-revised/model/run.py --results DIR --only CR-04"
+  },
+  {
+   "id": "CR-05",
+   "scenario": "missing required proof frame",
+   "specification": "8209 REVEAL Frame, commitment_hash",
+   "expected": "refused",
+   "observed": [
+    {
+     "case": "an observer removes the proof frame",
+     "preconditions": "account with leanSPHINCS keys; two funded payers",
+     "steps": [
+      {
+       "what": "commit",
+       "outcome": "ok",
+       "gas": 26128
+      },
+      {
+       "what": "copy without the proof frame",
+       "outcome": "refused",
+       "layer": "protocol",
+       "error": "FrameTransactionExecutionError('no commitment for this reveal')"
+      },
+      {
+       "what": "the owner's reveal",
+       "outcome": "ok",
+       "gas": 357344
+      }
+     ]
+    },
+    {
+     "case": "committed without the proof frame",
+     "preconditions": "account with leanSPHINCS keys; two funded payers",
+     "steps": [
+      {
+       "what": "commit",
+       "outcome": "ok",
+       "gas": 26128
+      },
+      {
+       "what": "reveal",
+       "outcome": "reverted",
+       "layer": "account",
+       "gas": 24800
+      }
+     ]
+    }
+   ],
+   "verdict": "pass",
+   "note": "",
+   "environment": "reference model on EELS 468aed2e",
+   "command": "python research/eip-8209-revised/model/run.py --results DIR --only CR-05"
+  },
+  {
+   "id": "CR-06",
+   "scenario": "commitment mismatch",
+   "specification": "8209 Block Validity: must match an existing unconsumed COMMIT",
+   "expected": "refused",
+   "observed": [
+    {
+     "case": "commitment mismatch",
+     "preconditions": "account with leanSPHINCS keys; two funded payers",
+     "steps": [
+      {
+       "what": "commit",
+       "outcome": "ok",
+       "gas": 26128
+      },
+      {
+       "what": "another deadline",
+       "outcome": "refused",
+       "layer": "protocol",
+       "error": "FrameTransactionExecutionError('no commitment for this reveal')"
+      },
+      {
+       "what": "another new key",
+       "outcome": "refused",
+       "layer": "protocol",
+       "error": "FrameTransactionExecutionError('no commitment for this reveal')"
+      },
+      {
+       "what": "one more gas in the frame's limit",
+       "outcome": "refused",
+       "layer": "protocol",
+       "error": "FrameTransactionExecutionError('no commitment for this reveal')"
+      },
+      {
+       "what": "one more REVEAL frame",
+       "outcome": "refused",
+       "layer": "protocol",
+       "error": "FrameTransactionExecutionError('no commitment for this reveal')"
+      },
+      {
+       "what": "the owner's reveal",
+       "outcome": "ok",
+       "gas": 357344
+      }
+     ]
+    },
+    {
+     "case": "never committed",
+     "preconditions": "account with leanSPHINCS keys; two funded payers",
+     "steps": [
+      {
+       "what": "reveal",
+       "outcome": "refused",
+       "layer": "protocol",
+       "error": "FrameTransactionExecutionError('no commitment for this reveal')"
+      }
+     ]
+    }
+   ],
+   "verdict": "pass",
+   "note": "",
+   "environment": "reference model on EELS 468aed2e",
+   "command": "python research/eip-8209-revised/model/run.py --results DIR --only CR-06"
+  },
+  {
+   "id": "CR-07",
+   "scenario": "missing required claim",
+   "specification": "8209 commitment_hash; 8141 HASCLAIM",
+   "expected": "refused",
+   "observed": [
+    {
+     "case": "an observer swaps the proof frame",
+     "preconditions": "account with leanSPHINCS keys; two funded payers",
+     "steps": [
+      {
+       "what": "commit",
+       "outcome": "ok",
+       "gas": 26128
+      },
+      {
+       "what": "a valid proof of another key's claim",
+       "outcome": "refused",
+       "layer": "protocol",
+       "error": "FrameTransactionExecutionError('no commitment for this reveal')"
+      },
+      {
+       "what": "the same claim, a corrupt proof",
+       "outcome": "refused",
+       "layer": "protocol",
+       "error": "FrameTransactionExecutionError('proof frame claim does not hold')"
+      },
+      {
+       "what": "the owner's reveal",
+       "outcome": "ok",
+       "gas": 357344
+      }
+     ]
+    },
+    {
+     "case": "committed with the claim of the operational key",
+     "preconditions": "account with leanSPHINCS keys; two funded payers",
+     "steps": [
+      {
+       "what": "commit",
+       "outcome": "ok",
+       "gas": 26128
+      },
+      {
+       "what": "reveal",
+       "outcome": "reverted",
+       "layer": "account",
+       "gas": 357344
+      }
+     ]
+    }
+   ],
+   "verdict": "pass",
+   "note": "",
+   "environment": "reference model on EELS 468aed2e",
+   "command": "python research/eip-8209-revised/model/run.py --results DIR --only CR-07"
+  },
+  {
+   "id": "CR-08",
+   "scenario": "duplicate reveal",
+   "specification": "8209 Block Validity: unconsumed",
+   "expected": "refused; no text on equal hashes",
+   "observed": [
+    {
+     "case": "duplicate reveal",
+     "preconditions": "account with leanSPHINCS keys; two funded payers",
+     "steps": [
+      {
+       "what": "commit",
+       "outcome": "ok",
+       "gas": 26128
+      },
+      {
+       "what": "reveal in the commit's own block",
+       "outcome": "refused",
+       "layer": "protocol",
+       "error": "FrameTransactionExecutionError('reveal after other transactions')"
+      },
+      {
+       "what": "reveal",
+       "outcome": "ok",
+       "gas": 357344
+      },
+      {
+       "what": "again, same block",
+       "outcome": "refused",
+       "layer": "protocol",
+       "error": "FrameTransactionExecutionError('no commitment for this reveal')"
+      },
+      {
+       "what": "again, next block",
+       "outcome": "refused",
+       "layer": "protocol",
+       "error": "FrameTransactionExecutionError('no commitment for this reveal')"
+      }
+     ]
+    },
+    {
+     "case": "two commitments to one hash, the thief's first; the reveal is sent twice",
+     "preconditions": "account with leanSPHINCS keys; two funded payers",
+     "steps": [
+      {
+       "what": "the thief's commit",
+       "outcome": "ok",
+       "gas": 26128
+      },
+      {
+       "what": "the sponsor's commit",
+       "outcome": "ok",
+       "gas": 26128
+      },
+      {
+       "what": "reveal",
+       "outcome": "ok",
+       "gas": 357344
+      },
+      {
+       "what": "the same reveal",
+       "outcome": "reverted",
+       "layer": "account",
+       "gas": 357344
+      }
+     ]
+    }
+   ],
+   "verdict": "pass",
+   "note": "which of two equal commitments is used is unspecified: the older, here",
+   "environment": "reference model on EELS 468aed2e",
+   "command": "python research/eip-8209-revised/model/run.py --results DIR --only CR-08"
+  },
+  {
+   "id": "CR-09",
+   "scenario": "expired signed rotation",
+   "specification": "PqaaLeanAccount: timestamp > deadline",
+   "expected": "refused by the account",
+   "observed": [
+    {
+     "case": "the deadline is block N-1's time",
+     "preconditions": "account with leanSPHINCS keys; two funded payers",
+     "steps": [
+      {
+       "what": "commit",
+       "outcome": "ok",
+       "gas": 26128
+      },
+      {
+       "what": "reveal, 12 s after the deadline",
+       "outcome": "reverted",
+       "layer": "account",
+       "gas": 357344
+      }
+     ]
+    },
+    {
+     "case": "the deadline is block N's time",
+     "preconditions": "account with leanSPHINCS keys; two funded payers",
+     "steps": [
+      {
+       "what": "commit",
+       "outcome": "ok",
+       "gas": 26128
+      },
+      {
+       "what": "reveal, at the deadline",
+       "outcome": "ok",
+       "gas": 357344
+      }
+     ]
+    }
+   ],
+   "verdict": "pass",
+   "note": "",
+   "environment": "reference model on EELS 468aed2e",
+   "command": "python research/eip-8209-revised/model/run.py --results DIR --only CR-09"
+  },
+  {
+   "id": "CR-10",
+   "scenario": "missed reveal deadline",
+   "specification": "8209 On Non-Reveal, Inclusion Enforcement",
+   "expected": "expires, escrow burnt",
+   "observed": [
+    {
+     "case": "missed reveal deadline",
+     "preconditions": "account with leanSPHINCS keys; two funded payers",
+     "steps": [
+      {
+       "what": "commit",
+       "outcome": "ok",
+       "gas": 26128
+      },
+      {
+       "what": "reveal, one block late",
+       "outcome": "refused",
+       "layer": "protocol",
+       "error": "FrameTransactionExecutionError('no commitment for this reveal')"
+      },
+      {
+       "what": "the same rotation committed again",
+       "outcome": "ok",
+       "gas": 26128
+      },
+      {
+       "what": "its reveal",
+       "outcome": "ok",
+       "gas": 357344
+      }
+     ]
+    }
+   ],
+   "verdict": "pass",
+   "note": "expiry and burn only; blocked: the 2-second deadline and the attesters' rule",
+   "environment": "reference model on EELS 468aed2e",
+   "command": "python research/eip-8209-revised/model/run.py --results DIR --only CR-10"
+  },
+  {
+   "id": "CR-11",
+   "scenario": "missed slot",
+   "specification": "8209 Missed Slots",
+   "expected": "commitment stays valid",
+   "observed": [
+    {
+     "case": "missed slot",
+     "preconditions": "account with leanSPHINCS keys; two funded payers",
+     "steps": [
+      {
+       "what": "commit",
+       "outcome": "ok",
+       "gas": 26128
+      },
+      {
+       "what": "reveal, three slots later, in the next block",
+       "outcome": "ok",
+       "gas": 357344
+      }
+     ]
+    },
+    {
+     "case": "the signed deadline falls in the missed slot",
+     "preconditions": "account with leanSPHINCS keys; two funded payers",
+     "steps": [
+      {
+       "what": "commit",
+       "outcome": "ok",
+       "gas": 26128
+      },
+      {
+       "what": "reveal, one slot missed",
+       "outcome": "reverted",
+       "layer": "account",
+       "gas": 357344
+      }
+     ]
+    }
+   ],
+   "verdict": "pass",
+   "note": "the ledger is keyed by block number, so a missed slot is simulated by a later timestamp",
+   "environment": "reference model on EELS 468aed2e",
+   "command": "python research/eip-8209-revised/model/run.py --results DIR --only CR-11"
+  },
+  {
+   "id": "CR-12",
+   "scenario": "multiple commitments",
+   "specification": "8209 Block Validity, Revelation Shuffle, Consuming Multiple COMMIT Frames",
+   "expected": "evaluate",
+   "observed": [
+    {
+     "case": "two commit frames of one payer, two reveals",
+     "preconditions": "account with leanSPHINCS keys; two funded payers",
+     "steps": [
+      {
+       "what": "commit to both",
+       "outcome": "ok",
+       "gas": 30096
+      },
+      {
+       "what": "the second committed",
+       "outcome": "ok",
+       "gas": 455720
+      },
+      {
+       "what": "the first committed",
+       "outcome": "ok",
+       "gas": 357344
+      }
+     ]
+    },
+    {
+     "case": "two rotations signed for one epoch, key B's reveal first",
+     "preconditions": "account with leanSPHINCS keys; two funded payers",
+     "steps": [
+      {
+       "what": "commit to B",
+       "outcome": "ok",
+       "gas": 26128
+      },
+      {
+       "what": "commit to C",
+       "outcome": "ok",
+       "gas": 26128
+      },
+      {
+       "what": "first reveal",
+       "outcome": "ok",
+       "gas": 357344
+      },
+      {
+       "what": "second reveal",
+       "outcome": "reverted",
+       "layer": "account",
+       "gas": 357344
+      }
+     ]
+    },
+    {
+     "case": "two rotations signed for one epoch, key C's reveal first",
+     "preconditions": "account with leanSPHINCS keys; two funded payers",
+     "steps": [
+      {
+       "what": "commit to B",
+       "outcome": "ok",
+       "gas": 26128
+      },
+      {
+       "what": "commit to C",
+       "outcome": "ok",
+       "gas": 26128
+      },
+      {
+       "what": "first reveal",
+       "outcome": "ok",
+       "gas": 357344
+      },
+      {
+       "what": "second reveal",
+       "outcome": "reverted",
+       "layer": "account",
+       "gas": 357344
+      }
+     ]
+    },
+    {
+     "case": "the cap: two commitments in a block of 2,000,000 gas",
+     "preconditions": "account with leanSPHINCS keys; two funded payers",
+     "steps": [
+      {
+       "what": "two commits",
+       "outcome": "ok",
+       "gas": 30096
+      },
+      {
+       "what": "a third",
+       "outcome": "refused",
+       "layer": "protocol",
+       "error": "FrameTransactionExecutionError('too many commitments')"
+      }
+     ]
+    }
+   ],
+   "verdict": "pass",
+   "note": "unspecified: how one reveal names several commitments; blocked: the shuffle",
+   "environment": "reference model on EELS 468aed2e",
+   "command": "python research/eip-8209-revised/model/run.py --results DIR --only CR-12"
+  },
+  {
+   "id": "CR-13",
+   "scenario": "execution exceeds the reserved gas",
+   "specification": "8209 At Revelation Time 1; no text on what happens",
+   "expected": "evaluate",
+   "observed": [
+    {
+     "case": "the most that can be charged: 1,000,000, then 1,000,001",
+     "preconditions": "account with leanSPHINCS keys; two funded payers",
+     "steps": [
+      {
+       "what": "commit to both",
+       "outcome": "ok",
+       "gas": 30096
+      },
+      {
+       "what": "1,000,001",
+       "outcome": "refused",
+       "layer": "protocol",
+       "error": "FrameTransactionExecutionError('reveal exceeds the reservation')"
+      },
+      {
+       "what": "1,000,000",
+       "outcome": "ok",
+       "gas": 357344
+      }
+     ]
+    },
+    {
+     "case": "inside the reservation, but over the frame's own limit",
+     "preconditions": "account with leanSPHINCS keys; two funded payers",
+     "steps": [
+      {
+       "what": "commit",
+       "outcome": "ok",
+       "gas": 26128
+      },
+      {
+       "what": "reveal",
+       "outcome": "reverted",
+       "layer": "execution",
+       "gas": 357344
+      },
+      {
+       "what": "again",
+       "outcome": "refused",
+       "layer": "protocol",
+       "error": "FrameTransactionExecutionError('no commitment for this reveal')"
+      }
+     ]
+    }
+   ],
+   "verdict": "unspecified",
+   "note": "over the reservation is invalid, here",
+   "environment": "reference model on EELS 468aed2e",
+   "command": "python research/eip-8209-revised/model/run.py --results DIR --only CR-13"
+  },
+  {
+   "id": "CR-14",
+   "scenario": "successful execution and refund",
+   "specification": "8209 At Commitment Time 2-3, At Revelation Time 2-4",
+   "expected": "accounting holds",
+   "observed": [
+    {
+     "case": "base fee 1000000000, then 1000000000 wei",
+     "preconditions": "account with leanSPHINCS keys; two funded payers",
+     "steps": [
+      {
+       "what": "commit",
+       "outcome": "ok",
+       "gas": 26128
+      },
+      {
+       "what": "reveal",
+       "outcome": "ok",
+       "gas": 357344
+      }
+     ]
+    },
+    {
+     "case": "base fee 1000000000, then 1125000000 wei",
+     "preconditions": "account with leanSPHINCS keys; two funded payers",
+     "steps": [
+      {
+       "what": "commit",
+       "outcome": "ok",
+       "gas": 26128
+      },
+      {
+       "what": "reveal",
+       "outcome": "ok",
+       "gas": 357344
+      }
+     ]
+    },
+    {
+     "case": "base fee 1000000000, then 875000000 wei",
+     "preconditions": "account with leanSPHINCS keys; two funded payers",
+     "steps": [
+      {
+       "what": "commit",
+       "outcome": "ok",
+       "gas": 26128
+      },
+      {
+       "what": "reveal",
+       "outcome": "ok",
+       "gas": 357344
+      }
+     ]
+    },
+    {
+     "case": "base fee 7, then 8 wei",
+     "preconditions": "account with leanSPHINCS keys; two funded payers",
+     "steps": [
+      {
+       "what": "commit",
+       "outcome": "ok",
+       "gas": 26128
+      },
+      {
+       "what": "reveal",
+       "outcome": "ok",
+       "gas": 357344
+      }
+     ]
+    }
+   ],
+   "verdict": "pass",
+   "note": "",
+   "environment": "reference model on EELS 468aed2e",
+   "command": "python research/eip-8209-revised/model/run.py --results DIR --only CR-14"
+  },
+  {
+   "id": "CR-15",
+   "scenario": "reverted execution",
+   "specification": "8209 At Revelation Time 3-4",
+   "expected": "accounting holds",
+   "observed": [
+    {
+     "case": "the account reverts",
+     "preconditions": "account with leanSPHINCS keys; two funded payers",
+     "steps": [
+      {
+       "what": "commit",
+       "outcome": "ok",
+       "gas": 26128
+      },
+      {
+       "what": "reveal",
+       "outcome": "reverted",
+       "layer": "account",
+       "gas": 357344
+      }
+     ]
+    },
+    {
+     "case": "the frame runs out of gas",
+     "preconditions": "account with leanSPHINCS keys; two funded payers",
+     "steps": [
+      {
+       "what": "commit",
+       "outcome": "ok",
+       "gas": 26128
+      },
+      {
+       "what": "reveal",
+       "outcome": "reverted",
+       "layer": "execution",
+       "gas": 357344
+      }
+     ]
+    }
+   ],
+   "verdict": "pass",
+   "note": "",
+   "environment": "reference model on EELS 468aed2e",
+   "command": "python research/eip-8209-revised/model/run.py --results DIR --only CR-15"
+  },
+  {
+   "id": "CR-16",
+   "scenario": "independent commitment encoding",
+   "specification": "8209 commitment_hash; 8141 elide",
+   "expected": "identical",
+   "observed": [
+    {
+     "case": "independent commitment encoding",
+     "preconditions": "account with leanSPHINCS keys; two funded payers",
+     "steps": []
+    }
+   ],
+   "verdict": "pass",
+   "note": "",
+   "environment": "reference model on EELS 468aed2e",
+   "command": "python research/eip-8209-revised/model/run.py --results DIR --only CR-16"
+  },
+  {
+   "id": "EN-01",
+   "scenario": "the envelope: another sender, ample gas",
+   "specification": "8209 commitment_hash covers tx.frames only",
+   "expected": "evaluate",
+   "observed": [
+    {
+     "case": "the envelope: another sender, ample gas",
+     "preconditions": "account with leanSPHINCS keys; two funded payers",
+     "steps": [
+      {
+       "what": "commit",
+       "outcome": "ok",
+       "gas": 26128
+      },
+      {
+       "what": "an observer's copy: another sender and nonce",
+       "outcome": "ok",
+       "gas": 357344
+      },
+      {
+       "what": "the owner's reveal",
+       "outcome": "refused",
+       "layer": "protocol",
+       "error": "FrameTransactionExecutionError('no commitment for this reveal')"
+      }
+     ]
+    },
+    {
+     "case": "code that reads the sender sees what the observer chose",
+     "preconditions": "account with leanSPHINCS keys; two funded payers",
+     "steps": [
+      {
+       "what": "commit",
+       "outcome": "ok",
+       "gas": 26128
+      },
+      {
+       "what": "copy with another sender",
+       "outcome": "ok",
+       "gas": 455720
+      }
+     ]
+    }
+   ],
+   "verdict": "unspecified",
+   "note": "the text does not say what sender, nonce and fees mean in a reveal",
+   "environment": "reference model on EELS 468aed2e",
+   "command": "python research/eip-8209-revised/model/run.py --results DIR --only EN-01"
+  },
+  {
+   "id": "EN-02",
+   "scenario": "the envelope: another sender, a limit fitted to the owner's",
+   "specification": "8209 commitment_hash; 8141 warm addresses",
+   "expected": "evaluate",
+   "observed": [
+    {
+     "case": "limit fitted with the account as sender",
+     "preconditions": "account with leanSPHINCS keys; two funded payers",
+     "steps": [
+      {
+       "what": "commit",
+       "outcome": "ok",
+       "gas": 26128
+      },
+      {
+       "what": "an observer's copy: another sender",
+       "outcome": "reverted",
+       "layer": "execution",
+       "gas": 357344
+      },
+      {
+       "what": "the owner's reveal",
+       "outcome": "refused",
+       "layer": "protocol",
+       "error": "FrameTransactionExecutionError('no commitment for this reveal')"
+      }
+     ]
+    },
+    {
+     "case": "limit fitted for a cold account",
+     "preconditions": "account with leanSPHINCS keys; two funded payers",
+     "steps": [
+      {
+       "what": "commit",
+       "outcome": "ok",
+       "gas": 26128
+      },
+      {
+       "what": "an observer's copy: another sender",
+       "outcome": "ok",
+       "gas": 357344
+      }
+     ]
+    }
+   ],
+   "verdict": "gap",
+   "note": "an observer uses up the commitment",
+   "environment": "reference model on EELS 468aed2e",
+   "command": "python research/eip-8209-revised/model/run.py --results DIR --only EN-02"
+  },
+  {
+   "id": "EN-03",
+   "scenario": "the envelope bound by a signature-hash claim",
+   "specification": "8141: a zero msg stands for the signature hash",
+   "expected": "evaluate",
+   "observed": [
+    {
+     "case": "limit fitted with the account as sender, and one more proof frame",
+     "preconditions": "account with leanSPHINCS keys; two funded payers",
+     "steps": [
+      {
+       "what": "commit",
+       "outcome": "ok",
+       "gas": 26128
+      },
+      {
+       "what": "an observer's copy: another sender",
+       "outcome": "refused",
+       "layer": "protocol",
+       "error": "FrameTransactionExecutionError('proof frame claim does not hold')"
+      },
+      {
+       "what": "the owner's reveal",
+       "outcome": "ok",
+       "gas": 366800
+      }
+     ]
+    }
+   ],
+   "verdict": "pass",
+   "note": "an account can close the gap itself",
+   "environment": "reference model on EELS 468aed2e",
+   "command": "python research/eip-8209-revised/model/run.py --results DIR --only EN-03"
+  },
+  {
+   "id": "EN-04",
+   "scenario": "a batch of REVEAL frames",
+   "specification": "8209: only the approval scope bits must be zero; 8141 atomic batch",
+   "expected": "evaluate",
+   "observed": [
+    {
+     "case": "the rotation and a call that fails, in one batch",
+     "preconditions": "account with leanSPHINCS keys; two funded payers",
+     "steps": [
+      {
+       "what": "commit",
+       "outcome": "ok",
+       "gas": 26128
+      },
+      {
+       "what": "reveal",
+       "outcome": "reverted",
+       "layer": "execution",
+       "gas": 361440
+      }
+     ]
+    },
+    {
+     "case": "the same frames, no batch",
+     "preconditions": "account with leanSPHINCS keys; two funded payers",
+     "steps": [
+      {
+       "what": "commit",
+       "outcome": "ok",
+       "gas": 26128
+      },
+      {
+       "what": "reveal",
+       "outcome": "reverted",
+       "layer": "execution",
+       "gas": 361440
+      }
+     ]
+    },
+    {
+     "case": "approval bits on a REVEAL frame",
+     "preconditions": "account with leanSPHINCS keys; two funded payers",
+     "steps": [
+      {
+       "what": "commit",
+       "outcome": "ok",
+       "gas": 26128
+      },
+      {
+       "what": "reveal",
+       "outcome": "refused",
+       "layer": "protocol",
+       "error": "InvalidFrameError('approval scope on a reveal frame')"
+      }
+     ]
+    }
+   ],
+   "verdict": "pass",
+   "note": "",
+   "environment": "reference model on EELS 468aed2e",
+   "command": "python research/eip-8209-revised/model/run.py --results DIR --only EN-04"
+  },
+  {
+   "id": "EN-05",
+   "scenario": "block N-1 is replaced after the reveal was broadcast",
+   "specification": "8209 Missed Slots: 'no risk once N-1 is confirmed'",
+   "expected": "evaluate",
+   "observed": [
+    {
+     "case": "block N-1 is replaced after the reveal was broadcast",
+     "preconditions": "account with leanSPHINCS keys; two funded payers",
+     "steps": [
+      {
+       "what": "commit, in the block that is dropped",
+       "outcome": "ok",
+       "gas": 26128
+      }
+     ]
+    },
+    {
+     "case": "the branch without the commit; everyone has seen the reveal",
+     "preconditions": "account with leanSPHINCS keys; two funded payers",
+     "steps": [
+      {
+       "what": "the reveal",
+       "outcome": "refused",
+       "layer": "protocol",
+       "error": "FrameTransactionExecutionError('no commitment for this reveal')"
+      },
+      {
+       "what": "the thief, now warned",
+       "outcome": "ok",
+       "gas": 347424
+      },
+      {
+       "what": "anyone sends the rotation in public, with the proof seen",
+       "outcome": "ok",
+       "gas": 367504
+      }
+     ]
+    }
+   ],
+   "verdict": "gap",
+   "note": "the text says there is no risk once N-1 is confirmed, and does not define confirmed",
+   "environment": "reference model on EELS 468aed2e",
+   "command": "python research/eip-8209-revised/model/run.py --results DIR --only EN-05"
+  },
+  {
+   "id": "EN-06",
+   "scenario": "guessing the payload",
+   "specification": "8209 COMMIT Frame: the hash has no salt",
+   "expected": "evaluate",
+   "observed": [
+    {
+     "case": "guessing the payload",
+     "preconditions": "account with leanSPHINCS keys; two funded payers",
+     "steps": []
+    }
+   ],
+   "verdict": "pass",
+   "note": "hidden only while the new key is unknown",
+   "environment": "reference model on EELS 468aed2e",
+   "command": "python research/eip-8209-revised/model/run.py --results DIR --only EN-06"
+  },
+  {
+   "id": "EN-07",
+   "scenario": "a candidate rule: the commitment is the reveal's signature hash",
+   "specification": "not in EIP-8209: a proposal, for discussion",
+   "expected": "evaluate",
+   "observed": [
+    {
+     "case": "EN-02's attack under the candidate rule",
+     "preconditions": "account with leanSPHINCS keys; two funded payers",
+     "steps": [
+      {
+       "what": "commit",
+       "outcome": "ok",
+       "gas": 26128
+      },
+      {
+       "what": "another sender",
+       "outcome": "refused",
+       "layer": "protocol",
+       "error": "FrameTransactionExecutionError('no commitment for this reveal')"
+      },
+      {
+       "what": "another nonce",
+       "outcome": "refused",
+       "layer": "protocol",
+       "error": "FrameTransactionExecutionError('no commitment for this reveal')"
+      },
+      {
+       "what": "the owner's reveal",
+       "outcome": "ok",
+       "gas": 357344
+      }
+     ]
+    }
+   ],
+   "verdict": "pass",
+   "note": "a proposal, not EIP-8209",
+   "environment": "reference model on EELS 468aed2e",
+   "command": "python research/eip-8209-revised/model/run.py --results DIR --only EN-07"
+  },
+  {
+   "id": "GAS",
+   "scenario": "gas of the parts, and the public rotation",
+   "specification": "8141 gas; 8209 gas",
+   "expected": "measured",
+   "observed": [
+    {
+     "case": "hidden",
+     "preconditions": "account with leanSPHINCS keys; two funded payers",
+     "steps": [
+      {
+       "what": "commit",
+       "outcome": "ok",
+       "gas": 26128
+      },
+      {
+       "what": "reveal",
+       "outcome": "ok",
+       "gas": 357344
+      }
+     ]
+    },
+    {
+     "case": "public, SENDER frame",
+     "preconditions": "account with leanSPHINCS keys; two funded payers",
+     "steps": [
+      {
+       "what": "public rotation",
+       "outcome": "ok",
+       "gas": 367504
+      }
+     ]
+    },
+    {
+     "case": "public, DEFAULT frame: the caller a reveal has, without EIP-8209",
+     "preconditions": "account with leanSPHINCS keys; two funded payers",
+     "steps": [
+      {
+       "what": "public rotation from ENTRY_POINT",
+       "outcome": "ok",
+       "gas": 367504
+      }
+     ]
+    }
+   ],
+   "verdict": "pass",
+   "note": "",
+   "environment": "reference model on EELS 468aed2e",
+   "command": "python research/eip-8209-revised/model/run.py --results DIR --only GAS"
+  }
+ ],
+ "agent_tests": [
+  {
+   "id": "AC-01",
+   "scenario": "a reveal executes a ready coordination; the other agent pays",
+   "passed": true
+  },
+  {
+   "id": "AC-02",
+   "scenario": "the proposer cancels after the commit",
+   "passed": true
+  },
+  {
+   "id": "AC-03",
+   "scenario": "an acceptance expires between commit and reveal",
+   "passed": true
+  },
+  {
+   "id": "AC-04",
+   "scenario": "trust is withdrawn after the commit (stub gate)",
+   "passed": true
+  },
+  {
+   "id": "AC-05",
+   "scenario": "what an observer knows after the acceptances",
+   "passed": true
+  },
+  {
+   "id": "AC-06",
+   "scenario": "anyone executes in public after the commit",
+   "passed": true
+  }
+ ],
+ "native": {
+  "kind": "independent clients, EIP-8141 only: no EIP-8209",
+  "agree": 33,
+  "of": 33,
+  "evidence": "results/clients.json"
+ },
+ "controls": [
+  {
+   "control": "the commitment leaves the proof frames out",
+   "must_fail": [
+    "CR-05",
+    "CR-07"
+   ],
+   "failed": [
+    "CR-05",
+    "CR-07"
+   ],
+   "ok": true
+  },
+  {
+   "control": "a commitment is not used up",
+   "must_fail": [
+    "CR-08"
+   ],
+   "failed": [
+    "CR-08",
+    "CR-13"
+   ],
+   "ok": true
+  },
+  {
+   "control": "reveals may follow other transactions",
+   "must_fail": [
+    "CR-04",
+    "CR-08"
+   ],
+   "failed": [
+    "CR-04",
+    "CR-08"
+   ],
+   "ok": true
+  },
+  {
+   "control": "commitments do not expire",
+   "must_fail": [
+    "CR-10"
+   ],
+   "failed": [
+    "CR-10"
+   ],
+   "ok": true
+  },
+  {
+   "control": "candidate rule: the commitment is the reveal's signature hash",
+   "must_fail": [],
+   "failed": [],
+   "ok": true
+  }
+ ],
+ "gas": {
+  "measured_in_the_model": {
+   "commit": 26128,
+   "reveal": 357344,
+   "public rotation": 367504,
+   "reveal_frames": [
+    23600,
+    39631
+   ],
+   "least_limit_warm": 39631,
+   "least_limit_cold": 42531
+  },
+  "measured_on_three_clients": {
+   "public rotation from ENTRY_POINT": 367504
+  },
+  "calculated": {
+   "hidden_rotation": 383472,
+   "most_a_reveal_can_be_charged": 455264,
+   "reservation": 1000000,
+   "reveal_at_eip_intrinsic_9000": 354344,
+   "commit_at_eip_intrinsic_9000": 23128
+  },
+  "bytes": {
+   "commit": 283,
+   "reveal": 7136,
+   "leansphincs_proof": 6772
+  },
+  "wei": [
+   {
+    "case": "base fee 1000000000, then 1000000000 wei",
+    "escrow_wei": 1125000000000000,
+    "refund_wei": 767656000000000,
+    "reveal_cost_wei": 357344000000000,
+    "sponsor_total_wei": 409600000000000
+   },
+   {
+    "case": "base fee 1000000000, then 1125000000 wei",
+    "escrow_wei": 1125000000000000,
+    "refund_wei": 722988000000000,
+    "reveal_cost_wei": 402012000000000,
+    "sponsor_total_wei": 454268000000000
+   },
+   {
+    "case": "base fee 1000000000, then 875000000 wei",
+    "escrow_wei": 1125000000000000,
+    "refund_wei": 812324000000000,
+    "reveal_cost_wei": 312676000000000,
+    "sponsor_total_wei": 364932000000000
+   },
+   {
+    "case": "base fee 7, then 8 wei",
+    "escrow_wei": 8000000,
+    "refund_wei": 5141248,
+    "reveal_cost_wei": 2858752,
+    "sponsor_total_wei": 26128003041648
+   }
+  ]
+ },
+ "limitations": [
+  "No client implements EIP-8209: every COMMIT and REVEAL result is from our own model.",
+  "The merged rule is our own proposal, so the model and the text share an author.",
+  "Fork choice, shuffle, mempool, the two-second deadline and storage of commitments are not modelled.",
+  "EELS charges 12,000 intrinsic gas for a frame transaction, EIP-8141's text 9,000."
+ ]
+}
