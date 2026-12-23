@@ -113,5 +113,5 @@ The raw output of each phase records its commit, hardware and tool versions:
 ## License
 
 MIT; see [LICENSE](LICENSE). The vendored ERC-8001 and ERC-8107 sources under
-`contracts/external/` and `contracts/errata/erc8001/` keep their upstream CC0-1.0 licence, as
-their SPDX headers state. Git submodules under `contracts/lib/` keep their own licences.
+`contracts/external/`, `contracts/errata/erc8001/` and `contracts/extensions/erc8001-relayed/` keep their upstream
+CC0-1.0 licence, as their SPDX headers state. Git submodules under `contracts/lib/` keep their own licences.
