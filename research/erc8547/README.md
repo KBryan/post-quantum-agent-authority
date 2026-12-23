@@ -11,7 +11,8 @@ authorised, and does not claim to. No new signed field was needed, because this 
 - [findings.md](findings.md): ten findings, ranked, with reproduction commands
 - [authority-model.md](authority-model.md): what each result guarantees, the seven predicates, the formal model
 - [interoperability-matrix.md](interoperability-matrix.md): composition, account types, candidate fields
-- [coordinations/](coordinations/README.md): draft of an optional profile for ERC-8001 coordination entries, not proposed upstream yet
+- [coordinations/](coordinations/README.md): an optional profile for ERC-8001 coordination entries, proposed upstream on
+  2026-12-22 as [alextitonis/ERCs#2](https://github.com/alextitonis/ERCs/pull/2)
 - [optional-profile.md](optional-profile.md) and [discussion-draft.md](discussion-draft.md): an unpublished sketch, and the
   record of the Magicians exchange with an unposted follow-up
 - [specification-snapshot.md](specification-snapshot.md), [limitations.md](limitations.md)
