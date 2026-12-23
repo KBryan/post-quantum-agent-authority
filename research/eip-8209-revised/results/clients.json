@@ -1,0 +1,530 @@
+{
+ "kind": "independent clients, EIP-8141 only: no EIP-8209",
+ "images": {
+  "geth": "ethpandaops/geth:hegota-devnet-1-137e737@sha256:db74f364ceace68e70ebc2107429dfaa18bbd8efb3696dcbc21c8d87cb649be1",
+  "nethermind": "ethpandaops/nethermind:hegota-devnet-1-e16518a@sha256:7ba697ac4ccd3c29e73e4989bbbda4b2b06e1d85ee7c8debeb511856df563fdb",
+  "nimbus-eth1": "ethpandaops/nimbus-eth1:hegota-devnet-1-f72a88f@sha256:479587c00a8b185fcdd6d2f3524d25a7531d53eac84d0cae719bfdeb01d7db6d"
+ },
+ "fixtures": "unpatched ethereum/execution-specs devnets/hegota/1 8f251b1893d798e4477fd5ffabb50683e4307d87",
+ "replays": [
+  {
+   "client": "geth",
+   "case": "cold_limit_other_sender",
+   "ok": true,
+   "blocks": [
+    {
+     "expect": "VALID",
+     "got": "VALID",
+     "reason": null,
+     "agrees": true,
+     "head": "VALID",
+     "gasUsed": 367504
+    }
+   ]
+  },
+  {
+   "client": "nethermind",
+   "case": "cold_limit_other_sender",
+   "ok": true,
+   "blocks": [
+    {
+     "expect": "VALID",
+     "got": "VALID",
+     "reason": null,
+     "agrees": true,
+     "head": "VALID",
+     "gasUsed": 367504
+    }
+   ]
+  },
+  {
+   "client": "nimbus-eth1",
+   "case": "cold_limit_other_sender",
+   "ok": true,
+   "blocks": [
+    {
+     "expect": "VALID",
+     "got": "VALID",
+     "reason": null,
+     "agrees": true,
+     "head": "VALID",
+     "gasUsed": 367504
+    }
+   ]
+  },
+  {
+   "client": "geth",
+   "case": "commit_frame",
+   "ok": true,
+   "blocks": [
+    {
+     "expect": "INVALID",
+     "got": "INVALID",
+     "reason": "could not apply tx 0 [0xe143022006d38def27f12a1cb9f4b69b6753853e7e61095d26a0d5de4b35eff9]: invalid frame tx format: unknown frame mode",
+     "agrees": true
+    }
+   ]
+  },
+  {
+   "client": "nethermind",
+   "case": "commit_frame",
+   "ok": true,
+   "blocks": [
+    {
+     "expect": "INVALID",
+     "got": "INVALID",
+     "reason": "frame mode must be DEFAULT, VERIFY, SENDER, ASSERT, or PROOF",
+     "agrees": true
+    }
+   ]
+  },
+  {
+   "client": "nimbus-eth1",
+   "case": "commit_frame",
+   "ok": true,
+   "blocks": [
+    {
+     "expect": "INVALID",
+     "got": "INVALID",
+     "reason": "Error processing tx with index 0: invalid tx: frame mode exceeds 3, got: 5",
+     "agrees": true
+    }
+   ]
+  },
+  {
+   "client": "geth",
+   "case": "corrupt_proof",
+   "ok": true,
+   "blocks": [
+    {
+     "expect": "INVALID",
+     "got": "INVALID",
+     "reason": "could not apply tx 0 [0x1971573ab177b347be963fe91f6b86fcb101b49d9f1b58b32e3cf42bef554b4e]: invalid frame execution: proof frame claim does not hold",
+     "agrees": true
+    }
+   ]
+  },
+  {
+   "client": "nethermind",
+   "case": "corrupt_proof",
+   "ok": true,
+   "blocks": [
+    {
+     "expect": "INVALID",
+     "got": "INVALID",
+     "reason": "Transaction 0x1971573ab177b347be963fe91f6b86fcb101b49d9f1b58b32e3cf42bef554b4e at index 0 failed with error PROOF frame claim does not hold",
+     "agrees": true
+    }
+   ]
+  },
+  {
+   "client": "nimbus-eth1",
+   "case": "corrupt_proof",
+   "ok": true,
+   "blocks": [
+    {
+     "expect": "INVALID",
+     "got": "INVALID",
+     "reason": "Error processing tx with index 0: invalid frame tx: proof frame claim does not hold",
+     "agrees": true
+    }
+   ]
+  },
+  {
+   "client": "geth",
+   "case": "expired",
+   "ok": true,
+   "blocks": [
+    {
+     "expect": "VALID",
+     "got": "VALID",
+     "reason": null,
+     "agrees": true,
+     "head": "VALID",
+     "gasUsed": 367504
+    }
+   ]
+  },
+  {
+   "client": "nethermind",
+   "case": "expired",
+   "ok": true,
+   "blocks": [
+    {
+     "expect": "VALID",
+     "got": "VALID",
+     "reason": null,
+     "agrees": true,
+     "head": "VALID",
+     "gasUsed": 367504
+    }
+   ]
+  },
+  {
+   "client": "nimbus-eth1",
+   "case": "expired",
+   "ok": true,
+   "blocks": [
+    {
+     "expect": "VALID",
+     "got": "VALID",
+     "reason": null,
+     "agrees": true,
+     "head": "VALID",
+     "gasUsed": 367504
+    }
+   ]
+  },
+  {
+   "client": "geth",
+   "case": "fitted_limit_account_sender",
+   "ok": true,
+   "blocks": [
+    {
+     "expect": "VALID",
+     "got": "VALID",
+     "reason": null,
+     "agrees": true,
+     "head": "VALID",
+     "gasUsed": 690592
+    }
+   ]
+  },
+  {
+   "client": "nethermind",
+   "case": "fitted_limit_account_sender",
+   "ok": true,
+   "blocks": [
+    {
+     "expect": "VALID",
+     "got": "VALID",
+     "reason": null,
+     "agrees": true,
+     "head": "VALID",
+     "gasUsed": 690592
+    }
+   ]
+  },
+  {
+   "client": "nimbus-eth1",
+   "case": "fitted_limit_account_sender",
+   "ok": true,
+   "blocks": [
+    {
+     "expect": "VALID",
+     "got": "VALID",
+     "reason": null,
+     "agrees": true,
+     "head": "VALID",
+     "gasUsed": 690592
+    }
+   ]
+  },
+  {
+   "client": "geth",
+   "case": "fitted_limit_other_sender",
+   "ok": true,
+   "blocks": [
+    {
+     "expect": "VALID",
+     "got": "VALID",
+     "reason": null,
+     "agrees": true,
+     "head": "VALID",
+     "gasUsed": 367504
+    }
+   ]
+  },
+  {
+   "client": "nethermind",
+   "case": "fitted_limit_other_sender",
+   "ok": true,
+   "blocks": [
+    {
+     "expect": "VALID",
+     "got": "VALID",
+     "reason": null,
+     "agrees": true,
+     "head": "VALID",
+     "gasUsed": 367504
+    }
+   ]
+  },
+  {
+   "client": "nimbus-eth1",
+   "case": "fitted_limit_other_sender",
+   "ok": true,
+   "blocks": [
+    {
+     "expect": "VALID",
+     "got": "VALID",
+     "reason": null,
+     "agrees": true,
+     "head": "VALID",
+     "gasUsed": 367504
+    }
+   ]
+  },
+  {
+   "client": "geth",
+   "case": "no_recovery_proof",
+   "ok": true,
+   "blocks": [
+    {
+     "expect": "VALID",
+     "got": "VALID",
+     "reason": null,
+     "agrees": true,
+     "head": "VALID",
+     "gasUsed": 34960
+    }
+   ]
+  },
+  {
+   "client": "nethermind",
+   "case": "no_recovery_proof",
+   "ok": true,
+   "blocks": [
+    {
+     "expect": "VALID",
+     "got": "VALID",
+     "reason": null,
+     "agrees": true,
+     "head": "VALID",
+     "gasUsed": 34960
+    }
+   ]
+  },
+  {
+   "client": "nimbus-eth1",
+   "case": "no_recovery_proof",
+   "ok": true,
+   "blocks": [
+    {
+     "expect": "VALID",
+     "got": "VALID",
+     "reason": null,
+     "agrees": true,
+     "head": "VALID",
+     "gasUsed": 34960
+    }
+   ]
+  },
+  {
+   "client": "geth",
+   "case": "reveal_frame",
+   "ok": true,
+   "blocks": [
+    {
+     "expect": "INVALID",
+     "got": "INVALID",
+     "reason": "could not apply tx 0 [0xa35ed66806e5b5921f73af88bf177571d13b2753f37cb15517049d1e2d020425]: invalid frame tx format: unknown frame mode",
+     "agrees": true
+    }
+   ]
+  },
+  {
+   "client": "nethermind",
+   "case": "reveal_frame",
+   "ok": true,
+   "blocks": [
+    {
+     "expect": "INVALID",
+     "got": "INVALID",
+     "reason": "frame mode must be DEFAULT, VERIFY, SENDER, ASSERT, or PROOF",
+     "agrees": true
+    }
+   ]
+  },
+  {
+   "client": "nimbus-eth1",
+   "case": "reveal_frame",
+   "ok": true,
+   "blocks": [
+    {
+     "expect": "INVALID",
+     "got": "INVALID",
+     "reason": "Error processing tx with index 0: invalid tx: frame mode exceeds 3, got: 6",
+     "agrees": true
+    }
+   ]
+  },
+  {
+   "client": "geth",
+   "case": "rotation_then_keys",
+   "ok": true,
+   "blocks": [
+    {
+     "expect": "VALID",
+     "got": "VALID",
+     "reason": null,
+     "agrees": true,
+     "head": "VALID",
+     "gasUsed": 367504
+    },
+    {
+     "expect": "INVALID",
+     "got": "INVALID",
+     "reason": "could not apply tx 0 [0x4ae13206cf49eb13721a0098bc33e238e73470b43fba388fefdf5c6068bef173]: invalid frame execution: VERIFY frame failed",
+     "agrees": true
+    },
+    {
+     "expect": "VALID",
+     "got": "VALID",
+     "reason": null,
+     "agrees": true,
+     "head": "VALID",
+     "gasUsed": 347424
+    }
+   ]
+  },
+  {
+   "client": "nethermind",
+   "case": "rotation_then_keys",
+   "ok": true,
+   "blocks": [
+    {
+     "expect": "VALID",
+     "got": "VALID",
+     "reason": null,
+     "agrees": true,
+     "head": "VALID",
+     "gasUsed": 367504
+    },
+    {
+     "expect": "INVALID",
+     "got": "INVALID",
+     "reason": "Transaction 0x4ae13206cf49eb13721a0098bc33e238e73470b43fba388fefdf5c6068bef173 at index 0 failed with error VERIFY frame reverted",
+     "agrees": true
+    },
+    {
+     "expect": "VALID",
+     "got": "VALID",
+     "reason": null,
+     "agrees": true,
+     "head": "VALID",
+     "gasUsed": 347424
+    }
+   ]
+  },
+  {
+   "client": "nimbus-eth1",
+   "case": "rotation_then_keys",
+   "ok": true,
+   "blocks": [
+    {
+     "expect": "VALID",
+     "got": "VALID",
+     "reason": null,
+     "agrees": true,
+     "head": "VALID",
+     "gasUsed": 367504
+    },
+    {
+     "expect": "INVALID",
+     "got": "INVALID",
+     "reason": "Error processing tx with index 0: invalid frame tx: VERIFY frame failed: execution reverted",
+     "agrees": true
+    },
+    {
+     "expect": "VALID",
+     "got": "VALID",
+     "reason": null,
+     "agrees": true,
+     "head": "VALID",
+     "gasUsed": 347424
+    }
+   ]
+  },
+  {
+   "client": "geth",
+   "case": "wrong_claim",
+   "ok": true,
+   "blocks": [
+    {
+     "expect": "VALID",
+     "got": "VALID",
+     "reason": null,
+     "agrees": true,
+     "head": "VALID",
+     "gasUsed": 367504
+    }
+   ]
+  },
+  {
+   "client": "nethermind",
+   "case": "wrong_claim",
+   "ok": true,
+   "blocks": [
+    {
+     "expect": "VALID",
+     "got": "VALID",
+     "reason": null,
+     "agrees": true,
+     "head": "VALID",
+     "gasUsed": 367504
+    }
+   ]
+  },
+  {
+   "client": "nimbus-eth1",
+   "case": "wrong_claim",
+   "ok": true,
+   "blocks": [
+    {
+     "expect": "VALID",
+     "got": "VALID",
+     "reason": null,
+     "agrees": true,
+     "head": "VALID",
+     "gasUsed": 367504
+    }
+   ]
+  },
+  {
+   "client": "geth",
+   "case": "zero_eth",
+   "ok": true,
+   "blocks": [
+    {
+     "expect": "VALID",
+     "got": "VALID",
+     "reason": null,
+     "agrees": true,
+     "head": "VALID",
+     "gasUsed": 726176
+    }
+   ]
+  },
+  {
+   "client": "nethermind",
+   "case": "zero_eth",
+   "ok": true,
+   "blocks": [
+    {
+     "expect": "VALID",
+     "got": "VALID",
+     "reason": null,
+     "agrees": true,
+     "head": "VALID",
+     "gasUsed": 726176
+    }
+   ]
+  },
+  {
+   "client": "nimbus-eth1",
+   "case": "zero_eth",
+   "ok": true,
+   "blocks": [
+    {
+     "expect": "VALID",
+     "got": "VALID",
+     "reason": null,
+     "agrees": true,
+     "head": "VALID",
+     "gasUsed": 726176
+    }
+   ]
+  }
+ ]
+}

@@ -1,0 +1,3212 @@
+{
+ "kind": "reference model, not a client",
+ "eels": "ethereum/execution-specs forks/bogota 468aed2e7e5d04ee23afc8df9e6c814f1027651c",
+ "patch": "model/eels-468aed2e-eip8209.patch",
+ "eip8209": "643ad71e33f3da8282ef38d7a658d395fdd79086",
+ "tests": [
+  {
+   "id": "CR-01",
+   "title": "valid sponsored rotation",
+   "reference": "8209 COMMIT Frame, REVEAL Frame, At Revelation Time; 8141 HASCLAIM",
+   "expected": "ok",
+   "passed": true,
+   "chains": [
+    {
+     "label": "",
+     "ok": true,
+     "steps": [
+      {
+       "block": 1,
+       "slot": 1,
+       "what": "commit by the sponsor",
+       "expect": "ok",
+       "bytes": 283,
+       "got": "ok",
+       "gas": 26128,
+       "base_fee": 1000000000,
+       "frame_gas": [
+        3100,
+        100,
+        0
+       ],
+       "frame_state_gas": [
+        0,
+        0,
+        0
+       ],
+       "ok": true
+      },
+      {
+       "block": 1,
+       "what": "check: the account holds key A at epoch 1",
+       "ok": true
+      },
+      {
+       "block": 1,
+       "what": "check: the commit holds neither the account, the recovery key, the new key, the digest nor the selector",
+       "ok": true
+      },
+      {
+       "block": 2,
+       "slot": 2,
+       "what": "reveal",
+       "expect": "ok",
+       "bytes": 7136,
+       "got": "ok",
+       "gas": 357344,
+       "base_fee": 1000000000,
+       "frame_gas": [
+        23600,
+        39631
+       ],
+       "frame_state_gas": [
+        0,
+        0
+       ],
+       "ok": true
+      },
+      {
+       "block": 2,
+       "what": "check: the account holds key B at epoch 2",
+       "ok": true
+      },
+      {
+       "block": 2,
+       "what": "check: the account's nonce does not move",
+       "ok": true
+      }
+     ]
+    },
+    {
+     "label": "the call's context",
+     "ok": true,
+     "steps": [
+      {
+       "block": 1,
+       "slot": 1,
+       "what": "commit",
+       "expect": "ok",
+       "bytes": 283,
+       "got": "ok",
+       "gas": 26128,
+       "base_fee": 1000000000,
+       "frame_gas": [
+        3100,
+        100,
+        0
+       ],
+       "frame_state_gas": [
+        0,
+        0,
+        0
+       ],
+       "ok": true
+      },
+      {
+       "block": 2,
+       "slot": 2,
+       "what": "reveal of a probe",
+       "expect": "ok",
+       "bytes": 113,
+       "got": "ok",
+       "gas": 455720,
+       "base_fee": 1000000000,
+       "frame_gas": [
+        51425
+       ],
+       "frame_state_gas": [
+        391680
+       ],
+       "ok": true
+      },
+      {
+       "block": 2,
+       "what": "check: CALLER and ORIGIN are ENTRY_POINT",
+       "ok": true
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "id": "CR-02",
+   "title": "rotation with zero account ETH and a sponsor",
+   "reference": "8209 Gas Reservation; 8141 APPROVE",
+   "expected": "evaluate",
+   "passed": true,
+   "chains": [
+    {
+     "label": "",
+     "ok": true,
+     "steps": [
+      {
+       "block": 1,
+       "slot": 1,
+       "what": "commit by the sponsor",
+       "expect": "ok",
+       "bytes": 283,
+       "got": "ok",
+       "gas": 26128,
+       "base_fee": 1000000000,
+       "frame_gas": [
+        3100,
+        100,
+        0
+       ],
+       "frame_state_gas": [
+        0,
+        0,
+        0
+       ],
+       "ok": true
+      },
+      {
+       "block": 2,
+       "slot": 2,
+       "what": "reveal",
+       "expect": "ok",
+       "bytes": 7136,
+       "got": "ok",
+       "gas": 357344,
+       "base_fee": 1000000000,
+       "frame_gas": [
+        23600,
+        39631
+       ],
+       "frame_state_gas": [
+        0,
+        0
+       ],
+       "ok": true
+      },
+      {
+       "block": 2,
+       "what": "check: the account holds key B at epoch 2",
+       "ok": true
+      },
+      {
+       "block": 3,
+       "slot": 3,
+       "what": "the new key acts, another sponsor pays",
+       "expect": "ok",
+       "bytes": 7210,
+       "got": "ok",
+       "gas": 752720,
+       "base_fee": 1000000000,
+       "frame_gas": [
+        23600,
+        3100,
+        6771,
+        3000,
+        51425
+       ],
+       "frame_state_gas": [
+        0,
+        0,
+        0,
+        0,
+        391680
+       ],
+       "ok": true
+      },
+      {
+       "block": 3,
+       "what": "check: the call came from the account",
+       "ok": true
+      },
+      {
+       "block": 3,
+       "what": "check: the account never held ETH",
+       "ok": true
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "id": "CR-03",
+   "title": "valid transfer using the rotated key",
+   "reference": "8141 VERIFY, HASCLAIM",
+   "expected": "ok",
+   "passed": true,
+   "chains": [
+    {
+     "label": "",
+     "ok": true,
+     "steps": [
+      {
+       "block": 1,
+       "slot": 1,
+       "what": "commit",
+       "expect": "ok",
+       "bytes": 283,
+       "got": "ok",
+       "gas": 26128,
+       "base_fee": 1000000000,
+       "frame_gas": [
+        3100,
+        100,
+        0
+       ],
+       "frame_state_gas": [
+        0,
+        0,
+        0
+       ],
+       "ok": true
+      },
+      {
+       "block": 2,
+       "slot": 2,
+       "what": "reveal",
+       "expect": "ok",
+       "bytes": 7136,
+       "got": "ok",
+       "gas": 357344,
+       "base_fee": 1000000000,
+       "frame_gas": [
+        23600,
+        39631
+       ],
+       "frame_state_gas": [
+        0,
+        0
+       ],
+       "ok": true
+      },
+      {
+       "block": 2,
+       "slot": 2,
+       "what": "transfer by the new key, same block",
+       "expect": "ok",
+       "bytes": 6981,
+       "got": "ok",
+       "gas": 347424,
+       "base_fee": 1000000000,
+       "frame_gas": [
+        23600,
+        6771,
+        3000
+       ],
+       "frame_state_gas": [
+        0,
+        0,
+        0
+       ],
+       "ok": true
+      },
+      {
+       "block": 3,
+       "slot": 3,
+       "what": "transfer by the new key, next block",
+       "expect": "ok",
+       "bytes": 6981,
+       "got": "ok",
+       "gas": 347424,
+       "base_fee": 1000000000,
+       "frame_gas": [
+        23600,
+        6771,
+        3000
+       ],
+       "frame_state_gas": [
+        0,
+        0,
+        0
+       ],
+       "ok": true
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "id": "CR-04",
+   "title": "transfer using the retired key",
+   "reference": "8209 Block Validity; 8141 VERIFY",
+   "expected": "refused",
+   "passed": true,
+   "chains": [
+    {
+     "label": "",
+     "ok": true,
+     "steps": [
+      {
+       "block": 1,
+       "slot": 1,
+       "what": "commit",
+       "expect": "ok",
+       "bytes": 283,
+       "got": "ok",
+       "gas": 26128,
+       "base_fee": 1000000000,
+       "frame_gas": [
+        3100,
+        100,
+        0
+       ],
+       "frame_state_gas": [
+        0,
+        0,
+        0
+       ],
+       "ok": true
+      },
+      {
+       "block": 2,
+       "slot": 2,
+       "what": "reveal",
+       "expect": "ok",
+       "bytes": 7136,
+       "got": "ok",
+       "gas": 357344,
+       "base_fee": 1000000000,
+       "frame_gas": [
+        23600,
+        39631
+       ],
+       "frame_state_gas": [
+        0,
+        0
+       ],
+       "ok": true
+      },
+      {
+       "block": 2,
+       "slot": 2,
+       "what": "transfer by the retired key, same block",
+       "expect": "refused",
+       "bytes": 6981,
+       "got": "refused",
+       "layer": "account",
+       "error": "FrameTransactionExecutionError('VERIFY frame failed')",
+       "ok": true
+      },
+      {
+       "block": 3,
+       "slot": 3,
+       "what": "transfer by the retired key, next block",
+       "expect": "refused",
+       "bytes": 6981,
+       "got": "refused",
+       "layer": "account",
+       "error": "FrameTransactionExecutionError('VERIFY frame failed')",
+       "ok": true
+      }
+     ]
+    },
+    {
+     "label": "the retired key's transfer placed before the reveal",
+     "ok": true,
+     "steps": [
+      {
+       "block": 1,
+       "slot": 1,
+       "what": "commit",
+       "expect": "ok",
+       "bytes": 283,
+       "got": "ok",
+       "gas": 26128,
+       "base_fee": 1000000000,
+       "frame_gas": [
+        3100,
+        100,
+        0
+       ],
+       "frame_state_gas": [
+        0,
+        0,
+        0
+       ],
+       "ok": true
+      },
+      {
+       "block": 2,
+       "slot": 2,
+       "what": "transfer by the retired key",
+       "expect": "ok",
+       "bytes": 6981,
+       "got": "ok",
+       "gas": 347424,
+       "base_fee": 1000000000,
+       "frame_gas": [
+        23600,
+        6771,
+        3000
+       ],
+       "frame_state_gas": [
+        0,
+        0,
+        0
+       ],
+       "ok": true
+      },
+      {
+       "block": 2,
+       "slot": 2,
+       "what": "reveal",
+       "expect": "refused",
+       "bytes": 7136,
+       "got": "refused",
+       "layer": "protocol",
+       "error": "FrameTransactionExecutionError('reveal after other transactions')",
+       "ok": true
+      }
+     ]
+    },
+    {
+     "label": "limit of the protection: the retired key acts in block N-1, after the commit",
+     "ok": true,
+     "steps": [
+      {
+       "block": 1,
+       "slot": 1,
+       "what": "commit",
+       "expect": "ok",
+       "bytes": 283,
+       "got": "ok",
+       "gas": 26128,
+       "base_fee": 1000000000,
+       "frame_gas": [
+        3100,
+        100,
+        0
+       ],
+       "frame_state_gas": [
+        0,
+        0,
+        0
+       ],
+       "ok": true
+      },
+      {
+       "block": 1,
+       "slot": 1,
+       "what": "transfer by the retired key",
+       "expect": "ok",
+       "bytes": 6981,
+       "got": "ok",
+       "gas": 347424,
+       "base_fee": 1000000000,
+       "frame_gas": [
+        23600,
+        6771,
+        3000
+       ],
+       "frame_state_gas": [
+        0,
+        0,
+        0
+       ],
+       "ok": true
+      },
+      {
+       "block": 2,
+       "slot": 2,
+       "what": "reveal",
+       "expect": "ok",
+       "bytes": 7136,
+       "got": "ok",
+       "gas": 357344,
+       "base_fee": 1000000000,
+       "frame_gas": [
+        23600,
+        39631
+       ],
+       "frame_state_gas": [
+        0,
+        0
+       ],
+       "ok": true
+      },
+      {
+       "block": 2,
+       "what": "check: the account holds key B at epoch 2",
+       "ok": true
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "id": "CR-05",
+   "title": "missing required proof frame",
+   "reference": "8209 REVEAL Frame, commitment_hash",
+   "expected": "refused",
+   "passed": true,
+   "chains": [
+    {
+     "label": "an observer removes the proof frame",
+     "ok": true,
+     "steps": [
+      {
+       "block": 1,
+       "slot": 1,
+       "what": "commit",
+       "expect": "ok",
+       "bytes": 283,
+       "got": "ok",
+       "gas": 26128,
+       "base_fee": 1000000000,
+       "frame_gas": [
+        3100,
+        100,
+        0
+       ],
+       "frame_state_gas": [
+        0,
+        0,
+        0
+       ],
+       "ok": true
+      },
+      {
+       "block": 2,
+       "slot": 2,
+       "what": "copy without the proof frame",
+       "expect": "refused",
+       "bytes": 245,
+       "got": "refused",
+       "layer": "protocol",
+       "error": "FrameTransactionExecutionError('no commitment for this reveal')",
+       "ok": true
+      },
+      {
+       "block": 2,
+       "slot": 2,
+       "what": "the owner's reveal",
+       "expect": "ok",
+       "bytes": 7136,
+       "got": "ok",
+       "gas": 357344,
+       "base_fee": 1000000000,
+       "frame_gas": [
+        23600,
+        39631
+       ],
+       "frame_state_gas": [
+        0,
+        0
+       ],
+       "ok": true
+      },
+      {
+       "block": 2,
+       "what": "check: the account holds key B at epoch 2",
+       "ok": true
+      }
+     ]
+    },
+    {
+     "label": "committed without the proof frame",
+     "ok": true,
+     "steps": [
+      {
+       "block": 1,
+       "slot": 1,
+       "what": "commit",
+       "expect": "ok",
+       "bytes": 283,
+       "got": "ok",
+       "gas": 26128,
+       "base_fee": 1000000000,
+       "frame_gas": [
+        3100,
+        100,
+        0
+       ],
+       "frame_state_gas": [
+        0,
+        0,
+        0
+       ],
+       "ok": true
+      },
+      {
+       "block": 2,
+       "slot": 2,
+       "what": "reveal",
+       "expect": "reverted",
+       "bytes": 245,
+       "got": "reverted",
+       "gas": 24800,
+       "base_fee": 1000000000,
+       "frame_gas": [
+        3101
+       ],
+       "frame_state_gas": [
+        0
+       ],
+       "layer": "account",
+       "ok": true
+      },
+      {
+       "block": 2,
+       "what": "check: the account holds key A at epoch 1",
+       "ok": true
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "id": "CR-06",
+   "title": "commitment mismatch",
+   "reference": "8209 Block Validity: must match an existing unconsumed COMMIT",
+   "expected": "refused",
+   "passed": true,
+   "chains": [
+    {
+     "label": "",
+     "ok": true,
+     "steps": [
+      {
+       "block": 1,
+       "slot": 1,
+       "what": "commit",
+       "expect": "ok",
+       "bytes": 283,
+       "got": "ok",
+       "gas": 26128,
+       "base_fee": 1000000000,
+       "frame_gas": [
+        3100,
+        100,
+        0
+       ],
+       "frame_state_gas": [
+        0,
+        0,
+        0
+       ],
+       "ok": true
+      },
+      {
+       "block": 2,
+       "slot": 2,
+       "what": "another deadline",
+       "expect": "refused",
+       "bytes": 7136,
+       "got": "refused",
+       "layer": "protocol",
+       "error": "FrameTransactionExecutionError('no commitment for this reveal')",
+       "ok": true
+      },
+      {
+       "block": 2,
+       "slot": 2,
+       "what": "another new key",
+       "expect": "refused",
+       "bytes": 7136,
+       "got": "refused",
+       "layer": "protocol",
+       "error": "FrameTransactionExecutionError('no commitment for this reveal')",
+       "ok": true
+      },
+      {
+       "block": 2,
+       "slot": 2,
+       "what": "one more gas in the frame's limit",
+       "expect": "refused",
+       "bytes": 7136,
+       "got": "refused",
+       "layer": "protocol",
+       "error": "FrameTransactionExecutionError('no commitment for this reveal')",
+       "ok": true
+      },
+      {
+       "block": 2,
+       "slot": 2,
+       "what": "one more REVEAL frame",
+       "expect": "refused",
+       "bytes": 7204,
+       "got": "refused",
+       "layer": "protocol",
+       "error": "FrameTransactionExecutionError('no commitment for this reveal')",
+       "ok": true
+      },
+      {
+       "block": 2,
+       "slot": 2,
+       "what": "the owner's reveal",
+       "expect": "ok",
+       "bytes": 7136,
+       "got": "ok",
+       "gas": 357344,
+       "base_fee": 1000000000,
+       "frame_gas": [
+        23600,
+        39631
+       ],
+       "frame_state_gas": [
+        0,
+        0
+       ],
+       "ok": true
+      },
+      {
+       "block": 2,
+       "what": "check: the account holds key B at epoch 2",
+       "ok": true
+      }
+     ]
+    },
+    {
+     "label": "never committed",
+     "ok": true,
+     "steps": [
+      {
+       "block": 1,
+       "slot": 1,
+       "what": "reveal",
+       "expect": "refused",
+       "bytes": 7136,
+       "got": "refused",
+       "layer": "protocol",
+       "error": "FrameTransactionExecutionError('no commitment for this reveal')",
+       "ok": true
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "id": "CR-07",
+   "title": "missing required claim",
+   "reference": "8209 commitment_hash; 8141 HASCLAIM",
+   "expected": "refused",
+   "passed": true,
+   "chains": [
+    {
+     "label": "an observer swaps the proof frame",
+     "ok": true,
+     "steps": [
+      {
+       "block": 1,
+       "slot": 1,
+       "what": "commit",
+       "expect": "ok",
+       "bytes": 283,
+       "got": "ok",
+       "gas": 26128,
+       "base_fee": 1000000000,
+       "frame_gas": [
+        3100,
+        100,
+        0
+       ],
+       "frame_state_gas": [
+        0,
+        0,
+        0
+       ],
+       "ok": true
+      },
+      {
+       "block": 2,
+       "slot": 2,
+       "what": "a valid proof of another key's claim",
+       "expect": "refused",
+       "bytes": 7136,
+       "got": "refused",
+       "layer": "protocol",
+       "error": "FrameTransactionExecutionError('no commitment for this reveal')",
+       "ok": true
+      },
+      {
+       "block": 2,
+       "slot": 2,
+       "what": "the same claim, a corrupt proof",
+       "expect": "refused",
+       "bytes": 7136,
+       "got": "refused",
+       "layer": "protocol",
+       "error": "FrameTransactionExecutionError('proof frame claim does not hold')",
+       "ok": true
+      },
+      {
+       "block": 2,
+       "slot": 2,
+       "what": "the owner's reveal",
+       "expect": "ok",
+       "bytes": 7136,
+       "got": "ok",
+       "gas": 357344,
+       "base_fee": 1000000000,
+       "frame_gas": [
+        23600,
+        39631
+       ],
+       "frame_state_gas": [
+        0,
+        0
+       ],
+       "ok": true
+      },
+      {
+       "block": 2,
+       "what": "check: the account holds key B at epoch 2",
+       "ok": true
+      }
+     ]
+    },
+    {
+     "label": "committed with the claim of the operational key",
+     "ok": true,
+     "steps": [
+      {
+       "block": 1,
+       "slot": 1,
+       "what": "commit",
+       "expect": "ok",
+       "bytes": 283,
+       "got": "ok",
+       "gas": 26128,
+       "base_fee": 1000000000,
+       "frame_gas": [
+        3100,
+        100,
+        0
+       ],
+       "frame_state_gas": [
+        0,
+        0,
+        0
+       ],
+       "ok": true
+      },
+      {
+       "block": 2,
+       "slot": 2,
+       "what": "reveal",
+       "expect": "reverted",
+       "bytes": 7136,
+       "got": "reverted",
+       "gas": 357344,
+       "base_fee": 1000000000,
+       "frame_gas": [
+        23600,
+        3101
+       ],
+       "frame_state_gas": [
+        0,
+        0
+       ],
+       "layer": "account",
+       "ok": true
+      },
+      {
+       "block": 2,
+       "what": "check: the account holds key A at epoch 1",
+       "ok": true
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "id": "CR-08",
+   "title": "duplicate reveal",
+   "reference": "8209 Block Validity: unconsumed",
+   "expected": "refused; no text on equal hashes",
+   "passed": true,
+   "chains": [
+    {
+     "label": "",
+     "ok": true,
+     "steps": [
+      {
+       "block": 1,
+       "slot": 1,
+       "what": "commit",
+       "expect": "ok",
+       "bytes": 283,
+       "got": "ok",
+       "gas": 26128,
+       "base_fee": 1000000000,
+       "frame_gas": [
+        3100,
+        100,
+        0
+       ],
+       "frame_state_gas": [
+        0,
+        0,
+        0
+       ],
+       "ok": true
+      },
+      {
+       "block": 1,
+       "slot": 1,
+       "what": "reveal in the commit's own block",
+       "expect": "refused",
+       "bytes": 7136,
+       "got": "refused",
+       "layer": "protocol",
+       "error": "FrameTransactionExecutionError('reveal after other transactions')",
+       "ok": true
+      },
+      {
+       "block": 2,
+       "slot": 2,
+       "what": "reveal",
+       "expect": "ok",
+       "bytes": 7136,
+       "got": "ok",
+       "gas": 357344,
+       "base_fee": 1000000000,
+       "frame_gas": [
+        23600,
+        39631
+       ],
+       "frame_state_gas": [
+        0,
+        0
+       ],
+       "ok": true
+      },
+      {
+       "block": 2,
+       "slot": 2,
+       "what": "again, same block",
+       "expect": "refused",
+       "bytes": 7136,
+       "got": "refused",
+       "layer": "protocol",
+       "error": "FrameTransactionExecutionError('no commitment for this reveal')",
+       "ok": true
+      },
+      {
+       "block": 3,
+       "slot": 3,
+       "what": "again, next block",
+       "expect": "refused",
+       "bytes": 7136,
+       "got": "refused",
+       "layer": "protocol",
+       "error": "FrameTransactionExecutionError('no commitment for this reveal')",
+       "ok": true
+      },
+      {
+       "block": 3,
+       "what": "check: the account holds key B at epoch 2",
+       "ok": true
+      }
+     ]
+    },
+    {
+     "label": "two commitments to one hash, the thief's first; the reveal is sent twice",
+     "ok": true,
+     "steps": [
+      {
+       "block": 1,
+       "slot": 1,
+       "what": "the thief's commit",
+       "expect": "ok",
+       "bytes": 283,
+       "got": "ok",
+       "gas": 26128,
+       "base_fee": 1000000000,
+       "frame_gas": [
+        3100,
+        100,
+        0
+       ],
+       "frame_state_gas": [
+        0,
+        0,
+        0
+       ],
+       "ok": true
+      },
+      {
+       "block": 1,
+       "slot": 1,
+       "what": "the sponsor's commit",
+       "expect": "ok",
+       "bytes": 283,
+       "got": "ok",
+       "gas": 26128,
+       "base_fee": 1000000000,
+       "frame_gas": [
+        3100,
+        100,
+        0
+       ],
+       "frame_state_gas": [
+        0,
+        0,
+        0
+       ],
+       "ok": true
+      },
+      {
+       "block": 2,
+       "slot": 2,
+       "what": "reveal",
+       "expect": "ok",
+       "bytes": 7136,
+       "got": "ok",
+       "gas": 357344,
+       "base_fee": 1000000000,
+       "frame_gas": [
+        23600,
+        39631
+       ],
+       "frame_state_gas": [
+        0,
+        0
+       ],
+       "ok": true
+      },
+      {
+       "block": 2,
+       "slot": 2,
+       "what": "the same reveal",
+       "expect": "reverted",
+       "bytes": 7136,
+       "got": "reverted",
+       "gas": 357344,
+       "base_fee": 1000000000,
+       "frame_gas": [
+        23600,
+        3101
+       ],
+       "frame_state_gas": [
+        0,
+        0
+       ],
+       "layer": "account",
+       "ok": true
+      },
+      {
+       "block": 2,
+       "what": "check: each payer paid for one",
+       "ok": true
+      },
+      {
+       "block": 2,
+       "what": "check: the account holds key B at epoch 2",
+       "ok": true
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "id": "CR-09",
+   "title": "expired signed rotation",
+   "reference": "PqaaLeanAccount: timestamp > deadline",
+   "expected": "refused by the account",
+   "passed": true,
+   "chains": [
+    {
+     "label": "the deadline is block N-1's time",
+     "ok": true,
+     "steps": [
+      {
+       "block": 1,
+       "slot": 1,
+       "what": "commit",
+       "expect": "ok",
+       "bytes": 283,
+       "got": "ok",
+       "gas": 26128,
+       "base_fee": 1000000000,
+       "frame_gas": [
+        3100,
+        100,
+        0
+       ],
+       "frame_state_gas": [
+        0,
+        0,
+        0
+       ],
+       "ok": true
+      },
+      {
+       "block": 2,
+       "slot": 2,
+       "what": "reveal, 12 s after the deadline",
+       "expect": "reverted",
+       "bytes": 7136,
+       "got": "reverted",
+       "gas": 357344,
+       "base_fee": 1000000000,
+       "frame_gas": [
+        23600,
+        313
+       ],
+       "frame_state_gas": [
+        0,
+        0
+       ],
+       "layer": "account",
+       "ok": true
+      },
+      {
+       "block": 2,
+       "what": "check: the account holds key A at epoch 1",
+       "ok": true
+      }
+     ]
+    },
+    {
+     "label": "the deadline is block N's time",
+     "ok": true,
+     "steps": [
+      {
+       "block": 1,
+       "slot": 1,
+       "what": "commit",
+       "expect": "ok",
+       "bytes": 283,
+       "got": "ok",
+       "gas": 26128,
+       "base_fee": 1000000000,
+       "frame_gas": [
+        3100,
+        100,
+        0
+       ],
+       "frame_state_gas": [
+        0,
+        0,
+        0
+       ],
+       "ok": true
+      },
+      {
+       "block": 2,
+       "slot": 2,
+       "what": "reveal, at the deadline",
+       "expect": "ok",
+       "bytes": 7136,
+       "got": "ok",
+       "gas": 357344,
+       "base_fee": 1000000000,
+       "frame_gas": [
+        23600,
+        39631
+       ],
+       "frame_state_gas": [
+        0,
+        0
+       ],
+       "ok": true
+      },
+      {
+       "block": 2,
+       "what": "check: the account holds key B at epoch 2",
+       "ok": true
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "id": "CR-10",
+   "title": "missed reveal deadline",
+   "reference": "8209 On Non-Reveal, Inclusion Enforcement",
+   "expected": "expires, escrow burnt",
+   "passed": true,
+   "chains": [
+    {
+     "label": "",
+     "ok": true,
+     "steps": [
+      {
+       "block": 1,
+       "slot": 1,
+       "what": "commit",
+       "expect": "ok",
+       "bytes": 283,
+       "got": "ok",
+       "gas": 26128,
+       "base_fee": 1000000000,
+       "frame_gas": [
+        3100,
+        100,
+        0
+       ],
+       "frame_state_gas": [
+        0,
+        0,
+        0
+       ],
+       "ok": true
+      },
+      {
+       "block": 3,
+       "slot": 3,
+       "what": "reveal, one block late",
+       "expect": "refused",
+       "bytes": 7136,
+       "got": "refused",
+       "layer": "protocol",
+       "error": "FrameTransactionExecutionError('no commitment for this reveal')",
+       "ok": true
+      },
+      {
+       "block": 3,
+       "what": "check: the payer loses the whole escrow",
+       "ok": true,
+       "lost_wei": 1177256000000000
+      },
+      {
+       "block": 4,
+       "slot": 4,
+       "what": "the same rotation committed again",
+       "expect": "ok",
+       "bytes": 283,
+       "got": "ok",
+       "gas": 26128,
+       "base_fee": 1000000000,
+       "frame_gas": [
+        3100,
+        100,
+        0
+       ],
+       "frame_state_gas": [
+        0,
+        0,
+        0
+       ],
+       "ok": true
+      },
+      {
+       "block": 5,
+       "slot": 5,
+       "what": "its reveal",
+       "expect": "ok",
+       "bytes": 7136,
+       "got": "ok",
+       "gas": 357344,
+       "base_fee": 1000000000,
+       "frame_gas": [
+        23600,
+        39631
+       ],
+       "frame_state_gas": [
+        0,
+        0
+       ],
+       "ok": true
+      },
+      {
+       "block": 5,
+       "what": "check: the account holds key B at epoch 2",
+       "ok": true
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "id": "CR-11",
+   "title": "missed slot",
+   "reference": "8209 Missed Slots",
+   "expected": "commitment stays valid",
+   "passed": true,
+   "chains": [
+    {
+     "label": "",
+     "ok": true,
+     "steps": [
+      {
+       "block": 1,
+       "slot": 1,
+       "what": "commit",
+       "expect": "ok",
+       "bytes": 283,
+       "got": "ok",
+       "gas": 26128,
+       "base_fee": 1000000000,
+       "frame_gas": [
+        3100,
+        100,
+        0
+       ],
+       "frame_state_gas": [
+        0,
+        0,
+        0
+       ],
+       "ok": true
+      },
+      {
+       "block": 2,
+       "slot": 4,
+       "what": "reveal, three slots later, in the next block",
+       "expect": "ok",
+       "bytes": 7136,
+       "got": "ok",
+       "gas": 357344,
+       "base_fee": 1125000000,
+       "frame_gas": [
+        23600,
+        39631
+       ],
+       "frame_state_gas": [
+        0,
+        0
+       ],
+       "ok": true
+      },
+      {
+       "block": 2,
+       "what": "check: the account holds key B at epoch 2",
+       "ok": true
+      }
+     ]
+    },
+    {
+     "label": "the signed deadline falls in the missed slot",
+     "ok": true,
+     "steps": [
+      {
+       "block": 1,
+       "slot": 1,
+       "what": "commit",
+       "expect": "ok",
+       "bytes": 283,
+       "got": "ok",
+       "gas": 26128,
+       "base_fee": 1000000000,
+       "frame_gas": [
+        3100,
+        100,
+        0
+       ],
+       "frame_state_gas": [
+        0,
+        0,
+        0
+       ],
+       "ok": true
+      },
+      {
+       "block": 2,
+       "slot": 3,
+       "what": "reveal, one slot missed",
+       "expect": "reverted",
+       "bytes": 7136,
+       "got": "reverted",
+       "gas": 357344,
+       "base_fee": 1000000000,
+       "frame_gas": [
+        23600,
+        313
+       ],
+       "frame_state_gas": [
+        0,
+        0
+       ],
+       "layer": "account",
+       "ok": true
+      },
+      {
+       "block": 2,
+       "what": "check: the account holds key A at epoch 1",
+       "ok": true
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "id": "CR-12",
+   "title": "multiple commitments",
+   "reference": "8209 Block Validity, Revelation Shuffle, Consuming Multiple COMMIT Frames",
+   "expected": "evaluate",
+   "passed": true,
+   "chains": [
+    {
+     "label": "two commit frames of one payer, two reveals",
+     "ok": true,
+     "steps": [
+      {
+       "block": 1,
+       "slot": 1,
+       "what": "commit to both",
+       "expect": "ok",
+       "bytes": 346,
+       "got": "ok",
+       "gas": 30096,
+       "base_fee": 1000000000,
+       "frame_gas": [
+        3100,
+        100,
+        0,
+        0
+       ],
+       "frame_state_gas": [
+        0,
+        0,
+        0,
+        0
+       ],
+       "ok": true
+      },
+      {
+       "block": 1,
+       "what": "check: two escrows are taken",
+       "ok": true
+      },
+      {
+       "block": 2,
+       "slot": 2,
+       "what": "the second committed",
+       "expect": "ok",
+       "bytes": 113,
+       "got": "ok",
+       "gas": 455720,
+       "base_fee": 1000000000,
+       "frame_gas": [
+        51425
+       ],
+       "frame_state_gas": [
+        391680
+       ],
+       "ok": true
+      },
+      {
+       "block": 2,
+       "slot": 2,
+       "what": "the first committed",
+       "expect": "ok",
+       "bytes": 7136,
+       "got": "ok",
+       "gas": 357344,
+       "base_fee": 1000000000,
+       "frame_gas": [
+        23600,
+        39631
+       ],
+       "frame_state_gas": [
+        0,
+        0
+       ],
+       "ok": true
+      },
+      {
+       "block": 2,
+       "what": "check: the account holds key B at epoch 2",
+       "ok": true
+      }
+     ]
+    },
+    {
+     "label": "two rotations signed for one epoch, key B's reveal first",
+     "ok": true,
+     "steps": [
+      {
+       "block": 1,
+       "slot": 1,
+       "what": "commit to B",
+       "expect": "ok",
+       "bytes": 283,
+       "got": "ok",
+       "gas": 26128,
+       "base_fee": 1000000000,
+       "frame_gas": [
+        3100,
+        100,
+        0
+       ],
+       "frame_state_gas": [
+        0,
+        0,
+        0
+       ],
+       "ok": true
+      },
+      {
+       "block": 1,
+       "slot": 1,
+       "what": "commit to C",
+       "expect": "ok",
+       "bytes": 283,
+       "got": "ok",
+       "gas": 26128,
+       "base_fee": 1000000000,
+       "frame_gas": [
+        3100,
+        100,
+        0
+       ],
+       "frame_state_gas": [
+        0,
+        0,
+        0
+       ],
+       "ok": true
+      },
+      {
+       "block": 2,
+       "slot": 2,
+       "what": "first reveal",
+       "expect": "ok",
+       "bytes": 7136,
+       "got": "ok",
+       "gas": 357344,
+       "base_fee": 1000000000,
+       "frame_gas": [
+        23600,
+        39631
+       ],
+       "frame_state_gas": [
+        0,
+        0
+       ],
+       "ok": true
+      },
+      {
+       "block": 2,
+       "slot": 2,
+       "what": "second reveal",
+       "expect": "reverted",
+       "bytes": 7136,
+       "got": "reverted",
+       "gas": 357344,
+       "base_fee": 1000000000,
+       "frame_gas": [
+        23600,
+        3101
+       ],
+       "frame_state_gas": [
+        0,
+        0
+       ],
+       "layer": "account",
+       "ok": true
+      },
+      {
+       "block": 2,
+       "what": "check: the account holds key B at epoch 2",
+       "ok": true
+      }
+     ]
+    },
+    {
+     "label": "two rotations signed for one epoch, key C's reveal first",
+     "ok": true,
+     "steps": [
+      {
+       "block": 1,
+       "slot": 1,
+       "what": "commit to B",
+       "expect": "ok",
+       "bytes": 283,
+       "got": "ok",
+       "gas": 26128,
+       "base_fee": 1000000000,
+       "frame_gas": [
+        3100,
+        100,
+        0
+       ],
+       "frame_state_gas": [
+        0,
+        0,
+        0
+       ],
+       "ok": true
+      },
+      {
+       "block": 1,
+       "slot": 1,
+       "what": "commit to C",
+       "expect": "ok",
+       "bytes": 283,
+       "got": "ok",
+       "gas": 26128,
+       "base_fee": 1000000000,
+       "frame_gas": [
+        3100,
+        100,
+        0
+       ],
+       "frame_state_gas": [
+        0,
+        0,
+        0
+       ],
+       "ok": true
+      },
+      {
+       "block": 2,
+       "slot": 2,
+       "what": "first reveal",
+       "expect": "ok",
+       "bytes": 7136,
+       "got": "ok",
+       "gas": 357344,
+       "base_fee": 1000000000,
+       "frame_gas": [
+        23600,
+        39631
+       ],
+       "frame_state_gas": [
+        0,
+        0
+       ],
+       "ok": true
+      },
+      {
+       "block": 2,
+       "slot": 2,
+       "what": "second reveal",
+       "expect": "reverted",
+       "bytes": 7136,
+       "got": "reverted",
+       "gas": 357344,
+       "base_fee": 1000000000,
+       "frame_gas": [
+        23600,
+        3101
+       ],
+       "frame_state_gas": [
+        0,
+        0
+       ],
+       "layer": "account",
+       "ok": true
+      },
+      {
+       "block": 2,
+       "what": "check: the account holds key C at epoch 2",
+       "ok": true
+      }
+     ]
+    },
+    {
+     "label": "the cap: two commitments in a block of 2,000,000 gas",
+     "ok": true,
+     "steps": [
+      {
+       "block": 1,
+       "slot": 1,
+       "what": "two commits",
+       "expect": "ok",
+       "bytes": 346,
+       "got": "ok",
+       "gas": 30096,
+       "base_fee": 1000000000,
+       "frame_gas": [
+        3100,
+        100,
+        0,
+        0
+       ],
+       "frame_state_gas": [
+        0,
+        0,
+        0,
+        0
+       ],
+       "ok": true
+      },
+      {
+       "block": 1,
+       "slot": 1,
+       "what": "a third",
+       "expect": "refused",
+       "bytes": 283,
+       "got": "refused",
+       "layer": "protocol",
+       "error": "FrameTransactionExecutionError('too many commitments')",
+       "ok": true
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "id": "CR-13",
+   "title": "execution exceeds the reserved gas",
+   "reference": "8209 At Revelation Time 1; no text on what happens",
+   "expected": "evaluate",
+   "passed": true,
+   "chains": [
+    {
+     "label": "the most that can be charged: 1,000,000, then 1,000,001",
+     "ok": true,
+     "steps": [
+      {
+       "block": 0,
+       "what": "check: computed ceilings",
+       "ok": true,
+       "rotation_ceiling": 455264
+      },
+      {
+       "block": 1,
+       "slot": 1,
+       "what": "commit to both",
+       "expect": "ok",
+       "bytes": 346,
+       "got": "ok",
+       "gas": 30096,
+       "base_fee": 1000000000,
+       "frame_gas": [
+        3100,
+        100,
+        0,
+        0
+       ],
+       "frame_state_gas": [
+        0,
+        0,
+        0,
+        0
+       ],
+       "ok": true
+      },
+      {
+       "block": 2,
+       "slot": 2,
+       "what": "1,000,001",
+       "expect": "refused",
+       "bytes": 7136,
+       "got": "refused",
+       "layer": "protocol",
+       "error": "FrameTransactionExecutionError('reveal exceeds the reservation')",
+       "ok": true
+      },
+      {
+       "block": 2,
+       "slot": 2,
+       "what": "1,000,000",
+       "expect": "ok",
+       "bytes": 7136,
+       "got": "ok",
+       "gas": 357344,
+       "base_fee": 1000000000,
+       "frame_gas": [
+        23600,
+        39631
+       ],
+       "frame_state_gas": [
+        0,
+        0
+       ],
+       "ok": true
+      },
+      {
+       "block": 2,
+       "what": "check: the account holds key B at epoch 2",
+       "ok": true
+      }
+     ]
+    },
+    {
+     "label": "inside the reservation, but over the frame's own limit",
+     "ok": true,
+     "steps": [
+      {
+       "block": 1,
+       "slot": 1,
+       "what": "commit",
+       "expect": "ok",
+       "bytes": 283,
+       "got": "ok",
+       "gas": 26128,
+       "base_fee": 1000000000,
+       "frame_gas": [
+        3100,
+        100,
+        0
+       ],
+       "frame_state_gas": [
+        0,
+        0,
+        0
+       ],
+       "ok": true
+      },
+      {
+       "block": 2,
+       "slot": 2,
+       "what": "reveal",
+       "expect": "reverted",
+       "bytes": 7136,
+       "got": "reverted",
+       "gas": 357344,
+       "base_fee": 1000000000,
+       "frame_gas": [
+        23600,
+        10000
+       ],
+       "frame_state_gas": [
+        0,
+        0
+       ],
+       "layer": "execution",
+       "ok": true
+      },
+      {
+       "block": 2,
+       "slot": 2,
+       "what": "again",
+       "expect": "refused",
+       "bytes": 7136,
+       "got": "refused",
+       "layer": "protocol",
+       "error": "FrameTransactionExecutionError('no commitment for this reveal')",
+       "ok": true
+      },
+      {
+       "block": 2,
+       "what": "check: the account holds key A at epoch 1",
+       "ok": true
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "id": "CR-14",
+   "title": "successful execution and refund",
+   "reference": "8209 At Commitment Time 2-3, At Revelation Time 2-4",
+   "expected": "accounting holds",
+   "passed": true,
+   "chains": [
+    {
+     "label": "base fee 1000000000, then 1000000000 wei",
+     "ok": true,
+     "steps": [
+      {
+       "block": 1,
+       "slot": 1,
+       "what": "commit",
+       "expect": "ok",
+       "bytes": 283,
+       "got": "ok",
+       "gas": 26128,
+       "base_fee": 1000000000,
+       "frame_gas": [
+        3100,
+        100,
+        0
+       ],
+       "frame_state_gas": [
+        0,
+        0,
+        0
+       ],
+       "ok": true
+      },
+      {
+       "block": 1,
+       "what": "check: commit: gas at base fee and tip, and the escrow",
+       "ok": true,
+       "escrow_wei": 1125000000000000
+      },
+      {
+       "block": 2,
+       "slot": 2,
+       "what": "reveal",
+       "expect": "ok",
+       "bytes": 7136,
+       "got": "ok",
+       "gas": 357344,
+       "base_fee": 1000000000,
+       "frame_gas": [
+        23600,
+        39631
+       ],
+       "frame_state_gas": [
+        0,
+        0
+       ],
+       "ok": true
+      },
+      {
+       "block": 2,
+       "what": "check: refund = escrow - gas x base fee of block N",
+       "ok": true,
+       "refund_wei": 767656000000000,
+       "reveal_cost_wei": 357344000000000,
+       "sponsor_total_wei": 409600000000000
+      },
+      {
+       "block": 2,
+       "what": "check: the account holds key B at epoch 2",
+       "ok": true
+      }
+     ]
+    },
+    {
+     "label": "base fee 1000000000, then 1125000000 wei",
+     "ok": true,
+     "steps": [
+      {
+       "block": 1,
+       "slot": 1,
+       "what": "commit",
+       "expect": "ok",
+       "bytes": 283,
+       "got": "ok",
+       "gas": 26128,
+       "base_fee": 1000000000,
+       "frame_gas": [
+        3100,
+        100,
+        0
+       ],
+       "frame_state_gas": [
+        0,
+        0,
+        0
+       ],
+       "ok": true
+      },
+      {
+       "block": 1,
+       "what": "check: commit: gas at base fee and tip, and the escrow",
+       "ok": true,
+       "escrow_wei": 1125000000000000
+      },
+      {
+       "block": 2,
+       "slot": 2,
+       "what": "reveal",
+       "expect": "ok",
+       "bytes": 7136,
+       "got": "ok",
+       "gas": 357344,
+       "base_fee": 1125000000,
+       "frame_gas": [
+        23600,
+        39631
+       ],
+       "frame_state_gas": [
+        0,
+        0
+       ],
+       "ok": true
+      },
+      {
+       "block": 2,
+       "what": "check: refund = escrow - gas x base fee of block N",
+       "ok": true,
+       "refund_wei": 722988000000000,
+       "reveal_cost_wei": 402012000000000,
+       "sponsor_total_wei": 454268000000000
+      },
+      {
+       "block": 2,
+       "what": "check: the account holds key B at epoch 2",
+       "ok": true
+      }
+     ]
+    },
+    {
+     "label": "base fee 1000000000, then 875000000 wei",
+     "ok": true,
+     "steps": [
+      {
+       "block": 1,
+       "slot": 1,
+       "what": "commit",
+       "expect": "ok",
+       "bytes": 283,
+       "got": "ok",
+       "gas": 26128,
+       "base_fee": 1000000000,
+       "frame_gas": [
+        3100,
+        100,
+        0
+       ],
+       "frame_state_gas": [
+        0,
+        0,
+        0
+       ],
+       "ok": true
+      },
+      {
+       "block": 1,
+       "what": "check: commit: gas at base fee and tip, and the escrow",
+       "ok": true,
+       "escrow_wei": 1125000000000000
+      },
+      {
+       "block": 2,
+       "slot": 2,
+       "what": "reveal",
+       "expect": "ok",
+       "bytes": 7136,
+       "got": "ok",
+       "gas": 357344,
+       "base_fee": 875000000,
+       "frame_gas": [
+        23600,
+        39631
+       ],
+       "frame_state_gas": [
+        0,
+        0
+       ],
+       "ok": true
+      },
+      {
+       "block": 2,
+       "what": "check: refund = escrow - gas x base fee of block N",
+       "ok": true,
+       "refund_wei": 812324000000000,
+       "reveal_cost_wei": 312676000000000,
+       "sponsor_total_wei": 364932000000000
+      },
+      {
+       "block": 2,
+       "what": "check: the account holds key B at epoch 2",
+       "ok": true
+      }
+     ]
+    },
+    {
+     "label": "base fee 7, then 8 wei",
+     "ok": true,
+     "steps": [
+      {
+       "block": 1,
+       "slot": 1,
+       "what": "commit",
+       "expect": "ok",
+       "bytes": 283,
+       "got": "ok",
+       "gas": 26128,
+       "base_fee": 7,
+       "frame_gas": [
+        3100,
+        100,
+        0
+       ],
+       "frame_state_gas": [
+        0,
+        0,
+        0
+       ],
+       "ok": true
+      },
+      {
+       "block": 1,
+       "what": "check: commit: gas at base fee and tip, and the escrow",
+       "ok": true,
+       "escrow_wei": 8000000
+      },
+      {
+       "block": 2,
+       "slot": 2,
+       "what": "reveal",
+       "expect": "ok",
+       "bytes": 7136,
+       "got": "ok",
+       "gas": 357344,
+       "base_fee": 8,
+       "frame_gas": [
+        23600,
+        39631
+       ],
+       "frame_state_gas": [
+        0,
+        0
+       ],
+       "ok": true
+      },
+      {
+       "block": 2,
+       "what": "check: refund = escrow - gas x base fee of block N",
+       "ok": true,
+       "refund_wei": 5141248,
+       "reveal_cost_wei": 2858752,
+       "sponsor_total_wei": 26128003041648
+      },
+      {
+       "block": 2,
+       "what": "check: the account holds key B at epoch 2",
+       "ok": true
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "id": "CR-15",
+   "title": "reverted execution",
+   "reference": "8209 At Revelation Time 3-4",
+   "expected": "accounting holds",
+   "passed": true,
+   "chains": [
+    {
+     "label": "the account reverts",
+     "ok": true,
+     "steps": [
+      {
+       "block": 1,
+       "slot": 1,
+       "what": "commit",
+       "expect": "ok",
+       "bytes": 283,
+       "got": "ok",
+       "gas": 26128,
+       "base_fee": 1000000000,
+       "frame_gas": [
+        3100,
+        100,
+        0
+       ],
+       "frame_state_gas": [
+        0,
+        0,
+        0
+       ],
+       "ok": true
+      },
+      {
+       "block": 1,
+       "what": "check: commit: gas at base fee and tip, and the escrow",
+       "ok": true,
+       "escrow_wei": 1125000000000000
+      },
+      {
+       "block": 2,
+       "slot": 2,
+       "what": "reveal",
+       "expect": "reverted",
+       "bytes": 7136,
+       "got": "reverted",
+       "gas": 357344,
+       "base_fee": 1125000000,
+       "frame_gas": [
+        23600,
+        3101
+       ],
+       "frame_state_gas": [
+        0,
+        0
+       ],
+       "layer": "account",
+       "ok": true
+      },
+      {
+       "block": 2,
+       "what": "check: refund = escrow - gas x base fee of block N",
+       "ok": true,
+       "refund_wei": 722988000000000,
+       "reveal_cost_wei": 402012000000000,
+       "sponsor_total_wei": 454268000000000
+      },
+      {
+       "block": 2,
+       "what": "check: the account holds key A at epoch 1",
+       "ok": true
+      }
+     ]
+    },
+    {
+     "label": "the frame runs out of gas",
+     "ok": true,
+     "steps": [
+      {
+       "block": 1,
+       "slot": 1,
+       "what": "commit",
+       "expect": "ok",
+       "bytes": 283,
+       "got": "ok",
+       "gas": 26128,
+       "base_fee": 1000000000,
+       "frame_gas": [
+        3100,
+        100,
+        0
+       ],
+       "frame_state_gas": [
+        0,
+        0,
+        0
+       ],
+       "ok": true
+      },
+      {
+       "block": 1,
+       "what": "check: commit: gas at base fee and tip, and the escrow",
+       "ok": true,
+       "escrow_wei": 1125000000000000
+      },
+      {
+       "block": 2,
+       "slot": 2,
+       "what": "reveal",
+       "expect": "reverted",
+       "bytes": 7136,
+       "got": "reverted",
+       "gas": 357344,
+       "base_fee": 1125000000,
+       "frame_gas": [
+        23600,
+        10000
+       ],
+       "frame_state_gas": [
+        0,
+        0
+       ],
+       "layer": "execution",
+       "ok": true
+      },
+      {
+       "block": 2,
+       "what": "check: refund = escrow - gas x base fee of block N",
+       "ok": true,
+       "refund_wei": 722988000000000,
+       "reveal_cost_wei": 402012000000000,
+       "sponsor_total_wei": 454268000000000
+      },
+      {
+       "block": 2,
+       "what": "check: the account holds key A at epoch 1",
+       "ok": true
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "id": "CR-16",
+   "title": "independent commitment encoding",
+   "reference": "8209 commitment_hash; 8141 elide",
+   "expected": "identical",
+   "passed": true,
+   "chains": [
+    {
+     "label": "",
+     "ok": true,
+     "steps": [
+      {
+       "block": 0,
+       "what": "check: harness and EELS agree: rotation",
+       "ok": true
+      },
+      {
+       "block": 0,
+       "what": "check: harness and EELS agree: rotation, another sender and nonce",
+       "ok": true
+      },
+      {
+       "block": 0,
+       "what": "check: harness and EELS agree: rotation, a corrupt proof of the same length",
+       "ok": true
+      },
+      {
+       "block": 0,
+       "what": "check: harness and EELS agree: rotation, no proof frame",
+       "ok": true
+      },
+      {
+       "block": 0,
+       "what": "check: harness and EELS agree: rotation, another key's claim",
+       "ok": true
+      },
+      {
+       "block": 0,
+       "what": "check: harness and EELS agree: rotation, another deadline",
+       "ok": true
+      },
+      {
+       "block": 0,
+       "what": "check: harness and EELS agree: rotation and a signature-hash claim",
+       "ok": true
+      },
+      {
+       "block": 0,
+       "what": "check: harness and EELS agree: two REVEAL frames",
+       "ok": true
+      },
+      {
+       "block": 0,
+       "what": "check: harness and EELS agree: two REVEAL frames in a batch",
+       "ok": true
+      },
+      {
+       "block": 0,
+       "what": "check: harness and EELS agree: a call without proofs",
+       "ok": true
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "id": "EN-01",
+   "title": "the envelope: another sender, ample gas",
+   "reference": "8209 commitment_hash covers tx.frames only",
+   "expected": "evaluate",
+   "passed": true,
+   "chains": [
+    {
+     "label": "",
+     "ok": true,
+     "steps": [
+      {
+       "block": 1,
+       "slot": 1,
+       "what": "commit",
+       "expect": "ok",
+       "bytes": 283,
+       "got": "ok",
+       "gas": 26128,
+       "base_fee": 1000000000,
+       "frame_gas": [
+        3100,
+        100,
+        0
+       ],
+       "frame_state_gas": [
+        0,
+        0,
+        0
+       ],
+       "ok": true
+      },
+      {
+       "block": 2,
+       "slot": 2,
+       "what": "an observer's copy: another sender and nonce",
+       "expect": "ok",
+       "bytes": 7136,
+       "got": "ok",
+       "gas": 357344,
+       "base_fee": 1000000000,
+       "frame_gas": [
+        23600,
+        42531
+       ],
+       "frame_state_gas": [
+        0,
+        0
+       ],
+       "ok": true
+      },
+      {
+       "block": 2,
+       "slot": 2,
+       "what": "the owner's reveal",
+       "expect": "refused",
+       "bytes": 7136,
+       "got": "refused",
+       "layer": "protocol",
+       "error": "FrameTransactionExecutionError('no commitment for this reveal')",
+       "ok": true
+      },
+      {
+       "block": 2,
+       "what": "check: the account holds key B at epoch 2",
+       "ok": true
+      }
+     ]
+    },
+    {
+     "label": "code that reads the sender sees what the observer chose",
+     "ok": true,
+     "steps": [
+      {
+       "block": 1,
+       "slot": 1,
+       "what": "commit",
+       "expect": "ok",
+       "bytes": 283,
+       "got": "ok",
+       "gas": 26128,
+       "base_fee": 1000000000,
+       "frame_gas": [
+        3100,
+        100,
+        0
+       ],
+       "frame_state_gas": [
+        0,
+        0,
+        0
+       ],
+       "ok": true
+      },
+      {
+       "block": 2,
+       "slot": 2,
+       "what": "copy with another sender",
+       "expect": "ok",
+       "bytes": 113,
+       "got": "ok",
+       "gas": 455720,
+       "base_fee": 1000000000,
+       "frame_gas": [
+        51425
+       ],
+       "frame_state_gas": [
+        391680
+       ],
+       "ok": true
+      },
+      {
+       "block": 2,
+       "what": "check: TXPARAM(sender) is the observer's choice",
+       "ok": true
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "id": "EN-02",
+   "title": "the envelope: another sender, a limit fitted to the owner's",
+   "reference": "8209 commitment_hash; 8141 warm addresses",
+   "expected": "evaluate",
+   "passed": true,
+   "chains": [
+    {
+     "label": "limit fitted with the account as sender",
+     "ok": true,
+     "steps": [
+      {
+       "block": 0,
+       "what": "check: least limits",
+       "ok": true,
+       "sender_is_account": 39631,
+       "sender_is_other": 42531
+      },
+      {
+       "block": 1,
+       "slot": 1,
+       "what": "commit",
+       "expect": "ok",
+       "bytes": 283,
+       "got": "ok",
+       "gas": 26128,
+       "base_fee": 1000000000,
+       "frame_gas": [
+        3100,
+        100,
+        0
+       ],
+       "frame_state_gas": [
+        0,
+        0,
+        0
+       ],
+       "ok": true
+      },
+      {
+       "block": 2,
+       "slot": 2,
+       "what": "an observer's copy: another sender",
+       "expect": "reverted",
+       "bytes": 7136,
+       "got": "reverted",
+       "gas": 357344,
+       "base_fee": 1000000000,
+       "frame_gas": [
+        23600,
+        39631
+       ],
+       "frame_state_gas": [
+        0,
+        0
+       ],
+       "layer": "execution",
+       "ok": true
+      },
+      {
+       "block": 2,
+       "slot": 2,
+       "what": "the owner's reveal",
+       "expect": "refused",
+       "bytes": 7136,
+       "got": "refused",
+       "layer": "protocol",
+       "error": "FrameTransactionExecutionError('no commitment for this reveal')",
+       "ok": true
+      },
+      {
+       "block": 2,
+       "what": "check: the account holds key A at epoch 1",
+       "ok": true
+      }
+     ]
+    },
+    {
+     "label": "limit fitted for a cold account",
+     "ok": true,
+     "steps": [
+      {
+       "block": 1,
+       "slot": 1,
+       "what": "commit",
+       "expect": "ok",
+       "bytes": 283,
+       "got": "ok",
+       "gas": 26128,
+       "base_fee": 1000000000,
+       "frame_gas": [
+        3100,
+        100,
+        0
+       ],
+       "frame_state_gas": [
+        0,
+        0,
+        0
+       ],
+       "ok": true
+      },
+      {
+       "block": 2,
+       "slot": 2,
+       "what": "an observer's copy: another sender",
+       "expect": "ok",
+       "bytes": 7136,
+       "got": "ok",
+       "gas": 357344,
+       "base_fee": 1000000000,
+       "frame_gas": [
+        23600,
+        42531
+       ],
+       "frame_state_gas": [
+        0,
+        0
+       ],
+       "ok": true
+      },
+      {
+       "block": 2,
+       "what": "check: the account holds key B at epoch 2",
+       "ok": true
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "id": "EN-03",
+   "title": "the envelope bound by a signature-hash claim",
+   "reference": "8141: a zero msg stands for the signature hash",
+   "expected": "evaluate",
+   "passed": true,
+   "chains": [
+    {
+     "label": "limit fitted with the account as sender, and one more proof frame",
+     "ok": true,
+     "steps": [
+      {
+       "block": 1,
+       "slot": 1,
+       "what": "commit",
+       "expect": "ok",
+       "bytes": 283,
+       "got": "ok",
+       "gas": 26128,
+       "base_fee": 1000000000,
+       "frame_gas": [
+        3100,
+        100,
+        0
+       ],
+       "frame_state_gas": [
+        0,
+        0,
+        0
+       ],
+       "ok": true
+      },
+      {
+       "block": 2,
+       "slot": 2,
+       "what": "an observer's copy: another sender",
+       "expect": "refused",
+       "bytes": 7300,
+       "got": "refused",
+       "layer": "protocol",
+       "error": "FrameTransactionExecutionError('proof frame claim does not hold')",
+       "ok": true
+      },
+      {
+       "block": 2,
+       "slot": 2,
+       "what": "the owner's reveal",
+       "expect": "ok",
+       "bytes": 7300,
+       "got": "ok",
+       "gas": 366800,
+       "base_fee": 1000000000,
+       "frame_gas": [
+        23600,
+        3100,
+        39631
+       ],
+       "frame_state_gas": [
+        0,
+        0,
+        0
+       ],
+       "ok": true
+      },
+      {
+       "block": 2,
+       "what": "check: the account holds key B at epoch 2",
+       "ok": true
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "id": "EN-04",
+   "title": "a batch of REVEAL frames",
+   "reference": "8209: only the approval scope bits must be zero; 8141 atomic batch",
+   "expected": "evaluate",
+   "passed": true,
+   "chains": [
+    {
+     "label": "the rotation and a call that fails, in one batch",
+     "ok": true,
+     "steps": [
+      {
+       "block": 1,
+       "slot": 1,
+       "what": "commit",
+       "expect": "ok",
+       "bytes": 283,
+       "got": "ok",
+       "gas": 26128,
+       "base_fee": 1000000000,
+       "frame_gas": [
+        3100,
+        100,
+        0
+       ],
+       "frame_state_gas": [
+        0,
+        0,
+        0
+       ],
+       "ok": true
+      },
+      {
+       "block": 2,
+       "slot": 2,
+       "what": "reveal",
+       "expect": "reverted",
+       "bytes": 7200,
+       "got": "reverted",
+       "gas": 361440,
+       "base_fee": 1000000000,
+       "frame_gas": [
+        23600,
+        39631,
+        1000
+       ],
+       "frame_state_gas": [
+        0,
+        0,
+        0
+       ],
+       "layer": "execution",
+       "ok": true
+      },
+      {
+       "block": 2,
+       "what": "check: the account holds key A at epoch 1",
+       "ok": true
+      }
+     ]
+    },
+    {
+     "label": "the same frames, no batch",
+     "ok": true,
+     "steps": [
+      {
+       "block": 1,
+       "slot": 1,
+       "what": "commit",
+       "expect": "ok",
+       "bytes": 283,
+       "got": "ok",
+       "gas": 26128,
+       "base_fee": 1000000000,
+       "frame_gas": [
+        3100,
+        100,
+        0
+       ],
+       "frame_state_gas": [
+        0,
+        0,
+        0
+       ],
+       "ok": true
+      },
+      {
+       "block": 2,
+       "slot": 2,
+       "what": "reveal",
+       "expect": "reverted",
+       "bytes": 7200,
+       "got": "reverted",
+       "gas": 361440,
+       "base_fee": 1000000000,
+       "frame_gas": [
+        23600,
+        39631,
+        1000
+       ],
+       "frame_state_gas": [
+        0,
+        0,
+        0
+       ],
+       "layer": "execution",
+       "ok": true
+      },
+      {
+       "block": 2,
+       "what": "check: the account holds key B at epoch 2",
+       "ok": true
+      }
+     ]
+    },
+    {
+     "label": "approval bits on a REVEAL frame",
+     "ok": true,
+     "steps": [
+      {
+       "block": 1,
+       "slot": 1,
+       "what": "commit",
+       "expect": "ok",
+       "bytes": 283,
+       "got": "ok",
+       "gas": 26128,
+       "base_fee": 1000000000,
+       "frame_gas": [
+        3100,
+        100,
+        0
+       ],
+       "frame_state_gas": [
+        0,
+        0,
+        0
+       ],
+       "ok": true
+      },
+      {
+       "block": 2,
+       "slot": 2,
+       "what": "reveal",
+       "expect": "refused",
+       "bytes": 7136,
+       "got": "refused",
+       "layer": "protocol",
+       "error": "InvalidFrameError('approval scope on a reveal frame')",
+       "ok": true
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "id": "EN-05",
+   "title": "block N-1 is replaced after the reveal was broadcast",
+   "reference": "8209 Missed Slots: 'no risk once N-1 is confirmed'",
+   "expected": "evaluate",
+   "passed": true,
+   "chains": [
+    {
+     "label": "",
+     "ok": true,
+     "steps": [
+      {
+       "block": 1,
+       "slot": 1,
+       "what": "commit, in the block that is dropped",
+       "expect": "ok",
+       "bytes": 283,
+       "got": "ok",
+       "gas": 26128,
+       "base_fee": 1000000000,
+       "frame_gas": [
+        3100,
+        100,
+        0
+       ],
+       "frame_state_gas": [
+        0,
+        0,
+        0
+       ],
+       "ok": true
+      }
+     ]
+    },
+    {
+     "label": "the branch without the commit; everyone has seen the reveal",
+     "ok": true,
+     "steps": [
+      {
+       "block": 1,
+       "slot": 1,
+       "what": "the reveal",
+       "expect": "refused",
+       "bytes": 7136,
+       "got": "refused",
+       "layer": "protocol",
+       "error": "FrameTransactionExecutionError('no commitment for this reveal')",
+       "ok": true
+      },
+      {
+       "block": 1,
+       "slot": 1,
+       "what": "the thief, now warned",
+       "expect": "ok",
+       "bytes": 6981,
+       "got": "ok",
+       "gas": 347424,
+       "base_fee": 1000000000,
+       "frame_gas": [
+        23600,
+        6771,
+        3000
+       ],
+       "frame_state_gas": [
+        0,
+        0,
+        0
+       ],
+       "ok": true
+      },
+      {
+       "block": 2,
+       "slot": 2,
+       "what": "anyone sends the rotation in public, with the proof seen",
+       "expect": "ok",
+       "bytes": 7311,
+       "got": "ok",
+       "gas": 367504,
+       "base_fee": 1000000000,
+       "frame_gas": [
+        23600,
+        3100,
+        100,
+        42484
+       ],
+       "frame_state_gas": [
+        0,
+        0,
+        0,
+        0
+       ],
+       "ok": true
+      },
+      {
+       "block": 2,
+       "what": "check: the account holds key B at epoch 2",
+       "ok": true
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "id": "EN-06",
+   "title": "guessing the payload",
+   "reference": "8209 COMMIT Frame: the hash has no salt",
+   "expected": "evaluate",
+   "passed": true,
+   "chains": [
+    {
+     "label": "",
+     "ok": true,
+     "steps": [
+      {
+       "block": 0,
+       "what": "check: the new key is known: found among 3,600 deadlines",
+       "ok": true
+      },
+      {
+       "block": 0,
+       "what": "check: the new key is not known: not found with another key",
+       "ok": true
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "id": "EN-07",
+   "title": "a candidate rule: the commitment is the reveal's signature hash",
+   "reference": "not in EIP-8209: a proposal, for discussion",
+   "expected": "evaluate",
+   "passed": true,
+   "chains": [
+    {
+     "label": "EN-02's attack under the candidate rule",
+     "ok": true,
+     "steps": [
+      {
+       "block": 1,
+       "slot": 1,
+       "what": "commit",
+       "expect": "ok",
+       "bytes": 283,
+       "got": "ok",
+       "gas": 26128,
+       "base_fee": 1000000000,
+       "frame_gas": [
+        3100,
+        100,
+        0
+       ],
+       "frame_state_gas": [
+        0,
+        0,
+        0
+       ],
+       "ok": true
+      },
+      {
+       "block": 2,
+       "slot": 2,
+       "what": "another sender",
+       "expect": "refused",
+       "bytes": 7136,
+       "got": "refused",
+       "layer": "protocol",
+       "error": "FrameTransactionExecutionError('no commitment for this reveal')",
+       "ok": true
+      },
+      {
+       "block": 2,
+       "slot": 2,
+       "what": "another nonce",
+       "expect": "refused",
+       "bytes": 7136,
+       "got": "refused",
+       "layer": "protocol",
+       "error": "FrameTransactionExecutionError('no commitment for this reveal')",
+       "ok": true
+      },
+      {
+       "block": 2,
+       "slot": 2,
+       "what": "the owner's reveal",
+       "expect": "ok",
+       "bytes": 7136,
+       "got": "ok",
+       "gas": 357344,
+       "base_fee": 1000000000,
+       "frame_gas": [
+        23600,
+        39631
+       ],
+       "frame_state_gas": [
+        0,
+        0
+       ],
+       "ok": true
+      },
+      {
+       "block": 2,
+       "what": "check: the account holds key B at epoch 2",
+       "ok": true
+      },
+      {
+       "block": 2,
+       "what": "check: the commitment is the reveal's transaction hash",
+       "ok": true
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "id": "GAS",
+   "title": "gas of the parts, and the public rotation",
+   "reference": "8141 gas; 8209 gas",
+   "expected": "measured",
+   "passed": true,
+   "chains": [
+    {
+     "label": "hidden",
+     "ok": true,
+     "steps": [
+      {
+       "block": 1,
+       "slot": 1,
+       "what": "commit",
+       "expect": "ok",
+       "bytes": 283,
+       "got": "ok",
+       "gas": 26128,
+       "base_fee": 1000000000,
+       "frame_gas": [
+        3100,
+        100,
+        0
+       ],
+       "frame_state_gas": [
+        0,
+        0,
+        0
+       ],
+       "ok": true
+      },
+      {
+       "block": 2,
+       "slot": 2,
+       "what": "reveal",
+       "expect": "ok",
+       "bytes": 7136,
+       "got": "ok",
+       "gas": 357344,
+       "base_fee": 1000000000,
+       "frame_gas": [
+        23600,
+        39631
+       ],
+       "frame_state_gas": [
+        0,
+        0
+       ],
+       "ok": true
+      },
+      {
+       "block": 2,
+       "what": "check: gas of 'commit' recomputed from the frames",
+       "ok": true,
+       "settled": 26128,
+       "parts": {
+        "intrinsic": 15493,
+        "floor": 26128,
+        "frame_bytes": 237,
+        "protocol_proof_bytes": 65
+       },
+       "at_eip_intrinsic_9000": 23128
+      },
+      {
+       "block": 2,
+       "what": "check: gas of 'reveal' recomputed from the frames",
+       "ok": true,
+       "settled": 357344,
+       "parts": {
+        "intrinsic": 123774,
+        "floor": 357344,
+        "frame_bytes": 7089,
+        "protocol_proof_bytes": 6772
+       },
+       "at_eip_intrinsic_9000": 354344
+      }
+     ]
+    },
+    {
+     "label": "public, SENDER frame",
+     "ok": true,
+     "steps": [
+      {
+       "block": 1,
+       "slot": 1,
+       "what": "public rotation",
+       "expect": "ok",
+       "bytes": 7311,
+       "got": "ok",
+       "gas": 367504,
+       "base_fee": 1000000000,
+       "frame_gas": [
+        23600,
+        3100,
+        100,
+        42484
+       ],
+       "frame_state_gas": [
+        0,
+        0,
+        0,
+        0
+       ],
+       "ok": true
+      },
+      {
+       "block": 1,
+       "what": "check: the account holds key B at epoch 2",
+       "ok": true
+      },
+      {
+       "block": 1,
+       "what": "check: gas of 'public rotation' recomputed from the frames",
+       "ok": true,
+       "settled": 367504,
+       "parts": {
+        "intrinsic": 126280,
+        "floor": 367504,
+        "frame_bytes": 7264,
+        "protocol_proof_bytes": 6837
+       },
+       "at_eip_intrinsic_9000": 364504
+      }
+     ]
+    },
+    {
+     "label": "public, DEFAULT frame: the caller a reveal has, without EIP-8209",
+     "ok": true,
+     "steps": [
+      {
+       "block": 1,
+       "slot": 1,
+       "what": "public rotation from ENTRY_POINT",
+       "expect": "ok",
+       "bytes": 7311,
+       "got": "ok",
+       "gas": 367504,
+       "base_fee": 1000000000,
+       "frame_gas": [
+        23600,
+        3100,
+        100,
+        42531
+       ],
+       "frame_state_gas": [
+        0,
+        0,
+        0,
+        0
+       ],
+       "ok": true
+      },
+      {
+       "block": 1,
+       "what": "check: the account holds key B at epoch 2",
+       "ok": true
+      },
+      {
+       "block": 1,
+       "what": "check: gas of 'public rotation from ENTRY_POINT' recomputed from the frames",
+       "ok": true,
+       "settled": 367504,
+       "parts": {
+        "intrinsic": 126280,
+        "floor": 367504,
+        "frame_bytes": 7264,
+        "protocol_proof_bytes": 6837
+       },
+       "at_eip_intrinsic_9000": 364504
+      }
+     ]
+    }
+   ]
+  }
+ ]
+}

@@ -1,0 +1,53 @@
+[
+ {
+  "control": "the commitment leaves the proof frames out",
+  "must_fail": [
+   "CR-05",
+   "CR-07"
+  ],
+  "failed": [
+   "CR-05",
+   "CR-07"
+  ],
+  "ok": true
+ },
+ {
+  "control": "a commitment is not used up",
+  "must_fail": [
+   "CR-08"
+  ],
+  "failed": [
+   "CR-08",
+   "CR-13"
+  ],
+  "ok": true
+ },
+ {
+  "control": "reveals may follow other transactions",
+  "must_fail": [
+   "CR-04",
+   "CR-08"
+  ],
+  "failed": [
+   "CR-04",
+   "CR-08"
+  ],
+  "ok": true
+ },
+ {
+  "control": "commitments do not expire",
+  "must_fail": [
+   "CR-10"
+  ],
+  "failed": [
+   "CR-10"
+  ],
+  "ok": true
+ },
+ {
+  "control": "candidate rule: the commitment is the reveal's signature hash",
+  "must_fail": [],
+  "failed": [],
+  "ok": true
+ }
+]
