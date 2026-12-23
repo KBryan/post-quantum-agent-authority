@@ -1,5 +1,5 @@
 {
- "note": "Existing executions on a test network, logged afterwards to show the method. The signing key is the public test key of the core vectors, and agent 1 of the registry is a placeholder: the file says nothing about anybody's conduct.",
+ "note": "Existing executions on a test network, logged afterwards to show the method. The signing key is the public test key of the core vectors, and the registry and agent 1 are placeholders, since no registry is deployed at that address on this network: the file says nothing about anybody's conduct.",
  "attestation": {
   "agentRegistry": "eip155:84532:0x8004a169fb4a3325136eb29fa0ceb6d2e539a432",
   "agentId": 1,

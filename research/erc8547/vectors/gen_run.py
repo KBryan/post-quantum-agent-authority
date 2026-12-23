@@ -27,6 +27,6 @@ att = {"agentRegistry": REGISTRY, "agentId": 1, "day": DAY, "alg": "ML-DSA-65", 
 att["message"] = core.build_message(2, REGISTRY, 1, DAY, len(att["entries"]), hx(core.entries_root(att["entries"])), core.wallet_set_hash(att["wallets"]))
 att["signature"] = hx(ML_DSA_65.sign(sk, att["message"].encode(), deterministic=True))
 run = {"note": "Existing executions on a test network, logged afterwards to show the method. The signing key is the public test key of the core vectors, "
-               "and agent 1 of the registry is a placeholder: the file says nothing about anybody's conduct.",
+               "and the registry and agent 1 are placeholders, since no registry is deployed at that address on this network: the file says nothing about anybody's conduct.",
        "attestation": att, "coordinators": [{"address": COORDINATOR, "payloadHash": "eip712", "formats": []}]}
 (HERE.parent / "coordinations/runs/base-sepolia.json").write_text(json.dumps(run, indent=1) + "\n")

@@ -186,6 +186,7 @@ returned on 2026-12-22: the six executions are `confirmed`, and the entry that c
 
 This coordinator hashes payloads in the `eip712` form and emits no `CoordinationAccepted` for the proposer. The six payments are `unread`: its purchase
 payload is not a `payment.v1`, and no reader for it is defined here.
+
 ## Copyright
 
 Copyright and related rights waived via CC0.
