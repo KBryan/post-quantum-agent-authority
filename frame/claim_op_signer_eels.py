@@ -119,14 +119,14 @@ def main(a):
         (d / "tx.hex").write_text("0x" + t.encode().hex())
         return t
 
-    def claim_sign(name, fail=False):
+    def claim_sign(name, *how, fail=False):
         return cli(a.pqaa, "claim-sign", "--dir", d / name, "--witness", d / f"{name}-witness", "--tx", d / "tx.hex",
-                   "--state", d / "state.json", "--rules", rules.RULES, fail=fail)
+                   "--state", d / "state.json", "--rules", rules.RULES, *how, fail=fail)
 
-    def transfer(name, tree, n0, what, limit=GIVEN):
+    def transfer(name, tree, n0, what, *how, limit=GIVEN):
         state(tree)
         t = unsigned(tree, n0, limit)
-        out = claim_sign(name)
+        out = claim_sign(name, *how)
         raw = bytes.fromhex(out["raw"][2:])
         s = txid.RlpTx.decode(raw)
         f = s.frames[0]
@@ -149,8 +149,8 @@ def main(a):
         c.nonce += 1
         return out
 
-    # 1. tree A, deployed with n0 = 0, at nonce 1
-    transfer("a", ta, 0, "A transfer, window 1")
+    # 1. tree A, deployed with n0 = 0, at nonce 1: window 0 is never used, so the first signature states that it skips it
+    transfer("a", ta, 0, "A transfer, window 1", "--skip-windows", "1")
     transfer("a", ta, 0, "A transfer, window 2")
 
     # 2. the recovery signer rotates to B from the final block, at nonce 3

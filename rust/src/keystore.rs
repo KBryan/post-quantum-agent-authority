@@ -244,6 +244,14 @@ pub enum Error {
         hi: u32,
         next: u32,
     },
+    /// Signing this nonce would skip `windows` whole windows in which no leaf is used, and burn
+    /// `leaves` leaves, and the caller stated a skip of `stated` windows. Nothing was written.
+    WindowsSkipped {
+        nonce: u64,
+        windows: u32,
+        leaves: u32,
+        stated: u32,
+    },
     /// G4: a frame key whose `n0` is bound at its first signature was asked to sign without
     /// the chain's `n0` (`frame-sign --n0`), before any signature bound it.
     StartNonceUnbound,
@@ -429,6 +437,12 @@ impl fmt::Display for Error {
                 f,
                 "nonce {nonce}: every leaf of its window [{lo}, {hi}) is used (next = {next}); \
                  retransmit a signed variant or rotate"
+            ),
+            Self::WindowsSkipped { nonce, windows, leaves, stated } => write!(
+                f,
+                "signing nonce {nonce} would skip {windows} whole windows with no used leaf and \
+                 burn {leaves} leaves for good, and the skip stated is {stated}; nothing was \
+                 signed. If the nonce is right, state it: --skip-windows {windows}"
             ),
             Self::StartNonceUnbound => write!(
                 f,
@@ -1749,10 +1763,15 @@ impl KeyStore {
     /// (`reused`). Otherwise `fit` is asked for the leaf `allocate` would take, and that leaf is
     /// bound to its digest in one durable write before anything is signed. If `fit` fails,
     /// nothing is written and no leaf is used.
+    ///
+    /// A new leaf burns every free leaf before the nonce's window. If that includes whole windows
+    /// with no used leaf, `skip_windows` must be their number ([`Error::WindowsSkipped`]
+    /// otherwise, with nothing written); it is 0 for consecutive nonces.
     pub fn frame_sign_fitted<T>(
         &self,
         nonce: u64,
         n0: Option<u64>,
+        skip_windows: u32,
         mut fit: impl FnMut(u32, &dyn Fn(&Digest32) -> u32) -> Result<(Digest32, T), String>,
     ) -> Result<(u32, Vec<u8>, bool, T), Error> {
         let fp = self.require_frame("frame-sign", WindowBy::Nonce)?;
@@ -1773,6 +1792,14 @@ impl KeyStore {
             let n = st.next.max(lo);
             if n >= hi {
                 return Err(Error::NonceWindowExhausted { nonce, lo, hi, next: st.next });
+            }
+            // Every leaf from `next` on is free, so the windows from the first that starts at or
+            // after `next` up to this one are whole and unused.
+            let k = fp.keys_per_nonce;
+            let windows = (lo / k).saturating_sub(st.next.div_ceil(k));
+            if windows != skip_windows {
+                let leaves = lo.saturating_sub(st.next);
+                return Err(Error::WindowsSkipped { nonce, windows, leaves, stated: skip_windows });
             }
             let (digest, value) = fit(n, &|m| self.sk.verifier_chain_hashes(n, m))
                 .map_err(Error::TransactionRefused)?;
