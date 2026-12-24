@@ -208,7 +208,8 @@ library LmsVerifier {
             // n * mask - (sum of digits). The digit sum is a SWAR reduction: at width k, add each
             // field to its neighbour into a field of width 2k. m_k = (2^256 - 1) / (2^(2k) - 1)
             // * (2^k - 1) has the low k bits of every 2k-bit block set (k = 128 gives the low 128
-            // bits). Sums never overflow their field: the total is at most 255.
+            // bits). Sums never overflow their field: the total is at most
+            // n * mask, from 256 at w = 1 to 8160 at w = 8.
             let x := digestQ
             for { let k := w } lt(k, 256) { k := shl(1, k) } {
                 let m := mul(div(not(0), sub(shl(shl(1, k), 1), 1)), sub(shl(k, 1), 1))

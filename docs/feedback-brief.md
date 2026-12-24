@@ -30,14 +30,20 @@ deployed on Sepolia, a testnet, and is not audited (`results/2026-12-06-sepolia-
 
 ## 2. Which EIP-8141 we tested
 
-**On master (`cb3cde07`), LMS as measured here (32-byte hashes) has no remaining advantage over leanSPHINCS on price
-and public admission together** ([proof-floor-12919-report.md](proof-floor-12919-report.md) §5):
-- LMS W2 costs more than leanSPHINCS: a transfer costs 306,344 gas at H5/W2 and 316,584 at H10/W2, against
-  289,800 [TEST].
-- LMS H10/W4 is 1.10× cheaper than leanSPHINCS at its 99.99th-percentile declared limit, 262,443 gas under strategy A
-  [ARITH on TEST], but its prefix never fits `MAX_VERIFY_GAS` = 100,000 [ARITH on TEST costs].
-- The open draft #12991 (head `4e6d4ef7`) would stop contract verifiers, ours included, from propagating in the
-  public mempool, at any `MAX_VERIFY_GAS` (Appendix A).
+**On master (`3c628d52`, read 2026-12-24), LMS as measured here (32-byte hashes) has no advantage over leanSPHINCS on price
+and public admission together.** The deciding reason is now admission:
+- **Admission.** #12991, merged on 2026-12-21 as `992090a6`, lets the public mempool carry only proofs for protocol verifiers.
+  Transactions that use a contract verifier, ours included, are valid in a block but not publicly propagated, at any
+  `MAX_VERIFY_GAS` [SPEC].
+- **Price.** LMS is cheaper. #12932 (`4f04861d`) made the leanSPHINCS signature longer, and a transfer now costs 344,616 gas
+  [ARITH]. LMS costs 306,344 at H5/W2 and 316,584 at H10/W2, 11% and 8% less [ARITH on TEST]. H10/W4 is 1.31× cheaper at its
+  99.99th-percentile declared limit, 262,443 gas under strategy A [ARITH on TEST], but its prefix never fits `MAX_VERIFY_GAS` =
+  100,000 [ARITH on TEST costs].
+
+At `cb3cde07` (2026-12-19) it was the other way round for W2: leanSPHINCS cost 289,800 [TEST], less than LMS W2
+([proof-floor-12919-report.md](proof-floor-12919-report.md) §5). The LMS costs were measured there. They still apply at
+`3c628d52`: the constants and formulas that price those transactions have not changed since [SPEC]. No client was run at
+`3c628d52`.
 
 Some terms. Under strategy A the LMS key signs the canonical signature hash. Under strategy B it signs a digest
 computed by the account, which leaves out the fees and the proof frame's declared limit. The *prefix* is the declared
@@ -56,9 +62,10 @@ Each result was checked at one revision. Appendix A lists what changed between t
 | Claim accounts, strategy A: gas, negative cases (§7, question 3) | `d2bd6d42` | EELS PR #4209 with our patches for #12958 and #12966, Nethermind PR #17051 @ `a24e8a9956` (intrinsic cost still 12,000) | [TEST]; shares that fit [ARITH] |
 | LMS and leanSPHINCS costs at the 48-gas floor (§3) | `cb3cde07` | Nethermind `888e47a1` merged with PR #17051 | [TEST]; ranges [ARITH] |
 
-What we found about `MAX_VERIFY_GAS`, which is 100,000 at every revision so far. W4 never fits it [ARITH on TEST costs].
+What we found about `MAX_VERIFY_GAS`, which is 100,000 at every revision so far. W4 never fits it [ARITH on TEST costs]. These
+results are about the gas limit alone: since #12991, fitting it no longer gets a contract verifier's proof into the public mempool.
 - **Under strategy A, no LMS set fits at a fixed declared limit.** A wallet that counts chain hashes before signing
-  gets most W2 signatures in, on master's rules: 99.4–99.9% with the key in code; with the key in storage, 89.1–93.9%
+  gets most W2 signatures under the limit, at `d2bd6d42`: 99.4–99.9% with the key in code; with the key in storage, 89.1–93.9%
   (design A) or 61.0–89.1% (design D) [ARITH on TEST costs] ([phase9-measurements.md](phase9-measurements.md) §2).
 - **Under strategy B, most W2 signatures fit:** an estimated 89% at H5/W2 and 72% at H10/W2, at `2a8d5a46` [ARITH]
   (`frame/STRATEGY_B.md`, "Version 3").
@@ -79,16 +86,20 @@ That is the problem PQAA's key store exists to solve.
 On cost, proof bytes are priced as well as execution, so the comparison depends on the calldata floor. All LMS costs
 in this section are under strategy A.
 
-**On master (`cb3cde07`)**, the floor prices a protocol verifier's proof bytes at 48 gas and a contract verifier's at 64
-(#12919). A leanSPHINCS transfer costs **289,800 gas**, and a call with 68 bytes of data 294,280. We calculated both
-[ARITH: `frame/phase9_floor_12919.py`], and a Nethermind build with #12919 then charged the same [TEST]. No EELS
-revision we have runs #12919. Against the transfer:
-- LMS W2 is now dearer: 306,344 at H5/W2 and 316,584 at H10/W2 [TEST].
-- H10/W4 at the 99.99th-percentile limit is **1.10× cheaper**: 262,443 [ARITH on TEST].
-- H10/W4 with the exact limit is 1.21–1.38× cheaper: 210,041–238,903, for a wallet that counts chain hashes before
+**On master (`3c628d52`)**, the floor prices a protocol verifier's proof bytes at 48 gas and a contract verifier's at 64
+(#12919). The leanSPHINCS signature is 6,772 bytes since #12932. A leanSPHINCS transfer costs **344,616 gas**, and a call with 68
+bytes of data 349,096 [ARITH: `frame/phase9_floor_12919.py`, which computes them at `9d3f9505`; the two later changes to the EIP,
+#13001 and #12984, do not affect them]. Against the transfer:
+- LMS W2 is cheaper: 306,344 at H5/W2 and 316,584 at H10/W2, 11% and 8% less [ARITH on TEST].
+- H10/W4 at the 99.99th-percentile limit is **1.31× cheaper**: 262,443 [ARITH on TEST].
+- H10/W4 with the exact limit is 1.44–1.64× cheaper: 210,041–238,903, for a wallet that counts chain hashes before
   signing [ARITH on TEST]. This is the range of our EELS samples, over design A with the key in storage and design D
   with the key in code. Four samples on Nethermind cost 200,245–207,119 [TEST]
   (`frame/results/nethermind-proof-floor-12919/`).
+
+**At `cb3cde07`**, with the 5,646-byte signature, the leanSPHINCS transfer cost 289,800 and the call 294,280. We calculated both
+[ARITH], and a Nethermind build with #12919 then charged the same [TEST]. LMS W2 was dearer than that, and H10/W4 at the
+99.99th-percentile limit 1.10× cheaper. No EELS revision we have runs #12919.
 
 The last range is not the strategy B range for W4 in §5.5 (219k–244k). That one is at `2a8d5a46`, where the intrinsic
 cost was 12,000 and not 9,000. It also covers H5 as well as H10, and strategy B's larger `VERIFY` frame.
@@ -120,8 +131,9 @@ charges its declared limit, not the gas used (`frame/README.md`). At `dc5d5fa6` 
 H10/W4 was about 1.45× cheaper than a leanSPHINCS transfer (385,056 / 265,443) [ARITH from TEST]; against the
 `1f9cc159` floor of about 517k–521k it was about 2×.
 
-On master too, the advantage holds only where H10/W4 is admitted: its prefix (about 203k at p99.99) does not
-fit `MAX_VERIFY_GAS` = 100,000, and a leanSPHINCS prefix (27,300 in our run) does. Cost aside, statelessness
+On master, the price advantage holds only in transactions sent privately to a builder. The public mempool refuses a contract
+verifier's proof whatever its gas (§2), and H10/W4's prefix (about 203k at p99.99) would not fit `MAX_VERIFY_GAS` = 100,000 either.
+A leanSPHINCS prefix (27,300 in our run at `2a8d5a46`) fits. Cost aside, statelessness
 is the property that decides it: for an account that can use leanSPHINCS, we do not claim LMS is the better
 choice.
 
@@ -312,10 +324,17 @@ Still open, or out of scope:
   budget with no violation. That is bounded evidence, not a completed check.
 - **Not built:** two planned AP3 controls (off-by-one window, wrapping subtraction), and for
   AP4 a two-namespace configuration and a cross-allocator control.
+- **Built since, as research code:** rotation and recovery on proof frames. Two accounts let any sender submit a rotation signed by
+  the recovery key, so a drained account can recover through a sponsor. In both, that key is a leanSPHINCS key.
+  - `PqaaClaimAccountR` has an LMS operational key ([results](../frame/results/claim-account-r/README.md)), and `PqaaLeanAccount` a
+    leanSPHINCS one ([results](../frame/results/lean-account/README.md)).
+  - EELS and Nethermind PR builds each gave 111 of 111 expected results for each account, at `c1f411a6` [TEST]. go-ethereum
+    #36447's pool, which applies #12991's rules, was run with test-only variants of both, for its older claim format [TEST].
+  - Neither account is audited or independently reviewed, and their signers are for test keys only
+    ([claim-recovery-signer.md](claim-recovery-signer.md), [claim-operational-signer.md](claim-operational-signer.md),
+    [lean-recovery-signer.md](lean-recovery-signer.md)). No signer for `PqaaLeanAccount`'s own transactions is built.
+  - `PqaaClaimAccountR`'s ordinary transactions use a contract verifier, so they are not publicly propagated (§2). Its rotation is.
 - **Not done at all:**
-  - rotation and recovery on proof frames: there, the measurement accounts and the strategy B account exist,
-    with the claim-key nonce binding (§5.5, question 3), and none is reviewed. Sponsored recovery was run only
-    on test fixtures (questions 5 and 6);
   - audits;
   - a second client executing full blocks on proof frames: geth `hegota-devnet-0` was run, but its
     pool refuses every LMS set at a signed p99.99 limit (strategy A). Under strategy A only four H5/W2
@@ -347,7 +366,7 @@ fee by one wei), and only then sign, so a miss costs a hash. That applies to our
 not do it [INSP; not built] (`docs/post-204-notes.md` §6). At the 99.99th-percentile limit, the prefix (proof
 limit plus 6,000 for `VERIFY`) is 106,715–114,721 at W1 and W2 and 200,318–202,645 at W4. A wallet that
 declares a 100k prefix gets 89% of H5/W2 and 72% of H10/W2 signatures through (strategy A, `d44d2fd4`, key
-hash in storage; the design A shares on master in §2 are higher because they count `VERIFY` at its measured
+hash in storage; the design A shares in §2 are higher because they count `VERIFY` at its measured
 4,852 gas, not at 6,000); each one that does not fit costs a leaf, unless the wallet counts before signing
 (above). geth enforces the 100k: ethereum-magicians #204 (2026-12-13) reports an LMS H10/W4 proof-frame
 transaction refused by geth `hegota-devnet-0` at `eth_sendRawTransaction`, "frame validation prefix exceeds
@@ -407,8 +426,9 @@ Paths are in the PQAA repository.
    signatures but not all, and only if the wallet counts before signing (strategy A) or declares the limit
    after signing (strategy B) (§2, §5.5). Post #206 puts the case for W4 at 300k: W4 is the cheapest LMS
    setting, its sends cost about 25% less gas than a leanSPHINCS send, whose calldata floor sets its price,
-   and it never fits 100,000. Two changes since then weaken that case: #12919 cuts the leanSPHINCS floor (§3),
-   and under the open #12991 no contract verifier is publicly propagated, whatever the limit.
+   and it never fits 100,000. What decides it now is #12991, merged on 2026-12-21: no contract verifier's proof is publicly
+   propagated, whatever the limit. On price LMS is still cheaper (§3): #12919 cut the leanSPHINCS floor, and #12932's longer
+   signature took back about 60% of that cut.
 2. **Signer responsibility.** Two kinds of reuse differ here. The protocol prevents repeated
    on-chain authorisation: each nonce is consumed once, and the range check confines a leaf to
    its nonce (§4). Is it right that nothing in the protocol can prevent cryptographic reuse, a
@@ -482,11 +502,12 @@ Paths are in the PQAA repository.
    test-only account: the sponsor is the sender, so the account's nonce is not used ([results](../frame/results/sponsor-sender/README.md)).
 6. **Sponsors.** At `dc5d5fa6`, Nethermind's pool refused contract sponsors that read their
    own state, and held one pending transaction per contract paymaster (`frame/ROTATION.md`,
-   "Choosing a sponsor"). Is that the intended policy across clients? The draft #12991 would
-   answer it: no sponsor that is not the sender. Our account must be the sender, so once drained it has no
-   public way to rotate its key. An account that lets a sponsor's transaction call its rotation does:
-   go-ethereum #36447, which applies the draft, admits one [TEST] ([results](../frame/results/sponsor-sender/README.md)). We asked for an exception on #12991
-   before finding this ([phase9-upstream-feedback.md](phase9-upstream-feedback.md) §5).
+   "Choosing a sponsor"). #12991, merged on 2026-12-21, sets the policy: publicly, no sponsor that is not the sender. Our first
+   accounts must be the sender, so once drained they have no public way to rotate their key. An account that lets a sponsor's
+   transaction call its rotation does: go-ethereum #36447, which applies #12991's rules, admits one [TEST]
+   ([results](../frame/results/sponsor-sender/README.md)), and `PqaaClaimAccountR` and `PqaaLeanAccount` are built that way (§5.4).
+   We asked for an exception on #12991 before finding this ([phase9-upstream-feedback.md](phase9-upstream-feedback.md) §5). Is a
+   sponsor as sender the recovery path you expect accounts to use?
 
 ## Appendix A: EIP-8141 revisions and open PRs
 
@@ -542,8 +563,8 @@ Two more changes since then:
 **Update, 2026-12-21.** Master is `9d3f9505`. `4f04861d` (#12932) moves leanSPHINCS to lean-sphincs `27c690a`:
 a 40-byte public key and message, a **6,772-byte signature** and **23,500 gas**, with limits of 130,687 signing
 requests per standard key and 33,981,680 per automated key [SPEC]. §3's leanSPHINCS figures (5,646 bytes,
-21,200 gas, and the costs measured with them) are those of `2a8d5a46`; they have not been re-measured. Master
-also adds keyed accounts (#12975), limits public propagation to self-paying senders (#12991) and caps fees at
+21,200 gas, and the costs measured with them) are those of `2a8d5a46` unless it says otherwise. They have not been
+re-measured; §3 calculates the cost with the longer signature. Master also adds keyed accounts (#12975), limits public propagation to self-paying senders (#12991) and caps fees at
 2**128 (#12863) ([research-baseline.md](research-baseline.md) §7).
 
 **Update, 2026-12-21 (later).** EIP-8141 is at `19ca3abf`. #13001 reverts `c1574728` (#12946): `SELFDESTRUCT` is
@@ -556,22 +577,25 @@ None of our accounts can: none is created in its own transaction, and none can e
 scheduled EIP-4758 for Hegotá on 2026-12-22; EIP-8081 does not list the change yet. If it ships with EIP-8141,
 that replay closes [SPEC].
 
+EIP-8141 is at `3c628d52` on 2026-12-24, the revision §2 and §3 compare at. Since `19ca3abf` it adds only a "Forward Compatibility"
+section (#12984), which changes no rule: a list of what a later fork may change ([threat-model.md](threat-model.md) T16) [SPEC].
+
 `PqaaProofAccount` and `LmsProofVerifier` (§5.5) do not run on `17e50434` or later as written. New
 claim accounts do (§7, question 3), and were measured on EELS and Nethermind PR builds
 ([phase9-measurements.md](phase9-measurements.md)). The conclusion on `MAX_VERIFY_GAS` is unchanged: no LMS
 parameter set fits 100,000 at a fixed declared limit [ARITH on TEST costs]. §2 gives the shares for a wallet that counts
 before signing.
 
+**Merged since we first listed them as open:**
+- #12991 (`992090a6`, 2026-12-21) limits the public mempool to transactions whose sender approves execution and payment in one frame,
+  with proofs only for protocol verifiers. Two parts of this work are valid in a block but not publicly propagated: LMS checked by a
+  contract verifier, at any `MAX_VERIFY_GAS`, and a sponsored rotation with the account as sender, which is how our first drained
+  accounts recover (§7, question 6). With the sponsor as sender, a rotation is still propagated.
+- #12882 (`c1f411a6`, 2026-12-19), which began as #12867 resubmitted and was rewritten: claims stay as they were, and the transaction
+  hash no longer depends on proof bytes. It bears on transaction identity, not on question 3 (§7)
+  ([phase9-proof-replacement.md](phase9-proof-replacement.md)). #12974, a draft on the same subject, was closed without merging.
+
 **Open pull requests** that would change parts of this brief, among them:
-- #12991 (a draft, head `4e6d4ef7`, opened 2026-12-19), which limits the public mempool to transactions whose
-  sender approves execution and payment in one frame, with proofs only from protocol verifiers. Two parts of
-  this work would then be valid in a block but not publicly propagated: LMS checked by a contract verifier, at any
-  `MAX_VERIFY_GAS`, and a sponsored rotation with the account as sender, which is how our drained account
-  recovers (§7, question 6). With the sponsor as sender, a rotation would still be propagated;
-- #12882, which resubmitted #12867. It has since been rewritten (head `74a131cd`, a draft): claims
-  stay as on master, and the transaction hash no longer depends on proof bytes. It therefore no
-  longer bears on our question 3 (§7), but on transaction identity, as #12974 does
-  ([phase9-proof-replacement.md](phase9-proof-replacement.md));
 - #12845, which moves the transaction and its receipt to standard SSZ. It used SHA-256 tree hashes when we
   first read it and uses SHAKE256/320 at head `28729d6a` (2026-12-19). The signature hash becomes the EIP-6493
   SSZ signature hash of the payload, and the transaction hash covers the roots of the payload and of a

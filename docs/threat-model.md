@@ -170,9 +170,13 @@ No claim is [PROOF]. Details are in [assurance-ledger.md](assurance-ledger.md).
   (b) on-chain, `nonce = q` with a bitmap, so at most one operation per leaf ever lands
   [PAPER, TEST, MC P2]; (c) deterministic `C`, so retries after a crash are byte-identical.
   Regenerating is allowed only under the AP2 regeneration rule
-  ([authority-properties.md](authority-properties.md) §3). Today conditions 1–3 hold, condition
-  4 is partial and condition 5 is missing ([research-baseline.md](research-baseline.md) §6), so
-  (c) is not yet established.
+  ([authority-properties.md](authority-properties.md) §3). The design closes its conditions 1–5; conditions 4
+  and 5 since Phase 4, by a real-process SIGKILL test at every persistence boundary and an enforced
+  signing context [TEST] (T11). AP2 is still not met in full
+  ([assurance-ledger.md](assurance-ledger.md)): the context is in an unauthenticated `key.json`
+  (tampering only causes refusal), an unsupported context refuses the key rather than burning its
+  bound leaves, and most positive model runs are INCOMPLETE. So (c) rests on those tests and on
+  A-DET, A-NOFAULT and A-PRF.
 - *Residual*: if A-MONO fails and both signatures are still unsubmitted, the attacker can race a
   forgery for leaf `q`. Rate is bounded by the leaves reused. Recommended: hardware monotonic
   counter (TPM NV counter) as one replica.
