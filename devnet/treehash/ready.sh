@@ -11,8 +11,8 @@ set -uo pipefail
 
 HERE="$(cd "$(dirname "$0")" && pwd)"
 ROOT="$(cd "$HERE/../.." && pwd)"
-# be55bc25 = 1d62dd5e + later master merges: prose only, vectors unchanged (README)
-PINNED_HEAD=be55bc25bb200ac70ab6438b51e03df6bc8d6bbf
+# 0f923526 = 1d62dd5e + later master merges: vectors unchanged (README)
+PINNED_HEAD=0f9235260a14d8db2674234eb3d1bf5eb045360d
 COMMENT_ID=7893564092
 IMAGES=(
   ethpandaops/nimbus-eth2:8141-treehash-minimal
@@ -22,9 +22,11 @@ IMAGES=(
 # Docker Hub repositories that may publish an EL build of #12845; Nethermind's are under its own organisation
 EL_REPOS=(ethpandaops/{besu,erigon,ethrex,geth,nethermind,nimbus-eth1,reth} nethermindeth/nethermind
           ${PQAA_PROBE_REPO:+ethpandaops/$PQAA_PROBE_REPO})
-# The builds of our last devnet run (results/treehash-devnet-1-13f3c72/). Update them after each run. Digests, because
-# nimbus-eth1 is pushed again under the same tag.
-LAST_RUN="sha256:fc7345c69043 sha256:8b3dc3e88c29"
+# EL builds on GitHub's registry, as repository:tag. ethrex publishes there, not on Docker Hub
+GHCR_BUILDS=(lambdaclass/ethrex:hegota-devnet-1-treehash)
+# The builds of our last devnet run (results/treehash-devnet-1-ethrex-e95c8c5/). Update them after each run. Digests,
+# because ethrex and nimbus-eth1 are pushed again under the same tag.
+LAST_RUN="sha256:501817a7c8cd sha256:fc7345c69043 sha256:8b3dc3e88c29"
 fail=0
 ok()  { printf '  ok    %s\n' "$*"; }
 bad() { printf '  FAIL  %s\n' "$*"; fail=1; }
@@ -102,6 +104,21 @@ if tags:
         NEW*) note "NEW EL build, not run yet: $repo:${line#NEW }"; found=1 ;;
       esac
     done
+  done
+  for build in "${GHCR_BUILDS[@]}"; do
+    repo="${build%%:*}"
+    token="$(curl -fsS -m 20 "https://ghcr.io/token?scope=repository:$repo:pull" 2>/dev/null \
+             | python3 -c 'import json, sys; print(json.load(sys.stdin)["token"])' 2>/dev/null)"
+    digest="$(curl -fsSI -m 20 -H "Authorization: Bearer $token" -H 'Accept: application/vnd.oci.image.index.v1+json' \
+              -H 'Accept: application/vnd.docker.distribution.manifest.list.v2+json' \
+              "https://ghcr.io/v2/$repo/manifests/${build##*:}" 2>/dev/null \
+              | tr -d '\r' | awk 'tolower($1)=="docker-content-digest:"{print substr($2, 1, 19)}')"
+    if [ -z "$digest" ]; then note "could not read ghcr.io/$build"; unread=1; continue; fi
+    found=1
+    case " $LAST_RUN " in
+      *" $digest "*) ok "EL build already run: ghcr.io/$build $digest" ;;
+      *) note "NEW EL build, not run yet: ghcr.io/$build $digest" ;;
+    esac
   done
   [ "$found" = 1 ] || [ "$unread" = 1 ] || note "no EL build of #12845 on Docker Hub (searched 'treehash' and 'devnet-1-ssz')"
 }

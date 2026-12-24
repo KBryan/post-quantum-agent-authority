@@ -1,0 +1,35 @@
+ok  1 a selectors: unknown and old 4-byte forms, other target, DEFAULT mode ar | block 19 Nimbus/v0.4.5-204f3026
+ok  1 a selectors: 12 malformed or unproven operations revert | block 19 Nimbus/v0.4.5-204f3026
+ok  1 a set-delegate, then the delegate's code runs; ecRecover of the account  | block 19 Nimbus/v0.4.5-204f3026
+ok  1 a set-key to leanSPHINCS, vouch with the new key in the same transaction | block 19 Nimbus/v0.4.5-204f3026
+ok  1 a vouch gas on an account without code: 199 halts, 200 suffices | block 19 Nimbus/v0.4.5-204f3026
+ok  1 a VOUCH: set, other input, cleared, reverted, static, DEFAULT mode | block 19 Nimbus/v0.4.5-204f3026
+ok  1 a SELFDESTRUCT in frames: new beneficiary, DEFAULT mode to a verifier ad | block 19 Nimbus/v0.4.5-204f3026
+ok  1 a EIP-4758 in frames: create, destroy, destroy again in a later frame | block 19 Nimbus/v0.4.5-204f3026
+ok  1 a EIP-4758, type 2: SELFDESTRUCT of an old contract | block 19 Nimbus/v0.4.5-204f3026
+ok  1 a EIP-4758, type 2: created and destroyed in one transaction | block 19 Nimbus/v0.4.5-204f3026
+ok  1 a EIP-4758, type 2: SELFDESTRUCT in init code | block 19 Nimbus/v0.4.5-204f3026
+ok  1 b selectors: unknown and old 4-byte forms, other target, DEFAULT mode ar | block 19 Nimbus/v0.4.5-204f3026
+ok  1 b selectors: 12 malformed or unproven operations revert | block 19 Nimbus/v0.4.5-204f3026
+ok  1 b set-delegate, then the delegate's code runs; ecRecover of the account  | block 19 Nimbus/v0.4.5-204f3026
+ok  1 b set-key to leanSPHINCS, vouch with the new key in the same transaction | block 19 Nimbus/v0.4.5-204f3026
+ok  1 b vouch gas on an account without code: 199 halts, 200 suffices | block 19 Nimbus/v0.4.5-204f3026
+ok  1 b VOUCH: set, other input, cleared, reverted, static, DEFAULT mode | block 19 Nimbus/v0.4.5-204f3026
+ok  1 b SELFDESTRUCT in frames: new beneficiary, DEFAULT mode to a verifier ad | block 19 Nimbus/v0.4.5-204f3026
+ok  1 b EIP-4758 in frames: create, destroy, destroy again in a later frame | block 19 Nimbus/v0.4.5-204f3026
+ok  1 b EIP-4758, type 2: SELFDESTRUCT of an old contract | block 19 Nimbus/v0.4.5-204f3026
+ok  1 b EIP-4758, type 2: created and destroyed in one transaction | block 19 Nimbus/v0.4.5-204f3026
+ok  1 b EIP-4758, type 2: SELFDESTRUCT in init code | block 19 Nimbus/v0.4.5-204f3026
+ok  2 a vouch: set, other input, cleared, unrolled with its batch | block 20 Nimbus/v0.4.5-204f3026
+ok  2 a EIP-4758 in frames: the same CREATE2 address is still taken | block 20 Nimbus/v0.4.5-204f3026
+ok  2 a EIP-4758, type 2: the contract still runs, sends again | block 20 Nimbus/v0.4.5-204f3026
+ok  2 a EIP-4758, type 2: the same CREATE2 address is still taken | block 20 Nimbus/v0.4.5-204f3026
+ok  2 b vouch: set, other input, cleared, unrolled with its batch | block 20 Nimbus/v0.4.5-204f3026
+ok  2 b EIP-4758 in frames: the same CREATE2 address is still taken | block 20 Nimbus/v0.4.5-204f3026
+ok  2 b EIP-4758, type 2: the contract still runs, sends again | block 20 Nimbus/v0.4.5-204f3026
+ok  2 b EIP-4758, type 2: the same CREATE2 address is still taken | block 20 Nimbus/v0.4.5-204f3026
+ok  3 a vouch is gone in the next transaction; key replaced by secp256k1 | block 21 Nethermind v2.4.0a
+ok  3 b vouch is gone in the next transaction; key replaced by secp256k1 | block 21 Nethermind v2.4.0a
+ok  4 a vouch gas on a keyed account: 399 halts, 400 suffices | block 22 Nimbus/v0.4.5-204f3026
+ok  4 b vouch gas on a keyed account: 399 halts, 400 suffices | block 22 Nimbus/v0.4.5-204f3026
+transactions 34/34, state 36/36 at block 22
