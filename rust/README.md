@@ -65,7 +65,7 @@ pqaa frame-sign --dir D --recovery-floor F --retiring-key 0x.. --tx FILE [--witn
                                                                                   -> {recoveryFloor,retiringKey,nonce,recoveryDigest,leaf,reused,signature}
 pqaa frame-sync --dir D (--account-nonce N | --recovery-floor F) [--witness W]...  -> {next,burnt}
 pqaa frame-rotate-data --dir D [--witness W]...                                   -> {data,startNonce,n0AtFirstSignature}
-pqaa claim-sign --dir D --tx FILE --state FILE [--rules c1f411a6|1d62dd5e] [--witness W]...   (PqaaClaimAccountR)
+pqaa claim-sign --dir D --tx FILE --state FILE [--rules c1f411a6|1d62dd5e] [--skip-windows N] [--witness W]...   (PqaaClaimAccountR)
                                                                                   -> {raw,txHash,sigHash,rules,nonce,n0,window,leaf,reused,proofFrame,proofLimit}
 ```
 
@@ -250,6 +250,7 @@ neither reserved nor bound: lost to a crash, skipped by chain sync, or given up 
 | `burn_reserved()` | none | every Reserved leaf becomes Burnt |
 | `frame_sign_with_n0(n, n₀?, D)` | frame key. A given `n₀` must equal the key's (`StartNonceMismatch`); a first-signature key without one is refused until bound (`StartNonceUnbound`), and its first signature records `n₀` in the same durable write as the leaf. Then as `frame_sign` | as `frame_sign` |
 | `frame_sign(n, D)` | frame key; `n`'s window `[lo, hi)` inside the tree | a leaf of `[lo, hi)` already `Bound(D)` is signed again (no state change). Otherwise `next := max(next, lo)`, then if `next < hi`: `Bound(D)` on `next`, `next += 1`, in one durable write, then sign. Else `NonceWindowExhausted` |
+| `frame_sign_fitted(n, n₀?, s, fit)` | as `frame_sign_with_n0`, and `s` must be the number of whole windows with no used leaf that a new leaf skips (`WindowsSkipped` otherwise, nothing written) | as `frame_sign`, with the digest `fit` gives for the leaf. Used by `claim-sign`, where `s` is `--skip-windows` (default 0) |
 | `frame_sync(a)` | frame key | `next := max(next, min(K·(a − n₀), capacity))`; reserved leaves below become Burnt |
 
 ### Frame-transaction keys (EIP-8141)

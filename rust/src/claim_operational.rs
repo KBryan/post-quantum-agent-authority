@@ -78,6 +78,9 @@ pub struct OpRequest<'a> {
     pub rules: Rules,
     /// This computer's clock, Unix seconds.
     pub now: u64,
+    /// The whole windows with no used leaf that this signature may skip, exactly: 0 unless the
+    /// caller means to burn them.
+    pub skip_windows: u32,
 }
 
 #[derive(Debug)]
@@ -274,7 +277,7 @@ pub fn sign_operational(ks: &KeyStore, rq: &OpRequest) -> Result<OpSigned, Strin
         Ok((d, Fitted { tx, sig_hash, limit, need }))
     };
     let (leaf, sig, reused, fitted) =
-        ks.frame_sign_fitted(tx.nonce, Some(n0), fit).map_err(|e| match e {
+        ks.frame_sign_fitted(tx.nonce, Some(n0), rq.skip_windows, fit).map_err(|e| match e {
             Error::TransactionRefused(s) => s,
             e => e.to_string(),
         })?;

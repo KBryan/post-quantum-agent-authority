@@ -223,13 +223,24 @@ fn sign(ks: &KeyStore, tx: &ClaimTx, st: &ClaimSnapshot) -> Result<OpSigned, Str
     sign_with(ks, tx, st, Rules::C1f411a6)
 }
 
+/// [`sign`], stating a skip of `skip_windows` whole windows.
+fn sign_skipping(
+    ks: &KeyStore,
+    tx: &ClaimTx,
+    st: &ClaimSnapshot,
+    skip_windows: u32,
+) -> Result<OpSigned, String> {
+    let rules = Rules::C1f411a6;
+    sign_operational(ks, &OpRequest { tx, state: st, rules, now: NOW, skip_windows })
+}
+
 fn sign_with(
     ks: &KeyStore,
     tx: &ClaimTx,
     st: &ClaimSnapshot,
     rules: Rules,
 ) -> Result<OpSigned, String> {
-    sign_operational(ks, &OpRequest { tx, state: st, rules, now: NOW })
+    sign_operational(ks, &OpRequest { tx, state: st, rules, now: NOW, skip_windows: 0 })
 }
 
 fn next(ks: &KeyStore) -> u32 {
@@ -336,7 +347,7 @@ fn signs_fits_and_reuses() {
     let t = tree(&ks);
     let st = state(&t, 0, 3);
     let tx = signer_tx(3, 0, 10_000, &t);
-    let s = sign(&ks, &tx, &st).unwrap();
+    let s = sign_skipping(&ks, &tx, &st, 3).unwrap();
     verified(&ks, &s, Rules::C1f411a6);
     assert_eq!((s.leaf, s.window, s.n0, s.reused), (12, 3, 0, false));
     assert!(s.limit > 100_000, "a W4 proof needs far more than 10,000: {}", s.limit);
@@ -368,7 +379,7 @@ fn a_limit_above_the_need_is_kept() {
     let d = tempfile::tempdir().unwrap();
     let ks = create(d.path(), KeygenOptions::frame(LmsType::H5, OtsType::W8, 4, 0));
     let t = tree(&ks);
-    let s = sign(&ks, &signer_tx(1, 0, 2_000_000, &t), &state(&t, 0, 1)).unwrap();
+    let s = sign(&ks, &signer_tx(0, 0, 2_000_000, &t), &state(&t, 0, 0)).unwrap();
     verified(&ks, &s, Rules::C1f411a6);
     assert_eq!(s.limit, 2_000_000);
 }
@@ -376,10 +387,10 @@ fn a_limit_above_the_need_is_kept() {
 #[test]
 fn rules_1d62dd5e() {
     let d = tempfile::tempdir().unwrap();
-    let ks = create(d.path(), KeygenOptions::frame(LmsType::H5, OtsType::W4, 4, 0));
+    let ks = create(d.path(), KeygenOptions::frame(LmsType::H5, OtsType::W4, 4, 2));
     let t = tree(&ks);
-    let st = state(&t, 0, 2);
-    let tx = signer_tx(2, 0, 10_000, &t);
+    let st = state(&t, 2, 2);
+    let tx = signer_tx(2, 2, 10_000, &t);
     let e = sign_with(&ks, &tx, &st, Rules::D1d62dd5e).unwrap_err();
     assert!(e.contains("no implicit target"), "{e}");
     assert_eq!(next(&ks), 0);
@@ -481,7 +492,7 @@ fn every_refusal_uses_no_leaf() {
         assert_eq!(next(&ks), 0, "{want}: a leaf was used");
     }
     // The unchanged request signs.
-    let s = sign(&ks, &tx, &st).unwrap();
+    let s = sign_skipping(&ks, &tx, &st, 3).unwrap();
     assert_eq!((s.leaf, s.window), (12, 3));
 }
 
@@ -532,7 +543,8 @@ fn only_what_eip_8141_defines_is_signed() {
     }
     // Defined today: the most frames, and every defined flag bit and mode. One leaf each.
     for (i, x) in [frames(64), with(0, 1), with(2, 4), with(1, 2)].iter().enumerate() {
-        let s = sign(&ks, x, &st).unwrap();
+        // The first signature of the key skips windows 0 to 2.
+        let s = sign_skipping(&ks, x, &st, if i == 0 { 3 } else { 0 }).unwrap();
         assert_eq!(s.leaf, 12 + i as u32);
         verified(&ks, &s, Rules::C1f411a6);
     }
@@ -560,8 +572,15 @@ fn an_unbound_key_binds_n0_from_the_final_block() {
     pending.finalized.slot2 = word(4);
     assert!(sign(&ks, &tx, &pending).unwrap_err().contains("not bound yet"));
     assert_eq!((ks.frame_start_nonce().unwrap(), next(&ks)), (None, 0));
-    // Final: it binds n0 = 5 with its first leaf, window 1.
-    let s = sign(&ks, &tx, &st).unwrap();
+    // Final, but nonce 5's window is unused: the skip must be stated, and a refusal leaves n0
+    // unbound.
+    for wrong in [0, 2] {
+        let e = sign_skipping(&ks, &tx, &st, wrong).unwrap_err();
+        assert!(e.contains("--skip-windows 1"), "{e}");
+        assert_eq!((ks.frame_start_nonce().unwrap(), next(&ks)), (None, 0));
+    }
+    // It binds n0 = 5 with its first leaf, window 1.
+    let s = sign_skipping(&ks, &tx, &st, 1).unwrap();
     verified(&ks, &s, Rules::C1f411a6);
     assert_eq!((s.n0, s.window, s.leaf), (5, 1, 4));
     assert_eq!(ks.frame_start_nonce().unwrap(), Some(5));
@@ -599,4 +618,136 @@ fn a_height_whose_verifier_gas_was_not_measured_is_refused() {
     let e = sign(&ks, &signer_tx(1, 0, 10_000, &t), &state(&t, 0, 1)).unwrap_err();
     assert!(e.contains("only H5 and H10"), "{e}");
     assert_eq!(next(&ks), 0);
+}
+
+// ---------------------------------------------------------------------------------------------
+// Skipped windows (review of 155b1ac)
+
+/// The bytes of every file of the key and its witness.
+fn files(dir: &Path) -> std::collections::BTreeMap<std::path::PathBuf, Vec<u8>> {
+    let mut m = std::collections::BTreeMap::new();
+    for sub in ["key", "witness"] {
+        for f in std::fs::read_dir(dir.join(sub)).unwrap() {
+            let p = f.unwrap().path();
+            m.insert(p.clone(), std::fs::read(p).unwrap());
+        }
+    }
+    m
+}
+
+/// Signing a nonce whose window is ahead burns every window before it, so it is refused unless
+/// the skip is stated, whatever the state file says the account's nonce is.
+#[test]
+fn a_signature_that_skips_windows_is_refused_and_changes_nothing() {
+    for (lms_t, far) in [(LmsType::H10, 255), (LmsType::H5, 7)] {
+        let d = tempfile::tempdir().unwrap();
+        let ks = create(d.path(), KeygenOptions::frame(lms_t, OtsType::W4, 4, 0));
+        let t = tree(&ks);
+        let far_tx = signer_tx(far as u64, 0, 10_000, &t);
+        assert_eq!(next(&ks), 0);
+        let before = files(d.path());
+        // The head nonce exempts nothing: it comes from a node.
+        for head in [0, far as u64] {
+            for stated in [0, 1, far - 1, far + 1, u32::MAX] {
+                let e = sign_skipping(&ks, &far_tx, &state(&t, 0, head), stated).unwrap_err();
+                for part in [
+                    format!("{far} whole windows"),
+                    format!("{} leaves", 4 * far),
+                    format!("--skip-windows {far}"),
+                ] {
+                    assert!(e.contains(&part), "{part}: {e}");
+                }
+                assert!(files(d.path()) == before, "a refusal wrote to the key store");
+            }
+        }
+        // Nonce 0 still signs, with its first leaf. The rest of its window is not a whole window:
+        // the skip to the last nonce is one window less, and burns three leaves more.
+        let st = state(&t, 0, 0);
+        assert_eq!(sign(&ks, &signer_tx(0, 0, 10_000, &t), &st).unwrap().leaf, 0);
+        let e = sign(&ks, &far_tx, &st).unwrap_err();
+        assert!(e.contains(&format!("{} whole windows", far - 1)), "{e}");
+        assert!(e.contains(&format!("{} leaves", 4 * far - 1)), "{e}");
+        // Stated, it signs.
+        let s = sign_skipping(&ks, &far_tx, &st, far - 1).unwrap();
+        verified(&ks, &s, Rules::C1f411a6);
+        assert_eq!((s.leaf, s.reused, next(&ks)), (4 * far, false, 4 * far + 1));
+    }
+}
+
+/// Consecutive nonces, several of them pending, need no skip, and stating one is refused. A
+/// digest already bound signs again whatever skip is stated, and uses no leaf.
+#[test]
+fn consecutive_nonces_and_signing_again_need_no_skip() {
+    let d = tempfile::tempdir().unwrap();
+    let ks = create(d.path(), KeygenOptions::frame(LmsType::H5, OtsType::W4, 4, 2));
+    let t = tree(&ks);
+    let st = state(&t, 2, 2); // the account stays at nonce 2: all later ones are pending
+    let mut signed = vec![];
+    for n in 2..6 {
+        let tx = signer_tx(n, 2, 10_000, &t);
+        assert!(sign_skipping(&ks, &tx, &st, 1).unwrap_err().contains("skip 0 whole windows"));
+        let s = sign(&ks, &tx, &st).unwrap();
+        assert_eq!(s.leaf, 4 * (n - 2) as u32);
+        // A window used in full, or in part, is not skipped by the next nonce.
+        for fee in 0..n - 2 {
+            let mut v = tx.clone();
+            v.max_priority_fee = word(fee);
+            sign(&ks, &v, &st).unwrap();
+        }
+        signed.push((tx, s));
+    }
+    // Two nonces ahead skips one window. Refused, then stated, then asked again both ways.
+    let ahead = signer_tx(7, 2, 10_000, &t);
+    assert!(sign(&ks, &ahead, &st).unwrap_err().contains("--skip-windows 1"));
+    let s = sign_skipping(&ks, &ahead, &st, 1).unwrap();
+    assert_eq!(s.leaf, 20);
+    signed.push((ahead, s));
+    let before = files(d.path());
+    for (tx, s) in &signed {
+        for stated in [0, 1, 9] {
+            let again = sign_skipping(&ks, tx, &st, stated).unwrap();
+            assert_eq!((again.reused, again.tx.encode()), (true, s.tx.encode()));
+        }
+    }
+    assert!(files(d.path()) == before, "signing again wrote to the key store");
+}
+
+/// The option through the CLI: the refusal names it, and the command it gives signs.
+#[test]
+fn cli_skip_windows() {
+    let d = tempfile::tempdir().unwrap();
+    let ks = create(d.path(), KeygenOptions::frame(LmsType::H5, OtsType::W4, 4, 0));
+    let t = tree(&ks);
+    let now = std::time::SystemTime::now().duration_since(std::time::UNIX_EPOCH).unwrap().as_secs();
+    let mut st = state(&t, 0, 5);
+    (st.head.timestamp, st.finalized.timestamp) = (now - 12, now - 900);
+    let path = |n: &str| d.path().join(n).to_str().unwrap().to_string();
+    std::fs::write(path("state.json"), serde_json::to_string(&st).unwrap()).unwrap();
+    let raw = hex::encode(signer_tx(5, 0, 10_000, &t).encode());
+    std::fs::write(path("tx.hex"), format!("0x{raw}")).unwrap();
+    drop(ks);
+    let run = |extra: &[&str]| {
+        let (dir, tx, state) = (path("key"), path("tx.hex"), path("state.json"));
+        let args = ["claim-sign", "--dir", &dir, "--tx", &tx, "--state", &state];
+        std::process::Command::new(env!("CARGO_BIN_EXE_pqaa"))
+            .args(args)
+            .args(extra)
+            .output()
+            .unwrap()
+    };
+    for extra in [&[][..], &["--skip-windows", "4"], &["--skip-windows", "x"]] {
+        let o = run(extra);
+        assert!(!o.status.success() && o.stdout.is_empty(), "{extra:?}: {o:?}");
+    }
+    let o = run(&[]);
+    let err = String::from_utf8(o.stderr).unwrap();
+    for part in ["5 whole windows", "20 leaves", "--skip-windows 5"] {
+        assert!(err.contains(part), "{part}: {err}");
+    }
+    for reused in [false, true] {
+        let o = run(&["--skip-windows", "5"]);
+        assert!(o.status.success(), "{o:?}");
+        let v: Value = serde_json::from_slice(&o.stdout).unwrap();
+        assert_eq!((&v["leaf"], &v["reused"]), (&Value::from(20), &Value::from(reused)));
+    }
 }

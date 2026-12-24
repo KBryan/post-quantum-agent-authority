@@ -68,13 +68,16 @@ usage:
   pqaa frame-sync --dir D (--account-nonce N | --recovery-floor F) [--witness W]...
                   [--repair-missing-replica R]...
   pqaa frame-rotate-data --dir D [--witness W]...   (the rotate() call installing key D)
-  pqaa claim-sign --dir D --tx FILE --state FILE [--rules c1f411a6|1d62dd5e] [--witness W]...
+  pqaa claim-sign --dir D --tx FILE --state FILE [--rules c1f411a6|1d62dd5e]
+                  [--skip-windows N] [--witness W]...
                   (PqaaClaimAccountR's operational key, keygen --frame-k 4, H5 or H10: FILE
                    holds the raw transaction, 0x06..., its LMS proof frame's proof empty;
                    --state is frame/claim_state.py's output for this key. Checks the
                    transaction against the state, raises the proof frame's gas limit to what
                    the leaf's signature needs, and prints the signed transaction. A key made
                    with --frame-n0-at-first-signature binds n0 from the state's final block.
+                   A nonce that skips whole windows with no used leaf burns them, and is refused
+                   unless --skip-windows gives their exact number.
                    docs/claim-operational-signer.md)
   (--repair-missing-replica R: rewrite replica R from the others if it has no state file,
    e.g. a new witness. A recorded replica is repaired only if a recorded witness that was
@@ -727,9 +730,14 @@ fn run(argv: &[String]) -> Result<Value, Fail> {
 fn claim_sign(rest: &[String]) -> Result<Value, Fail> {
     use pqaa_signer::claim_operational::{sign_operational, OpRequest};
     use pqaa_signer::claim_tx::{ClaimTx, Rules};
-    let a = Args::parse(rest, &["dir", "witness", "tx", "state", "rules", "insecure-no-witness"])?;
+    let a = Args::parse(
+        rest,
+        &["dir", "witness", "tx", "state", "rules", "skip-windows", "insecure-no-witness"],
+    )?;
     let rules = Rules::parse(a.get("rules").unwrap_or("c1f411a6"))
         .ok_or_else(|| usage("--rules must be c1f411a6 or 1d62dd5e"))?;
+    let skip_windows =
+        if a.get("skip-windows").is_some() { a.uint("skip-windows", 32)? as u32 } else { 0 };
     let path = a.req("tx")?;
     let text = std::fs::read_to_string(path).map_err(|e| Fail::Run(format!("--tx {path}: {e}")))?;
     let text = text.trim();
@@ -743,7 +751,7 @@ fn claim_sign(rest: &[String]) -> Result<Value, Fail> {
         .map_err(|e| Fail::Run(e.to_string()))?
         .as_secs();
     let ks = open(&a)?;
-    let s = sign_operational(&ks, &OpRequest { tx: &tx, state: &state, rules, now })
+    let s = sign_operational(&ks, &OpRequest { tx: &tx, state: &state, rules, now, skip_windows })
         .map_err(Fail::Run)?;
     pause_point("generated");
     Ok(with_warnings(
