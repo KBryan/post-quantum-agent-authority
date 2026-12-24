@@ -897,6 +897,30 @@ fn allocate(
     Ok((n, false))
 }
 
+/// The leaf a new signature for `nonce` takes in its window `[lo, hi)` of `k` leaves. It burns
+/// every free leaf before the window. If those include whole windows with no used leaf,
+/// `stated` must be their number, whatever nonce the chain is said to be at.
+fn window_leaf(
+    st: &State,
+    k: u32,
+    nonce: u64,
+    (lo, hi): (u32, u32),
+    stated: u32,
+) -> Result<u32, Error> {
+    let n = st.next.max(lo);
+    if n >= hi {
+        return Err(Error::NonceWindowExhausted { nonce, lo, hi, next: st.next });
+    }
+    // Every leaf from `next` on is free, so the windows from the first that starts at or after
+    // `next` up to this one are whole and unused.
+    let windows = (lo / k).saturating_sub(st.next.div_ceil(k));
+    if windows != stated {
+        let leaves = lo.saturating_sub(st.next);
+        return Err(Error::WindowsSkipped { nonce, windows, leaves, stated });
+    }
+    Ok(n)
+}
+
 /// The key's `n0` if it is known: from `key.json`, or bound by a first signature (G4).
 fn effective_n0_if_bound(fp: &FrameParams, st: &State) -> Option<u64> {
     if fp.n0_at_first_signature {
@@ -1726,9 +1750,10 @@ impl KeyStore {
     /// again: the signature is the same bytes (signing is deterministic), so a retry or a
     /// retransmission costs no leaf. Otherwise `next` is raised to the window start (leaves
     /// skipped become burnt) and `next` is bound to `digest` in one durable write, before the
-    /// signature is produced. Returns `(leaf, signature, reused)`.
+    /// signature is produced. Returns `(leaf, signature, reused)`. A nonce that would skip whole
+    /// windows with no used leaf is refused: [`KeyStore::frame_sign_with_n0`] can state the skip.
     pub fn frame_sign(&self, nonce: u64, digest: &Digest32) -> Result<(u32, Vec<u8>, bool), Error> {
-        self.frame_sign_with_n0(nonce, None, digest)
+        self.frame_sign_with_n0(nonce, None, 0, digest)
     }
 
     /// [`KeyStore::frame_sign`] given the chain's `n0` (storage slot 2 of the account), G4.
@@ -1736,10 +1761,15 @@ impl KeyStore {
     /// that binds `n0` at its first signature ([`FrameParams::n0_at_first_signature`]) binds
     /// it to `n0` in the same durable write as that signature's leaf, and refuses any other
     /// value after that; without an `n0` it refuses until bound ([`Error::StartNonceUnbound`]).
+    ///
+    /// A new leaf burns every free leaf before the nonce's window. If that includes whole windows
+    /// with no used leaf, `skip_windows` must be their number ([`Error::WindowsSkipped`]
+    /// otherwise, with nothing written); it is 0 for consecutive nonces.
     pub fn frame_sign_with_n0(
         &self,
         nonce: u64,
         n0: Option<u64>,
+        skip_windows: u32,
         digest: &Digest32,
     ) -> Result<(u32, Vec<u8>, bool), Error> {
         let fp = self.require_frame("frame-sign", WindowBy::Nonce)?;
@@ -1748,6 +1778,9 @@ impl KeyStore {
             let eff = effective_n0(&fp, st, n0, true)?;
             let fp = fp.with_start_nonce(eff);
             let (lo, hi) = fp.window(nonce, capacity).ok_or(Error::NonceOutOfRange { nonce })?;
+            if !st.bound.range(lo..hi).any(|(_, d)| d == digest) {
+                window_leaf(st, fp.keys_per_nonce, nonce, (lo, hi), skip_windows)?;
+            }
             allocate(st, lo, hi, digest, |next| Error::NonceWindowExhausted { nonce, lo, hi, next })
         })?;
         Ok((leaf, self.sign(leaf, digest)?, reused))
@@ -1763,10 +1796,6 @@ impl KeyStore {
     /// (`reused`). Otherwise `fit` is asked for the leaf `allocate` would take, and that leaf is
     /// bound to its digest in one durable write before anything is signed. If `fit` fails,
     /// nothing is written and no leaf is used.
-    ///
-    /// A new leaf burns every free leaf before the nonce's window. If that includes whole windows
-    /// with no used leaf, `skip_windows` must be their number ([`Error::WindowsSkipped`]
-    /// otherwise, with nothing written); it is 0 for consecutive nonces.
     pub fn frame_sign_fitted<T>(
         &self,
         nonce: u64,
@@ -1789,18 +1818,7 @@ impl KeyStore {
                     return Ok((n, d, true, value));
                 }
             }
-            let n = st.next.max(lo);
-            if n >= hi {
-                return Err(Error::NonceWindowExhausted { nonce, lo, hi, next: st.next });
-            }
-            // Every leaf from `next` on is free, so the windows from the first that starts at or
-            // after `next` up to this one are whole and unused.
-            let k = fp.keys_per_nonce;
-            let windows = (lo / k).saturating_sub(st.next.div_ceil(k));
-            if windows != skip_windows {
-                let leaves = lo.saturating_sub(st.next);
-                return Err(Error::WindowsSkipped { nonce, windows, leaves, stated: skip_windows });
-            }
+            let n = window_leaf(st, fp.keys_per_nonce, nonce, (lo, hi), skip_windows)?;
             let (digest, value) = fit(n, &|m| self.sk.verifier_chain_hashes(n, m))
                 .map_err(Error::TransactionRefused)?;
             let got = allocate(st, lo, hi, &digest, |next| Error::NonceWindowExhausted {

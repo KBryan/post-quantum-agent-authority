@@ -561,7 +561,7 @@ def rust_signer(node: ne.Node, spec: dict) -> bool:
     # Every rotation below retires T0 (slot 0 on each branch): Drec names it (G5 option 3).
     rec = ("--recovery-floor", 0, "--retiring-key", "0x" + _word0(k["T0"]).to_bytes(32, "big").hex())
     # Branch A: T0 nonce 1, rotation T0 -> T1 at nonce 2 (R leaf 0), T1 nonce 3.
-    t_a1, _ = sign("T0", 1, op_frames())
+    t_a1, _ = sign("T0", 1, op_frames(), extra=("--skip-windows", 1))  # window 0 is never used
     a1 = block("A1: T0 nonce 1 (pqaa leaf 4)", g, [t_a1])
     t_rot, o_rot = sign("R", 2, rot_frames("T1"), extra=rec)
     a2 = block("A2: rotation to T1 at nonce 2 (pqaa recovery leaf 0)", a1.hash, [t_rot])
