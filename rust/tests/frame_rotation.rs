@@ -91,7 +91,7 @@ fn one_purpose_per_key() {
     let dir = tempfile::tempdir().unwrap();
     let rk = create(dir.path(), &recovery_opts()).unwrap();
     assert!(matches!(rk.frame_sign(0, &dg(0)), Err(Error::WrongPurpose(_))));
-    assert!(matches!(rk.frame_sync(1), Err(Error::WrongPurpose(_))));
+    assert!(matches!(rk.frame_sync(1, 0), Err(Error::WrongPurpose(_))));
     assert!(matches!(rk.reserve(), Err(Error::WrongPurpose(_))));
     assert!(matches!(rk.sync_with_chain(1), Err(Error::WrongPurpose(_))));
     let dir2 = tempfile::tempdir().unwrap();

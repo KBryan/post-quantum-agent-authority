@@ -99,15 +99,15 @@ fn sync_burns_dead_windows_only() {
     let dir = tempfile::tempdir().unwrap();
     let ks = create(dir.path(), &frame_opts(4, 0)).unwrap();
     ks.frame_sign(0, &dg(0)).unwrap();
-    assert_eq!(ks.frame_sync(3).unwrap(), 11); // leaves 1..12 burnt
+    assert_eq!(ks.frame_sync(3, 2).unwrap(), 11); // leaves 1..12 burnt
     assert_eq!(ks.status().unwrap().next, 12);
     assert!(matches!(ks.frame_sign(2, &dg(1)), Err(Error::NonceWindowExhausted { .. })));
     assert_eq!(ks.frame_sign(3, &dg(1)).unwrap().0, 12);
     // syncing to an older nonce changes nothing
-    assert_eq!(ks.frame_sync(1).unwrap(), 0);
+    assert_eq!(ks.frame_sync(1, 0).unwrap(), 0);
     assert_eq!(ks.status().unwrap().next, 13);
     // syncing past the tree caps at the capacity
-    ks.frame_sync(1 << 40).unwrap();
+    ks.frame_sync(1 << 40, 4).unwrap();
     assert_eq!(ks.status().unwrap().next, 32);
     assert!(matches!(ks.frame_sign(8, &dg(2)), Err(Error::NonceOutOfRange { nonce: 8 })));
 }
@@ -138,7 +138,7 @@ fn one_purpose_per_key() {
     o.seed = Some(([5; 32], [6; 16]));
     let ek = create(dir2.path(), &o).unwrap();
     assert!(matches!(ek.frame_sign(0, &dg(0)), Err(Error::WrongPurpose(_))));
-    assert!(matches!(ek.frame_sync(1), Err(Error::WrongPurpose(_))));
+    assert!(matches!(ek.frame_sync(1, 0), Err(Error::WrongPurpose(_))));
     // keygen refuses a rotation reserve on a frame key, and K = 0 / K beyond the tree
     let mut bad = frame_opts(4, 0);
     bad.reserved_tail = 1;
@@ -327,7 +327,10 @@ fn step(ks: &KeyStore, fs: &SimFs, m: &mut Model, s: Step) -> bool {
                 false
             }
         },
-        Sync(n) => match ks.frame_sync(n) {
+        Sync(n) => match ks.frame_sync(n, 0).or_else(|e| match e {
+            Error::WindowsSkipped { windows, .. } => ks.frame_sync(n, windows),
+            e => Err(e),
+        }) {
             Ok(_) => {
                 m.acked_next = m.acked_next.max(4 * n as u32);
                 true

@@ -557,7 +557,7 @@ asks the signer for, and has EELS execute the result. The rows in
 | nonce 2 | 8 | included |
 | a reorg back to nonce 1: a new variant | none | refused by the signer (`next = 9`) |
 | a reorg back to nonce 1: retransmit variant 0 | 4 (`reused`) | included |
-| `frame-sync --account-nonce 5` | `next = 20`, 11 burnt | |
+| `frame-sync --account-nonce 5 --skip-windows 2` | `next = 20`, 11 burnt | |
 | nonce 3 after the sync | none | refused by the signer |
 | nonce 5 | 20 | included |
 | strategy B key: nonce 1, four fee variants (cap … cap − 3·10¹⁵) | 4, `reused` ×3, identical bytes | each included |

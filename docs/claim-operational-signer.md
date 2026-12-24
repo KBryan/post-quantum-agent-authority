@@ -136,8 +136,7 @@ It cannot make the signer burn unused windows unasked: the number of windows ski
 file, and must be stated (§2, "Skipped windows"). For a key whose `n0` is not bound yet it does depend on the file's `n0`. Check the
 nonce with another source before stating a skip: the option then burns what it says.
 
-`pqaa frame-sign` accepts the same key and has the same guard. `pqaa frame-sync` accepts it too, and has none: it burns every leaf
-before the nonce it is given.
+`pqaa frame-sign` and `pqaa frame-sync` accept the same key and have the same guard.
 
 It cannot make the key sign two digests with one leaf: the key store refuses that whatever the state says. Ask a node you run. The
 key store and this computer's clock are trusted as for `pqaa frame-sign`.

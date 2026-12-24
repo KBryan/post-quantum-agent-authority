@@ -244,8 +244,9 @@ pub enum Error {
         hi: u32,
         next: u32,
     },
-    /// Signing this nonce would skip `windows` whole windows in which no leaf is used, and burn
-    /// `leaves` leaves, and the caller stated a skip of `stated` windows. Nothing was written.
+    /// Signing this nonce, or syncing to it, would skip `windows` whole windows in which no leaf
+    /// is used, and burn `leaves` leaves, and the caller stated a skip of `stated` windows.
+    /// Nothing was written.
     WindowsSkipped {
         nonce: u64,
         windows: u32,
@@ -440,9 +441,9 @@ impl fmt::Display for Error {
             ),
             Self::WindowsSkipped { nonce, windows, leaves, stated } => write!(
                 f,
-                "signing nonce {nonce} would skip {windows} whole windows with no used leaf and \
+                "going to nonce {nonce} would skip {windows} whole windows with no used leaf and \
                  burn {leaves} leaves for good, and the skip stated is {stated}; nothing was \
-                 signed. If the nonce is right, state it: --skip-windows {windows}"
+                 written. If the nonce is right, state it: --skip-windows {windows}"
             ),
             Self::StartNonceUnbound => write!(
                 f,
@@ -897,9 +898,22 @@ fn allocate(
     Ok((n, false))
 }
 
-/// The leaf a new signature for `nonce` takes in its window `[lo, hi)` of `k` leaves. It burns
-/// every free leaf before the window. If those include whole windows with no used leaf,
-/// `stated` must be their number, whatever nonce the chain is said to be at.
+/// Moving `next` to `lo`, where the window of `nonce` starts, burns every free leaf before it. If
+/// those include whole windows of `k` leaves with no used leaf, `stated` must be their number,
+/// whatever nonce the chain is said to be at.
+fn check_skip(st: &State, k: u32, nonce: u64, lo: u32, stated: u32) -> Result<(), Error> {
+    // Every leaf from `next` on is free, so the windows from the first that starts at or after
+    // `next` up to `lo` are whole and unused.
+    let windows = (lo / k).saturating_sub(st.next.div_ceil(k));
+    if windows != stated {
+        let leaves = lo.saturating_sub(st.next);
+        return Err(Error::WindowsSkipped { nonce, windows, leaves, stated });
+    }
+    Ok(())
+}
+
+/// The leaf a new signature for `nonce` takes in its window `[lo, hi)` of `k` leaves, if `stated`
+/// is the number of windows it skips ([`check_skip`]).
 fn window_leaf(
     st: &State,
     k: u32,
@@ -911,13 +925,7 @@ fn window_leaf(
     if n >= hi {
         return Err(Error::NonceWindowExhausted { nonce, lo, hi, next: st.next });
     }
-    // Every leaf from `next` on is free, so the windows from the first that starts at or after
-    // `next` up to this one are whole and unused.
-    let windows = (lo / k).saturating_sub(st.next.div_ceil(k));
-    if windows != stated {
-        let leaves = lo.saturating_sub(st.next);
-        return Err(Error::WindowsSkipped { nonce, windows, leaves, stated });
-    }
+    check_skip(st, k, nonce, lo, stated)?;
     Ok(n)
 }
 
@@ -1890,16 +1898,22 @@ impl KeyStore {
 
     /// Chain sync for a frame key: the account's current nonce is `account_nonce`, so every
     /// window below it is dead. `next := max(next, K·(account_nonce − n₀))` (capped at the
-    /// capacity); reserved leaves below become burnt. Safe with any value: it only burns.
+    /// capacity); reserved leaves below become burnt. No value can reuse a leaf: it only burns.
     /// Use a final nonce to avoid burning a window a reorg could bring back.
-    pub fn frame_sync(&self, account_nonce: u64) -> Result<u32, Error> {
+    ///
+    /// If that burns whole windows with no used leaf, `skip_windows` must be their number
+    /// ([`Error::WindowsSkipped`] otherwise, with nothing written). It is 0 if this key signed
+    /// for every nonce below `account_nonce`.
+    pub fn frame_sync(&self, account_nonce: u64, skip_windows: u32) -> Result<u32, Error> {
         let fp = self.require_frame("frame-sync", WindowBy::Nonce)?;
         let capacity = self.capacity();
         self.transact(|st| {
             // An unbound first-signature key has used no leaf: nothing is dead yet.
-            let Some(n0) = effective_n0_if_bound(&fp, st) else { return Ok(0) };
+            let n0 = effective_n0_if_bound(&fp, st).unwrap_or(account_nonce);
             let dead = account_nonce.saturating_sub(n0) as u128 * fp.keys_per_nonce as u128;
-            Ok(advance(st, dead.min(capacity as u128) as u32))
+            let dead = dead.min(capacity as u128) as u32;
+            check_skip(st, fp.keys_per_nonce, account_nonce, dead, skip_windows)?;
+            Ok(advance(st, dead))
         })
     }
 
