@@ -211,7 +211,14 @@ fn order(lms: LmsType, k: u32, requests: u64, trials: u64) {
         }
         let (mut signed, mut refused) = (0, 0);
         for n in nonces {
-            match ks.frame_sign(n, &digest("order", n)) {
+            let d = digest("order", n);
+            let r = match ks.frame_sign(n, &d) {
+                Err(Error::WindowsSkipped { windows, .. }) => {
+                    ks.frame_sign_with_n0(n, None, windows, &d)
+                }
+                r => r,
+            };
+            match r {
                 Ok(_) => signed += 1,
                 Err(Error::NonceWindowExhausted { .. }) => refused += 1,
                 Err(e) => panic!("{e:?}"),

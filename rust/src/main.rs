@@ -49,7 +49,7 @@ usage:
                                                 b: fee-agnostic digest, frame/STRATEGY_B.md)
   pqaa frame-sign --dir D (--tx FILE [--strategy a|b] | --nonce N --sig-hash 0x<32 bytes>)
                   [--n0 N | --rotated-log FILE [--rotation-block FILE --finalized-block N]]
-                  [--witness W]...
+                  [--skip-windows N] [--witness W]...
                                      (--rotated-log, with --tx: the Rotated log, or the receipt,
                                       of the rotation that installed this key, from a final block.
                                       The first signature of a --frame-n0-at-first-signature key
@@ -59,7 +59,9 @@ usage:
                                       height (eth_getBlockByNumber). --n0 N, the account's
                                       storage slot 2, and --rotated-log on a bound key are checked
                                       against the key's n0 before any leaf is used; --n0 never
-                                      binds)
+                                      binds. A nonce that skips whole windows with no used leaf
+                                      burns them, and is refused unless --skip-windows gives
+                                      their exact number)
   pqaa frame-sign --dir D --recovery-floor F --retiring-key 0x<32 bytes> --tx FILE
                   [--witness W]...   (a recovery key: F is the account's storage slot 5 and
                                       the retiring key its slot 0; the transaction must be a
@@ -481,6 +483,7 @@ fn run(argv: &[String]) -> Result<Value, Fail> {
                     "strategy",
                     "recovery-floor",
                     "retiring-key",
+                    "skip-windows",
                     "insecure-no-witness",
                 ],
             )?;
@@ -508,6 +511,7 @@ fn run(argv: &[String]) -> Result<Value, Fail> {
                         "--rotation-block and --finalized-block go together, with --rotated-log",
                     )),
                 };
+            let skip_windows = skip_windows(&a)?;
             let mut sender = None;
             let (nonce, digest, committed) = match (a.get("tx"), a.get("sig-hash")) {
                 (Some(_), None) => {
@@ -613,7 +617,7 @@ fn run(argv: &[String]) -> Result<Value, Fail> {
                 }
                 _ => None,
             };
-            let (leaf, sig, reused) = ks.frame_sign_with_n0(nonce, n0, &digest)?;
+            let (leaf, sig, reused) = ks.frame_sign_with_n0(nonce, n0, skip_windows, &digest)?;
             pause_point("generated");
             Ok(with_warnings(
                 json!({"nonce": nonce, "n0": ks.frame_start_nonce()?, "sigHash": hx(&digest),
@@ -726,6 +730,11 @@ fn run(argv: &[String]) -> Result<Value, Fail> {
     }
 }
 
+/// `--skip-windows N`, 0 if not given.
+fn skip_windows(a: &Args) -> Result<u32, Fail> {
+    Ok(if a.get("skip-windows").is_some() { a.uint("skip-windows", 32)? as u32 } else { 0 })
+}
+
 /// `claim-sign`: PqaaClaimAccountR's operational signer (docs/claim-operational-signer.md).
 fn claim_sign(rest: &[String]) -> Result<Value, Fail> {
     use pqaa_signer::claim_operational::{sign_operational, OpRequest};
@@ -736,8 +745,7 @@ fn claim_sign(rest: &[String]) -> Result<Value, Fail> {
     )?;
     let rules = Rules::parse(a.get("rules").unwrap_or("c1f411a6"))
         .ok_or_else(|| usage("--rules must be c1f411a6 or 1d62dd5e"))?;
-    let skip_windows =
-        if a.get("skip-windows").is_some() { a.uint("skip-windows", 32)? as u32 } else { 0 };
+    let skip_windows = skip_windows(&a)?;
     let path = a.req("tx")?;
     let text = std::fs::read_to_string(path).map_err(|e| Fail::Run(format!("--tx {path}: {e}")))?;
     let text = text.trim();
@@ -778,10 +786,11 @@ fn recovery_sign(a: &Args) -> Result<Value, Fail> {
         || a.get("rotated-log").is_some()
         || a.get("rotation-block").is_some()
         || a.get("finalized-block").is_some()
+        || a.get("skip-windows").is_some()
     {
         return Err(usage(
             "--recovery-floor signs the rotation's Drec from --tx; no --strategy, --nonce, \
-             --sig-hash, --n0, --rotated-log, --rotation-block or --finalized-block",
+             --sig-hash, --n0, --rotated-log, --rotation-block, --finalized-block or --skip-windows",
         ));
     }
     let floor = a.uint("recovery-floor", 32)? as u32;

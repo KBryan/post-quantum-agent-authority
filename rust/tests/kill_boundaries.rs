@@ -323,11 +323,34 @@ struct Ended {
 /// Spawns `frame-sign` for `(nonce, digest)`; with `pause`, SIGKILLs it as soon as it reports
 /// the pause. Waits for it to end. Run on its own thread per process: a paused process may hold
 /// the store lock, which the others wait for.
+/// `frame-sign` for `nonce`, stating the skip the refusal gives until it is accepted. Which
+/// windows are skipped depends on which process signs first, so the number can change between
+/// tries; it only falls, as `next` only grows.
 fn frame_sign_until(primary: &Path, nonce: u64, d: [u8; 32], pause: Option<(&str, &str)>) -> Ended {
+    let mut skip = "0".to_string();
+    loop {
+        let e = frame_sign_once(primary, nonce, d, pause, &skip);
+        match e.stderr.split_once("state it: --skip-windows ") {
+            Some((_, n)) if !e.success => {
+                skip = n.chars().take_while(char::is_ascii_digit).collect();
+            }
+            _ => return e,
+        }
+    }
+}
+
+fn frame_sign_once(
+    primary: &Path,
+    nonce: u64,
+    d: [u8; 32],
+    pause: Option<(&str, &str)>,
+    skip: &str,
+) -> Ended {
     let mut cmd = Command::new(env!("CARGO_BIN_EXE_pqaa"));
     cmd.args(["frame-sign", "--dir", primary.to_str().unwrap(), "--nonce", &nonce.to_string()])
         .arg("--sig-hash")
         .arg(format!("0x{}", hex::encode(d)))
+        .args(["--skip-windows", skip])
         .stdout(Stdio::piped())
         .stderr(Stdio::piped())
         .env_remove("PQAA_PAUSE_AT")

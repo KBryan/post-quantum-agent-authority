@@ -38,6 +38,17 @@ fn frame_opts(k: u32, n0: u64) -> KeygenOptions {
     o
 }
 
+/// `frame_sign`, stating whatever skip the store asks for: skipping is not the subject here
+/// (tests/frame_skip_windows.rs).
+fn sign_skipping(ks: &KeyStore, nonce: u64, d: &[u8; 32]) -> Result<(u32, Vec<u8>, bool), Error> {
+    match ks.frame_sign(nonce, d) {
+        Err(Error::WindowsSkipped { windows, .. }) => {
+            ks.frame_sign_with_n0(nonce, None, windows, d)
+        }
+        r => r,
+    }
+}
+
 fn verify_leaf(ks: &KeyStore, digest: &[u8; 32], sig: &[u8]) -> u32 {
     let v = lms::hss_verify(ks.public_key(), digest, sig).expect("signature verifies");
     v.levels[0].0
@@ -49,7 +60,7 @@ fn window_allocation_and_exhaustion() {
     let ks = create(dir.path(), &frame_opts(4, 0)).unwrap();
     // nonce 2: leaves 8..12, in order, one per distinct digest
     for (i, want) in (8..12).enumerate() {
-        let (leaf, sig, reused) = ks.frame_sign(2, &dg(i as u32)).unwrap();
+        let (leaf, sig, reused) = sign_skipping(&ks, 2, &dg(i as u32)).unwrap();
         assert_eq!((leaf, reused), (want, false));
         assert_eq!(verify_leaf(&ks, &dg(i as u32), &sig), want);
     }
@@ -72,8 +83,8 @@ fn window_allocation_and_exhaustion() {
 fn skipping_ahead_never_reuses() {
     let dir = tempfile::tempdir().unwrap();
     let ks = create(dir.path(), &frame_opts(4, 0)).unwrap();
-    assert_eq!(ks.frame_sign(1, &dg(1)).unwrap().0, 4);
-    assert_eq!(ks.frame_sign(5, &dg(2)).unwrap().0, 20);
+    assert_eq!(sign_skipping(&ks, 1, &dg(1)).unwrap().0, 4);
+    assert_eq!(sign_skipping(&ks, 5, &dg(2)).unwrap().0, 20);
     // nonce 1 again (e.g. a reorg brought it back): a new variant would need a fresh leaf
     // of [4, 8), which lies below next: refused, never reused
     assert!(matches!(ks.frame_sign(1, &dg(3)), Err(Error::NonceWindowExhausted { .. })));
@@ -107,7 +118,7 @@ fn start_nonce_and_range() {
     let ks = create(dir.path(), &frame_opts(4, 100)).unwrap();
     assert!(matches!(ks.frame_sign(99, &dg(0)), Err(Error::NonceOutOfRange { nonce: 99 })));
     assert_eq!(ks.frame_sign(100, &dg(0)).unwrap().0, 0);
-    assert_eq!(ks.frame_sign(107, &dg(1)).unwrap().0, 28);
+    assert_eq!(sign_skipping(&ks, 107, &dg(1)).unwrap().0, 28);
     assert!(matches!(ks.frame_sign(108, &dg(2)), Err(Error::NonceOutOfRange { .. })));
     assert!(matches!(ks.frame_sign(u64::MAX, &dg(3)), Err(Error::NonceOutOfRange { .. })));
 }
@@ -164,7 +175,7 @@ fn tampered_params_never_reuse() {
     let dir = tempfile::tempdir().unwrap();
     let ks = create(dir.path(), &frame_opts(4, 0)).unwrap();
     let mut used: BTreeMap<u32, [u8; 32]> = BTreeMap::new();
-    let (l, ..) = ks.frame_sign(1, &dg(1)).unwrap();
+    let (l, ..) = sign_skipping(&ks, 1, &dg(1)).unwrap();
     used.insert(l, dg(1));
     drop(ks);
     let meta_path = dir.path().join("key.json");
@@ -178,7 +189,7 @@ fn tampered_params_never_reuse() {
         let ks = KeyStore::open_dir(dir.path(), &[]).unwrap();
         for nonce in 0..6 {
             i += 1;
-            if let Ok((leaf, sig, reused)) = ks.frame_sign(nonce, &dg(i)) {
+            if let Ok((leaf, sig, reused)) = sign_skipping(&ks, nonce, &dg(i)) {
                 assert!(!reused);
                 assert_eq!(verify_leaf(&ks, &dg(i), &sig), leaf);
                 assert!(used.insert(leaf, dg(i)).is_none(), "leaf {leaf} reused (K={k}, n0={n0})");
@@ -298,7 +309,7 @@ fn open(fs: &Arc<SimFs>) -> Result<KeyStore, Error> {
 
 fn step(ks: &KeyStore, fs: &SimFs, m: &mut Model, s: Step) -> bool {
     match s {
-        Sign(nonce, i, must) => match ks.frame_sign(nonce, &dg(i)) {
+        Sign(nonce, i, must) => match sign_skipping(ks, nonce, &dg(i)) {
             Ok((leaf, sig, _)) => {
                 assert!(must, "{s:?} succeeded but must be refused");
                 assert_eq!(leaf / 4, nonce as u32, "{s:?}: leaf {leaf} outside the window");
@@ -395,6 +406,6 @@ fn real_fs_smoke() {
     let mut o = frame_opts(2, 0);
     o.witnesses = vec![base.path().join("w")];
     let ks = KeyStore::create(Arc::new(RealFs), &base.path().join("p"), &o).unwrap();
-    assert_eq!(ks.frame_sign(3, &dg(1)).unwrap().0, 6);
+    assert_eq!(sign_skipping(&ks, 3, &dg(1)).unwrap().0, 6);
     assert_eq!(ks.replicas().len(), 2);
 }

@@ -183,7 +183,7 @@ fn g4_rotation_key_binds_n0_at_its_first_signature() {
     let mut o = KeygenOptions::frame(LmsType::H5, OtsType::W2, 4, 6); // planned rotation nonce 5
     o.witnesses = vec![w.clone()];
     let ks = KeyStore::create_dir(&p, &o).unwrap();
-    let r = ks.frame_sign_with_n0(7, Some(7), &dg(1));
+    let r = ks.frame_sign_with_n0(7, Some(7), 0, &dg(1));
     assert!(matches!(r, Err(Error::StartNonceMismatch { bound: 6, given: 7 })), "{r:?}");
     assert_eq!(ks.status().unwrap().next, 0, "no leaf used");
     drop(ks);
@@ -196,13 +196,13 @@ fn g4_rotation_key_binds_n0_at_its_first_signature() {
     assert!(matches!(ks.frame_sign(7, &dg(1)), Err(Error::StartNonceUnbound)));
     assert_eq!(ks.status().unwrap().next, 0, "no leaf used");
     let before_first = std::fs::read(sp(&p2, &ks)).unwrap();
-    let (l, sig, _) = ks.frame_sign_with_n0(7, Some(7), &dg(1)).unwrap();
+    let (l, sig, _) = ks.frame_sign_with_n0(7, Some(7), 0, &dg(1)).unwrap();
     assert_eq!(l, 0, "the chain's window for nonce 7 with n0 = 7 is [0, 4)");
     assert_eq!(leaf(&ks, &dg(1), &sig), 0);
     assert_eq!(ks.frame_start_nonce().unwrap(), Some(7));
     let (l, ..) = ks.frame_sign(8, &dg(2)).unwrap();
     assert_eq!(l, 4, "later signatures use the bound n0");
-    let r = ks.frame_sign_with_n0(9, Some(6), &dg(3));
+    let r = ks.frame_sign_with_n0(9, Some(6), 0, &dg(3));
     assert!(matches!(r, Err(Error::StartNonceMismatch { bound: 7, given: 6 })), "{r:?}");
     let pp2 = sp(&p2, &ks);
     drop(ks);
@@ -210,7 +210,7 @@ fn g4_rotation_key_binds_n0_at_its_first_signature() {
     std::fs::write(&pp2, &before_first).unwrap(); // primary rolled back to an unbound state
     let ks = KeyStore::open_dir(&p2, &[]).unwrap();
     assert_eq!(ks.frame_start_nonce().unwrap(), Some(7), "the witness's n0 wins");
-    let r = ks.frame_sign_with_n0(9, Some(8), &dg(3));
+    let r = ks.frame_sign_with_n0(9, Some(8), 0, &dg(3));
     assert!(matches!(r, Err(Error::StartNonceMismatch { bound: 7, given: 8 })), "{r:?}");
     let (l, ..) = ks.frame_sign(9, &dg(3)).unwrap();
     assert_eq!(l, 8);

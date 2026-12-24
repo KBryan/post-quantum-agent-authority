@@ -146,7 +146,12 @@ fn tampered_purpose_never_reuses() {
         for w in 0..6 {
             i += 1;
             let r = if by == "nonce" {
-                ks.frame_sign(w, &dg(i))
+                match ks.frame_sign(w, &dg(i)) {
+                    Err(Error::WindowsSkipped { windows, .. }) => {
+                        ks.frame_sign_with_n0(w, None, windows, &dg(i))
+                    }
+                    r => r,
+                }
             } else {
                 ks.recovery_sign(w as u32, &dg(i))
             };

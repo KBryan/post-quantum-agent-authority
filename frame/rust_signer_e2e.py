@@ -86,9 +86,9 @@ class RustSigner:
 
     signature_scheme = None
 
-    def __init__(self, key, dirs, nonce, tx_json, strategy="a"):
+    def __init__(self, key, dirs, nonce, tx_json, strategy="a", extra=()):
         self.key, self.dirs, self.nonce, self.tx_json = key, dirs, nonce, tx_json
-        self.strategy = strategy
+        self.strategy, self.extra = strategy, extra
         self.result = None
         self.hash_matches = None
 
@@ -109,7 +109,7 @@ class RustSigner:
         want = msg if self.strategy == "a" else sb.fee_agnostic_digest(self.tx_json)
         self.hash_matches = h["sigHash"] == "0x" + bytes(want).hex()
         rc, out = pqaa("frame-sign", "--dir", self.dirs[0], "--witness", self.dirs[1], "--tx", f.name,
-                       "--strategy", self.strategy)
+                       "--strategy", self.strategy, *self.extra)
         self.result = (rc, out)
         if rc != 0:
             raise SignerRefused(out.get("error"))
@@ -204,9 +204,9 @@ def main():
     bkey = RustKey(binfo)
     bsender = er.Address(0x9A9A0000000000000000000000000000000000B2)
 
-    def attempt_b(label, nonce, max_fee, expect, prio=1):
+    def attempt_b(label, nonce, max_fee, expect, prio=1, extra=()):
         j = eb.tx_json(bkey, nonce, max_fee=max_fee, prio=prio, sender=bsender)
-        signer = RustSigner(bkey, bdirs, nonce, j, strategy="b")
+        signer = RustSigner(bkey, bdirs, nonce, j, strategy="b", extra=extra)
         row = dict(label=label, strategy="b", nonce=nonce, maxFee=max_fee, cap=eb.CAP, expect=expect)
         try:
             sig = signer.sign_message(b"")
@@ -227,7 +227,9 @@ def main():
         print({k: v for k, v in row.items() if k != "signature"})
         return row
 
-    b = [attempt_b(f"b-nonce1-fee{i}", 1, eb.CAP - i * 10**15, "included", prio=1 + i) for i in range(4)]
+    # The first signature is for nonce 1: it states that it skips window 0.
+    b = [attempt_b(f"b-nonce1-fee{i}", 1, eb.CAP - i * 10**15, "included", prio=1 + i, extra=("--skip-windows", 1))
+         for i in range(4)]
     leaves = {r["leaf"] for r in b}
     log.append(dict(label="b-fee-variants-one-leaf", leaves=sorted(leaves),
                     reused=[r["reused"] for r in b], ok=len(leaves) == 1 and [r["reused"] for r in b] == [False, True, True, True]
@@ -308,7 +310,7 @@ def rotation(work, log):
     steps = []
     signed = []
     for label, dirs, key, j, extra, want_leaf in [
-        ("rot-op-t0-nonce1", t0_dirs, t0, tx(t0, 1, frames_op()), (), 4),
+        ("rot-op-t0-nonce1", t0_dirs, t0, tx(t0, 1, frames_op()), ("--skip-windows", 1), 4),
         ("rot-rotation-nonce2", r_dirs, rk, tx(rk, 2, rot_frames), rec(0, t0), 0),
         ("rot-op-t1-nonce3", t1_dirs, t1, tx(t1, 3, frames_op()), (), 0),
     ]:
@@ -486,7 +488,7 @@ def rotation_b(work, log):
 
     signed, rows = [], []
     for label, dirs, key, j, extra, want_leaf, digest in [
-        ("rb-op-t0-nonce1-strategy-b", t0_dirs, t0, op(t0, 1), ("--strategy", "b"), 4, "d"),
+        ("rb-op-t0-nonce1-strategy-b", t0_dirs, t0, op(t0, 1), ("--strategy", "b", "--skip-windows", 1), 4, "d"),
         ("rb-rotation-nonce2", r_dirs, rk, rot, ("--recovery-floor", 0, "--retiring-key", "0x" + retiring.hex()), 0,
          "drec"),
         ("rb-op-t1-nonce3-strategy-b", t1_dirs, t1, op(t1, 3), ("--strategy", "b"), 0, "d"),
