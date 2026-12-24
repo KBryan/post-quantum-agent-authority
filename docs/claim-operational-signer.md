@@ -53,6 +53,11 @@ at those heights (§3). Other heights are refused.
 - **proof frame:** exactly one at the account's LMS verifier. Its claim is this tree's for window `n - n0` with a zero msg, and its
   proof is empty or as long as the signature;
 - **no proof frame already elided** (`ELIDED_FLAG`);
+- **only what EIP-8141 defines** (since 2026-12-24): no `nonce_keys`, at most 64 frames, modes 0 to 3, and only the flag bits defined
+  for the frame's mode (0 to 2, and none on a proof frame). The EIP's "Forward Compatibility" section (`3c628d52`, #12984) says a
+  later fork may give the rest a meaning. Before this check, the signer signed all four. Today such a transaction is invalid and
+  wasted a leaf; after a fork it could be valid, with a meaning the signer never checked. A fork that defines one of them needs a
+  new version of this signer;
 - under 1d62dd5e, no implicit target.
 
 A refused request writes nothing and uses no leaf: `rust/tests/claim_operational.rs` checks this for each refusal.
@@ -68,6 +73,11 @@ A refused request writes nothing and uses no leaf: `rust/tests/claim_operational
 A proof frame is charged its whole limit, and a limit below what the verifier needs makes the transaction invalid and wastes the
 leaf. The need depends on the signature, so on the leaf and on the signature hash, which covers the limit. **Decided 2026-12-22: the
 signer fits the limit itself.** It never lowers a limit it is given.
+
+**The gas schedule is assumed** (A-GAS, [threat-model.md](threat-model.md)). The figures below are EELS `c1f411a6`'s, and are constants
+in the signer. If a fork makes the verifier dearer, the fitted limit is too low: the transaction is invalid and its leaf is wasted.
+After four, the window is exhausted and the account's nonce cannot advance until a recovery rotation installs a new tree. Until the
+signer is fitted again, give the proof frame a limit that covers the new cost: it is kept.
 
 **The need** of `LmsClaimVerifierD` for leaf `q` is
 
@@ -113,7 +123,7 @@ both signers. `n0` = 0 is possible, and needs no special case: the tree the acco
 
 ## 5. Tests
 
-**Rust** (`rust/tests/claim_operational.rs`, in CI): 11 tests.
+**Rust** (`rust/tests/claim_operational.rs`, in CI): 12 tests.
 - **Signature hashes:** both match `frame/txid.py` on 60 transactions (`frame/claim_tx_vectors.py`; 30 with explicit targets for
   1d62dd5e). The wire form round-trips, and non-canonical RLP is refused.
 - **Gas:** the need gives every EELS row, and the hashes are multiples of 2^w − 1.
@@ -121,6 +131,7 @@ both signers. `n0` = 0 is possible, and needs no special case: the tree the acco
 - **Signing:**
   - with real keys: the window, reuse, four variants then exhaustion, a limit kept, both rules;
   - each refusal, using no leaf;
+  - what EIP-8141 does not define refused under both rules, and 64 frames and each defined mode and flag bit still signed;
   - an unbound key binding `n0` only from a final rotation;
   - keys that are not operational, and a height not measured.
 
@@ -129,6 +140,7 @@ both signers. `n0` = 0 is possible, and needs no special case: the tree the acco
   because needs are 4,005 apart (§3). Altered to one step short, 4,005 gas, both are caught, by the fit's test against its definition.
 - One survives: removing the check that the signed transaction's signature hash is the one fitted. It cannot fail unless the encoder
   is wrong, which the vectors test.
+- The checks added on 2026-12-24 have 10 more weakened versions, and the tests failed for all 10.
 
 **With real keys** (`frame/claim_op_signer_eels.py`): the life of one account, with both signers.
 1. Tree A signs two transfers.

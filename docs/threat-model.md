@@ -70,7 +70,7 @@ A-NONCE (§3) and T16 (2026-12-08).
 A break of A-DET also gives a valid second value |
 | A-FFG | Casper FFG finality is not violated: no finalised checkpoint is reverted. Reverting one needs at least one third of stake to be slashable. From the Izar fork, if it ships [EIP-8558](https://github.com/ethereum/EIPs/blob/master/EIPS/eip-8558.md) (PQ Orbit, Draft at `92808c50`) as scheduled on 2026-12-22, that is one third of the *core's* stake, less what entered or left the core between the two checkpoints: only the core's votes finalise. The EIP gives about 4.2 million ETH for a full core of 6,144 validators at 2,048 ETH each, and more as stake consolidates; the parameters are not final [SPEC] | AP5 under finality notion F2 fails |
 | A-FAIR | An admissible honest or recovery transaction at a fee at or above the base fee is eventually included (weak fairness), and fees eventually fall back. Nothing is censored forever | Liveness claims (AP6, P9) fail. Safety is unaffected |
-| A-GAS | The rotation accounts' constants match the fork's gas schedule (EELS `52ca492`): `rotate_exec_min()` = 58,000 execution gas, against 57,926 measured, and 97,920 state gas per new slot. The frame accounts are deployed as contracts, not as an EIP-7702 delegation target: a delegated account's calls cost 100 more gas, and `rotate` then needs 58,026 (review finding R4; out of scope) | The recovery VERIFY accepts a rotation whose `rotate` runs out of gas; the rotation is included without rotating, and anyone can include the same signature again at later nonces (G5-R reopens). Safety of the operational and recovery keys is unaffected |
+| A-GAS | The rotation accounts' constants match the fork's gas schedule (EELS `52ca492`): `rotate_exec_min()` = 58,000 execution gas, against 57,926 measured, and 97,920 state gas per new slot. The frame accounts are deployed as contracts, not as an EIP-7702 delegation target: a delegated account's calls cost 100 more gas, and `rotate` then needs 58,026 (review finding R4; out of scope) | The recovery VERIFY accepts a rotation whose `rotate` runs out of gas; the rotation is included without rotating, and anyone can include the same signature again at later nonces (G5-R reopens). Safety of the operational and recovery keys is unaffected. `PqaaClaimAccountR` and `PqaaLeanAccount` hold no gas constant, but `pqaa claim-sign` does: its fit of the LMS proof frame's limit is EELS `c1f411a6`'s. If verification gets dearer, a fitted limit is too low, each attempt wastes a leaf, and four exhaust the nonce's window until a recovery rotation (liveness; a higher limit given by hand avoids it) |
 | A-REC | The recovery key is uncompromised (C3 in `tla/FrameSigner.tla`) and has leaves left | Recovery (AP6) is not guaranteed. The recovery tree is finite and cannot itself be rotated |
 | A-NONCE | For a frame account, each `TXPARAM(0x01)` value is consumed at most once per chain history. This holds while `nonce_keys` must be empty: EIP-8141 at `dc5d5fa6`, which has no such field, and at `d44d2fd4`, which reserves it empty. It fails once a fork allows non-empty `nonce_keys` (EIP-8250), unless the account refuses them (T16). Since EIP-8141 `19ca3abf` it also needs the account not to be created and self-destructed in one transaction, which would delete its nonce (T16) | The range check no longer confines a leaf to one included transaction. A strategy B signature over `D`, which commits the nonce but not `nonce_keys`, can be included again under another key set (T16) |
 
@@ -413,7 +413,22 @@ No claim is [PROOF]. Details are in [assurance-ledger.md](assurance-ledger.md).
   `SELFDESTRUCT` in frame transactions; see the self-destruct threat below.
 
   The frame accounts read signature-list entries, so they do not run on these revisions as
-  written. The threats below apply to an account rebuilt on them. None is built or tested.
+  written. The threats below apply to an account rebuilt on them.
+
+  *Update, 2026-12-24*: two are built and tested, `PqaaLeanAccount` and `PqaaClaimAccountR`. EIP-8141
+  is at `3c628d52`; #12984 adds a "Forward Compatibility" section and changes no rule. It lists what a
+  later fork may do. For these two accounts [INSP]:
+  - *New modes, flags and parameters; a higher `MAX_FRAMES`*: neither account inspects another
+    frame. Their operational signature covers every frame, so what is signed is the signer's to check:
+    `pqaa claim-sign` refuses unknown modes and flag bits, and more than 64 frames.
+  - *New verifiers and pure-context instructions*: each account tests only the verifiers it stores,
+    and `LmsClaimVerifierD`'s code has no undefined opcode.
+  - *Nonce keys*: `PqaaLeanAccount` never reads the nonce. `PqaaClaimAccountR` does; see below.
+  - *Proofs stripped*: neither reads a proof, only claims.
+  - *Gas*: neither holds a gas constant; the signer does (A-GAS).
+
+  `PqaaProofAccountB` (strategy B, older claim format) does inspect other frames. If it is ported, it
+  must refuse unknown modes and flag bits.
 - *Threat, keyed nonces*: EIP-8141 now says code "should not rely on `TXPARAM(0x01)` being the
   account nonce". If a fork allows non-empty `nonce_keys`, transactions with different key sets
   can be included with the same `TXPARAM(0x01)` value. A-NONCE fails in two ways:
@@ -429,7 +444,7 @@ No claim is [PROOF]. Details are in [assurance-ledger.md](assurance-ledger.md).
 - *Mitigation (proposed)*: the account refuses non-empty `nonce_keys` (`TXPARAM(0x0D) == 0`,
   as EIP-8250 permits). The alternative is to key the range and `D` by the key set.
   The refusal can only be written for EIP-8250. `TXPARAM(0x0D)` (`TXPARAM_NONCE_KEY_COUNT`) is
-  defined there, not in EIP-8141: at `dc5d5fa6` and at `d44d2fd4` it is an undefined `param`,
+  defined there, not in EIP-8141: at `dc5d5fa6`, `d44d2fd4` and `3c628d52` it is an undefined `param`,
   which halts, so the check would invalidate every transaction. It is also not needed before
   EIP-8250, because EIP-8141 requires `nonce_keys` to be empty. The frame accounts therefore
   leave it out until there is an EIP-8250 target to build and test against.
@@ -438,7 +453,10 @@ No claim is [PROOF]. Details are in [assurance-ledger.md](assurance-ledger.md).
   cannot add the refusal later. When EIP-8250 activates, its signatures over `D` become
   replayable under other key sets, so it has to be retired and replaced by an account built for
   EIP-8250 before activation. A strategy A account is not exposed, because the canonical
-  signature hash covers `nonce_keys`; its range check still needs the refusal. The open EIPs PR
+  signature hash covers `nonce_keys`; its range check still needs the refusal. For
+  `PqaaClaimAccountR`, a strategy A account, the refusal is in its signer since 2026-12-24:
+  `pqaa claim-sign` signs no transaction with `nonce_keys`, and without the operational key's signature
+  none is admitted, so a deployed account need not be replaced for this [INSP]. The open EIPs PR
   #12855 (EIP-8250 on EIP-8141's `nonce_keys`) states the general case: `TXPARAM` `0x0C`–`0x0F`
   halt before activation, so "immutable code that must validate both before and after
   activation cannot read them unconditionally", and code that authorises on `TXPARAM(0x01)`

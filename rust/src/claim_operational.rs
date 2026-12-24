@@ -222,6 +222,7 @@ pub fn sign_operational(ks: &KeyStore, rq: &OpRequest) -> Result<OpSigned, Strin
     let (tree, lms_t, ots_t) = op_tree(ks)?;
     let (tx, state) = (rq.tx, rq.state);
     tx.check(rq.rules)?;
+    tx.check_known()?;
     if tx.chain_id != state.chain_id {
         return Err("the transaction is for another chain than the state".into());
     }
