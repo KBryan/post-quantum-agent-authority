@@ -485,6 +485,59 @@ fn every_refusal_uses_no_leaf() {
     assert_eq!((s.leaf, s.window), (12, 3));
 }
 
+/// What EIP-8141 leaves for a later fork to define is refused before a leaf is used ("Forward
+/// Compatibility", 3c628d52), and everything it defines today still signs.
+#[test]
+fn only_what_eip_8141_defines_is_signed() {
+    let d = tempfile::tempdir().unwrap();
+    let ks = create(d.path(), KeygenOptions::frame(LmsType::H5, OtsType::W4, 4, 2));
+    let t = tree(&ks);
+    let st = state(&t, 2, 5);
+    let tx = signer_tx(5, 2, 10_000, &t);
+    let with = |mode, flags| {
+        let mut x = tx.clone();
+        x.frames.push(ClaimFrame { mode, flags, ..tx.frames[2].clone() });
+        x
+    };
+    let frames = |n| {
+        let mut x = tx.clone();
+        x.frames.resize(n, tx.frames[2].clone());
+        x
+    };
+    let mut refused: Vec<(&str, ClaimTx)> = vec![
+        ("nonce keys", ClaimTx { nonce_keys: vec![word(7)], ..tx.clone() }),
+        ("nonce keys", ClaimTx { nonce_keys: vec![word(0)], ..tx.clone() }),
+        ("65 frames", frames(65)),
+        ("unknown mode 4", with(4, 0)),
+        ("unknown mode 255", with(255, 0)),
+    ];
+    for bit in 3..8 {
+        for mode in 0..3 {
+            refused.push(("not defined for mode", with(mode, 1 << bit)));
+        }
+    }
+    for bit in (0..8).filter(|&b| b != 6) {
+        let mut x = tx.clone();
+        x.frames[0].flags = 1 << bit; // the account's own proof frame; bit 6 is ELIDED_FLAG
+        refused.push(("not defined for mode 3", x));
+    }
+    for rules in [Rules::C1f411a6, Rules::D1d62dd5e] {
+        for (want, x) in &refused {
+            let mut x = x.clone();
+            x.frames[1].target = ACCOUNT.to_vec(); // 1d62dd5e has no implicit target
+            let e = sign_with(&ks, &x, &st, rules).unwrap_err();
+            assert!(e.contains(want), "{want}: {e}");
+            assert_eq!(next(&ks), 0, "{want}: a leaf was used");
+        }
+    }
+    // Defined today: the most frames, and every defined flag bit and mode. One leaf each.
+    for (i, x) in [frames(64), with(0, 1), with(2, 4), with(1, 2)].iter().enumerate() {
+        let s = sign(&ks, x, &st).unwrap();
+        assert_eq!(s.leaf, 12 + i as u32);
+        verified(&ks, &s, Rules::C1f411a6);
+    }
+}
+
 fn tree_of(s: &ClaimSnapshot) -> Tree {
     Tree { key: s.head.slot0, root: s.head.slot1 }
 }

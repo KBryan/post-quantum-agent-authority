@@ -26,6 +26,10 @@ pub const TX_TYPE: u8 = 0x06;
 pub const VERIFY: u8 = 1;
 pub const PROOF: u8 = 3;
 pub const ELIDED_FLAG: u8 = 0x40;
+/// The flag bits EIP-8141 defines for a frame that is not a proof frame: the approval scope (bits
+/// 0 and 1) and the atomic batch (bit 2). A proof frame has none.
+pub const KNOWN_FLAGS: u8 = 0x07;
+pub const MAX_FRAMES: usize = 64;
 
 type Result<T> = std::result::Result<T, String>;
 
@@ -355,6 +359,35 @@ impl ClaimTx {
             }
             if rules == Rules::D1d62dd5e && f.target.len() != 20 {
                 return Err(format!("frame {i}: 1d62dd5e has no implicit target"));
+            }
+        }
+        Ok(())
+    }
+
+    /// Refuses what EIP-8141 (3c628d52) does not define and a later fork may: nonce keys, modes,
+    /// flag bits, and more than `MAX_FRAMES` frames ("Forward Compatibility"). Such a transaction
+    /// is invalid today, and a signer that does not know its meaning must not sign it. Not part of
+    /// [`Self::check`]: the signature hash is defined for it.
+    pub fn check_known(&self) -> Result<()> {
+        if !self.nonce_keys.is_empty() {
+            return Err("the transaction has nonce keys, which this signer does not support".into());
+        }
+        if self.frames.len() > MAX_FRAMES {
+            return Err(format!(
+                "the transaction has {} frames: at most {MAX_FRAMES} are allowed",
+                self.frames.len()
+            ));
+        }
+        for (i, f) in self.frames.iter().enumerate() {
+            if f.mode > PROOF {
+                return Err(format!("frame {i}: unknown mode {}", f.mode));
+            }
+            let known = if f.mode == PROOF { 0 } else { KNOWN_FLAGS };
+            if f.flags & !known != 0 {
+                return Err(format!(
+                    "frame {i}: flags {:#04x} are not defined for mode {}",
+                    f.flags, f.mode
+                ));
             }
         }
         Ok(())

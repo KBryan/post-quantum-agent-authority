@@ -399,6 +399,9 @@ and halts, leaving code, storage and nonce alone (`255a0b12`, 2026-12-22). [ACDC
 scheduled it for Hegotá on 2026-12-22, with the effect on applications still being analysed. If it ships with
 EIP-8141, the replay above closes [SPEC]. The meta EIP, EIP-8081 (`c4f09a4f`), still lists it as Considered.
 
+EIP-8141 is at `3c628d52` (#12984, 2026-12-22), which adds a "Forward Compatibility" section and changes no rule.
+It is reviewed against our accounts in [threat-model.md](threat-model.md) T16.
+
 Still open on 2026-12-19: #12644, #12845 (now SHAKE256/320, head `28729d6a`), #12974 and #12882. #12882
 has been rewritten: it no longer proposes verifier-defined claims, and now makes the transaction hash
 independent of proof bytes (head `74a131cd`, draft). Merged outside EIP-8141: #12937 (EIP-8526, `d80f23fc`) and
