@@ -55,7 +55,7 @@ pqaa pubkey  --dir D                                                            
 pqaa reserve --dir D [--witness W]... [--for-rotation]                            -> {leaf}
 pqaa sign    --dir D --leaf N --digest 0x.. [--witness W]...                      -> {leaf,signature}  (bind, then sign)
 pqaa verify  --public-key 0x.. --digest 0x.. --signature 0x..                     -> {valid,index[,error]}
-pqaa status  --dir D            pqaa sync --dir D --max-used-nonce N              pqaa keyid --public-key 0x..
+pqaa status  --dir D            pqaa sync --dir D --max-used-nonce N [--skip-leaves N]   pqaa keyid --public-key 0x..
 pqaa vectors --out FILE
 pqaa digest execute|approve|grant|revoke|rotate --chain-id N --account 0x.. --grant-id N --nonce N --deadline N <op fields>
 pqaa frame-hash --tx FILE [--strategy a|b]                                        -> {sigHash,strategy}
@@ -246,7 +246,7 @@ neither reserved nor bound: lost to a crash, skipped by chain sync, or given up 
 | `reserve_for_rotation()` | `next < capacity` | same, and may use the tail |
 | `bind(n, D)` | `n` Reserved, or already `Bound(D)` (idempotent) | `Bound(D)` |
 | `sign(n, D)` | `n` is `Bound(D)` in the merged and repaired state | deterministic signature. No state change. Self-verified before release |
-| `sync_with_chain(m)` | `m < capacity` | `next := max(next, m+1)`; reserved leaves `≤ m` become Burnt |
+| `sync_with_chain(m, s)` | `m < capacity`; `s` is the number of free and reserved leaves this burns (`SyncBurnsLeaves` otherwise, no leaf burnt) | `next := max(next, m+1)`; reserved leaves `≤ m` become Burnt |
 | `burn_reserved()` | none | every Reserved leaf becomes Burnt |
 | `frame_sign_with_n0(n, n₀?, s, D)` | frame key. A given `n₀` must equal the key's (`StartNonceMismatch`); a first-signature key without one is refused until bound (`StartNonceUnbound`), and its first signature records `n₀` in the same durable write as the leaf. `s` must be the number of whole windows with no used leaf that a new leaf skips (`WindowsSkipped` otherwise, nothing written). Then as `frame_sign` | as `frame_sign` |
 | `frame_sign(n, D)` | frame key; `n`'s window `[lo, hi)` inside the tree; a new leaf skips no whole unused window (`s` = 0) | a leaf of `[lo, hi)` already `Bound(D)` is signed again (no state change). Otherwise `next := max(next, lo)`, then if `next < hi`: `Bound(D)` on `next`, `next += 1`, in one durable write, then sign. Else `NonceWindowExhausted` |
@@ -565,7 +565,7 @@ The crash test catches this (see "Sabotage checks" below).
   restored from the same old snapshot, nothing local can detect it. The test
   `amono_all_replicas_rolled_back` demonstrates both halves:
   - Without chain sync, the store hands leaf 2 out again and binds it to a new digest.
-  - With `sync_with_chain(2)` (leaf 2 was consumed on-chain), leaf 2 is protected, but
+  - With `sync_with_chain(2, 1)` (leaf 2 was consumed on-chain), leaf 2 is protected, but
     leaf 3 is still reused. It was signed locally but never consumed on-chain. Chain sync
     closes the gap only for consumed leaves, exactly as spec §7.3 says.
 - **Independent media [ASSUMPTION].** Witnesses must live on media that cannot be rolled
@@ -721,6 +721,11 @@ much larger ones with network-attached witnesses.
    e.g. right after `open` in a long-running signer.
 2. **Chain sync burns, it does not reserve.** Leaves skipped by `sync_with_chain`, and
    reserved leaves `≤ m`, become Burnt. Making them Reserved would let them be bound.
+   `pqaa sync` refuses to burn any unless `--skip-leaves N` gives their exact number, so a wrong
+   nonce cannot burn the key. If this store signed for every nonce up to `m`, it burns none and
+   needs no option. If it asks for a number and the nonce is right, the store may be behind the
+   chain, for example after a restore: sign nothing with it before the sync, or a leaf can be
+   signed twice.
 3. **Burnt in the merge rule.** Burnt beats Reserved, and Bound beats Burnt. A replica
    with no state file is "all Free" and burns nothing. The store refuses to open if no
    replica has a state file.

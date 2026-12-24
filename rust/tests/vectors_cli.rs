@@ -189,9 +189,60 @@ fn cli_end_to_end_and_errors() {
     assert_eq!(c, 1);
     assert!(e["error"].as_str().unwrap().contains("refusing to overwrite"), "{e}");
     // sync + status.
-    let (_, sy) = pqaa(&["sync", "--dir", d, "--max-used-nonce", "4"]);
+    let (_, sy) = pqaa(&["sync", "--dir", d, "--max-used-nonce", "4", "--skip-leaves", "4"]);
     assert_eq!(sy["next"].as_u64(), Some(5));
     let (_, st) = pqaa(&["status", "--dir", d]);
     assert_eq!(st["next"].as_u64(), Some(5));
     assert_eq!(st["replicas"].as_array().unwrap().len(), 2);
+}
+
+/// Both replicas' key files.
+fn key_files(dirs: [&str; 2]) -> Vec<(std::path::PathBuf, Vec<u8>)> {
+    let mut v: Vec<_> = dirs
+        .iter()
+        .flat_map(|d| std::fs::read_dir(d).unwrap())
+        .map(|e| e.unwrap().path())
+        .filter(|p| p.is_file())
+        .map(|p| (p.clone(), std::fs::read(&p).unwrap()))
+        .collect();
+    v.sort();
+    v
+}
+
+/// `sync` with a wrong nonce burnt the key: every leaf up to it, for good. The number to state is
+/// the one `sync` prints as `burnt`: free leaves and reserved ones, whose nonces the account would
+/// still accept.
+#[test]
+fn cli_sync_burns_nothing_unasked() {
+    let tmp = tempfile::tempdir().unwrap();
+    let (d, w) = (tmp.path().join("k"), tmp.path().join("w"));
+    let (d, w) = (d.to_str().unwrap(), w.to_str().unwrap());
+    let (c, e) = pqaa(&["keygen", "--dir", d, "--witness", w, "--lms", "H5", "--ots", "W4"]);
+    assert_eq!(c, 0, "{e}");
+    let digest = format!("0x{}", "11".repeat(32));
+    for leaf in ["0", "1"] {
+        assert_eq!(pqaa(&["reserve", "--dir", d]).1["leaf"].to_string().trim_matches('"'), leaf);
+    }
+    assert_eq!(pqaa(&["sign", "--dir", d, "--leaf", "0", "--digest", &digest]).0, 0);
+    let before = key_files([d, w]);
+    let sync = |nonce: &str, extra: &[&str]| {
+        pqaa(&[&["sync", "--dir", d, "--max-used-nonce", nonce], extra].concat())
+    };
+    // Leaf 1 is reserved, 2 to 30 are free.
+    let (c, e) = sync("30", &[]);
+    assert_eq!(c, 1, "the sync burnt the key: {e}");
+    let e = e["error"].as_str().unwrap();
+    assert!(e.contains("burn 30 leaves") && e.contains("--skip-leaves 30"), "{e}");
+    assert!(e.contains("sign nothing"), "a store behind the chain must not go on: {e}");
+    assert_eq!(sync("1", &[]).0, 1, "a reserved leaf alone counts");
+    for stated in ["0", "29", "31", "4294967295"] {
+        assert_eq!(sync("30", &["--skip-leaves", stated]).0, 1, "{stated}");
+    }
+    assert!(key_files([d, w]) == before, "a refusal wrote to the key store");
+    // The usual sync: every nonce up to the last used one was signed here.
+    let (c, v) = sync("0", &[]);
+    assert_eq!((c, v["next"].as_u64(), v["burnt"].as_u64()), (0, Some(2), Some(0)), "{v}");
+    assert_eq!(sync("0", &["--skip-leaves", "1"]).0, 1);
+    let (c, v) = sync("30", &["--skip-leaves", "30"]);
+    assert_eq!((c, v["next"].as_u64(), v["burnt"].as_u64()), (0, Some(31), Some(30)), "{v}");
 }

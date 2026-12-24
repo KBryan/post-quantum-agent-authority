@@ -43,8 +43,10 @@ usage:
                [--burn-equivocating-leaves]
   pqaa reserve --dir D [--witness W]... [--for-rotation]
   pqaa sign    --dir D --leaf N --digest 0x<32 bytes> [--witness W]...   (bind, then sign)
-  pqaa sync    --dir D --max-used-nonce N [--witness W]... [--repair-missing-replica R]... [--retire-replica R]...
-               [--retire-destroyed-replica R]...
+  pqaa sync    --dir D --max-used-nonce N [--skip-leaves N] [--witness W]...
+               [--repair-missing-replica R]... [--retire-replica R]... [--retire-destroyed-replica R]...
+                                     (a sync that burns free or reserved leaves is refused
+                                      unless --skip-leaves gives their exact number)
   pqaa frame-hash --tx FILE [--strategy a|b]    (a: EIP-8141 canonical signature hash;
                                                 b: fee-agnostic digest, frame/STRATEGY_B.md)
   pqaa frame-sign --dir D (--tx FILE [--strategy a|b] | --nonce N --sig-hash 0x<32 bytes>)
@@ -456,6 +458,7 @@ fn run(argv: &[String]) -> Result<Value, Fail> {
                     "dir",
                     "witness",
                     "max-used-nonce",
+                    "skip-leaves",
                     "repair-missing-replica",
                     "retire-replica",
                     "retire-destroyed-replica",
@@ -463,8 +466,9 @@ fn run(argv: &[String]) -> Result<Value, Fail> {
                 ],
             )?;
             let n = a.uint("max-used-nonce", 32)? as u32;
+            let skip_leaves = skip(&a, "skip-leaves")?;
             let ks = open(&a)?;
-            let burnt = ks.sync_with_chain(n)?;
+            let burnt = ks.sync_with_chain(n, skip_leaves)?;
             let next = ks.status()?.next;
             Ok(with_warnings(json!({"next": next, "burnt": burnt}), &ks))
         }

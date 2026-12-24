@@ -109,11 +109,18 @@ fn state_machine() {
     assert_eq!(m, 3);
 
     // Chain sync burns reserved leaves at or below the nonce and skips ahead.
-    assert_eq!(ks.sync_with_chain(4).unwrap(), 2); // leaf 3 (reserved) + leaf 4
+    let r = ks.sync_with_chain(4, 1);
+    assert!(
+        matches!(r, Err(Error::SyncBurnsLeaves { max_used_nonce: 4, leaves: 2, stated: 1 })),
+        "{r:?}"
+    );
+    assert_eq!(ks.leaf_state(m).unwrap(), LeafState::Reserved, "a refusal burns nothing");
+    assert_eq!(ks.status().unwrap().next, 4);
+    assert_eq!(ks.sync_with_chain(4, 2).unwrap(), 2); // leaf 3 (reserved) + leaf 4
     assert_eq!(ks.leaf_state(m).unwrap(), LeafState::Burnt);
     assert!(matches!(ks.bind(m, &d(3)), Err(Error::NotReserved { state: LeafState::Burnt, .. })));
     assert_eq!(ks.reserve().unwrap(), 5);
-    assert_eq!(ks.sync_with_chain(2).unwrap(), 0, "sync never moves next backwards");
+    assert_eq!(ks.sync_with_chain(2, 0).unwrap(), 0, "sync never moves next backwards");
     assert_eq!(ks.status().unwrap().next, 6);
     assert!(matches!(ks.sign(32, &d(1)), Err(Error::LeafOutOfRange { .. })));
 
@@ -768,7 +775,9 @@ fn amono_all_replicas_rolled_back() {
     // signed locally and never consumed on-chain, is still reused.
     restore();
     let ks = reopen(&env);
-    assert_eq!(ks.sync_with_chain(2).unwrap(), 1);
+    // The refusal is a sign of the rollback: this store never used a leaf the chain has.
+    assert!(matches!(ks.sync_with_chain(2, 0), Err(Error::SyncBurnsLeaves { leaves: 1, .. })));
+    assert_eq!(ks.sync_with_chain(2, 1).unwrap(), 1);
     assert!(matches!(ks.bind(2, &d(0xEE)), Err(Error::NotReserved { .. })));
     let again = ks.reserve().unwrap();
     assert_eq!(again, 3);
