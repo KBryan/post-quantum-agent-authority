@@ -66,6 +66,16 @@ contract Erc8001RelayedAcceptanceTest is PQAABase {
         internal
         returns (bytes32)
     {
+        return _approve(a, typeHash, encodedData, itemIndex, uint64(block.timestamp + 1 hours));
+    }
+
+    function _approve(
+        Agent storage a,
+        bytes32 typeHash,
+        bytes memory encodedData,
+        uint256 itemIndex,
+        uint64 approvalExpiry
+    ) internal returns (bytes32) {
         account = a.acct;
         PQAuthorityAccount.ApproveRequest memory r = PQAuthorityAccount.ApproveRequest({
             grantId: a.grantId,
@@ -73,7 +83,7 @@ contract Erc8001RelayedAcceptanceTest is PQAABase {
             domainSeparator: coord.getDomainSeparator(),
             typeHash: typeHash,
             encodedData: encodedData,
-            approvalExpiry: uint64(block.timestamp + 1 hours),
+            approvalExpiry: approvalExpiry,
             deadline: uint64(block.timestamp + 10 minutes)
         });
         PQAuthorityAccount.Auth memory auth =
@@ -251,6 +261,140 @@ contract Erc8001RelayedAcceptanceTest is PQAABase {
         vm.warp(start + 1 hours);
         vm.expectRevert(bytes("Intent expired"));
         _relay(ih, at);
+    }
+
+    /// An acceptance of `ih` by agent 1 that expires `ttl` seconds from now.
+    function _shortLived(bytes32 ih, uint256 ttl)
+        internal
+        view
+        returns (IAgentCoordination.AcceptanceAttestation memory at)
+    {
+        at = _acceptance(ih, address(agents[1].acct));
+        at.expiry = uint64(block.timestamp + ttl);
+    }
+
+    /// Anybody without a role: neither a participant nor the relayer the signer chose.
+    function _outsiderSubmits(bytes32 ih, IAgentCoordination.AcceptanceAttestation memory at) internal {
+        vm.prank(address(0xBAD));
+        coord.acceptCoordinationFor(ih, at);
+    }
+
+    /// Agent 1 signs an attestation that expires in 5 minutes, a relayer withholds it, and agent 1 signs one that
+    /// expires in 30. An outsider submits the old one first: it is final, so the renewal is refused, and the intent
+    /// expires with the old one.
+    function test_an_older_attestation_blocks_its_renewal() public {
+        (bytes32 ih, IAgentCoordination.CoordinationPayload memory pl) = _propose();
+        IAgentCoordination.AcceptanceAttestation memory old = _shortLived(ih, 5 minutes);
+        _approve(agents[1], ACCEPT_TYPEHASH, _acceptEncoded(old), 1);
+        IAgentCoordination.AcceptanceAttestation memory renewed = _approved(1, ih);
+        assertGt(renewed.expiry, old.expiry);
+
+        _outsiderSubmits(ih, old);
+        vm.expectRevert(bytes("Already accepted"));
+        _relay(ih, renewed);
+        // Submitting it oneself does not help either.
+        vm.prank(address(agents[1].acct));
+        vm.expectRevert(bytes("Already accepted"));
+        coord.acceptCoordination(ih, renewed);
+
+        IAgentCoordination.AcceptanceAttestation memory at0 = _approved(0, ih);
+        IAgentCoordination.AcceptanceAttestation memory at2 = _approved(2, ih);
+        _relay(ih, at0);
+        assertTrue(_relay(ih, at2));
+        (Status st,,,,) = coord.getCoordinationStatus(ih);
+        assertEq(uint8(st), uint8(Status.Ready));
+
+        vm.warp(old.expiry); // the renewal and the intent have 25 minutes or more left
+        (st,,,,) = coord.getCoordinationStatus(ih);
+        assertEq(uint8(st), uint8(Status.Expired));
+        vm.expectRevert(bytes("Acceptance expired"));
+        coord.executeCoordination(ih, pl, "");
+    }
+
+    /// With one participant the old attestation makes the intent Ready, so the renewal meets the status check first.
+    function test_an_older_attestation_blocks_its_renewal_with_one_participant() public {
+        (IAgentCoordination.AgentIntent memory it, IAgentCoordination.CoordinationPayload memory pl) = _intent();
+        it.agentId = address(agents[1].acct);
+        it.participants = new address[](1);
+        it.participants[0] = it.agentId;
+        _approve(agents[1], INTENT_TYPEHASH, _intentEncoded(it), 0);
+        bytes32 ih = coord.proposeCoordination(it, "", pl);
+        IAgentCoordination.AcceptanceAttestation memory old = _shortLived(ih, 5 minutes);
+        _approve(agents[1], ACCEPT_TYPEHASH, _acceptEncoded(old), 1);
+        IAgentCoordination.AcceptanceAttestation memory renewed = _approved(1, ih);
+        _outsiderSubmits(ih, old);
+        vm.expectRevert(bytes("Not proposed"));
+        _relay(ih, renewed);
+    }
+
+    /// `PQAuthorityAccount` can withdraw an attestation nobody has submitted by revoking the grant that approved it.
+    /// The grant can approve nothing afterwards, so here the master approves the renewal.
+    function test_withdrawing_by_revocation_lets_the_renewal_in() public {
+        (bytes32 ih,) = _propose();
+        IAgentCoordination.AcceptanceAttestation memory old = _shortLived(ih, 5 minutes);
+        _approve(agents[1], ACCEPT_TYPEHASH, _acceptEncoded(old), 1);
+        Agent storage a = agents[1];
+        account = a.acct;
+        uint64 dl = uint64(block.timestamp + 10 minutes);
+        a.acct.revoke(0, 1, a.grantId, dl, _auth(a.masterKey, 1, _revokeHash(0, 1, a.grantId, dl), _noProofs()));
+
+        IAgentCoordination.AcceptanceAttestation memory renewed = _acceptance(ih, address(a.acct));
+        PQAuthorityAccount.ApproveRequest memory r = PQAuthorityAccount.ApproveRequest({
+            grantId: 0,
+            nonce: 2,
+            domainSeparator: coord.getDomainSeparator(),
+            typeHash: ACCEPT_TYPEHASH,
+            encodedData: _acceptEncoded(renewed),
+            approvalExpiry: uint64(block.timestamp + 1 hours),
+            deadline: dl
+        });
+        a.acct.approveTyped(r, _auth(a.masterKey, 2, _approveHash(r), _noProofs()));
+
+        vm.expectRevert(bytes("Bad acceptance signature"));
+        _outsiderSubmits(ih, old);
+        _relay(ih, renewed);
+        assertEq(_acceptedCount(ih), 1);
+    }
+
+    /// The same agent can instead replace the approval by one that ends now. `approveTyped` needs an expiry after the
+    /// current block's time, and the approval is valid up to and including it: until then an outsider can still
+    /// submit the old attestation.
+    function test_withdrawing_by_a_short_approval_works_only_once_it_has_passed() public {
+        (bytes32 ih,) = _propose();
+        IAgentCoordination.AcceptanceAttestation memory old = _shortLived(ih, 5 minutes);
+        _approve(agents[1], ACCEPT_TYPEHASH, _acceptEncoded(old), 1);
+        IAgentCoordination.AcceptanceAttestation memory renewed = _approved(1, ih);
+        uint256 start = block.timestamp;
+        _approve(agents[1], ACCEPT_TYPEHASH, _acceptEncoded(old), 1, uint64(start + 1));
+
+        uint256 snap = vm.snapshotState();
+        vm.warp(start + 1);
+        _outsiderSubmits(ih, old); // still valid, and it blocks the renewal
+        vm.expectRevert(bytes("Already accepted"));
+        _relay(ih, renewed);
+        vm.revertToState(snap);
+
+        vm.warp(start + 2);
+        vm.expectRevert(bytes("Bad acceptance signature"));
+        _outsiderSubmits(ih, old);
+        _relay(ih, renewed);
+        assertEq(_acceptedCount(ih), 1);
+    }
+
+    /// Too late: once the old attestation is recorded, revoking its grant does not let the renewal in.
+    function test_withdrawing_after_submission_does_not_help() public {
+        (bytes32 ih,) = _propose();
+        IAgentCoordination.AcceptanceAttestation memory old = _shortLived(ih, 5 minutes);
+        _approve(agents[1], ACCEPT_TYPEHASH, _acceptEncoded(old), 1);
+        _outsiderSubmits(ih, old);
+        Agent storage a = agents[1];
+        account = a.acct;
+        uint64 dl = uint64(block.timestamp + 10 minutes);
+        a.acct.revoke(0, 1, a.grantId, dl, _auth(a.masterKey, 1, _revokeHash(0, 1, a.grantId, dl), _noProofs()));
+        assertEq(_acceptedCount(ih), 1);
+        IAgentCoordination.AcceptanceAttestation memory renewed = _acceptance(ih, address(a.acct));
+        vm.expectRevert(bytes("Already accepted"));
+        _relay(ih, renewed);
     }
 
     function test_interface_detection() public view {
