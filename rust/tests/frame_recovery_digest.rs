@@ -159,23 +159,35 @@ impl Rec {
 
     /// Signs `tx` (JSON) for `retiring`: Ok((leaf, reused, signature)) or Err(stderr).
     fn sign(&self, tx: &serde_json::Value, retiring: &str) -> Result<(u64, bool, String), String> {
+        self.sign_at(tx, retiring, "0", &[])
+    }
+
+    fn sign_at(
+        &self,
+        tx: &serde_json::Value,
+        retiring: &str,
+        floor: &str,
+        extra: &[&str],
+    ) -> Result<(u64, bool, String), String> {
         let p = self.tmp.path().join(format!("tx{}.json", self.n.get()));
         self.n.set(self.n.get() + 1);
         std::fs::write(&p, tx.to_string()).unwrap();
         let (d, w) = (self.tmp.path().join("r"), self.tmp.path().join("w"));
-        let out = pqaa(&[
+        let mut args = vec![
             "frame-sign",
             "--dir",
             d.to_str().unwrap(),
             "--witness",
             w.to_str().unwrap(),
             "--recovery-floor",
-            "0",
+            floor,
             "--retiring-key",
             retiring,
             "--tx",
             p.to_str().unwrap(),
-        ]);
+        ];
+        args.extend_from_slice(extra);
+        let out = pqaa(&args);
         if !out.status.success() {
             return Err(String::from_utf8_lossy(&out.stderr).into_owned());
         }
@@ -185,6 +197,33 @@ impl Rec {
             v["reused"].as_bool().unwrap(),
             v["signature"].as_str().unwrap().to_string(),
         ))
+    }
+
+    /// `frame-sync --recovery-floor`: Ok((next, burnt)) or Err(stderr).
+    fn sync(&self, floor: &str, extra: &[&str]) -> Result<(u64, u64), String> {
+        let (d, w) = (self.tmp.path().join("r"), self.tmp.path().join("w"));
+        let mut args = vec!["frame-sync", "--dir", d.to_str().unwrap()];
+        args.extend_from_slice(&["--witness", w.to_str().unwrap(), "--recovery-floor", floor]);
+        args.extend_from_slice(extra);
+        let out = pqaa(&args);
+        if !out.status.success() {
+            return Err(String::from_utf8_lossy(&out.stderr).into_owned());
+        }
+        let v: serde_json::Value = serde_json::from_slice(&out.stdout).unwrap();
+        Ok((v["next"].as_u64().unwrap(), v["burnt"].as_u64().unwrap()))
+    }
+
+    /// The key files of both replicas.
+    fn files(&self) -> Vec<(std::path::PathBuf, Vec<u8>)> {
+        let mut v: Vec<_> = ["r", "w"]
+            .iter()
+            .flat_map(|d| std::fs::read_dir(self.tmp.path().join(d)).unwrap())
+            .map(|e| e.unwrap().path())
+            .filter(|p| p.is_file())
+            .map(|p| (p.clone(), std::fs::read(&p).unwrap()))
+            .collect();
+        v.sort();
+        v
     }
 
     fn next_leaf(&self) -> u64 {
@@ -200,6 +239,12 @@ fn case(name: &str) -> (serde_json::Value, String) {
     let v = vectors();
     let c = v["cases"].as_array().unwrap().iter().find(|c| c["name"] == name).unwrap().clone();
     (c["tx"].clone(), c["retiring"].as_str().unwrap().to_string())
+}
+
+/// Another retiring key: another digit of `I`.
+fn other_key(k0: &str) -> String {
+    let flip = if &k0[49..50] == "0" { "1" } else { "0" };
+    format!("{}{flip}{}", &k0[..49], &k0[50..])
 }
 
 /// G5: the race of docs/phase5-review-findings.md G5. The same rotation re-sent at 32 nonces
@@ -220,8 +265,7 @@ fn cli_rotation_resent_at_other_nonces_and_fees_reuses_leaf_0() {
     }
     // A new epoch (another retiring key) is another Drec: the next leaf. The last digit of I
     // (hex digits 18..50 after "0x") changes; the low 8 bytes stay zero.
-    let flip = if &k0[49..50] == "0" { "1" } else { "0" };
-    let k1 = format!("{}{flip}{}", &k0[..49], &k0[50..]);
+    let k1 = other_key(&k0);
     assert_eq!(r.sign(&tx, &k1).unwrap().0, 1);
     assert_eq!(r.next_leaf(), 2);
 }
@@ -257,4 +301,69 @@ fn cli_refusals_use_no_leaf() {
     assert!(!out.status.success());
     assert_eq!(r.next_leaf(), 0, "no refusal used a leaf");
     assert_eq!(r.sign(&tx, &k0).unwrap().0, 0, "control: the rotation itself is signed at leaf 0");
+}
+
+/// A wrong floor burnt the recovery key: every leaf below it, for good.
+#[test]
+fn cli_a_floor_above_next_burns_nothing_unasked() {
+    let r = Rec::new();
+    let (tx, k0) = case("rotation");
+    let k1 = other_key(&k0);
+    assert_eq!(r.sign(&tx, &k0).unwrap().0, 0);
+    let before = r.files();
+    let sign = |floor: &str, extra: &[&str]| r.sign_at(&tx, &k1, floor, extra).map(|v| v.0);
+    let sync = |floor: &str, extra: &[&str]| r.sync(floor, extra).map(|v| v.0);
+    for (what, floor, leaves, e) in [
+        ("sign", "31", 30, sign("31", &[])),
+        ("sync", "31", 30, sync("31", &[])),
+        ("sync past the tree", "4294967295", 31, sync("4294967295", &[])),
+    ] {
+        let e = e.expect_err(&format!("{what}: floor {floor} burnt {leaves} leaves"));
+        assert!(e.contains(&format!("burn {leaves} unused leaves")), "{what}: {e}");
+        assert!(e.contains(&format!("--skip-leaves {leaves}")), "{what}: {e}");
+    }
+    assert!(r.files() == before, "a refusal wrote to the key store");
+}
+
+/// The exact number is accepted, any other refused. A signed rotation at or above the floor signs
+/// again whatever is stated, and a floor the key has already reached needs no option.
+#[test]
+fn cli_accepts_the_exact_leaf_skip_only() {
+    let r = Rec::new();
+    let (tx, k0) = case("rotation");
+    let k1 = other_key(&k0);
+    let first = r.sign(&tx, &k0).unwrap();
+    // The usual sync, once the rotation at leaf 0 is final.
+    assert_eq!(r.sync("1", &[]).unwrap(), (1, 0));
+    let before = r.files();
+    for stated in ["0", "3", "5", "4294967295"] {
+        let e = r.sign_at(&tx, &k1, "5", &["--skip-leaves", stated]).unwrap_err();
+        assert!(e.contains("burn 4 unused leaves"), "{stated}: {e}");
+        let e = r.sync("5", &["--skip-leaves", stated]).unwrap_err();
+        assert!(e.contains("burn 4 unused leaves"), "{stated}: {e}");
+    }
+    assert!(r.sync("1", &["--skip-leaves", "1"]).unwrap_err().contains("burn 0 unused leaves"));
+    assert!(r
+        .sign_at(&tx, &k1, "32", &["--skip-leaves", "31"])
+        .unwrap_err()
+        .contains("no free leaf"));
+    // The options are not interchangeable: a usage error, not silently ignored.
+    assert!(r.sync("5", &["--skip-windows", "4"]).unwrap_err().contains("use --skip-leaves"));
+    let d = r.tmp.path().join("r");
+    for by in [
+        &["frame-sync", "--account-nonce", "5"][..],
+        &["frame-sign", "--nonce", "5", "--sig-hash", "0x00"],
+    ] {
+        let args = [by, &["--dir", d.to_str().unwrap(), "--skip-leaves", "4"]].concat();
+        let e = String::from_utf8(pqaa(&args).stderr).unwrap();
+        assert!(e.contains("use --skip-windows"), "{e}");
+    }
+    let again = r.sign_at(&tx, &k0, "0", &["--skip-leaves", "4"]).unwrap();
+    assert_eq!(again, (0, true, first.2));
+    assert!(r.files() == before, "a refusal or signing again wrote to the key store");
+
+    let (leaf, reused, sig) = r.sign_at(&tx, &k1, "5", &["--skip-leaves", "4"]).unwrap();
+    assert_eq!((leaf, reused), (5, false));
+    assert_eq!(r.sign_at(&tx, &k1, "5", &[]).unwrap(), (5, true, sig));
+    assert_eq!(r.sync("9", &["--skip-leaves", "3"]).unwrap(), (9, 3));
 }

@@ -235,7 +235,8 @@ above it reopens G5-R as well.
 
 Leaves below the floor are dead on chain, so the recovery key store raises its `next` to the
 floor before signing (`frame-sign --recovery-floor F`), and burns them with `frame-sync
---recovery-floor F`.
+--recovery-floor F`. Both refuse to burn unused leaves unless `--skip-leaves N` gives their exact
+number. A store that signed every rotation is already at or above the floor, and burns none.
 
 ## What only the signer and the wallet can do
 

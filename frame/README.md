@@ -566,7 +566,7 @@ asks the signer for, and has EELS execute the result. The rows in
 | rotation: T0 nonce 1, recovery key `--recovery-floor 0 --retiring-key <T0>` rotation at nonce 2 (`Drec` = `frame/recovery_digest.py`), T1 (`--frame-n0 3`) nonce 3, one block | 4, 0, 0 | each included; the account ends with T1, `n₀ = 3`, recovery floor 1 |
 | rotation: the recovery key without `--recovery-floor`, the operational key with it, the recovery key on a payment, on a rotation followed by another frame, on the old 32-byte recovery frame, or with `maxFee` above the cap | none | refused by the signer |
 | rotation: a fee variant, the same rotation at nonce 7, then a retry of the first (G5 option 3) | 0, 0, 0 (`reused`, identical bytes) | |
-| `frame-sync --recovery-floor 5` on the recovery key | `next = 5`, 4 burnt | |
+| `frame-sync --recovery-floor 5 --skip-leaves 4` on the recovery key | `next = 5`, 4 burnt | |
 | rotation: the account drained (balance 0), a sponsored rotation T1 → T2 at nonce 4 (`--recovery-floor 1`) | 5 | included, frames `[1, 1, 1]`; the account ends with T2, `n₀ = 5`, recovery floor 6 |
 | `PqaaFrameAccountRB`: T0 `--strategy b` nonce 1, recovery rotation nonce 2, T1 `--strategy b` nonce 3, one block | 4, 0, 0 | each included; `sigHash` = `D` (operational), `recoveryDigest` = `Drec` (rotation) |
 | `PqaaFrameAccountRB`: a fee variant of T0's nonce 1 (half the cap, another priority fee) | 4 (`reused`, identical bytes) | |

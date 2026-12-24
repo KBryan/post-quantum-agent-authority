@@ -63,14 +63,19 @@ usage:
                                       burns them, and is refused unless --skip-windows gives
                                       their exact number)
   pqaa frame-sign --dir D --recovery-floor F --retiring-key 0x<32 bytes> --tx FILE
+                  [--skip-leaves N]
                   [--witness W]...   (a recovery key: F is the account's storage slot 5 and
                                       the retiring key its slot 0; the transaction must be a
                                       rotation. Signs Drec, which has no nonce or fees: the
-                                      same rotation at another nonce or fee reuses the leaf)
-  pqaa frame-sync --dir D (--account-nonce N [--skip-windows N] | --recovery-floor F)
+                                      same rotation at another nonce or fee reuses the leaf.
+                                      A floor above the key's next leaf burns the unused
+                                      leaves below it, and is refused unless --skip-leaves
+                                      gives their exact number)
+  pqaa frame-sync --dir D (--account-nonce N [--skip-windows N] |
+                                     --recovery-floor F [--skip-leaves N])
                   [--witness W]... [--repair-missing-replica R]...
-                                     (--skip-windows: as frame-sign, for the windows
-                                      before the account nonce)
+                                     (--skip-windows, --skip-leaves: as frame-sign, for
+                                      what lies before the nonce or floor)
   pqaa frame-rotate-data --dir D [--witness W]...   (the rotate() call installing key D)
   pqaa claim-sign --dir D --tx FILE --state FILE [--rules c1f411a6|1d62dd5e]
                   [--skip-windows N] [--witness W]...
@@ -486,6 +491,7 @@ fn run(argv: &[String]) -> Result<Value, Fail> {
                     "recovery-floor",
                     "retiring-key",
                     "skip-windows",
+                    "skip-leaves",
                     "insecure-no-witness",
                 ],
             )?;
@@ -494,6 +500,9 @@ fn run(argv: &[String]) -> Result<Value, Fail> {
             }
             if a.get("retiring-key").is_some() {
                 return Err(usage("--retiring-key applies to --recovery-floor"));
+            }
+            if a.get("skip-leaves").is_some() {
+                return Err(usage("--skip-leaves applies to --recovery-floor; use --skip-windows"));
             }
             if a.get("n0").is_some() && a.get("rotated-log").is_some() {
                 return Err(usage("give --n0 or --rotated-log, not both"));
@@ -513,7 +522,7 @@ fn run(argv: &[String]) -> Result<Value, Fail> {
                         "--rotation-block and --finalized-block go together, with --rotated-log",
                     )),
                 };
-            let skip_windows = skip_windows(&a)?;
+            let skip_windows = skip(&a, "skip-windows")?;
             let mut sender = None;
             let (nonce, digest, committed) = match (a.get("tx"), a.get("sig-hash")) {
                 (Some(_), None) => {
@@ -637,6 +646,7 @@ fn run(argv: &[String]) -> Result<Value, Fail> {
                     "account-nonce",
                     "recovery-floor",
                     "skip-windows",
+                    "skip-leaves",
                     "repair-missing-replica",
                     "insecure-no-witness",
                 ],
@@ -647,13 +657,17 @@ fn run(argv: &[String]) -> Result<Value, Fail> {
                 _ => return Err(usage("give exactly one of --account-nonce or --recovery-floor")),
             };
             if by_nonce.is_none() && a.get("skip-windows").is_some() {
-                return Err(usage("--recovery-floor takes no --skip-windows: no windows"));
+                return Err(usage("--recovery-floor takes no --skip-windows; use --skip-leaves"));
             }
-            let skip_windows = skip_windows(&a)?;
+            if by_nonce.is_some() && a.get("skip-leaves").is_some() {
+                return Err(usage("--skip-leaves applies to --recovery-floor; use --skip-windows"));
+            }
+            let skip_windows = skip(&a, "skip-windows")?;
+            let skip_leaves = skip(&a, "skip-leaves")?;
             let ks = open(&a)?;
             let burnt = match by_nonce {
                 Some(n) => ks.frame_sync(n, skip_windows)?,
-                None => ks.recovery_sync(a.uint("recovery-floor", 32)? as u32)?,
+                None => ks.recovery_sync(a.uint("recovery-floor", 32)? as u32, skip_leaves)?,
             };
             let next = ks.status()?.next;
             Ok(with_warnings(json!({"next": next, "burnt": burnt}), &ks))
@@ -737,9 +751,9 @@ fn run(argv: &[String]) -> Result<Value, Fail> {
     }
 }
 
-/// `--skip-windows N`, 0 if not given.
-fn skip_windows(a: &Args) -> Result<u32, Fail> {
-    Ok(if a.get("skip-windows").is_some() { a.uint("skip-windows", 32)? as u32 } else { 0 })
+/// `--skip-windows N` or `--skip-leaves N`, 0 if not given.
+fn skip(a: &Args, name: &str) -> Result<u32, Fail> {
+    Ok(if a.get(name).is_some() { a.uint(name, 32)? as u32 } else { 0 })
 }
 
 /// `claim-sign`: PqaaClaimAccountR's operational signer (docs/claim-operational-signer.md).
@@ -752,7 +766,7 @@ fn claim_sign(rest: &[String]) -> Result<Value, Fail> {
     )?;
     let rules = Rules::parse(a.get("rules").unwrap_or("c1f411a6"))
         .ok_or_else(|| usage("--rules must be c1f411a6 or 1d62dd5e"))?;
-    let skip_windows = skip_windows(&a)?;
+    let skip_windows = skip(&a, "skip-windows")?;
     let path = a.req("tx")?;
     let text = std::fs::read_to_string(path).map_err(|e| Fail::Run(format!("--tx {path}: {e}")))?;
     let text = text.trim();
@@ -801,6 +815,7 @@ fn recovery_sign(a: &Args) -> Result<Value, Fail> {
         ));
     }
     let floor = a.uint("recovery-floor", 32)? as u32;
+    let skip_leaves = skip(a, "skip-leaves")?;
     let retiring = a.hex_n::<32>("retiring-key")?;
     let tx = read_tx(a)?;
     let ks = open(a)?;
@@ -826,9 +841,10 @@ fn recovery_sign(a: &Args) -> Result<Value, Fail> {
     }
     // Frame 0's gas (R20) depends on the signature, so it is checked once the leaf is known and
     // before it is bound.
-    let (leaf, sig, reused) = ks.recovery_sign_checked(floor, &digest, |leaf, hashes| {
-        tx.check_recovery_verify_gas(pk.lms, pk.ots, leaf, hashes)
-    })?;
+    let (leaf, sig, reused) =
+        ks.recovery_sign_checked(floor, skip_leaves, &digest, |leaf, hashes| {
+            tx.check_recovery_verify_gas(pk.lms, pk.ots, leaf, hashes)
+        })?;
     pause_point("generated");
     // Review finding R12: what the signature authorises, all committed by Drec and read from
     // the transaction check_rotation accepted (frame 0 is RECOVERY_TAG || cap, the last frame
