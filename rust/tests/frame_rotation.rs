@@ -67,11 +67,13 @@ fn recovery_leaves_from_the_floor() {
     let (leaf, _, reused) = ks.recovery_sign(3, &dg(2)).unwrap();
     assert_eq!((leaf, reused), (6, false));
     // the floor jumps ahead (a rotation used leaf 19): leaves below it are burnt
-    let (leaf, ..) = ks.recovery_sign(20, &dg(20)).unwrap();
+    let r = ks.recovery_sign(20, &dg(20));
+    assert!(matches!(r, Err(Error::LeavesSkipped { floor: 20, leaves: 13, stated: 0 })), "{r:?}");
+    let (leaf, ..) = ks.recovery_sign_checked(20, 13, &dg(20), |_, _| Ok(())).unwrap();
     assert_eq!(leaf, 20);
     assert_eq!(ks.status().unwrap().next, 21);
     // sync to floor 25 burns 21..25
-    assert_eq!(ks.recovery_sync(25).unwrap(), 4);
+    assert_eq!(ks.recovery_sync(25, 4).unwrap(), 4);
     assert_eq!(ks.status().unwrap().next, 25);
     // the tree's last leaf (H5: 31), then refusal
     for i in 0..7 {
@@ -99,7 +101,7 @@ fn one_purpose_per_key() {
     o.seed = Some(([9; 32], [10; 16]));
     let fk = create(dir2.path(), &o).unwrap();
     assert!(matches!(fk.recovery_sign(0, &dg(0)), Err(Error::WrongPurpose(_))));
-    assert!(matches!(fk.recovery_sync(1), Err(Error::WrongPurpose(_))));
+    assert!(matches!(fk.recovery_sync(1, 0), Err(Error::WrongPurpose(_))));
     let dir3 = tempfile::tempdir().unwrap();
     let mut e = KeygenOptions::new(LmsType::H5, OtsType::W2);
     e.seed = Some(([11; 32], [12; 16]));
@@ -132,7 +134,7 @@ fn tampered_purpose_never_reuses() {
     let dir = tempfile::tempdir().unwrap();
     let ks = create(dir.path(), &recovery_opts()).unwrap();
     let mut used: BTreeMap<u32, [u8; 32]> = BTreeMap::new();
-    let (l, ..) = ks.recovery_sign(1, &dg(1)).unwrap();
+    let (l, ..) = ks.recovery_sign_checked(1, 1, &dg(1), |_, _| Ok(())).unwrap();
     used.insert(l, dg(1));
     drop(ks);
     let meta_path = dir.path().join("key.json");
@@ -153,7 +155,12 @@ fn tampered_purpose_never_reuses() {
                     r => r,
                 }
             } else {
-                ks.recovery_sign(w as u32, &dg(i))
+                match ks.recovery_sign(w as u32, &dg(i)) {
+                    Err(Error::LeavesSkipped { leaves, .. }) => {
+                        ks.recovery_sign_checked(w as u32, leaves, &dg(i), |_, _| Ok(()))
+                    }
+                    r => r,
+                }
             };
             if let Ok((leaf, sig, reused)) = r {
                 assert!(!reused);

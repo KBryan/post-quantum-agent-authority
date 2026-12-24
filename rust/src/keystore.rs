@@ -267,6 +267,13 @@ pub enum Error {
         a: u64,
         b: u64,
     },
+    /// Going to this recovery floor would burn `leaves` unused leaves of a recovery key, and the
+    /// caller stated a skip of `stated` leaves. Nothing was written.
+    LeavesSkipped {
+        floor: u32,
+        leaves: u32,
+        stated: u32,
+    },
     /// A recovery key has no free leaf at or above the account's recovery floor.
     RecoveryExhausted {
         floor: u32,
@@ -458,6 +465,12 @@ impl fmt::Display for Error {
             Self::StartNonceConflict { a, b } => write!(
                 f,
                 "replicas record different n0 values ({a} and {b}) for this key; refusing to sign"
+            ),
+            Self::LeavesSkipped { floor, leaves, stated } => write!(
+                f,
+                "going to recovery floor {floor} would burn {leaves} unused leaves for good, and \
+                 the skip stated is {stated}; nothing was written. If the floor is right, state \
+                 it: --skip-leaves {leaves}"
             ),
             Self::RecoveryExhausted { floor, next, capacity } => write!(
                 f,
@@ -908,6 +921,17 @@ fn check_skip(st: &State, k: u32, nonce: u64, lo: u32, stated: u32) -> Result<()
     if windows != stated {
         let leaves = lo.saturating_sub(st.next);
         return Err(Error::WindowsSkipped { nonce, windows, leaves, stated });
+    }
+    Ok(())
+}
+
+/// [`check_skip`] for a recovery key: moving `next` to `lo`, the account's recovery floor capped at
+/// the capacity, burns every free leaf before it, and `stated` must be their number. A key that
+/// signed every rotation of its account has `next` at or above the floor, and burns none.
+fn check_leaves(st: &State, floor: u32, lo: u32, stated: u32) -> Result<(), Error> {
+    let leaves = lo.saturating_sub(st.next);
+    if leaves != stated {
+        return Err(Error::LeavesSkipped { floor, leaves, stated });
     }
     Ok(())
 }
@@ -1861,13 +1885,14 @@ impl KeyStore {
     /// `[floor, capacity)`, where `floor` is the account's recovery floor (storage slot 5), the
     /// lowest recovery leaf it still admits. The same allocation rules apply: a digest already
     /// bound at or above the floor is signed again, otherwise `next := max(next, floor)` is
-    /// bound durably, then signed.
+    /// bound durably, then signed. A floor above `next` would burn unused leaves, and is refused:
+    /// [`KeyStore::recovery_sign_checked`] can state their number.
     pub fn recovery_sign(
         &self,
         floor: u32,
         digest: &Digest32,
     ) -> Result<(u32, Vec<u8>, bool), Error> {
-        self.recovery_sign_checked(floor, digest, |_, _| Ok(()))
+        self.recovery_sign_checked(floor, 0, digest, |_, _| Ok(()))
     }
 
     /// [`KeyStore::recovery_sign`], with a last check once the leaf is known and before it is
@@ -1875,16 +1900,27 @@ impl KeyStore {
     /// hashes a verifier computes for that leaf's signature over `digest`. If it fails, nothing
     /// is written and no leaf is used. Not called for a digest already bound (`reused`): its
     /// leaf is spent, and signing it again gives the same bytes.
+    ///
+    /// `skip_leaves` must be the number of unused leaves below `floor` that a new leaf burns
+    /// ([`Error::LeavesSkipped`] otherwise, with nothing written). It is 0 if this key signed
+    /// every rotation of the account.
     pub fn recovery_sign_checked(
         &self,
         floor: u32,
+        skip_leaves: u32,
         digest: &Digest32,
         check: impl FnOnce(u32, u32) -> Result<(), String>,
     ) -> Result<(u32, Vec<u8>, bool), Error> {
         self.require_frame("recovery-sign", WindowBy::RecoveryFloor)?;
         let capacity = self.capacity();
         let (leaf, reused) = self.transact(|st| {
-            let (leaf, reused) = allocate(st, floor.min(capacity), capacity, digest, |next| {
+            let lo = floor.min(capacity);
+            // A leaf is left to take, and the digest has none yet.
+            if st.next.max(lo) < capacity && !st.bound.range(lo..capacity).any(|(_, d)| d == digest)
+            {
+                check_leaves(st, floor, lo, skip_leaves)?;
+            }
+            let (leaf, reused) = allocate(st, lo, capacity, digest, |next| {
                 Error::RecoveryExhausted { floor, next, capacity }
             })?;
             if !reused {
@@ -1918,11 +1954,15 @@ impl KeyStore {
     }
 
     /// [`KeyStore::frame_sync`] for a recovery key: every leaf below the account's recovery
-    /// floor is dead. `next := max(next, min(floor, capacity))`.
-    pub fn recovery_sync(&self, floor: u32) -> Result<u32, Error> {
+    /// floor is dead. `next := max(next, min(floor, capacity))`. `skip_leaves` must be the number
+    /// of unused leaves this burns ([`Error::LeavesSkipped`] otherwise, with nothing written).
+    pub fn recovery_sync(&self, floor: u32, skip_leaves: u32) -> Result<u32, Error> {
         self.require_frame("recovery-sync", WindowBy::RecoveryFloor)?;
         let target = floor.min(self.capacity());
-        self.transact(|st| Ok(advance(st, target)))
+        self.transact(|st| {
+            check_leaves(st, floor, target, skip_leaves)?;
+            Ok(advance(st, target))
+        })
     }
 
     /// Burns every `Reserved` leaf (spec §7.3 "a Reserved leaf with no recorded digest is

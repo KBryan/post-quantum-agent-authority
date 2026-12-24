@@ -61,9 +61,9 @@ pqaa digest execute|approve|grant|revoke|rotate --chain-id N --account 0x.. --gr
 pqaa frame-hash --tx FILE [--strategy a|b]                                        -> {sigHash,strategy}
 pqaa frame-sign --dir D (--tx FILE [--strategy a|b] | --nonce N --sig-hash 0x..) [--n0 N | --rotated-log FILE [--rotation-block FILE --finalized-block N]] [--skip-windows N] [--witness W]...
                                                                                   -> {nonce,n0,sigHash,leaf,reused,signature}
-pqaa frame-sign --dir D --recovery-floor F --retiring-key 0x.. --tx FILE [--witness W]...  (recovery key)
+pqaa frame-sign --dir D --recovery-floor F --retiring-key 0x.. --tx FILE [--skip-leaves N] [--witness W]...  (recovery key)
                                                                                   -> {recoveryFloor,retiringKey,nonce,recoveryDigest,leaf,reused,signature}
-pqaa frame-sync --dir D (--account-nonce N [--skip-windows N] | --recovery-floor F) [--witness W]...  -> {next,burnt}
+pqaa frame-sync --dir D (--account-nonce N [--skip-windows N] | --recovery-floor F [--skip-leaves N]) [--witness W]...  -> {next,burnt}
 pqaa frame-rotate-data --dir D [--witness W]...                                   -> {data,startNonce,n0AtFirstSignature}
 pqaa claim-sign --dir D --tx FILE --state FILE [--rules c1f411a6|1d62dd5e] [--skip-windows N] [--witness W]...   (PqaaClaimAccountR)
                                                                                   -> {raw,txHash,sigHash,rules,nonce,n0,window,leaf,reused,proofFrame,proofLimit}
@@ -274,8 +274,7 @@ leaves or produce a signature the account rejects.
   their exact number. The error gives the windows and leaves that would burn, and a refusal
   writes nothing. Consecutive nonces and signing a digest again need no option. An account
   deployed with `n₀ = 0` starts at nonce 1, so its first signature takes `--skip-windows 1`.
-  A sync after signing every nonce needs none. `--recovery-floor`, in `frame-sign` and
-  `frame-sync`, has no such check: a wrong floor can still burn the whole recovery key.
+  A sync after signing every nonce needs none. For a recovery key, see `--skip-leaves` below.
 - **Fee bumps.** Each new variant of nonce `n` (a different signature hash) takes the next
   leaf of the window: at most `K` variants. The next one gets `NonceWindowExhausted`, before
   any leaf is used.
@@ -349,6 +348,10 @@ as written before recovery keys existed.
   of the new key), and `sponsor` (`null` without one), beside the floor, the retiring key, the
   nonce, `Drec`, the leaf and the signature. Review finding R12, `docs/phase8-r8-r12-notes.md`.
 - `frame-sync --recovery-floor F` burns the leaves below `F` (`recovery_sync`).
+- A recovery key has no windows, so `frame-sign` and `frame-sync` refuse a floor that burns any
+  unused leaf unless `--skip-leaves N` gives their exact number (`LeavesSkipped`, nothing
+  written). A key that signed every rotation of its account is already at or above the floor,
+  and needs no option. If it asks for one, check the floor (slot 5) with another source.
 - A recovery key refuses `frame-sign` without `--recovery-floor`, `frame-sync
   --account-nonce`, `reserve`, `sign` and `sync`. An operational frame key refuses
   `--recovery-floor` (`WrongPurpose`).

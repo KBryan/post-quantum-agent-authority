@@ -146,9 +146,9 @@ fn r20_a_bound_digest_is_signed_again_without_the_check() {
     opts.witnesses = vec![tmp.path().join("w")];
     let ks = KeyStore::create_dir(&tmp.path().join("k"), &opts).unwrap();
     let no = |_: u32, _: u32| Err("no".to_string());
-    let r = ks.recovery_sign_checked(0, &[1; 32], no);
+    let r = ks.recovery_sign_checked(0, 0, &[1; 32], no);
     assert!(matches!(r, Err(Error::RotationRefused(_))), "{r:?}");
     assert_eq!(ks.status().unwrap().next, 0);
     let (leaf, sig, _) = ks.recovery_sign(0, &[1; 32]).unwrap();
-    assert_eq!(ks.recovery_sign_checked(0, &[1; 32], no).unwrap(), (leaf, sig, true));
+    assert_eq!(ks.recovery_sign_checked(0, 0, &[1; 32], no).unwrap(), (leaf, sig, true));
 }

@@ -366,7 +366,8 @@ def rotation(work, log):
                  and row["sameBytes"])
     log.append(row)
     print(row)
-    rc, sync = pqaa("frame-sync", "--dir", r_dirs[0], "--witness", r_dirs[1], "--recovery-floor", 5)
+    rc, sync = pqaa("frame-sync", "--dir", r_dirs[0], "--witness", r_dirs[1], "--recovery-floor", 5,
+                    "--skip-leaves", 4)  # leaves 1..4 were never used
     row = dict(label="rot-recovery-sync-floor-5", sync=sync, ok=rc == 0 and sync["next"] == 5 and sync["burnt"] == 4)
     log.append(row)
     print(row)
