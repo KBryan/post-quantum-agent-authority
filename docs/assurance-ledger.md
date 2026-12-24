@@ -126,6 +126,8 @@ case runs in `VERIFY`, a static context, where `SELFDESTRUCT` halts with or with
 is unchanged (not re-run). Lifting the ban reopens a nonce replay for senders created in their own transaction, which
 A-NONCE now also has to exclude; no frame account here is created that way ([threat-model.md](threat-model.md) T16).
 No status changes.
+As of 2026-12-24 EIP-8141 is at `ab15ef23`: a list of possible later changes (#12984), and a mempool rule for senders that deploy
+themselves (#13028). Neither changes what is valid in a block, and no row rests on either. No status changes.
 
 The frame accounts do not run on these revisions as written, and no evidence here was produced on them. No status
 changes. One assumption is added, A-NONCE ([threat-model.md](threat-model.md) §3, T16): each nonce value is
