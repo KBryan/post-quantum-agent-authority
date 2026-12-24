@@ -552,6 +552,10 @@ a sender created in its own frame transaction can self-destruct, lose its nonce 
 None of our accounts can: none is created in its own transaction, and none can execute `SELFDESTRUCT`
 ([threat-model.md](threat-model.md) T16) [INSP].
 
+**Update, 2026-12-24.** [ACDC #194](https://ethereum-magicians.org/t/all-core-devs-consensus-acdc-194-december-22-2026/30736)
+scheduled EIP-4758 for Hegotá on 2026-12-22; EIP-8081 does not list the change yet. If it ships with EIP-8141,
+that replay closes [SPEC].
+
 `PqaaProofAccount` and `LmsProofVerifier` (§5.5) do not run on `17e50434` or later as written. New
 claim accounts do (§7, question 3), and were measured on EELS and Nethermind PR builds
 ([phase9-measurements.md](phase9-measurements.md)). The conclusion on `MAX_VERIFY_GAS` is unchanged: no LMS

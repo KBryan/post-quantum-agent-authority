@@ -209,6 +209,18 @@ transactions (#12946) and leaves the self-deploy nonce replay to EIP-4758, which
 Hegotá. No standard analysed here depends on the ban; the frame accounts are not exposed
 ([threat-model.md](threat-model.md) T16).
 
+**Update, 2026-12-24.** [ACDC #194](https://ethereum-magicians.org/t/all-core-devs-consensus-acdc-194-december-22-2026/30736),
+on 2026-12-22, made two fork decisions that matter here [SPEC]:
+- EIP-4758 is scheduled for Hegotá, which would close that replay. EIP-8081 (`c4f09a4f`) still lists it as Considered.
+- [EIP-8558](https://github.com/ethereum/EIPs/blob/master/EIPS/eip-8558.md) (PQ Orbit, Draft at
+  `92808c50`) is scheduled as the headliner of Izar, the fork after Hegotá. It replaces the validators' BLS
+  signatures with leanXMSS, without aggregation, so at most 6,144 core and 2,048 orbit validators attest per epoch
+  and only the core's votes finalise. The numbers are not final, no activation date is set, and the EIP calls itself
+  an interim design. It changes no account or transaction rule used here. It does change what finality rests on
+  ([threat-model.md](threat-model.md), A-FFG).
+
+EIP-8483 (post-quantum material registration for validators) is listed as Scheduled for Hegotá.
+
 Unchanged at `d44d2fd4`, `8f987970`, `4ac9c0fd`, `2a8d5a46` and `d2bd6d42`:
 - `MAX_VERIFY_GAS` is still `100,000`; #12644 is still open;
 - one pending transaction per sender;

@@ -51,7 +51,7 @@ ERC-8107 resolves authority as `controllerOf(node)` (registry owner, unwrapping 
 | Transaction sender (relayer EOA) | None for authority; liveness only | The relayer's ECDSA key pays gas. Stealing it costs the relayer money and lets the adversary withhold, but grants no authority over `A`. |
 | EIP-2612 `permit` / Permit2 signatures | None for `A` | `A` has no ECDSA key, so permits for `A` exist only through ERC-1271, and delegates cannot approve Permit2 types unless explicitly scoped. |
 | Bridges and L2 settlement | **High** | Most bridges use ECDSA/BLS validator or multisig sets. Cross-chain authority is out of scope, as it is in ERC-8001. |
-| Consensus layer (BLS validators) | **Systemic** | Every on-chain guarantee assumes the chain itself. Ethereum's PQ consensus roadmap is outside this work. |
+| Consensus layer (BLS validators) | **Systemic** | Every on-chain guarantee assumes the chain itself. Ethereum's PQ consensus roadmap is outside this work. As of 2026-12-24, [EIP-8558](https://github.com/ethereum/EIPs/blob/master/EIPS/eip-8558.md) (PQ Orbit, Draft) is scheduled to replace validator BLS signatures with leanXMSS at the Izar fork, which has no date. The rating stands until it ships. |
 | Block builders / MEV | Liveness | Covered by ADV-R. |
 
 ## 5. Rule of thumb for deployers

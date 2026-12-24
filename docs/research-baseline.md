@@ -394,6 +394,11 @@ EELS has it on `eips/bogota/eip-4758`. Master's next commit, `fe87cdec`, changes
 accounts count as created in the current transaction). The frame accounts here are not exposed
 ([threat-model.md](threat-model.md) T16). Baseline B (§1) is unchanged.
 
+**Update, 2026-12-24.** EIP-4758 moved back to Draft (`1465ee1f`, 2026-12-22) and now only sends the balance
+and halts, leaving code, storage and nonce alone (`255a0b12`, 2026-12-22). [ACDC #194](https://ethereum-magicians.org/t/all-core-devs-consensus-acdc-194-december-22-2026/30736)
+scheduled it for Hegotá on 2026-12-22, with the effect on applications still being analysed. If it ships with
+EIP-8141, the replay above closes [SPEC]. The meta EIP, EIP-8081 (`c4f09a4f`), still lists it as Considered.
+
 Still open on 2026-12-19: #12644, #12845 (now SHAKE256/320, head `28729d6a`), #12974 and #12882. #12882
 has been rewritten: it no longer proposes verifier-defined claims, and now makes the transaction hash
 independent of proof bytes (head `74a131cd`, draft). Merged outside EIP-8141: #12937 (EIP-8526, `d80f23fc`) and
