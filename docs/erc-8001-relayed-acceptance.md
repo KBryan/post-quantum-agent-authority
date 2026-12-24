@@ -44,10 +44,22 @@ interface IERC8001RelayedAcceptance {
 
 ## Security considerations
 
-- Whoever holds a signed attestation can submit it, at any time until it expires. Under ERC-8001 alone only participants can. Signers SHOULD
-  use short acceptance expiries.
+- Whoever holds a signed attestation can submit it, at any time until it expires. Under ERC-8001 alone only participants can.
+- **An older attestation can block its renewal.** The first acceptance recorded is final. Suppose a relayer withholds an attestation, the
+  signer issues another that expires later, and an outsider submits the old one first. The new one is then refused, and once everybody has
+  accepted, the intent becomes `Expired` when the old one lapses. Another relayer does not help, nor does submitting the new one oneself.
+  Short expiries make this easier to trigger, because they need renewing sooner. So:
+  - Signers SHOULD NOT issue a second attestation for an intent while an earlier one is unexpired.
+  - Signers SHOULD choose an expiry that covers the expected execution time.
+- An ERC-1271 signer may be able to withdraw an attestation that nobody has submitted yet. For PQAA's `PQAuthorityAccount`, tested:
+  - Revoking the grant that approved it works at once. That grant can approve nothing afterwards; in the test the master key approves the
+    renewal.
+  - Replacing the approval with one that expires sooner works only once the new expiry has passed. The account refuses an expiry at or
+    before the current block's time, so the old attestation can still be submitted, and block the renewal, until then.
+  - Revoking does not help once the old attestation is recorded.
 - A participant signs for one coordinator, which the domain names, and can read `supportsInterface` there before signing.
-- A relayer can withhold an acceptance, but cannot change one. The participant can use another relayer, or submit it itself.
+- A relayer can withhold an acceptance, but cannot change one. While it is the only attestation outstanding, the participant can send the
+  same one through another relayer, or submit it itself.
 
 ## Status
 
