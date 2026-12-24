@@ -63,7 +63,7 @@ pqaa frame-sign --dir D (--tx FILE [--strategy a|b] | --nonce N --sig-hash 0x..)
                                                                                   -> {nonce,n0,sigHash,leaf,reused,signature}
 pqaa frame-sign --dir D --recovery-floor F --retiring-key 0x.. --tx FILE [--witness W]...  (recovery key)
                                                                                   -> {recoveryFloor,retiringKey,nonce,recoveryDigest,leaf,reused,signature}
-pqaa frame-sync --dir D (--account-nonce N | --recovery-floor F) [--witness W]...  -> {next,burnt}
+pqaa frame-sync --dir D (--account-nonce N [--skip-windows N] | --recovery-floor F) [--witness W]...  -> {next,burnt}
 pqaa frame-rotate-data --dir D [--witness W]...                                   -> {data,startNonce,n0AtFirstSignature}
 pqaa claim-sign --dir D --tx FILE --state FILE [--rules c1f411a6|1d62dd5e] [--skip-windows N] [--witness W]...   (PqaaClaimAccountR)
                                                                                   -> {raw,txHash,sigHash,rules,nonce,n0,window,leaf,reused,proofFrame,proofLimit}
@@ -251,7 +251,7 @@ neither reserved nor bound: lost to a crash, skipped by chain sync, or given up 
 | `frame_sign_with_n0(n, n₀?, s, D)` | frame key. A given `n₀` must equal the key's (`StartNonceMismatch`); a first-signature key without one is refused until bound (`StartNonceUnbound`), and its first signature records `n₀` in the same durable write as the leaf. `s` must be the number of whole windows with no used leaf that a new leaf skips (`WindowsSkipped` otherwise, nothing written). Then as `frame_sign` | as `frame_sign` |
 | `frame_sign(n, D)` | frame key; `n`'s window `[lo, hi)` inside the tree; a new leaf skips no whole unused window (`s` = 0) | a leaf of `[lo, hi)` already `Bound(D)` is signed again (no state change). Otherwise `next := max(next, lo)`, then if `next < hi`: `Bound(D)` on `next`, `next += 1`, in one durable write, then sign. Else `NonceWindowExhausted` |
 | `frame_sign_fitted(n, n₀?, s, fit)` | as `frame_sign_with_n0` | as `frame_sign`, with the digest `fit` gives for the leaf. Used by `claim-sign` |
-| `frame_sync(a)` | frame key | `next := max(next, min(K·(a − n₀), capacity))`; reserved leaves below become Burnt |
+| `frame_sync(a, s)` | frame key; `s` is the number of whole windows with no used leaf that this burns (`WindowsSkipped` otherwise, nothing written) | `next := max(next, min(K·(a − n₀), capacity))`; reserved leaves below become Burnt |
 
 ### Frame-transaction keys (EIP-8141)
 
@@ -268,13 +268,14 @@ replica before the signature exists. So a wrong nonce, a reorged nonce, an unfin
 `frame-sync` or an edited `K` or `n₀` in `key.json` cannot reuse a leaf. They can only burn
 leaves or produce a signature the account rejects.
 
-- **Skipped windows.** A new leaf burns every free leaf before its window. `frame-sign` and
-  `claim-sign` refuse to skip whole windows with no used leaf unless `--skip-windows N` gives
+- **Skipped windows.** A new leaf burns every free leaf before its window, and `frame-sync
+  --account-nonce` every free leaf before the account's. `frame-sign`, `claim-sign` and
+  `frame-sync` refuse to skip whole windows with no used leaf unless `--skip-windows N` gives
   their exact number. The error gives the windows and leaves that would burn, and a refusal
   writes nothing. Consecutive nonces and signing a digest again need no option. An account
   deployed with `n₀ = 0` starts at nonce 1, so its first signature takes `--skip-windows 1`.
-  `frame-sync` and `--recovery-floor` have no such check: a wrong value there can still burn
-  the whole key.
+  A sync after signing every nonce needs none. `--recovery-floor`, in `frame-sign` and
+  `frame-sync`, has no such check: a wrong floor can still burn the whole recovery key.
 - **Fee bumps.** Each new variant of nonce `n` (a different signature hash) takes the next
   leaf of the window: at most `K` variants. The next one gets `NonceWindowExhausted`, before
   any leaf is used.

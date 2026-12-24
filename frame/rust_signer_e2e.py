@@ -185,8 +185,9 @@ def main():
     attempt("reorg-nonce1-new-variant", 1, 10**17 + 9, 1, "signer-refused")
     # ... while a variant signed before the reorg is still valid on that fork
     attempt("reorg-nonce1-retransmit-variant0", 1, 10**17 + 0, 1, "included")
-    # 6. sync with account nonce 5: windows 0..4 are dead
-    rc, sync = pqaa("frame-sync", "--dir", dirs[0], "--witness", dirs[1], "--account-nonce", 5)
+    # 6. sync with account nonce 5: windows 0..4 are dead, and 3 and 4 were never used
+    rc, sync = pqaa("frame-sync", "--dir", dirs[0], "--witness", dirs[1], "--account-nonce", 5,
+                    "--skip-windows", 2)
     assert rc == 0, sync
     log.append(dict(label="frame-sync-5", next=sync["next"], burnt=sync["burnt"], ok=sync["next"] == 20))
     print(log[-1])

@@ -67,8 +67,10 @@ usage:
                                       the retiring key its slot 0; the transaction must be a
                                       rotation. Signs Drec, which has no nonce or fees: the
                                       same rotation at another nonce or fee reuses the leaf)
-  pqaa frame-sync --dir D (--account-nonce N | --recovery-floor F) [--witness W]...
-                  [--repair-missing-replica R]...
+  pqaa frame-sync --dir D (--account-nonce N [--skip-windows N] | --recovery-floor F)
+                  [--witness W]... [--repair-missing-replica R]...
+                                     (--skip-windows: as frame-sign, for the windows
+                                      before the account nonce)
   pqaa frame-rotate-data --dir D [--witness W]...   (the rotate() call installing key D)
   pqaa claim-sign --dir D --tx FILE --state FILE [--rules c1f411a6|1d62dd5e]
                   [--skip-windows N] [--witness W]...
@@ -634,6 +636,7 @@ fn run(argv: &[String]) -> Result<Value, Fail> {
                     "witness",
                     "account-nonce",
                     "recovery-floor",
+                    "skip-windows",
                     "repair-missing-replica",
                     "insecure-no-witness",
                 ],
@@ -643,9 +646,13 @@ fn run(argv: &[String]) -> Result<Value, Fail> {
                 (None, Some(_)) => None,
                 _ => return Err(usage("give exactly one of --account-nonce or --recovery-floor")),
             };
+            if by_nonce.is_none() && a.get("skip-windows").is_some() {
+                return Err(usage("--recovery-floor takes no --skip-windows: no windows"));
+            }
+            let skip_windows = skip_windows(&a)?;
             let ks = open(&a)?;
             let burnt = match by_nonce {
-                Some(n) => ks.frame_sync(n)?,
+                Some(n) => ks.frame_sync(n, skip_windows)?,
                 None => ks.recovery_sync(a.uint("recovery-floor", 32)? as u32)?,
             };
             let next = ks.status()?.next;
