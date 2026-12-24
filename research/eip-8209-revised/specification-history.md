@@ -1,6 +1,7 @@
 # Specification history
 
 Read from GitHub, the forum and eips.ethereum.org at 2026-12-23 02:00 to 02:30 UTC. ethereum/EIPs HEAD: `255a0b12`.
+Rows after post #14, and #13026 below, were added on 2026-12-24.
 
 | Date (UTC) | Commit, PR | Author | Reviewer | Change |
 |---|---|---|---|---|
@@ -13,6 +14,11 @@ Read from GitHub, the forum and eips.ethereum.org at 2026-12-23 02:00 to 02:30 U
 | 2026-12-21 10:22 | #13000 opened | KBryan | | |
 | 2026-12-22 12:01 | **`643ad71e`, [#13000](https://github.com/ethereum/EIPs/pull/13000)** | **KBryan** | forshtat, no comments | **`PROOF` frames in a reveal, and the elided commitment, in one commit** |
 | 2026-12-23 02:44 | [post #14](https://ethereum-magicians.org/t/eip-8209-commit-reveal-transaction-frames/28105/14) | KBryan | | we report the `sender` gap and propose the signature hash |
+| 2026-12-23 10:13 | [post #15](https://ethereum-magicians.org/t/eip-8209-commit-reveal-transaction-frames/28105/15) | siriusthemaster | | supports the signature hash; a reveal over its reservation should be invalid; wallets should choose their confirmation margin |
+| 2026-12-24 06:02 | [#13026](https://github.com/ethereum/EIPs/pull/13026) opened | KBryan | none yet | the commitment becomes `compute_sig_hash(tx)`; a reveal's nonce is not checked |
+| 2026-12-24 06:12 | [post #16](https://ethereum-magicians.org/t/eip-8209-commit-reveal-transaction-frames/28105/16) | KBryan | | announces #13026; leaves the reservation and reorganisations to the thread |
+| 2026-12-24 11:29 | [post #17](https://ethereum-magicians.org/t/eip-8209-commit-reveal-transaction-frames/28105/17) | siriusthemaster | | supports #13026; repeats both views of post #15 |
+| 2026-12-24 12:48 | [post #18](https://ethereum-magicians.org/t/eip-8209-commit-reveal-transaction-frames/28105/18) | KBryan | | the reservation check should be on the maximum charge, before execution; wallets cannot wait for finality, since a commitment expires after block N; asks the author about a longer window or clearer wording, and offers a separate draft |
 
 ## Is there a link between our feedback and the revision?
 
@@ -38,4 +44,4 @@ So the EIP's authors accepted our wording; they did not reach it separately. The
   every commitment, since the hash covers the mode.
 - **[#12845](https://github.com/ethereum/EIPs/pull/12845), open, head `be55bc25`:** makes the commitment a 40-byte `hash_tree_root` of the frames, and sets a reveal
   receipt's `payer` to the zero address. It also leaves `sender` out.
-- No open change deals with the gap of §1.
+- **[#13026](https://github.com/ethereum/EIPs/pull/13026), open, head `fa53667b`:** our fix for the gap of §1. No reviews as of 2026-12-24.
