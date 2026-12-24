@@ -30,7 +30,7 @@ deployed on Sepolia, a testnet, and is not audited (`results/2026-12-06-sepolia-
 
 ## 2. Which EIP-8141 we tested
 
-**On master (`3c628d52`, read 2026-12-24), LMS as measured here (32-byte hashes) has no advantage over leanSPHINCS on price
+**On master (`ab15ef23`, read 2026-12-24), LMS as measured here (32-byte hashes) has no advantage over leanSPHINCS on price
 and public admission together.** The deciding reason is now admission:
 - **Admission.** #12991, merged on 2026-12-21 as `992090a6`, lets the public mempool carry only proofs for protocol verifiers.
   Transactions that use a contract verifier, ours included, are valid in a block but not publicly propagated, at any
@@ -42,8 +42,8 @@ and public admission together.** The deciding reason is now admission:
 
 At `cb3cde07` (2026-12-19) it was the other way round for W2: leanSPHINCS cost 289,800 [TEST], less than LMS W2
 ([proof-floor-12919-report.md](proof-floor-12919-report.md) §5). The LMS costs were measured there. They still apply at
-`3c628d52`: the constants and formulas that price those transactions have not changed since [SPEC]. No client was run at
-`3c628d52`.
+`ab15ef23`: the constants and formulas that price those transactions have not changed since [SPEC]. No client was run at
+`ab15ef23`.
 
 Some terms. Under strategy A the LMS key signs the canonical signature hash. Under strategy B it signs a digest
 computed by the account, which leaves out the fees and the proof frame's declared limit. The *prefix* is the declared
@@ -86,10 +86,10 @@ That is the problem PQAA's key store exists to solve.
 On cost, proof bytes are priced as well as execution, so the comparison depends on the calldata floor. All LMS costs
 in this section are under strategy A.
 
-**On master (`3c628d52`)**, the floor prices a protocol verifier's proof bytes at 48 gas and a contract verifier's at 64
+**On master (`ab15ef23`)**, the floor prices a protocol verifier's proof bytes at 48 gas and a contract verifier's at 64
 (#12919). The leanSPHINCS signature is 6,772 bytes since #12932. A leanSPHINCS transfer costs **344,616 gas**, and a call with 68
-bytes of data 349,096 [ARITH: `frame/phase9_floor_12919.py`, which computes them at `9d3f9505`; the two later changes to the EIP,
-#13001 and #12984, do not affect them]. Against the transfer:
+bytes of data 349,096 [ARITH: `frame/phase9_floor_12919.py`, which computes them at `9d3f9505`; the three later changes to the EIP,
+#13001, #12984 and #13028, do not affect them]. Against the transfer:
 - LMS W2 is cheaper: 306,344 at H5/W2 and 316,584 at H10/W2, 11% and 8% less [ARITH on TEST].
 - H10/W4 at the 99.99th-percentile limit is **1.31× cheaper**: 262,443 [ARITH on TEST].
 - H10/W4 with the exact limit is 1.44–1.64× cheaper: 210,041–238,903, for a wallet that counts chain hashes before
@@ -577,8 +577,12 @@ None of our accounts can: none is created in its own transaction, and none can e
 scheduled EIP-4758 for Hegotá on 2026-12-22; EIP-8081 does not list the change yet. If it ships with EIP-8141,
 that replay closes [SPEC].
 
-EIP-8141 is at `3c628d52` on 2026-12-24, the revision §2 and §3 compare at. Since `19ca3abf` it adds only a "Forward Compatibility"
-section (#12984), which changes no rule: a list of what a later fork may change ([threat-model.md](threat-model.md) T16) [SPEC].
+EIP-8141 is at `ab15ef23` on 2026-12-24, the revision §2 and §3 compare at. Since `19ca3abf` it has two changes [SPEC]:
+- #12984 (`3c628d52`) adds a "Forward Compatibility" section, a list of what a later fork may change. It changes no rule
+  ([threat-model.md](threat-model.md) T16).
+- #13028 (`ab15ef23`) lets the public mempool carry a transaction that deploys its own sender, if the sender pays
+  ([research-baseline.md](research-baseline.md) §7). It changes nothing for sponsors or contract verifiers. Our accounts do
+  not fit its state-gas limit as built.
 
 `PqaaProofAccount` and `LmsProofVerifier` (§5.5) do not run on `17e50434` or later as written. New
 claim accounts do (§7, question 3), and were measured on EELS and Nethermind PR builds
@@ -590,7 +594,8 @@ before signing.
 - #12991 (`992090a6`, 2026-12-21) limits the public mempool to transactions whose sender approves execution and payment in one frame,
   with proofs only for protocol verifiers. Two parts of this work are valid in a block but not publicly propagated: LMS checked by a
   contract verifier, at any `MAX_VERIFY_GAS`, and a sponsored rotation with the account as sender, which is how our first drained
-  accounts recover (§7, question 6). With the sponsor as sender, a rotation is still propagated.
+  accounts recover (§7, question 6). With the sponsor as sender, a rotation is still propagated. It also barred deployment in the
+  validation prefix, which #13028 (`ab15ef23`, 2026-12-24) allows again for a sender that pays for itself.
 - #12882 (`c1f411a6`, 2026-12-19), which began as #12867 resubmitted and was rewritten: claims stay as they were, and the transaction
   hash no longer depends on proof bytes. It bears on transaction identity, not on question 3 (§7)
   ([phase9-proof-replacement.md](phase9-proof-replacement.md)). #12974, a draft on the same subject, was closed without merging.

@@ -399,8 +399,23 @@ and halts, leaving code, storage and nonce alone (`255a0b12`, 2026-12-22). [ACDC
 scheduled it for Hegotá on 2026-12-22, with the effect on applications still being analysed. If it ships with
 EIP-8141, the replay above closes [SPEC]. The meta EIP, EIP-8081 (`c4f09a4f`), still lists it as Considered.
 
-EIP-8141 is at `3c628d52` (#12984, 2026-12-22), which adds a "Forward Compatibility" section and changes no rule.
-It is reviewed against our accounts in [threat-model.md](threat-model.md) T16.
+EIP-8141 is at `ab15ef23`. Changes since `19ca3abf`:
+
+| EIPs commit | PR | Merged | Change |
+|---|---|---|---|
+| `3c628d52` | #12984 | 2026-12-22 | Adds a "Forward Compatibility" section; changes no rule. Reviewed against our accounts in [threat-model.md](threat-model.md) T16 |
+| `ab15ef23` | #13028 | 2026-12-24 | The public mempool admits one deploy frame before `VERIFY`: a `DEFAULT` frame to the EIP-7997 factory that creates `tx.sender`. The sender pays, and its nonce is 0. The initcode follows the rules of `VERIFY`, but may write the sender's storage and execute `SETSELFDELEGATE`. It may not execute `CREATE`, `CREATE2` or `SELFDESTRUCT`. The frame counts toward `MAX_VERIFY_GAS` (100,000) and `MAX_VERIFY_STATE_GAS` (500,000) |
+
+#13028 is a mempool rule. What is valid in a block does not change. The EIP puts a keyed account with a leanSPHINCS key at about 64,000
+execution gas and 231,030 state gas for the prefix [SPEC]. `PqaaLeanAccount` does not fit. With a 40-byte leanSPHINCS key it is 656
+bytes of deployed code, recovery key included, and three storage slots. At 1,530 state gas per byte and 97,920 per slot that is
+1,297,440 state gas [ARITH]. It still has to be deployed by
+another account's transaction, as in our tests. The EIP suggests delegating to deployed code instead, but this account keeps its recovery
+key in its code, so it would have to be redesigned for that [INSP]. #13025 (open, head `e4859302`) would let the initcode call the
+Keystore too, for keyed accounts.
+
+#12845 (open, head `0f923526`) has `ab15ef23` merged in, with unchanged hash vectors. On 2026-12-24 ethrex, Nethermind and nimbus-eth1
+builds of it agreed on two devnets (`results/treehash-devnet-1-ethrex-e95c8c5/`). The builds are older than #13028.
 
 Still open on 2026-12-19: #12644, #12845 (now SHAKE256/320, head `28729d6a`), #12974 and #12882. #12882
 has been rewritten: it no longer proposes verifier-defined claims, and now makes the transaction hash

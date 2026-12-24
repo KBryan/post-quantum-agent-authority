@@ -420,7 +420,7 @@ No claim is [PROOF]. Details are in [assurance-ledger.md](assurance-ledger.md).
   written. The threats below apply to an account rebuilt on them.
 
   *Update, 2026-12-24*: two are built and tested, `PqaaLeanAccount` and `PqaaClaimAccountR`. EIP-8141
-  is at `3c628d52`; #12984 adds a "Forward Compatibility" section and changes no rule. It lists what a
+  is at `ab15ef23`; #12984 (`3c628d52`) adds a "Forward Compatibility" section and changes no rule. It lists what a
   later fork may do. For these two accounts [INSP]:
   - *New modes, flags and parameters; a higher `MAX_FRAMES`*: neither account inspects another
     frame. Their operational signature covers every frame, so what is signed is the signer's to check:
@@ -448,7 +448,7 @@ No claim is [PROOF]. Details are in [assurance-ledger.md](assurance-ledger.md).
 - *Mitigation (proposed)*: the account refuses non-empty `nonce_keys` (`TXPARAM(0x0D) == 0`,
   as EIP-8250 permits). The alternative is to key the range and `D` by the key set.
   The refusal can only be written for EIP-8250. `TXPARAM(0x0D)` (`TXPARAM_NONCE_KEY_COUNT`) is
-  defined there, not in EIP-8141: at `dc5d5fa6`, `d44d2fd4` and `3c628d52` it is an undefined `param`,
+  defined there, not in EIP-8141: at `dc5d5fa6`, `d44d2fd4` and `ab15ef23` it is an undefined `param`,
   which halts, so the check would invalidate every transaction. It is also not needed before
   EIP-8250, because EIP-8141 requires `nonce_keys` to be empty. The frame accounts therefore
   leave it out until there is an EIP-8250 target to build and test against.
@@ -486,7 +486,13 @@ No claim is [PROOF]. Details are in [assurance-ledger.md](assurance-ledger.md).
   - *Residual*: an account deployed counterfactually in its first frame transaction (EIP-8141's
     Example 1b) is exposed if its code, or code it reaches
     through `DELEGATECALL` or `CALLCODE`, can execute `SELFDESTRUCT`. A rebuilt frame account that
-    deploys itself must keep all three out.
+    deploys itself must keep all three out. Since `ab15ef23` (#13028, 2026-12-24) the public mempool
+    carries such a deployment if the sender pays, so it no longer needs a builder. The initcode may
+    not execute `SELFDESTRUCT` there, but the rule is the mempool's, not a block's, and it does not
+    cover the code that the initcode installs [SPEC].
+  - *Self-deployment, front-running*: anyone can create the account first, from the same salt and
+    initcode. This sets its nonce to 1 and invalidates the pending transaction, which has nonce 0; the
+    owner sends it again without the deploy frame [SPEC]. No frame account here deploys itself.
 - *Threat, proof frames*: an LMS contract verifier in a proof frame is pure and cannot read the
   nonce. The range check has to move to the account's `VERIFY` code, which can only test claims
   (`HASCLAIM`). Leaving it out removes the T12 mitigation.

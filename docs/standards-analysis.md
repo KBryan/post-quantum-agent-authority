@@ -219,6 +219,10 @@ on 2026-12-22, made two fork decisions that matter here [SPEC]:
   an interim design. It changes no account or transaction rule used here. It does change what finality rests on
   ([threat-model.md](threat-model.md), A-FFG).
 
+EIP-8141 is at `ab15ef23`. #13028 lets the public mempool carry a transaction that deploys its own sender through the EIP-7997
+factory, if the sender pays, so #12991's limit no longer covers deployment. Sponsors that are not the sender and contract verifiers
+stay private [SPEC] ([research-baseline.md](research-baseline.md) §7).
+
 EIP-8483 (post-quantum material registration for validators) is listed as Scheduled for Hegotá.
 
 Unchanged at `d44d2fd4`, `8f987970`, `4ac9c0fd`, `2a8d5a46` and `d2bd6d42`:
