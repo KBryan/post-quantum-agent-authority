@@ -26,8 +26,9 @@ The script checks five things:
 - our `frame/txid.py` reproduces the hash vectors of the pinned head, `1d62dd5e`
   (`--profile SSZ-45U SSZ-45U-8250 SSZ-45U-mixed`);
 - all three images pull;
-- what has moved upstream: the PR head, the recipe, and the newest execution-client builds on Docker Hub. It searches
-  `ethpandaops/*` and `nethermindeth/nethermind` for `treehash` and `devnet-1-ssz` tags, and marks a build `NEW` if its
+- what has moved upstream: the PR head, the recipe, and the newest execution-client builds. It searches
+  `ethpandaops/*` and `nethermindeth/nethermind` on Docker Hub for `treehash` and `devnet-1-ssz` tags, reads ethrex's
+  tag on `ghcr.io`, and marks a build `NEW` if its
   digest is not one we last ran (`LAST_RUN` in the script; update it after each run).
 
 Upstream news never fails the check. `--upstream` runs only the upstream part.
@@ -53,6 +54,10 @@ transaction's base cost at 12,000 gas, as devnet-1 specifies, and Nethermind `02
 Update, 2026-12-22, later: Nethermind `13f3c72` charges 12,000 too, and the split is gone
 (`results/treehash-devnet-1-13f3c72/`). The clients also agree on the 1-byte default-code selectors, vouch,
 `SELFDESTRUCT` in frame transactions and EIP-4758.
+
+Update, 2026-12-24: Etan's recipe adds ethrex, `ghcr.io/lambdaclass/ethrex:hegota-devnet-1-treehash`. ethrex `e95c8c5`,
+Nethermind `13f3c72` and nimbus-eth1 `204f3026` agree on two fresh devnets, whether ethrex builds the blocks with our
+transactions or imports them (`results/treehash-devnet-1-ethrex-e95c8c5/`).
 
 ## When a build appears
 
@@ -110,7 +115,11 @@ which accounts count as created in the current transaction. The hash vectors, th
 `frame_tx_hashes.py` are unchanged, so the `1d62dd5e` pins and `PQAA_RULES=1d62dd5e` stand.
 
 `be55bc25` (2026-12-22) merges master again and changes only `eip-4758.md` and `eip-8209.md`, so the same holds.
-`ready.sh` tracks `be55bc25`.
+
+`0f923526` (2026-12-24) merges master `ab15ef23`. It changes `eip-4758.md`, `eip-8141.md` and `eip-8560.md` and adds
+`eip-8571.md`. The hash, mixed-signature and receipt vectors and `frame_tx_hashes.py` are byte-identical, so the pins
+stand. In EIP-8141, #13028 changes the public mempool rules: a transaction may again deploy its own sender, through
+the EIP-7997 factory, if the sender pays. The client builds above are older than that change. `ready.sh` tracks `0f923526`.
 
 ### What changed at `1d62dd5e`
 

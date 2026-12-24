@@ -1,0 +1,1 @@
+tampered proof: {'ethrex': {'code': -32000, 'message': 'Invalid frame transaction: the claim of a proof frame does not hold'}, 'nethermind': {'code': -32000, 'message': 'transaction invalid, PROOF frame claim does not hold'}, 'nimbus': {'code': -32000, 'message': '`eth_sendRawTransaction` raised an exception', 'data': 'txErrorInvalidProof'}}
