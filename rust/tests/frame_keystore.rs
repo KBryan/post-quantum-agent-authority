@@ -129,7 +129,7 @@ fn one_purpose_per_key() {
     let fk = create(dir.path(), &frame_opts(4, 0)).unwrap();
     assert!(matches!(fk.reserve(), Err(Error::WrongPurpose(_))));
     assert!(matches!(fk.reserve_for_rotation(), Err(Error::WrongPurpose(_))));
-    assert!(matches!(fk.sync_with_chain(3), Err(Error::WrongPurpose(_))));
+    assert!(matches!(fk.sync_with_chain(3, 0), Err(Error::WrongPurpose(_))));
     let (leaf, ..) = fk.frame_sign(0, &dg(0)).unwrap();
     assert!(matches!(fk.bind(leaf, &dg(0)), Err(Error::WrongPurpose(_))));
     assert!(matches!(fk.bind_and_sign(leaf, &dg(0)), Err(Error::WrongPurpose(_))));

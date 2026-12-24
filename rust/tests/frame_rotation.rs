@@ -95,7 +95,7 @@ fn one_purpose_per_key() {
     assert!(matches!(rk.frame_sign(0, &dg(0)), Err(Error::WrongPurpose(_))));
     assert!(matches!(rk.frame_sync(1, 0), Err(Error::WrongPurpose(_))));
     assert!(matches!(rk.reserve(), Err(Error::WrongPurpose(_))));
-    assert!(matches!(rk.sync_with_chain(1), Err(Error::WrongPurpose(_))));
+    assert!(matches!(rk.sync_with_chain(1, 0), Err(Error::WrongPurpose(_))));
     let dir2 = tempfile::tempdir().unwrap();
     let mut o = KeygenOptions::frame(LmsType::H5, OtsType::W2, 4, 0);
     o.seed = Some(([9; 32], [10; 16]));

@@ -267,6 +267,14 @@ pub enum Error {
         a: u64,
         b: u64,
     },
+    /// A chain sync to this used nonce would burn `leaves` free or reserved leaves, and the caller
+    /// stated `stated`. No leaf was burnt. If the nonce is right, this store is behind the chain
+    /// (restored from a backup, or not the key's only one) and must not sign until synced.
+    SyncBurnsLeaves {
+        max_used_nonce: u32,
+        leaves: u32,
+        stated: u32,
+    },
     /// Going to this recovery floor would burn `leaves` unused leaves of a recovery key, and the
     /// caller stated a skip of `stated` leaves. Nothing was written.
     LeavesSkipped {
@@ -465,6 +473,13 @@ impl fmt::Display for Error {
             Self::StartNonceConflict { a, b } => write!(
                 f,
                 "replicas record different n0 values ({a} and {b}) for this key; refusing to sign"
+            ),
+            Self::SyncBurnsLeaves { max_used_nonce, leaves, stated } => write!(
+                f,
+                "syncing to used nonce {max_used_nonce} would burn {leaves} leaves this store has \
+                 not signed with, and the number stated is {stated}; no leaf was burnt. Check the \
+                 nonce with another source. If it is right, this store may be behind the chain: \
+                 sign nothing with it before a sync with --skip-leaves {leaves}"
             ),
             Self::LeavesSkipped { floor, leaves, stated } => write!(
                 f,
@@ -1771,10 +1786,21 @@ impl KeyStore {
 
     /// Chain sync (spec §7.3): `next := max(next, max_used_nonce + 1)`; reserved leaves at or
     /// below `max_used_nonce` become burnt. Returns the number of leaves newly burnt.
-    pub fn sync_with_chain(&self, max_used_nonce: u32) -> Result<u32, Error> {
+    ///
+    /// `skip_leaves` must be that number ([`Error::SyncBurnsLeaves`] otherwise, with no leaf
+    /// burnt). It counts reserved leaves: the account accepts nonces in any order, so they were
+    /// still usable. It is 0 if this store signed for every nonce up to `max_used_nonce`.
+    pub fn sync_with_chain(&self, max_used_nonce: u32, skip_leaves: u32) -> Result<u32, Error> {
         self.require_erc1271("sync")?;
         self.check_leaf(max_used_nonce)?;
-        self.transact(|st| Ok(advance(st, max_used_nonce + 1)))
+        self.transact(|st| {
+            let leaves = advance(st, max_used_nonce + 1);
+            if leaves != skip_leaves {
+                // `transact` drops the changed state.
+                return Err(Error::SyncBurnsLeaves { max_used_nonce, leaves, stated: skip_leaves });
+            }
+            Ok(leaves)
+        })
     }
 
     /// Signs the frame signature hash `digest` for account nonce `nonce` (EIP-8141, empty

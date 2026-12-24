@@ -154,7 +154,10 @@ fn run_step(ks: &KeyStore, fs: &SimFs, m: &mut Model, step: Step) -> bool {
             }
             Err(e) => crashed(&e),
         },
-        Sync(n) => match ks.sync_with_chain(n) {
+        Sync(n) => match ks.sync_with_chain(n, 0).or_else(|e| match e {
+            Error::SyncBurnsLeaves { leaves, .. } => ks.sync_with_chain(n, leaves),
+            e => Err(e),
+        }) {
             Ok(_) => {
                 assert_every_replica_has(ks, n + 1, None);
                 m.acked_next = m.acked_next.max(n + 1);
