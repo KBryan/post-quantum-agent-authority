@@ -1,0 +1,115 @@
+=== RUN   Test13025AsWritten
+    pr13025_test.go:283: ok   ERC-1271: signature of the registered key is valid                                     true
+    pr13025_test.go:284: ok   ERC-1271: signature of a stranger is valid                                             false
+    pr13025_test.go:285: ok   ERC-1271: signature over another hash is valid                                         false
+    pr13025_test.go:286: ok   relayer calls vouch(bytes32,bytes32,bytes): call reports success                       true
+    pr13025_test.go:287: ok     bytes returned                                                                       0
+    pr13025_test.go:288: ok     permit after it succeeds                                                             false
+    pr13025_test.go:289: ok   own SENDER frame calls setDelegate(address): frame status                              1
+    pr13025_test.go:290: ok     account is still on the default code                                                 true
+    pr13025_test.go:291: ok   own SENDER frame with the old selector (0x02): frame status                            1
+    pr13025_test.go:292: ok     later permit succeeds                                                                false
+    pr13025_test.go:293: ok   own SENDER frame vouches (0x01): later permit succeeds                                 true
+    pr13025_test.go:294: ok     units pulled in total                                                                1
+--- PASS: Test13025AsWritten (0.01s)
+PASS
+=== RUN   TestRelayedVouch
+=== RUN   TestRelayedVouch/reuse
+    pr13025_test.go:309: ok   control: vouch signed by a stranger                                                    false
+    pr13025_test.go:310: ok   control: vouch with a changed value                                                    false
+    pr13025_test.go:311: ok   control: permit without a vouch                                                        false
+    pr13025_test.go:312: ok   honest vouch by a relayer; permit; transferFrom                                        true
+    pr13025_test.go:313: ok   same vouch again in a later transaction                                                true
+    pr13025_test.go:314: ok     same permit again (nonce used)                                                       false
+    pr13025_test.go:319: ok   frame transaction of a relayer, signature in a PROOF frame: unit pulled                1
+    pr13025_test.go:325: ok   opaque hash: signature is valid for ERC-1271                                           true
+    pr13025_test.go:326: ok   opaque hash: the same signature vouches                                                true
+    pr13025_test.go:327: ok   opaque hash: attacker pulls the token                                                  true
+    pr13025_test.go:335: ok   personal_sign and other EIP-712 data: valid for ERC-1271                               true
+    pr13025_test.go:336: ok   personal_sign and other EIP-712 data: vouches                                          false
+    pr13025_test.go:344: ok   chain 2, token with chain ID: vouch from chain 1 accepted                              true
+    pr13025_test.go:345: ok   chain 2, token with chain ID: token pulled                                             false
+    pr13025_test.go:344: ok   chain 2, token without chain ID: vouch from chain 1 accepted                           true
+    pr13025_test.go:345: ok   chain 2, token without chain ID: token pulled                                          true
+=== RUN   TestRelayedVouch/typed_digest_through_full_key_signed_hash
+    pr13025_test.go:309: ok   control: vouch signed by a stranger                                                    false
+    pr13025_test.go:310: ok   control: vouch with a changed value                                                    false
+    pr13025_test.go:311: ok   control: permit without a vouch                                                        false
+    pr13025_test.go:312: ok   honest vouch by a relayer; permit; transferFrom                                        true
+    pr13025_test.go:313: ok   same vouch again in a later transaction                                                true
+    pr13025_test.go:314: ok     same permit again (nonce used)                                                       false
+    pr13025_test.go:319: ok   frame transaction of a relayer, signature in a PROOF frame: unit pulled                1
+    pr13025_test.go:325: ok   opaque hash: signature is valid for ERC-1271                                           true
+    pr13025_test.go:326: ok   opaque hash: the same signature vouches                                                true
+    pr13025_test.go:327: ok   opaque hash: attacker pulls the token                                                  true
+    pr13025_test.go:335: ok   personal_sign and other EIP-712 data: valid for ERC-1271                               true
+    pr13025_test.go:336: ok   personal_sign and other EIP-712 data: vouches                                          false
+    pr13025_test.go:344: ok   chain 2, token with chain ID: vouch from chain 1 accepted                              false
+    pr13025_test.go:345: ok   chain 2, token with chain ID: token pulled                                             false
+    pr13025_test.go:344: ok   chain 2, token without chain ID: vouch from chain 1 accepted                           false
+    pr13025_test.go:345: ok   chain 2, token without chain ID: token pulled                                          false
+=== RUN   TestRelayedVouch/typed_digest,_as_#12993
+    pr13025_test.go:309: ok   control: vouch signed by a stranger                                                    false
+    pr13025_test.go:310: ok   control: vouch with a changed value                                                    false
+    pr13025_test.go:311: ok   control: permit without a vouch                                                        false
+    pr13025_test.go:312: ok   honest vouch by a relayer; permit; transferFrom                                        true
+    pr13025_test.go:313: ok   same vouch again in a later transaction                                                true
+    pr13025_test.go:314: ok     same permit again (nonce used)                                                       false
+    pr13025_test.go:319: ok   frame transaction of a relayer, signature in a PROOF frame: unit pulled                1
+    pr13025_test.go:325: ok   opaque hash: signature is valid for ERC-1271                                           true
+    pr13025_test.go:326: ok   opaque hash: the same signature vouches                                                false
+    pr13025_test.go:327: ok   opaque hash: attacker pulls the token                                                  false
+    pr13025_test.go:335: ok   personal_sign and other EIP-712 data: valid for ERC-1271                               true
+    pr13025_test.go:336: ok   personal_sign and other EIP-712 data: vouches                                          false
+    pr13025_test.go:344: ok   chain 2, token with chain ID: vouch from chain 1 accepted                              false
+    pr13025_test.go:345: ok   chain 2, token with chain ID: token pulled                                             false
+    pr13025_test.go:344: ok   chain 2, token without chain ID: vouch from chain 1 accepted                           false
+    pr13025_test.go:345: ok   chain 2, token without chain ID: token pulled                                          false
+=== RUN   TestRelayedVouch/selector_key_value,_as_#13025_since_29d7f8c0
+    pr13025_test.go:309: ok   control: vouch signed by a stranger                                                    false
+    pr13025_test.go:310: ok   control: vouch with a changed value                                                    false
+    pr13025_test.go:311: ok   control: permit without a vouch                                                        false
+    pr13025_test.go:312: ok   honest vouch by a relayer; permit; transferFrom                                        true
+    pr13025_test.go:313: ok   same vouch again in a later transaction                                                true
+    pr13025_test.go:314: ok     same permit again (nonce used)                                                       false
+    pr13025_test.go:319: ok   frame transaction of a relayer, signature in a PROOF frame: unit pulled                1
+    pr13025_test.go:325: ok   opaque hash: signature is valid for ERC-1271                                           true
+    pr13025_test.go:326: ok   opaque hash: the same signature vouches                                                false
+    pr13025_test.go:327: ok   opaque hash: attacker pulls the token                                                  false
+    pr13025_test.go:335: ok   personal_sign and other EIP-712 data: valid for ERC-1271                               true
+    pr13025_test.go:336: ok   personal_sign and other EIP-712 data: vouches                                          false
+    pr13025_test.go:344: ok   chain 2, token with chain ID: vouch from chain 1 accepted                              true
+    pr13025_test.go:345: ok   chain 2, token with chain ID: token pulled                                             false
+    pr13025_test.go:344: ok   chain 2, token without chain ID: vouch from chain 1 accepted                           true
+    pr13025_test.go:345: ok   chain 2, token without chain ID: token pulled                                          true
+--- PASS: TestRelayedVouch (0.08s)
+    --- PASS: TestRelayedVouch/reuse (0.03s)
+    --- PASS: TestRelayedVouch/typed_digest_through_full_key_signed_hash (0.02s)
+    --- PASS: TestRelayedVouch/typed_digest,_as_#12993 (0.02s)
+    --- PASS: TestRelayedVouch/selector_key_value,_as_#13025_since_29d7f8c0 (0.02s)
+PASS
+=== RUN   TestVouchData
+    pr13025_test.go:355: ok   EIP vector: message of isValidSignature                                                0x111d85cde0e6bdb77002ef12f7d26b6b47d2ecda7e567b0b4fac35496f5a865a
+    pr13025_test.go:356: ok   EIP vector: message of vouch                                                           0x3409c48b43e0aed72395ec522c78f70ea25fb02a0964a905fd1a4bdff822456e
+    pr13025_test.go:368: ok   ERC-1271 signature over key: valid                                                     true
+    pr13025_test.go:369: ok     vouches, or token pulled                                                             false
+    pr13025_test.go:372: ok     vouch signature valid for ERC-1271 over it                                           false
+    pr13025_test.go:368: ok   ERC-1271 signature over keccak(key||value): valid                                      true
+    pr13025_test.go:369: ok     vouches, or token pulled                                                             false
+    pr13025_test.go:372: ok     vouch signature valid for ERC-1271 over it                                           false
+    pr13025_test.go:368: ok   ERC-1271 signature over digest of #12993: valid                                        true
+    pr13025_test.go:369: ok     vouches, or token pulled                                                             false
+    pr13025_test.go:372: ok     vouch signature valid for ERC-1271 over it                                           false
+    pr13025_test.go:368: ok   ERC-1271 signature over keccak(selector||key||value): valid                            true
+    pr13025_test.go:369: ok     vouches, or token pulled                                                             false
+    pr13025_test.go:372: ok     vouch signature valid for ERC-1271 over it                                           false
+    pr13025_test.go:368: ok   ERC-1271 signature over the vouch message itself: valid                                true
+    pr13025_test.go:369: ok     vouches, or token pulled                                                             false
+    pr13025_test.go:372: ok     vouch signature valid for ERC-1271 over it                                           false
+    pr13025_test.go:381: ok   vouch signed for another account of the key                                            false
+    pr13025_test.go:382: ok   relayer clears a vouch with the signature that made it                                 false
+    pr13025_test.go:383: ok     the vouch still holds                                                                true
+    pr13025_test.go:386: ok   clear with its own signature                                                           true
+    pr13025_test.go:387: ok     permit after it succeeds                                                             false
+--- PASS: TestVouchData (0.04s)
+PASS

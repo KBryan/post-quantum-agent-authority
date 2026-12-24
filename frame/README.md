@@ -351,6 +351,8 @@ Report: `docs/phase9-report.md`. All of these run without changing the files abo
   a leanSPHINCS recovery key's signature (`docs/sponsor-sent-rotation-lms-alternative.md`). On EELS, Nethermind and go-ethereum
   #36447's pool (test-only variants `PqaaClaimAccountRGeth.yul` and `LmsClaimVerifierDGeth.yul`, for its older claims); under
   `PQAA_RULES=1d62dd5e` a plan checked against #12845's reference. Results: `results/claim-account-r/`.
+- **`geth/eips-13025-vouch/`**: the relayed `vouch` of EIPs#13025 in a patched go-ethereum, with a script that fetches geth and
+  runs the tests: ERC-1271 separation holds, a vouch can be replayed on another chain.
 - **`claim_signer_eels.py`**: that account with its recovery signer, rust `pqaa-lean sign-claim-r`, and real leanSPHINCS test keys:
   the signed rotation runs on EELS (`e03316df`), or is checked against #12845's reference (`PQAA_RULES=1d62dd5e`). `claim_state.py`
   fetches the state it needs. Results: `results/claim-signer/`; `docs/claim-recovery-signer.md`.
