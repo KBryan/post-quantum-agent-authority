@@ -360,7 +360,8 @@ changed computation is refused even if its identifier was not changed.
 - **Chain sync (optional):** `next := max(next, maxUsedNonceOnChain + 1)`. Leaves skipped by the
   jump, and `Reserved` leaves `≤ maxUsedNonceOnChain`, become burnt and can never be bound. `pqaa sync`
   refuses a sync that burns any, unless the operator states their exact number. If the nonce is right,
-  a refused sync means the store may be behind the chain: it MUST NOT sign until the sync is done.
+  a refused sync means the store may be behind the chain. The operator MUST NOT sign with it until the
+  sync is done; the store does not enforce this. The sync covers only leaves already used on-chain (A-MONO).
 - **Invalidation:** `targetNonces` SHOULD be leaves the store has already issued (`< next`).
   Chain sync counts an invalidated leaf as used, so invalidating a leaf far beyond `next` makes the
   next sync burn every leaf below it. A master MUST NOT invalidate the leaves held back for `Rotate`.
