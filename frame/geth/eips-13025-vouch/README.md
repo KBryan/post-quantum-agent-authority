@@ -10,7 +10,7 @@ adds to the default account of EIP-8141, at head `e4859302`, with the `ecRecover
 ./check_bytecode.py /path/to/solc      # optional: rebuilds the test contracts, needs solc 0.8.26
 ```
 
-`results.log` is our output: 166 checks, all as expected.
+`results.log` is our output: 208 checks, all as expected.
 
 In this format the key of a vouch is the hash that a contract passes to `ecRecover`. The caller passes `v = 27`, `r = 0`,
 `s = account` in place of a signature (a vouch input), so the account needs no ECDSA key. The version for the earlier format, in
@@ -64,6 +64,26 @@ would close it for accounts that vouch.
 The replay needs a Safe at the same address on both chains, with the account as an owner, enough owners' approvals and the same
 Safe nonce. On 2026-12-24 the v1.1.1 singleton (`0x34CfAC646f301356fAa8B21e94227e3583Fe3F5F`) had the same code on Ethereum, OP Mainnet,
 Polygon, Arbitrum, Base and Avalanche, and on Gnosis with another metadata hash. We did not count the Safes that meet the conditions.
+
+## Calls to a keyed account: gas
+
+These two tests check points of a [review comment](https://github.com/ethereum/EIPs/pull/13025#issuecomment-8056387068) on #13025.
+
+`TestKeyedTransfer` sends 1 wei to a keyed account in an ordinary transaction. It fails with a gas limit of 21,000 or 23,999 and
+succeeds with 24,000. The extra 3,000 is the cold access to the delegate that EIP-2780 charges for every delegated account.
+Here the delegate is `DEFAULT_ACCOUNT`, which holds no code.
+
+`TestLowGasSignature` asks `isValidSignature` about a valid signature with too little gas.
+
+| Authenticator | As #13025 | If `keystore_call` halts its caller when the Keystore call halts |
+|---|---|---|
+| Cheap (ECDSA), 1,000 to 6,000 gas | `0xffffffff` | halts |
+| Uses about 320,000 gas, called with 10,000 | `0xffffffff` | halts |
+| The same, called with 30,000 to 300,000 | `0xffffffff` | **`0xffffffff`** |
+
+The last row stays because the Keystore of EIP-8571 answers zero when the authenticator runs out of gas, and the 64th of the gas
+that it keeps is then enough to return. A full fix needs a change there too. The second column is a switch in our patch
+(`PropagateHalt`), off in all other tests. The expensive authenticator is a loop that then returns an id, not a real verifier.
 
 ## Reading the tests
 

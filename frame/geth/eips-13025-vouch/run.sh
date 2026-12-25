@@ -12,4 +12,4 @@ git fetch -q --depth 1 https://github.com/ethereum/go-ethereum "$commit"
 git checkout -q FETCH_HEAD
 git apply "$here/geth-137e737c.patch"
 echo "checkout: $dir"
-go test ./core -count=1 -v -run '^(Test13025AsWritten|TestRelayedVouch|TestVouchData|TestVouchInput|TestVouchSafe)$'
+go test ./core -count=1 -v -run '^(Test13025AsWritten|TestRelayedVouch|TestVouchData|TestVouchInput|TestVouchSafe|TestKeyedTransfer|TestLowGasSignature)$'

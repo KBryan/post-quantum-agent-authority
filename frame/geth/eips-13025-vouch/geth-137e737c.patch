@@ -30,10 +30,10 @@ index 0000000000000000000000000000000000000000..71a3465f605f2d1544e475830f1a52e2
 +)
 diff --git a/core/pr13025_test.go b/core/pr13025_test.go
 new file mode 100644
-index 0000000000000000000000000000000000000000..ec2a878a86e6e5dcf34d343f24aae4d2e2199800
+index 0000000000000000000000000000000000000000..2ddbe6adf34b42a66e0b6ca76cd1269104eee38f
 --- /dev/null
 +++ b/core/pr13025_test.go
-@@ -0,0 +1,547 @@
+@@ -0,0 +1,608 @@
 +package core
 +
 +import (
@@ -67,6 +67,8 @@ index 0000000000000000000000000000000000000000..ec2a878a86e6e5dcf34d343f24aae4d2
 +	born     = common.HexToAddress("0xB0B0") // default account with newKey in the Keystore, never had an ECDSA key
 +	selfish  = common.HexToAddress("0xC0DE") // contract: VOUCH(calldata word 0, 1)
 +	static   = common.HexToAddress("0x57A7") // contract: forwards its calldata to acct in a STATICCALL, returns success
++	probe    = common.HexToAddress("0x9A5E") // contract: STATICCALLs born with gas = calldata word 0 and the rest as input, returns (answer, success, size)
++	heavy    = common.HexToAddress("0x43A7") // authenticator that loops for about 320,000 gas, then returns id 99; a full key of born
 +	one      = word32(1)
 +)
 +
@@ -234,10 +236,13 @@ index 0000000000000000000000000000000000000000..ec2a878a86e6e5dcf34d343f24aae4d2
 +	alloc[relay] = types.Account{Code: common.FromHex(hexRelay), Nonce: 1}
 +	id := crypto.Keccak256(addrOf(newKey).Bytes())
 +	alloc[vm.KeystoreAddress] = types.Account{Code: common.FromHex(hexKeystore), Nonce: 1, Storage: map[common.Hash]common.Hash{
-+		crypto.Keccak256Hash(aw(born), word32(0)):                       common.BytesToHash(cat(make([]byte, 15), []byte{1}, make([]byte, 15), []byte{1})),
-+		crypto.Keccak256Hash(aw(born), crypto.Keccak256(id, word32(2))): common.BytesToHash(aw(authr)),
++		crypto.Keccak256Hash(aw(born), word32(0)):                               common.BytesToHash(cat(make([]byte, 15), []byte{1}, make([]byte, 15), []byte{1})),
++		crypto.Keccak256Hash(aw(born), crypto.Keccak256(id, word32(2))):         common.BytesToHash(aw(authr)),
++		crypto.Keccak256Hash(aw(born), crypto.Keccak256(word32(99), word32(2))): common.BytesToHash(aw(heavy)),
 +	}}
++	alloc[heavy] = types.Account{Code: common.FromHex("620030005b600190038060045760635f5260205ff3"), Nonce: 1}
 +	alloc[born] = types.Account{Code: types.AddressToEIP7851Delegation(params.DefaultAccountAddress), Nonce: 1}
++	alloc[probe] = types.Account{Code: cat(common.FromHex("6020360360205f3760205f602036035f73"), born[:], common.FromHex("5f35fa6020523d60405260605ff3")), Nonce: 1}
 +	alloc[selfish] = types.Account{Code: common.FromHex("60015f35a500"), Nonce: 1}
 +	alloc[static] = types.Account{Code: cat(common.FromHex("365f5f375f5f365f73"), acct[:], common.FromHex("62030d40fa5f5260205ff3")), Nonce: 1}
 +	alloc[safeOld] = types.Account{Code: common.FromHex(safe111), Nonce: 1, Balance: eth}
@@ -581,6 +586,62 @@ index 0000000000000000000000000000000000000000..ec2a878a86e6e5dcf34d343f24aae4d2
 +		expect(t, names[safe]+", chain 2: ECDSA signature of an EOA owner from chain 1 accepted", o.calls[1][1].ok && o.wei == 1, safe == safeOld)
 +	}
 +}
++
++// TestKeyedTransfer sends 1 wei to a keyed account in an ordinary transaction.
++func TestKeyedTransfer(t *testing.T) {
++	for _, gas := range []uint64{21_000, 23_999, 24_000} {
++		o := run(t, vm.VouchData, 1, types.MustSignNewTx(relayKey, types.NewBogotaSigner(big.NewInt(1)),
++			&types.LegacyTx{Gas: gas, GasPrice: big.NewInt(1e10), To: &born, Value: big.NewInt(1)}))
++		r := o.receipts[1]
++		expect(t, fmt.Sprintf("transfer to a keyed account, gas limit %d: succeeds", gas), r.Status == 1, gas >= 24_000)
++		expect(t, "  gas used", r.GasUsed, gas)
++	}
++}
++
++// TestLowGasSignature asks isValidSignature about a valid signature, with different gas limits.
++func TestLowGasSignature(t *testing.T) {
++	defer func() { vm.PropagateHalt = false }()
++	hash := word32(77)
++	for _, a := range []struct {
++		name   string
++		auth   []byte
++		limits []int64
++	}{
++		{"cheap authenticator", authFor(newKey, vm.SignedDataMessage(born, hash)), []int64{1_000, 3_000, 6_000, 10_000}},
++		{"320k-gas authenticator", heavy[:], []int64{10_000, 30_000, 100_000, 300_000, 400_000}},
++	} {
++		for _, propagate := range []bool{false, true} {
++			vm.PropagateHalt = propagate
++			for _, gas := range a.limits {
++				in := erc1271(hash, a.auth)
++				// The first call has enough gas and leaves every address and slot warm.
++				o := run(t, vm.VouchData, 1, relayTx(1, 0, call{probe, cat(word32(1_000_000), in)}, call{probe, cat(word32(gas), in)}))
++				answer := func(d did) string {
++					switch {
++					case !d.ok || len(d.ret) != 96:
++						return "probe failed"
++					case d.ret[63] == 0:
++						return "halts"
++					case bytes.Equal(d.ret[:4], []byte{0x16, 0x26, 0xba, 0x7e}):
++						return "valid"
++					case bytes.Equal(d.ret[:4], []byte{0xff, 0xff, 0xff, 0xff}):
++						return "0xffffffff"
++					}
++					return "other"
++				}
++				want := "0xffffffff"
++				if gas == a.limits[len(a.limits)-1] {
++					want = "valid"
++				} else if propagate && (gas <= 10_000) {
++					want = "halts"
++				}
++				c := o.calls[1]
++				expect(t, "valid signature, enough gas", answer(c[0]), "valid")
++				expect(t, fmt.Sprintf("  %s, %d gas, halts propagated: %v", a.name, gas, propagate), answer(c[1]), want)
++			}
++		}
++	}
++}
 diff --git a/core/state_transition.go b/core/state_transition.go
 index 63510bbc56002d86fc6f71ee1edde8bb20d14634..6e19930bb074bb800e3a617a57e1b6e4f1a60c0b 100644
 --- a/core/state_transition.go
@@ -788,10 +849,10 @@ index 0a8f82c4fa3d8f2fe2c6200c71dd35855ed7a52b..b7683e57c9dd27eb18db4358f0c93411
  }
 diff --git a/core/vm/default_account.go b/core/vm/default_account.go
 new file mode 100644
-index 0000000000000000000000000000000000000000..4601a82b2fe4190b3abf29c8a978c3b83cbc067e
+index 0000000000000000000000000000000000000000..10c2db1911da4349c3a829051478e54ac3530e17
 --- /dev/null
 +++ b/core/vm/default_account.go
-@@ -0,0 +1,173 @@
+@@ -0,0 +1,179 @@
 +package vm
 +
 +// Experiment only: EIPs#13025 (head 85b6c4a1), calls to the default account and its Keystore authorization,
@@ -819,6 +880,9 @@ index 0000000000000000000000000000000000000000..4601a82b2fe4190b3abf29c8a978c3b8
 +	VouchTyped                       // Keystore.authenticate(vouch_digest) directly, as #12993
 +	VouchData                        // full_key_signed_data(selector || key || value), #13025 since 29d7f8c0
 +)
++
++// PropagateHalt is a proposed change, not in #13025: keystore_call halts its caller when the Keystore call halts.
++var PropagateHalt bool
 +
 +var (
 +	RelayedVouch    = VouchAbsent
@@ -857,6 +921,9 @@ index 0000000000000000000000000000000000000000..4601a82b2fe4190b3abf29c8a978c3b8
 +	ret, left, err := evm.StaticCall(account, KeystoreAddress, input, child)
 +	evm.depth--
 +	gas.Absorb(left, nil)
++	if PropagateHalt && err != nil && err != ErrExecutionReverted {
++		return false, nil, ErrOutOfGas
++	}
 +	return err == nil, ret, nil
 +}
 +
