@@ -354,6 +354,8 @@ Report: `docs/phase9-report.md`. All of these run without changing the files abo
 - **`geth/eips-13025-vouch/`**: the relayed `vouch` of EIPs#13025, with the `ecRecover` rule of #13032, in a patched go-ethereum,
   with a script that fetches geth and runs the tests: ERC-1271 separation holds, a vouch can be replayed on another chain, also
   with the mainnet code of Safe v1.1.1.
+- **`geth/eips-13028-deploy/`**: accounts that deploy themselves through the public mempool (EIPs#13028, and #13025 with calls to
+  the Keystore), in a patched go-ethereum pool. Tests, measured gas and one gap in the rules.
 - **`claim_signer_eels.py`**: that account with its recovery signer, rust `pqaa-lean sign-claim-r`, and real leanSPHINCS test keys:
   the signed rotation runs on EELS (`e03316df`), or is checked against #12845's reference (`PQAA_RULES=1d62dd5e`). `claim_state.py`
   fetches the state it needs. Results: `results/claim-signer/`; `docs/claim-recovery-signer.md`.
