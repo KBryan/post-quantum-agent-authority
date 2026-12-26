@@ -358,6 +358,7 @@ Report: `docs/phase9-report.md`. All of these run without changing the files abo
   the Keystore), in a patched go-ethereum pool. Tests, measured gas and one gap in the rules.
 - **`geth/erc8580-upgrade/`**: the two-phase code upgrade proposed for the Private Policy Keystore (ERC-8580, ERCs#2413), in a
   patched go-ethereum with EIPs#13018's recent roots: a stolen key can finish an upgrade after it was replaced; a delay stops it.
+  A key that can only spend can upgrade too, unless upgrades need the approval level of a policy change.
 - **`claim_signer_eels.py`**: that account with its recovery signer, rust `pqaa-lean sign-claim-r`, and real leanSPHINCS test keys:
   the signed rotation runs on EELS (`e03316df`), or is checked against #12845's reference (`PQAA_RULES=1d62dd5e`). `claim_state.py`
   fetches the state it needs. Results: `results/claim-signer/`; `docs/claim-recovery-signer.md`.

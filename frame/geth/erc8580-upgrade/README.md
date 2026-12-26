@@ -49,6 +49,25 @@ ends.
 `TestERC8580Timing` compares geth with a model of the rules in 1,360 cases (replacement slot, execution slot, with and without the
 delay). They agree in all.
 
+## Approval level
+
+As drafted, `is_update` is true only for the policy store, so an upgrade needs no more approval than a payment.
+[A later comment](https://github.com/ethereum/ERCs/pull/2413#issuecomment-8101667712) suggests that the account passes the level as
+a public input. In these tests the policy has two keys, one to spend and one for `is_update`. The tests above use one key for
+both, so that thief could also have replaced the policy.
+
+| The thief has | Account | Result |
+|---|---|---|
+| the spend key | as drafted | cannot replace the policy, but **can upgrade the account**, even after the user replaces the policy |
+| the spend key | as drafted, delay of 100 slots | blocked if the policy is replaced within 35 slots of scheduling, otherwise not |
+| the spend key | `ApprovalLevel`: upgrades need `is_update = true` | can spend, cannot schedule or execute an upgrade |
+| the update key, replaced before scheduling | `ApprovalLevel` | blocked by `s_2 > s_1 + MAX_ROOT_AGE` alone, in all 64 slots |
+| the update key, still in force | `ApprovalLevel` | can upgrade, but can also **replace the policy at once**, which locks the user out |
+| the spend key | `SelfCallOnly`: the upgrade functions only check that the account calls itself | **can upgrade**, through the account's `execute` |
+
+So with the approval level, a longer delay only helps against a thief who holds the update key and schedules an upgrade instead of
+calling `set`. The upgrade functions must check the proof with `is_update = true` themselves.
+
 ## What is real
 
 - The recent root contract with `max_age`: the runtime code in [ethereum/EIPs#13018](https://github.com/ethereum/EIPs/pull/13018) at
@@ -62,7 +81,8 @@ delay). They agree in all.
 
 - **There is no zero-knowledge proof.** `ClearVerifier` runs the checks of `POLICY_KEYSTORE_PROGRAM` in the clear, in a proof frame:
   the commitments, the Merkle branch against the state root, and the policy. The question is about time, not about what is hidden.
-- The test policy is one P-256 key, not a LeanVM program. The escape hatch and absence proofs are not implemented.
+- The test policy is two P-256 keys, not a LeanVM program; in most tests they are the same key. The escape hatch and absence proofs are not implemented.
 - `ClearVerifier` says explicitly whether `sender_policy_hash` is NULL, because the ERC does not define an encoding.
+  `is_update` is a separate input. For an account as drafted it is always false, as in the ERC.
 - The account keeps its code behind a proxy, and `RECENT_ROOT_ADDRESS` is `0x8272`, because the pull request has no address yet.
 - Blocks only. The public mempool is not tested, and there is no second client.
