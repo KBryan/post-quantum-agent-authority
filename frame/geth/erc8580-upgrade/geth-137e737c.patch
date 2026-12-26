@@ -1,0 +1,80 @@
+diff --git a/core/chain_makers.go b/core/chain_makers.go
+index 178016c..56dc1a5 100644
+--- a/core/chain_makers.go
++++ b/core/chain_makers.go
+@@ -385,6 +385,10 @@ func GenerateChain(config *params.ChainConfig, parent *types.Block, engine conse
+ 			blockContext.Random = &common.Hash{} // enable post-merge instruction set
+ 			evm := vm.NewEVM(blockContext, statedb, cm.config, vm.Config{})
+ 			ProcessParentBlockHash(b.header.ParentHash, evm, b.bal)
++			// EIP-8272 with ethereum/EIPs#13018
++			if config.IsBogota(b.header.Number, b.header.Time) {
++				ProcessParentStateRoot(parent.Root(), evm, b.bal)
++			}
+ 		}
+ 
+ 		// Execute any user modifications to the block
+diff --git a/core/state_processor.go b/core/state_processor.go
+index eff56de..542e4eb 100644
+--- a/core/state_processor.go
++++ b/core/state_processor.go
+@@ -191,6 +191,10 @@ func PreExecution(ctx context.Context, beaconRoot *common.Hash, parent *types.He
+ 	if config.IsPrague(number, time) {
+ 		ProcessParentBlockHash(parent.Hash(), evm, blockAccessList)
+ 	}
++	// EIP-8272 with ethereum/EIPs#13018
++	if config.IsBogota(number, time) {
++		ProcessParentStateRoot(parent.Root, evm, blockAccessList)
++	}
+ 	return blockAccessList
+ }
+ 
+@@ -470,6 +474,49 @@ func ProcessParentBlockHash(prevHash common.Hash, evm *vm.EVM, blockAccessList *
+ 	}
+ }
+ 
++// RecentRootAddress stands for RECENT_ROOT_ADDRESS, which is TBD in ethereum/EIPs#13018.
++var RecentRootAddress = common.HexToAddress("0x8272")
++
++// ProcessParentStateRoot writes the parent block's state root to the recent
++// root contract, as ethereum/EIPs#13018 adds to EIP-8272. It does nothing
++// before the contract is deployed.
++func ProcessParentStateRoot(root common.Hash, evm *vm.EVM, blockAccessList *bal.ConstructionBlockAccessList) {
++	if evm.StateDB.GetCodeSize(RecentRootAddress) == 0 {
++		return
++	}
++	if tracer := evm.Config.Tracer; tracer != nil {
++		onSystemCallStart(tracer, evm.GetVMContext())
++		if tracer.OnSystemCallEnd != nil {
++			defer tracer.OnSystemCallEnd()
++		}
++	}
++	gasLimit, gasBudget := systemCallGasBudget(evm)
++	msg := &Message{
++		From:      params.SystemAddress,
++		GasLimit:  gasLimit,
++		GasPrice:  uint256.NewInt(0),
++		GasFeeCap: uint256.NewInt(0),
++		GasTipCap: uint256.NewInt(0),
++		To:        &RecentRootAddress,
++		Data:      append(make([]byte, 32), root[:]...),
++	}
++	evm.SetTxContext(NewEVMTxContext(msg))
++	evm.StateDB.Prepare(evm.GetRules(), common.Address{}, common.Address{}, nil, nil, nil)
++	evm.StateDB.SetTxContext(common.Hash{}, 0, 0)
++	evm.StateDB.AddAddressToAccessList(RecentRootAddress)
++
++	// Apply pending delegations only on success. In theory, the system
++	// contracts are not expected to run SETSELFGELEGATE at all.
++	_, _, err := evm.Call(msg.From, *msg.To, msg.Data, gasBudget, common.U2560)
++	if err == nil {
++		evm.StateDB.ApplyPendingDelegations()
++	}
++	accessList := evm.StateDB.Finalise(evm.GetRules())
++	if evm.GetRules().IsAmsterdam {
++		blockAccessList.Merge(accessList)
++	}
++}
++
+ // ProcessWithdrawalQueue calls the EIP-7002 withdrawal queue contract.
+ // It returns the opaque request data returned by the contract.
+ func ProcessWithdrawalQueue(requests *[][]byte, rules params.Rules, evm *vm.EVM, blockAccessIndex uint32, blockAccessList *bal.ConstructionBlockAccessList) error {

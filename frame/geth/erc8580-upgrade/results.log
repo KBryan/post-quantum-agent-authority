@@ -1,0 +1,107 @@
+=== RUN   TestERC8580Attack
+    erc8580_test.go:491: slot 10: store replaces the default policy by the old one, the key of which is later stolen: success
+    erc8580_test.go:491: slot 200: thief schedules with the old policy and the root of slot 136: success
+    erc8580_test.go:492: slot 202: user replaces the old policy: success
+    erc8580_test.go:496: slot 266: thief executes the upgrade with the old policy and the root of slot 202: success
+    erc8580_test.go:509: slot 400: thief takes the whole balance, 1000000000000000000 wei, with no proof: success
+    erc8580_test.go:510: import: 400 blocks executed again by a new chain, same state root 3a2ee0344f56bb9bd04fca285df90403b527b82f31e87da42456a17b96cc2107
+    erc8580_test.go:512: the same chain, but the thief is one slot late:
+    erc8580_test.go:514: slot 267: thief executes the upgrade with the root of slot 202: invalid transaction: VERIFY frame failed
+    erc8580_test.go:515: slot 267: thief executes the upgrade with the root of slot 203: invalid transaction: proof frame claim does not hold (policy)
+    erc8580_test.go:516: slot 267: thief spends with the old policy and the root of slot 203: invalid transaction: proof frame claim does not hold (policy)
+    erc8580_test.go:517: slot 267: user spends with the new policy: success
+--- PASS: TestERC8580Attack (0.14s)
+=== RUN   TestERC8580ReplacedBeforeScheduling
+    erc8580_test.go:546: slot 10: store replaces the default policy by the old one: success
+    erc8580_test.go:548: slot 200: user replaces the old policy: success
+    erc8580_test.go:571: thief schedules in every slot 201..264 after the replacement in slot 200: all 127 attempts to execute fail
+--- PASS: TestERC8580ReplacedBeforeScheduling (0.18s)
+=== RUN   TestERC8580Timing
+=== RUN   TestERC8580Timing/AsProposed
+    erc8580_test.go:592: slot 10: store replaces the default policy by the old one, the key of which is later stolen: success
+    erc8580_test.go:592: slot 200: thief schedules with the old policy and the root of slot 136: success
+    erc8580_test.go:619: scheduled in 200, policy replaced in 201: the old policy can execute in slots 202..265 (64 slots)
+    erc8580_test.go:619: scheduled in 200, policy replaced in 202: the old policy can execute in slots 203..266 (64 slots)
+    erc8580_test.go:619: scheduled in 200, policy replaced in 203: the old policy can execute in slots 204..267 (64 slots)
+    erc8580_test.go:619: scheduled in 200, policy replaced in 210: the old policy can execute in slots 211..274 (64 slots)
+    erc8580_test.go:619: scheduled in 200, policy replaced in 235: the old policy can execute in slots 236..299 (64 slots)
+    erc8580_test.go:619: scheduled in 200, policy replaced in 236: the old policy can execute in slots 237..300 (64 slots)
+    erc8580_test.go:619: scheduled in 200, policy replaced in 240: the old policy can execute in slots 241..304 (64 slots)
+    erc8580_test.go:619: scheduled in 200, policy replaced in 264: the old policy can execute in slots 265..328 (64 slots)
+    erc8580_test.go:619: scheduled in 200, policy replaced in 300: the old policy can execute in slots 301..364 (64 slots)
+    erc8580_test.go:619: scheduled in 200, policy replaced in 320: the old policy can execute in slots 321..384 (64 slots)
+    erc8580_test.go:622: 680 attempts, 640 succeed; geth and the model agree on all
+=== RUN   TestERC8580Timing/DelayOnly
+    erc8580_test.go:589: delay of 100 slots
+    erc8580_test.go:592: slot 10: store replaces the default policy by the old one, the key of which is later stolen: success
+    erc8580_test.go:592: slot 200: thief schedules with the old policy and the root of slot 136: success
+    erc8580_test.go:617: scheduled in 200, policy replaced in 201: the old policy cannot execute
+    erc8580_test.go:617: scheduled in 200, policy replaced in 202: the old policy cannot execute
+    erc8580_test.go:617: scheduled in 200, policy replaced in 203: the old policy cannot execute
+    erc8580_test.go:617: scheduled in 200, policy replaced in 210: the old policy cannot execute
+    erc8580_test.go:617: scheduled in 200, policy replaced in 235: the old policy cannot execute
+    erc8580_test.go:619: scheduled in 200, policy replaced in 236: the old policy can execute in slots 300..300 (1 slots)
+    erc8580_test.go:619: scheduled in 200, policy replaced in 240: the old policy can execute in slots 300..304 (5 slots)
+    erc8580_test.go:619: scheduled in 200, policy replaced in 264: the old policy can execute in slots 300..328 (29 slots)
+    erc8580_test.go:619: scheduled in 200, policy replaced in 300: the old policy can execute in slots 301..364 (64 slots)
+    erc8580_test.go:619: scheduled in 200, policy replaced in 320: the old policy can execute in slots 321..384 (64 slots)
+    erc8580_test.go:622: 680 attempts, 163 succeed; geth and the model agree on all
+--- PASS: TestERC8580Timing (1.47s)
+    --- PASS: TestERC8580Timing/AsProposed (0.74s)
+    --- PASS: TestERC8580Timing/DelayOnly (0.73s)
+=== RUN   TestERC8580Cancel
+    erc8580_test.go:630: slot 10: store replaces the default policy by the old one, the key of which is later stolen: success
+    erc8580_test.go:630: slot 200: thief schedules with the old policy and the root of slot 136: success
+=== RUN   TestERC8580Cancel/user_reacts_in_time
+=== NAME  TestERC8580Cancel
+    erc8580_test.go:632: slot 250: user replaces the old policy: success
+    erc8580_test.go:633: slot 251: user cancels with the root of slot 250, which has the old policy: invalid transaction: proof frame claim does not hold (policy)
+    erc8580_test.go:635: slot 252: user cancels with the root of slot 251: success
+    erc8580_test.go:636: slot 253: thief schedules again with the root of slot 250: reverted: root not newer
+    erc8580_test.go:638: slot 300: thief executes with the root of slot 250: reverted: nothing pending
+    erc8580_test.go:639: slot 301: user schedules the new code: success
+    erc8580_test.go:640: slot 302: thief cancels the user's upgrade with the root of slot 250: reverted: root not newer
+    erc8580_test.go:641: slot 302: user executes before the delay is over: reverted: s2 too early
+    erc8580_test.go:643: slot 400: user executes one slot before the delay is over: reverted: delay
+    erc8580_test.go:645: slot 401: user executes: success
+    erc8580_test.go:649: import: 401 blocks executed again by a new chain, same state root a706b10c1db79dd76387bb55e707f4cf1570eabdf8aca2ef526b68e3333d5f64
+=== RUN   TestERC8580Cancel/user_reacts_just_in_time
+=== NAME  TestERC8580Cancel
+    erc8580_test.go:652: slot 297: user replaces the old policy: success
+    erc8580_test.go:653: slot 298: thief executes before the delay is over: reverted: delay
+    erc8580_test.go:655: slot 299: thief executes one slot before the delay is over: reverted: delay
+    erc8580_test.go:656: slot 299: user cancels with the root of slot 298: success
+    erc8580_test.go:657: slot 300: thief executes as soon as the delay is over: reverted: nothing pending
+=== RUN   TestERC8580Cancel/user_reacts_too_late
+=== NAME  TestERC8580Cancel
+    erc8580_test.go:660: slot 299: user replaces the old policy: success
+    erc8580_test.go:661: slot 300: thief executes as soon as the delay is over, before the user can cancel: success
+--- PASS: TestERC8580Cancel (0.17s)
+    --- PASS: TestERC8580Cancel/user_reacts_in_time (0.11s)
+    --- PASS: TestERC8580Cancel/user_reacts_just_in_time (0.02s)
+    --- PASS: TestERC8580Cancel/user_reacts_too_late (0.01s)
+=== RUN   TestERC8580CancelWithoutNewerRoot
+    erc8580_test.go:671: slot 10: store replaces the default policy by the old one: success
+    erc8580_test.go:672: slot 200: user replaces the old policy: success
+    erc8580_test.go:673: slot 202: user schedules the new code: success
+    erc8580_test.go:674: slot 203: thief cancels it with the old policy and the root of slot 200: success
+--- PASS: TestERC8580CancelWithoutNewerRoot (0.03s)
+=== RUN   TestERC8580Controls
+    erc8580_test.go:684: slot 10: store: a policy change signed by another key: invalid transaction: proof frame claim does not hold (policy signature)
+    erc8580_test.go:685: slot 10: store: a policy change signed by the default policy: success
+    erc8580_test.go:686: slot 11: store: a second change signed by the default policy: invalid transaction: proof frame claim does not hold (policy)
+    erc8580_test.go:696: slot 200: schedule signed by another key: invalid transaction: proof frame claim does not hold (policy signature)
+    erc8580_test.go:697: slot 200: schedule with a policy that was never in force: invalid transaction: proof frame claim does not hold (policy)
+    erc8580_test.go:698: slot 200: schedule with max_age 65: reverted: max_age
+    erc8580_test.go:699: slot 200: schedule with the root of slot 135, 65 slots old: invalid transaction: VERIFY frame failed
+    erc8580_test.go:700: slot 200: schedule with the root of slot 136, 64 slots old: success
+    erc8580_test.go:701: slot 200: schedule with a root that was never written: invalid transaction: VERIFY frame failed
+    erc8580_test.go:705: slot 200: schedule with the call data changed after signing: invalid transaction: proof frame claim does not hold (policy signature)
+    erc8580_test.go:708: slot 200: schedule without the keystore proof: reverted: no keystore proof
+    erc8580_test.go:711: slot 200: honest schedule: success
+    erc8580_test.go:712: slot 201: execute with a root less than 65 slots newer: reverted: s2 too early
+    erc8580_test.go:714: slot 265: honest execute, 65 slots later: success
+    erc8580_test.go:718: import: 265 blocks executed again by a new chain, same state root 840fe77b51deb53dfefe5e0d112d4754acdf694ad8150ca1df811008ba130efa
+--- PASS: TestERC8580Controls (0.09s)
+PASS
+ok  	github.com/ethereum/go-ethereum/core	2.482s
