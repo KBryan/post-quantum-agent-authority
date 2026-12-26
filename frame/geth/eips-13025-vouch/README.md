@@ -1,7 +1,7 @@
 # Relayed `vouch` of EIPs#13025 in go-ethereum
 
 Tests of the relayed `vouch(bytes32,bytes32,bytes)` call that [ethereum/EIPs#13025](https://github.com/ethereum/EIPs/pull/13025)
-adds to the default account of EIP-8141, at head `e4859302`, with the `ecRecover` rule of
+adds to the default account of EIP-8141, at head `083099fc`, with the `ecRecover` rule of
 [ethereum/EIPs#13032](https://github.com/ethereum/EIPs/pull/13032) at head `ec981307`. They run in go-ethereum's `hegota-devnet-1` branch
 (commit `137e737c`) with a patch of ours. This is an experiment, not a client implementation.
 
@@ -10,7 +10,7 @@ adds to the default account of EIP-8141, at head `e4859302`, with the `ecRecover
 ./check_bytecode.py /path/to/solc      # optional: rebuilds the test contracts, needs solc 0.8.26
 ```
 
-`results.log` is our output: 208 checks, all as expected.
+`results.log` is our output: 338 checks, all as expected.
 
 In this format the key of a vouch is the hash that a contract passes to `ecRecover`. The caller passes `v = 27`, `r = 0`,
 `s = account` in place of a signature (a vouch input), so the account needs no ECDSA key. The version for the earlier format, in
@@ -67,11 +67,23 @@ Polygon, Arbitrum, Base and Avalanche, and on Gnosis with another metadata hash.
 
 ## Calls to a keyed account: gas
 
-These two tests check points of a [review comment](https://github.com/ethereum/EIPs/pull/13025#issuecomment-8056387068) on #13025.
+These tests check points of a [review comment](https://github.com/ethereum/EIPs/pull/13025#issuecomment-8056387068) on #13025.
 
-`TestKeyedTransfer` sends 1 wei to a keyed account in an ordinary transaction. It fails with a gas limit of 21,000 or 23,999 and
-succeeds with 24,000. The extra 3,000 is the cold access to the delegate that EIP-2780 charges for every delegated account.
-Here the delegate is `DEFAULT_ACCOUNT`, which holds no code.
+Up to head `e4859302`, a call to a keyed account paid for access to its delegate, `DEFAULT_ACCOUNT`, which holds no code. Head
+`083099fc` removed that charge. The tests run both rules; `ChargeKeyedDelegate` in the patch restores the old one.
+
+`TestKeyedTransfer` sends 1 wei in an ordinary transaction. `TestKeyedCallGas` measures `CALL`, `STATICCALL`, `DELEGATECALL` and
+`CALLCODE`, without value or input and with a cold delegate. All four give the same figures.
+
+| Target | Gas limit a transfer needs, `e4859302` | `083099fc` | Extra gas of a call instruction, `e4859302` | `083099fc` |
+|---|---|---|---|---|
+| Account without code | 21,000 | 21,000 | 0 | 0 |
+| Keyed account | 24,000 | **21,000** | 3,000 | **0** |
+| `0xef0101` delegation to another address without code | 24,000 | 24,000 | 3,000 | 3,000 |
+| `0xef0100` delegation to `DEFAULT_ACCOUNT` | 24,000 | 24,000 | 3,000 | 3,000 |
+
+With `083099fc`, `DEFAULT_ACCOUNT` is not in the block access list after a call to a keyed account, as the EIP says. It is there
+after a call to an account with the `0xef0100` delegation.
 
 `TestLowGasSignature` asks `isValidSignature` about a valid signature with too little gas.
 
