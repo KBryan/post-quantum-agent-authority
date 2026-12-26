@@ -1,0 +1,12 @@
+=== RUN   TestRecheckCost
+RESULT client=geth cap=100000 pending=1000 samples=5 change=nothing_relevant_changed block_gas=30668 rechecked=1000 reset_ms_min=713 median=714 max=763
+RESULT client=geth cap=100000 pending=1000 samples=5 change=own_slot_of_each_sender block_gas=15352508 rechecked=1000 reset_ms_min=714 median=716 max=724
+RESULT client=geth cap=300000 pending=1000 samples=5 change=nothing_relevant_changed block_gas=30668 rechecked=1000 reset_ms_min=2345 median=2358 max=2390
+RESULT client=geth cap=300000 pending=1000 samples=5 change=own_slot_of_each_sender block_gas=15352508 rechecked=1000 reset_ms_min=2360 median=2447 max=2454
+RESULT client=geth cap=1000000 pending=1000 samples=3 change=nothing_relevant_changed block_gas=30668 rechecked=1000 reset_ms_min=8104 median=8154 max=8178
+RESULT client=geth cap=1000000 pending=1000 samples=3 change=own_slot_of_each_sender block_gas=15352508 rechecked=1000 reset_ms_min=8043 median=8051 max=8155
+--- PASS: TestRecheckCost (102.37s)
+=== RUN   TestRecheckSharedSlotRefused
+RESULT client=geth shared_slot_in_helper=refused: frame validation trace violation: STATICCALL outside pure precompiles (validation code executed)
+--- PASS: TestRecheckSharedSlotRefused (0.00s)
+PASS
