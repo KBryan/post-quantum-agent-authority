@@ -11,8 +11,11 @@ bytes32 constant STATE_ROOT_SOURCE_ID = 0xf170e9b86725f5669ab53b352cceabb23d292f
 uint64 constant MAX_ROOT_AGE = 64;
 
 /// The public inputs of POLICY_KEYSTORE_PROGRAM, except `sighash`, which is the message of the claim.
-/// `update` says that senderPolicyHash is NULL; the ERC does not define an encoding of NULL.
+/// `fromStore` says that senderPolicyHash is NULL; the ERC does not define an encoding of NULL.
+/// `update` is is_update. The ERC derives it from NULL, so there it equals fromStore. Here it is an input of its own, as
+/// suggested in https://github.com/ethereum/ERCs/pull/2413#issuecomment-8101667712; an account as drafted passes false.
 struct Statement {
+    bool fromStore;
     bool update;
     bytes32 senderCommitment;
     bytes32 root;
@@ -27,7 +30,7 @@ struct Witness {
     bytes32 secret;
     bytes32 salt;
     bytes32 policyHash;
-    bytes policy; // the test policy: "this P-256 key signed", as x || y
+    bytes policy; // the test policy, two P-256 keys: one to spend || one for is_update (they can be the same)
     bytes32 r;
     bytes32 s;
     bytes[] accountProof;
@@ -65,7 +68,7 @@ contract Store {
         require(commitment != 0, "zero commitment");
         bytes8 chain = bytes8(uint64(block.chainid));
         Statement memory st = Statement(
-            true, keccak256(abi.encodePacked(chain, address(this))), 0, 0, a, policyCommitments[a]
+            true, true, keccak256(abi.encodePacked(chain, address(this))), 0, 0, a, policyCommitments[a]
         );
         bytes32 sighash = keccak256(abi.encodePacked(chain, address(this), a, nonces[a], commitment));
         require(Frame.proven(st, sighash), "no keystore proof");
@@ -82,7 +85,8 @@ contract ClearVerifier {
         (Statement memory st, Witness memory w) = abi.decode(msg.data[66:], (Statement, Witness));
         require(keccak256(abi.encode(st)) == bytes32(msg.data[2:34]), "public inputs");
 
-        if (st.update) {
+        if (st.fromStore) {
+            require(st.update, "is_update");
             require(st.policyKeyPublic == w.policyKey && st.policyHashPublic == w.policyHash, "update inputs");
         } else {
             // The escape hatch (policy_key in the clear) is not used in these tests.
@@ -96,9 +100,11 @@ contract ClearVerifier {
         bytes32 expected = w.policyHash == 0 ? w.policyKey : w.policyHash;
         require(expected == keccak256(abi.encode(w.secret, keccak256(w.policy))), "policy");
         // The policy itself, with sighash, root and is_update as public inputs.
-        require(w.policy.length == 64, "policy length");
+        require(w.policy.length == 128, "policy length");
+        bytes32[4] memory k = abi.decode(w.policy, (bytes32[4]));
+        (bytes32 x, bytes32 y) = st.update ? (k[2], k[3]) : (k[0], k[1]);
         (bool ok, bytes memory out) =
-            address(0x100).staticcall(abi.encodePacked(keccak256(abi.encode(message, st.root, st.update)), w.r, w.s, w.policy));
+            address(0x100).staticcall(abi.encodePacked(keccak256(abi.encode(message, st.root, st.update)), w.r, w.s, x, y));
         require(ok && out.length == 32 && abi.decode(out, (uint256)) == 1, "policy signature");
     }
 
@@ -215,8 +221,10 @@ contract AsProposed {
     uint64 s1;                   // slot 3: root slot of the proof that scheduled it
     uint64 earliest;             // also in slot 3
 
+    function authorized(uint256 index) internal view returns (uint64) { return authorized(index, false); }
+
     /// Checks the recent root frame and the keystore proof over this transaction. Returns the slot of the root.
-    function authorized(uint256 index) internal view returns (uint64 slot) {
+    function authorized(uint256 index, bool update) internal view returns (uint64 slot) {
         require(
             Frame.param(index, 0) == uint160(RECENT_ROOT) && Frame.param(index, 2) == 1 && Frame.param(index, 3) == 0
                 && Frame.param(index, 9) == 0 && Frame.param(index, 4) == 80 && Frame.param(index, 5) == 1,
@@ -233,7 +241,7 @@ contract AsProposed {
         require(source == STATE_ROOT_SOURCE_ID, "root source");
         require(maxAge == MAX_ROOT_AGE, "max_age");
         Statement memory st = Statement(
-            false, keccak256(abi.encodePacked(uint64(block.chainid), address(this))), root, senderPolicyHash, 0, 0
+            false, update, keccak256(abi.encodePacked(uint64(block.chainid), address(this))), root, senderPolicyHash, 0, 0
         );
         require(Frame.proven(st, 0), "no keystore proof");
     }
@@ -245,17 +253,42 @@ contract AsProposed {
     }
 
     function scheduleUpgrade(uint256 index, bytes32 codeHash) external virtual {
-        s1 = authorized(index);
+        s1 = authorizedUpgrade(index);
         pending = codeHash;
     }
 
+    /// As drafted, an upgrade needs the same approval as a payment.
+    function authorizedUpgrade(uint256 index) internal view virtual returns (uint64) { return authorized(index); }
+
     function executeUpgrade(uint256 index, address code) external virtual {
-        uint64 s2 = authorized(index);
+        uint64 s2 = authorizedUpgrade(index);
         require(pending != 0, "nothing pending");
         require(code.codehash == pending, "code hash");
         require(s2 > s1 + MAX_ROOT_AGE, "s2 too early");
         implementation = code;
         pending = 0;
+    }
+}
+
+/// Both upgrade steps need a proof with is_update = true, the approval that `set` needs. There is no delay beyond MAX_ROOT_AGE.
+contract ApprovalLevel is AsProposed {
+    function authorizedUpgrade(uint256 index) internal view virtual override returns (uint64) {
+        return authorized(index, true);
+    }
+
+    /// Any call from the account, with the approval of a payment.
+    function execute(uint256 index, address to, bytes calldata data) external {
+        authorized(index);
+        (bool ok, bytes memory out) = to.call(data);
+        if (!ok) assembly { revert(add(out, 32), mload(out)) }
+    }
+}
+
+/// Wrong on purpose: the upgrade steps trust any call from the account itself, and do not ask for is_update = true.
+contract SelfCallOnly is ApprovalLevel {
+    function authorizedUpgrade(uint256 index) internal view override returns (uint64) {
+        require(msg.sender == address(this), "not a self call");
+        return authorized(index);
     }
 }
 

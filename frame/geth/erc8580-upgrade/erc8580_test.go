@@ -58,7 +58,7 @@ var (
 )
 
 type ksStatement struct {
-	Update                                                                      bool
+	FromStore, Update                                                           bool
 	SenderCommitment, Root, SenderPolicyHash, PolicyKeyPublic, PolicyHashPublic [32]byte
 }
 
@@ -69,10 +69,10 @@ type ksWitness struct {
 	AccountProof, StorageProof          [][]byte
 }
 
-// ksPolicy is a policy that one P-256 key controls.
+// ksPolicy is a policy with a P-256 key to spend and one for is_update. They are the same key, except in twoKeys.
 type ksPolicy struct {
-	name string
-	key  *ecdsa.PrivateKey
+	name        string
+	key, update *ecdsa.PrivateKey
 }
 
 func newKsPolicy(name string) *ksPolicy {
@@ -80,13 +80,15 @@ func newKsPolicy(name string) *ksPolicy {
 	if err != nil {
 		panic(err)
 	}
-	return &ksPolicy{name, key}
+	return &ksPolicy{name, key, key}
 }
 
 func (p *ksPolicy) program() []byte {
-	b := make([]byte, 64)
+	b := make([]byte, 128)
 	p.key.X.FillBytes(b[:32])
-	p.key.Y.FillBytes(b[32:])
+	p.key.Y.FillBytes(b[32:64])
+	p.update.X.FillBytes(b[64:96])
+	p.update.Y.FillBytes(b[96:])
 	return b
 }
 
@@ -97,10 +99,12 @@ func (p *ksPolicy) commitment(secret common.Hash) common.Hash {
 
 func (p *ksPolicy) sign(message, root common.Hash, update bool) (r, s [32]byte) {
 	var u common.Hash
+	key := p.key
 	if update {
 		u[31] = 1
+		key = p.update
 	}
-	x, y, err := ecdsa.Sign(rand.Reader, p.key, crypto.Keccak256(message[:], root[:], u[:]))
+	x, y, err := ecdsa.Sign(rand.Reader, key, crypto.Keccak256(message[:], root[:], u[:]))
 	if err != nil {
 		panic(err)
 	}
@@ -227,6 +231,7 @@ type ksCall struct {
 	root   *common.Hash // a false root
 	data   func(rootFrame int64) []byte
 	update *common.Hash // new commitment, for calls to the store
+	level  bool         // is_update, for calls to the account
 	mutate func([]types.Frame)
 }
 
@@ -273,7 +278,7 @@ func (c *ksChain) tx(parent *types.Block, call ksCall) *types.Transaction {
 		s := c.state(parent)
 		cur := s.GetState(ksStore, crypto.Keccak256Hash(c.a[:], make([]byte, 32)))
 		nonce := s.GetState(ksStore, crypto.Keccak256Hash(c.a[:], common.BigToHash(common.Big1).Bytes())).Big().Uint64()
-		st.Update, st.PolicyKeyPublic, st.PolicyHashPublic = true, c.a, cur
+		st.FromStore, st.Update, st.PolicyKeyPublic, st.PolicyHashPublic = true, true, c.a, cur
 		st.SenderCommitment = crypto.Keccak256Hash(chain, ksStore[:])
 		message = crypto.Keccak256Hash(chain, ksStore[:], c.a[:], be8(nonce), call.update[:])
 		w.PolicyHash = cur
@@ -288,6 +293,7 @@ func (c *ksChain) tx(parent *types.Block, call ksCall) *types.Transaction {
 		policyHash, ap, sp := c.proof(b)
 		w.PolicyHash, w.AccountProof, w.StorageProof = policyHash, ap, sp
 		st.SenderCommitment, st.Root = crypto.Keccak256Hash(chain, ksAccount[:]), root
+		st.Update = call.level
 		st.SenderPolicyHash = crypto.Keccak256Hash(c.salt[:], c.a[:])
 		source, maxAge := ksSource, uint64(ksMaxAge)
 		if call.source != (common.Hash{}) {
@@ -541,7 +547,14 @@ func (c *ksChain) plain(parent *types.Block, key *ecdsa.PrivateKey, target commo
 // TestERC8580ReplacedBeforeScheduling checks the claim made for the proposal: a policy replaced before the
 // upgrade was scheduled cannot complete it. It tries every slot in which the thief can schedule.
 func TestERC8580ReplacedBeforeScheduling(t *testing.T) {
-	c := newKsChain(t, "AsProposed")
+	for _, impl := range []string{"AsProposed", "ApprovalLevel"} {
+		t.Run(impl, func(t *testing.T) { ksReplacedBeforeScheduling(t, impl) })
+	}
+}
+
+func ksReplacedBeforeScheduling(t *testing.T, impl string) {
+	c := newKsChain(t, impl)
+	level := func(x ksCall) ksCall { x.level = impl == "ApprovalLevel"; return x }
 	b := c.to(c.genesis, 10)
 	b = c.want(b, "store replaces the default policy by the old one", c.rotate(c.first, c.old), "success")
 	const r = 200
@@ -550,7 +563,7 @@ func TestERC8580ReplacedBeforeScheduling(t *testing.T) {
 	for at := uint64(r + 1); at <= r+ksMaxAge; at++ {
 		b = c.to(b, at)
 		s1 := at - ksMaxAge
-		s := c.do(b, c.schedule(c.thief, c.old, s1, "ThiefCode"))
+		s := c.do(b, level(c.schedule(c.thief, c.old, s1, "ThiefCode")))
 		if !s.ok {
 			t.Fatalf("slot %d: schedule: %v", at, s)
 		}
@@ -562,7 +575,7 @@ func TestERC8580ReplacedBeforeScheduling(t *testing.T) {
 			if at+1 <= try.slot || at+1-try.slot > ksMaxAge {
 				continue
 			}
-			if e := c.do(s.block, c.execute(c.thief, c.old, try.slot, ksThief)); e.String() != try.want {
+			if e := c.do(s.block, level(c.execute(c.thief, c.old, try.slot, ksThief))); e.String() != try.want {
 				t.Fatalf("schedule in %d, root %d: got %v, want %s", at, try.slot, e, try.want)
 			}
 			tried++
@@ -716,4 +729,122 @@ func TestERC8580Controls(t *testing.T) {
 		t.Fatal("not upgraded")
 	}
 	c.imported(b)
+}
+
+// twoKeys puts a policy in force that has one key to spend and another for is_update. The thief has the first and the secret.
+// It returns the chain, and a function that has the thief sign a call with the stolen key.
+func (c *ksChain) twoKeys() (*types.Block, func(ksCall) ksCall) {
+	c.t.Helper()
+	c.old.update = newKsPolicy("update").key
+	stolen := &ksPolicy{"stolen", c.old.key, c.old.key}
+	b := c.want(c.to(c.genesis, 10), "store replaces the default policy by one with a spend key and an update key", c.rotate(c.first, c.old), "success")
+	return c.to(b, ksStart), func(x ksCall) ksCall {
+		x.payer, x.signer, x.claims = c.thief, stolen, c.old
+		return x
+	}
+}
+
+// high asks for the approval level of set.
+func high(x ksCall) ksCall { x.level = true; return x }
+
+// via sends the call through the execute function of the account, so that the account calls itself.
+func (c *ksChain) via(x ksCall) ksCall {
+	inner := x.data
+	x.data = func(i int64) []byte { return c.pack("ApprovalLevel", "execute", big.NewInt(i), ksAccount, inner(i)) }
+	return x
+}
+
+const (
+	ksBadSignature = "invalid transaction: proof frame claim does not hold (policy signature)"
+	ksNoProof      = "reverted: no keystore proof"
+)
+
+// TestERC8580SpendKeyAsDrafted: with is_update false for every call from an account, the spend key is enough to upgrade.
+func TestERC8580SpendKeyAsDrafted(t *testing.T) {
+	t.Run("AsProposed", func(t *testing.T) {
+		c := newKsChain(t, "AsProposed")
+		b, thief := c.twoKeys()
+		c.want(b, "thief replaces the policy with the spend key", thief(c.rotate(c.old, c.new)), ksBadSignature)
+		b = c.want(b, "thief schedules with the spend key", thief(c.schedule(nil, c.old, ksStart-ksMaxAge, "ThiefCode")), "success")
+		b = c.want(c.to(b, 202), "user replaces the policy with the update key", c.rotate(c.old, c.new), "success")
+		b = c.want(c.to(b, 266), "thief executes with the spend key and the root of slot 202", thief(c.execute(nil, c.old, 202, ksThief)), "success")
+		if c.implementation(b) != ksThief {
+			t.Fatal("not upgraded")
+		}
+		c.imported(b)
+	})
+	t.Run("DelayOnly", func(t *testing.T) {
+		c := newKsChain(t, "DelayOnly")
+		b, thief := c.twoKeys()
+		start := c.want(b, "thief schedules with the spend key", thief(c.schedule(nil, c.old, ksStart-ksMaxAge, "ThiefCode")), "success")
+		for _, x := range []struct {
+			rotated uint64
+			want    string
+			impl    common.Address
+		}{{235, "invalid transaction: VERIFY frame failed", ksImpl}, {236, "success", ksThief}} {
+			b := c.want(c.to(start, x.rotated), "user replaces the policy with the update key", c.rotate(c.old, c.new), "success")
+			b = c.want(c.to(b, ksStart+ksDelay), "thief executes as soon as the delay is over", thief(c.execute(nil, c.old, x.rotated, ksThief)), x.want)
+			if c.implementation(b) != x.impl {
+				t.Fatal("wrong code")
+			}
+		}
+	})
+}
+
+// TestERC8580ApprovalLevel: upgrades need is_update = true, and no delay beyond MAX_ROOT_AGE.
+func TestERC8580ApprovalLevel(t *testing.T) {
+	c := newKsChain(t, "ApprovalLevel")
+	b, thief := c.twoKeys()
+	steal := func() ksCall { return thief(c.schedule(nil, c.old, 199, "ThiefCode")) }
+	c.want(b, "thief spends with the spend key", thief(c.spend(nil, c.old, 199)), "success")
+	c.want(b, "thief schedules with a proof for a payment", steal(), ksNoProof)
+	c.want(b, "thief schedules with a proof for an upgrade, signed by the spend key", high(steal()), ksBadSignature)
+	c.want(b, "thief schedules through execute", c.via(steal()), ksNoProof)
+	c.want(b, "user spends with a proof for an upgrade", high(c.spend(c.user, c.old, 199)), ksNoProof)
+	b = c.want(b, "user schedules with the update key", high(c.schedule(c.user, c.old, 199, "NewCode")), "success")
+	c.want(b, "user executes with a root less than 65 slots newer", high(c.execute(c.user, c.old, 200, ksNew)), "reverted: s2 too early")
+	b = c.to(b, 265)
+	c.want(b, "thief executes the user's upgrade with a proof for a payment", thief(c.execute(nil, c.old, 264, ksNew)), ksNoProof)
+	b = c.want(b, "user executes with the update key", high(c.execute(c.user, c.old, 264, ksNew)), "success")
+	if c.implementation(b) != ksNew {
+		t.Fatal("not upgraded")
+	}
+	c.imported(b)
+}
+
+// TestERC8580SelfCallOnly: the approval level is lost if the upgrade functions only check that the account calls itself.
+func TestERC8580SelfCallOnly(t *testing.T) {
+	c := newKsChain(t, "SelfCallOnly")
+	b, thief := c.twoKeys()
+	c.want(b, "thief schedules directly", thief(c.schedule(nil, c.old, 199, "ThiefCode")), "reverted: not a self call")
+	b = c.want(b, "thief schedules through execute, with a proof for a payment", c.via(thief(c.schedule(nil, c.old, 199, "ThiefCode"))), "success")
+	b = c.want(c.to(b, 265), "thief executes through execute, with a proof for a payment", c.via(thief(c.execute(nil, c.old, 264, ksThief))), "success")
+	if c.implementation(b) != ksThief {
+		t.Fatal("not upgraded")
+	}
+	c.imported(b)
+}
+
+// TestERC8580UpdateKeyStolen: with the update key, the thief does not need an upgrade, so no rule for upgrades helps.
+func TestERC8580UpdateKeyStolen(t *testing.T) {
+	c := newKsChain(t, "ApprovalLevel")
+	b, _ := c.twoKeys()
+	evil := newKsPolicy("evil")
+	take := c.rotate(c.old, evil)
+	take.payer = c.thief
+	t.Run("the thief replaces the policy", func(t *testing.T) {
+		b := c.want(b, "thief replaces the policy with the update key", take, "success")
+		c.want(b, "user replaces the policy", c.rotate(c.old, c.new), "invalid transaction: proof frame claim does not hold (policy)")
+		b = c.to(b, 265)
+		c.want(b, "user spends with the root of slot 201", c.spend(c.user, c.old, 201), "invalid transaction: proof frame claim does not hold (policy)")
+		c.want(b, "thief spends with the root of slot 201", c.spend(c.thief, evil, 201), "success")
+	})
+	t.Run("the thief upgrades instead", func(t *testing.T) {
+		b := c.want(b, "thief schedules with the update key", high(c.schedule(c.thief, c.old, ksStart-ksMaxAge, "ThiefCode")), "success")
+		b = c.want(c.to(b, 202), "user replaces the policy", c.rotate(c.old, c.new), "success")
+		b = c.want(c.to(b, 266), "thief executes with the root of slot 202", high(c.execute(c.thief, c.old, 202, ksThief)), "success")
+		if c.implementation(b) != ksThief {
+			t.Fatal("not upgraded")
+		}
+	})
 }

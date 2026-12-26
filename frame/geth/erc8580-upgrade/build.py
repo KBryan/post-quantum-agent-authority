@@ -13,7 +13,7 @@ sol = solc({"language": "Solidity", "sources": {"K": {"content": (here / "Keysto
 yul = solc({"language": "Yul", "sources": {"F": {"content": (here / "Frames.yul").read_text()}}, "settings": {"optimizer": {"enabled": True}, "evmVersion": "cancun", "outputSelection": {"*": {"*": ["evm.deployedBytecode.object"]}}}})["F"]
 code = {n: c["evm"]["deployedBytecode"]["object"] for n, c in {**sol, **yul}.items()}
 res = {"code": {n: c for n, c in sorted(code.items()) if len(c) > 200 or n in ("Proxy", "Frames", "ThiefCode")},
-       "abi": {n: sol[n]["abi"] for n in ("Store", "ClearVerifier", "DelayCancelNewer", "ThiefCode")}}
+       "abi": {n: sol[n]["abi"] for n in ("Store", "ClearVerifier", "DelayCancelNewer", "ApprovalLevel", "ThiefCode")}}
 text = json.dumps(res, indent=1) + "\n"
 f = here / "artifacts.json"
 if "--check" in sys.argv:
