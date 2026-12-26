@@ -356,6 +356,8 @@ Report: `docs/phase9-report.md`. All of these run without changing the files abo
   with the mainnet code of Safe v1.1.1.
 - **`geth/eips-13028-deploy/`**: accounts that deploy themselves through the public mempool (EIPs#13028, and #13025 with calls to
   the Keystore), in a patched go-ethereum pool. Tests, measured gas and one gap in the rules.
+- **`geth/erc8580-upgrade/`**: the two-phase code upgrade proposed for the Private Policy Keystore (ERC-8580, ERCs#2413), in a
+  patched go-ethereum with EIPs#13018's recent roots: a stolen key can finish an upgrade after it was replaced; a delay stops it.
 - **`claim_signer_eels.py`**: that account with its recovery signer, rust `pqaa-lean sign-claim-r`, and real leanSPHINCS test keys:
   the signed rotation runs on EELS (`e03316df`), or is checked against #12845's reference (`PQAA_RULES=1d62dd5e`). `claim_state.py`
   fetches the state it needs. Results: `results/claim-signer/`; `docs/claim-recovery-signer.md`.
