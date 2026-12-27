@@ -156,7 +156,8 @@ still reverts and nothing is lost. Calls without value are not affected.
 
 **Fix.** `CALL_OVERHEAD` is now 20,000 (17,600 plus a margin), with a test of the burn itself. Every contract test
 passes under both forks [TEST]. The Sepolia account has no upgrade path and keeps 14,500. Any fixed
-constant can be overtaken again, so it must be checked at every fork that reprices calls. The table and runs in this section
+constant can be overtaken again, so it must be checked at every fork that reprices calls
+(assumption A-GAS, [threat-model.md](threat-model.md) §3). The table and runs in this section
 describe the code before the fix.
 
 **A second effect: signed `callGas` values go stale.** Under Amsterdam a target that writes three new slots needs 293,760 more gas for
@@ -189,7 +190,6 @@ nothing was run on Sepolia or in EELS for this note.
 1. **Redeploy the Sepolia account** if it is still to be used for calls with value.
 2. **Re-measure the v0.1 gas figures** under Amsterdam before quoting them after 2027-01-26. `paper.md`'s 0.32–0.34 Mgas per
    transaction is from before the fork.
-3. **Extend A-GAS.** It covers the rotation accounts' gas constants, but not this one.
 
 ## Appendix: notation used most
 
