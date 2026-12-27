@@ -181,7 +181,7 @@ abstract contract PQAABase is Test {
             target: target,
             value: value,
             data: data,
-            callGas: 200_000,
+            callGas: 500_000, // Amsterdam charges about 110,000 for each new storage slot
             deadline: uint64(block.timestamp + 1 hours)
         });
         (ok,) = account.execute(r, _auth(k, nonce, _execHash(r), proofs));

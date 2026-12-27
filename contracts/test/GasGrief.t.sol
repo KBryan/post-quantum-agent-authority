@@ -24,6 +24,14 @@ contract Meter {
     }
 }
 
+/// Succeeds with the whole signed callGas (CALL_GAS, plus the 2,300 stipend of a call with value) and
+/// reverts early with even slightly less, so the post-check in execute cannot see the shortfall.
+contract NeedsFullCallGas {
+    fallback() external payable {
+        if (gasleft() < 502_200) revert("underfunded");
+    }
+}
+
 /// Honest targets for the P8 cases: one reverts on purpose, one uses all the gas it is given.
 contract Target {
     function fail() external payable {
@@ -220,6 +228,26 @@ contract GasGriefTest is PQAABase {
         len = bound(len, 0, 120_000);
         Meter m = new Meter();
         _assertFullForwarding(address(m), address(m), withValue ? 1 : 0, len, _cold(address(m), address(m)));
+    }
+
+    /// The attack the tests above rule out: at the lowest gas limit execute accepts, a relayer
+    /// must not be able to make a target fail that succeeds with the signed callGas.
+    function _assertLeafNotBurnt(address to, address codeAt) internal {
+        vm.deal(address(account), 10 ether);
+        address[] memory cold = _cold(to, codeAt);
+        (bytes memory cd, uint256 nonce) = _request(to, 1, "");
+        (bool ok, bytes memory ret) = _call(cd, _lowestOk(cd, cold), cold);
+        assertTrue(ok, "execute at the tightest limit");
+        assertTrue(account.isNonceUsed(_keyId(master), nonce), "leaf consumed");
+        (bool inner,) = abi.decode(ret, (bool, bytes));
+        assertTrue(inner, "leaf burnt: the inner call was under-funded");
+    }
+
+    function test_relayer_cannot_burn_leaf_with_value_delegated_eoa() public {
+        address impl = address(new NeedsFullCallGas());
+        address eoa = address(0xA11CE);
+        vm.etch(eoa, abi.encodePacked(hex"ef0100", impl));
+        _assertLeafNotBurnt(eoa, impl);
     }
 
     // ───────── honest failures are still consumed (P8 unchanged) ─────────

@@ -45,9 +45,15 @@ jobs:
       - run: cargo test --locked --release --features crash-points --target-dir target/crash-points --test kill_boundaries
 
   contracts:
-    name: Contracts (fmt, tests, gas benchmark)
+    name: Contracts (fmt, tests, gas benchmark; ${{ matrix.evm }})
     runs-on: ubuntu-latest
     timeout-minutes: 30
+    # Osaka is what foundry.toml targets. Amsterdam raises call and storage prices, which the gas
+    # checks of PQAuthorityAccount.execute depend on (CALL_OVERHEAD).
+    strategy:
+      fail-fast: false
+      matrix:
+        evm: [osaka, amsterdam]
     defaults:
       run:
         working-directory: contracts
@@ -61,9 +67,10 @@ jobs:
       - run: forge fmt --check
       # The gas benchmark signs 640 times and needs the raised per-test gas limit of
       # bench/README.md, so it runs in its own step. The FFI and mainnet-fork tests skip
-      # themselves here; the FFI test runs in the next job.
-      - run: forge test --no-match-contract GasBench
-      - run: forge test --match-contract GasBench --gas-limit 9223372036854775807
+      # themselves here; the FFI test runs in the next job. RustXCheck keeps 392 KB of test vectors
+      # in storage, which at Amsterdam prices exceeds the default per-test limit too.
+      - run: forge test --evm-version ${{ matrix.evm }} --no-match-contract GasBench --gas-limit 9223372036854775807
+      - run: forge test --evm-version ${{ matrix.evm }} --match-contract GasBench --gas-limit 9223372036854775807
 
   end-to-end:
     name: End to end (Rust CLI signs, the account accepts)
