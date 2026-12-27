@@ -195,7 +195,12 @@ No claim is [PROOF]. Details are in [assurance-ledger.md](assurance-ledger.md).
   a gas limit at which a 100 KB `data` left the target with about 430k of a signed 500k. A
   post-check reverts if the call failed with at most `callGas/63` left (defence in depth)
   [TEST `test_relayer_cannot_burn_leaf_with_low_gas`, `test_relayer_burns_leaf_with_large_calldata`,
-  `test_tightest_gas_forwards_full_callGas_*`, `testFuzz_tightest_gas_forwards_full_callGas`].
+  `test_tightest_gas_forwards_full_callGas_*`, `testFuzz_tightest_gas_forwards_full_callGas`,
+  `test_relayer_cannot_burn_leaf_with_value_delegated_eoa`, all under Osaka and Amsterdam rules].
+  *Fixed 2026-12-27:* `CALL_OVERHEAD` was 14,500, enough at Osaka prices but not at Amsterdam's
+  (17,300 plus a few opcodes). A call with value could then receive up to 2,990 gas less than a signed
+  500k, and a relayer could burn a leaf on a target that needs all of it. It is now 20,000. The Sepolia
+  account of 2026-12-06 was deployed with 14,500 and cannot be changed.
 - *Withholding*: bounded by `deadline`. An operator can re-submit through another relayer
   (signatures are relayer-agnostic). Liveness requires at least one honest relayer [MC P9 fairness].
   The signer can also withdraw a withheld operation before its deadline with `Invalidate`, signed

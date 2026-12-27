@@ -18,11 +18,14 @@ contract PQAuthorityAccount is EIP712, IERC1271, ReentrancyGuardTransient {
     uint8 public constant ALG_LMS_SHA256 = 1;
     uint256 public constant MAX_DEPTH = 4;
     /// @notice Upper bound on what `execute` spends between its last gas check and the CALL
-    ///         forwarding gas: cold target 2,600 (EIP-2929), a delegated target's code another
-    ///         2,600 (EIP-7702), value transfer 9,000, plus a few opcodes. Not counted: the 25,000
-    ///         for sending value to an empty account, which has no code, so the gas forwarded to it
-    ///         is irrelevant; if `execute` cannot pay that charge, the whole call reverts.
-    uint256 public constant CALL_OVERHEAD = 2_600 + 2_600 + 9_000 + 300;
+    ///         forwarding gas, at Amsterdam prices: cold target 3,000 (EIP-8038), a delegated
+    ///         target's code another 3,000 (EIP-7702), value transfer 11,300, plus a few opcodes and
+    ///         a margin (2,700 together). Osaka charges less (2,600, 2,600 and 9,000). A fork that
+    ///         raises the sum above this constant lets a relayer under-fund the call again.
+    ///         Not counted: the charge for sending value to an empty account, which has no code, so
+    ///         the gas forwarded to it is irrelevant; if `execute` cannot pay that charge, the whole
+    ///         call reverts.
+    uint256 public constant CALL_OVERHEAD = 3_000 + 3_000 + 11_300 + 2_700;
 
     bytes32 public constant SCOPE_CALL = keccak256("pqaa.scope.call");
     bytes32 public constant SCOPE_TRANSFER = keccak256("pqaa.scope.transfer");

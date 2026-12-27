@@ -73,7 +73,9 @@ cd contracts && PQAA_FFI=true forge test --profile ffi --match-test Ffi
 ```
 
 [CI](.github/workflows/ci.yml) runs all of the above on every push to `main` and every pull request
-(Rust 1.98.0, Foundry v1.8.5, Linux), with the gas benchmark of `bench/README.md` as its own step. It also runs
+(Rust 1.98.0, Foundry v1.8.5, Linux), with the gas benchmark of `bench/README.md` as its own step.
+The contract tests and the benchmark run under both Osaka and Amsterdam rules (`forge test --evm-version amsterdam
+--gas-limit 9223372036854775807`). It also runs
 `cargo test --locked` in `rust/chaum-privacy-research` and `pytest scripts/research`.
 It does not run the TLA+, EELS or Nethermind checks: those have their own budgets (below).
 
