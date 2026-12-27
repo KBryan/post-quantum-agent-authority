@@ -27,8 +27,9 @@ What it does not cover:
 
 Needs Foundry v1.8.5, Rust 1.89 or later, `jq`, a Sepolia RPC URL (`SEPOLIA_RPC_URL`), and
 Sepolia ETH in the deployer account. On Sepolia (2026-12-06) the deployment used 24,695,132 gas
-and the smoke `execute` 349,889. The local rehearsal below used far less, because anvil applies
-Osaka pricing (step 4).
+and the smoke `execute` 349,889. The local rehearsal below used far less, because anvil applied
+Osaka pricing (step 4). Under `--hardfork amsterdam` anvil gives exactly the Sepolia figures
+(`bench/README.md` §2).
 
 1. **Deployer key, into Foundry's encrypted keystore** (it asks for the key and a password):
 

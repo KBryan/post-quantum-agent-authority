@@ -188,8 +188,8 @@ nothing was run on Sepolia or in EELS for this note.
 ## 5. What to do next
 
 1. **Redeploy the Sepolia account** if it is still to be used for calls with value.
-2. **Re-measure the v0.1 gas figures** under Amsterdam before quoting them after 2027-01-26. `paper.md`'s 0.32–0.34 Mgas per
-   transaction is from before the fork.
+2. ~~Re-measure the v0.1 gas figures under Amsterdam.~~ Done on 2026-12-27: `bench/README.md` §2 and §3. Verification costs the
+   same; an H10/W4 `execute` costs 259,282 gas, or 357,202 when it opens a new bitmap word; deployment costs 24.7 Mgas.
 
 ## Appendix: notation used most
 

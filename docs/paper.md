@@ -17,8 +17,8 @@ binding and re-check grant liveness, so revocation also withdraws signatures alr
 show that ERC-8001 and ERC-8107 accept PQAA agents **without modification**: three PQ agents complete
 a coordination through the unmodified ERC-8001 reference implementation, and a PQ account controls a
 mainnet ENS name and sets ERC-8107 trust edges through the unmodified reference registry. LMS-W4
-verification costs 164–175k gas, and a complete PQ-authorised transaction cost 0.32–0.34 Mgas on
-a mainnet fork (measured before the assembly verifier). We provide paper proofs for on-chain single use, replay resistance, bounded execution,
+verification costs 164–175k gas, and a complete PQ-authorised transaction costs 0.25–0.26 Mgas on
+a mainnet fork under Amsterdam rules, or 0.35–0.36 Mgas for the first signature in each group of 256 leaves. We provide paper proofs for on-chain single use, replay resistance, bounded execution,
 revocation, delegation monotonicity, downgrade resistance and atomic consumption. TLA+ models checked
 with TLC (bounded) find no violation of any of these, nor of signer-side single use (21.3M–65.1M states
 under crashes, concurrency and partial rollback), nor of a refined liveness property under explicit
@@ -134,9 +134,10 @@ testing showing that the invariants catch injected bugs), and **[ASSUMPTION]**.
 ## 7. Cost
 
 `bench/` and `docs/pq-scheme-evaluation.md`. LMS-W4 verification costs 164–175k gas across H5–H25,
-W2 93–102k, and W8 about 1.26–1.31 Mgas. A full `execute` (H10/W4) cost **328,664 gas** on a mainnet
-fork (block 26,535,569) before the assembly verifier, well above the EIP-7623 calldata floor
-(128,730). In the coordination flow,
+W2 93–102k, and W8 about 1.26–1.31 Mgas. A full `execute` (H10/W4) costs **259,282 gas** on a mainnet
+fork (block 26,535,569) under Amsterdam rules, above the calldata floor (213,912). The first signature in each
+group of 256 leaves writes a new bitmap word and costs 357,202. Under Osaka the two cost 255,382 and 272,482.
+Deployment rises from 3.5 to 24.7 Mgas, because Amsterdam charges for the state it creates. In the coordination flow,
 ERC-1271 checks cost only storage reads, because the PQ verification is paid once at approval time.
 
 ## 8. Recommendation
