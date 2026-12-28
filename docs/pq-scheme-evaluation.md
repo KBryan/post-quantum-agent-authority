@@ -42,26 +42,27 @@ test contract and predate the assembly verifier; see `bench/README.md`.)
 | H20 | 107k / 9,168 B | 100k / 4,944 B | 175k / 2,832 B | 1,314k / 1,776 B |
 | H25 | 110k / 9,328 B | 102k / 5,104 B | 174k / 2,992 B | 1,263k / 1,936 B |
 
-Full `execute` transactions on a mainnet fork (block 26,535,569, Fusaka/BPO2), recorded before the
-assembly verifier,
-including intrinsic gas, calldata, the EIP-7623 floor check, a first-time bitmap `SSTORE`, and a 1-wei
-transfer. Source: `bench/fork-execute-receipts.csv`.
+Full `execute` transactions on a mainnet fork (block 26,535,569), re-measured on 2026-12-27 under Osaka and
+under Amsterdam, which reaches mainnet on 2027-01-26. They include intrinsic gas, calldata, the calldata
+floor and a 1-wei transfer. "First" is the first signature in a bitmap word (one in 256), which writes a new
+storage slot; "later" is the other 255. Source: `bench/fork-receipts-*.csv`, method in `bench/README.md` §2.
 
-| Config | Calldata | Tx gas used | EIP-7623 floor |
-|---|---|---|---|
-| H10/W2 | 5,220 B | 345,017 | 212,850 |
-| **H10/W4** | **3,108 B** | **328,664** | 128,730 |
-| H10/W8 | 2,052 B | 1,308,406 | 86,430 |
-| H15/W4 | 3,268 B | 336,335 | 134,950 |
-| H20/W4 | 3,428 B | 322,578 | 141,410 |
+| Config | Calldata | Osaka, first / later | Amsterdam, first / later | Amsterdam floor |
+|---|---|---|---|---|
+| H10/W2 | 5,220 B | 238,001 / 220,901 | 349,080 / 349,080 | 349,080 |
+| **H10/W4** | **3,108 B** | **272,482 / 255,382** | **357,202 / 259,282** | 213,912 |
+| H10/W8 | 2,052 B | 1,277,568 / 1,260,468 | 1,362,288 / 1,264,368 | 146,328 |
+| H15/W4 | 3,268 B | 277,100 / 260,000 | 361,820 / 263,900 | 224,152 |
+| H20/W4 | 3,428 B | 260,289 / 243,189 | 345,009 / 247,089 | 234,392 |
 
 Variance between rows of the same W comes from the message-dependent chain lengths:
 W4 signatures vary by about ±15% (see min/max in the CSV).
 
-**Choice: `LMS_SHA256_M32_H{10..20}` with `LMOTS_SHA256_N32_W4`.** W4 minimises total gas.
-W2 costs the same compute with double the calldata. W8 has the smallest calldata but about 5×
-the compute. Height is chosen by expected signing volume. Each +5 levels adds about 25–40k gas
-and 160 B per signature, and multiplies the leaf count by 32.
+**Choice: `LMS_SHA256_M32_H{10..20}` with `LMOTS_SHA256_N32_W4`.** Under Amsterdam, W4
+minimises total gas: W2 needs less compute but has nearly double the calldata, so every W2 `execute` pays the
+calldata floor. (Under Osaka W2 is about 18–35k cheaper in these samples.) W8 has the smallest calldata but
+about 5× the total gas. Height is chosen by expected signing volume. Each +5 levels adds about 2k gas of
+verification and 160 B per signature, and multiplies the leaf count by 32.
 
 ## 4. Why stateful is acceptable here, and where it is not
 
