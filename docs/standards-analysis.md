@@ -219,6 +219,13 @@ on 2026-12-22, made two fork decisions that matter here [SPEC]:
   an interim design. It changes no account or transaction rule used here. It does change what finality rests on
   ([threat-model.md](threat-model.md), A-FFG).
 
+  As of 2026-12-28, [`consensus-specs` `v1.7.3`](https://github.com/ethereum/consensus-specs/releases/tag/v1.7.3)
+  sets the core to 7,168 and the orbit to 1,024, while the EIP on `master` still gives 6,144 and 2,048. The total stays
+  at 8,192 attesters per epoch. Two consensus devnets are planned, and neither adds an account or transaction rule
+  used here. [orb-devnet-1](https://notes.ethereum.org/@ethpandaops/orb-devnet-1) runs `v1.7.3` with Izar active from
+  genesis for about a week, to collect networking data; it has no launch date and leaves out the fork transition and PQ
+  registrations. izar-devnet-0 is to cover the pre-registrations and the full transition, and waits for a spec freeze.
+
 EIP-8141 is at `ab15ef23`. #13028 lets the public mempool carry a transaction that deploys its own sender through the EIP-7997
 factory, if the sender pays, so #12991's limit no longer covers deployment. Sponsors that are not the sender and contract verifiers
 stay private [SPEC] ([research-baseline.md](research-baseline.md) §7).
