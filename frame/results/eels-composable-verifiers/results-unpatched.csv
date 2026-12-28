@@ -1,0 +1,49 @@
+section,case,expect,got,ok,note
+return,"secp256k1 precompile, valid [frame]",success=1 size=32 word=1,success=0 size=0 word=0,False,gas 292399
+return,"secp256k1 precompile, valid [type2]",success=1 size=32 word=1,success=0 size=0 word=0,False,gas 1951965
+return,"secp256k1 precompile, signed by another key [frame]",success=1 size=0 word=0,success=0 size=0 word=0,False,gas 292399
+return,"secp256k1 precompile, signed by another key [type2]",success=1 size=0 word=0,success=0 size=0 word=0,False,gas 1951965
+return,"secp256k1 precompile, truncated input [frame]",success=1 size=0 word=0,success=0 size=0 word=0,False,gas 292417
+return,"secp256k1 precompile, truncated input [type2]",success=1 size=0 word=0,success=0 size=0 word=0,False,gas 1953404
+return,"leanSPHINCS precompile, valid [frame]",success=1 size=32 word=1,success=0 size=0 word=0,False,gas 291301
+return,"leanSPHINCS precompile, valid [type2]",success=1 size=32 word=1,success=0 size=0 word=0,False,gas 1863057
+return,"leanSPHINCS precompile, one byte changed [frame]",success=1 size=0 word=0,success=0 size=0 word=0,False,gas 291301
+return,"leanSPHINCS precompile, one byte changed [type2]",success=1 size=0 word=0,success=0 size=0 word=0,False,gas 1863057
+return,"silent contract verifier, valid [frame]",success=1 size=0 word=0,success=0 size=0 word=0,False,gas 287986
+return,"silent contract verifier, valid [type2]",success=1 size=0 word=0,success=0 size=0 word=0,False,gas 1921609
+return,"silent contract verifier, signed by another key [frame]",success=0 size=0 word=0,success=0 size=0 word=0,True,gas 287986
+return,"silent contract verifier, signed by another key [type2]",success=0 size=0 word=0,success=0 size=0 word=0,True,gas 1921609
+return,address without code [frame],success=1 size=0 word=0,success=1 size=0 word=0,True,gas 5092
+return,address without code [type2],success=1 size=0 word=0,success=1 size=0 word=0,True,gas 5092
+zero,forged signature of the zero hash [frame],success=1 size=32 word=1,success=0 size=0 word=0,False,gas 292399
+zero,forged signature of the zero hash [type2],success=1 size=32 word=1,success=0 size=0 word=0,False,gas 1952331
+zero,"same forged signature, msg = 1 [frame]",success=1 size=0 word=0,success=0 size=0 word=0,False,gas 292399
+zero,"same forged signature, msg = 1 [type2]",success=1 size=0 word=0,success=0 size=0 word=0,False,gas 1952319
+zero,"GroupVerifier (draft, has a guard), zero hash, forged member signature [frame]",success=0 size=0 word=0,success=0 size=0 word=0,True,gas 5234
+zero,"GroupVerifier (draft, has a guard), zero hash, forged member signature [type2]",success=0 size=0 word=0,success=0 size=0 word=0,True,gas 5234
+return,"GroupVerifier, inline member signature, valid [frame]",success=1 size=32 word=1,success=0 size=0 word=0,False,gas 288154
+return,"GroupVerifier, inline member signature, valid [type2]",success=1 size=32 word=1,success=0 size=0 word=0,False,gas 1921084
+return,"silent verifier in a proof frame, valid",included,rejected,False,[TransactionException.TYPE_6_INVALID_FRAME_EXECUTION] Failed transaction: FrameTransactionExecutionError('proof frame claim does not hold')
+return,"silent verifier in a proof frame, bad",rejected,rejected,True,[TransactionException.TYPE_6_INVALID_FRAME_EXECUTION] Failed transaction: FrameTransactionExecutionError('proof frame claim does not hold')
+zero,forged zero-hash signature in a proof frame (msg resolves),rejected,rejected,True,[TransactionException.TYPE_6_INVALID_FRAME_EXECUTION] Failed transaction: FrameTransactionExecutionError('proof frame claim does not hold')
+group,control: no extra proof frame,included,included,True,
+group,2-of-2 secp256k1 + leanSPHINCS,included,rejected,False,[TransactionException.TYPE_6_INVALID_FRAME_EXECUTION] Failed transaction: FrameTransactionExecutionError('proof frame claim does not hold')
+group,"2-of-2, leanSPHINCS member missing",rejected,rejected,True,[TransactionException.TYPE_6_INVALID_FRAME_EXECUTION] Failed transaction: FrameTransactionExecutionError('proof frame claim does not hold')
+group,"2-of-2, secp256k1 member missing",rejected,rejected,True,[TransactionException.TYPE_6_INVALID_FRAME_EXECUTION] Failed transaction: FrameTransactionExecutionError('proof frame claim does not hold')
+group,"2-of-2, secp256k1 claim proven twice, other missing",rejected,rejected,True,[TransactionException.TYPE_6_INVALID_FRAME_EXECUTION] Failed transaction: FrameTransactionExecutionError('proof frame claim does not hold')
+group,"2-of-2, group frame before both members",rejected,rejected,True,[TransactionException.TYPE_6_INVALID_FRAME_EXECUTION] Failed transaction: FrameTransactionExecutionError('proof frame claim does not hold')
+group,"2-of-2, group frame between the members",rejected,rejected,True,[TransactionException.TYPE_6_INVALID_FRAME_EXECUTION] Failed transaction: FrameTransactionExecutionError('proof frame claim does not hold')
+group,"2-of-2, a member signed another message",rejected,rejected,True,[TransactionException.TYPE_6_INVALID_FRAME_EXECUTION] Failed transaction: FrameTransactionExecutionError('proof frame claim does not hold')
+group,"2-of-2, same member listed twice",rejected,rejected,True,[TransactionException.TYPE_6_INVALID_FRAME_EXECUTION] Failed transaction: FrameTransactionExecutionError('proof frame claim does not hold')
+group,"1-of-2, one member signed",included,rejected,False,[TransactionException.TYPE_6_INVALID_FRAME_EXECUTION] Failed transaction: FrameTransactionExecutionError('proof frame claim does not hold')
+group,"1-of-2, only an outsider signed",rejected,rejected,True,[TransactionException.TYPE_6_INVALID_FRAME_EXECUTION] Failed transaction: FrameTransactionExecutionError('proof frame claim does not hold')
+group,threshold 0,rejected,rejected,True,[TransactionException.TYPE_6_INVALID_FRAME_EXECUTION] Failed transaction: FrameTransactionExecutionError('proof frame claim does not hold')
+group,member list does not match the key,rejected,rejected,True,[TransactionException.TYPE_6_INVALID_FRAME_EXECUTION] Failed transaction: FrameTransactionExecutionError('proof frame claim does not hold')
+group,nested group,included,rejected,False,[TransactionException.TYPE_6_INVALID_FRAME_EXECUTION] Failed transaction: FrameTransactionExecutionError('proof frame claim does not hold')
+group,"nested group, inner group after the outer one",rejected,rejected,True,[TransactionException.TYPE_6_INVALID_FRAME_EXECUTION] Failed transaction: FrameTransactionExecutionError('proof frame claim does not hold')
+group,claim that rests on itself,rejected,rejected,True,[TransactionException.TYPE_6_INVALID_FRAME_EXECUTION] Failed transaction: FrameTransactionExecutionError('proof frame claim does not hold')
+group,"same claim twice, each could rest on the other",rejected,rejected,True,[TransactionException.TYPE_6_INVALID_FRAME_EXECUTION] Failed transaction: FrameTransactionExecutionError('proof frame claim does not hold')
+group,two verifiers that rest on each other,rejected,rejected,True,[TransactionException.TYPE_6_INVALID_FRAME_EXECUTION] Failed transaction: FrameTransactionExecutionError('proof frame claim does not hold')
+zero,HASCLAIM with a zero msg in a proof frame is literal,rejected,rejected,True,[TransactionException.TYPE_6_INVALID_FRAME_EXECUTION] Failed transaction: FrameTransactionExecutionError('proof frame claim does not hold')
+inline,"2-of-2, both signatures inside the group's proof",included,rejected,False,[TransactionException.TYPE_6_INVALID_FRAME_EXECUTION] Failed transaction: FrameTransactionExecutionError('proof frame claim does not hold')
+inline,"same, signatures corrupted",rejected,rejected,True,[TransactionException.TYPE_6_INVALID_FRAME_EXECUTION] Failed transaction: FrameTransactionExecutionError('proof frame claim does not hold')
