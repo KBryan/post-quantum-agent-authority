@@ -368,6 +368,9 @@ Report: `docs/phase9-report.md`. All of these run without changing the files abo
   signature-hash vectors of `rust/src/claim_tx.rs`. Results: `results/claim-op-signer/`; `docs/claim-operational-signer.md`.
 - **`commit_reveal.py`**: that account's rotation hidden in EIP-8209's commit-reveal frames, on EELS with a fifth patch of ours,
   `eels-patches/eels-4209-eip8209.patch`. Results: `results/hidden-rotation/`; analysis in `docs/hidden-rotation-study.md`.
+- **`eels_composable_verifiers.py`**: EIPs#13055 (`HASCLAIM` in proof frames, protocol verifiers as precompiles), on EELS with
+  `eels-patches/eels-4209-eips13055.patch` on top of the four. Return values, zero messages and groups of keys, with the
+  `GroupVerifier` of the EIP-8571 draft (`upstream/eip-8571-858ff987/`). Results: `results/eels-composable-verifiers/`.
 - **`lean_signer_e2e.py`**: that account with its recovery signer, rust `pqaa-lean`, on Nethermind. `lean_state.py` fetches the
   state it needs; `lean_test_signer.py` signs with test keys. With `--final-tag finalized` it runs on `devnet/finality/run.sh`, a
   chain that finalises, and waits for the rotations to become final. Results: `results/lean-signer/`; `docs/lean-recovery-signer.md`.

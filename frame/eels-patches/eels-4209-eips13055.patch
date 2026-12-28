@@ -1,0 +1,157 @@
+diff --git a/src/ethereum/forks/bogota/transactions/frame_transaction.py b/src/ethereum/forks/bogota/transactions/frame_transaction.py
+index b30475d..e0b5473 100644
+--- a/src/ethereum/forks/bogota/transactions/frame_transaction.py
++++ b/src/ethereum/forks/bogota/transactions/frame_transaction.py
+@@ -14,7 +14,7 @@ verifier before any other frame executes.
+ 
+ from dataclasses import dataclass
+ from enum import STRICT
+-from typing import TYPE_CHECKING, Final, Tuple, final
++from typing import TYPE_CHECKING, Final, Optional, Tuple, final
+ 
+ from ethereum_rlp import Extended, rlp
+ from ethereum_types.bytes import Bytes, Bytes0, Bytes32
+@@ -479,6 +479,7 @@ def proves_claim(
+     signature_hash_40: Hash40,
+     verifier: Bytes32,
+     claim: Bytes,
++    before: Optional[int] = None,
+ ) -> bool:
+     """
+     Check whether some [`PROOF`][p] frame of the transaction proves
+@@ -500,7 +501,9 @@ def proves_claim(
+     [p]: ref:ethereum.forks.bogota.transactions.frame_transaction.FrameMode.PROOF
+     [rc]: ref:ethereum.forks.bogota.transactions.frame_transaction.resolve_claim
+     """  # noqa: E501
+-    for frame in tx.frames:
++    # EIPs #13055: with `before` set (HASCLAIM in a proof frame), only frames
++    # with a lower index count, and the slice's msg is not resolved.
++    for frame in tx.frames if before is None else tx.frames[:before]:
+         if frame.mode != FrameMode.PROOF:
+             continue
+         frame_verifier = left_pad_zero_bytes(
+@@ -516,7 +519,12 @@ def proves_claim(
+                 return False
+         except InvalidFrameError:
+             return False
+-        if resolve_claim(claim, signature_hash_40) == resolve_claim(
++        wanted = (
++            resolve_claim(claim, signature_hash_40)
++            if before is None
++            else claim
++        )
++        if wanted == resolve_claim(
+             frame.data, signature_hash_40
+         ):
+             return True
+diff --git a/src/ethereum/forks/bogota/vm/frame_interpreter.py b/src/ethereum/forks/bogota/vm/frame_interpreter.py
+index f1cc1d9..51e7749 100644
+--- a/src/ethereum/forks/bogota/vm/frame_interpreter.py
++++ b/src/ethereum/forks/bogota/vm/frame_interpreter.py
+@@ -548,6 +548,7 @@ def execute_frame(
+     accessed_addresses: Set[Address] = set(journal.warm_addresses)
+     accessed_addresses.add(block_env.coinbase)
+     accessed_addresses.update(PRE_COMPILED_CONTRACTS.keys())
++    accessed_addresses.update(PROTOCOL_VERIFIERS.keys())
+     accessed_storage_keys = set(journal.warm_storage_keys)
+ 
+     ## Charge the resolved target's access
+diff --git a/src/ethereum/forks/bogota/vm/instructions/__init__.py b/src/ethereum/forks/bogota/vm/instructions/__init__.py
+index 338feb0..0215942 100644
+--- a/src/ethereum/forks/bogota/vm/instructions/__init__.py
++++ b/src/ethereum/forks/bogota/vm/instructions/__init__.py
+@@ -421,6 +421,8 @@ PURE_CONTEXT_ADMITTED_OPS = frozenset(
+         Ops.REVERT,
+         # Calls, to an active precompile only.
+         Ops.STATICCALL,
++        # Claims of earlier proof frames (EIPs #13055).
++        Ops.HASCLAIM,
+         # State writes, which halt as in any static call.
+         Ops.SSTORE,
+         Ops.TSTORE,
+diff --git a/src/ethereum/forks/bogota/vm/instructions/frame.py b/src/ethereum/forks/bogota/vm/instructions/frame.py
+index bc9ee59..99d0b06 100644
+--- a/src/ethereum/forks/bogota/vm/instructions/frame.py
++++ b/src/ethereum/forks/bogota/vm/instructions/frame.py
+@@ -27,7 +27,7 @@ from ...transactions.frame_transaction import (
+     resolve_frame_target,
+ )
+ from ...vm.memory import buffer_read, memory_read_bytes, memory_write
+-from .. import Evm, FrameContext, attempt_approval
++from .. import Evm, FrameContext, attempt_approval, is_pure_context
+ from ..exceptions import InvalidParameter, Revert
+ from ..gas import GasCosts, calculate_gas_extend_memory, charge_gas
+ from ..stack import pop, push
+@@ -387,6 +387,11 @@ def hasclaim(evm: Evm) -> None:
+             frame_context.signature_hash_40,
+             verifier.to_be_bytes32(),
+             claim,
++            before=(
++                int(frame_context.current_frame_index)
++                if is_pure_context(evm.tx_env)
++                else None
++            ),
+         )
+     push(evm.stack, U256(1) if found else U256(0))
+ 
+diff --git a/src/ethereum/forks/bogota/vm/instructions/system.py b/src/ethereum/forks/bogota/vm/instructions/system.py
+index ac4e0cc..fe58d9c 100644
+--- a/src/ethereum/forks/bogota/vm/instructions/system.py
++++ b/src/ethereum/forks/bogota/vm/instructions/system.py
+@@ -66,6 +66,7 @@ from ..gas import (
+ )
+ from ..memory import memory_read_bytes, memory_write
+ from ..precompiled_contracts.mapping import PRE_COMPILED_CONTRACTS
++from ..protocol_verifiers.mapping import PROTOCOL_VERIFIERS
+ from ..stack import pop, push
+ 
+ 
+@@ -929,7 +930,11 @@ def staticcall(evm: Evm) -> None:
+     memory_output_size = pop(evm.stack)
+ 
+     # A verifier in the pure context may call nothing but a precompile.
+-    if to not in PRE_COMPILED_CONTRACTS and is_pure_context(evm.tx_env):
++    if (
++        to not in PRE_COMPILED_CONTRACTS
++        and to not in PROTOCOL_VERIFIERS
++        and is_pure_context(evm.tx_env)
++    ):
+         raise InvalidInPureContext("call to a non-precompile")
+ 
+     # GAS (STATE-INDEPENDENT)
+diff --git a/src/ethereum/forks/bogota/vm/interpreter.py b/src/ethereum/forks/bogota/vm/interpreter.py
+index 0cd8805..2101e79 100644
+--- a/src/ethereum/forks/bogota/vm/interpreter.py
++++ b/src/ethereum/forks/bogota/vm/interpreter.py
+@@ -77,7 +77,6 @@ from . import (
+ from .eoa_delegation import resolve_delegated_code_address, set_delegation
+ from .exceptions import (
+     AddressCollision,
+-    CallToProtocolVerifier,
+     ExceptionalHalt,
+     InvalidContractPrefix,
+     InvalidInPureContext,
+@@ -190,6 +189,7 @@ def create_evm(
+     ## Warm up the access sets
+     accessed_addresses.add(block_env.coinbase)
+     accessed_addresses.update(PRE_COMPILED_CONTRACTS.keys())
++    accessed_addresses.update(PROTOCOL_VERIFIERS.keys())
+     accessed_addresses.add(tx_env.origin)
+     accessed_addresses.update(tx_env.access_list_addresses)
+     accessed_addresses.add(current_target)
+@@ -473,8 +473,14 @@ def process_call(evm: Evm) -> Evm:
+             # it without a message call, so every message call to it
+             # halts. A call to an account that delegates to one is not a
+             # call to it, and executes nothing, as for a precompile.
++            # EIPs #13055: callable; 1 on acceptance, empty output otherwise.
+             if not evm.disable_precompiles:
+-                raise CallToProtocolVerifier(evm.code_address)
++                protocol_verifier = PROTOCOL_VERIFIERS[evm.code_address]
++                evm_trace(evm, PrecompileStart(evm.code_address))
++                charge_gas(evm, protocol_verifier.gas_cost)
++                if protocol_verifier.verify(Bytes(evm.call_data)):
++                    evm.output = Bytes(b"\x00" * 31 + b"\x01")
++                evm_trace(evm, PrecompileEnd())
+         elif evm.code_address in PRE_COMPILED_CONTRACTS:
+             if not evm.disable_precompiles:
+                 evm_trace(evm, PrecompileStart(evm.code_address))
