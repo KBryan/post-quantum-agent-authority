@@ -751,3 +751,29 @@ fn cli_skip_windows() {
         assert_eq!((&v["leaf"], &v["reused"]), (&Value::from(20), &Value::from(reused)));
     }
 }
+
+/// A network relaunched under the same chain ID, with the account back at nonce 0 and a lower
+/// block number: the signer accepts the state, and only the store's `next` keeps leaves apart.
+#[test]
+fn a_relaunch_under_the_same_chain_id_reuses_no_leaf() {
+    let d = tempfile::tempdir().unwrap();
+    let ks = create(d.path(), KeygenOptions::frame(LmsType::H5, OtsType::W4, 4, 0));
+    let t = tree(&ks);
+    let first = sign(&ks, &signer_tx(0, 0, 10_000, &t), &state(&t, 0, 0)).unwrap();
+    assert_eq!((first.leaf, next(&ks)), (0, 1));
+
+    let mut st = state(&t, 0, 0);
+    (st.head.number, st.finalized.number) = (20, 10);
+    let mut tx = signer_tx(0, 0, 10_000, &t);
+    tx.max_fee = word(2 * 10u64.pow(17)); // another transaction
+    let second = sign(&ks, &tx, &st).unwrap();
+    assert_eq!((second.leaf, second.reused), (1, false));
+    verified(&ks, &second, Rules::C1f411a6);
+
+    // Once network 1 went on to nonce 1, nonce 0 is refused.
+    sign(&ks, &signer_tx(1, 0, 10_000, &t), &state(&t, 0, 1)).unwrap();
+    tx.max_fee = word(3 * 10u64.pow(17));
+    let e = sign(&ks, &tx, &st).unwrap_err();
+    assert!(e.contains("every leaf of its window"), "{e}");
+    assert_eq!(next(&ks), 5);
+}

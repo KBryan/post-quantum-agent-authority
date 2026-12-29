@@ -661,3 +661,25 @@ fn a_damaged_store_is_noticed() {
     let mut s = Store::open(&RealFs, d.path()).unwrap();
     refused(sign(&mut s, &t, &request(&st, &new, NOW)), "the store is damaged");
 }
+
+/// A network relaunched under the same chain ID: the store takes its state for an old one until
+/// its final block reaches the one last signed from, whatever the time.
+#[test]
+fn a_relaunch_is_refused_until_it_reaches_the_recorded_final_block() {
+    for rev in Revision::ALL {
+        let (fs, t) = (SimFs::new(), Toy::new(rev, 9));
+        let mut s = store(&fs, &t);
+        sign(&mut s, &t, &request(&snapshot(rev, &tree(5, 2), NOW), &tree(5, 2), NOW)).unwrap();
+        let (new, later) = (tree(5, 3), NOW + 30 * DAY); // the first rotation has expired
+        let mut st = snapshot(rev, &new, later);
+        for (number, ok) in [(0, false), (929, false), (930, true)] {
+            (st.finalized.number, st.head.number) = (number, number + 70);
+            let r = sign(&mut s, &t, &request(&st, &new, later));
+            match ok {
+                true => assert!(!r.unwrap().repeated),
+                false => refused(r, "signed from a later final block"),
+            }
+        }
+        assert_eq!(t.signed.get(), 2);
+    }
+}
