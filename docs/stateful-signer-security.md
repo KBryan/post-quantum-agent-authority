@@ -1,7 +1,7 @@
 # Stateful post-quantum signers in EIP-8141 frame transactions
 
 Status: research note, 2026-12-04; §2.1 added 2026-12-08 for later EIP-8141 revisions, and
-updated with §2.2 (related work) on 2026-12-13. Evidence labels follow `docs/assurance-ledger.md`:
+updated with §2.2 (related work) on 2026-12-13 and §2.3 (leaf reuse example) on 2026-12-29. Evidence labels follow `docs/assurance-ledger.md`:
 **[SPEC]** normative text, **[MC]** bounded TLC model checking (not a proof), **[TEST]** an
 executed test, **[INSP]** code or spec inspection, **[ASSUMED]** an explicit assumption.
 
@@ -102,6 +102,29 @@ The consensus and mempool items of §3 therefore still hold.
   contract checks a leanXMSS proof of possession in EL bytecode, "at any leaf index", and says
   preventing leaf reuse "belongs in registration and key management". Post #204 cites it in asking
   whether a stateful scheme could get a protocol verifier (`post-204-notes.md` §5).
+
+### 2.3 Example: leaf reuse on orb-devnet-1 (2026-12-29)
+
+The consensus-layer test network orb-devnet-1 (genesis 2026-12-28) shows how a new network can reset signer
+state while the keys live on. Its [spec page](https://notes.ethereum.org/@ethpandaops/orb-devnet-1), read on
+2026-12-29, says [INSP]:
+- orb-devnet-0's validator keys (leanXMSS) were "converted, not regenerated", and the chain ID was kept;
+- Lighthouse and ethlambda start at leaf 200,000, "past every leaf used on orb-devnet-0";
+- the other clients "reuse leaves from the start, which the network accepts but which weakens those keys. Don't
+  use them for anything of value."
+
+This is a documented choice on a test network with throwaway keys. The page reports no forgery, and we did not
+inspect the signatures. Three points carry over to the signers in this note:
+- **The network does not catch reuse.** It accepts the signatures, as in §1: only the signer can prevent it.
+- **A chain ID is not always enough for requirement 2.** Two networks can share one. A signer that keys its
+  store by `(chain, sender, purpose)` must keep that store when a network is relaunched under the same chain
+  ID, or use new keys.
+- **Skipping ahead works only with a known bound.** Starting at leaf 200,000 is safe because it is past every
+  leaf already used. A signer that has lost its state and has no such bound must retire the key.
+
+The scheme and layer differ from ours (leanXMSS validator keys, not LMS account keys), so this illustrates the
+hazard and is not evidence about our signer. The model has the same shape of failure in `FS_Bug_Restore` and
+`FS_Bug_TwoChains_SeparateStores` (§6).
 
 ## 3. What EIP-8141 guarantees, and what it does not
 
