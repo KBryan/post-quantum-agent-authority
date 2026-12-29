@@ -232,6 +232,28 @@ macro_rules! suite {
                 sign_rotation(s, t, rq, &mut |_, _| Ok(f.clone()))
             }
 
+            /// A network relaunched under the same chain ID puts the account back at epoch 1, its first. After a
+            /// rotation signed at a later epoch, the store refuses it for good: neither time nor
+            /// `replace` helps, and only a rotation this store will not sign raises the epoch.
+            #[test]
+            fn a_relaunch_is_refused_after_a_rotation_at_a_later_epoch() {
+                for (signed_at, ok) in [(1, true), (2, false)] {
+                    let (fs, t) = (SimFs::new(), Toy::new(9));
+                    let mut s = store(&fs, &t);
+                    let (a, b, later) = (new_key(2), new_key(3), NOW + 30 * DAY);
+                    sign_all(&mut s, &t, &request(&snapshot(signed_at, NOW), &a, NOW)).unwrap();
+                    let st = snapshot(1, later);
+                    for replace in [false, true] {
+                        let rq = Request { replace, ..request(&st, &b, later) };
+                        let r = sign_all(&mut s, &t, &rq);
+                        match ok {
+                            true => assert_eq!(r.unwrap().signed[0].rotation.epoch, 1),
+                            false => refused(r, "signed from a later state"),
+                        }
+                    }
+                }
+            }
+
             /// The same, for a request that needs one rotation.
             fn sign(s: &mut Store, t: &Toy, rq: &Request) -> Result<(Signed, bool), String> {
                 let mut o = sign_all(s, t, rq)?;

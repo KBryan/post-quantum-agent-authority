@@ -126,6 +126,25 @@ The scheme and layer differ from ours (leanXMSS validator keys, not LMS account 
 hazard and is not evidence about our signer. The model has the same shape of failure in `FS_Bug_Restore` and
 `FS_Bug_TwoChains_SeparateStores` (§6).
 
+**Our signer under the same relaunch (2026-12-29).** We put the account back at its first nonce, recovery floor
+or epoch, under the same chain ID, and kept the signer's store (`rust/tests/chain_relaunch.rs`, and one test in
+each of `claim_operational.rs`, `claim_recovery.rs` and `lean_recovery.rs`).
+- **No leaf signs twice [TEST].** The store belongs to the key and records no chain ID, and `next` never goes
+  down, whatever nonce the chain reports. This holds for frame, LMS recovery and ERC-1271 keys. The control, a
+  fresh store for the same seed, reuses leaf 0. The CLI cannot make one: keygen takes no seed, and a key without
+  its state files does not open.
+- **An operational key gets stuck [TEST].** The windows of the nonces already used are refused, so at nonce 0 the
+  account cannot move with that key. It needs a rotation by the recovery key.
+- **The leanSPHINCS recovery signers can refuse too [TEST].** They take the relaunched chain for an old state.
+  `pqaa-lean sign-claim-r` refuses until the final block reaches the last one it signed from. `pqaa-lean sign` refuses for
+  good if it has signed at a later epoch than the account's, also with `--replace`. Neither has an override.
+- **The signer cannot stop replay [INSP].** Everything it signs names the network only by chain ID. If the account
+  exists on both networks with the same key and state, anyone can submit the first network's signatures again on
+  the second: transactions at their nonces, ERC-1271 approvals, and `Drec`, which has neither nonce nor deadline.
+  This reuses no leaf, but it repeats actions the owner meant for the other network.
+
+So the rule for a relaunch is new keys, operational and recovery. Keeping the store protects the leaves only.
+
 ## 3. What EIP-8141 guarantees, and what it does not
 
 **Consensus [SPEC]:**
