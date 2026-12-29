@@ -232,6 +232,18 @@ stay private [SPEC] ([research-baseline.md](research-baseline.md) §7).
 
 EIP-8483 (post-quantum material registration for validators) is listed as Scheduled for Hegotá.
 
+**Update, 2026-12-29.** Two things changed:
+- [EIP-8560](https://github.com/ethereum/EIPs/blob/master/EIPS/eip-8560.md) (Last Call) pauses attester slashings on mainnet from 2027-01-07 06:27:35 UTC until Izar. It changes no
+  account or transaction rule, but it weakens what finality rests on ([threat-model.md](threat-model.md), A-FFG) [SPEC].
+- Notes from [ACDE #252](https://github.com/ethereum/pm/issues/2353) report four decisions. We have not checked them against a recording, and none is
+  merged:
+  - Hegotá is split. EIP-8483 moves to a small execution-layer fork that ships with Heze, then Izar follows, then Bogota with frame
+    transactions ([ethereum-foundations.md](ethereum-foundations.md) §1).
+  - The self-deploy nonce replay is closed by [#13016](https://github.com/ethereum/EIPs/pull/13016), which keeps `tx.sender` after
+    `SELFDESTRUCT`, not by EIP-4758.
+  - Frame transactions use SSZ tree hashes. This is EIPs #12845, still open.
+  - The frame transaction specification is to freeze in about two weeks.
+
 Unchanged at `d44d2fd4`, `8f987970`, `4ac9c0fd`, `2a8d5a46` and `d2bd6d42`:
 - `MAX_VERIFY_GAS` is still `100,000`; #12644 is still open;
 - one pending transaction per sender;

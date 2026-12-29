@@ -11,11 +11,13 @@ The vectors are pinned copies, with their sources, in frame/upstream/ (CC0, from
     eip-8141-pr12845-1d62dd5e-transaction-hash-vectors.json  PR #12845, 2026-12-21 -> profile SSZ-45U
     eip-8250-pr12845-1d62dd5e-transaction-hash-vectors.json  PR #12845, 2026-12-21 -> profile SSZ-45U-8250
     eip-8141-pr12845-1d62dd5e-mixed-signatures.json          PR #12845, 2026-12-21 -> profile SSZ-45U-mixed
+    eip-8141-pr12845-30041216-transaction-hash-vectors.json  PR #12845, 2026-12-28 -> profile SSZ-45U-30041216
 SSZ-45R: RLP on the wire, the SSZ tree only for hashing, and a transaction hash over the payload root alone.
 SSZ-45T: as SSZ-45R, but the transaction hash is sigHash (SHAKE256/320 [:32]) and peers' payload hash is txRoot[:32].
 SSZ-45T-8250: the EIP-8250 vectors of the same head, under the same rules.
 SSZ-45U*: #12845 @ 1d62dd5e, hashed as SSZ-45T (both vector files are byte-identical to c3fefb29's; the fee roots are
 uint128, which gives the same root below 2**128), plus its one mixed-signatures vector (secp256k1 and leanSPHINCS).
+SSZ-45U-30041216: the same rules; the file is 1d62dd5e's plus one vector, two-blob-hashes.
 RLP-M2: an elided proof frame carries ELIDED_FLAG, and the transaction hash is the 32-byte signature hash.
 All run with --profile; the default is the three profiles of Phase 9.
 
@@ -52,6 +54,7 @@ FILES = {
     "SSZ-45U": "eip-8141-pr12845-1d62dd5e-transaction-hash-vectors.json",
     "SSZ-45U-8250": "eip-8250-pr12845-1d62dd5e-transaction-hash-vectors.json",
     "SSZ-45U-mixed": "eip-8141-pr12845-1d62dd5e-mixed-signatures.json",
+    "SSZ-45U-30041216": "eip-8141-pr12845-30041216-transaction-hash-vectors.json",
 }
 PHASE9 = ["RLP-M", "RLP-74", "SSZ-45"]
 

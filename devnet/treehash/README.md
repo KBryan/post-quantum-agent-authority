@@ -23,8 +23,8 @@ The script checks five things:
 
 - Docker is running;
 - Kurtosis is installed, and its engine runs (the script starts it if it is down);
-- our `frame/txid.py` reproduces the hash vectors of the pinned head, `1d62dd5e`
-  (`--profile SSZ-45U SSZ-45U-8250 SSZ-45U-mixed`);
+- our `frame/txid.py` reproduces the hash vectors of the pinned head, `30041216`
+  (`--profile SSZ-45U-30041216 SSZ-45U-8250 SSZ-45U-mixed`);
 - all three images pull;
 - what has moved upstream: the PR head, the recipe, and the newest execution-client builds. It searches
   `ethpandaops/*` and `nethermindeth/nethermind` on Docker Hub for `treehash` and `devnet-1-ssz` tags, reads ethrex's
@@ -119,7 +119,12 @@ which accounts count as created in the current transaction. The hash vectors, th
 `0f923526` (2026-12-24) merges master `ab15ef23`. It changes `eip-4758.md`, `eip-8141.md` and `eip-8560.md` and adds
 `eip-8571.md`. The hash, mixed-signature and receipt vectors and `frame_tx_hashes.py` are byte-identical, so the pins
 stand. In EIP-8141, #13028 changes the public mempool rules: a transaction may again deploy its own sender, through
-the EIP-7997 factory, if the sender pays. The client builds above are older than that change. `ready.sh` tracks `0f923526`.
+the EIP-7997 factory, if the sender pays. The client builds above are older than that change.
+
+`30041216` (2026-12-28) changes only `assets/eip-8141/`. `frame_tx_hashes.py` pads chunks earlier, with the same results, and a Lean proof
+for `compute_sig_hash_40` is added. The one new hash vector, `two-blob-hashes`, is pinned; the other vectors are unchanged. `frame/txid.py`
+matches all of them, 181/181 fields (`results/identity-30041216/`), and `pqaa`'s Rust hash matches the new one. We did not run the Lean proof.
+`ready.sh` tracks `30041216`.
 
 ### What changed at `1d62dd5e`
 

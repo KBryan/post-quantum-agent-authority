@@ -35,7 +35,14 @@ An unfinished `cancun` branch of the Yellow Paper has had no commit since 2025-0
 | Prague | 2025-05-07 | EOA delegation (7702), calldata floor (7623) |
 | Osaka | 2025-12-03 | Transaction gas cap of 2^24 (7825), P-256 precompile (7951), `CLZ` (7939). Our `foundry.toml` targets it |
 | Amsterdam | **2027-01-26 14:40:23 UTC**, epoch 505600 | State gas and repricing (8037, 8038, 2780), 64-gas floor (7976), block access lists (7928) |
-| Hegotá (Bogota) | No date | Frame transactions (EIP-8141, scheduled for inclusion, still Draft) |
+| Heze, with a small execution-layer fork | No date | Validators register post-quantum keys (EIP-8483). No account or transaction rule |
+| Izar | No date | Post-quantum consensus signatures (EIP-8558) |
+| Bogota | No date | Frame transactions (EIP-8141, scheduled for inclusion, still Draft) |
+
+Heze and Bogota were planned as one upgrade, Hegotá, and older notes in this repository use that name. The split and the order above were proposed
+for [ACDE #252](https://github.com/ethereum/pm/issues/2353) on 2026-12-29. Notes from the call say it was agreed, with the first of these forks in
+late January or early February 2027 and Bogota at the end of the first quarter or early in the second. We have not checked the notes against a recording, and
+no specification sets these dates. The notes attach the early date to "Izar"; by the agenda's order it would be Heze's.
 
 Amsterdam's date is `GLOAS_FORK_EPOCH` in the consensus-specs mainnet configuration, read 2026-12-27 [SPEC]. The meta EIP (7773) still
 leaves the mainnet row empty. Sepolia activated on 2026-10-06 and Hoodi on 2026-12-15.
@@ -81,6 +88,7 @@ The 160-bit address is the shortest hash in the system (A-ADDR).
 
 **Finality (YP §11).** The paper only says that a head and a finalised block arrive from the Beacon Chain. *For us:* AP5
 cannot be derived from execution-layer rules. It rests on A-FFG, and today on BLS signatures, which are not post-quantum.
+From 2027-01-07 until Izar, [EIP-8560](https://github.com/ethereum/EIPs/blob/master/EIPS/eip-8560.md) also pauses attester slashings, so the protocol does not penalise breaking finality.
 
 ## 3. Where the Yellow Paper no longer holds
 

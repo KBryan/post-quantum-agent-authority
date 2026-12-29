@@ -323,6 +323,7 @@ Report: `docs/phase9-report.md`. All of these run without changing the files abo
   `--profile SSZ-45T SSZ-45T-8250` checks #12845 @ `c3fefb29` (transaction hash = signature hash; EIP-8141 and
   EIP-8250 vectors). Results: `results/identity-c3fefb29/`. `--profile SSZ-45U SSZ-45U-8250 SSZ-45U-mixed` checks
   #12845 @ `1d62dd5e` (the same vectors, plus its mixed-signatures vector). Results: `results/identity-1d62dd5e/`.
+  `--profile SSZ-45U-30041216` checks the vectors of `30041216`, one more. Results: `results/identity-30041216/`.
   The devnet: `devnet/treehash/`. `PQAA_RULES=1d62dd5e` (`rules.py`) builds for that head, with leanSPHINCS of
   lean-sphincs 27c690a (`leansphincs_27c690a.py`, vendored signer in `upstream/lean-sphincs-27c690a/`) and the account's
   40-byte claim msg (`lean_wide.py`, run on EELS by `wide_msg_eels.py`, results `results/wide-msg-eels/`; `build.py` writes
