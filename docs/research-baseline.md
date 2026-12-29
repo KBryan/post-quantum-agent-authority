@@ -417,6 +417,15 @@ Keystore too, for keyed accounts.
 #12845 (open, head `0f923526`) has `ab15ef23` merged in, with unchanged hash vectors. On 2026-12-24 ethrex, Nethermind and nimbus-eth1
 builds of it agreed on two devnets (`results/treehash-devnet-1-ethrex-e95c8c5/`). The builds are older than #13028.
 
+**Update, 2026-12-29.** Notes from [ACDE #252](https://github.com/ethereum/pm/issues/2353), not checked against a recording, change two entries above:
+- [#13016](https://github.com/ethereum/EIPs/pull/13016) (open, head `35b585b0`) was chosen instead of EIP-4758. It keeps `tx.sender`'s nonce, code
+  and storage after `SELFDESTRUCT`, and leaves every other account to EIP-6780 and EIP-8246 [SPEC].
+- Frame transactions will use SSZ tree hashes, which is #12845 (open, head `30041216`). That head rewrites the padding in its reference code,
+  adds a Lean proof for the signature hash and one vector, `two-blob-hashes`. Our hashes match all its vectors
+  (`results/identity-30041216/`) [TEST].
+
+Baseline B (§1) is unchanged.
+
 Still open on 2026-12-19: #12644, #12845 (now SHAKE256/320, head `28729d6a`), #12974 and #12882. #12882
 has been rewritten: it no longer proposes verifier-defined claims, and now makes the transaction hash
 independent of proof bytes (head `74a131cd`, draft). Merged outside EIP-8141: #12937 (EIP-8526, `d80f23fc`) and

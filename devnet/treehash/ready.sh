@@ -12,7 +12,7 @@ set -uo pipefail
 HERE="$(cd "$(dirname "$0")" && pwd)"
 ROOT="$(cd "$HERE/../.." && pwd)"
 # 0f923526 = 1d62dd5e + later master merges: vectors unchanged (README)
-PINNED_HEAD=0f9235260a14d8db2674234eb3d1bf5eb045360d
+PINNED_HEAD=3004121604ba5500c51d9fc0b44bea6742a23873
 COMMENT_ID=7893564092
 IMAGES=(
   ethpandaops/nimbus-eth2:8141-treehash-minimal
@@ -60,7 +60,7 @@ local_checks() {
     bad "no python3 with hashlib keccak-256 (needs OpenSSL >= 3.2)"
   else
     out="$("$py" "$ROOT/frame/identity_vectors.py" --results "${TMPDIR:-/tmp}/pqaa-treehash-ready" \
-           --profile SSZ-45U SSZ-45U-8250 SSZ-45U-mixed 2>&1)" && ok "$(echo "$out" | tr '\n' ' ')" || bad "$out"
+           --profile SSZ-45U-30041216 SSZ-45U-8250 SSZ-45U-mixed 2>&1)" && ok "$(echo "$out" | tr '\n' ' ')" || bad "$out"
   fi
 
   echo "Images"

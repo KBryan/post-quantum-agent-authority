@@ -427,7 +427,7 @@ AP5NoReinstall == no rotation installs a tree that was ever retired   \* PqaaFra
 | Proposed (in the mempool) | None. The old tree is active |
 | Included, not final | **None.** A reorg can drop the rotation. If the retired tree's secret has leaked, the adversary can use it on that fork (`FS_Bug_LeakBeforeFinal`) |
 | Final under F1 | Holds while reorgs stay within `MaxDepth` (A-REORG). N confirmations are not protocol finality |
-| Final under F2 | Holds unless finality itself is violated, which needs at least one third of stake to be slashable. **No claim is made under a finality violation** |
+| Final under F2 | Holds unless finality itself is violated, which needs at least one third of stake to sign conflicting votes. That stake is slashable, except from 2027-01-07 until Izar, when [EIP-8560](https://github.com/ethereum/EIPs/blob/master/EIPS/eip-8560.md) pauses attester slashings ([threat-model.md](threat-model.md), A-FFG). **No claim is made under a finality violation** |
 | Compromised retired tree (leaked secret) | Holds after finality under the same F. Before finality it does not hold |
 
 **Negative controls:**

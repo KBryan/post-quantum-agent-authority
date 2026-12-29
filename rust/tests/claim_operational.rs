@@ -52,6 +52,20 @@ fn signature_hashes_match_txid() {
     assert_eq!(explicit, 30);
 }
 
+/// Upstream's own vector (#12845 at 30041216, `two-blob-hashes`), not one from `txid.py`.
+#[test]
+fn upstream_two_blob_hashes_vector() {
+    let v: Vec<Value> = serde_json::from_str(include_str!(
+        "../../frame/upstream/eip-8141-pr12845-30041216-transaction-hash-vectors.json"
+    ))
+    .unwrap();
+    let x = v.iter().find(|x| x["name"] == "two-blob-hashes").unwrap();
+    let tx = ClaimTx::decode(&hexd(x["rawTransaction"].as_str().unwrap())).unwrap();
+    assert_eq!(tx.blobs.len(), 2);
+    let got = tx.sig_hash_40(Rules::D1d62dd5e).unwrap();
+    assert_eq!(hex::encode(got), x["wideSigHash"].as_str().unwrap()[2..]);
+}
+
 #[test]
 fn only_canonical_rlp_decodes() {
     let tx = signer_tx(3, 0, 10_000, &tree_of_bytes());

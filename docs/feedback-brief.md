@@ -577,6 +577,10 @@ None of our accounts can: none is created in its own transaction, and none can e
 scheduled EIP-4758 for Hegotá on 2026-12-22; EIP-8081 does not list the change yet. If it ships with EIP-8141,
 that replay closes [SPEC].
 
+**Update, 2026-12-29.** Notes from [ACDE #252](https://github.com/ethereum/pm/issues/2353) say [#13016](https://github.com/ethereum/EIPs/pull/13016)
+was chosen instead of EIP-4758: it keeps `tx.sender` after `SELFDESTRUCT`, which closes the same replay [SPEC]. They also say frame
+transactions will use SSZ tree hashes (#12845). Both PRs are open, and we have not checked the notes against a recording.
+
 EIP-8141 is at `ab15ef23` on 2026-12-24, the revision §2 and §3 compare at. Since `19ca3abf` it has two changes [SPEC]:
 - #12984 (`3c628d52`) adds a "Forward Compatibility" section, a list of what a later fork may change. It changes no rule
   ([threat-model.md](threat-model.md) T16).
