@@ -95,6 +95,10 @@ jobs:
         working-directory: contracts
         env:
           PQAA_FFI: "true"
+      # The agent card watcher against a local anvil chain, with real keys.
+      - run: forge build
+        working-directory: contracts
+      - run: python3 scripts/tests/test_card_watcher.py
 
   research:
     name: Research (Chaum crate, simulation tests)
