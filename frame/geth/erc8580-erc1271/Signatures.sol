@@ -62,6 +62,23 @@ contract DirectTaggedUpdate is Direct, Tagged {
     function level() internal pure override returns (bool) { return true; }
 }
 
+/// Design A with an expiry that the policy signs and the account checks. signature = expiry (32 bytes) || abi.encode(slot, root, proof).
+contract DirectExpiring is ApprovalLevel {
+    function isValidSignature(bytes32 hash, bytes calldata signature) external view returns (bytes4) {
+        uint256 expiry = uint256(bytes32(signature[:32]));
+        if (block.timestamp > expiry) return 0xffffffff;
+        (uint64 slot, bytes32 root, bytes memory body) = abi.decode(signature[32:], (uint64, bytes32, bytes));
+        (bool ok,) = RECENT_ROOT.staticcall(abi.encodePacked(STATE_ROOT_SOURCE_ID, slot, root, MAX_ROOT_AGE));
+        if (!ok) return 0xffffffff;
+        Statement memory st = Statement(
+            false, false, keccak256(abi.encodePacked(uint64(block.chainid), address(this))), root, senderPolicyHash, 0, 0
+        );
+        bytes32 message = keccak256(abi.encode(keccak256("ERC-8580 ERC-1271 signature with expiry"), block.chainid, address(this), expiry, hash));
+        (ok,) = VERIFIER.staticcall(abi.encodePacked(uint8(32), uint8(32), keccak256(abi.encode(st)), message, body));
+        return ok ? this.isValidSignature.selector : bytes4(0xffffffff);
+    }
+}
+
 interface IERC1271 { function isValidSignature(bytes32, bytes calldata) external view returns (bytes4); }
 
 /// A token with a permit that takes ERC-1271 signatures. The signed message names the owner.

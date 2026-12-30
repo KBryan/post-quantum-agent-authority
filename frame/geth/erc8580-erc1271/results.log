@@ -1,124 +1,193 @@
 === RUN   TestERC1271Coordination
 === RUN   TestERC1271Coordination/DirectTagged
-    erc1271_test.go:85: slot 10: store replaces the default policy: success
-    erc1271_test.go:297: slot 201: propose, signed by another key: reverted: Bad intent signature
-    erc1271_test.go:299: slot 201: propose: success
-    erc1271_test.go:312: slot 202: accept: success
-    erc1271_test.go:316: import: 202 blocks executed again by a new chain, same state root 9e6d1b90bde588dbf554fb394575bf03e23826b90e7f8bda94050b352c4e6782
+    erc1271_test.go:90: slot 10: store replaces the default policy: success
+    erc1271_test.go:306: slot 201: propose, signed by another key: reverted: Bad intent signature
+    erc1271_test.go:308: slot 201: propose: success
+    erc1271_test.go:321: slot 202: accept: success
+    erc1271_test.go:325: import: 202 blocks executed again by a new chain, same state root 086b318c625daf3b575b76da6183f743bc2271cfabb089a20988bb14531ddcc2
 === RUN   TestERC1271Coordination/FramedTagged
-    erc1271_test.go:85: slot 10: store replaces the default policy: success
-    erc1271_test.go:297: slot 201: propose, signed by another key: invalid transaction: proof frame claim does not hold (policy signature)
-    erc1271_test.go:299: slot 201: propose: success
-    erc1271_test.go:310: accept in an ordinary transaction: reverted: Bad acceptance signature
-    erc1271_test.go:312: slot 202: accept: success
-    erc1271_test.go:316: import: 202 blocks executed again by a new chain, same state root 3dc787c370c4c5ae5a7a3e2aefb5bbbdf1b7220f3f5190739f3aab97a52c9ca4
---- PASS: TestERC1271Coordination (0.16s)
-    --- PASS: TestERC1271Coordination/DirectTagged (0.09s)
-    --- PASS: TestERC1271Coordination/FramedTagged (0.07s)
+    erc1271_test.go:90: slot 10: store replaces the default policy: success
+    erc1271_test.go:306: slot 201: propose, signed by another key: invalid transaction: proof frame claim does not hold (policy signature)
+    erc1271_test.go:308: slot 201: propose: success
+    erc1271_test.go:319: accept in an ordinary transaction: reverted: Bad acceptance signature
+    erc1271_test.go:321: slot 202: accept: success
+    erc1271_test.go:325: import: 202 blocks executed again by a new chain, same state root aa8d8241a022dba1855b627e724a40bc550a11f595908c23575377fad6e2eaf6
+--- PASS: TestERC1271Coordination (0.46s)
+    --- PASS: TestERC1271Coordination/DirectTagged (0.24s)
+    --- PASS: TestERC1271Coordination/FramedTagged (0.22s)
 === RUN   TestERC1271Offchain
 === RUN   TestERC1271Offchain/DirectTagged
-    erc1271_test.go:85: slot 10: store replaces the default policy: success
-    erc1271_test.go:337: valid: true (error: <nil>), 246013 of 15000000 gas used
-    erc1271_test.go:343: the root of the current slot: not valid
-    erc1271_test.go:343: another hash: not valid
-    erc1271_test.go:343: another key: not valid
-    erc1271_test.go:343: a policy that is not in force: not valid
-    erc1271_test.go:343: a root that was never written: not valid
-    erc1271_test.go:343: a proof with is_update = true: not valid
+    erc1271_test.go:90: slot 10: store replaces the default policy: success
+    erc1271_test.go:346: valid: true (error: <nil>), 246046 of 15000000 gas used
+    erc1271_test.go:352: the root of the current slot: not valid
+    erc1271_test.go:352: another hash: not valid
+    erc1271_test.go:352: another key: not valid
+    erc1271_test.go:352: a policy that is not in force: not valid
+    erc1271_test.go:352: a root that was never written: not valid
+    erc1271_test.go:352: a proof with is_update = true: not valid
 === RUN   TestERC1271Offchain/FramedTagged
-    erc1271_test.go:85: slot 10: store replaces the default policy: success
-    erc1271_test.go:335: slot 200: the same signature in a transaction with the frame: success
-    erc1271_test.go:337: valid: false (error: execution reverted), 14535493 of 15000000 gas used
---- PASS: TestERC1271Offchain (0.07s)
-    --- PASS: TestERC1271Offchain/DirectTagged (0.03s)
-    --- PASS: TestERC1271Offchain/FramedTagged (0.03s)
+    erc1271_test.go:90: slot 10: store replaces the default policy: success
+    erc1271_test.go:344: slot 200: the same signature in a transaction with the frame: success
+    erc1271_test.go:346: valid: false (error: execution reverted), 14535493 of 15000000 gas used
+--- PASS: TestERC1271Offchain (0.14s)
+    --- PASS: TestERC1271Offchain/DirectTagged (0.08s)
+    --- PASS: TestERC1271Offchain/FramedTagged (0.07s)
 === RUN   TestERC1271Window
-    erc1271_test.go:85: slot 10: store replaces the default policy: success
-    erc1271_test.go:368: slot 202: user replaces the policy: success
-    erc1271_test.go:392: 19170 cases agree with the model, 4544 of them valid; the old policy signs last in slot 266
---- PASS: TestERC1271Window (2.56s)
+    erc1271_test.go:90: slot 10: store replaces the default policy: success
+    erc1271_test.go:377: slot 202: user replaces the policy: success
+    erc1271_test.go:401: 19170 cases agree with the model, 4544 of them valid; the old policy signs last in slot 266
+--- PASS: TestERC1271Window (4.80s)
 === RUN   TestERC1271Expires
 === RUN   TestERC1271Expires/DirectTagged
-    erc1271_test.go:85: slot 10: store replaces the default policy: success
-    erc1271_test.go:403: slot 263: permit, root 64 slots old: success
-    erc1271_test.go:405: slot 264: the same permit, root 65 slots old: reverted: bad signature
+    erc1271_test.go:90: slot 10: store replaces the default policy: success
+    erc1271_test.go:412: slot 263: permit, root 64 slots old: success
+    erc1271_test.go:414: slot 264: the same permit, root 65 slots old: reverted: bad signature
 === RUN   TestERC1271Expires/FramedTagged
-    erc1271_test.go:85: slot 10: store replaces the default policy: success
-    erc1271_test.go:403: slot 263: permit, root 64 slots old: success
-    erc1271_test.go:405: slot 264: the same permit, root 65 slots old: reverted: bad signature
---- PASS: TestERC1271Expires (0.08s)
-    --- PASS: TestERC1271Expires/DirectTagged (0.04s)
-    --- PASS: TestERC1271Expires/FramedTagged (0.04s)
+    erc1271_test.go:90: slot 10: store replaces the default policy: success
+    erc1271_test.go:412: slot 263: permit, root 64 slots old: success
+    erc1271_test.go:414: slot 264: the same permit, root 65 slots old: reverted: bad signature
+--- PASS: TestERC1271Expires (0.19s)
+    --- PASS: TestERC1271Expires/DirectTagged (0.10s)
+    --- PASS: TestERC1271Expires/FramedTagged (0.09s)
 === RUN   TestERC1271TxHash
 === RUN   TestERC1271TxHash/DirectRaw
-    erc1271_test.go:85: slot 10: store replaces the default policy: success
-    erc1271_test.go:415: slot 200: thief spends with no signature of the user: invalid transaction: proof frame claim does not hold (policy signature)
-    erc1271_test.go:423: slot 200: thief puts the user's ERC-1271 signature into the transaction: success
-    erc1271_test.go:427: thief has 1000000000000000000 wei
-    erc1271_test.go:429: import: 200 blocks executed again by a new chain, same state root 974af0611bec7624388a4171d19119494de3dad07b240b2c33a92c4e127514b7
+    erc1271_test.go:90: slot 10: store replaces the default policy: success
+    erc1271_test.go:424: slot 200: thief spends with no signature of the user: invalid transaction: proof frame claim does not hold (policy signature)
+    erc1271_test.go:432: slot 200: thief puts the user's ERC-1271 signature into the transaction: success
+    erc1271_test.go:436: thief has 1000000000000000000 wei
+    erc1271_test.go:438: import: 200 blocks executed again by a new chain, same state root 3b22140c42a82ba02dd570efca637d9fc9115a396ce163728166500bbd613d14
 === RUN   TestERC1271TxHash/FramedRaw
-    erc1271_test.go:85: slot 10: store replaces the default policy: success
-    erc1271_test.go:415: slot 200: thief spends with no signature of the user: invalid transaction: proof frame claim does not hold (policy signature)
-    erc1271_test.go:423: slot 200: thief puts the user's ERC-1271 signature into the transaction: success
-    erc1271_test.go:427: thief has 1000000000000000000 wei
-    erc1271_test.go:429: import: 200 blocks executed again by a new chain, same state root 193f079b11da7bda713b958a5a34ab496fc158a2fd002d82f8bc92803be6a3a5
+    erc1271_test.go:90: slot 10: store replaces the default policy: success
+    erc1271_test.go:424: slot 200: thief spends with no signature of the user: invalid transaction: proof frame claim does not hold (policy signature)
+    erc1271_test.go:432: slot 200: thief puts the user's ERC-1271 signature into the transaction: success
+    erc1271_test.go:436: thief has 1000000000000000000 wei
+    erc1271_test.go:438: import: 200 blocks executed again by a new chain, same state root 6c37aae7a4911a8135619eea59baff96b71d2a35e659bfc3374c9abc7e5ef08b
 === RUN   TestERC1271TxHash/DirectTagged
-    erc1271_test.go:85: slot 10: store replaces the default policy: success
-    erc1271_test.go:415: slot 200: thief spends with no signature of the user: invalid transaction: proof frame claim does not hold (policy signature)
-    erc1271_test.go:423: slot 200: thief puts the user's ERC-1271 signature into the transaction: invalid transaction: proof frame claim does not hold (policy signature)
-    erc1271_test.go:427: thief has 0 wei
+    erc1271_test.go:90: slot 10: store replaces the default policy: success
+    erc1271_test.go:424: slot 200: thief spends with no signature of the user: invalid transaction: proof frame claim does not hold (policy signature)
+    erc1271_test.go:432: slot 200: thief puts the user's ERC-1271 signature into the transaction: invalid transaction: proof frame claim does not hold (policy signature)
+    erc1271_test.go:436: thief has 0 wei
 === RUN   TestERC1271TxHash/FramedTagged
-    erc1271_test.go:85: slot 10: store replaces the default policy: success
-    erc1271_test.go:415: slot 200: thief spends with no signature of the user: invalid transaction: proof frame claim does not hold (policy signature)
-    erc1271_test.go:423: slot 200: thief puts the user's ERC-1271 signature into the transaction: invalid transaction: proof frame claim does not hold (policy signature)
-    erc1271_test.go:427: thief has 0 wei
---- PASS: TestERC1271TxHash (0.20s)
-    --- PASS: TestERC1271TxHash/DirectRaw (0.07s)
-    --- PASS: TestERC1271TxHash/FramedRaw (0.07s)
-    --- PASS: TestERC1271TxHash/DirectTagged (0.03s)
-    --- PASS: TestERC1271TxHash/FramedTagged (0.03s)
+    erc1271_test.go:90: slot 10: store replaces the default policy: success
+    erc1271_test.go:424: slot 200: thief spends with no signature of the user: invalid transaction: proof frame claim does not hold (policy signature)
+    erc1271_test.go:432: slot 200: thief puts the user's ERC-1271 signature into the transaction: invalid transaction: proof frame claim does not hold (policy signature)
+    erc1271_test.go:436: thief has 0 wei
+--- PASS: TestERC1271TxHash (0.43s)
+    --- PASS: TestERC1271TxHash/DirectRaw (0.16s)
+    --- PASS: TestERC1271TxHash/FramedRaw (0.14s)
+    --- PASS: TestERC1271TxHash/DirectTagged (0.06s)
+    --- PASS: TestERC1271TxHash/FramedTagged (0.06s)
 === RUN   TestERC1271OtherAccount
 === RUN   TestERC1271OtherAccount/DirectRaw
-    erc1271_test.go:85: slot 10: store replaces the default policy: success
-    erc1271_test.go:448: slot 200: vote of the first account: success
-    erc1271_test.go:449: slot 200: the same proof for the second account: reverted: bad signature
-    erc1271_test.go:458: slot 200: a new proof for the second account, with the old policy signature: success
-    erc1271_test.go:467: slot 200: the same with a permit, which names the owner: reverted: bad signature
+    erc1271_test.go:90: slot 10: store replaces the default policy: success
+    erc1271_test.go:457: slot 200: vote of the first account: success
+    erc1271_test.go:458: slot 200: the same proof for the second account: reverted: bad signature
+    erc1271_test.go:467: slot 200: a new proof for the second account, with the old policy signature: success
+    erc1271_test.go:476: slot 200: the same with a permit, which names the owner: reverted: bad signature
 === RUN   TestERC1271OtherAccount/FramedRaw
-    erc1271_test.go:85: slot 10: store replaces the default policy: success
-    erc1271_test.go:448: slot 200: vote of the first account: success
-    erc1271_test.go:449: slot 200: the same proof for the second account: reverted: bad signature
-    erc1271_test.go:458: slot 200: a new proof for the second account, with the old policy signature: success
-    erc1271_test.go:467: slot 200: the same with a permit, which names the owner: invalid transaction: proof frame claim does not hold (policy signature)
+    erc1271_test.go:90: slot 10: store replaces the default policy: success
+    erc1271_test.go:457: slot 200: vote of the first account: success
+    erc1271_test.go:458: slot 200: the same proof for the second account: reverted: bad signature
+    erc1271_test.go:467: slot 200: a new proof for the second account, with the old policy signature: success
+    erc1271_test.go:476: slot 200: the same with a permit, which names the owner: invalid transaction: proof frame claim does not hold (policy signature)
 === RUN   TestERC1271OtherAccount/DirectTagged
-    erc1271_test.go:85: slot 10: store replaces the default policy: success
-    erc1271_test.go:448: slot 200: vote of the first account: success
-    erc1271_test.go:449: slot 200: the same proof for the second account: reverted: bad signature
-    erc1271_test.go:458: slot 200: a new proof for the second account, with the old policy signature: reverted: bad signature
-    erc1271_test.go:467: slot 200: the same with a permit, which names the owner: reverted: bad signature
+    erc1271_test.go:90: slot 10: store replaces the default policy: success
+    erc1271_test.go:457: slot 200: vote of the first account: success
+    erc1271_test.go:458: slot 200: the same proof for the second account: reverted: bad signature
+    erc1271_test.go:467: slot 200: a new proof for the second account, with the old policy signature: reverted: bad signature
+    erc1271_test.go:476: slot 200: the same with a permit, which names the owner: reverted: bad signature
 === RUN   TestERC1271OtherAccount/FramedTagged
-    erc1271_test.go:85: slot 10: store replaces the default policy: success
-    erc1271_test.go:448: slot 200: vote of the first account: success
-    erc1271_test.go:449: slot 200: the same proof for the second account: reverted: bad signature
-    erc1271_test.go:458: slot 200: a new proof for the second account, with the old policy signature: invalid transaction: proof frame claim does not hold (policy signature)
-    erc1271_test.go:467: slot 200: the same with a permit, which names the owner: invalid transaction: proof frame claim does not hold (policy signature)
---- PASS: TestERC1271OtherAccount (0.13s)
-    --- PASS: TestERC1271OtherAccount/DirectRaw (0.03s)
-    --- PASS: TestERC1271OtherAccount/FramedRaw (0.03s)
-    --- PASS: TestERC1271OtherAccount/DirectTagged (0.03s)
-    --- PASS: TestERC1271OtherAccount/FramedTagged (0.03s)
+    erc1271_test.go:90: slot 10: store replaces the default policy: success
+    erc1271_test.go:457: slot 200: vote of the first account: success
+    erc1271_test.go:458: slot 200: the same proof for the second account: reverted: bad signature
+    erc1271_test.go:467: slot 200: a new proof for the second account, with the old policy signature: invalid transaction: proof frame claim does not hold (policy signature)
+    erc1271_test.go:476: slot 200: the same with a permit, which names the owner: invalid transaction: proof frame claim does not hold (policy signature)
+--- PASS: TestERC1271OtherAccount (0.26s)
+    --- PASS: TestERC1271OtherAccount/DirectRaw (0.06s)
+    --- PASS: TestERC1271OtherAccount/FramedRaw (0.06s)
+    --- PASS: TestERC1271OtherAccount/DirectTagged (0.06s)
+    --- PASS: TestERC1271OtherAccount/FramedTagged (0.07s)
 === RUN   TestERC1271SpendKey
 === RUN   TestERC1271SpendKey/DirectTagged
-    erc1271_test.go:85: slot 10: store replaces the default policy: success
-    erc1271_test.go:476: slot 200: user replaces the policy by one with a spend key and an update key: success
-    erc1271_test.go:489: slot 202: permit for all tokens, signed by the spend key: success
+    erc1271_test.go:90: slot 10: store replaces the default policy: success
+    erc1271_test.go:485: slot 200: user replaces the policy by one with a spend key and an update key: success
+    erc1271_test.go:498: slot 202: permit for all tokens, signed by the spend key: success
 === RUN   TestERC1271SpendKey/DirectTaggedUpdate
-    erc1271_test.go:85: slot 10: store replaces the default policy: success
-    erc1271_test.go:476: slot 200: user replaces the policy by one with a spend key and an update key: success
-    erc1271_test.go:492: slot 202: permit for all tokens, signed by the spend key: reverted: bad signature
-    erc1271_test.go:493: slot 202: permit for all tokens, signed by the update key: success
---- PASS: TestERC1271SpendKey (0.06s)
-    --- PASS: TestERC1271SpendKey/DirectTagged (0.03s)
-    --- PASS: TestERC1271SpendKey/DirectTaggedUpdate (0.03s)
+    erc1271_test.go:90: slot 10: store replaces the default policy: success
+    erc1271_test.go:485: slot 200: user replaces the policy by one with a spend key and an update key: success
+    erc1271_test.go:501: slot 202: permit for all tokens, signed by the spend key: reverted: bad signature
+    erc1271_test.go:502: slot 202: permit for all tokens, signed by the update key: success
+--- PASS: TestERC1271SpendKey (0.14s)
+    --- PASS: TestERC1271SpendKey/DirectTagged (0.08s)
+    --- PASS: TestERC1271SpendKey/DirectTaggedUpdate (0.06s)
+=== RUN   TestERC1271ExpiryLifetime
+=== RUN   TestERC1271ExpiryLifetime/DirectExpiring
+    erc1271_test.go:90: slot 10: store replaces the default policy: success
+    erc1271_test.go:542: fresh: valid true
+    erc1271_test.go:547: old proof in slot 500: valid false
+    erc1271_test.go:548: new proof, old key signature, slot 500: valid false
+    erc1271_test.go:549: the same in slot 700, the expiry: valid false
+    erc1271_test.go:550: the same in slot 701: valid false
+    erc1271_test.go:553: fresh key signature with the past expiry, slot 701: valid false
+    erc1271_test.go:565: changed expiry, in the clear value or in a new proof: never valid
+    erc1271_test.go:567: control: fresh key signature with a later expiry, slot 701: valid true
+=== RUN   TestERC1271ExpiryLifetime/DirectExpiring/rootless
+    erc1271_test.go:90: slot 10: store replaces the default policy: success
+    erc1271_test.go:542: fresh: valid true
+    erc1271_test.go:547: old proof in slot 500: valid false
+    erc1271_test.go:548: new proof, old key signature, slot 500: valid true
+    erc1271_test.go:549: the same in slot 700, the expiry: valid true
+    erc1271_test.go:550: the same in slot 701: valid false
+    erc1271_test.go:553: fresh key signature with the past expiry, slot 701: valid false
+    erc1271_test.go:565: changed expiry, in the clear value or in a new proof: never valid
+    erc1271_test.go:567: control: fresh key signature with a later expiry, slot 701: valid true
+--- PASS: TestERC1271ExpiryLifetime (0.62s)
+    --- PASS: TestERC1271ExpiryLifetime/DirectExpiring (0.32s)
+    --- PASS: TestERC1271ExpiryLifetime/DirectExpiring/rootless (0.30s)
+=== RUN   TestERC1271ExpiryBinding
+=== RUN   TestERC1271ExpiryBinding/DirectExpiring
+    erc1271_test.go:90: slot 10: store replaces the default policy: success
+    erc1271_test.go:575: slot time 10 s
+    erc1271_test.go:578: fresh, expiry 10 slots away: valid true
+    erc1271_test.go:579: another hash: valid false
+    erc1271_test.go:580: the second account, same proof: valid false
+    erc1271_test.go:581: the second account, new proof around the key signature: valid false
+    erc1271_test.go:582: control: the second account, own key signature: valid true
+    erc1271_test.go:593: the same proof is last valid 10 slots later, before the 64-slot limit
+    erc1271_test.go:599: expired login against the finalized state, 80 slots back: valid true
+    erc1271_test.go:600: expired login against the latest state: valid false
+=== RUN   TestERC1271ExpiryBinding/DirectExpiring/rootless
+    erc1271_test.go:90: slot 10: store replaces the default policy: success
+    erc1271_test.go:575: slot time 10 s
+    erc1271_test.go:578: fresh, expiry 10 slots away: valid true
+    erc1271_test.go:579: another hash: valid false
+    erc1271_test.go:580: the second account, same proof: valid false
+    erc1271_test.go:581: the second account, new proof around the key signature: valid false
+    erc1271_test.go:582: control: the second account, own key signature: valid true
+    erc1271_test.go:593: the same proof is last valid 10 slots later, before the 64-slot limit
+    erc1271_test.go:599: expired login against the finalized state, 80 slots back: valid true
+    erc1271_test.go:600: expired login against the latest state: valid false
+--- PASS: TestERC1271ExpiryBinding (0.25s)
+    --- PASS: TestERC1271ExpiryBinding/DirectExpiring (0.13s)
+    --- PASS: TestERC1271ExpiryBinding/DirectExpiring/rootless (0.13s)
+=== RUN   TestERC1271ExpiryRotation
+=== RUN   TestERC1271ExpiryRotation/DirectExpiring
+    erc1271_test.go:90: slot 10: store replaces the default policy: success
+    erc1271_test.go:610: slot 400: user replaces the policy: success
+    erc1271_test.go:629: replaced in slot 400; old approval last usable in slot 0 (0 = never)
+=== RUN   TestERC1271ExpiryRotation/DirectExpiring/rootless
+    erc1271_test.go:90: slot 10: store replaces the default policy: success
+    erc1271_test.go:610: slot 400: user replaces the policy: success
+    erc1271_test.go:629: replaced in slot 400; old approval last usable in slot 464 (0 = never)
+--- PASS: TestERC1271ExpiryRotation (5.98s)
+    --- PASS: TestERC1271ExpiryRotation/DirectExpiring (3.13s)
+    --- PASS: TestERC1271ExpiryRotation/DirectExpiring/rootless (2.85s)
+=== RUN   TestERC1271TwoStates
+    erc1271_test.go:90: slot 10: store replaces the default policy: success
+    erc1271_test.go:664: gap 60: 4 roots pass both states; two proofs pass
+    erc1271_test.go:664: gap 63: 1 roots pass both states; two proofs pass
+    erc1271_test.go:664: gap 64: 0 roots pass both states; two proofs pass
+    erc1271_test.go:664: gap 96: 0 roots pass both states; two proofs pass
+--- PASS: TestERC1271TwoStates (1.06s)
 PASS
-ok  	github.com/ethereum/go-ethereum/core	3.658s
+ok  	github.com/ethereum/go-ethereum/core	14.962s
