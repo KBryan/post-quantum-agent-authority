@@ -104,6 +104,7 @@ jobs:
         env:
           CARD_SUDO: "true"
       - run: python3 scripts/tests/test_card_notify.py
+      - run: python3 scripts/tests/test_card_pay.py
       - run: python3 scripts/tests/test_card_service.py
         env:
           CARD_SUDO: "true"

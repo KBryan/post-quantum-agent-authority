@@ -14,7 +14,8 @@ This is what keeps a tricked agent away from the ledger and the keys. The user m
 sudo sysadminctl -addUser cardagent -fullName "Card agent" -password -
 ```
 
-Run the agent as `cardagent`, and keep the agent's signing key in that user's home. Everything else stays with you.
+Run the agent as `cardagent`. It pays with [its own program](agent-card-pay.md), which makes its signing key in that user's home. Everything else stays with you.
+[The Sepolia script](../scripts/sepolia/agent-card-demo.md#a-card-that-stays-open) does step 2 for a test card.
 
 ## 2. Fill your directory
 
@@ -41,12 +42,6 @@ python3 scripts/card_service.py check-agent --dir ~/card --user cardagent
 
 `check-agent` asks for your `sudo` password. As the agent's user, it tries to read and change your files, and it must fail each time. It then sends the
 approver a request that is refused, to see that the agent can ask. **Do not fund the card before it says "is kept out, and can ask".**
-
-The agent asks with its own copy of the program:
-
-```sh
-python3 /Users/Shared/agent-card/card_approver.py ask --socket /Users/Shared/agent-card/main.sock …
-```
 
 `uninstall` stops all three and keeps your directory. Run `install` again after you change `card.json` or update the programs: the services run copies in
 `~/card/bin`.
