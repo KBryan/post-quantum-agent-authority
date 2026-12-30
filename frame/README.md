@@ -360,6 +360,9 @@ Report: `docs/phase9-report.md`. All of these run without changing the files abo
 - **`geth/erc8580-upgrade/`**: the two-phase code upgrade proposed for the Private Policy Keystore (ERC-8580, ERCs#2413), in a
   patched go-ethereum with EIPs#13018's recent roots: a stolen key can finish an upgrade after it was replaced; a delay stops it.
   A key that can only spend can upgrade too, unless upgrades need the approval level of a policy change.
+- **`geth/erc8580-erc1271/`**: two ways for an ERC-8580 account to answer ERC-1271 `isValidSignature`, on the same chain, with the
+  unchanged ERC-8001 reference implementation as the app. A proof in the signature also works off chain, a proof frame does not. If the
+  policy signs the app's hash as it is, a signature can be used as a payment.
 - **`claim_signer_eels.py`**: that account with its recovery signer, rust `pqaa-lean sign-claim-r`, and real leanSPHINCS test keys:
   the signed rotation runs on EELS (`e03316df`), or is checked against #12845's reference (`PQAA_RULES=1d62dd5e`). `claim_state.py`
   fetches the state it needs. Results: `results/claim-signer/`; `docs/claim-recovery-signer.md`.
