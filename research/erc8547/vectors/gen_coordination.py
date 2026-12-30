@@ -218,6 +218,19 @@ case("BJ", "each execution in the transaction is read in its own coordinator's f
 case("BK", "a reader this program does not have", ok(payload=unread("format_not_listed")), source=src(coordinators=[
     {**listed_as("abi"), "formats": [{"coordinationType": TYPE, "reader": "x-other", "version": VERSION}]}]))
 
+
+# Preimages have one form: lowercase hex and decimal strings. Anything else is absent, also if it means the same.
+def checksummed(address):
+    digest = k256(address[2:].encode()).hex()
+    return "0x" + "".join(c.upper() if int(d, 16) > 7 else c for c, d in zip(address[2:], digest))
+
+
+ev = evidence(); ev["preimages"][ih] = copy.deepcopy(doc); i = ev["preimages"][ih]["intent"]
+i["agentId"], i["participants"] = checksummed(i["agentId"]), [checksummed(a) for a in i["participants"]]
+case("BL", "an intent with checksummed addresses is not in the required form", unknown("intent_not_available"), ev=ev)
+ev = evidence(); ev["preimages"][ih] = copy.deepcopy(doc); ev["preimages"][ih]["intent"]["expiry"] = hex(NOON + 3600)
+case("BM", "an intent with a number in hex is not in the required form", unknown("intent_not_available"), ev=ev)
+
 pk, sk = ML_DSA_65.key_derive(unhex(T["seed"]))
 att = {"agentRegistry": T["message"].split('"agentRegistry":"')[1].split('"')[0], "agentId": 21409, "day": DAY, "alg": "ML-DSA-65",
        "publicKey": hx(pk), "entries": [uncited()], "wallets": [AGENT]}
