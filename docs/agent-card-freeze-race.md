@@ -57,7 +57,7 @@ does not show how long a transaction waits, or what a block builder working with
    contract, only other settings. The price is that the agent cannot spend a week's budget in one day.
 2. **Sign the freeze in advance.** One made with the card works until the card expires, in any order, whoever sends it
    (`test_race_freeze_signed_in_advance`). A watcher can hold it without holding a key. Whoever has it can freeze the card for good, but can take nothing.
-3. **Let a program watch.** It compares each `Paid` event with the agent's own list of payments and sends the freeze at the first one it does not
+3. **Let a program watch** ([the watcher](agent-card-watcher.md)). It compares each `Paid` event with the agent's own list of payments and sends the freeze at the first one it does not
    know. A person who looks once a day is too slow for a daily limit.
 4. **Set the freeze's priority fee high anyway.** It costs little, and on Base it decides the order.
 
