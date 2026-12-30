@@ -14,7 +14,7 @@ transactions are of 2026-12-30 UTC.
 | Deployment | [`0x5213781f…f83fcd`](https://sepolia.etherscan.io/tx/0x5213781f9220307405ca3cb5c1bb11b6f00e36584ca04bdf0201230713f83fcd), block 12,439,902, 24,695,132 gas |
 | Deployer | `0xb1B147B42Ab3cCB007D5b131BeBD428121d04D5E`; it only pays the gas |
 | Master key | The same LMS H10/W4 test key as before, `keyId` `0x972eff6a…547bcb` ([`key-public.json`](../2026-12-06-sepolia-2884c03/key-public.json)) |
-| Source verified | Sourcify: `exact_match` for creation and runtime code. Not submitted to Etherscan by us; Sourcify's forward was refused (its daily limit) |
+| Source verified | Etherscan ("Pass - Verified"), submitted separately because Sourcify's forward was refused (its daily limit); Sourcify: `exact_match` for creation and runtime code |
 | Smoke `execute` | [`0x3e2c6a1d…321586`](https://sepolia.etherscan.io/tx/0x3e2c6a1dc01fb0cde28e94c0e8c30a1858b6c841d1f19b9bb86ca5d97a321586), leaf 1, 324,110 gas, 2,512-byte signature |
 
 **Checks** (all against Sepolia):

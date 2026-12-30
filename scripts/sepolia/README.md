@@ -103,7 +103,7 @@ Osaka pricing (step 4). Under `--hardfork amsterdam` anvil gives exactly the Sep
 ## Sepolia redeployment (2026-12-29)
 
 The current account is at [`0xD84Ed9ffE4116808706075fd7b781471EB2176A9`](https://sepolia.etherscan.io/address/0xD84Ed9ffE4116808706075fd7b781471EB2176A9), with the
-`CALL_OVERHEAD` fix of 2026-12-27. Its source is verified on Sourcify, and the smoke test passed. The record is in
+`CALL_OVERHEAD` fix of 2026-12-27. Its source is verified on Etherscan and Sourcify, and the smoke test passed. The record is in
 [`results/2026-12-29-sepolia-de21100/`](../../results/2026-12-29-sepolia-de21100/README.md).
 
 ## Sepolia deployment (2026-12-06), replaced
