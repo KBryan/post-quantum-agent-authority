@@ -39,8 +39,8 @@ contract DeployAgentCard is Script {
         c.payees[1] = _payee("data");
         c.payees[2] = _payee("api");
         c.maxPerPayment = 5e6;
-        c.maxPerPeriod = 50e6;
-        c.period = 7 days;
+        c.maxPerPeriod = 8e6;
+        c.period = 1 days;
         c.maxTotal = 200e6;
         c.expiry = block.timestamp + 30 days;
 

@@ -1,0 +1,38 @@
+{
+ "base": {
+  "headBlock": 77279317,
+  "blocks": 60,
+  "transactions": 2201,
+  "pairs": 38411,
+  "higherTipFirst": 1.0,
+  "closePairs": 20523,
+  "higherTipFirstClose": 1.0
+ },
+ "optimism": {
+  "headBlock": 161523726,
+  "blocks": 60,
+  "transactions": 3277,
+  "pairs": 78830,
+  "higherTipFirst": 0.5489,
+  "closePairs": 35893,
+  "higherTipFirstClose": 0.5714
+ },
+ "arbitrum": {
+  "headBlock": 538094486,
+  "blocks": 60,
+  "transactions": 380,
+  "pairs": 1567,
+  "higherTipFirst": 0.7779,
+  "closePairs": 1489,
+  "higherTipFirstClose": 0.7663
+ },
+ "ethereum": {
+  "headBlock": 26744150,
+  "blocks": 60,
+  "transactions": 15037,
+  "pairs": 1804523,
+  "higherTipFirst": 0.6907,
+  "closePairs": 183416,
+  "higherTipFirstClose": 0.6161
+ }
+}

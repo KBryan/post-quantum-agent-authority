@@ -3,21 +3,22 @@
 A thief and a rogue agent try to drain an agent's spending card on a public chain ([spec](../../specs/agent-spending-card.md)).
 **Sepolia only**, with a worthless test token. The contracts are not audited.
 
-**Status, 2026-12-30:** run on Sepolia, every step as expected ([record](../../results/2026-12-30-sepolia-agent-card-a2ac10a/README.md)). Rehearsed first with throwaway
-keys, on a local chain and on a local fork of Sepolia.
+**Status, 2026-12-30:** run on Sepolia with the first limits, 50 per 7 days, every step as expected
+([record](../../results/2026-12-30-sepolia-agent-card-a2ac10a/README.md)). The version below has the current limits, 8 per day. It is rehearsed with
+throwaway keys on a local fork of Sepolia, not run on Sepolia itself.
 
 | Part | What happens | Expected |
 |---|---|---|
 | Set up | The owner grants `pay` to the agent's key and `freeze` to another, and funds the card with 200 | succeeds |
-| Normal use | The agent pays the shop 4 | succeeds |
+| Normal use | The agent pays the shop 2 | succeeds |
 | Thief with the agent's key | Pays itself; pays the shop 200 at once | the card refuses |
 | | Closes the card; moves the account's own tokens; replays the first payment | the account refuses |
 | Rogue agent | Pays the first invoice again | the card refuses |
-| | Pays the shop 5, ten times | nine succeed (49 of 50 spent), the tenth is refused |
+| | Pays the shop 5, twice | one succeeds (7 of the day's 8 spent), the second is refused |
 | Freeze | The freeze key freezes the card, then the agent pays the 1 still left | the card refuses |
-| Close | The owner closes the card | 151 come back |
+| Close | The owner closes the card | 193 come back |
 
-At the end the shop has 49, the thief 0 and the card 0. The script stops if any step, refusal reason or balance differs.
+At the end the shop has 7, the thief 0 and the card 0. The script stops if any step, refusal reason or balance differs.
 
 A refusal by the card is a real transaction whose inner call fails. A refusal by the account would revert the whole transaction, so the
 script checks those three with `eth_call` and sends nothing.
@@ -25,7 +26,7 @@ script checks those three with `eth_call` and sends nothing.
 ## Run it
 
 It needs the tools, the deployer account and the account's master key from [`README.md`](README.md), and Python 3. The deployment and the demo
-used about 18 million gas in the rehearsal. The demo uses 4 leaves of the master key.
+used about 14 million gas in the rehearsal. The demo uses 4 leaves of the master key.
 
 ```sh
 (cd rust && cargo build --release --locked)

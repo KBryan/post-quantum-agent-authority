@@ -64,8 +64,11 @@ the card. The payer of gas and the token's own admin keys are not post-quantum. 
   82,000. In money: about a cent or less on layer 2 networks, too much for small
   payments on mainnet ([costs](../docs/agent-card-cost.md)).
 
-All pass: the Sepolia demo, 66 tests on Osaka and Amsterdam prices, and 30 of 30 controls
+All pass: the Sepolia demo, 83 tests on Osaka and Amsterdam prices, and 30 of 30 controls
 (`scripts/agent_card_controls.py`).
+
+**The freeze does not protect the current period.** A thief can take what is left of the period limit in one transaction, so the limit and the length
+of the period set the loss ([study](../docs/agent-card-freeze-race.md)).
 
 ## Not in version 1
 
@@ -74,6 +77,7 @@ tied to ERC-8001 agreements, then funding cards from a shielded pool.
 
 ## Decisions (owner, 2026-12-30)
 
-1. **Limits for the demo:** 5 per payment, 50 per 7 days, 200 in total, 30 days, 3 payees.
+1. **Limits for the demo:** 5 per payment, 8 per day, 200 in total, 30 days, 3 payees. Until later the same day this was 50 per 7 days, which the
+   recorded Sepolia run and the contract tests use. A shorter period cuts what a thief can take ([study](../docs/agent-card-freeze-race.md)).
 2. **Fixed limits:** yes. A new card per change is less convenient, but leaves no setter to attack.
 3. **Freeze is permanent:** yes, so a stolen freeze key cannot unfreeze, and neither can a mistake.
