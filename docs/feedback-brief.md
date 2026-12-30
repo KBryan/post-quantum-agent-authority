@@ -30,20 +30,21 @@ deployed on Sepolia, a testnet, and is not audited (`results/2026-12-29-sepolia-
 
 ## 2. Which EIP-8141 we tested
 
-**On master (`ab15ef23`, read 2026-12-24), LMS as measured here (32-byte hashes) has no advantage over leanSPHINCS on price
+**On master (`b02c5f5f`, read 2026-12-30), LMS as measured here (32-byte hashes) has no advantage over leanSPHINCS on price
 and public admission together.** The deciding reason is now admission:
 - **Admission.** #12991, merged on 2026-12-21 as `992090a6`, lets the public mempool carry only proofs for protocol verifiers.
   Transactions that use a contract verifier, ours included, are valid in a block but not publicly propagated, at any
   `MAX_VERIFY_GAS` [SPEC].
-- **Price.** LMS is cheaper. #12932 (`4f04861d`) made the leanSPHINCS signature longer, and a transfer now costs 344,616 gas
-  [ARITH]. LMS costs 306,344 at H5/W2 and 316,584 at H10/W2, 11% and 8% less [ARITH on TEST]. H10/W4 is 1.31× cheaper at its
+- **Price.** LMS is cheaper. #12932 (`4f04861d`) made the leanSPHINCS signature longer, and a transfer now costs 352,744 gas
+  [TEST, §3]. LMS costs 314,408 at H5/W2 and 324,648 at H10/W2, 11% and 8% less [ARITH]. H10/W4 is 1.34× cheaper at its
   99.99th-percentile declared limit, 262,443 gas under strategy A [ARITH on TEST], but its prefix never fits `MAX_VERIFY_GAS` =
   100,000 [ARITH on TEST costs].
 
 At `cb3cde07` (2026-12-19) it was the other way round for W2: leanSPHINCS cost 289,800 [TEST], less than LMS W2
-([proof-floor-12919-report.md](proof-floor-12919-report.md) §5). The LMS costs were measured there. They still apply at
-`ab15ef23`: the constants and formulas that price those transactions have not changed since [SPEC]. No client was run at
-`ab15ef23`.
+([proof-floor-12919-report.md](proof-floor-12919-report.md) §5). The LMS costs were measured there. Since then
+one rule that prices those transactions has changed: from `b02c5f5f` (#12845) the floor counts 70 bytes per frame plus its
+data, not the frame's RLP bytes [SPEC]. That adds 8,064 gas to each LMS floor and 8,128 to the leanSPHINCS one [ARITH]. The
+execution side is unchanged, and it sets H10/W4's price. No client was run at `b02c5f5f` itself.
 
 Some terms. Under strategy A the LMS key signs the canonical signature hash. Under strategy B it signs a digest
 computed by the account, which leaves out the fees and the proof frame's declared limit. The *prefix* is the declared
@@ -86,13 +87,16 @@ That is the problem PQAA's key store exists to solve.
 On cost, proof bytes are priced as well as execution, so the comparison depends on the calldata floor. All LMS costs
 in this section are under strategy A.
 
-**On master (`ab15ef23`)**, the floor prices a protocol verifier's proof bytes at 48 gas and a contract verifier's at 64
-(#12919). The leanSPHINCS signature is 6,772 bytes since #12932. A leanSPHINCS transfer costs **344,616 gas**, and a call with 68
-bytes of data 349,096 [ARITH: `frame/phase9_floor_12919.py`, which computes them at `9d3f9505`; the three later changes to the EIP,
-#13001, #12984 and #13028, do not affect them]. Against the transfer:
-- LMS W2 is cheaper: 306,344 at H5/W2 and 316,584 at H10/W2, 11% and 8% less [ARITH on TEST].
-- H10/W4 at the 99.99th-percentile limit is **1.31× cheaper**: 262,443 [ARITH on TEST].
-- H10/W4 with the exact limit is 1.44–1.64× cheaper: 210,041–238,903, for a wallet that counts chain hashes before
+**On master (`b02c5f5f`)**, the floor prices a protocol verifier's proof bytes at 48 gas and a contract verifier's at 64
+(#12919). The leanSPHINCS signature is 6,772 bytes since #12932. Since #12845 the floor also counts 70 bytes per
+frame plus its data. A leanSPHINCS transfer costs **352,744 gas** [TEST: charged by a Nethermind build of #12845,
+`results/treehash-devnet-1-a33d1465/`], and a call with 68 bytes of data 357,096 [ARITH:
+`results/nethermind-proof-floor-1d62dd5e/`]. Before #12845 (`9d3f9505` to `0bdafbfe`) they were 344,616 and 349,096 [ARITH:
+`frame/phase9_floor_12919.py`]. Against the transfer:
+- LMS W2 is cheaper: 314,408 at H5/W2 and 324,648 at H10/W2, 11% and 8% less [ARITH: `9,000 + 64 × (3 × 70 + data)`, with
+  4,562 and 4,722 bytes of data]. Before #12845 they were 306,344 and 316,584 [TEST].
+- H10/W4 at the 99.99th-percentile limit is **1.34× cheaper**: 262,443 [ARITH on TEST]. Its execution side sets this price, not the floor.
+- H10/W4 with the exact limit is 1.48–1.68× cheaper: 210,041–238,903, for a wallet that counts chain hashes before
   signing [ARITH on TEST]. This is the range of our EELS samples, over design A with the key in storage and design D
   with the key in code. Four samples on Nethermind cost 200,245–207,119 [TEST]
   (`frame/results/nethermind-proof-floor-12919/`).
@@ -581,7 +585,14 @@ that replay closes [SPEC].
 was chosen instead of EIP-4758: it keeps `tx.sender` after `SELFDESTRUCT`, which closes the same replay [SPEC]. They also say frame
 transactions will use SSZ tree hashes (#12845). Both PRs are open, and we have not checked the notes against a recording.
 
-EIP-8141 is at `ab15ef23` on 2026-12-24, the revision §2 and §3 compare at. Since `19ca3abf` it has two changes [SPEC]:
+**Update, 2026-12-30.** Both PRs are merged, and EIP-8141 is at `b02c5f5f`, the revision §2 and §3 compare at [SPEC]:
+- #13016 (`0bdafbfe`) closes the self-destruct replay, in the form described above ([threat-model.md](threat-model.md) T16).
+- #12845 (`b02c5f5f`) computes the signature hash, the transaction hash and the trie entries from an SSZ tree. Transactions stay RLP on the
+  wire. Every frame needs an explicit target, and the floor counts 70 bytes per frame plus its data. Our hash code matches the
+  merged vectors ([research-baseline.md](research-baseline.md) §7) [TEST]. A signature over the old hash is not valid under these
+  rules, and `pqaa claim-sign` still makes one by default ([claim-operational-signer.md](claim-operational-signer.md) §1).
+
+EIP-8141 was at `ab15ef23` on 2026-12-24. Since `19ca3abf` it had two changes [SPEC]:
 - #12984 (`3c628d52`) adds a "Forward Compatibility" section, a list of what a later fork may change. It changes no rule
   ([threat-model.md](threat-model.md) T16).
 - #13028 (`ab15ef23`) lets the public mempool carry a transaction that deploys its own sender, if the sender pays
@@ -603,9 +614,8 @@ before signing.
 - #12882 (`c1f411a6`, 2026-12-19), which began as #12867 resubmitted and was rewritten: claims stay as they were, and the transaction
   hash no longer depends on proof bytes. It bears on transaction identity, not on question 3 (§7)
   ([phase9-proof-replacement.md](phase9-proof-replacement.md)). #12974, a draft on the same subject, was closed without merging.
-
-**Open pull requests** that would change parts of this brief, among them:
-- #12845, which moves the transaction and its receipt to standard SSZ. It used SHA-256 tree hashes when we
+- #12845 (`b02c5f5f`, 2026-12-30), which hashes the transaction and its receipt as SSZ trees. What follows is its history
+  before the merge; the update of 2026-12-30 above gives the merged rules. It used SHA-256 tree hashes when we
   first read it and uses SHAKE256/320 at head `28729d6a` (2026-12-19). The signature hash becomes the EIP-6493
   SSZ signature hash of the payload, and the transaction hash covers the roots of the payload and of a
   separate list of proofs. A proof frame becomes its own frame type: it names its verifier, carries no `value`

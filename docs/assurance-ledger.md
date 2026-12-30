@@ -128,6 +128,9 @@ A-NONCE now also has to exclude; no frame account here is created that way ([thr
 No status changes.
 As of 2026-12-24 EIP-8141 is at `ab15ef23`: a list of possible later changes (#12984), and a mempool rule for senders that deploy
 themselves (#13028). Neither changes what is valid in a block, and no row rests on either. No status changes.
+As of 2026-12-30 EIP-8141 is at `b02c5f5f`. #13016 keeps `tx.sender` after `SELFDESTRUCT`, so A-NONCE no longer has to exclude senders
+created in their own transaction. #12845 replaces the signature hash with an SSZ tree hash
+([research-baseline.md](research-baseline.md) §7). No row's evidence is at this revision, so no status changes.
 
 The frame accounts do not run on these revisions as written, and no evidence here was produced on them. No status
 changes. One assumption is added, A-NONCE ([threat-model.md](threat-model.md) §3, T16): each nonce value is

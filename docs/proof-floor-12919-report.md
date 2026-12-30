@@ -43,6 +43,10 @@ transactions we measured (`frame/floor_12845.py`), not run on a client:
 
 The order of the schemes does not change, and neither do the conclusions below.
 
+**Update, 2026-12-30.** #12845 merged (`b02c5f5f`), so the right-hand column is now `master`'s rule. Its leanSPHINCS rows are for the
+5,646-byte signature. With today's 6,772 bytes the transfer costs 352,744, more than LMS H10/W2 again
+([feedback-brief.md](feedback-brief.md) §3).
+
 ## 2. The rule
 
 ```

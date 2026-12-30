@@ -568,6 +568,10 @@ with 40-byte roots. The fields covered are the same. The assumption becomes SHAK
 resistance instead of SHA-256's. `frame/txid.py` reproduces all 90 fields of its vectors [TEST]; no account has been
 built on it.
 
+*Update, 2026-12-30.* #12845 merged as `b02c5f5f`. The signature hash formula above stands, with each proof's length after its claim in
+the frame's `data`. The transaction hash changed: it is `sig_hash[:32]`, so it does not cover the proofs' bytes. Every frame
+target is explicit, so there is no empty target to tell apart from `tx.sender` [SPEC].
+
 **`Commit_B`: strategy B, the digest of `frame/STRATEGY_B.md` v1.** It covers:
 
 - `TAG`, chain id, sender, nonce;
