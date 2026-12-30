@@ -1,0 +1,30 @@
+{
+ "checked": "2026-12-30",
+ "repository_baseline": "d4b41ca3477f5994f2c6c077a2ae0d63639c18fe",
+ "ERCs_master": "410b306a015b75f6c216c74f570deb9939e4606f",
+ "EIPs_master": "83972a74232a06cd00a8ecbcfdb21bdb07aa33c8",
+ "specifications": {
+  "ERC-8001": {"status": "Final", "commit": "110d5c24b0ce6ee0043f2aeb1d4f575c7673d298"},
+  "ERC-8107": {"status": "Last Call until 2027-01-12", "commit": "3d1c101b92c60df24a73a59552fa579009231603"},
+  "ERC-1271": {"status": "Final", "commit": "8dd085d159cb123f545c272c0d871a5339550e79"},
+  "EIP-712": {"status": "Final", "commit": "0b06de5e1203b35f1338d9e61d1ccc6965face91"},
+  "EIP-8141": {"status": "Draft", "commit": "b02c5f5f8915879a3fad6748505c53c9709d3742"},
+  "ERC-8448": {"status": "Draft", "commit": "9a3cc02e5f16175a6e30d1c80a70a97a4ce841db"},
+  "ERC-8580": {"status": "Draft, open pull request", "commit": "fff889cf2d20e4eb61c61df6dfb973195895f07f"},
+  "ERC-8547": {"status": "Draft, open pull request", "commit": "02849e641ad3c61ec4f8515620311ddc89bf21ad"}
+ },
+ "pull_requests": {
+  "ethereum/ERCs#2413": {"state": "open", "head": "fff889cf2d20e4eb61c61df6dfb973195895f07f", "adds": "ERC-8580"},
+  "ethereum/ERCs#2258": {"state": "open", "head": "0b1b0541615ed4b5387bb12343f04576329ad293", "changes": "ERC-8001 errata"},
+  "ethereum/ERCs#2099": {"state": "merged", "head": "470de711b072f93ef0135f17b2a03bf2d69a70ba", "changes": "ERC-8107 to Last Call"},
+  "ethereum/ERCs#2356": {"state": "merged", "head": "189dd36ad0da9add0066d21af9dabf5a3b71f6e9", "changes": "ERC-8448"},
+  "ethereum/ERCs#2319": {"state": "open", "head": "02849e641ad3c61ec4f8515620311ddc89bf21ad", "adds": "ERC-8547"},
+  "ethereum/EIPs#12845": {"state": "merged", "head": "751a03daa0c02edca3fdf9963ba6830a03eb56d7", "changes": "EIP-8141 hashes"},
+  "ethereum/EIPs#13025": {"state": "open", "head": "d41c0de82a5f133ca75c02b11775f55df8705734", "changes": "EIP-8141 default account"},
+  "KBryan/post-quantum-agent-authority#245": {"state": "merged", "commit": "d4b41ca3477f5994f2c6c077a2ae0d63639c18fe"},
+  "KBryan/post-quantum-agent-authority#241": {"state": "merged", "commit": "68f37ee1e021ce6e2da9e43290ce76e715b5949a"},
+  "KBryan/post-quantum-agent-authority#235": {"state": "merged", "commit": "875cd76b15d4d1b19b293590ddbdc4380587340b"},
+  "KBryan/post-quantum-agent-authority#231": {"state": "merged", "commit": "f4c38b9ed41b5d1660e1a838b93401541b476545"}
+ },
+ "execution_client": "go-ethereum 137e737c1d3b6083061ea351ffdc3e70f5c1b934 (hegota-devnet-1) with frame/geth/erc8580-upgrade/geth-137e737c.patch"
+}
