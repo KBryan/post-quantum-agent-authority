@@ -100,7 +100,13 @@ Osaka pricing (step 4). Under `--hardfork amsterdam` anvil gives exactly the Sep
    Contract addresses, transaction hashes and the deployer's address are public on chain.
    Nothing else in these files is secret, but read them before committing.
 
-## Sepolia deployment (2026-12-06)
+## Sepolia redeployment (2026-12-29)
+
+The current account is at [`0xD84Ed9ffE4116808706075fd7b781471EB2176A9`](https://sepolia.etherscan.io/address/0xD84Ed9ffE4116808706075fd7b781471EB2176A9), with the
+`CALL_OVERHEAD` fix of 2026-12-27. Its source is verified on Sourcify, and the smoke test passed. The record is in
+[`results/2026-12-29-sepolia-de21100/`](../../results/2026-12-29-sepolia-de21100/README.md).
+
+## Sepolia deployment (2026-12-06), replaced
 
 The account is at [`0x08a28FDF1308B7510708F1DA8Ad1bC5FdBa997CF`](https://sepolia.etherscan.io/address/0x08a28FDF1308B7510708F1DA8Ad1bC5FdBa997CF).
 Its source is verified on Etherscan and Sourcify, and the smoke test passed. The record is in

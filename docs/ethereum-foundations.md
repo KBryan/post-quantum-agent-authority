@@ -11,7 +11,7 @@ Shanghai version `efc5f9a` (2025-02-04). It is not our own [`paper.md`](paper.md
 2. Three of its axioms are the ones PQAA works on: the sender is found by ECDSA recovery, a sender has no code, and
    validity is decided before execution. EIP-8141 replaces all three.
 3. **Amsterdam reaches mainnet on 2027-01-26 and broke a gas assumption in `PQAuthorityAccount`** (§4). In one case a
-   relayer could burn a signed leaf. This is fixed here, but not in the account deployed on Sepolia, which already runs Amsterdam.
+   relayer could burn a signed leaf. This is fixed here, and in the account redeployed on Sepolia on 2026-12-29.
 
 Evidence labels are those of [`assurance-ledger.md`](assurance-ledger.md). "YP" is the Yellow Paper; numbers in
 parentheses are its equations.
@@ -163,7 +163,7 @@ target sensitive to a shortfall of about 3,000 gas. If the target simply runs ou
 still reverts and nothing is lost. Calls without value are not affected.
 
 **Fix.** `CALL_OVERHEAD` is now 20,000 (17,600 plus a margin), with a test of the burn itself. Every contract test
-passes under both forks [TEST]. The Sepolia account has no upgrade path and keeps 14,500. Any fixed
+passes under both forks [TEST]. The Sepolia account of 2026-12-06 has no upgrade path and keeps 14,500; a fixed one replaced it on 2026-12-29. Any fixed
 constant can be overtaken again, so it must be checked at every fork that reprices calls
 (assumption A-GAS, [threat-model.md](threat-model.md) §3). The table and runs in this section
 describe the code before the fix.
@@ -195,7 +195,7 @@ nothing was run on Sepolia or in EELS for this note.
 
 ## 5. What to do next
 
-1. **Redeploy the Sepolia account** if it is still to be used for calls with value.
+1. ~~Redeploy the Sepolia account.~~ Done on 2026-12-29: `results/2026-12-29-sepolia-de21100/`.
 2. ~~Re-measure the v0.1 gas figures under Amsterdam.~~ Done on 2026-12-27: `bench/README.md` §2 and §3. Verification costs the
    same; an H10/W4 `execute` costs 259,282 gas, or 357,202 when it opens a new bitmap word; deployment costs 24.7 Mgas.
 
