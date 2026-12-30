@@ -1,0 +1,19 @@
+# Test-only contracts of this study. CI does not build them; ../run.sh does.
+[profile.default]
+src = "src"
+test = "test"
+out = "out"
+cache_path = "cache"
+libs = ["../../../contracts/lib"]
+allow_paths = ["../../../contracts"]
+solc_version = "0.8.30"
+evm_version = "osaka"
+optimizer = true
+via_ir = true
+fs_permissions = [{ access = "write", path = "../results" }]
+remappings = [
+  "forge-std/=../../../contracts/lib/forge-std/src/",
+  "@openzeppelin/contracts/=../../../contracts/lib/openzeppelin-contracts/contracts/",
+  "external/=../../../contracts/external/",
+  "utils/=../../../contracts/test/utils/",
+]
