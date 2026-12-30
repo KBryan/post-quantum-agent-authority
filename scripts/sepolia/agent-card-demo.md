@@ -57,3 +57,25 @@ The record says how many blocks and seconds the freeze took. The watcher reads t
 the script funds with 0.02 ETH, or more if gas is expensive; what is left stays in the run's `keys` folder. The run uses 4 leaves of the master key.
 
 Here the agent and the owner are the same user, so the approver runs with `--allow-same-user`. This demo does not show their separation.
+
+## A card that stays open
+
+`live` prepares a card for daily use with worthless tokens: it stays open for 30 days, watched by [the services](../../docs/agent-card-service.md) on your Mac.
+**Status, 2026-12-30:** one card was opened on Sepolia, with a separate user for the agent on a Mac. Its services and payments are not tried there yet; they
+were rehearsed on a local fork of Sepolia, with one user in both roles.
+
+```sh
+sudo sysadminctl -addUser cardagent -fullName "Card agent" -password -      # once
+scripts/sepolia/agent-card-demo.sh pqaa-sepolia-2 live cardagent
+```
+
+It asks for the keystore's password, and `sudo` asks for your login password. It then
+1. lets `cardagent` make its own key and gas wallet in its home, so that you never hold them;
+2. deploys the token and the card, and grants `pay` to that key and `freeze` to another;
+3. signs the freeze, gives the watcher and the agent 0.02 ETH each, or more if gas is expensive, and fills your directory `~/pqaa-sepolia/card-live-<time>/owner`;
+4. funds the card with 200, and prints the commands to start the services, check the agent's user, and pay.
+
+To see the watcher act, let the agent pay with `--without-asking`. The freeze is final, so do it last.
+
+To take the rest back: `scripts/sepolia/agent-card-demo.sh pqaa-sepolia-2 close ~/pqaa-sepolia/card-live-<time>`, then `card_service.py uninstall`.
+`live` uses 3 leaves of the master key and `close` uses 1.
