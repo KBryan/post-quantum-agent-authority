@@ -95,10 +95,13 @@ jobs:
         working-directory: contracts
         env:
           PQAA_FFI: "true"
-      # The agent card watcher against a local anvil chain, with real keys.
+      # The agent card's watcher and approval step, with a local anvil chain and real keys.
       - run: forge build
         working-directory: contracts
       - run: python3 scripts/tests/test_card_watcher.py
+      - run: python3 scripts/tests/test_card_approver.py
+        env:
+          CARD_SUDO: "true"
 
   research:
     name: Research (Chaum crate, simulation tests)
