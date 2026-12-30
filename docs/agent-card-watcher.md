@@ -26,7 +26,7 @@ It freezes the card if
 read counts as missing.
 
 **Who writes the ledger decides what is caught.** If the agent writes it, the watcher catches a thief who has the key, but not an agent that was
-tricked: that agent records its bad payments too. To catch both, the ledger must come from whatever approves the orders, out of the agent's reach.
+tricked: that agent records its bad payments too. To catch both, let [the approval step](agent-card-approver.md) write it, out of the agent's reach.
 
 ## Run it
 
