@@ -1,0 +1,101 @@
+verum 0.1
+// The agent spending card of specs/agent-spending-card.md.
+// `account` pays listed payees in one token, inside limits that nothing can change.
+
+protocol main {
+  setOptions({ connectors: [ETH] })
+  participant Deployer {
+    account: Address
+    token: Token
+    payees: Array(Address, 16)    // repeat one to fill the list
+    maxPerPayment: UInt
+    maxPerPeriod: UInt
+    period: UInt                  // seconds
+    maxTotal: UInt
+    expiry: UInt                  // a timestamp, in seconds
+  }
+  api Card by rule {
+    pay: (Address, UInt, Bytes(32)) -> ()
+    freeze: () -> ()
+    close: () -> ()
+  }
+  events Log { paid(Address, UInt, Bytes(32)), frozen(), closed(UInt) }
+
+  at Deployer {
+    let (account, token, payees, maxPerPayment, maxPerPeriod, period, maxTotal, expiry) =
+      reveal((interact.account, interact.token, interact.payees, interact.maxPerPayment,
+        interact.maxPerPeriod, interact.period, interact.maxTotal, interact.expiry))
+  }
+  Deployer publishes (account, token, payees, maxPerPayment, maxPerPeriod, period, maxTotal, expiry)
+    checking {
+      check(maxPerPayment > 0 and maxPerPayment <= maxPerPeriod, "a payment fits in a period")
+      check(maxPerPeriod <= maxTotal and maxTotal < UInt.max, "a period fits in the total")
+      check(period > 0, "a period has a length")
+    } {
+    let start = thisConsensusSecs()
+    enforce(start < expiry, "not expired yet")
+    let listed = Map.new(Bool)
+    let used = Map.new(Digest, Bool)
+    Array.forEach(payees, fn(p) { listed[p] = true })
+
+    // `held` is what the contract knows it has, `last` the period of the last payment,
+    // `inPeriod` what that period has paid, `total` what the card has paid.
+    reduce (held = 0, last = 0, inPeriod = 0, total = 0, frozen = false)
+      invariant balance() == 0 and balance(token) == held, "the card is the balance"
+      invariant inPeriod <= maxPerPeriod, "no period pays more than its limit"
+      invariant total <= maxTotal, "the card never pays more than its total"
+      invariant inPeriod <= total, "a period is part of the total"
+      while true {
+        on api Card.pay(payee, amount, ref)
+          allowing this == account
+          checking {
+            check(not frozen, "frozen")
+            check(isSome(listed[payee]), "not a listed payee")
+            check(amount > 0 and amount <= maxPerPayment, "over the limit for a payment")
+            check(isNone(used[digest(payee, ref)]), "already paid")
+          }
+          paying [0, [0, token]]
+          as k {
+          let now = thisConsensusSecs()
+          enforce(now >= start and now < expiry, "expired")
+          let current = (now - start) / period
+          let before = if current == last { inPeriod } else { 0 }
+          enforce(amount <= maxPerPeriod - before, "over the limit for this period")
+          enforce(amount <= maxTotal - total, "over the limit for the card")
+          let extra = getUntrackedFunds(token)
+          enforce(extra <= UInt.max - held, "a real token's supply fits")
+          let have = held + extra
+          enforce(amount <= have, "not enough on the card")
+          assert(isSome(listed[payee]) and not frozen, "only a listed payee, and only before a freeze")
+          assert(now < expiry, "only before the card expires")
+          assert(amount > 0 and maxPerPayment >= amount, "within the limit for a payment")
+          assert(isNone(used[digest(payee, ref)]), "an invoice is paid once")
+          used[digest(payee, ref)] = true
+          transfer [0, [amount, token]] to payee
+          Log.paid(payee, amount, ref)
+          k(())
+          next (have - amount, current, before + amount, total + amount, false)
+        }
+        on api Card.freeze()
+          allowing this == account
+          paying [0, [0, token]]
+          as k {
+          Log.frozen()
+          k(())
+          next (held, last, inPeriod, total, true)
+        }
+        on api Card.close()
+          allowing this == account
+          paying [0, [0, token]]
+          as k {
+          let extra = getUntrackedFunds(token)
+          enforce(extra <= UInt.max - held, "a real token's supply fits")
+          let have = held + extra
+          transfer [0, [have, token]] to account
+          Log.closed(have)
+          k(())
+          next (0, last, inPeriod, total, true)
+        }
+      }
+  }
+}
