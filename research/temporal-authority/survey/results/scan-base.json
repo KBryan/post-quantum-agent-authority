@@ -1,0 +1,9 @@
+{
+ "chain": "base",
+ "fromBlock": 33600339,
+ "toBlock": 77275122,
+ "span": 10000,
+ "requests": 4368,
+ "failed": [],
+ "contracts": {}
+}
