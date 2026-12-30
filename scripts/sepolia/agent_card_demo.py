@@ -229,7 +229,7 @@ def main():
     act("owner funds the card with 200", owner, TOKEN, cast("calldata", "transfer(address,uint256)", CARD, 200 * ONE))
 
     say("Normal use")
-    first = act("agent pays the shop 4", agent, CARD, pay(shop, 4 * ONE, "inv-1"))
+    first = act("agent pays the shop 2", agent, CARD, pay(shop, 2 * ONE, "inv-1"))
 
     say("A thief has the agent's key")
     act("pays itself", agent, CARD, pay(thief, 5 * ONE, "x-1"), "NotPayee()")
@@ -240,13 +240,12 @@ def main():
     blocked("replays the first payment", first, "NonceUsed()")
 
     say("The agent goes rogue")
-    act("pays the first invoice again", agent, CARD, pay(shop, 4 * ONE, "inv-1"), "AlreadyPaid()")
-    for i in range(9):
-        act(f"drains 5, payment {i + 1} of 9", agent, CARD, pay(shop, 5 * ONE, f"d-{i}"))
-    act("drains 5 more", agent, CARD, pay(shop, 5 * ONE, "d-9"), "PeriodLimit()")
+    act("pays the first invoice again", agent, CARD, pay(shop, 2 * ONE, "inv-1"), "AlreadyPaid()")
+    act("drains 5", agent, CARD, pay(shop, 5 * ONE, "d-0"))
+    act("drains 5 more", agent, CARD, pay(shop, 5 * ONE, "d-1"), "PeriodLimit()")
 
     say("The freeze key stops it")
-    last = pay(shop, ONE, "d-10")
+    last = pay(shop, ONE, "d-2")
     if reason(last) is not None:
         die("the last payment must be possible before the freeze, or its refusal shows nothing")
     act("freeze", freezer, CARD, selector(FREEZE))
@@ -256,10 +255,10 @@ def main():
     act("owner closes the card", owner, CARD, selector(CLOSE))
 
     end = dict(shop=balance(shop), thief=balance(thief), card=balance(CARD), account=balance(ACCOUNT) - start)
-    if end != dict(shop=49 * ONE, thief=0, card=0, account=-49 * ONE):
+    if end != dict(shop=7 * ONE, thief=0, card=0, account=-7 * ONE):
         die(f"unexpected balances: {end}")
     total = sum(s.get("gasUsed", 0) for s in steps)
-    say(f"Done: the shop got 49 of 200, the thief 0, the owner has the rest. {total:,} gas.")
+    say(f"Done: the shop got 7 of 200, the thief 0, the owner has the rest. {total:,} gas.")
     print(json.dumps(dict(chainId=CHAIN, account=ACCOUNT, card=CARD, token=TOKEN, masterKeyId=owner.id, agentKeyId=agent.id,
                           freezeKeyId=freezer.id, steps=steps, tokenUnits=end, totalGasUsed=total), indent=1))
 
