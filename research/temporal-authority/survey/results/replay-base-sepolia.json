@@ -1,0 +1,266 @@
+[
+ {
+  "contract": "0xcdad440c648bad540470b999d12c927e5b493048",
+  "tx": "0x441b9f3c46b0f4c24a01e2ce80166ee1559934f201b2cbf360490bb3f26e20b0",
+  "unchanged": "executes",
+  "acceptors": []
+ },
+ {
+  "contract": "0x425a9575f8046c6ecc1bf0c286c881f07c65a020",
+  "tx": "0xa517242f6eaf20f57265f2b3893cdf130995acc44180608b03877457ba8cd298",
+  "unchanged": "executes",
+  "acceptors": [
+   {
+    "acceptor": "0x3c336360393cda5ec87eaae0075027345cc4b8a6",
+    "hadCode": true,
+    "refuses": "executes",
+    "approves": "executes"
+   }
+  ]
+ },
+ {
+  "contract": "0xcee34a38345bae124ad01a19caa4a7646bad565c",
+  "tx": "0xfd656f81e63d972330b06458d19b7a247526e7eb0a5be2ba23dab64d8d8f7569",
+  "unchanged": "executes",
+  "acceptors": [
+   {
+    "acceptor": "0x1ac70a717d63368b78f47b38266a8b22a419ce38",
+    "hadCode": true,
+    "refuses": "executes",
+    "approves": "executes"
+   }
+  ]
+ },
+ {
+  "contract": "0xcee34a38345bae124ad01a19caa4a7646bad565c",
+  "tx": "0xf1f021f417f360465396b5e1871b7bbf7be7859157a8d2f6f565431e6d239729",
+  "unchanged": "executes",
+  "acceptors": [
+   {
+    "acceptor": "0x1ac70a717d63368b78f47b38266a8b22a419ce38",
+    "hadCode": true,
+    "refuses": "executes",
+    "approves": "executes"
+   }
+  ]
+ },
+ {
+  "contract": "0xcee34a38345bae124ad01a19caa4a7646bad565c",
+  "tx": "0xf5496f4bf93516010c337540dd68079625a1384b90780c41341c72734f4efbd9",
+  "unchanged": "executes",
+  "acceptors": [
+   {
+    "acceptor": "0x1ac70a717d63368b78f47b38266a8b22a419ce38",
+    "hadCode": true,
+    "refuses": "executes",
+    "approves": "executes"
+   }
+  ]
+ },
+ {
+  "contract": "0xcee34a38345bae124ad01a19caa4a7646bad565c",
+  "tx": "0x41996fc4fa0bed6a20fa0d52ef35670bab4d038ed0627bdf0849487b38be216e",
+  "unchanged": "executes",
+  "acceptors": [
+   {
+    "acceptor": "0x1ac70a717d63368b78f47b38266a8b22a419ce38",
+    "hadCode": true,
+    "refuses": "executes",
+    "approves": "executes"
+   }
+  ]
+ },
+ {
+  "contract": "0xcee34a38345bae124ad01a19caa4a7646bad565c",
+  "tx": "0x9fdbfbf8289730d7805071901a0119cafff547018db0be8ca989363c4c93170e",
+  "unchanged": "executes",
+  "acceptors": [
+   {
+    "acceptor": "0x1ac70a717d63368b78f47b38266a8b22a419ce38",
+    "hadCode": true,
+    "refuses": "executes",
+    "approves": "executes"
+   }
+  ]
+ },
+ {
+  "contract": "0xcee34a38345bae124ad01a19caa4a7646bad565c",
+  "tx": "0x027740d0d9a21a5d5ff98c2bedccd8b6719ee751c40ea7bc3aa21933f545f63d",
+  "unchanged": "executes",
+  "acceptors": [
+   {
+    "acceptor": "0x1ac70a717d63368b78f47b38266a8b22a419ce38",
+    "hadCode": true,
+    "refuses": "executes",
+    "approves": "executes"
+   }
+  ]
+ },
+ {
+  "contract": "0x5d810a8b230bb536b94c377f65212f9ad87a6796",
+  "tx": "0xa28cdd30133f75259234619d02dcec7c4ba64de8b062dc038329d33f67b2ff67",
+  "unchanged": "executes",
+  "acceptors": [
+   {
+    "acceptor": "0x0aa7db1b608a1223fd06c2c5e5b6d7a1c86d9d6c",
+    "hadCode": true,
+    "refuses": "executes",
+    "approves": "executes"
+   }
+  ]
+ },
+ {
+  "contract": "0x5d810a8b230bb536b94c377f65212f9ad87a6796",
+  "tx": "0xa2dbb00dffb15eee78d8f8ef5a0fdfaa605d661ee1b0338f1eec7618695d28ad",
+  "unchanged": "executes",
+  "acceptors": [
+   {
+    "acceptor": "0x0aa7db1b608a1223fd06c2c5e5b6d7a1c86d9d6c",
+    "hadCode": true,
+    "refuses": "executes",
+    "approves": "executes"
+   }
+  ]
+ },
+ {
+  "contract": "0x6cde2bce52faa9b79063b10d7955da65747ea6e3",
+  "tx": "0x7686dcbbe1591418701b7668c15fc03c6d37a0d5cfe73c3b22585b31e9c4e8c0",
+  "unchanged": "executes",
+  "acceptors": [
+   {
+    "acceptor": "0xef34b50213baba9a770c9e2719560d5336ebc9f3",
+    "hadCode": true,
+    "refuses": "executes",
+    "approves": "executes"
+   }
+  ]
+ },
+ {
+  "contract": "0xc5e3f06abc4fd34cc39d42b62064aa159cb4e8b5",
+  "tx": "0x89b5a834004961b99ba114d4b4a9780536f3d2b4977fc74385d0073f2d272a78",
+  "unchanged": "executes",
+  "acceptors": [
+   {
+    "acceptor": "0x68781787951ca70f2d2b2b63da6da4c76d427483",
+    "hadCode": true,
+    "refuses": "executes",
+    "approves": "executes"
+   }
+  ]
+ },
+ {
+  "contract": "0xc5e3f06abc4fd34cc39d42b62064aa159cb4e8b5",
+  "tx": "0xb94ad43563cd10355434eaefb131b8b1b26507900a929448138229c6b41da0e7",
+  "unchanged": "executes",
+  "acceptors": [
+   {
+    "acceptor": "0x68781787951ca70f2d2b2b63da6da4c76d427483",
+    "hadCode": true,
+    "refuses": "executes",
+    "approves": "executes"
+   }
+  ]
+ },
+ {
+  "contract": "0xc5e3f06abc4fd34cc39d42b62064aa159cb4e8b5",
+  "tx": "0xad1c27003cbd673d80a77da0c7fcf45a37bb6d3a072f1bdcd7e455d495bb17ff",
+  "unchanged": "executes",
+  "acceptors": [
+   {
+    "acceptor": "0x68781787951ca70f2d2b2b63da6da4c76d427483",
+    "hadCode": true,
+    "refuses": "executes",
+    "approves": "executes"
+   }
+  ]
+ },
+ {
+  "contract": "0xc5e3f06abc4fd34cc39d42b62064aa159cb4e8b5",
+  "tx": "0x0b4d397e29233d94666215373f9c5650f880ec41dcff3f4482dfd9477ec8b032",
+  "unchanged": "executes",
+  "acceptors": [
+   {
+    "acceptor": "0x68781787951ca70f2d2b2b63da6da4c76d427483",
+    "hadCode": true,
+    "refuses": "executes",
+    "approves": "executes"
+   }
+  ]
+ },
+ {
+  "contract": "0xc5e3f06abc4fd34cc39d42b62064aa159cb4e8b5",
+  "tx": "0x738676e4d430befe42b856d6f86bb247d88374a7e13175ee9e3ca273ba1c2a3c",
+  "unchanged": "executes",
+  "acceptors": [
+   {
+    "acceptor": "0x68781787951ca70f2d2b2b63da6da4c76d427483",
+    "hadCode": true,
+    "refuses": "executes",
+    "approves": "executes"
+   }
+  ]
+ },
+ {
+  "contract": "0xc5e3f06abc4fd34cc39d42b62064aa159cb4e8b5",
+  "tx": "0xd8a604215358a509c5d61d1359a5d696d0de6c85a225ed04ed9830917e5ed406",
+  "unchanged": "executes",
+  "acceptors": [
+   {
+    "acceptor": "0x68781787951ca70f2d2b2b63da6da4c76d427483",
+    "hadCode": true,
+    "refuses": "executes",
+    "approves": "executes"
+   }
+  ]
+ },
+ {
+  "contract": "0xd2a9c0232d2f720cf28f27a714e0c643ca0586bf",
+  "tx": "0x5eac300b7cd0ee2969dc2955b428a9d3b8f1f490113231277acd36b406352d2c",
+  "unchanged": "executes",
+  "acceptors": [
+   {
+    "acceptor": "0x865aa4dec65ff12d29c5b24b16fa95994ae1e46a",
+    "hadCode": false,
+    "refuses": "executes",
+    "approves": "executes"
+   },
+   {
+    "acceptor": "0x94dee014e63227e7426ab01bb6f5c37b6547cf00",
+    "hadCode": false,
+    "refuses": "executes",
+    "approves": "executes"
+   },
+   {
+    "acceptor": "0xd984d30b29793efef8acf09a42c11d84445f7b43",
+    "hadCode": false,
+    "refuses": "executes",
+    "approves": "executes"
+   }
+  ]
+ },
+ {
+  "contract": "0xb3ed4f8f432cbd3d34590c6f38f807f6627f8eac",
+  "tx": "0x41cc7fba5feffb0cfeae0fe52120b325b889c19a415bfd0ec1b159eb6865af5d",
+  "unchanged": "executes",
+  "acceptors": [
+   {
+    "acceptor": "0x6766a3450922778904552c4ed153fba4405d455c",
+    "hadCode": false,
+    "refuses": "execution reverted: Acceptance signature no longer valid",
+    "approves": "executes"
+   },
+   {
+    "acceptor": "0xc36edfc485665cfe2d8fd63f790a9d384603fa63",
+    "hadCode": false,
+    "refuses": "execution reverted: Acceptance signature no longer valid",
+    "approves": "executes"
+   },
+   {
+    "acceptor": "0xcaab29f68109160322c545ddd878597708d699a3",
+    "hadCode": false,
+    "refuses": "execution reverted: Acceptance signature no longer valid",
+    "approves": "executes"
+   }
+  ]
+ }
+]

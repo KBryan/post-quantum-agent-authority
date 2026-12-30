@@ -19,8 +19,8 @@ trusts a counter in a test wallet. Epochs for ERC-8580 were read from the store 
 
 **ENS is a stand-in** in the trust tests. Registration continuity was studied from the text and earlier work, not run.
 
-**Not tested:** an EIP-8141 default account as a participant; more than two participants on chain; an application whose execution fails; any deployed coordinator. We have not surveyed
-whether deployed coordinators or their users expect a check at execution.
+**Not tested:** an EIP-8141 default account as a participant; more than two participants on chain; an application whose execution fails; any deployed coordinator. A later
+[survey](survey/README.md) replays executions of deployed coordinators; what their users expect is still not known.
 
 **Same author.** The specifications ERC-8001 and ERC-8107, the ERC-8547 profile, the prototype and this study come from the same author. Independent review is outstanding.
 

@@ -1,0 +1,9 @@
+{
+ "chain": "ethereum",
+ "fromBlock": 23041961,
+ "toBlock": 26744086,
+ "span": 1500,
+ "requests": 2469,
+ "failed": [],
+ "contracts": {}
+}

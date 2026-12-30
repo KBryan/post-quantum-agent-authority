@@ -97,6 +97,7 @@ In [limitations.md](limitations.md). The main ones: no zero-knowledge proof, one
 ## 12. Future work
 
 First, a survey: do deployed ERC-8001 coordinators and their users expect a check at execution, and do any refuse a Ready intent? Everything about clarifying the standard depends on it.
+A first pass is in [survey/](survey/README.md) (30 December 2026): some refuse, one checks signatures again, and what users expect is still open.
 Then: rerun when ERC-8580 has a reference verifier and its authors have answered on ERC-1271; a second client; an EIP-8141 default account as a participant once EIPs#13025 is settled.
 
 ## 13. Reproduction
