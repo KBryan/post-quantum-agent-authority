@@ -64,7 +64,7 @@ unknown payment (6 runs).
 
 ## Limits
 
-- It must be running, and nothing here restarts it: run it under a service manager. [The mails](agent-card-notify.md) tell the owner when it falls silent.
+- It must be running. [The Mac setup](agent-card-service.md) starts it again when it stops. [The mails](agent-card-notify.md) tell the owner when it falls silent.
 - It cannot act if every endpoint fails or lies, or if the network leaves the freeze out.
 - Local chains include transactions at once. How long a freeze waits on a busy public network is not measured.
 - It works with `AgentCard.sol`, not the Verum version, whose functions have other names.
