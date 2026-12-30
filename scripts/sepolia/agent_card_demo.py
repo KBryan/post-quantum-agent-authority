@@ -97,9 +97,11 @@ class Key:
         p = json.loads(run([BIN, "pubkey", "--dir", directory]).stdout)
         self.id, self.public = p["keyId"], p["publicKey"]
 
-    def sign(self, op, fields):
-        """Reserve the next leaf, sign the request with it, and return (leaf, auth tuple)."""
+    def sign(self, op, fields, before=None):
+        """Reserve the next leaf, sign the request with it, and return (leaf, auth tuple). `before(leaf)` runs before signing."""
         leaf = json.loads(run([BIN, "reserve", "--dir", self.dir]).stdout)["leaf"]
+        if before:
+            before(leaf)
         args = [x for k, v in fields.items() for x in ("--" + k, v)]
         digest = json.loads(run([BIN, "digest", op, "--chain-id", CHAIN, "--account", ACCOUNT, "--grant-id", self.grant,
                                  "--nonce", leaf, *args]).stdout)["digest"]
@@ -126,10 +128,11 @@ def record(what, r, **more):
     say(f"  {what}: {more.get('result', 'done')}, {gas:,} gas, {r['transactionHash']}")
 
 
-def execute(key, target, data):
+def execute(key, target, data, before=None):
     """The signed execute request, ready to send or to try."""
     d = deadline()
-    leaf, auth = key.sign("execute", {"target": target, "value": 0, "data": data, "call-gas": CALL_GAS, "deadline": d})
+    leaf, auth = key.sign("execute", {"target": target, "value": 0, "data": data, "call-gas": CALL_GAS, "deadline": d},
+                          before)
     return f"({key.grant},{leaf},{target},0,{data},{CALL_GAS},{d})", auth
 
 
@@ -139,7 +142,7 @@ def reason(data):
     return None if p.returncode == 0 else p.stdout + p.stderr
 
 
-def act(what, key, target, data, refused=None):
+def act(what, key, target, data, refused=None, before=None):
     """Send a signed call. `refused` names the card's error if the call must fail."""
     if target == CARD:
         why = reason(data)
@@ -147,7 +150,7 @@ def act(what, key, target, data, refused=None):
             die(f"{what}: the card would refuse it: {why.strip()[:300]}")
         if refused is not None and (why is None or selector(refused)[2:] not in why):
             die(f"{what}: expected {refused}, got {why}")
-    req = execute(key, target, data)
+    req = execute(key, target, data, before)
     r = send(EXECUTE, *req)
     events = [x for x in r["logs"] if x["address"].lower() == ACCOUNT.lower() and x["topics"][0] == EXECUTED]
     if len(events) != 1:
@@ -188,7 +191,8 @@ def new_key(name, lms):
     return Key(d)
 
 
-def main():
+def check():
+    """Everything that can be wrong is checked before the first leaf is used. Returns the owner's key and the account's balance."""
     if CHAIN != SEPOLIA and not (true("PQAA_REHEARSAL") and CHAIN == ANVIL):
         die(f"chain {CHAIN} is not Sepolia")
     if ROOT in DEMO.resolve().parents:
@@ -196,7 +200,6 @@ def main():
     if DEMO.exists() and any(DEMO.iterdir()):
         die("PQAA_DEMO_DIR is not empty: use a new one for each run")
 
-    # Everything that can be wrong is checked before the first leaf is used.
     owner = Key(env("PQAA_KEY_DIR"))
     if cast("call", ACCOUNT, "masterKeyId()(bytes32)") != owner.id:
         die("PQAA_KEY_DIR is not the account's master key")
@@ -215,7 +218,11 @@ def main():
         die(f"{who} may need up to {cost / 1e18:.4f} ETH for gas")
 
     tx_nonce.append(int(cast("nonce", who, "--block", "pending")))
+    return owner, start
 
+
+def main():
+    owner, start = check()
     shop, thief = payee("shop"), payee("thief")
     if any(balance(a) for a in (shop, thief)):
         die("a demo address already holds this token")
@@ -271,7 +278,8 @@ def payee(name):
     return "0x" + keccak("0x" + b"pqaa.demo.".hex() + name.encode().hex())[-40:]
 
 
-if __name__ == "__main__":
+def init():
+    global BIN, ACCOUNT, CARD, TOKEN, DEMO, CHAIN, SENDER, EXECUTED, GRANTED, steps, tx_nonce
     env("ETH_RPC_URL")
     BIN = os.environ.get("PQAA_BIN") or str(ROOT / "rust/target/release/pqaa")
     ACCOUNT, CARD, TOKEN = env("PQAA_ACCOUNT"), env("PQAA_CARD"), env("PQAA_TOKEN")
@@ -286,4 +294,8 @@ if __name__ == "__main__":
     EXECUTED = keccak("0x" + b"Executed(uint256,address,uint256,bool)".hex())
     GRANTED = keccak("0x" + b"GrantCreated(uint256,uint256,bytes32,bytes32)".hex())
     steps, tx_nonce = [], []
+
+
+if __name__ == "__main__":
+    init()
     main()

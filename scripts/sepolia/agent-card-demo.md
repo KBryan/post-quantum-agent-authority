@@ -40,3 +40,20 @@ If it stops half way, run it again: it deploys a new token and card, because the
 The agent's and the freeze key have their witness on the same disk, which is acceptable only for a demo.
 
 Then record the run under `results/`, as in step 7 of `README.md`.
+
+## The guard demo
+
+`scripts/sepolia/agent-card-demo.sh pqaa-sepolia-2 guard` runs the card with its [approver](../../docs/agent-card-approver.md) and
+[watcher](../../docs/agent-card-watcher.md). **Status, 2026-12-30:** run on Sepolia, every step as expected ([record](../../results/2026-12-30-sepolia-agent-card-guard-e3d6f5a/README.md)).
+
+| Part | What happens | Expected |
+|---|---|---|
+| Normal use | The agent asks to pay 1, and the rules approve it. It asks to pay 3, and the owner approves it | both paid; the watcher does nothing |
+| Tricked agent | It asks to pay 2, gets no approval, and pays anyway | the watcher freezes the card by itself |
+| After | The agent asks to pay 1, is approved, and pays | the card refuses: frozen |
+| Close | The owner closes the card | 194 come back |
+
+The record says how many blocks and seconds the freeze took. The watcher reads two endpoints: `ETH_RPC_URL` and `GUARD_RPC2`. It pays from a new wallet that
+the script funds with 0.02 ETH, or more if gas is expensive; what is left stays in the run's `keys` folder. The run uses 4 leaves of the master key.
+
+Here the agent and the owner are the same user, so the approver runs with `--allow-same-user`. This demo does not show their separation.
