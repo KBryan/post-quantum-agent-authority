@@ -31,7 +31,8 @@ The table has eight rows. UberProtocol uses the types of ERC-8001 but not its li
 Its acceptance is authorised in the state that executes, which avoids the question. It uses ECDSA only.
 
 The source of Autonomous Acres is not public, so readers cannot check that row. Its two coordinators are deployed on Sepolia, at
-`0xf6c8fb37D547778438250D4834f83652E1f2d79B` and `0xEf6912FE0e38ec4B9C6076C7F06ED4535368811A`. Neither has emitted an ERC-8001 event, so their check of identity and trust has not been used on chain.
+`0xf6c8fb37D547778438250D4834f83652E1f2d79B` and `0xEf6912FE0e38ec4B9C6076C7F06ED4535368811A`. Neither has emitted an ERC-8001 event. An
+earlier deployment of V1 has 10 executions (below). No refusal for a lost name was looked for on chain.
 
 ### An epoch in practice
 
@@ -53,8 +54,8 @@ count as a change. This is model D applied to identity, and the only example of 
 | Autonomous Acres | a participant lost its name, or was denied, after accepting | stays `Ready` |
 | ERC-8448 order amendments | too little gas (`InsufficientExecutionGas`) | stays `Ready` |
 
-The last is a refusal of the call, not of the intent: another caller can execute it at once. It is not counted among the four. So the permissive reading of the revert list of `executeCoordination` is
-already common practice, and [the open question](../specification-matrix.md) of the study is about text that implementers have read one way.
+The last is a refusal of the call, not of the intent: another caller can execute it at once. It is not counted among the four. So the permissive reading of the revert list of
+`executeCoordination`, [the open question](../specification-matrix.md) of the study, is already in use. But all four are by the author of the ERC.
 
 With AtomicSwap a party can stop a swap it has accepted by withdrawing its allowance. Nothing in ERC-8001 offers that: only the proposer can cancel before expiry.
 
@@ -123,7 +124,7 @@ executed within that window. For an ordinary contract wallet it works as a withd
 ## What this changes in the study
 
 - **The first milestone is partly met.** The study asked whether implementers disagree on a check at execution. They do: one deployed coordinator makes it, and ERC-8448 forbids it.
-- Refusing a `Ready` intent for further reasons is existing practice, so a clarification of the revert list would describe it. It would be a non-normative note, since ERC-8001 is Final.
+- Refusing a `Ready` intent for further reasons already happens, so a clarification of the revert list would describe it. It would be a non-normative note, since ERC-8001 is Final.
 - A participant cannot tell from ERC-8001 which kind of coordinator it signs for. Whether that causes harm is not shown: nothing found is in use with real value.
 - It does not support a new requirement on when signatures are checked.
 - Next, if wanted: ask the independent authors, and whoever deployed the October contracts, why they chose as they did. That needs the owner's approval, since it means contacting them.
