@@ -26,6 +26,7 @@ PY = [
     ('None not in runs and runs.count(terms) == seen', 'runs.count(terms) == seen'), ('if entry in first else {}', 'if False else {}'),
     (') == terms for l in tx["logs"]', ')[1:] == terms[1:] for l in tx["logs"]'),
     ('(f["coordinationType"], f["version"]) == (payload["coordinationType"], payload["version"])', 'True'),
+    ('0x(?:[0-9a-f]{2})*', '0x(?:[0-9a-fA-F]{2})*'), ('decimal(i["expiry"])', 'word(int(i["expiry"], 0))'),
 ]
 JS = [
     ('i.participants.map(addr)', 'i.participants.map((a) => bytes(a))'), ('value && hash(value) === want ? value : null', 'value'),
@@ -45,6 +46,7 @@ JS = [
     ("|| BigInt('0x' + m[3]) === 0n", ''), ('clear ? ', 'true ? '), ('all.every(Boolean) && ', ''),
     ('(m[3].length === 66) === (m[6] !== \'\')', 'false'), ('|| at < start || at >= start + DAY', ''),
     ('x.coordinationType === p.coordinationType && x.version === p.version', 'true'), ('...(first !== undefined && { sameAs: first })', ''),
+    ('/^0x(?:[0-9a-f]{2})*$/', '/^0x(?:[0-9a-f]{2})*$/i'), ('decimal(i.expiry)', 'uint(i.expiry)'),
 ]
 
 

@@ -56,7 +56,7 @@ Machine-readable results are in `evidence/`.
 |---|---|
 | Fixtures on Anvil | 57 fixtures, 832 asserted values, 0 mismatches |
 | Test suite | 315 passed, 0 failed, 0 skipped (25 on `303b7d12` and 8 on the coordination profile, added 2026-12-22) |
-| Coordination profile | 63 vectors, 68 of 68 checks in both checkers; 43 recorded executions; 66 of 66 mutants killed |
+| Coordination profile | 65 vectors, 70 of 70 checks in both checkers; 43 recorded executions; 70 of 70 mutants killed (copy of upstream `02849e64`, 2026-12-30) |
 | Coordination profile on a public chain | Base Sepolia, 7 entries: 6 `confirmed`, 1 `refuted` as expected; read from two nodes, repeated offline in the test suite |
 | Verifier mutants | 97 of 98 killed, 1 survivor explained |
 | TLA+ | 13 of 13 configurations as expected |

@@ -50,5 +50,6 @@ for all three, so the only sound one is unknown.
 This agrees with the earlier study, which found the composed question answerable only with the registry and account histories and the conditions document
 ([authority-model.md](../erc8547/authority-model.md)).
 
-The profile's vectors were rerun with both checkers: 67 of 67 (one skipped, it needs a Python package) and 68 of 68 for the copy in this repository. The upstream version at `02849e64` is newer, with stricter
-rules for the form of preimages, and passes its own: 69 of 69 with one skipped, and 70 of 70. The table holds for both. Nothing upstream was changed.
+The profile's vectors were rerun with both checkers: 67 of 67 (one skipped, it needs a Python package) and 68 of 68 for the copy this repository had then. The upstream version at `02849e64` was newer, with stricter
+rules for the form of preimages, and passed its own: 69 of 69 with one skipped, and 70 of 70. The table holds for both. Nothing upstream was changed.
+The copy here has since been brought to that version, so a rerun gives the second pair of counts.

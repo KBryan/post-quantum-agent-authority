@@ -11,7 +11,7 @@
   "from": "return value if value and function(value) == want else None",
   "to": "return value",
   "killed": true,
-  "by": "vectors"
+  "by": "error"
  },
  {
   "file": "check.py",
@@ -238,6 +238,20 @@
   "by": "vectors"
  },
  {
+  "file": "check.py",
+  "from": "0x(?:[0-9a-f]{2})*",
+  "to": "0x(?:[0-9a-fA-F]{2})*",
+  "killed": true,
+  "by": "vectors"
+ },
+ {
+  "file": "check.py",
+  "from": "decimal(i[\"expiry\"])",
+  "to": "word(int(i[\"expiry\"], 0))",
+  "killed": true,
+  "by": "error"
+ },
+ {
   "file": "check.mjs",
   "from": "i.participants.map(addr)",
   "to": "i.participants.map((a) => bytes(a))",
@@ -458,6 +472,20 @@
   "file": "check.mjs",
   "from": "...(first !== undefined && { sameAs: first })",
   "to": "",
+  "killed": true,
+  "by": "vectors"
+ },
+ {
+  "file": "check.mjs",
+  "from": "/^0x(?:[0-9a-f]{2})*$/",
+  "to": "/^0x(?:[0-9a-f]{2})*$/i",
+  "killed": true,
+  "by": "vectors"
+ },
+ {
+  "file": "check.mjs",
+  "from": "decimal(i.expiry)",
+  "to": "uint(i.expiry)",
   "killed": true,
   "by": "vectors"
  }
