@@ -55,5 +55,5 @@ No property is claimed without these assumptions.
 ## Reading the numbers
 
 One worker and a fixed fingerprint, so states, distinct states and depth are the same in every run. Exception: when a *temporal* property is violated, TLC stops at a moment that depends on
-speed, so the counts of such runs (`Live_NoClock`) vary. The verdict does not. Configurations named `Can_*`, `Missing_*`, `Text_Terminal`, `Auth_Implies_Trust`, `Epoch_Incomplete`, `Continuous_Endpoints` and part of `Implies_*` and
+speed, so the counts and the trace length of such runs can vary (seen in `Live_NoClock`). The verdict does not. Configurations named `Can_*`, `Missing_*`, `Text_Terminal`, `Auth_Implies_Trust`, `Epoch_Incomplete`, `Continuous_Endpoints` and part of `Implies_*` and
 `Live_*` must fail; they show that the checks can fail.
