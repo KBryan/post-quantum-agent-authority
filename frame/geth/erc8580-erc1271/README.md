@@ -43,8 +43,8 @@ What follows for the ERC:
 
 1. **`sighash` must not be the app's hash.** It should bind the purpose, the chain and the account. `sender_commitment` does not help
    here, because the policy does not get it as an input: it only sees `sighash`, `root` and `is_update`.
-2. **A signature lasts 64 slots at most**, about 13 minutes, also if the policy never changes and whatever deadline the app has. That is
-   enough for an acceptance that is submitted at once, not for an order that stays open for a day.
+2. **A proof lasts 64 slots at most, but the approval inside it may last longer.** Our test policy signs `root`, so there both end after
+   about 13 minutes. The ERC does not ask a policy to sign `root`; see the next section.
 3. After a policy change in slot 202, the old policy can sign until slot 266, as for payments. `TestERC1271Window` compares the account
    with a model in 19,170 cases (policy, root slot, current slot). They agree in all.
 4. The newest usable root is that of the previous slot (EIP-8272). A wallet that uses the root of the current slot gets a signature that
@@ -54,6 +54,31 @@ What follows for the ERC:
 
 The transaction in the first row of the second table needs a wallet that signs a hash without showing what it is. A wallet that computes
 the hash itself from typed data is not exposed. The thief must also guess the root that the wallet will use; the test gives it to them.
+
+## Does the approval expire, or only the proof?
+
+This was [asked on Ethereum Magicians](https://ethereum-magicians.org/t/erc-8580-private-account-abstraction/31031/3). We compare our
+policy with one that signs only `sighash` and `is_update` ("rootless"). Someone who knows `secret` but has no key makes a new proof, with
+a newer root, around an old policy signature.
+
+`DirectExpiring` is design A with an expiry in the signature. The tagged `sighash` includes it, and the account checks it.
+
+| `DirectExpiring` | policy signs `root` | rootless policy |
+|---|---|---|
+| New proof around an old policy signature, 300 slots later, before the expiry | blocked | **valid** |
+| The same in the slot of the expiry, then one slot later | blocked | valid, then blocked |
+| The expiry changed, with no new policy signature | blocked | blocked |
+| New proof for another account | blocked | blocked |
+| The policy is replaced in slot 400, long before the expiry | blocked | valid until slot 464 |
+
+- The expiry is an upper limit. If the policy signs `root`, the approval still ends after 64 slots, so a long-lived order needs a policy
+  that does not.
+- An app can read the expiry only if the ERC fixes the format of the signature.
+
+**Finalized and latest state.** One proof passes a check against both only if they are less than 64 slots apart: at 63 slots one root
+works, from 64 to 96 none does. Finalized state is normally about 64 to 96 slots behind. Two proofs, one for each state, work at every
+distance from 60 to 96; the test checks them one by one, not packed into one signature. A verifier should not use the finalized state
+alone: an expired login still passes there, 80 slots back, because the clock of that block is behind.
 
 ## What is not real
 

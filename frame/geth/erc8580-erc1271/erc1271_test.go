@@ -41,8 +41,9 @@ var (
 // sgChain is a chain with two accounts that use impl, a token and a ballot. The policy c.old is in force from slot 11 on.
 type sgChain struct {
 	*ksChain
-	init   []byte
-	framed bool // design B
+	init     []byte
+	framed   bool // design B
+	rootless bool // the policy signs only sighash, not root
 }
 
 func newSgChain(t testing.TB, impl string) (*sgChain, *types.Block) {
@@ -53,7 +54,8 @@ func newSgChain(t testing.TB, impl string) (*sgChain, *types.Block) {
 	if err := json.Unmarshal(sgArtifacts, &art); err != nil {
 		t.Fatal(err)
 	}
-	c := &sgChain{newKsChain(t, "ApprovalLevel"), common.FromHex(art.Init["AgentCoordination"]), strings.HasPrefix(impl, "Framed")}
+	c := &sgChain{ksChain: newKsChain(t, "ApprovalLevel"), init: common.FromHex(art.Init["AgentCoordination"]), framed: strings.HasPrefix(impl, "Framed")}
+	impl, c.rootless = strings.CutSuffix(impl, "/rootless")
 	for n, a := range art.Abi {
 		c.abis[n] = a
 	}
@@ -65,6 +67,9 @@ func newSgChain(t testing.TB, impl string) (*sgChain, *types.Block) {
 	}
 	alloc := c.gspec.Alloc
 	alloc[ksImpl] = types.Account{Code: code(impl), Nonce: 1}
+	if c.rootless {
+		alloc[ksVerifier] = types.Account{Code: code("ClearVerifierRootless"), Nonce: 1}
+	}
 	for a, salt := range sgSalts {
 		x := alloc[ksAccount]
 		x.Storage = map[common.Hash]common.Hash{
@@ -121,7 +126,11 @@ func (c *sgChain) sign(at *types.Block, q sgReq) (out sgSig) {
 	if q.rs != nil {
 		out.rs = *q.rs
 	} else {
-		out.rs[0], out.rs[1] = q.signer.sign(q.sighash, root, q.level)
+		signed := root
+		if c.rootless {
+			signed = common.Hash{}
+		}
+		out.rs[0], out.rs[1] = q.signer.sign(q.sighash, signed, q.level)
 	}
 	w.R, w.S = out.rs[0], out.rs[1]
 	m := c.abis["ClearVerifier"].Methods["format"]
@@ -492,6 +501,169 @@ func TestERC1271SpendKey(t *testing.T) {
 		try("permit for all tokens, signed by the spend key", permit(c.new.key), "reverted: bad signature")
 		try("permit for all tokens, signed by the update key", permit(c.new.update), "success")
 	})
+}
+
+// sgPolicies: the account with an expiry, under a policy that signs root and under one that does not.
+var sgPolicies = []string{"DirectExpiring", "DirectExpiring/rootless"}
+
+func sgExpirySighash(c *sgChain, a common.Address, expiry uint64, hash common.Hash) common.Hash {
+	return crypto.Keccak256Hash(crypto.Keccak256([]byte("ERC-8580 ERC-1271 signature with expiry")), common.BigToHash(c.gspec.Config.ChainID).Bytes(),
+		common.LeftPadBytes(a[:], 32), common.BigToHash(new(big.Int).SetUint64(expiry)).Bytes(), hash[:])
+}
+
+// sgExpirySig signs, or makes a new proof around the key signature rs.
+func sgExpirySig(c *sgChain, at *types.Block, a common.Address, expiry uint64, hash common.Hash, root uint64, rs *[2][32]byte) sgSig {
+	q := sgReq{account: a, sighash: sgExpirySighash(c, a, expiry, hash), slot: root, signer: c.old, claims: c.old, rs: rs}
+	if rs != nil {
+		q.signer = nil
+	}
+	s := c.sign(at, q)
+	s.sig = append(common.BigToHash(new(big.Int).SetUint64(expiry)).Bytes(), s.sig...)
+	return s
+}
+
+func sgCheck(t *testing.T, what string, got, want bool) {
+	t.Helper()
+	if got != want {
+		t.Fatalf("%s: valid %v, want %v", what, got, want)
+	}
+	t.Logf("%s: valid %v", what, got)
+}
+
+// The expiry is slot 700. The first signature is made in about slot 200.
+func TestERC1271ExpiryLifetime(t *testing.T) {
+	each(t, sgPolicies, func(t *testing.T, c *sgChain, b *types.Block) {
+		b = c.to(b, 201)
+		hash := crypto.Keccak256Hash([]byte("order"))
+		end := c.to(b, 720)
+		x := c.ancestor(end, 700)
+		expiry := x.Time()
+		s := sgExpirySig(c, b, ksAccount, expiry, hash, ksSlot(b)-1, nil)
+		sgCheck(t, "fresh", c.valid(b, ksAccount, hash, s.sig), true)
+		re := func(slot uint64) bool {
+			at := c.ancestor(end, slot)
+			return c.valid(at, ksAccount, hash, sgExpirySig(c, at, ksAccount, expiry, hash, slot-1, &s.rs).sig)
+		}
+		sgCheck(t, "old proof in slot 500", c.valid(c.ancestor(end, 500), ksAccount, hash, s.sig), false)
+		sgCheck(t, "new proof, old key signature, slot 500", re(500), c.rootless)
+		sgCheck(t, "the same in slot 700, the expiry", re(700), c.rootless)
+		sgCheck(t, "the same in slot 701", re(701), false)
+		// The key holder also cannot get past an expiry with a fresh key signature over the same expiry.
+		at := c.ancestor(end, 701)
+		sgCheck(t, "fresh key signature with the past expiry, slot 701", c.valid(at, ksAccount, hash, sgExpirySig(c, at, ksAccount, expiry, hash, 700, nil).sig), false)
+		for _, e := range []uint64{expiry + 1, expiry + 1_000_000, 0, ^uint64(0)} {
+			if c.valid(at, ksAccount, hash, sgExpirySig(c, at, ksAccount, e, hash, 700, &s.rs).sig) {
+				t.Fatalf("expiry changed to %d: valid", e)
+			}
+			// Same, but the proof is still for the old expiry and only the clear value changes.
+			y := sgExpirySig(c, at, ksAccount, expiry, hash, 700, &s.rs)
+			copy(y.sig[:32], common.BigToHash(new(big.Int).SetUint64(e)).Bytes())
+			if c.valid(at, ksAccount, hash, y.sig) {
+				t.Fatalf("clear expiry changed to %d: valid", e)
+			}
+		}
+		t.Log("changed expiry, in the clear value or in a new proof: never valid")
+		// A control: with a fresh key signature over a later expiry the same slot works.
+		sgCheck(t, "control: fresh key signature with a later expiry, slot 701", c.valid(at, ksAccount, hash, sgExpirySig(c, at, ksAccount, expiry+1000, hash, 700, nil).sig), true)
+	})
+}
+
+func TestERC1271ExpiryBinding(t *testing.T) {
+	each(t, sgPolicies, func(t *testing.T, c *sgChain, b *types.Block) {
+		b = c.to(b, 201)
+		slotTime := b.Time() - c.ancestor(b, ksSlot(b)-1).Time()
+		t.Logf("slot time %d s", slotTime)
+		hash, root, expiry := crypto.Keccak256Hash([]byte("login")), ksSlot(b)-1, b.Time()+10*slotTime
+		s := sgExpirySig(c, b, ksAccount, expiry, hash, root, nil)
+		sgCheck(t, "fresh, expiry 10 slots away", c.valid(b, ksAccount, hash, s.sig), true)
+		sgCheck(t, "another hash", c.valid(b, ksAccount, common.Hash{1}, s.sig), false)
+		sgCheck(t, "the second account, same proof", c.valid(b, sgSecond, hash, s.sig), false)
+		sgCheck(t, "the second account, new proof around the key signature", c.valid(b, sgSecond, hash, sgExpirySig(c, b, sgSecond, expiry, hash, root, &s.rs).sig), false)
+		sgCheck(t, "control: the second account, own key signature", c.valid(b, sgSecond, hash, sgExpirySig(c, b, sgSecond, expiry, hash, root, nil).sig), true)
+		end := c.to(b, 290)
+		last := uint64(0)
+		for slot := ksSlot(b); slot <= ksSlot(end); slot++ {
+			if c.valid(c.ancestor(end, slot), ksAccount, hash, s.sig) {
+				last = slot
+			}
+		}
+		if last != ksSlot(b)+10 {
+			t.Fatalf("last valid in slot %d", last)
+		}
+		t.Log("the same proof is last valid 10 slots later, before the 64-slot limit")
+		// Expired at latest, but the finalized block is older than the expiry.
+		top := ksSlot(end)
+		fin := c.ancestor(end, top-80)
+		f := sgExpirySig(c, end, ksAccount, expiry, hash, top-81, nil)
+		l := sgExpirySig(c, end, ksAccount, expiry, hash, top-1, nil)
+		sgCheck(t, "expired login against the finalized state, 80 slots back", c.valid(fin, ksAccount, hash, f.sig), true)
+		sgCheck(t, "expired login against the latest state", c.valid(end, ksAccount, hash, l.sig), false)
+	})
+}
+
+// The policy is replaced long before the expiry.
+func TestERC1271ExpiryRotation(t *testing.T) {
+	each(t, sgPolicies, func(t *testing.T, c *sgChain, b *types.Block) {
+		b = c.to(b, 201)
+		hash, expiry := crypto.Keccak256Hash([]byte("order")), b.Time()+1_000_000
+		s := sgExpirySig(c, b, ksAccount, expiry, hash, ksSlot(b)-1, nil)
+		r := c.want(c.to(b, 400), "user replaces the policy", c.rotate(c.old, c.new), "success")
+		rot := ksSlot(r)
+		end := c.to(r, rot+70)
+		last := uint64(0)
+		for slot := rot + 1; slot <= ksSlot(end); slot++ {
+			at := c.ancestor(end, slot)
+			for root := slot - 64; root < slot; root++ {
+				if c.valid(at, ksAccount, hash, sgExpirySig(c, at, ksAccount, expiry, hash, root, &s.rs).sig) {
+					last = slot
+				}
+			}
+		}
+		want := uint64(0)
+		if c.rootless {
+			want = rot + 64
+		}
+		if last != want {
+			t.Fatalf("replaced in slot %d, last valid in slot %d, want %d", rot, last, want)
+		}
+		t.Logf("replaced in slot %d; old approval last usable in slot %d (0 = never)", rot, last)
+	})
+}
+
+// One proof against two states: "finalized" is gap slots behind the latest block.
+func TestERC1271TwoStates(t *testing.T) {
+	c, b := newSgChain(t, "DirectTagged")
+	hash := crypto.Keccak256Hash([]byte("login"))
+	end := c.to(b, 300)
+	top := ksSlot(end)
+	sh := c.sighash(end, ksAccount, hash)
+	sigs := map[uint64][]byte{}
+	for r := uint64(190); r < top; r++ {
+		sigs[r] = c.sign(end, sgReq{account: ksAccount, sighash: sh, slot: r, signer: c.old}).sig
+	}
+	for gap := uint64(60); gap <= 96; gap++ {
+		fin := c.ancestor(end, top-gap)
+		n := 0
+		for _, s := range sigs {
+			if c.valid(fin, ksAccount, hash, s) && c.valid(end, ksAccount, hash, s) {
+				n++
+			}
+		}
+		want := 0
+		if gap < 64 {
+			want = int(64 - gap)
+		}
+		if n != want {
+			t.Fatalf("gap %d: %d roots pass both, want %d", gap, n, want)
+		}
+		// two proofs, one for each state
+		if !c.valid(fin, ksAccount, hash, sigs[top-gap-1]) || !c.valid(end, ksAccount, hash, sigs[top-1]) {
+			t.Fatalf("gap %d: two proofs fail", gap)
+		}
+		if gap == 60 || gap == 63 || gap == 64 || gap == 96 {
+			t.Logf("gap %d: %d roots pass both states; two proofs pass", gap, n)
+		}
+	}
 }
 
 // sgRevert records the reason of the outermost revert.
