@@ -1,0 +1,656 @@
+{
+    "vr_app": "main",
+    "vr_assumptions": [],
+    "vr_cache": {
+        "enabled": false,
+        "hits": 0,
+        "misses": 0
+    },
+    "vr_compiler": {
+        "commit": "470a9f4bc244d6dac974975d82b8c8fdcb9054a8",
+        "name": "reachc",
+        "version": "0.1.19"
+    },
+    "vr_deployedBy": null,
+    "vr_deploys": [],
+    "vr_failed": 0,
+    "vr_failures": [],
+    "vr_inputs": [
+        {
+            "path": "AgentCard.verum",
+            "role": "source",
+            "sha256": "7953925e3744ec1f60820b5d8b408498176c02f7a0f3e97bcbf9e200514a65cb"
+        }
+    ],
+    "vr_modes": [
+        {
+            "vmr_failures": 0,
+            "vmr_mode": "generic connector: ALL participants are honest"
+        },
+        {
+            "vmr_failures": 0,
+            "vmr_mode": "generic connector: NO participants are honest"
+        }
+    ],
+    "vr_networkAssumptions": [],
+    "vr_obligations": [
+        {
+            "at": "./AgentCard.verum:44:1:invariant",
+            "by": "solver",
+            "count": 1,
+            "kind": "while invariant before loop",
+            "message": "the card is the balance",
+            "mode": "generic connector: NO participants are honest",
+            "status": "proved"
+        },
+        {
+            "at": "./AgentCard.verum:45:1:invariant",
+            "by": "solver",
+            "count": 1,
+            "kind": "while invariant before loop",
+            "message": "no period pays more than its limit",
+            "mode": "generic connector: NO participants are honest",
+            "status": "proved"
+        },
+        {
+            "at": "./AgentCard.verum:46:1:invariant",
+            "by": "solver",
+            "count": 1,
+            "kind": "while invariant before loop",
+            "message": "the card never pays more than its total",
+            "mode": "generic connector: NO participants are honest",
+            "status": "proved"
+        },
+        {
+            "at": "./AgentCard.verum:47:1:invariant",
+            "by": "solver",
+            "count": 1,
+            "kind": "while invariant before loop",
+            "message": "a period is part of the total",
+            "mode": "generic connector: NO participants are honest",
+            "status": "proved"
+        },
+        {
+            "at": "./AgentCard.verum:92:29:application",
+            "by": "solver",
+            "count": 3,
+            "kind": "assert",
+            "message": "sub wraparound",
+            "mode": "generic connector: NO participants are honest",
+            "status": "proved"
+        },
+        {
+            "at": "./AgentCard.verum:93:20:application",
+            "by": "solver",
+            "count": 3,
+            "kind": "assert",
+            "message": "add overflow",
+            "mode": "generic connector: NO participants are honest",
+            "status": "proved"
+        },
+        {
+            "at": "./AgentCard.verum:94:32:application",
+            "by": "solver",
+            "count": 3,
+            "kind": "assert",
+            "message": "balance sufficient for transfer",
+            "mode": "generic connector: NO participants are honest",
+            "status": "proved"
+        },
+        {
+            "at": "./AgentCard.verum:44:1:invariant",
+            "by": "solver",
+            "count": 9,
+            "kind": "while invariant after loop",
+            "message": "the card is the balance",
+            "mode": "generic connector: NO participants are honest",
+            "status": "proved"
+        },
+        {
+            "at": "./AgentCard.verum:45:1:invariant",
+            "by": "solver",
+            "count": 9,
+            "kind": "while invariant after loop",
+            "message": "no period pays more than its limit",
+            "mode": "generic connector: NO participants are honest",
+            "status": "proved"
+        },
+        {
+            "at": "./AgentCard.verum:46:1:invariant",
+            "by": "solver",
+            "count": 9,
+            "kind": "while invariant after loop",
+            "message": "the card never pays more than its total",
+            "mode": "generic connector: NO participants are honest",
+            "status": "proved"
+        },
+        {
+            "at": "./AgentCard.verum:47:1:invariant",
+            "by": "solver",
+            "count": 9,
+            "kind": "while invariant after loop",
+            "message": "a period is part of the total",
+            "mode": "generic connector: NO participants are honest",
+            "status": "proved"
+        },
+        {
+            "at": "./AgentCard.verum:63:34:application",
+            "by": "solver",
+            "count": 3,
+            "kind": "assert",
+            "message": "sub wraparound",
+            "mode": "generic connector: NO participants are honest",
+            "status": "proved"
+        },
+        {
+            "at": "./AgentCard.verum:64:30:application",
+            "by": "solver",
+            "count": 3,
+            "kind": "assert",
+            "message": "sub wraparound",
+            "mode": "generic connector: NO participants are honest",
+            "status": "proved"
+        },
+        {
+            "at": "./AgentCard.verum:66:29:application",
+            "by": "solver",
+            "count": 3,
+            "kind": "assert",
+            "message": "sub wraparound",
+            "mode": "generic connector: NO participants are honest",
+            "status": "proved"
+        },
+        {
+            "at": "./AgentCard.verum:67:20:application",
+            "by": "solver",
+            "count": 3,
+            "kind": "assert",
+            "message": "add overflow",
+            "mode": "generic connector: NO participants are honest",
+            "status": "proved"
+        },
+        {
+            "at": "./AgentCard.verum:71:7:application",
+            "by": "solver",
+            "count": 3,
+            "kind": "assert",
+            "message": "within the limit for a payment",
+            "mode": "generic connector: NO participants are honest",
+            "status": "proved"
+        },
+        {
+            "at": "./AgentCard.verum:74:34:application",
+            "by": "solver",
+            "count": 3,
+            "kind": "assert",
+            "message": "balance sufficient for transfer",
+            "mode": "generic connector: NO participants are honest",
+            "status": "proved"
+        },
+        {
+            "at": "./AgentCard.verum:77:17:application",
+            "by": "solver",
+            "count": 3,
+            "kind": "assert",
+            "message": "sub wraparound",
+            "mode": "generic connector: NO participants are honest",
+            "status": "proved"
+        },
+        {
+            "at": "./AgentCard.verum:77:45:application",
+            "by": "solver",
+            "count": 3,
+            "kind": "assert",
+            "message": "add overflow",
+            "mode": "generic connector: NO participants are honest",
+            "status": "proved"
+        },
+        {
+            "at": "./AgentCard.verum:77:63:application",
+            "by": "solver",
+            "count": 3,
+            "kind": "assert",
+            "message": "add overflow",
+            "mode": "generic connector: NO participants are honest",
+            "status": "proved"
+        },
+        {
+            "at": "./AgentCard.verum:101:6:application",
+            "by": "solver",
+            "count": 2,
+            "kind": "assert",
+            "message": "balance zero at application exit",
+            "mode": "generic connector: NO participants are honest",
+            "status": "proved"
+        },
+        {
+            "at": "reach standard library:57:5:application",
+            "by": "solver",
+            "count": 1,
+            "kind": "require",
+            "message": "a payment fits in a period",
+            "mode": "generic connector: ALL participants are honest",
+            "status": "proved"
+        },
+        {
+            "at": "reach standard library:57:5:application",
+            "by": "solver",
+            "count": 1,
+            "kind": "require",
+            "message": "a period fits in the total",
+            "mode": "generic connector: ALL participants are honest",
+            "status": "proved"
+        },
+        {
+            "at": "reach standard library:57:5:application",
+            "by": "solver",
+            "count": 1,
+            "kind": "require",
+            "message": "a period has a length",
+            "mode": "generic connector: ALL participants are honest",
+            "status": "proved"
+        },
+        {
+            "at": "./AgentCard.verum:29:10:dot",
+            "by": "solver",
+            "count": 1,
+            "kind": "require",
+            "message": "network token pay amount",
+            "mode": "generic connector: ALL participants are honest",
+            "status": "proved"
+        },
+        {
+            "at": "./AgentCard.verum:44:1:invariant",
+            "by": "weaker-mode",
+            "count": 1,
+            "kind": "while invariant before loop",
+            "message": "the card is the balance",
+            "mode": "generic connector: ALL participants are honest",
+            "status": "proved"
+        },
+        {
+            "at": "./AgentCard.verum:45:1:invariant",
+            "by": "weaker-mode",
+            "count": 1,
+            "kind": "while invariant before loop",
+            "message": "no period pays more than its limit",
+            "mode": "generic connector: ALL participants are honest",
+            "status": "proved"
+        },
+        {
+            "at": "./AgentCard.verum:46:1:invariant",
+            "by": "weaker-mode",
+            "count": 1,
+            "kind": "while invariant before loop",
+            "message": "the card never pays more than its total",
+            "mode": "generic connector: ALL participants are honest",
+            "status": "proved"
+        },
+        {
+            "at": "./AgentCard.verum:47:1:invariant",
+            "by": "weaker-mode",
+            "count": 1,
+            "kind": "while invariant before loop",
+            "message": "a period is part of the total",
+            "mode": "generic connector: ALL participants are honest",
+            "status": "proved"
+        },
+        {
+            "at": "reach standard library:57:5:application",
+            "by": "solver",
+            "count": 3,
+            "kind": "require",
+            "message": "the `allowing` rule of Card.close",
+            "mode": "generic connector: ALL participants are honest",
+            "status": "proved"
+        },
+        {
+            "at": "./AgentCard.verum:43:61:dot",
+            "by": "solver",
+            "count": 9,
+            "kind": "require",
+            "message": "network token pay amount",
+            "mode": "generic connector: ALL participants are honest",
+            "status": "proved"
+        },
+        {
+            "at": "./AgentCard.verum:43:61:dot",
+            "by": "solver",
+            "count": 9,
+            "kind": "require",
+            "message": "non-network token pay amount",
+            "mode": "generic connector: ALL participants are honest",
+            "status": "proved"
+        },
+        {
+            "at": "./AgentCard.verum:92:29:application",
+            "by": "weaker-mode",
+            "count": 1,
+            "kind": "assert",
+            "message": "sub wraparound",
+            "mode": "generic connector: ALL participants are honest",
+            "status": "proved"
+        },
+        {
+            "at": "./AgentCard.verum:93:20:application",
+            "by": "weaker-mode",
+            "count": 1,
+            "kind": "assert",
+            "message": "add overflow",
+            "mode": "generic connector: ALL participants are honest",
+            "status": "proved"
+        },
+        {
+            "at": "./AgentCard.verum:94:32:application",
+            "by": "weaker-mode",
+            "count": 1,
+            "kind": "assert",
+            "message": "balance sufficient for transfer",
+            "mode": "generic connector: ALL participants are honest",
+            "status": "proved"
+        },
+        {
+            "at": "./AgentCard.verum:44:1:invariant",
+            "by": "solver",
+            "count": 9,
+            "kind": "while invariant after loop",
+            "message": "the card is the balance",
+            "mode": "generic connector: ALL participants are honest",
+            "status": "proved"
+        },
+        {
+            "at": "./AgentCard.verum:45:1:invariant",
+            "by": "solver",
+            "count": 9,
+            "kind": "while invariant after loop",
+            "message": "no period pays more than its limit",
+            "mode": "generic connector: ALL participants are honest",
+            "status": "proved"
+        },
+        {
+            "at": "./AgentCard.verum:46:1:invariant",
+            "by": "solver",
+            "count": 9,
+            "kind": "while invariant after loop",
+            "message": "the card never pays more than its total",
+            "mode": "generic connector: ALL participants are honest",
+            "status": "proved"
+        },
+        {
+            "at": "./AgentCard.verum:47:1:invariant",
+            "by": "solver",
+            "count": 9,
+            "kind": "while invariant after loop",
+            "message": "a period is part of the total",
+            "mode": "generic connector: ALL participants are honest",
+            "status": "proved"
+        },
+        {
+            "at": "reach standard library:57:5:application",
+            "by": "solver",
+            "count": 3,
+            "kind": "require",
+            "message": "the `allowing` rule of Card.freeze",
+            "mode": "generic connector: ALL participants are honest",
+            "status": "proved"
+        },
+        {
+            "at": "reach standard library:57:5:application",
+            "by": "solver",
+            "count": 3,
+            "kind": "require",
+            "message": "the `allowing` rule of Card.pay",
+            "mode": "generic connector: ALL participants are honest",
+            "status": "proved"
+        },
+        {
+            "at": "reach standard library:57:5:application",
+            "by": "solver",
+            "count": 3,
+            "kind": "require",
+            "message": "frozen",
+            "mode": "generic connector: ALL participants are honest",
+            "status": "proved"
+        },
+        {
+            "at": "reach standard library:57:5:application",
+            "by": "solver",
+            "count": 3,
+            "kind": "require",
+            "message": "not a listed payee",
+            "mode": "generic connector: ALL participants are honest",
+            "status": "proved"
+        },
+        {
+            "at": "reach standard library:57:5:application",
+            "by": "solver",
+            "count": 3,
+            "kind": "require",
+            "message": "over the limit for a payment",
+            "mode": "generic connector: ALL participants are honest",
+            "status": "proved"
+        },
+        {
+            "at": "reach standard library:57:5:application",
+            "by": "solver",
+            "count": 3,
+            "kind": "require",
+            "message": "already paid",
+            "mode": "generic connector: ALL participants are honest",
+            "status": "proved"
+        },
+        {
+            "at": "./AgentCard.verum:63:34:application",
+            "by": "solver",
+            "count": 3,
+            "kind": "assert",
+            "message": "sub wraparound",
+            "mode": "generic connector: ALL participants are honest",
+            "status": "proved"
+        },
+        {
+            "at": "./AgentCard.verum:64:30:application",
+            "by": "solver",
+            "count": 3,
+            "kind": "assert",
+            "message": "sub wraparound",
+            "mode": "generic connector: ALL participants are honest",
+            "status": "proved"
+        },
+        {
+            "at": "./AgentCard.verum:66:29:application",
+            "by": "solver",
+            "count": 3,
+            "kind": "assert",
+            "message": "sub wraparound",
+            "mode": "generic connector: ALL participants are honest",
+            "status": "proved"
+        },
+        {
+            "at": "./AgentCard.verum:67:20:application",
+            "by": "solver",
+            "count": 3,
+            "kind": "assert",
+            "message": "add overflow",
+            "mode": "generic connector: ALL participants are honest",
+            "status": "proved"
+        },
+        {
+            "at": "./AgentCard.verum:71:7:application",
+            "by": "solver",
+            "count": 3,
+            "kind": "assert",
+            "message": "within the limit for a payment",
+            "mode": "generic connector: ALL participants are honest",
+            "status": "proved"
+        },
+        {
+            "at": "./AgentCard.verum:74:34:application",
+            "by": "solver",
+            "count": 3,
+            "kind": "assert",
+            "message": "balance sufficient for transfer",
+            "mode": "generic connector: ALL participants are honest",
+            "status": "proved"
+        },
+        {
+            "at": "./AgentCard.verum:77:17:application",
+            "by": "solver",
+            "count": 3,
+            "kind": "assert",
+            "message": "sub wraparound",
+            "mode": "generic connector: ALL participants are honest",
+            "status": "proved"
+        },
+        {
+            "at": "./AgentCard.verum:77:45:application",
+            "by": "solver",
+            "count": 3,
+            "kind": "assert",
+            "message": "add overflow",
+            "mode": "generic connector: ALL participants are honest",
+            "status": "proved"
+        },
+        {
+            "at": "./AgentCard.verum:77:63:application",
+            "by": "solver",
+            "count": 3,
+            "kind": "assert",
+            "message": "add overflow",
+            "mode": "generic connector: ALL participants are honest",
+            "status": "proved"
+        },
+        {
+            "at": "./AgentCard.verum:92:29:application",
+            "by": "solver",
+            "count": 2,
+            "kind": "assert",
+            "message": "sub wraparound",
+            "mode": "generic connector: ALL participants are honest",
+            "status": "proved"
+        },
+        {
+            "at": "./AgentCard.verum:93:20:application",
+            "by": "solver",
+            "count": 2,
+            "kind": "assert",
+            "message": "add overflow",
+            "mode": "generic connector: ALL participants are honest",
+            "status": "proved"
+        },
+        {
+            "at": "./AgentCard.verum:94:32:application",
+            "by": "solver",
+            "count": 2,
+            "kind": "assert",
+            "message": "balance sufficient for transfer",
+            "mode": "generic connector: ALL participants are honest",
+            "status": "proved"
+        },
+        {
+            "at": "./AgentCard.verum:101:6:application",
+            "by": "solver",
+            "count": 2,
+            "kind": "assert",
+            "message": "balance zero at application exit",
+            "mode": "generic connector: ALL participants are honest",
+            "status": "proved"
+        },
+        {
+            "at": null,
+            "by": "simplification",
+            "count": 22,
+            "kind": "assert",
+            "message": null,
+            "mode": null,
+            "status": "proved"
+        }
+    ],
+    "vr_omittedRepeats": 0,
+    "vr_options": {
+        "allowOversized": false,
+        "companionCheck": "require",
+        "companionNoSolver": false,
+        "exports": null,
+        "sol": true,
+        "source": "AgentCard.verum",
+        "threads": 15,
+        "verifyFailOnce": false,
+        "verifyTimeout": 120000
+    },
+    "vr_outputs": {
+        "creationCode": {
+            "sha256": "75686f5174755e198bd9724cab0293c1885e87273226358ac9f1e5bda8649236"
+        },
+        "files": [
+            {
+                "file": "AgentCard.main.sol",
+                "sha256": "9305c86d273e23bca8b9fcf32f2f73efc28ba59047916d8d5e6be132f85729b1"
+            },
+            {
+                "file": "AgentCard.main.abi.json",
+                "sha256": "af96a98db71b9bf5cd2630b01cfe1f722dd3056cffcefefd6f37012267a721d1"
+            },
+            {
+                "file": "AgentCard.main.errors.json",
+                "sha256": "e09fdb45bb5924dc5da33ba16aea22165d470360fb3eeb27cf1d5c607776e6c8"
+            }
+        ]
+    },
+    "vr_queries": {
+        "sha256": "7ee0da5160659d0555deb70faa0f6ba4096bf1008a2ed5d05d8f3a14e5a6daeb"
+    },
+    "vr_schemaVersion": "1.0",
+    "vr_solc": {
+        "settings": {
+            "debug": {
+                "debugInfo": [],
+                "revertStrings": "strip"
+            },
+            "evmVersion": "paris",
+            "metadata": {
+                "bytecodeHash": "none"
+            },
+            "optimizer": {
+                "details": {
+                    "constantOptimizer": true,
+                    "cse": true,
+                    "deduplicate": true,
+                    "inliner": true,
+                    "jumpdestRemover": true,
+                    "orderLiterals": true,
+                    "peephole": true,
+                    "yul": true,
+                    "yulDetails": {
+                        "stackAllocation": true
+                    }
+                },
+                "enabled": true,
+                "runs": 1
+            },
+            "viaIR": true
+        },
+        "version": "0.8.26+commit.8a97fa7a.Darwin.appleclang"
+    },
+    "vr_solidity": [],
+    "vr_solver": {
+        "name": "z3",
+        "version": "4.12.5"
+    },
+    "vr_source": "AgentCard.verum",
+    "vr_stuckFunds": [
+        {
+            "sf_at": [
+                "./AgentCard.verum:43:61:dot"
+            ],
+            "sf_currency": "token",
+            "sf_needs": "account",
+            "sf_onlyPayer": true
+        }
+    ],
+    "vr_succeeded": 221,
+    "vr_theoremCount": 221,
+    "vr_timedOut": 0,
+    "vr_verified": true,
+    "vr_verifyArithmetic": true
+}

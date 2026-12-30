@@ -1,0 +1,636 @@
+{
+    "compiler": {
+        "name": "reachc",
+        "version": "0.1.19"
+    },
+    "error": "ReachError(uint256)",
+    "errors": [
+        {
+            "callStack": [],
+            "message": "token.allowance",
+            "number": 0,
+            "source": null
+        },
+        {
+            "callStack": [],
+            "message": "token.transferFrom",
+            "number": 1,
+            "source": null
+        },
+        {
+            "callStack": [],
+            "message": "token.transfer",
+            "number": 2,
+            "source": null
+        },
+        {
+            "callStack": [],
+            "message": "token.burn",
+            "number": 3,
+            "source": null
+        },
+        {
+            "callStack": [],
+            "message": "token.destroy",
+            "number": 4,
+            "source": null
+        },
+        {
+            "callStack": [],
+            "message": "token.approve",
+            "number": 5,
+            "source": null
+        },
+        {
+            "callStack": [],
+            "message": "token.balanceOf",
+            "number": 6,
+            "source": null
+        },
+        {
+            "callStack": [],
+            "message": "locked",
+            "number": 7,
+            "source": {
+                "column": null,
+                "excerpt": "Deployer publishes (account, token, payees, maxPerPayment, maxPerPeriod, period, maxTotal, expiry)",
+                "file": "AgentCard.verum",
+                "line": 29
+            }
+        },
+        {
+            "callStack": [],
+            "message": "time check",
+            "number": 8,
+            "source": {
+                "column": null,
+                "excerpt": "Deployer publishes (account, token, payees, maxPerPayment, maxPerPeriod, period, maxTotal, expiry)",
+                "file": "AgentCard.verum",
+                "line": 29
+            }
+        },
+        {
+            "callStack": [
+                {
+                    "calledAt": {
+                        "column": null,
+                        "excerpt": "check(maxPerPayment > 0 and maxPerPayment <= maxPerPeriod, \"a payment fits in a period\")",
+                        "file": "AgentCard.verum",
+                        "line": 31
+                    },
+                    "definedAt": null,
+                    "function": "check"
+                }
+            ],
+            "message": "a payment fits in a period",
+            "number": 9,
+            "source": {
+                "column": null,
+                "excerpt": "check(maxPerPayment > 0 and maxPerPayment <= maxPerPeriod, \"a payment fits in a period\")",
+                "file": "AgentCard.verum",
+                "line": 31
+            }
+        },
+        {
+            "callStack": [
+                {
+                    "calledAt": {
+                        "column": null,
+                        "excerpt": "check(maxPerPeriod <= maxTotal and maxTotal < UInt.max, \"a period fits in the total\")",
+                        "file": "AgentCard.verum",
+                        "line": 32
+                    },
+                    "definedAt": null,
+                    "function": "check"
+                }
+            ],
+            "message": "a period fits in the total",
+            "number": 10,
+            "source": {
+                "column": null,
+                "excerpt": "check(maxPerPeriod <= maxTotal and maxTotal < UInt.max, \"a period fits in the total\")",
+                "file": "AgentCard.verum",
+                "line": 32
+            }
+        },
+        {
+            "callStack": [
+                {
+                    "calledAt": {
+                        "column": null,
+                        "excerpt": "check(period > 0, \"a period has a length\")",
+                        "file": "AgentCard.verum",
+                        "line": 33
+                    },
+                    "definedAt": null,
+                    "function": "check"
+                }
+            ],
+            "message": "a period has a length",
+            "number": 11,
+            "source": {
+                "column": null,
+                "excerpt": "check(period > 0, \"a period has a length\")",
+                "file": "AgentCard.verum",
+                "line": 33
+            }
+        },
+        {
+            "callStack": [],
+            "message": "verify network token pay amount",
+            "number": 12,
+            "source": {
+                "column": null,
+                "excerpt": "Deployer publishes (account, token, payees, maxPerPayment, maxPerPeriod, period, maxTotal, expiry)",
+                "file": "AgentCard.verum",
+                "line": 29
+            }
+        },
+        {
+            "callStack": [],
+            "message": "not expired yet",
+            "number": 13,
+            "source": {
+                "column": null,
+                "excerpt": "enforce(start < expiry, \"not expired yet\")",
+                "file": "AgentCard.verum",
+                "line": 36
+            }
+        },
+        {
+            "callStack": [],
+            "message": "state check",
+            "number": 14,
+            "source": {
+                "column": null,
+                "excerpt": "reduce (held = 0, last = 0, inPeriod = 0, total = 0, frozen = false)",
+                "file": "AgentCard.verum",
+                "line": 43
+            }
+        },
+        {
+            "callStack": [],
+            "message": "locked",
+            "number": 15,
+            "source": {
+                "column": null,
+                "excerpt": "reduce (held = 0, last = 0, inPeriod = 0, total = 0, frozen = false)",
+                "file": "AgentCard.verum",
+                "line": 43
+            }
+        },
+        {
+            "callStack": [],
+            "message": "time check",
+            "number": 16,
+            "source": {
+                "column": null,
+                "excerpt": "reduce (held = 0, last = 0, inPeriod = 0, total = 0, frozen = false)",
+                "file": "AgentCard.verum",
+                "line": 43
+            }
+        },
+        {
+            "callStack": [
+                {
+                    "calledAt": {
+                        "column": null,
+                        "excerpt": "on api Card.close()",
+                        "file": "AgentCard.verum",
+                        "line": 87
+                    },
+                    "definedAt": null,
+                    "function": "check"
+                },
+                {
+                    "calledAt": {
+                        "column": null,
+                        "excerpt": "reduce (held = 0, last = 0, inPeriod = 0, total = 0, frozen = false)",
+                        "file": "AgentCard.verum",
+                        "line": 43
+                    },
+                    "definedAt": {
+                        "column": null,
+                        "excerpt": "on api Card.close()",
+                        "file": "AgentCard.verum",
+                        "line": 87
+                    },
+                    "function": null
+                }
+            ],
+            "message": "the `allowing` rule of Card.close",
+            "number": 17,
+            "source": {
+                "column": null,
+                "excerpt": "on api Card.close()",
+                "file": "AgentCard.verum",
+                "line": 87
+            }
+        },
+        {
+            "callStack": [],
+            "message": "verify network token pay amount",
+            "number": 18,
+            "source": {
+                "column": null,
+                "excerpt": "reduce (held = 0, last = 0, inPeriod = 0, total = 0, frozen = false)",
+                "file": "AgentCard.verum",
+                "line": 43
+            }
+        },
+        {
+            "callStack": [],
+            "message": "verify non-network token pay amount",
+            "number": 19,
+            "source": {
+                "column": null,
+                "excerpt": "reduce (held = 0, last = 0, inPeriod = 0, total = 0, frozen = false)",
+                "file": "AgentCard.verum",
+                "line": 43
+            }
+        },
+        {
+            "callStack": [],
+            "message": "a real token's supply fits",
+            "number": 20,
+            "source": {
+                "column": null,
+                "excerpt": "enforce(extra <= UInt.max - held, \"a real token's supply fits\")",
+                "file": "AgentCard.verum",
+                "line": 92
+            }
+        },
+        {
+            "callStack": [],
+            "message": "assume >= 0",
+            "number": 21,
+            "source": {
+                "column": null,
+                "excerpt": "transfer [0, [have, token]] to account",
+                "file": "AgentCard.verum",
+                "line": 94
+            }
+        },
+        {
+            "callStack": [
+                {
+                    "calledAt": {
+                        "column": null,
+                        "excerpt": "on api Card.freeze()",
+                        "file": "AgentCard.verum",
+                        "line": 79
+                    },
+                    "definedAt": null,
+                    "function": "check"
+                },
+                {
+                    "calledAt": {
+                        "column": null,
+                        "excerpt": "reduce (held = 0, last = 0, inPeriod = 0, total = 0, frozen = false)",
+                        "file": "AgentCard.verum",
+                        "line": 43
+                    },
+                    "definedAt": {
+                        "column": null,
+                        "excerpt": "on api Card.freeze()",
+                        "file": "AgentCard.verum",
+                        "line": 79
+                    },
+                    "function": null
+                }
+            ],
+            "message": "the `allowing` rule of Card.freeze",
+            "number": 22,
+            "source": {
+                "column": null,
+                "excerpt": "on api Card.freeze()",
+                "file": "AgentCard.verum",
+                "line": 79
+            }
+        },
+        {
+            "callStack": [],
+            "message": "verify network token pay amount",
+            "number": 23,
+            "source": {
+                "column": null,
+                "excerpt": "reduce (held = 0, last = 0, inPeriod = 0, total = 0, frozen = false)",
+                "file": "AgentCard.verum",
+                "line": 43
+            }
+        },
+        {
+            "callStack": [],
+            "message": "verify non-network token pay amount",
+            "number": 24,
+            "source": {
+                "column": null,
+                "excerpt": "reduce (held = 0, last = 0, inPeriod = 0, total = 0, frozen = false)",
+                "file": "AgentCard.verum",
+                "line": 43
+            }
+        },
+        {
+            "callStack": [
+                {
+                    "calledAt": {
+                        "column": null,
+                        "excerpt": "on api Card.pay(payee, amount, ref)",
+                        "file": "AgentCard.verum",
+                        "line": 49
+                    },
+                    "definedAt": null,
+                    "function": "check"
+                },
+                {
+                    "calledAt": {
+                        "column": null,
+                        "excerpt": "reduce (held = 0, last = 0, inPeriod = 0, total = 0, frozen = false)",
+                        "file": "AgentCard.verum",
+                        "line": 43
+                    },
+                    "definedAt": {
+                        "column": null,
+                        "excerpt": "on api Card.pay(payee, amount, ref)",
+                        "file": "AgentCard.verum",
+                        "line": 49
+                    },
+                    "function": null
+                }
+            ],
+            "message": "the `allowing` rule of Card.pay",
+            "number": 25,
+            "source": {
+                "column": null,
+                "excerpt": "on api Card.pay(payee, amount, ref)",
+                "file": "AgentCard.verum",
+                "line": 49
+            }
+        },
+        {
+            "callStack": [
+                {
+                    "calledAt": {
+                        "column": null,
+                        "excerpt": "check(not frozen, \"frozen\")",
+                        "file": "AgentCard.verum",
+                        "line": 52
+                    },
+                    "definedAt": null,
+                    "function": "check"
+                },
+                {
+                    "calledAt": {
+                        "column": null,
+                        "excerpt": "reduce (held = 0, last = 0, inPeriod = 0, total = 0, frozen = false)",
+                        "file": "AgentCard.verum",
+                        "line": 43
+                    },
+                    "definedAt": {
+                        "column": null,
+                        "excerpt": "on api Card.pay(payee, amount, ref)",
+                        "file": "AgentCard.verum",
+                        "line": 49
+                    },
+                    "function": null
+                }
+            ],
+            "message": "frozen",
+            "number": 26,
+            "source": {
+                "column": null,
+                "excerpt": "check(not frozen, \"frozen\")",
+                "file": "AgentCard.verum",
+                "line": 52
+            }
+        },
+        {
+            "callStack": [
+                {
+                    "calledAt": {
+                        "column": null,
+                        "excerpt": "check(isSome(listed[payee]), \"not a listed payee\")",
+                        "file": "AgentCard.verum",
+                        "line": 53
+                    },
+                    "definedAt": null,
+                    "function": "check"
+                },
+                {
+                    "calledAt": {
+                        "column": null,
+                        "excerpt": "reduce (held = 0, last = 0, inPeriod = 0, total = 0, frozen = false)",
+                        "file": "AgentCard.verum",
+                        "line": 43
+                    },
+                    "definedAt": {
+                        "column": null,
+                        "excerpt": "on api Card.pay(payee, amount, ref)",
+                        "file": "AgentCard.verum",
+                        "line": 49
+                    },
+                    "function": null
+                }
+            ],
+            "message": "not a listed payee",
+            "number": 27,
+            "source": {
+                "column": null,
+                "excerpt": "check(isSome(listed[payee]), \"not a listed payee\")",
+                "file": "AgentCard.verum",
+                "line": 53
+            }
+        },
+        {
+            "callStack": [
+                {
+                    "calledAt": {
+                        "column": null,
+                        "excerpt": "check(amount > 0 and amount <= maxPerPayment, \"over the limit for a payment\")",
+                        "file": "AgentCard.verum",
+                        "line": 54
+                    },
+                    "definedAt": null,
+                    "function": "check"
+                },
+                {
+                    "calledAt": {
+                        "column": null,
+                        "excerpt": "reduce (held = 0, last = 0, inPeriod = 0, total = 0, frozen = false)",
+                        "file": "AgentCard.verum",
+                        "line": 43
+                    },
+                    "definedAt": {
+                        "column": null,
+                        "excerpt": "on api Card.pay(payee, amount, ref)",
+                        "file": "AgentCard.verum",
+                        "line": 49
+                    },
+                    "function": null
+                }
+            ],
+            "message": "over the limit for a payment",
+            "number": 28,
+            "source": {
+                "column": null,
+                "excerpt": "check(amount > 0 and amount <= maxPerPayment, \"over the limit for a payment\")",
+                "file": "AgentCard.verum",
+                "line": 54
+            }
+        },
+        {
+            "callStack": [
+                {
+                    "calledAt": {
+                        "column": null,
+                        "excerpt": "check(isNone(used[digest(payee, ref)]), \"already paid\")",
+                        "file": "AgentCard.verum",
+                        "line": 55
+                    },
+                    "definedAt": null,
+                    "function": "check"
+                },
+                {
+                    "calledAt": {
+                        "column": null,
+                        "excerpt": "reduce (held = 0, last = 0, inPeriod = 0, total = 0, frozen = false)",
+                        "file": "AgentCard.verum",
+                        "line": 43
+                    },
+                    "definedAt": {
+                        "column": null,
+                        "excerpt": "on api Card.pay(payee, amount, ref)",
+                        "file": "AgentCard.verum",
+                        "line": 49
+                    },
+                    "function": null
+                }
+            ],
+            "message": "already paid",
+            "number": 29,
+            "source": {
+                "column": null,
+                "excerpt": "check(isNone(used[digest(payee, ref)]), \"already paid\")",
+                "file": "AgentCard.verum",
+                "line": 55
+            }
+        },
+        {
+            "callStack": [],
+            "message": "verify network token pay amount",
+            "number": 30,
+            "source": {
+                "column": null,
+                "excerpt": "reduce (held = 0, last = 0, inPeriod = 0, total = 0, frozen = false)",
+                "file": "AgentCard.verum",
+                "line": 43
+            }
+        },
+        {
+            "callStack": [],
+            "message": "verify non-network token pay amount",
+            "number": 31,
+            "source": {
+                "column": null,
+                "excerpt": "reduce (held = 0, last = 0, inPeriod = 0, total = 0, frozen = false)",
+                "file": "AgentCard.verum",
+                "line": 43
+            }
+        },
+        {
+            "callStack": [],
+            "message": "expired",
+            "number": 32,
+            "source": {
+                "column": null,
+                "excerpt": "enforce(now >= start and now < expiry, \"expired\")",
+                "file": "AgentCard.verum",
+                "line": 60
+            }
+        },
+        {
+            "callStack": [],
+            "message": "over the limit for this period",
+            "number": 33,
+            "source": {
+                "column": null,
+                "excerpt": "enforce(amount <= maxPerPeriod - before, \"over the limit for this period\")",
+                "file": "AgentCard.verum",
+                "line": 63
+            }
+        },
+        {
+            "callStack": [],
+            "message": "over the limit for the card",
+            "number": 34,
+            "source": {
+                "column": null,
+                "excerpt": "enforce(amount <= maxTotal - total, \"over the limit for the card\")",
+                "file": "AgentCard.verum",
+                "line": 64
+            }
+        },
+        {
+            "callStack": [],
+            "message": "a real token's supply fits",
+            "number": 35,
+            "source": {
+                "column": null,
+                "excerpt": "enforce(extra <= UInt.max - held, \"a real token's supply fits\")",
+                "file": "AgentCard.verum",
+                "line": 66
+            }
+        },
+        {
+            "callStack": [],
+            "message": "not enough on the card",
+            "number": 36,
+            "source": {
+                "column": null,
+                "excerpt": "enforce(amount <= have, \"not enough on the card\")",
+                "file": "AgentCard.verum",
+                "line": 68
+            }
+        },
+        {
+            "callStack": [],
+            "message": "assume >= 0",
+            "number": 37,
+            "source": {
+                "column": null,
+                "excerpt": "transfer [0, [amount, token]] to payee",
+                "file": "AgentCard.verum",
+                "line": 74
+            }
+        },
+        {
+            "callStack": [],
+            "message": "a step is running",
+            "number": 38,
+            "source": null
+        },
+        {
+            "callStack": [],
+            "message": "a step is running",
+            "number": 39,
+            "source": null
+        },
+        {
+            "callStack": [],
+            "message": "this contract does not take ETH now",
+            "number": 40,
+            "source": null
+        },
+        {
+            "callStack": [],
+            "message": "a step is running",
+            "number": 41,
+            "source": null
+        }
+    ],
+    "schemaVersion": "1.0",
+    "sol": {
+        "file": "AgentCard.main.sol",
+        "sha256": "9305c86d273e23bca8b9fcf32f2f73efc28ba59047916d8d5e6be132f85729b1"
+    }
+}
