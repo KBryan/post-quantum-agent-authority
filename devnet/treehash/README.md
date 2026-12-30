@@ -38,7 +38,7 @@ State on 2026-12-20, on an arm64 Mac (15 CPU, 12 GB for Docker):
 - **READY:** all three images have arm64 builds and pull.
 - **Smoke run:** a stock devnet (geth + nimbus, minimal preset, Dora) came up under Kurtosis 1.23.0 and made blocks,
   then was removed.
-- **No execution-client build of #12845 exists yet.**
+- **No execution-client build of #12845 existed yet.**
 
 Update, 2026-12-21: Etan's recipe now names Nethermind `hegota-devnet-1-treehash-02db62f` and nimbus-eth1
 `hegota-devnet-1-ssz`, and `devnet-1-treehash.yaml` follows it. Both images have arm64 builds. The first run
@@ -124,7 +124,10 @@ the EIP-7997 factory, if the sender pays. The client builds above are older than
 `30041216` (2026-12-28) changes only `assets/eip-8141/`. `frame_tx_hashes.py` pads chunks earlier, with the same results, and a Lean proof
 for `compute_sig_hash_40` is added. The one new hash vector, `two-blob-hashes`, is pinned; the other vectors are unchanged. `frame/txid.py`
 matches all of them, 181/181 fields (`results/identity-30041216/`), and `pqaa`'s Rust hash matches the new one. We did not run the Lean proof.
-`ready.sh` tracks `30041216`.
+
+#12845 merged on 2026-12-30 as `b02c5f5f`, from head `751a03da`. Against `30041216`, EIP-8141's text only gains #13016 (`SELFDESTRUCT` keeps
+`tx.sender`), and its hash vectors, `mixed-signatures.json` and `frame_tx_hashes.py` are unchanged. The changes to EIP-8250 were
+dropped, so the profile `SSZ-45U-8250` checks a draft that did not merge. `ready.sh` tracks `751a03da`.
 
 ### What changed at `1d62dd5e`
 

@@ -74,7 +74,7 @@ It cannot change the new tree. Ask a node you run. The store and this computer's
     and the thief then sends two transactions. `pqaa-lean` signs `n0` = 1 from that block, a sponsor submits what it printed, and the
     rotation lands on EELS for 503,544 gas. The old tree is then refused and the new one works at window 2. A rotation to another
     tree is refused, and asking again returns the same signature. `pqaa pubkey` shows the fingerprint for a real `pqaa keygen` tree.
-  - `27c690a` (`PQAA_RULES=1d62dd5e`, which no client runs): **15/15**. The same steps, checked against #12845's reference
+  - `27c690a` (`PQAA_RULES=1d62dd5e`, not run on a client): **15/15**. The same steps, checked against #12845's reference
     (`treehash_builder.verify_tx`), with the LMS proofs checked by `frame/lms.py`; the upstream code verifies the 6,772-byte signature.
 
   Results: `frame/results/claim-signer/`.

@@ -424,6 +424,22 @@ builds of it agreed on two devnets (`results/treehash-devnet-1-ethrex-e95c8c5/`)
   adds a Lean proof for the signature hash and one vector, `two-blob-hashes`. Our hashes match all its vectors
   (`results/identity-30041216/`) [TEST].
 
+**Update, 2026-12-30.** Both are merged. EIP-8141 is at `b02c5f5f`. Changes since `ab15ef23`:
+
+| EIPs commit | PR | Merged | Change |
+|---|---|---|---|
+| `0bdafbfe` | #13016 | 2026-12-30 | In a frame transaction, `SELFDESTRUCT` does not delete or reset `tx.sender`, even if the transaction created it. The balance still goes to the beneficiary. Closes the replay in [threat-model.md](threat-model.md) T16 |
+| `b02c5f5f` | #12845 | 2026-12-30 | The signature hash is the EIP-6493 hash of an SSZ payload, with SHAKE256/320 trees; the transaction hash is its first 32 bytes. The transaction and receipt tries hold `0x06` and a tree root. The wire format stays RLP. A frame's target must be explicit, `ELIDED_FLAG` is gone, and the floor counts 70 bytes per frame plus its data |
+
+- **Our hashes match the merged vectors** [TEST]. The merged `transaction-hash-vectors.json` and `mixed-signatures.json` are byte-identical
+  to our pinned copies of `30041216` and `1d62dd5e`. `frame/txid.py` ran again on the merged files: 111/111 and 7/7 fields.
+- **EIP-8250 did not move.** #12845 dropped its changes to that EIP before merging, so EIP-8250 on master still describes the RLP preimage and proof
+  elision, which EIP-8141 no longer defines. The profile `SSZ-45U-8250` of `frame/identity_vectors.py` checks the dropped draft.
+- **Clients.** Nethermind has merged #13016 (its PR #17320); its port of #12845 to `master` (#17307) and the EELS change for #13016
+  (execution-specs #4270) are open. Devnet builds of #12845 from Nethermind, nimbus-eth1 and ethrex have run our transactions
+  (`results/treehash-devnet-1-ethrex-e95c8c5/`).
+- **Open.** #13067 would move the `SELFDESTRUCT` rule to an EIP of its own, for every transaction type.
+
 Baseline B (§1) is unchanged.
 
 Still open on 2026-12-19: #12644, #12845 (now SHAKE256/320, head `28729d6a`), #12974 and #12882. #12882

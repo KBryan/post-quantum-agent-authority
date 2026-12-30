@@ -72,7 +72,7 @@ A break of A-DET also gives a valid second value |
 | A-FAIR | An admissible honest or recovery transaction at a fee at or above the base fee is eventually included (weak fairness), and fees eventually fall back. Nothing is censored forever | Liveness claims (AP6, P9) fail. Safety is unaffected |
 | A-GAS | The rotation accounts' constants match the fork's gas schedule (EELS `52ca492`): `rotate_exec_min()` = 58,000 execution gas, against 57,926 measured, and 97,920 state gas per new slot. The frame accounts are deployed as contracts, not as an EIP-7702 delegation target: a delegated account's calls cost 100 more gas, and `rotate` then needs 58,026 (review finding R4; out of scope). For the v0.1 account, `CALL_OVERHEAD` = 20,000 is at least what `execute` spends between its last gas check and the call's forwarding: about 17,600 at Amsterdam prices (cold target 3,000, an EIP-7702 delegate's code 3,000, value 11,300, a few opcodes) and 14,500 at Osaka's | The recovery VERIFY accepts a rotation whose `rotate` runs out of gas; the rotation is included without rotating, and anyone can include the same signature again at later nonces (G5-R reopens). Safety of the operational and recovery keys is unaffected. `PqaaClaimAccountR` and `PqaaLeanAccount` hold no gas constant, but `pqaa claim-sign` does: its fit of the LMS proof frame's limit is EELS `c1f411a6`'s. If verification gets dearer, a fitted limit is too low, each attempt wastes a leaf, and four exhaust the nonce's window until a recovery rotation (liveness; a higher limit given by hand avoids it). If a fork raises the call's charge above `CALL_OVERHEAD`, `execute` can forward less than the signed `callGas`, and a relayer can burn a leaf and a use on a target that needs all of it (T4). This already holds, for calls with value, for the Sepolia account of 2026-12-06, which has 14,500 under Amsterdam rules |
 | A-REC | The recovery key is uncompromised (C3 in `tla/FrameSigner.tla`) and has leaves left | Recovery (AP6) is not guaranteed. The recovery tree is finite and cannot itself be rotated |
-| A-NONCE | For a frame account, each `TXPARAM(0x01)` value is consumed at most once per chain history. This holds while `nonce_keys` must be empty: EIP-8141 at `dc5d5fa6`, which has no such field, and at `d44d2fd4`, which reserves it empty. It fails once a fork allows non-empty `nonce_keys` (EIP-8250), unless the account refuses them (T16). Since EIP-8141 `19ca3abf` it also needs the account not to be created and self-destructed in one transaction, which would delete its nonce (T16) | The range check no longer confines a leaf to one included transaction. A strategy B signature over `D`, which commits the nonce but not `nonce_keys`, can be included again under another key set (T16) |
+| A-NONCE | For a frame account, each `TXPARAM(0x01)` value is consumed at most once per chain history. This holds while `nonce_keys` must be empty: EIP-8141 at `dc5d5fa6`, which has no such field, and at `d44d2fd4`, which reserves it empty. It fails once a fork allows non-empty `nonce_keys` (EIP-8250), unless the account refuses them (T16). From EIP-8141 `19ca3abf` until `0bdafbfe` (#13016) it also needed the account not to be created and self-destructed in one transaction, which would delete its nonce (T16) | The range check no longer confines a leaf to one included transaction. A strategy B signature over `D`, which commits the nonce but not `nonce_keys`, can be included again under another key set (T16) |
 
 ### 3.1 Collision margin
 
@@ -124,7 +124,8 @@ four places. Only the third, word size, has been tested here:
   be updated to #12937. At head `28729d6a` it has been: the assumption there is SHAKE256/320
   collision resistance, at 160 bits. #12937's `Hasher.shake256_320` has 40-byte chunks, nodes and `Root`. It
   forbids a composite type from containing a composite type with another hasher; a SHA-256 root
-  is carried as a `Bytes32` and binds only at 128 bits.
+  is carried as a `Bytes32` and binds only at 128 bits. #12845 merged on 2026-12-30 (`b02c5f5f`) with
+  SHAKE256/320 throughout, so this is now master's assumption [SPEC].
 - **Word size.** The frame accounts in `frame/` treat the signature hash and
   `keccak256(keyId ‖ q)` as 32-byte words. The LMS verifier takes a message of any length and
   is unaffected. Master's 40-byte signature hash does not fit one EVM word, and since #12958
@@ -487,6 +488,8 @@ No claim is [PROOF]. Details are in [assurance-ledger.md](assurance-ledger.md).
     There, `SELFDESTRUCT` in a frame transaction does not delete or reset `tx.sender`: the balance still goes to the
     beneficiary, and the nonce, code and storage stay. The replay closes if it merges in this form [SPEC]. `SELFDESTRUCT` could
     still drain a self-deployed account, so the rule in the residual below stands either way.
+  - *Update, 2026-12-30*: #13016 merged in that form (`0bdafbfe`). At `b02c5f5f` the replay is closed for every sender [SPEC],
+    and A-NONCE no longer has to exclude senders created in their own transaction. We have not tested it on a client.
   - The frame accounts are not exposed [INSP]. None is created in its own frame transaction: the
     harnesses put them in the pre-state, `PqaaLeanAccount` is deployed by a separate type 2
     `CREATE` (`frame/lean_account_run.py`), and the recovery signer refuses to sign before the
@@ -494,8 +497,8 @@ No claim is [PROOF]. Details are in [assurance-ledger.md](assurance-ledger.md).
     Yul source uses `selfdestruct`, `delegatecall`, `callcode` or `create`, its `verbatim` opcodes
     are EIP-8141's (`0xaa`, `0xb0`–`0xb5`), and no built runtime in `frame/out/` holds `0xff`, `0xf4`
     or `0xf2` as an instruction.
-  - *Residual*: an account deployed counterfactually in its first frame transaction (EIP-8141's
-    Example 1b) is exposed if its code, or code it reaches
+  - *Residual*: since `0bdafbfe` the exposure is the account's balance, not its nonce. An account deployed
+    counterfactually in its first frame transaction (EIP-8141's Example 1b) can be drained if its code, or code it reaches
     through `DELEGATECALL` or `CALLCODE`, can execute `SELFDESTRUCT`. A rebuilt frame account that
     deploys itself must keep all three out. Since `ab15ef23` (#13028, 2026-12-24) the public mempool
     carries such a deployment if the sender pays, so it no longer needs a builder. The initcode may
@@ -519,8 +522,8 @@ No claim is [PROOF]. Details are in [assurance-ledger.md](assurance-ledger.md).
 
   T13–T15 still hold as stated.
 - *Open*: EIPs PR #12882 no longer proposes verifier-defined claims, so it no longer affects the
-  range check; it now removes proofs from the transaction hash (T17). EIPs PR #12845 (SSZ signature hash). [authority-properties.md](authority-properties.md) §8
-  describes the fields it would commit.
+  range check; it now removes proofs from the transaction hash (T17). EIPs PR #12845 (SSZ signature hash)
+  merged on 2026-12-30 (`b02c5f5f`). [authority-properties.md](authority-properties.md) §8 describes the fields it commits.
 
 ### T17. Proof replacement and transaction identity (ADV-R, ADV-B, ADV-OP) [AP2, AP3, AP7]
 

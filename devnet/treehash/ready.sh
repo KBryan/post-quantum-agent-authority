@@ -12,7 +12,7 @@ set -uo pipefail
 HERE="$(cd "$(dirname "$0")" && pwd)"
 ROOT="$(cd "$HERE/../.." && pwd)"
 # 0f923526 = 1d62dd5e + later master merges: vectors unchanged (README)
-PINNED_HEAD=3004121604ba5500c51d9fc0b44bea6742a23873
+PINNED_HEAD=751a03daa0c02edca3fdf9963ba6830a03eb56d7
 COMMENT_ID=7893564092
 IMAGES=(
   ethpandaops/nimbus-eth2:8141-treehash-minimal

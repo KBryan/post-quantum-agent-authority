@@ -22,8 +22,13 @@ It uses the existing LMS key store of `pqaa`. That store keeps the window of `K 
 | 4. Sign | device for the operational key | `pqaa claim-sign --dir D --tx tx.hex --state state.json [--rules c1f411a6\|1d62dd5e] [--skip-windows N]` prints the signed transaction (`raw`), its hash, the leaf, the window and the proof frame's limit |
 
 `--rules` selects the signature hash:
-- **c1f411a6**, EIP-8141 master since 2026-12-19, which EELS and Nethermind run. This is the default.
-- **1d62dd5e**, EIPs #12845's SSZ tree hash, which no client runs yet. Here every frame target must be explicit.
+- **c1f411a6**, EIP-8141 master from 2026-12-19 to 2026-12-30, which the EELS and Nethermind builds we test on run. This is still the default.
+- **1d62dd5e**, the SSZ tree hash of EIPs #12845, merged into master on 2026-12-30 (`b02c5f5f`) with the same hash. The #12845 devnet
+  builds of Nethermind, nimbus-eth1 and ethrex run it. Here every frame target must be explicit.
+
+**The default is behind master.** A signature made without `--rules 1d62dd5e` is not valid on a chain that follows `b02c5f5f`: the
+transaction is refused, but the leaf is used. Pass the rules of the chain you sign for. The default will change
+when Nethermind or EELS merges the new hash.
 
 `--skip-windows N` allows a signature that burns `N` whole unused windows (§2, "Skipped windows"). The tree an account is deployed
 with needs it once: a new contract's nonce is 1 (EIP-161), so with `n0` = 0 window 0 is never used, and the first signature, at nonce
@@ -186,7 +191,7 @@ For every transaction, the checks are:
 | Rules | Result |
 |---|---|
 | c1f411a6, on EELS | **32/32**. All five transactions land. Each proof frame used exactly the gas the signer said it needs: the limit minus the gas the verifier had left when it stopped, traced. The transfers cost 211,197 to 219,173 gas with fitted limits, and 464,863 with the limit of 400,000 kept |
-| 1d62dd5e, which no client runs | **28/28**. The transactions are checked against #12845's reference (`treehash_builder.verify_tx`), and the LMS proofs with `frame/lms.py` |
+| 1d62dd5e, not run on a client | **28/28**. The transactions are checked against #12845's reference (`treehash_builder.verify_tx`), and the LMS proofs with `frame/lms.py` |
 
 Results: `frame/results/claim-op-signer/`. Run again on 2026-12-24 with `--skip-windows 1` on the first transfer, with the same counts;
 the committed files are the first run's.
