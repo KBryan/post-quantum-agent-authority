@@ -1,0 +1,13 @@
+{
+  "chainId": "11155111",
+  "account": "0xd84ed9ffe4116808706075fd7b781471eb2176a9",
+  "masterKeyId": "0x972eff6aac08db3db75d7f1e3533706835f0cb27858143d1107e1da9ce547bcb",
+  "leaf": 1,
+  "digest": "0xb988fb6344e50f90a1ee705e54a986eac05234e42015793b357bb2679863e2cb",
+  "executeTx": "0x3e2c6a1dc01fb0cde28e94c0e8c30a1858b6c841d1f19b9bb86ca5d97a321586",
+  "block": "0xbdd160",
+  "gasUsed": "0x4f20e",
+  "signatureBytes": 2512,
+  "leafUsedOnChain": true,
+  "replayReverted": true
+}

@@ -26,7 +26,7 @@ built on LMS (RFC 8554), a stateful hash-based signature scheme. It has three pa
   design (`docs/protocol-spec.md`). It is not needed for anything below.
 
 None of the frame accounts is deployed to a public network. The v0.1 ERC-1271 account is
-deployed on Sepolia, a testnet, and is not audited (`results/2026-12-06-sepolia-2884c03/`).
+deployed on Sepolia, a testnet, and is not audited (`results/2026-12-29-sepolia-de21100/`).
 
 ## 2. Which EIP-8141 we tested
 

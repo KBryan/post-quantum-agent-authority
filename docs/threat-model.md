@@ -200,7 +200,8 @@ No claim is [PROOF]. Details are in [assurance-ledger.md](assurance-ledger.md).
   *Fixed 2026-12-27:* `CALL_OVERHEAD` was 14,500, enough at Osaka prices but not at Amsterdam's
   (17,300 plus a few opcodes). A call with value could then receive up to 2,990 gas less than a signed
   500k, and a relayer could burn a leaf on a target that needs all of it. It is now 20,000. The Sepolia
-  account of 2026-12-06 was deployed with 14,500 and cannot be changed.
+  account of 2026-12-06 was deployed with 14,500 and cannot be changed; a fixed one replaced it on
+  2026-12-29 (`results/2026-12-29-sepolia-de21100/`).
 - *Withholding*: bounded by `deadline`. An operator can re-submit through another relayer
   (signatures are relayer-agnostic). Liveness requires at least one honest relayer [MC P9 fairness].
   The signer can also withdraw a withheld operation before its deadline with `Invalidate`, signed
