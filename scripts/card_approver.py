@@ -68,6 +68,12 @@ def parse(raw):
     return r, "".join(c if " " <= c <= "~" else "?" for c in note)
 
 
+def units(amount, decimals):
+    """An amount as a person reads it."""
+    whole_, part = divmod(amount, 10**decimals)
+    return f"{whole_}.{part:0{decimals}}" if decimals else str(whole_)
+
+
 class Store:
     """The owner's directory. Every decision holds one lock and starts from the files, so nothing is lost if a process stops."""
 
@@ -212,8 +218,7 @@ class Store:
         for f in self.pending():
             x = json.loads(f.read_text())
             r = x["request"]
-            whole_, part = divmod(r["amount"], 10**decimals)
-            amount = f"{whole_}.{part:0{decimals}}" if decimals else str(whole_)
+            amount = units(r["amount"], decimals)
             name = rules.get(r["payee"], dict(name="NOT IN THE RULES"))["name"]
             print(f"{f.name}  {amount} to {name} ({r['payee']})\n    reference {r['ref']}, asked {int(time.time()) - x['time']} s ago")
             if x["note"]:

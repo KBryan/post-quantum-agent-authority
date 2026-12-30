@@ -67,4 +67,4 @@ an answer, but cannot read or change the owner's files. Removing each of 17 chec
 - An approval does not expire.
 - An agent can stop the approver from answering by flooding it. Then nothing is approved.
 - If it is off, the agent must wait. A payment sent without an answer freezes the card.
-- Nobody is told that a request waits: look at `pending`, or run it from a script that sends a message.
+- It does not tell anyone that a request waits. [The mails](agent-card-notify.md) do.
