@@ -1,0 +1,773 @@
+{
+ "ethUsd": 1576.25783006,
+ "chains": {
+  "base": {
+   "chainId": 8453,
+   "block": 77274790,
+   "timestamp": 1798645333,
+   "baseFee": 5052617,
+   "gasPrice": 6001621,
+   "token": "0x833589fCD6eDb6E08f4c7C32D4f71b54bdA02913",
+   "baseFee30d": {
+    "samples": 120,
+    "median": 5000000,
+    "p95": 5478881,
+    "max": 131970102
+   },
+   "rows": {
+    "deploy account": {
+     "gas": 3487396,
+     "gasMin": 3487396,
+     "gasMax": 3487396,
+     "samples": 1,
+     "calldataBytes": 16902,
+     "dataFeeWei": 0
+    },
+    "deploy card": {
+     "gas": 810781,
+     "gasMin": 810781,
+     "gasMax": 810781,
+     "samples": 1,
+     "calldataBytes": 4537,
+     "dataFeeWei": 0
+    },
+    "deploy batch card": {
+     "gas": 1096485,
+     "gasMin": 1096485,
+     "gasMax": 1096485,
+     "samples": 1,
+     "calldataBytes": 5934,
+     "dataFeeWei": 0
+    },
+    "grant": {
+     "gas": 332065,
+     "gasMin": 314869,
+     "gasMax": 362053,
+     "samples": 4,
+     "calldataBytes": 3140,
+     "dataFeeWei": 0
+    },
+    "plain USDC transfer, new holder": {
+     "gas": 62159,
+     "gasMin": 62159,
+     "gasMax": 62159,
+     "samples": 1,
+     "calldataBytes": 68,
+     "dataFeeWei": 5474950050
+    },
+    "plain USDC transfer": {
+     "gas": 45059,
+     "gasMin": 45059,
+     "gasMax": 45059,
+     "samples": 1,
+     "calldataBytes": 68,
+     "dataFeeWei": 5474950050
+    },
+    "pay, first": {
+     "gas": 385400,
+     "gasMin": 385400,
+     "gasMax": 385400,
+     "samples": 1,
+     "calldataBytes": 3300,
+     "dataFeeWei": 132177059880
+    },
+    "pay": {
+     "gas": 339138,
+     "gasMin": 321383,
+     "gasMax": 355826,
+     "samples": 8,
+     "calldataBytes": 3300,
+     "dataFeeWei": 134969177989
+    },
+    "pay, W2 key": {
+     "gas": 297540,
+     "gasMin": 292870,
+     "gasMax": 312646,
+     "samples": 8,
+     "calldataBytes": 5412,
+     "dataFeeWei": 245881822706
+    },
+    "warm the batch card": {
+     "gas": 356501,
+     "gasMin": 356501,
+     "gasMax": 356501,
+     "samples": 1,
+     "calldataBytes": 3364,
+     "dataFeeWei": 0
+    },
+    "payMany 1": {
+     "gas": 345362,
+     "gasMin": 339641,
+     "gasMax": 352523,
+     "samples": 3,
+     "calldataBytes": 3364,
+     "dataFeeWei": 140898453352
+    },
+    "payInvoices 1": {
+     "gas": 345060,
+     "gasMin": 335041,
+     "gasMax": 356515,
+     "samples": 3,
+     "calldataBytes": 3364,
+     "dataFeeWei": 140898453352
+    },
+    "payMany 2": {
+     "gas": 367132,
+     "gasMin": 362824,
+     "gasMax": 371419,
+     "samples": 3,
+     "calldataBytes": 3460,
+     "dataFeeWei": 140978744293
+    },
+    "payInvoices 2": {
+     "gas": 371773,
+     "gasMin": 364556,
+     "gasMax": 386144,
+     "samples": 3,
+     "calldataBytes": 3428,
+     "dataFeeWei": 140246778276
+    },
+    "payMany 5": {
+     "gas": 471314,
+     "gasMin": 458412,
+     "gasMax": 484206,
+     "samples": 3,
+     "calldataBytes": 3748,
+     "dataFeeWei": 141414532005
+    },
+    "payInvoices 5": {
+     "gas": 439058,
+     "gasMin": 418994,
+     "gasMax": 457730,
+     "samples": 3,
+     "calldataBytes": 3620,
+     "dataFeeWei": 141014616345
+    },
+    "payMany 10": {
+     "gas": 617562,
+     "gasMin": 596050,
+     "gasMax": 630496,
+     "samples": 3,
+     "calldataBytes": 4228,
+     "dataFeeWei": 128324064355
+    },
+    "payInvoices 10": {
+     "gas": 558321,
+     "gasMin": 549660,
+     "gasMax": 562677,
+     "samples": 3,
+     "calldataBytes": 3940,
+     "dataFeeWei": 126881943743
+    },
+    "payMany 20": {
+     "gas": 934621,
+     "gasMin": 931730,
+     "gasMax": 940367,
+     "samples": 3,
+     "calldataBytes": 5188,
+     "dataFeeWei": 132293465646
+    },
+    "payInvoices 20": {
+     "gas": 821261,
+     "gasMin": 806922,
+     "gasMax": 841341,
+     "samples": 3,
+     "calldataBytes": 4580,
+     "dataFeeWei": 129066542295
+    }
+   }
+  },
+  "optimism": {
+   "chainId": 10,
+   "block": 161523278,
+   "timestamp": 1798645333,
+   "baseFee": 38380,
+   "gasPrice": 1038335,
+   "token": "0x0b2C639c533813f4Aa9D7837CAf62653d097Ff85",
+   "baseFee30d": {
+    "samples": 120,
+    "median": 9362,
+    "p95": 229910,
+    "max": 999551
+   },
+   "rows": {
+    "deploy account": {
+     "gas": 3487396,
+     "gasMin": 3487396,
+     "gasMax": 3487396,
+     "samples": 1,
+     "calldataBytes": 16902,
+     "dataFeeWei": 0
+    },
+    "deploy card": {
+     "gas": 810781,
+     "gasMin": 810781,
+     "gasMax": 810781,
+     "samples": 1,
+     "calldataBytes": 4537,
+     "dataFeeWei": 0
+    },
+    "deploy batch card": {
+     "gas": 1096485,
+     "gasMin": 1096485,
+     "gasMax": 1096485,
+     "samples": 1,
+     "calldataBytes": 5934,
+     "dataFeeWei": 0
+    },
+    "grant": {
+     "gas": 334232,
+     "gasMin": 310612,
+     "gasMax": 362125,
+     "samples": 4,
+     "calldataBytes": 3140,
+     "dataFeeWei": 0
+    },
+    "plain USDC transfer, new holder": {
+     "gas": 62159,
+     "gasMin": 62159,
+     "gasMax": 62159,
+     "samples": 1,
+     "calldataBytes": 68,
+     "dataFeeWei": 7642965688
+    },
+    "plain USDC transfer": {
+     "gas": 45059,
+     "gasMin": 45059,
+     "gasMax": 45059,
+     "samples": 1,
+     "calldataBytes": 68,
+     "dataFeeWei": 7642965688
+    },
+    "pay, first": {
+     "gas": 406949,
+     "gasMin": 406949,
+     "gasMax": 406949,
+     "samples": 1,
+     "calldataBytes": 3300,
+     "dataFeeWei": 184389749632
+    },
+    "pay": {
+     "gas": 335324,
+     "gasMin": 321296,
+     "gasMax": 351518,
+     "samples": 8,
+     "calldataBytes": 3300,
+     "dataFeeWei": 184602860992
+    },
+    "pay, W2 key": {
+     "gas": 297314,
+     "gasMin": 291214,
+     "gasMax": 308245,
+     "samples": 8,
+     "calldataBytes": 5412,
+     "dataFeeWei": 323892445850
+    },
+    "warm the batch card": {
+     "gas": 373817,
+     "gasMin": 373817,
+     "gasMax": 373817,
+     "samples": 1,
+     "calldataBytes": 3364,
+     "dataFeeWei": 0
+    },
+    "payMany 1": {
+     "gas": 342504,
+     "gasMin": 335324,
+     "gasMax": 352580,
+     "samples": 3,
+     "calldataBytes": 3364,
+     "dataFeeWei": 185610724982
+    },
+    "payInvoices 1": {
+     "gas": 326401,
+     "gasMin": 317758,
+     "gasMax": 339331,
+     "samples": 3,
+     "calldataBytes": 3364,
+     "dataFeeWei": 185336010830
+    },
+    "payMany 2": {
+     "gas": 367164,
+     "gasMin": 345604,
+     "gasMax": 384406,
+     "samples": 3,
+     "calldataBytes": 3460,
+     "dataFeeWei": 185572598556
+    },
+    "payInvoices 2": {
+     "gas": 360289,
+     "gasMin": 351668,
+     "gasMax": 364631,
+     "samples": 3,
+     "calldataBytes": 3428,
+     "dataFeeWei": 182493491921
+    },
+    "payMany 5": {
+     "gas": 475635,
+     "gasMin": 467010,
+     "gasMax": 479949,
+     "samples": 3,
+     "calldataBytes": 3748,
+     "dataFeeWei": 182321137392
+    },
+    "payInvoices 5": {
+     "gas": 446213,
+     "gasMin": 440486,
+     "gasMax": 453374,
+     "samples": 3,
+     "calldataBytes": 3620,
+     "dataFeeWei": 178762266433
+    },
+    "payMany 10": {
+     "gas": 617606,
+     "gasMin": 613252,
+     "gasMax": 621952,
+     "samples": 3,
+     "calldataBytes": 4228,
+     "dataFeeWei": 182232680022
+    },
+    "payInvoices 10": {
+     "gas": 564009,
+     "gasMin": 562545,
+     "gasMax": 566880,
+     "samples": 3,
+     "calldataBytes": 3940,
+     "dataFeeWei": 179217036907
+    },
+    "payMany 20": {
+     "gas": 940349,
+     "gasMin": 936062,
+     "gasMax": 944633,
+     "samples": 3,
+     "calldataBytes": 5188,
+     "dataFeeWei": 187391192879
+    },
+    "payInvoices 20": {
+     "gas": 825546,
+     "gasMin": 819768,
+     "gasMax": 832776,
+     "samples": 3,
+     "calldataBytes": 4580,
+     "dataFeeWei": 183456568407
+    }
+   }
+  },
+  "arbitrum": {
+   "chainId": 42161,
+   "block": 538091155,
+   "timestamp": 1798645333,
+   "baseFee": 20000000,
+   "gasPrice": 20622000,
+   "token": "0xaf88d065e77c8cC2239327C5EDb3A432268e5831",
+   "baseFee30d": {
+    "samples": 120,
+    "median": 20012000,
+    "p95": 20356000,
+    "max": 22490000
+   },
+   "rows": {
+    "deploy account": {
+     "gas": 3487396,
+     "gasMin": 3487396,
+     "gasMax": 3487396,
+     "samples": 1,
+     "calldataBytes": 16902,
+     "dataFeeWei": 0
+    },
+    "deploy card": {
+     "gas": 810769,
+     "gasMin": 810769,
+     "gasMax": 810769,
+     "samples": 1,
+     "calldataBytes": 4537,
+     "dataFeeWei": 0
+    },
+    "deploy batch card": {
+     "gas": 1096473,
+     "gasMin": 1096473,
+     "gasMax": 1096473,
+     "samples": 1,
+     "calldataBytes": 5934,
+     "dataFeeWei": 0
+    },
+    "grant": {
+     "gas": 335303,
+     "gasMin": 327847,
+     "gasMax": 344845,
+     "samples": 4,
+     "calldataBytes": 3140,
+     "dataFeeWei": 0
+    },
+    "plain USDC transfer, new holder": {
+     "gas": 62159,
+     "gasMin": 62159,
+     "gasMax": 62159,
+     "samples": 1,
+     "calldataBytes": 68,
+     "dataFeeWei": 13508196000
+    },
+    "plain USDC transfer": {
+     "gas": 45059,
+     "gasMin": 45059,
+     "gasMax": 45059,
+     "samples": 1,
+     "calldataBytes": 68,
+     "dataFeeWei": 13500000000
+    },
+    "pay, first": {
+     "gas": 389705,
+     "gasMin": 389705,
+     "gasMax": 389705,
+     "samples": 1,
+     "calldataBytes": 3300,
+     "dataFeeWei": 190091866000
+    },
+    "pay": {
+     "gas": 333705,
+     "gasMin": 321311,
+     "gasMax": 355772,
+     "samples": 8,
+     "calldataBytes": 3300,
+     "dataFeeWei": 189658653333
+    },
+    "pay, W2 key": {
+     "gas": 300193,
+     "gasMin": 289501,
+     "gasMax": 317680,
+     "samples": 8,
+     "calldataBytes": 5412,
+     "dataFeeWei": 323650376000
+    },
+    "warm the batch card": {
+     "gas": 378098,
+     "gasMin": 378098,
+     "gasMax": 378098,
+     "samples": 1,
+     "calldataBytes": 3364,
+     "dataFeeWei": 0
+    },
+    "payMany 1": {
+     "gas": 346789,
+     "gasMin": 339617,
+     "gasMax": 356912,
+     "samples": 3,
+     "calldataBytes": 3364,
+     "dataFeeWei": 190575927333
+    },
+    "payInvoices 1": {
+     "gas": 345040,
+     "gasMin": 339322,
+     "gasMax": 352174,
+     "samples": 3,
+     "calldataBytes": 3364,
+     "dataFeeWei": 190157254000
+    },
+    "payMany 2": {
+     "gas": 367120,
+     "gasMin": 358519,
+     "gasMax": 384301,
+     "samples": 3,
+     "calldataBytes": 3460,
+     "dataFeeWei": 191155809333
+    },
+    "payInvoices 2": {
+     "gas": 360245,
+     "gasMin": 347339,
+     "gasMax": 368816,
+     "samples": 3,
+     "calldataBytes": 3428,
+     "dataFeeWei": 190536210000
+    },
+    "payMany 5": {
+     "gas": 464075,
+     "gasMin": 453999,
+     "gasMax": 471276,
+     "samples": 3,
+     "calldataBytes": 3748,
+     "dataFeeWei": 191631940000
+    },
+    "payInvoices 5": {
+     "gas": 444806,
+     "gasMin": 436205,
+     "gasMax": 453374,
+     "samples": 3,
+     "calldataBytes": 3620,
+     "dataFeeWei": 191343875333
+    },
+    "payMany 10": {
+     "gas": 621815,
+     "gasMin": 608968,
+     "gasMax": 630316,
+     "samples": 3,
+     "calldataBytes": 4228,
+     "dataFeeWei": 192716729333
+    },
+    "payInvoices 10": {
+     "gas": 564045,
+     "gasMin": 554064,
+     "gasMax": 571179,
+     "samples": 3,
+     "calldataBytes": 3940,
+     "dataFeeWei": 192034099333
+    },
+    "payMany 20": {
+     "gas": 941576,
+     "gasMin": 940160,
+     "gasMax": 944408,
+     "samples": 3,
+     "calldataBytes": 5188,
+     "dataFeeWei": 194183928667
+    },
+    "payInvoices 20": {
+     "gas": 814038,
+     "gasMin": 806862,
+     "gasMax": 819792,
+     "samples": 3,
+     "calldataBytes": 4580,
+     "dataFeeWei": 193846877333
+    }
+   }
+  },
+  "ethereum": {
+   "chainId": 1,
+   "block": 26744081,
+   "timestamp": 1798645331,
+   "baseFee": 497393899,
+   "gasPrice": 497393912,
+   "token": "0xA0b86991c6218b36c1d19D4a2e9Eb0cE3606eB48",
+   "baseFee30d": {
+    "samples": 120,
+    "median": 111772825,
+    "p95": 1265862821,
+    "max": 14748620357
+   },
+   "rows": {
+    "deploy account": {
+     "gas": 3487396,
+     "gasMin": 3487396,
+     "gasMax": 3487396,
+     "samples": 1,
+     "calldataBytes": 16902,
+     "dataFeeWei": 0
+    },
+    "deploy card": {
+     "gas": 810781,
+     "gasMin": 810781,
+     "gasMax": 810781,
+     "samples": 1,
+     "calldataBytes": 4537,
+     "dataFeeWei": 0
+    },
+    "deploy batch card": {
+     "gas": 1096485,
+     "gasMin": 1096485,
+     "gasMax": 1096485,
+     "samples": 1,
+     "calldataBytes": 5934,
+     "dataFeeWei": 0
+    },
+    "grant": {
+     "gas": 336385,
+     "gasMin": 314932,
+     "gasMax": 353662,
+     "samples": 4,
+     "calldataBytes": 3140,
+     "dataFeeWei": 0
+    },
+    "plain USDC transfer, new holder": {
+     "gas": 62248,
+     "gasMin": 62248,
+     "gasMax": 62248,
+     "samples": 1,
+     "calldataBytes": 68,
+     "dataFeeWei": 0
+    },
+    "plain USDC transfer": {
+     "gas": 45148,
+     "gasMin": 45148,
+     "gasMax": 45148,
+     "samples": 1,
+     "calldataBytes": 68,
+     "dataFeeWei": 0
+    },
+    "pay, first": {
+     "gas": 402769,
+     "gasMin": 402769,
+     "gasMax": 402769,
+     "samples": 1,
+     "calldataBytes": 3300,
+     "dataFeeWei": 0
+    },
+    "pay": {
+     "gas": 333277,
+     "gasMin": 312862,
+     "gasMax": 342988,
+     "samples": 8,
+     "calldataBytes": 3300,
+     "dataFeeWei": 0
+    },
+    "pay, W2 key": {
+     "gas": 296753,
+     "gasMin": 289542,
+     "gasMax": 311826,
+     "samples": 8,
+     "calldataBytes": 5412,
+     "dataFeeWei": 0
+    },
+    "warm the batch card": {
+     "gas": 378127,
+     "gasMin": 378127,
+     "gasMax": 378127,
+     "samples": 1,
+     "calldataBytes": 3364,
+     "dataFeeWei": 0
+    },
+    "payMany 1": {
+     "gas": 333979,
+     "gasMin": 313939,
+     "gasMax": 356902,
+     "samples": 3,
+     "calldataBytes": 3364,
+     "dataFeeWei": 0
+    },
+    "payInvoices 1": {
+     "gas": 336535,
+     "gasMin": 330798,
+     "gasMax": 343677,
+     "samples": 3,
+     "calldataBytes": 3364,
+     "dataFeeWei": 0
+    },
+    "payMany 2": {
+     "gas": 370168,
+     "gasMin": 358685,
+     "gasMax": 375953,
+     "samples": 3,
+     "calldataBytes": 3460,
+     "dataFeeWei": 0
+    },
+    "payInvoices 2": {
+     "gas": 360362,
+     "gasMin": 347488,
+     "gasMax": 377524,
+     "samples": 3,
+     "calldataBytes": 3428,
+     "dataFeeWei": 0
+    },
+    "payMany 5": {
+     "gas": 458824,
+     "gasMin": 441529,
+     "gasMax": 471793,
+     "samples": 3,
+     "calldataBytes": 3748,
+     "dataFeeWei": 0
+    },
+    "payInvoices 5": {
+     "gas": 446266,
+     "gasMin": 440539,
+     "gasMax": 453427,
+     "samples": 3,
+     "calldataBytes": 3620,
+     "dataFeeWei": 0
+    },
+    "payMany 10": {
+     "gas": 628525,
+     "gasMin": 614235,
+     "gasMax": 639960,
+     "samples": 3,
+     "calldataBytes": 4228,
+     "dataFeeWei": 0
+    },
+    "payInvoices 10": {
+     "gas": 561288,
+     "gasMin": 554129,
+     "gasMax": 571382,
+     "samples": 3,
+     "calldataBytes": 3940,
+     "dataFeeWei": 0
+    },
+    "payMany 20": {
+     "gas": 949296,
+     "gasMin": 942084,
+     "gasMax": 959352,
+     "samples": 3,
+     "calldataBytes": 5188,
+     "dataFeeWei": 0
+    },
+    "payInvoices 20": {
+     "gas": 821334,
+     "gasMin": 798380,
+     "gasMax": 832817,
+     "samples": 3,
+     "calldataBytes": 4580,
+     "dataFeeWei": 0
+    }
+   }
+  },
+  "sepolia": {
+   "chainId": 11155111,
+   "block": 12443703,
+   "timestamp": 1798645320,
+   "baseFee": 862296,
+   "gasPrice": 848094,
+   "token": "0x7D469Ab8236fFdF3E1dd407663F320298642579c",
+   "baseFee30d": {
+    "samples": 120,
+    "median": 26950,
+    "p95": 10164717,
+    "max": 939283250
+   },
+   "rows": {
+    "deploy account": {
+     "gas": 24695132,
+     "gasMin": 24695132,
+     "gasMax": 24695132,
+     "samples": 1,
+     "calldataBytes": 16902,
+     "dataFeeWei": 0
+    },
+    "deploy token": {
+     "gas": 3727925,
+     "gasMin": 3727925,
+     "gasMax": 3727925,
+     "samples": 1,
+     "calldataBytes": 3017,
+     "dataFeeWei": 0
+    },
+    "deploy card": {
+     "gas": 5422195,
+     "gasMin": 5422195,
+     "gasMax": 5422195,
+     "samples": 1,
+     "calldataBytes": 4537,
+     "dataFeeWei": 0
+    },
+    "grant": {
+     "gas": 714845,
+     "gasMin": 714845,
+     "gasMax": 714845,
+     "samples": 1,
+     "calldataBytes": 3140,
+     "dataFeeWei": 0
+    },
+    "pay, first": {
+     "gas": 845234,
+     "gasMin": 845234,
+     "gasMax": 845234,
+     "samples": 1,
+     "calldataBytes": 3300,
+     "dataFeeWei": 0
+    },
+    "pay": {
+     "gas": 457202,
+     "gasMin": 440654,
+     "gasMax": 470864,
+     "samples": 6,
+     "calldataBytes": 3300,
+     "dataFeeWei": 0
+    }
+   }
+  }
+ }
+}

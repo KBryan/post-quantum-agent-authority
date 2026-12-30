@@ -61,7 +61,8 @@ the card. The payer of gas and the token's own admin keys are not post-quantum. 
 - **Controls:** remove each `pay` rule in turn; at least one test must fail each time.
 - **Sepolia demo:** one good payment, then a stolen key and a rogue agent each try to drain the card, then a freeze.
 - **Gas** of a full payment. Measured with an H5/W4 key, without intrinsic and calldata cost: 330,142 at Osaka prices, of which `pay` is about
-  82,000. That is likely too much for small payments on mainnet.
+  82,000. In money: about a cent or less on layer 2 networks, too much for small
+  payments on mainnet ([costs](../docs/agent-card-cost.md)).
 
 All pass: the Sepolia demo, 66 tests on Osaka and Amsterdam prices, and 30 of 30 controls
 (`scripts/agent_card_controls.py`).
