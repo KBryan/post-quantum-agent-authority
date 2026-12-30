@@ -48,7 +48,7 @@ The v0.1 ERC-1271 account is deployed on **Sepolia** (chain 11155111). Testnet o
 |---|---|
 | `PQAuthorityAccount` | [`0xD84Ed9ffE4116808706075fd7b781471EB2176A9`](https://sepolia.etherscan.io/address/0xD84Ed9ffE4116808706075fd7b781471EB2176A9) |
 
-Its master key is an H10/W4 LMS key. The source is verified on Sourcify. One
+Its master key is an H10/W4 LMS key. The source is verified on Etherscan and Sourcify. One
 LMS-signed `execute` and a rejected replay have run against it. The record is in
 [`results/2026-12-29-sepolia-de21100/`](results/2026-12-29-sepolia-de21100/README.md). It replaces the account of 2026-12-06,
 `0x08a28FDF1308B7510708F1DA8Ad1bC5FdBa997CF`, whose gas check is too low for calls with value under Amsterdam
