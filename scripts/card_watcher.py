@@ -49,6 +49,10 @@ class Reverted(Exception):
     pass
 
 
+class Declined(Exception):
+    """The endpoint works, but did not do this: for example, it already has the transaction."""
+
+
 class Node:
     """One RPC endpoint."""
 
@@ -64,7 +68,7 @@ class Node:
             out = json.load(r)
         if out.get("error"):
             text = json.dumps(out["error"])
-            raise (Reverted if "revert" in text.lower() else RuntimeError)(text[:300])
+            raise (Reverted if "revert" in text.lower() else Declined)(text[:300])
         return out["result"]
 
     def call(self, to, data, sender=None):
@@ -104,6 +108,9 @@ def ask(nodes, f):
             return [f(n)]
         except Reverted:
             return [None]
+        except Declined as e:
+            say("endpoint-declined", endpoint=nodes.index(n), error=str(e)[:200])
+            return []
         except Exception as e:
             n.skip_until = time.time() + 30
             say("endpoint-failed", endpoint=nodes.index(n), error=str(e)[:200].replace(n.url, "<endpoint>"))

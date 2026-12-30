@@ -3,7 +3,8 @@
 `scripts/card_watcher.py` watches one [agent spending card](../specs/agent-spending-card.md) and freezes it at the first payment nobody recorded.
 The freeze cannot save what is left of the current period's limit ([why](agent-card-freeze-race.md)); it saves the periods after it.
 
-**Status, 2026-12-30.** Tested on local chains only. Not audited, and not run against a public network.
+**Status, 2026-12-30.** Tested on local chains, and run once on Sepolia, where it froze the card in the block after the bad payment
+([record](../results/2026-12-30-sepolia-agent-card-guard-e3d6f5a/README.md)). Not audited.
 
 ## What it holds
 
@@ -47,7 +48,7 @@ python3 scripts/card_watcher.py watch --rpc "$RPC" --rpc "$OTHER_RPC" --card <ca
 - **Fees.** It offers at least 10 times the usual priority fee, and doubles it every 12 seconds until the card is frozen.
 - **End.** It stops when the card is frozen or has expired. Use a gas wallet for this alone: the freeze replaces any transaction waiting there.
 
-**Use at least two endpoints from different providers.** One that is down, hangs, hides payments or gives wrong answers does not stop the others. But an
+**Use at least two endpoints from different providers.** On Sepolia one refused the watcher at the moment of the alarm. One that is down, hangs, hides payments or gives wrong answers does not stop the others. But an
 endpoint that invents a payment makes it freeze the card. That loses no tokens: the owner closes the card and makes a new one.
 
 ## Tests
@@ -57,7 +58,7 @@ endpoint that invents a payment makes it freeze the card. That loses no tokens: 
 python3 scripts/tests/test_card_watcher.py          # about a minute; CARD_EVM=amsterdam for the later gas prices
 ```
 
-17 tests run the real program against a local chain, with the real contracts and LMS keys. They pass at Osaka and Amsterdam prices. Removing each of 12
+18 tests run the real program against a local chain, with the real contracts and LMS keys. They pass at Osaka and Amsterdam prices. Removing each of 12
 safety features in turn made a test fail each time. On a chain with a block each second, the card was frozen 1.9 to 2.0 seconds after the block with the
 unknown payment (6 runs).
 

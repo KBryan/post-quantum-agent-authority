@@ -4,7 +4,7 @@
 [the watcher](agent-card-watcher.md) reads. The agent asks before it pays. If it pays without approval, or pays something else, the watcher freezes the
 card.
 
-**Status, 2026-12-30.** Tested on local chains only. Not audited.
+**Status, 2026-12-30.** Tested on local chains, and run once on Sepolia ([record](../results/2026-12-30-sepolia-agent-card-guard-e3d6f5a/README.md)). Not audited.
 
 ## How a payment goes
 

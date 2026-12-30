@@ -149,6 +149,13 @@ class CardWatcherTest(CardChain):
         self.assert_frozen(w)
         self.assertIn("log-unreadable", [e["event"] for e in self.events])
 
+    def test_endpoint_that_has_the_freeze_already_is_not_left_out(self):
+        w = self.start(self.url, self.url)  # both give the same node, which declines the second copy
+        self.pay(record=False)
+        self.assert_frozen(w)
+        self.assertNotIn("endpoint-failed", [e["event"] for e in self.events])
+        self.assertIn("endpoint-declined", [e["event"] for e in self.events])
+
     # ── sending the freeze ──
 
     def test_stuck_freeze_is_sent_again_with_a_higher_fee(self):

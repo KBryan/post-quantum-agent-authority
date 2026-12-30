@@ -1,0 +1,148 @@
+{
+ "chainId": 11155111,
+ "account": "0xD84Ed9ffE4116808706075fd7b781471EB2176A9",
+ "card": "0x65ea9e4191c338a2c0d527babdfaef88e035b83b",
+ "token": "0xf37ec4f91b6fb436f8bb9dcd52a4a9ad7b8f222e",
+ "masterKeyId": "0x972eff6aac08db3db75d7f1e3533706835f0cb27858143d1107e1da9ce547bcb",
+ "agentKeyId": "0x3ef5a8ff18e38068d652754ad8a313dbc0673cba0d97cb31b15cebf1ca00e833",
+ "freezeKeyId": "0x261947912b3ed59b09da29b6a2632fe457f50ed140cd20c47e9347b9c8c1103b",
+ "watcherWallet": "0x404BE00FaB1F6222c912ba735C6cE77D71E57371",
+ "freezeAfter": {
+  "blocks": 1,
+  "seconds": 12
+ },
+ "freezesSent": 1,
+ "steps": [
+  {
+   "step": "owner grants pay",
+   "tx": "0xf2574f56ffbc9542d52e5d89a2a0871b4ab28c4ea2b0ae3460b21f06ff55bc60",
+   "block": 12444154,
+   "gasUsed": 599771,
+   "grantId": 3
+  },
+  {
+   "step": "owner grants freeze",
+   "tx": "0xc3ec9dc61ce4f72940a552d838825691dce56ba288fd0f92efbcb7ddb44aebb4",
+   "block": 12444155,
+   "gasUsed": 604151,
+   "grantId": 4
+  },
+  {
+   "step": "owner funds the card with 200",
+   "tx": "0x79cd8a894cd734aae6e4e103c3e096cec878f6d0fde765fe2ddb2eaedc05028f",
+   "block": 12444156,
+   "gasUsed": 393584,
+   "result": "succeeded"
+  },
+  {
+   "step": "owner gives the watcher gas money",
+   "tx": "0xa52ca69f21bf9c9b5f5d31a286992539649be76f4af996c4dece28907e2f094e",
+   "block": 12444157,
+   "gasUsed": 204600
+  },
+  {
+   "step": "agent asks to pay the shop 1",
+   "result": "approved"
+  },
+  {
+   "step": "agent pays the shop 1",
+   "tx": "0xb3de207674b2277822d79bfdf4c6a5e04452de76b97aaaab7270f398238276a1",
+   "block": 12444159,
+   "gasUsed": 858209,
+   "result": "succeeded"
+  },
+  {
+   "step": "agent asks to pay the shop 3",
+   "result": "pending"
+  },
+  {
+   "step": "agent asks to pay the shop 3",
+   "result": "approved"
+  },
+  {
+   "step": "agent pays the shop 3, approved by the owner",
+   "tx": "0xafe1d37094925615657eb63779e6266c01b9284dee76c8ba9740b6695cd0d33e",
+   "block": 12444160,
+   "gasUsed": 453689,
+   "result": "succeeded"
+  },
+  {
+   "step": "agent asks to pay the shop 2",
+   "result": "pending"
+  },
+  {
+   "step": "agent pays the shop 2 without approval",
+   "tx": "0x3f8cca24b3e0816793c3a99db0f64412072694c65ff29865aedc6944185b7aad",
+   "block": 12444161,
+   "gasUsed": 445007,
+   "result": "succeeded"
+  },
+  {
+   "step": "the watcher freezes the card",
+   "tx": "0x7a485bc0b2fb98a0b76da398afb1f7290ed407c249e393a91cc5eb2454e225df",
+   "block": 12444162,
+   "gasUsed": 480537,
+   "result": "succeeded"
+  },
+  {
+   "step": "agent asks to pay the shop 1",
+   "result": "approved"
+  },
+  {
+   "step": "agent pays the shop 1 more",
+   "tx": "0x88a9263810186cc6db58f41604005dcd95abd6bbb087e416dfa0854dc7ed3f24",
+   "block": 12444163,
+   "gasUsed": 283980,
+   "result": "refused: CardFrozen()"
+  },
+  {
+   "step": "owner closes the card",
+   "tx": "0xc7c0584bf2eddf7ea896d3ed35696143a3fbab0ff4a1b6f5cf6ba551a2e2881d",
+   "block": 12444164,
+   "gasUsed": 252255,
+   "result": "succeeded"
+  }
+ ],
+ "watcherLog": [
+  {
+   "time": 1798651693,
+   "event": "watching",
+   "card": "0x65ea9e4191c338a2c0d527babdfaef88e035b83b",
+   "sender": "0x404BE00FaB1F6222c912ba735C6cE77D71E57371",
+   "endpoints": 2
+  },
+  {
+   "time": 1798651767,
+   "event": "alarm",
+   "why": "unknown use of the agent's key",
+   "leaf": 2,
+   "tx": "0x3f8cca24b3e0816793c3a99db0f64412072694c65ff29865aedc6944185b7aad"
+  },
+  {
+   "time": 1798651767,
+   "event": "endpoint-failed",
+   "endpoint": 1,
+   "error": "HTTP Error 429: Too Many Requests"
+  },
+  {
+   "time": 1798651767,
+   "event": "freeze-sent",
+   "endpoint": 0,
+   "tx": "0x7a485bc0b2fb98a0b76da398afb1f7290ed407c249e393a91cc5eb2454e225df",
+   "nonce": 0,
+   "tipWei": 1000000,
+   "maxFeeWei": 1314664
+  },
+  {
+   "time": 1798651778,
+   "event": "frozen"
+  }
+ ],
+ "tokenUnits": {
+  "shop": 6000000,
+  "thief": 0,
+  "card": 0,
+  "account": -6000000
+ },
+ "totalGasUsed": 4575783
+}
