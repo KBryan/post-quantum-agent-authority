@@ -53,7 +53,8 @@ LMS-signed `execute` and a rejected replay have run against it. The record is in
 [`results/2026-12-29-sepolia-de21100/`](results/2026-12-29-sepolia-de21100/README.md). It replaces the account of 2026-12-06,
 `0x08a28FDF1308B7510708F1DA8Ad1bC5FdBa997CF`, whose gas check is too low for calls with value under Amsterdam
 ([`docs/ethereum-foundations.md`](docs/ethereum-foundations.md) §4). The
-steps are in [`scripts/sepolia/README.md`](scripts/sepolia/README.md). The EIP-8141 frame
+steps are in [`scripts/sepolia/README.md`](scripts/sepolia/README.md). The account also owned the
+[agent spending card demo](results/2026-12-30-sepolia-agent-card-a2ac10a/README.md) of 2026-12-30. The EIP-8141 frame
 accounts in `frame/` are not deployed: they need a chain that runs EIP-8141.
 
 ## Build and test

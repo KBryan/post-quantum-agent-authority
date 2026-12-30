@@ -1,7 +1,8 @@
 # Agent spending card
 
 > **Status, 2026-12-30.** Built and tested locally: `contracts/src/AgentCard.sol`, with a second version in Verum
-> ([`contracts/verum/agent-card/`](../contracts/verum/agent-card/README.md)). Not audited. Nothing is deployed: the Sepolia demo is still to do.
+> ([`contracts/verum/agent-card/`](../contracts/verum/agent-card/README.md)). Not audited. The Sepolia demo ran the same day, with a
+> worthless token ([record](../results/2026-12-30-sepolia-agent-card-a2ac10a/README.md)).
 
 **Goal.** An agent pays approved services in one stablecoin, inside limits that neither the agent nor a thief who has its key can
 change. `PQAuthorityAccount` grants already limit which function a key may call, how often and until when, but not a token payment's
@@ -62,7 +63,7 @@ the card. The payer of gas and the token's own admin keys are not post-quantum. 
 - **Gas** of a full payment. Measured with an H5/W4 key, without intrinsic and calldata cost: 330,142 at Osaka prices, of which `pay` is about
   82,000. That is likely too much for small payments on mainnet.
 
-All pass except the Sepolia demo, which has not been run: 66 tests on Osaka and Amsterdam prices, and 30 of 30 controls
+All pass: the Sepolia demo, 66 tests on Osaka and Amsterdam prices, and 30 of 30 controls
 (`scripts/agent_card_controls.py`).
 
 ## Not in version 1

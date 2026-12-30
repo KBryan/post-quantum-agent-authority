@@ -1,0 +1,173 @@
+{
+ "chainId": 11155111,
+ "account": "0xD84Ed9ffE4116808706075fd7b781471EB2176A9",
+ "card": "0x82ac3f7999e00e35b5dda0352bbc8ae3dcc81e72",
+ "token": "0x2ecbf4c29a7b0df340a85363adeae5d1cb63eae4",
+ "masterKeyId": "0x972eff6aac08db3db75d7f1e3533706835f0cb27858143d1107e1da9ce547bcb",
+ "agentKeyId": "0x9951d80229ff9b2adaf4c84bea14fa922673998f50ff20710169deac3394f740",
+ "freezeKeyId": "0x4a6aa844bf1c34bc0fa1bc0b6535837926badaca625dbfb7855c58abbbcc4f39",
+ "steps": [
+  {
+   "step": "owner grants pay",
+   "tx": "0xb99897e9d0624188edb2cb297759b2a3237828c1130a48ebf075c5ff8f32b4f2",
+   "block": 12443606,
+   "gasUsed": 578207,
+   "grantId": 1
+  },
+  {
+   "step": "owner grants freeze",
+   "tx": "0xe3fffb00e4b2101af5387c97ae533f6c62c115cae224501a81f4f559ef6ada63",
+   "block": 12443607,
+   "gasUsed": 604160,
+   "grantId": 2
+  },
+  {
+   "step": "owner funds the card with 200",
+   "tx": "0xc044c1f6219d90e33c2046d2eed0edaf3facf54cb71853edbc7b72987a7b1fa1",
+   "block": 12443608,
+   "gasUsed": 393536,
+   "result": "succeeded"
+  },
+  {
+   "step": "agent pays the shop 4",
+   "tx": "0x189a42791f4a12099b039dd7b56a102671366d391f9da09927aae292e36c85da",
+   "block": 12443609,
+   "gasUsed": 840953,
+   "result": "succeeded"
+  },
+  {
+   "step": "pays itself",
+   "tx": "0x1bc30934d30dd98ce7d414b3b33389d32c8dd1abe6e8ae3eae83fdd6ec6d6771",
+   "block": 12443610,
+   "gasUsed": 290488,
+   "result": "refused: NotPayee()"
+  },
+  {
+   "step": "pays the shop 200 at once",
+   "tx": "0xeeccac414e58a4b1d21b1e4040073b57274744eba41099cdb06db72f3bbfa757",
+   "block": 12443611,
+   "gasUsed": 282000,
+   "result": "refused: BadAmount()"
+  },
+  {
+   "step": "closes the card",
+   "result": "refused: OutOfScope()",
+   "checkedWith": "eth_call"
+  },
+  {
+   "step": "takes the account's own tokens",
+   "result": "refused: OutOfScope()",
+   "checkedWith": "eth_call"
+  },
+  {
+   "step": "replays the first payment",
+   "result": "refused: NonceUsed()",
+   "checkedWith": "eth_call"
+  },
+  {
+   "step": "pays the first invoice again",
+   "tx": "0xe82dbbabf1ebbca5ba8c18438483dc0b4af734fc94b4686413122cf3a5f01dd0",
+   "block": 12443612,
+   "gasUsed": 275649,
+   "result": "refused: AlreadyPaid()"
+  },
+  {
+   "step": "drains 5, payment 1 of 9",
+   "tx": "0xb175ef4552827952ed042ea0a0b9d72c5bd6fdee65cf0f375247aa0c4193c1ca",
+   "block": 12443613,
+   "gasUsed": 470852,
+   "result": "succeeded"
+  },
+  {
+   "step": "drains 5, payment 2 of 9",
+   "tx": "0xc34a4e471c324256200b49826da9a2e4ebc15e1b06c259639433363e680c0cc8",
+   "block": 12443614,
+   "gasUsed": 444977,
+   "result": "succeeded"
+  },
+  {
+   "step": "drains 5, payment 3 of 9",
+   "tx": "0xd6a78c44eac6966d2518b8465db96136c5b1dcc2cb5a243ae49bf6a9fc0ef32f",
+   "block": 12443615,
+   "gasUsed": 449264,
+   "result": "succeeded"
+  },
+  {
+   "step": "drains 5, payment 4 of 9",
+   "tx": "0x1a2ec1b1c9ece4be1365d7b310a595d75ca68eeb8e21450b516f0dd2edb73577",
+   "block": 12443616,
+   "gasUsed": 436388,
+   "result": "succeeded"
+  },
+  {
+   "step": "drains 5, payment 5 of 9",
+   "tx": "0x8054d0331348c3ef2cecfa70ca233b2308f2f4e73ef586b930fc87e4c0281d5a",
+   "block": 12443617,
+   "gasUsed": 453644,
+   "result": "succeeded"
+  },
+  {
+   "step": "drains 5, payment 6 of 9",
+   "tx": "0xccb9b85d27d75762c2825b1611d006634dc01d4b8946276918310bfa58d4c8dc",
+   "block": 12443618,
+   "gasUsed": 449330,
+   "result": "succeeded"
+  },
+  {
+   "step": "drains 5, payment 7 of 9",
+   "tx": "0xf64fdaafd711df3dc7373141b8454fb55e35c26b2994d5c29fcee9bb831f6393",
+   "block": 12443619,
+   "gasUsed": 440693,
+   "result": "succeeded"
+  },
+  {
+   "step": "drains 5, payment 8 of 9",
+   "tx": "0xab742ffaa2cc4d1aefe8cfc0d238e19afedb0432fe23a2047be540e8be0a1d26",
+   "block": 12443620,
+   "gasUsed": 445025,
+   "result": "succeeded"
+  },
+  {
+   "step": "drains 5, payment 9 of 9",
+   "tx": "0x9bbcff122974711610a5ef8d1f4d668ef58bf819caa081bc99707bf359fe9cc2",
+   "block": 12443621,
+   "gasUsed": 470819,
+   "result": "succeeded"
+  },
+  {
+   "step": "drains 5 more",
+   "tx": "0x9baac06366d95c4b12e01771ebd93c656a9baae8c58307e05cb9aed2fc65e378",
+   "block": 12443622,
+   "gasUsed": 286570,
+   "result": "refused: PeriodLimit()"
+  },
+  {
+   "step": "freeze",
+   "tx": "0x360d64c37efed45c5a62f96f041f6bc7e3cecea9e5d02a8a4a2c4486281b80fc",
+   "block": 12443623,
+   "gasUsed": 489207,
+   "result": "succeeded"
+  },
+  {
+   "step": "agent pays the 1 that was left",
+   "tx": "0xccf4e61974412eab65d87287f329c97a6c63e5336e3de1341c09f5c197c3a7a7",
+   "block": 12443624,
+   "gasUsed": 266745,
+   "result": "refused: CardFrozen()"
+  },
+  {
+   "step": "owner closes the card",
+   "tx": "0x29630bde47a62f7b6a81344dcbda6caa8eb4b38f040ed81d9de81ed220c52982",
+   "block": 12443625,
+   "gasUsed": 282426,
+   "result": "succeeded"
+  }
+ ],
+ "tokenUnits": {
+  "shop": 49000000,
+  "thief": 0,
+  "card": 0,
+  "account": -49000000
+ },
+ "totalGasUsed": 8650933
+}
