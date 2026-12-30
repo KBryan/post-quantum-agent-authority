@@ -1,0 +1,1445 @@
+[
+ {
+  "config": "Safe_Snapshot",
+  "checks": "all safety properties, model Snapshot",
+  "spec": "Spec",
+  "properties": [
+   "TypeOK",
+   "P2_Completeness",
+   "P3_SingleExecution",
+   "P5_Expiry",
+   "P6_AuthoritySemantics",
+   "P7_TrustPolicy",
+   "P8_EvidenceCompleteness",
+   "P1_ValidLifecycle",
+   "P4_TerminalStability",
+   "P4w_TerminalNeverExecutes",
+   "P7_TrustSeparation"
+  ],
+  "expected": "holds",
+  "result": "holds",
+  "ok": true,
+  "generated": 500889,
+  "distinct": 122396,
+  "depth": 16,
+  "trace": null,
+  "seconds": 5.4,
+  "tlc": "2026.12.06.191047 (rev: 5073dc5)"
+ },
+ {
+  "config": "Safe_Live",
+  "checks": "all safety properties, model Live",
+  "spec": "Spec",
+  "properties": [
+   "TypeOK",
+   "P2_Completeness",
+   "P3_SingleExecution",
+   "P5_Expiry",
+   "P6_AuthoritySemantics",
+   "P7_TrustPolicy",
+   "P8_EvidenceCompleteness",
+   "P1_ValidLifecycle",
+   "P4_TerminalStability",
+   "P4w_TerminalNeverExecutes",
+   "P7_TrustSeparation"
+  ],
+  "expected": "holds",
+  "result": "holds",
+  "ok": true,
+  "generated": 426600,
+  "distinct": 102684,
+  "depth": 17,
+  "trace": null,
+  "seconds": 4.6,
+  "tlc": "2026.12.06.191047 (rev: 5073dc5)"
+ },
+ {
+  "config": "Safe_Continuous",
+  "checks": "all safety properties, model Continuous",
+  "spec": "Spec",
+  "properties": [
+   "TypeOK",
+   "P2_Completeness",
+   "P3_SingleExecution",
+   "P5_Expiry",
+   "P6_AuthoritySemantics",
+   "P7_TrustPolicy",
+   "P8_EvidenceCompleteness",
+   "P1_ValidLifecycle",
+   "P4_TerminalStability",
+   "P4w_TerminalNeverExecutes",
+   "P7_TrustSeparation"
+  ],
+  "expected": "holds",
+  "result": "holds",
+  "ok": true,
+  "generated": 316652,
+  "distinct": 75412,
+  "depth": 16,
+  "trace": null,
+  "seconds": 3.1,
+  "tlc": "2026.12.06.191047 (rev: 5073dc5)"
+ },
+ {
+  "config": "Safe_Epoch",
+  "checks": "all safety properties, model Epoch",
+  "spec": "Spec",
+  "properties": [
+   "TypeOK",
+   "P2_Completeness",
+   "P3_SingleExecution",
+   "P5_Expiry",
+   "P6_AuthoritySemantics",
+   "P7_TrustPolicy",
+   "P8_EvidenceCompleteness",
+   "P1_ValidLifecycle",
+   "P4_TerminalStability",
+   "P4w_TerminalNeverExecutes",
+   "P7_TrustSeparation"
+  ],
+  "expected": "holds",
+  "result": "holds",
+  "ok": true,
+  "generated": 361240,
+  "distinct": 85884,
+  "depth": 17,
+  "trace": null,
+  "seconds": 3.5,
+  "tlc": "2026.12.06.191047 (rev: 5073dc5)"
+ },
+ {
+  "config": "Trust_Snapshot_None",
+  "checks": "authority Snapshot with trust policy None",
+  "spec": "Spec",
+  "properties": [
+   "TypeOK",
+   "P2_Completeness",
+   "P3_SingleExecution",
+   "P5_Expiry",
+   "P6_AuthoritySemantics",
+   "P7_TrustPolicy",
+   "P8_EvidenceCompleteness",
+   "P1_ValidLifecycle",
+   "P4_TerminalStability",
+   "P4w_TerminalNeverExecutes",
+   "P7_TrustSeparation"
+  ],
+  "expected": "holds",
+  "result": "holds",
+  "ok": true,
+  "generated": 240444,
+  "distinct": 42444,
+  "depth": 13,
+  "trace": null,
+  "seconds": 2.1,
+  "tlc": "2026.12.06.191047 (rev: 5073dc5)"
+ },
+ {
+  "config": "Can_Snapshot_None",
+  "checks": "can anything execute?",
+  "spec": "Spec",
+  "properties": [
+   "NeverExecutes"
+  ],
+  "expected": "NeverExecutes",
+  "result": "NeverExecutes",
+  "ok": true,
+  "generated": 1892,
+  "distinct": 602,
+  "depth": 5,
+  "trace": 5,
+  "seconds": 0.6,
+  "tlc": "2026.12.06.191047 (rev: 5073dc5)"
+ },
+ {
+  "config": "Trust_Snapshot_Acceptance",
+  "checks": "authority Snapshot with trust policy Acceptance",
+  "spec": "Spec",
+  "properties": [
+   "TypeOK",
+   "P2_Completeness",
+   "P3_SingleExecution",
+   "P5_Expiry",
+   "P6_AuthoritySemantics",
+   "P7_TrustPolicy",
+   "P8_EvidenceCompleteness",
+   "P1_ValidLifecycle",
+   "P4_TerminalStability",
+   "P4w_TerminalNeverExecutes",
+   "P7_TrustSeparation"
+  ],
+  "expected": "holds",
+  "result": "holds",
+  "ok": true,
+  "generated": 37896,
+  "distinct": 6534,
+  "depth": 11,
+  "trace": null,
+  "seconds": 1.0,
+  "tlc": "2026.12.06.191047 (rev: 5073dc5)"
+ },
+ {
+  "config": "Can_Snapshot_Acceptance",
+  "checks": "can anything execute?",
+  "spec": "Spec",
+  "properties": [
+   "NeverExecutes"
+  ],
+  "expected": "NeverExecutes",
+  "result": "NeverExecutes",
+  "ok": true,
+  "generated": 1696,
+  "distinct": 474,
+  "depth": 5,
+  "trace": 5,
+  "seconds": 0.4,
+  "tlc": "2026.12.06.191047 (rev: 5073dc5)"
+ },
+ {
+  "config": "Trust_Snapshot_Execution",
+  "checks": "authority Snapshot with trust policy Execution",
+  "spec": "Spec",
+  "properties": [
+   "TypeOK",
+   "P2_Completeness",
+   "P3_SingleExecution",
+   "P5_Expiry",
+   "P6_AuthoritySemantics",
+   "P7_TrustPolicy",
+   "P8_EvidenceCompleteness",
+   "P1_ValidLifecycle",
+   "P4_TerminalStability",
+   "P4w_TerminalNeverExecutes",
+   "P7_TrustSeparation"
+  ],
+  "expected": "holds",
+  "result": "holds",
+  "ok": true,
+  "generated": 168804,
+  "distinct": 29484,
+  "depth": 13,
+  "trace": null,
+  "seconds": 2.3,
+  "tlc": "2026.12.06.191047 (rev: 5073dc5)"
+ },
+ {
+  "config": "Can_Snapshot_Execution",
+  "checks": "can anything execute?",
+  "spec": "Spec",
+  "properties": [
+   "NeverExecutes"
+  ],
+  "expected": "NeverExecutes",
+  "result": "NeverExecutes",
+  "ok": true,
+  "generated": 1892,
+  "distinct": 602,
+  "depth": 5,
+  "trace": 5,
+  "seconds": 0.5,
+  "tlc": "2026.12.06.191047 (rev: 5073dc5)"
+ },
+ {
+  "config": "Trust_Live_None",
+  "checks": "authority Live with trust policy None",
+  "spec": "Spec",
+  "properties": [
+   "TypeOK",
+   "P2_Completeness",
+   "P3_SingleExecution",
+   "P5_Expiry",
+   "P6_AuthoritySemantics",
+   "P7_TrustPolicy",
+   "P8_EvidenceCompleteness",
+   "P1_ValidLifecycle",
+   "P4_TerminalStability",
+   "P4w_TerminalNeverExecutes",
+   "P7_TrustSeparation"
+  ],
+  "expected": "holds",
+  "result": "holds",
+  "ok": true,
+  "generated": 202536,
+  "distinct": 35154,
+  "depth": 13,
+  "trace": null,
+  "seconds": 2.8,
+  "tlc": "2026.12.06.191047 (rev: 5073dc5)"
+ },
+ {
+  "config": "Can_Live_None",
+  "checks": "can anything execute?",
+  "spec": "Spec",
+  "properties": [
+   "NeverExecutes"
+  ],
+  "expected": "NeverExecutes",
+  "result": "NeverExecutes",
+  "ok": true,
+  "generated": 1892,
+  "distinct": 602,
+  "depth": 5,
+  "trace": 5,
+  "seconds": 1.0,
+  "tlc": "2026.12.06.191047 (rev: 5073dc5)"
+ },
+ {
+  "config": "Trust_Live_Acceptance",
+  "checks": "authority Live with trust policy Acceptance",
+  "spec": "Spec",
+  "properties": [
+   "TypeOK",
+   "P2_Completeness",
+   "P3_SingleExecution",
+   "P5_Expiry",
+   "P6_AuthoritySemantics",
+   "P7_TrustPolicy",
+   "P8_EvidenceCompleteness",
+   "P1_ValidLifecycle",
+   "P4_TerminalStability",
+   "P4w_TerminalNeverExecutes",
+   "P7_TrustSeparation"
+  ],
+  "expected": "holds",
+  "result": "holds",
+  "ok": true,
+  "generated": 33684,
+  "distinct": 5724,
+  "depth": 11,
+  "trace": null,
+  "seconds": 1.2,
+  "tlc": "2026.12.06.191047 (rev: 5073dc5)"
+ },
+ {
+  "config": "Can_Live_Acceptance",
+  "checks": "can anything execute?",
+  "spec": "Spec",
+  "properties": [
+   "NeverExecutes"
+  ],
+  "expected": "NeverExecutes",
+  "result": "NeverExecutes",
+  "ok": true,
+  "generated": 1696,
+  "distinct": 474,
+  "depth": 5,
+  "trace": 5,
+  "seconds": 0.6,
+  "tlc": "2026.12.06.191047 (rev: 5073dc5)"
+ },
+ {
+  "config": "Trust_Live_Execution",
+  "checks": "authority Live with trust policy Execution",
+  "spec": "Spec",
+  "properties": [
+   "TypeOK",
+   "P2_Completeness",
+   "P3_SingleExecution",
+   "P5_Expiry",
+   "P6_AuthoritySemantics",
+   "P7_TrustPolicy",
+   "P8_EvidenceCompleteness",
+   "P1_ValidLifecycle",
+   "P4_TerminalStability",
+   "P4w_TerminalNeverExecutes",
+   "P7_TrustSeparation"
+  ],
+  "expected": "holds",
+  "result": "holds",
+  "ok": true,
+  "generated": 150291,
+  "distinct": 25839,
+  "depth": 13,
+  "trace": null,
+  "seconds": 2.2,
+  "tlc": "2026.12.06.191047 (rev: 5073dc5)"
+ },
+ {
+  "config": "Can_Live_Execution",
+  "checks": "can anything execute?",
+  "spec": "Spec",
+  "properties": [
+   "NeverExecutes"
+  ],
+  "expected": "NeverExecutes",
+  "result": "NeverExecutes",
+  "ok": true,
+  "generated": 1892,
+  "distinct": 602,
+  "depth": 5,
+  "trace": 5,
+  "seconds": 0.6,
+  "tlc": "2026.12.06.191047 (rev: 5073dc5)"
+ },
+ {
+  "config": "Trust_Continuous_None",
+  "checks": "authority Continuous with trust policy None",
+  "spec": "Spec",
+  "properties": [
+   "TypeOK",
+   "P2_Completeness",
+   "P3_SingleExecution",
+   "P5_Expiry",
+   "P6_AuthoritySemantics",
+   "P7_TrustPolicy",
+   "P8_EvidenceCompleteness",
+   "P1_ValidLifecycle",
+   "P4_TerminalStability",
+   "P4w_TerminalNeverExecutes",
+   "P7_TrustSeparation"
+  ],
+  "expected": "holds",
+  "result": "holds",
+  "ok": true,
+  "generated": 202536,
+  "distinct": 35154,
+  "depth": 13,
+  "trace": null,
+  "seconds": 2.2,
+  "tlc": "2026.12.06.191047 (rev: 5073dc5)"
+ },
+ {
+  "config": "Can_Continuous_None",
+  "checks": "can anything execute?",
+  "spec": "Spec",
+  "properties": [
+   "NeverExecutes"
+  ],
+  "expected": "NeverExecutes",
+  "result": "NeverExecutes",
+  "ok": true,
+  "generated": 1892,
+  "distinct": 602,
+  "depth": 5,
+  "trace": 5,
+  "seconds": 0.6,
+  "tlc": "2026.12.06.191047 (rev: 5073dc5)"
+ },
+ {
+  "config": "Trust_Continuous_Acceptance",
+  "checks": "authority Continuous with trust policy Acceptance",
+  "spec": "Spec",
+  "properties": [
+   "TypeOK",
+   "P2_Completeness",
+   "P3_SingleExecution",
+   "P5_Expiry",
+   "P6_AuthoritySemantics",
+   "P7_TrustPolicy",
+   "P8_EvidenceCompleteness",
+   "P1_ValidLifecycle",
+   "P4_TerminalStability",
+   "P4w_TerminalNeverExecutes",
+   "P7_TrustSeparation"
+  ],
+  "expected": "holds",
+  "result": "holds",
+  "ok": true,
+  "generated": 33684,
+  "distinct": 5724,
+  "depth": 11,
+  "trace": null,
+  "seconds": 1.0,
+  "tlc": "2026.12.06.191047 (rev: 5073dc5)"
+ },
+ {
+  "config": "Can_Continuous_Acceptance",
+  "checks": "can anything execute?",
+  "spec": "Spec",
+  "properties": [
+   "NeverExecutes"
+  ],
+  "expected": "NeverExecutes",
+  "result": "NeverExecutes",
+  "ok": true,
+  "generated": 1696,
+  "distinct": 474,
+  "depth": 5,
+  "trace": 5,
+  "seconds": 0.6,
+  "tlc": "2026.12.06.191047 (rev: 5073dc5)"
+ },
+ {
+  "config": "Trust_Continuous_Execution",
+  "checks": "authority Continuous with trust policy Execution",
+  "spec": "Spec",
+  "properties": [
+   "TypeOK",
+   "P2_Completeness",
+   "P3_SingleExecution",
+   "P5_Expiry",
+   "P6_AuthoritySemantics",
+   "P7_TrustPolicy",
+   "P8_EvidenceCompleteness",
+   "P1_ValidLifecycle",
+   "P4_TerminalStability",
+   "P4w_TerminalNeverExecutes",
+   "P7_TrustSeparation"
+  ],
+  "expected": "holds",
+  "result": "holds",
+  "ok": true,
+  "generated": 150291,
+  "distinct": 25839,
+  "depth": 13,
+  "trace": null,
+  "seconds": 1.6,
+  "tlc": "2026.12.06.191047 (rev: 5073dc5)"
+ },
+ {
+  "config": "Can_Continuous_Execution",
+  "checks": "can anything execute?",
+  "spec": "Spec",
+  "properties": [
+   "NeverExecutes"
+  ],
+  "expected": "NeverExecutes",
+  "result": "NeverExecutes",
+  "ok": true,
+  "generated": 1892,
+  "distinct": 602,
+  "depth": 5,
+  "trace": 5,
+  "seconds": 0.5,
+  "tlc": "2026.12.06.191047 (rev: 5073dc5)"
+ },
+ {
+  "config": "Trust_Epoch_None",
+  "checks": "authority Epoch with trust policy None",
+  "spec": "Spec",
+  "properties": [
+   "TypeOK",
+   "P2_Completeness",
+   "P3_SingleExecution",
+   "P5_Expiry",
+   "P6_AuthoritySemantics",
+   "P7_TrustPolicy",
+   "P8_EvidenceCompleteness",
+   "P1_ValidLifecycle",
+   "P4_TerminalStability",
+   "P4w_TerminalNeverExecutes",
+   "P7_TrustSeparation"
+  ],
+  "expected": "holds",
+  "result": "holds",
+  "ok": true,
+  "generated": 172404,
+  "distinct": 29484,
+  "depth": 13,
+  "trace": null,
+  "seconds": 1.6,
+  "tlc": "2026.12.06.191047 (rev: 5073dc5)"
+ },
+ {
+  "config": "Can_Epoch_None",
+  "checks": "can anything execute?",
+  "spec": "Spec",
+  "properties": [
+   "NeverExecutes"
+  ],
+  "expected": "NeverExecutes",
+  "result": "NeverExecutes",
+  "ok": true,
+  "generated": 1892,
+  "distinct": 602,
+  "depth": 5,
+  "trace": 5,
+  "seconds": 0.6,
+  "tlc": "2026.12.06.191047 (rev: 5073dc5)"
+ },
+ {
+  "config": "Trust_Epoch_Acceptance",
+  "checks": "authority Epoch with trust policy Acceptance",
+  "spec": "Spec",
+  "properties": [
+   "TypeOK",
+   "P2_Completeness",
+   "P3_SingleExecution",
+   "P5_Expiry",
+   "P6_AuthoritySemantics",
+   "P7_TrustPolicy",
+   "P8_EvidenceCompleteness",
+   "P1_ValidLifecycle",
+   "P4_TerminalStability",
+   "P4w_TerminalNeverExecutes",
+   "P7_TrustSeparation"
+  ],
+  "expected": "holds",
+  "result": "holds",
+  "ok": true,
+  "generated": 30336,
+  "distinct": 5094,
+  "depth": 11,
+  "trace": null,
+  "seconds": 0.8,
+  "tlc": "2026.12.06.191047 (rev: 5073dc5)"
+ },
+ {
+  "config": "Can_Epoch_Acceptance",
+  "checks": "can anything execute?",
+  "spec": "Spec",
+  "properties": [
+   "NeverExecutes"
+  ],
+  "expected": "NeverExecutes",
+  "result": "NeverExecutes",
+  "ok": true,
+  "generated": 1696,
+  "distinct": 474,
+  "depth": 5,
+  "trace": 5,
+  "seconds": 0.5,
+  "tlc": "2026.12.06.191047 (rev: 5073dc5)"
+ },
+ {
+  "config": "Trust_Epoch_Execution",
+  "checks": "authority Epoch with trust policy Execution",
+  "spec": "Spec",
+  "properties": [
+   "TypeOK",
+   "P2_Completeness",
+   "P3_SingleExecution",
+   "P5_Expiry",
+   "P6_AuthoritySemantics",
+   "P7_TrustPolicy",
+   "P8_EvidenceCompleteness",
+   "P1_ValidLifecycle",
+   "P4_TerminalStability",
+   "P4w_TerminalNeverExecutes",
+   "P7_TrustSeparation"
+  ],
+  "expected": "holds",
+  "result": "holds",
+  "ok": true,
+  "generated": 135540,
+  "distinct": 23004,
+  "depth": 13,
+  "trace": null,
+  "seconds": 1.6,
+  "tlc": "2026.12.06.191047 (rev: 5073dc5)"
+ },
+ {
+  "config": "Can_Epoch_Execution",
+  "checks": "can anything execute?",
+  "spec": "Spec",
+  "properties": [
+   "NeverExecutes"
+  ],
+  "expected": "NeverExecutes",
+  "result": "NeverExecutes",
+  "ok": true,
+  "generated": 1892,
+  "distinct": 602,
+  "depth": 5,
+  "trace": 5,
+  "seconds": 0.6,
+  "tlc": "2026.12.06.191047 (rev: 5073dc5)"
+ },
+ {
+  "config": "Three_Participants_Snapshot",
+  "checks": "three participants, one change each",
+  "spec": "Spec",
+  "properties": [
+   "TypeOK",
+   "P2_Completeness",
+   "P3_SingleExecution",
+   "P5_Expiry",
+   "P6_AuthoritySemantics",
+   "P7_TrustPolicy",
+   "P8_EvidenceCompleteness",
+   "P1_ValidLifecycle",
+   "P4_TerminalStability",
+   "P4w_TerminalNeverExecutes",
+   "P7_TrustSeparation"
+  ],
+  "expected": "holds",
+  "result": "holds",
+  "ok": true,
+  "generated": 398537,
+  "distinct": 80152,
+  "depth": 17,
+  "trace": null,
+  "seconds": 3.9,
+  "tlc": "2026.12.06.191047 (rev: 5073dc5)"
+ },
+ {
+  "config": "Three_Participants_Live",
+  "checks": "three participants, one change each",
+  "spec": "Spec",
+  "properties": [
+   "TypeOK",
+   "P2_Completeness",
+   "P3_SingleExecution",
+   "P5_Expiry",
+   "P6_AuthoritySemantics",
+   "P7_TrustPolicy",
+   "P8_EvidenceCompleteness",
+   "P1_ValidLifecycle",
+   "P4_TerminalStability",
+   "P4w_TerminalNeverExecutes",
+   "P7_TrustSeparation"
+  ],
+  "expected": "holds",
+  "result": "holds",
+  "ok": true,
+  "generated": 362785,
+  "distinct": 72344,
+  "depth": 19,
+  "trace": null,
+  "seconds": 3.5,
+  "tlc": "2026.12.06.191047 (rev: 5073dc5)"
+ },
+ {
+  "config": "Three_Participants_Continuous",
+  "checks": "three participants, one change each",
+  "spec": "Spec",
+  "properties": [
+   "TypeOK",
+   "P2_Completeness",
+   "P3_SingleExecution",
+   "P5_Expiry",
+   "P6_AuthoritySemantics",
+   "P7_TrustPolicy",
+   "P8_EvidenceCompleteness",
+   "P1_ValidLifecycle",
+   "P4_TerminalStability",
+   "P4w_TerminalNeverExecutes",
+   "P7_TrustSeparation"
+  ],
+  "expected": "holds",
+  "result": "holds",
+  "ok": true,
+  "generated": 307548,
+  "distinct": 61032,
+  "depth": 17,
+  "trace": null,
+  "seconds": 3.2,
+  "tlc": "2026.12.06.191047 (rev: 5073dc5)"
+ },
+ {
+  "config": "Three_Participants_Epoch",
+  "checks": "three participants, one change each",
+  "spec": "Spec",
+  "properties": [
+   "TypeOK",
+   "P2_Completeness",
+   "P3_SingleExecution",
+   "P5_Expiry",
+   "P6_AuthoritySemantics",
+   "P7_TrustPolicy",
+   "P8_EvidenceCompleteness",
+   "P1_ValidLifecycle",
+   "P4_TerminalStability",
+   "P4w_TerminalNeverExecutes",
+   "P7_TrustSeparation"
+  ],
+  "expected": "holds",
+  "result": "holds",
+  "ok": true,
+  "generated": 340681,
+  "distinct": 67608,
+  "depth": 19,
+  "trace": null,
+  "seconds": 3.4,
+  "tlc": "2026.12.06.191047 (rev: 5073dc5)"
+ },
+ {
+  "config": "Two_Intents",
+  "checks": "two intents that share the participants' authority",
+  "spec": "Spec",
+  "properties": [
+   "TypeOK",
+   "P2_Completeness",
+   "P3_SingleExecution",
+   "P5_Expiry",
+   "P6_AuthoritySemantics",
+   "P7_TrustPolicy",
+   "P8_EvidenceCompleteness",
+   "P1_ValidLifecycle",
+   "P4_TerminalStability",
+   "P4w_TerminalNeverExecutes",
+   "P7_TrustSeparation"
+  ],
+  "expected": "holds",
+  "result": "holds",
+  "ok": true,
+  "generated": 140008,
+  "distinct": 63228,
+  "depth": 14,
+  "trace": null,
+  "seconds": 2.6,
+  "tlc": "2026.12.06.191047 (rev: 5073dc5)"
+ },
+ {
+  "config": "Implies_Snapshot_Live",
+  "checks": "does Snapshot imply Live?",
+  "spec": "Spec",
+  "properties": [
+   "HoldsLive"
+  ],
+  "expected": "HoldsLive",
+  "result": "HoldsLive",
+  "ok": true,
+  "generated": 1481,
+  "distinct": 641,
+  "depth": 6,
+  "trace": 6,
+  "seconds": 0.5,
+  "tlc": "2026.12.06.191047 (rev: 5073dc5)"
+ },
+ {
+  "config": "Implies_Snapshot_Continuous",
+  "checks": "does Snapshot imply Continuous?",
+  "spec": "Spec",
+  "properties": [
+   "HoldsContinuous"
+  ],
+  "expected": "HoldsContinuous",
+  "result": "HoldsContinuous",
+  "ok": true,
+  "generated": 1481,
+  "distinct": 641,
+  "depth": 6,
+  "trace": 6,
+  "seconds": 0.6,
+  "tlc": "2026.12.06.191047 (rev: 5073dc5)"
+ },
+ {
+  "config": "Implies_Snapshot_Epoch",
+  "checks": "does Snapshot imply Epoch?",
+  "spec": "Spec",
+  "properties": [
+   "HoldsEpoch"
+  ],
+  "expected": "HoldsEpoch",
+  "result": "HoldsEpoch",
+  "ok": true,
+  "generated": 1472,
+  "distinct": 634,
+  "depth": 6,
+  "trace": 6,
+  "seconds": 0.4,
+  "tlc": "2026.12.06.191047 (rev: 5073dc5)"
+ },
+ {
+  "config": "Implies_Live_Snapshot",
+  "checks": "does Live imply Snapshot?",
+  "spec": "Spec",
+  "properties": [
+   "HoldsSnapshot"
+  ],
+  "expected": "holds",
+  "result": "holds",
+  "ok": true,
+  "generated": 426600,
+  "distinct": 102684,
+  "depth": 17,
+  "trace": null,
+  "seconds": 3.5,
+  "tlc": "2026.12.06.191047 (rev: 5073dc5)"
+ },
+ {
+  "config": "Implies_Live_Continuous",
+  "checks": "does Live imply Continuous?",
+  "spec": "Spec",
+  "properties": [
+   "HoldsContinuous"
+  ],
+  "expected": "HoldsContinuous",
+  "result": "HoldsContinuous",
+  "ok": true,
+  "generated": 4482,
+  "distinct": 1816,
+  "depth": 7,
+  "trace": 7,
+  "seconds": 0.4,
+  "tlc": "2026.12.06.191047 (rev: 5073dc5)"
+ },
+ {
+  "config": "Implies_Live_Epoch",
+  "checks": "does Live imply Epoch?",
+  "spec": "Spec",
+  "properties": [
+   "HoldsEpoch"
+  ],
+  "expected": "HoldsEpoch",
+  "result": "HoldsEpoch",
+  "ok": true,
+  "generated": 1472,
+  "distinct": 634,
+  "depth": 6,
+  "trace": 6,
+  "seconds": 0.4,
+  "tlc": "2026.12.06.191047 (rev: 5073dc5)"
+ },
+ {
+  "config": "Implies_Continuous_Snapshot",
+  "checks": "does Continuous imply Snapshot?",
+  "spec": "Spec",
+  "properties": [
+   "HoldsSnapshot"
+  ],
+  "expected": "holds",
+  "result": "holds",
+  "ok": true,
+  "generated": 316652,
+  "distinct": 75412,
+  "depth": 16,
+  "trace": null,
+  "seconds": 3.3,
+  "tlc": "2026.12.06.191047 (rev: 5073dc5)"
+ },
+ {
+  "config": "Implies_Continuous_Live",
+  "checks": "does Continuous imply Live?",
+  "spec": "Spec",
+  "properties": [
+   "HoldsLive"
+  ],
+  "expected": "holds",
+  "result": "holds",
+  "ok": true,
+  "generated": 316652,
+  "distinct": 75412,
+  "depth": 16,
+  "trace": null,
+  "seconds": 3.5,
+  "tlc": "2026.12.06.191047 (rev: 5073dc5)"
+ },
+ {
+  "config": "Implies_Continuous_Epoch",
+  "checks": "does Continuous imply Epoch?",
+  "spec": "Spec",
+  "properties": [
+   "HoldsEpoch"
+  ],
+  "expected": "HoldsEpoch",
+  "result": "HoldsEpoch",
+  "ok": true,
+  "generated": 1472,
+  "distinct": 634,
+  "depth": 6,
+  "trace": 6,
+  "seconds": 0.5,
+  "tlc": "2026.12.06.191047 (rev: 5073dc5)"
+ },
+ {
+  "config": "Implies_Epoch_Snapshot",
+  "checks": "does Epoch imply Snapshot?",
+  "spec": "Spec",
+  "properties": [
+   "HoldsSnapshot"
+  ],
+  "expected": "holds",
+  "result": "holds",
+  "ok": true,
+  "generated": 361240,
+  "distinct": 85884,
+  "depth": 17,
+  "trace": null,
+  "seconds": 3.9,
+  "tlc": "2026.12.06.191047 (rev: 5073dc5)"
+ },
+ {
+  "config": "Implies_Epoch_Live",
+  "checks": "does Epoch imply Live?",
+  "spec": "Spec",
+  "properties": [
+   "HoldsLive"
+  ],
+  "expected": "holds",
+  "result": "holds",
+  "ok": true,
+  "generated": 361240,
+  "distinct": 85884,
+  "depth": 17,
+  "trace": null,
+  "seconds": 4.2,
+  "tlc": "2026.12.06.191047 (rev: 5073dc5)"
+ },
+ {
+  "config": "Implies_Epoch_Continuous",
+  "checks": "does Epoch imply Continuous?",
+  "spec": "Spec",
+  "properties": [
+   "HoldsContinuous"
+  ],
+  "expected": "holds",
+  "result": "holds",
+  "ok": true,
+  "generated": 361240,
+  "distinct": 85884,
+  "depth": 17,
+  "trace": null,
+  "seconds": 4.3,
+  "tlc": "2026.12.06.191047 (rev: 5073dc5)"
+ },
+ {
+  "config": "Epoch_Incomplete",
+  "checks": "an epoch that misses some changes of authority",
+  "spec": "Spec",
+  "properties": [
+   "HoldsContinuous"
+  ],
+  "expected": "HoldsContinuous",
+  "result": "HoldsContinuous",
+  "ok": true,
+  "generated": 1441,
+  "distinct": 592,
+  "depth": 6,
+  "trace": 6,
+  "seconds": 0.6,
+  "tlc": "2026.12.06.191047 (rev: 5073dc5)"
+ },
+ {
+  "config": "Continuous_Endpoints",
+  "checks": "continuity inferred from two valid endpoints",
+  "spec": "Spec",
+  "properties": [
+   "P6_AuthoritySemantics"
+  ],
+  "expected": "P6_AuthoritySemantics",
+  "result": "P6_AuthoritySemantics",
+  "ok": true,
+  "generated": 1796,
+  "distinct": 880,
+  "depth": 7,
+  "trace": 7,
+  "seconds": 0.6,
+  "tlc": "2026.12.06.191047 (rev: 5073dc5)"
+ },
+ {
+  "config": "Missing_As_Valid",
+  "checks": "missing evidence read as valid",
+  "spec": "Spec",
+  "properties": [
+   "P8_EvidenceCompleteness"
+  ],
+  "expected": "P8_EvidenceCompleteness",
+  "result": "P8_EvidenceCompleteness",
+  "ok": true,
+  "generated": 6,
+  "distinct": 6,
+  "depth": 2,
+  "trace": 2,
+  "seconds": 0.6,
+  "tlc": "2026.12.06.191047 (rev: 5073dc5)"
+ },
+ {
+  "config": "Missing_As_Invalid",
+  "checks": "missing evidence read as invalid",
+  "spec": "Spec",
+  "properties": [
+   "P8_EvidenceCompleteness"
+  ],
+  "expected": "P8_EvidenceCompleteness",
+  "result": "P8_EvidenceCompleteness",
+  "ok": true,
+  "generated": 6,
+  "distinct": 6,
+  "depth": 2,
+  "trace": 2,
+  "seconds": 0.5,
+  "tlc": "2026.12.06.191047 (rev: 5073dc5)"
+ },
+ {
+  "config": "Missing_Valid_Executes",
+  "checks": "missing evidence read as valid, model Live",
+  "spec": "Spec",
+  "properties": [
+   "P6_AuthoritySemantics"
+  ],
+  "expected": "P6_AuthoritySemantics",
+  "result": "P6_AuthoritySemantics",
+  "ok": true,
+  "generated": 4741,
+  "distinct": 1802,
+  "depth": 7,
+  "trace": 7,
+  "seconds": 0.7,
+  "tlc": "2026.12.06.191047 (rev: 5073dc5)"
+ },
+ {
+  "config": "Auth_Implies_Trust",
+  "checks": "is an authenticated participant trusted?",
+  "spec": "Spec",
+  "properties": [
+   "AuthImpliesTrust"
+  ],
+  "expected": "AuthImpliesTrust",
+  "result": "AuthImpliesTrust",
+  "ok": true,
+  "generated": 6367,
+  "distinct": 2066,
+  "depth": 5,
+  "trace": 5,
+  "seconds": 0.6,
+  "tlc": "2026.12.06.191047 (rev: 5073dc5)"
+ },
+ {
+  "config": "Text_Terminal",
+  "checks": "ERC-8001 text: is Expired terminal?",
+  "spec": "Spec",
+  "properties": [
+   "P4_TerminalStability"
+  ],
+  "expected": "P4_TerminalStability",
+  "result": "P4_TerminalStability",
+  "ok": true,
+  "generated": 2814,
+  "distinct": 1281,
+  "depth": 6,
+  "trace": 6,
+  "seconds": 0.7,
+  "tlc": "2026.12.06.191047 (rev: 5073dc5)"
+ },
+ {
+  "config": "Text_Safe",
+  "checks": "ERC-8001 text: everything else",
+  "spec": "Spec",
+  "properties": [
+   "TypeOK",
+   "P2_Completeness",
+   "P3_SingleExecution",
+   "P5_Expiry",
+   "P6_AuthoritySemantics",
+   "P7_TrustPolicy",
+   "P8_EvidenceCompleteness",
+   "P1_ValidLifecycle",
+   "P4w_TerminalNeverExecutes",
+   "P7_TrustSeparation"
+  ],
+  "expected": "holds",
+  "result": "holds",
+  "ok": true,
+  "generated": 522045,
+  "distinct": 125132,
+  "depth": 16,
+  "trace": null,
+  "seconds": 6.5,
+  "tlc": "2026.12.06.191047 (rev: 5073dc5)"
+ },
+ {
+  "config": "Live_Resolve_Snapshot",
+  "checks": "fair clock and expiry only",
+  "spec": "SpecResolve",
+  "properties": [
+   "P9_Resolution"
+  ],
+  "expected": "holds",
+  "result": "holds",
+  "ok": true,
+  "generated": 500889,
+  "distinct": 122396,
+  "depth": 16,
+  "trace": null,
+  "seconds": 10.4,
+  "tlc": "2026.12.06.191047 (rev: 5073dc5)"
+ },
+ {
+  "config": "Live_Resolve_Live",
+  "checks": "fair clock and expiry only",
+  "spec": "SpecResolve",
+  "properties": [
+   "P9_Resolution"
+  ],
+  "expected": "holds",
+  "result": "holds",
+  "ok": true,
+  "generated": 426600,
+  "distinct": 102684,
+  "depth": 17,
+  "trace": null,
+  "seconds": 10.2,
+  "tlc": "2026.12.06.191047 (rev: 5073dc5)"
+ },
+ {
+  "config": "Live_Resolve_Continuous",
+  "checks": "fair clock and expiry only",
+  "spec": "SpecResolve",
+  "properties": [
+   "P9_Resolution"
+  ],
+  "expected": "holds",
+  "result": "holds",
+  "ok": true,
+  "generated": 316652,
+  "distinct": 75412,
+  "depth": 16,
+  "trace": null,
+  "seconds": 8.6,
+  "tlc": "2026.12.06.191047 (rev: 5073dc5)"
+ },
+ {
+  "config": "Live_Resolve_Epoch",
+  "checks": "fair clock and expiry only",
+  "spec": "SpecResolve",
+  "properties": [
+   "P9_Resolution"
+  ],
+  "expected": "holds",
+  "result": "holds",
+  "ok": true,
+  "generated": 361240,
+  "distinct": 85884,
+  "depth": 17,
+  "trace": null,
+  "seconds": 9.1,
+  "tlc": "2026.12.06.191047 (rev: 5073dc5)"
+ },
+ {
+  "config": "Live_NoClock",
+  "checks": "time may stop",
+  "spec": "SpecNoClock",
+  "properties": [
+   "P9_Resolution"
+  ],
+  "expected": "P9_Resolution",
+  "result": "P9_Resolution",
+  "ok": true,
+  "generated": 150847,
+  "distinct": 50152,
+  "depth": 11,
+  "trace": 10,
+  "seconds": 3.9,
+  "tlc": "2026.12.06.191047 (rev: 5073dc5)"
+ },
+ {
+  "config": "Live_Responsive_Snapshot",
+  "checks": "all act, no change of authority, no gap in evidence",
+  "spec": "SpecResponsive",
+  "properties": [
+   "P9_Executes"
+  ],
+  "expected": "holds",
+  "result": "holds",
+  "ok": true,
+  "generated": 18,
+  "distinct": 16,
+  "depth": 7,
+  "trace": null,
+  "seconds": 0.9,
+  "tlc": "2026.12.06.191047 (rev: 5073dc5)"
+ },
+ {
+  "config": "Live_Responsive_Live",
+  "checks": "all act, no change of authority, no gap in evidence",
+  "spec": "SpecResponsive",
+  "properties": [
+   "P9_Executes"
+  ],
+  "expected": "holds",
+  "result": "holds",
+  "ok": true,
+  "generated": 18,
+  "distinct": 16,
+  "depth": 7,
+  "trace": null,
+  "seconds": 0.5,
+  "tlc": "2026.12.06.191047 (rev: 5073dc5)"
+ },
+ {
+  "config": "Live_Responsive_Continuous",
+  "checks": "all act, no change of authority, no gap in evidence",
+  "spec": "SpecResponsive",
+  "properties": [
+   "P9_Executes"
+  ],
+  "expected": "holds",
+  "result": "holds",
+  "ok": true,
+  "generated": 18,
+  "distinct": 16,
+  "depth": 7,
+  "trace": null,
+  "seconds": 0.4,
+  "tlc": "2026.12.06.191047 (rev: 5073dc5)"
+ },
+ {
+  "config": "Live_Responsive_Epoch",
+  "checks": "all act, no change of authority, no gap in evidence",
+  "spec": "SpecResponsive",
+  "properties": [
+   "P9_Executes"
+  ],
+  "expected": "holds",
+  "result": "holds",
+  "ok": true,
+  "generated": 18,
+  "distinct": 16,
+  "depth": 7,
+  "trace": null,
+  "seconds": 0.7,
+  "tlc": "2026.12.06.191047 (rev: 5073dc5)"
+ },
+ {
+  "config": "Live_Absent",
+  "checks": "one participant never accepts",
+  "spec": "SpecAbsent",
+  "properties": [
+   "P9_Executes"
+  ],
+  "expected": "P9_Executes",
+  "result": "P9_Executes",
+  "ok": true,
+  "generated": 18,
+  "distinct": 16,
+  "depth": 7,
+  "trace": 4,
+  "seconds": 0.7,
+  "tlc": "2026.12.06.191047 (rev: 5073dc5)"
+ },
+ {
+  "config": "Live_Hasty",
+  "checks": "everyone acts, but the clock does not wait",
+  "spec": "SpecResponsive",
+  "properties": [
+   "P9_Executes"
+  ],
+  "expected": "P9_Executes",
+  "result": "P9_Executes",
+  "ok": true,
+  "generated": 31,
+  "distinct": 24,
+  "depth": 7,
+  "trace": 8,
+  "seconds": 0.6,
+  "tlc": "2026.12.06.191047 (rev: 5073dc5)"
+ },
+ {
+  "config": "Live_Ready_Snapshot",
+  "checks": "Ready intent, authority may change",
+  "spec": "SpecExecutor",
+  "properties": [
+   "P9_ReadyExecutes"
+  ],
+  "expected": "holds",
+  "result": "holds",
+  "ok": true,
+  "generated": 98801,
+  "distinct": 25042,
+  "depth": 15,
+  "trace": null,
+  "seconds": 2.3,
+  "tlc": "2026.12.06.191047 (rev: 5073dc5)"
+ },
+ {
+  "config": "Live_Ready_Live",
+  "checks": "Ready intent, authority may change",
+  "spec": "SpecExecutor",
+  "properties": [
+   "P9_ReadyExecutes"
+  ],
+  "expected": "P9_ReadyExecutes",
+  "result": "P9_ReadyExecutes",
+  "ok": true,
+  "generated": 86451,
+  "distinct": 21307,
+  "depth": 17,
+  "trace": 16,
+  "seconds": 2.0,
+  "tlc": "2026.12.06.191047 (rev: 5073dc5)"
+ },
+ {
+  "config": "Live_Ready_Continuous",
+  "checks": "Ready intent, authority may change",
+  "spec": "SpecExecutor",
+  "properties": [
+   "P9_ReadyExecutes"
+  ],
+  "expected": "P9_ReadyExecutes",
+  "result": "P9_ReadyExecutes",
+  "ok": true,
+  "generated": 47887,
+  "distinct": 11567,
+  "depth": 15,
+  "trace": 16,
+  "seconds": 1.5,
+  "tlc": "2026.12.06.191047 (rev: 5073dc5)"
+ },
+ {
+  "config": "Live_Ready_Epoch",
+  "checks": "Ready intent, authority may change",
+  "spec": "SpecExecutor",
+  "properties": [
+   "P9_ReadyExecutes"
+  ],
+  "expected": "P9_ReadyExecutes",
+  "result": "P9_ReadyExecutes",
+  "ok": true,
+  "generated": 64559,
+  "distinct": 15558,
+  "depth": 17,
+  "trace": 16,
+  "seconds": 1.5,
+  "tlc": "2026.12.06.191047 (rev: 5073dc5)"
+ },
+ {
+  "config": "Live_Resume_Snapshot",
+  "checks": "authority is lost and restored inside the window",
+  "spec": "SpecExecutor",
+  "properties": [
+   "P9_ResumesAfterRestoration"
+  ],
+  "expected": "holds",
+  "result": "holds",
+  "ok": true,
+  "generated": 914,
+  "distinct": 494,
+  "depth": 9,
+  "trace": null,
+  "seconds": 0.5,
+  "tlc": "2026.12.06.191047 (rev: 5073dc5)"
+ },
+ {
+  "config": "Live_Resume_Live",
+  "checks": "authority is lost and restored inside the window",
+  "spec": "SpecExecutor",
+  "properties": [
+   "P9_ResumesAfterRestoration"
+  ],
+  "expected": "holds",
+  "result": "holds",
+  "ok": true,
+  "generated": 781,
+  "distinct": 406,
+  "depth": 9,
+  "trace": null,
+  "seconds": 0.5,
+  "tlc": "2026.12.06.191047 (rev: 5073dc5)"
+ },
+ {
+  "config": "Live_Resume_Continuous",
+  "checks": "authority is lost and restored inside the window",
+  "spec": "SpecExecutor",
+  "properties": [
+   "P9_ResumesAfterRestoration"
+  ],
+  "expected": "P9_ResumesAfterRestoration",
+  "result": "P9_ResumesAfterRestoration",
+  "ok": true,
+  "generated": 754,
+  "distinct": 387,
+  "depth": 9,
+  "trace": 9,
+  "seconds": 0.4,
+  "tlc": "2026.12.06.191047 (rev: 5073dc5)"
+ },
+ {
+  "config": "Live_Resume_Epoch",
+  "checks": "authority is lost and restored inside the window",
+  "spec": "SpecExecutor",
+  "properties": [
+   "P9_ResumesAfterRestoration"
+  ],
+  "expected": "P9_ResumesAfterRestoration",
+  "result": "P9_ResumesAfterRestoration",
+  "ok": true,
+  "generated": 651,
+  "distinct": 331,
+  "depth": 9,
+  "trace": 9,
+  "seconds": 0.4,
+  "tlc": "2026.12.06.191047 (rev: 5073dc5)"
+ }
+]
