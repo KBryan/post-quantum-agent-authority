@@ -1,0 +1,42 @@
+{
+ "client": "EELS #4209 @ 23830a199 + frame/eels-patches/",
+ "timestamp": 1000,
+ "transactions": [
+  {
+   "label": "control: transfer",
+   "mutant": null,
+   "step": 0,
+   "what": "transfer",
+   "expect": "refused",
+   "got": "refused",
+   "error": "[TransactionException.TYPE_6_INVALID_FRAME_EXECUTION] Failed transaction: FrameTransactionExecutionError('VERIFY frame failed')",
+   "ok": true,
+   "bad": []
+  },
+  {
+   "label": "control: rotation by the recovery key",
+   "mutant": null,
+   "step": 0,
+   "what": "rotate",
+   "expect": "reverted",
+   "got": "reverted",
+   "tx_gas": 365912,
+   "frame_gas": [
+    23600,
+    3100,
+    100,
+    5954
+   ],
+   "frame_state_gas": [
+    0,
+    0,
+    0,
+    0
+   ],
+   "rotated_log": false,
+   "fee": 365912002561384,
+   "ok": true,
+   "bad": []
+  }
+ ]
+}

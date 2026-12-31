@@ -30,6 +30,7 @@ import sys
 
 ROOT = pathlib.Path(__file__).resolve().parent
 sys.path.insert(0, str(ROOT))
+import any_msg  # noqa: E402
 import build as yul  # noqa: E402
 import claim_account_r as ca  # noqa: E402
 import lean_account_run as lr  # noqa: E402
@@ -87,9 +88,12 @@ MUTANTS = {
 WIDE_ONLY = {"32-byte msg for a 40-byte key"}
 
 
-def runtime(mutant=None, geth=False):
-    body = BODY
+def runtime(mutant=None, geth=False, any_length=False):
+    patches = any_msg.CLAIM_R if any_length else []
+    body = any_msg.apply(BODY, patches)
     for a, b in MUTANTS[mutant] if mutant else []:
+        for x, y in patches:
+            a = a.replace(x, y)
         assert body.count(a) == 1, (mutant, a, body.count(a))
         body = body.replace(a, b)
     src = ((ROOT / "yul" / "PqaaClaimAccountRGeth.yul").read_text() if geth else
@@ -163,16 +167,17 @@ def accept_all(tag, k=40):
 
 
 class World:
-    def __init__(self, wide_eels=False, geth=False):
+    def __init__(self, wide_eels=False, geth=False, any_length=False, make=None):
+        self.any_length = any_length  # any_msg.py: a recovery claim msg of either length (EIPs #13074)
         self.p = ss.Profile("geth", 1337) if geth else ss.Profile("nethermind", pf.CHAIN_ID)
         self.out, self.codes, self.wide_eels, self.geth = [], {}, wide_eels, geth
         self.k1, self.k2, self.k3, self.stranger_op = (Lms(f"pqaa-claim-r-{t}", geth) for t in ("op-1", "op-2", "op-3", "stranger"))
-        make = accept_all if wide_eels else (lambda t: ss.Signer("leanSPHINCS", t, self.p))
+        make = make or (accept_all if wide_eels else lambda t: ss.Signer("leanSPHINCS", t, self.p))
         self.rec, self.stranger = make("pqaa-claim-r-recovery"), make("pqaa-claim-r-stranger")
 
     def code(self, mutant):
         if mutant not in self.codes:
-            self.codes[mutant] = runtime(mutant, self.geth)
+            self.codes[mutant] = runtime(mutant, self.geth, self.any_length)
         return self.codes[mutant]
 
     def case(self, label, mutant=None, op=None, balance=START, deployed=True, lms_v=LMS_V):
@@ -287,7 +292,7 @@ class Case:
         self.account = txid.keccak(txid.rlp([s.address, 0]))[12:]
         self.rec["account"] = "0x" + self.account.hex()
         t = Transaction(ty=2, chain_id=pf.CHAIN_ID, nonce=0, to=None, value=value, gas_limit=8_000_000,
-                        data=bytes.fromhex((ROOT / "out" / "PqaaClaimAccountR.hex").read_text().strip()) + ctor,
+                        data=bytes.fromhex((ROOT / "out" / f"PqaaClaimAccountR{'AnyMsg' * self.w.any_length}.hex").read_text().strip()) + ctor,
                         max_fee_per_gas=10**11, max_priority_fee_per_gas=10**9,
                         sender=EOA(key=rf.Secp(f"pqaa-claim-r-sponsor-{self.i}-0").d))
         if expect == "ok":

@@ -1,0 +1,62 @@
+[
+ {
+  "case": "valid",
+  "expect": true,
+  "got": true
+ },
+ {
+  "case": "another key's hash",
+  "expect": false,
+  "got": false
+ },
+ {
+  "case": "another key in the proof",
+  "expect": false,
+  "got": false
+ },
+ {
+  "case": "a stranger's key and signature under our hash",
+  "expect": false,
+  "got": false
+ },
+ {
+  "case": "another msg",
+  "expect": false,
+  "got": false
+ },
+ {
+  "case": "the msg's padding changed",
+  "expect": false,
+  "got": false
+ },
+ {
+  "case": "a signature byte changed",
+  "expect": false,
+  "got": false
+ },
+ {
+  "case": "one byte short",
+  "expect": false,
+  "got": false
+ },
+ {
+  "case": "one byte long",
+  "expect": false,
+  "got": false
+ },
+ {
+  "case": "master's claim (40-byte key)",
+  "expect": false,
+  "got": false
+ },
+ {
+  "case": "32-byte msg",
+  "expect": false,
+  "got": false
+ },
+ {
+  "case": "valid, upstream code with its own Keccak",
+  "expect": true,
+  "got": true
+ }
+]
