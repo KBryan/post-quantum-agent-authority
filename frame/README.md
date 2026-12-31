@@ -328,6 +328,8 @@ Report: `docs/phase9-report.md`. All of these run without changing the files abo
   lean-sphincs 27c690a (`leansphincs_27c690a.py`, vendored signer in `upstream/lean-sphincs-27c690a/`) and the account's
   40-byte claim msg (`lean_wide.py`, run on EELS by `wide_msg_eels.py`, results `results/wide-msg-eels/`; `build.py` writes
   its init code to `out/PqaaLeanAccountWide.hex`).
+  `any_msg.py` is the change for EIPs #13074 (open): a 32-byte hashed leanSPHINCS key with a 40-byte msg. It builds
+  `PqaaLeanAccountAnyMsg` and `PqaaClaimAccountRAnyMsg`, run by `any_msg_eels.py`. Results: `results/any-msg-13074/`.
   `treehash_builder.py` builds, checks and sends `PqaaLeanAccount` transactions for the devnet. Results:
   `results/treehash-builder-1d62dd5e/`. It replaced `c3fefb29_builder.py` (`results/c3fefb29-builder/`, now stale).
   `--profile RLP-M2` checks master @ `c1f411a6`; `--controls` breaks its rules one at a time. Results:

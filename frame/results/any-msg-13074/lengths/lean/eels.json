@@ -1,0 +1,238 @@
+{
+ "client": "EELS #4209 @ 23830a199 + frame/eels-patches/",
+ "timestamp": 1000,
+ "transactions": [
+  {
+   "label": "leanSPHINCS recovery key, secp256k1 operational key",
+   "mutant": null,
+   "step": 0,
+   "what": "transfer",
+   "expect": "ok",
+   "got": "ok",
+   "tx_gas": 30890,
+   "frame_gas": [
+    3100,
+    6797,
+    3000
+   ],
+   "frame_state_gas": [
+    0,
+    0,
+    0
+   ],
+   "rotated_log": false,
+   "ok": true,
+   "bad": []
+  },
+  {
+   "label": "[mutant] the msg's last 8 bytes not zeroed",
+   "mutant": "the msg's last 8 bytes not zeroed",
+   "step": 0,
+   "what": "rotate",
+   "expect": "reverted",
+   "got": "reverted",
+   "tx_gas": 365912,
+   "frame_gas": [
+    23600,
+    3100,
+    100,
+    5969
+   ],
+   "frame_state_gas": [
+    0,
+    0,
+    0,
+    0
+   ],
+   "rotated_log": false,
+   "fee": 365912002561384,
+   "ok": true,
+   "bad": []
+  },
+  {
+   "label": "[mutant] a 40-byte msg only: secp256k1",
+   "mutant": "a 40-byte msg only",
+   "step": 0,
+   "what": "transfer",
+   "expect": "refused",
+   "got": "refused",
+   "error": "[TransactionException.TYPE_6_INVALID_FRAME_EXECUTION] Failed transaction: FrameTransactionExecutionError('VERIFY frame failed')",
+   "ok": true,
+   "bad": []
+  },
+  {
+   "label": "[mutant] a 40-byte msg only: leanSPHINCS",
+   "mutant": "a 40-byte msg only",
+   "step": 0,
+   "what": "transfer",
+   "expect": "ok",
+   "got": "ok",
+   "tx_gas": 345832,
+   "frame_gas": [
+    23600,
+    6738,
+    3000
+   ],
+   "frame_state_gas": [
+    0,
+    0,
+    0
+   ],
+   "rotated_log": false,
+   "ok": true,
+   "bad": []
+  },
+  {
+   "label": "[mutant] a 32-byte msg only: leanSPHINCS",
+   "mutant": "a 32-byte msg only",
+   "step": 0,
+   "what": "transfer",
+   "expect": "refused",
+   "got": "refused",
+   "error": "[TransactionException.TYPE_6_INVALID_FRAME_EXECUTION] Failed transaction: FrameTransactionExecutionError('VERIFY frame failed')",
+   "ok": true,
+   "bad": []
+  },
+  {
+   "label": "[mutant] a 32-byte msg only: secp256k1",
+   "mutant": "a 32-byte msg only",
+   "step": 0,
+   "what": "transfer",
+   "expect": "ok",
+   "got": "ok",
+   "tx_gas": 30840,
+   "frame_gas": [
+    3100,
+    6747,
+    3000
+   ],
+   "frame_state_gas": [
+    0,
+    0,
+    0
+   ],
+   "rotated_log": false,
+   "ok": true,
+   "bad": []
+  },
+  {
+   "label": "secp256k1 recovery key",
+   "mutant": null,
+   "step": 0,
+   "what": "rotate",
+   "expect": "ok",
+   "got": "ok",
+   "tx_gas": 54393,
+   "frame_gas": [
+    3100,
+    3100,
+    100,
+    32513
+   ],
+   "frame_state_gas": [
+    0,
+    0,
+    0,
+    0
+   ],
+   "rotated_log": true,
+   "fee": 54393000380751,
+   "ok": true,
+   "bad": []
+  },
+  {
+   "label": "[mutant] a 40-byte msg only: secp256k1 recovery key",
+   "mutant": "a 40-byte msg only",
+   "step": 0,
+   "what": "rotate",
+   "expect": "reverted",
+   "got": "reverted",
+   "tx_gas": 41416,
+   "frame_gas": [
+    3100,
+    3100,
+    100,
+    5927
+   ],
+   "frame_state_gas": [
+    0,
+    0,
+    0,
+    0
+   ],
+   "rotated_log": false,
+   "fee": 41416000289912,
+   "ok": true,
+   "bad": []
+  },
+  {
+   "label": "leanSPHINCS recovery key, secp256k1 operational key",
+   "mutant": null,
+   "step": 1,
+   "what": "rotate",
+   "expect": "ok",
+   "got": "ok",
+   "tx_gas": 365912,
+   "frame_gas": [
+    23600,
+    3100,
+    100,
+    32464
+   ],
+   "frame_state_gas": [
+    0,
+    0,
+    0,
+    0
+   ],
+   "rotated_log": true,
+   "fee": 365912002561384,
+   "ok": true,
+   "bad": []
+  },
+  {
+   "label": "secp256k1 recovery key",
+   "mutant": null,
+   "step": 1,
+   "what": "transfer, new key",
+   "expect": "ok",
+   "got": "ok",
+   "tx_gas": 345832,
+   "frame_gas": [
+    23600,
+    6748,
+    3000
+   ],
+   "frame_state_gas": [
+    0,
+    0,
+    0
+   ],
+   "rotated_log": false,
+   "ok": true,
+   "bad": []
+  },
+  {
+   "label": "leanSPHINCS recovery key, secp256k1 operational key",
+   "mutant": null,
+   "step": 2,
+   "what": "transfer, new key",
+   "expect": "ok",
+   "got": "ok",
+   "tx_gas": 345832,
+   "frame_gas": [
+    23600,
+    6748,
+    3000
+   ],
+   "frame_state_gas": [
+    0,
+    0,
+    0
+   ],
+   "rotated_log": false,
+   "ok": true,
+   "bad": []
+  }
+ ]
+}

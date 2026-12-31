@@ -17,6 +17,7 @@ import subprocess
 import sys
 
 sys.path.insert(0, str(pathlib.Path(__file__).resolve().parent))
+import any_msg  # noqa: E402
 import lean_wide  # noqa: E402
 
 ROOT = pathlib.Path(__file__).resolve().parent
@@ -32,20 +33,27 @@ OBJECTS = ["PqaaFrameAccount", "PqaaFrameAccountB", "PqaaFrameAccountR", "PqaaFr
            "PqaaClaimAccountZ",  # Phase 9: no TXPARAM signature hash (EIPs #12958)
            "PqaaLeanAccountWide",  # PqaaLeanAccount's init code with lean_wide.py: leanSPHINCS at lean-sphincs 27c690a
            "PqaaClaimAccountR",  # docs/sponsor-sent-rotation-lms-alternative.md; its init code
-           "PqaaClaimAccountRGeth", "LmsClaimVerifierDGeth"]  # test-only, claim_account_r_run.py prepare-geth
+           "PqaaClaimAccountRGeth", "LmsClaimVerifierDGeth",  # test-only, claim_account_r_run.py prepare-geth
+           "PqaaLeanAccountAnyMsg", "PqaaClaimAccountRAnyMsg"]  # init code with any_msg.py: EIPs #13074
 DEFAULT_SOLC = pathlib.Path.home() / "Library/Application Support/svm/0.8.30/solc-0.8.30"
 
 
 def expand(path: pathlib.Path) -> str:
     wide = path.name == "PqaaLeanAccountWide.yul"
+    any_length = path.stem.endswith("AnyMsg")
 
     def include(m: re.Match) -> str:
         if wide and m.group(1) == "lean_account.yul":
             return lean_wide.body()
-        return (YUL / m.group(1)).read_text()
+        body = (YUL / m.group(1)).read_text()
+        if any_length:
+            return any_msg.apply(body, {"lean_account.yul": any_msg.LEAN, "claim_account_r.yul": any_msg.CLAIM_R}[m.group(1)])
+        return body
 
     if wide:
         path = YUL / "PqaaLeanAccount.yul"
+    if any_length:
+        path = YUL / path.name.replace("AnyMsg", "")
     return re.sub(r"^\s*//@include (\S+)\s*$", include, path.read_text(), flags=re.M)
 
 

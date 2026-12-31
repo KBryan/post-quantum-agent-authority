@@ -1,0 +1,103 @@
+{
+ "client": "EELS #4209 @ 23830a199 + frame/eels-patches/",
+ "timestamp": 1000,
+ "transactions": [
+  {
+   "label": "secp256k1 recovery key",
+   "mutant": null,
+   "step": 0,
+   "what": "rotate",
+   "expect": "ok",
+   "got": "ok",
+   "tx_gas": 274117,
+   "frame_gas": [
+    3100,
+    3100,
+    100,
+    56333
+   ],
+   "frame_state_gas": [
+    0,
+    0,
+    0,
+    195840
+   ],
+   "rotated_log": true,
+   "fee": 274117001918819,
+   "ok": true,
+   "bad": []
+  },
+  {
+   "label": "[mutant] a 40-byte msg only: secp256k1 recovery key",
+   "mutant": "a 40-byte msg only",
+   "step": 0,
+   "what": "rotate",
+   "expect": "reverted",
+   "got": "reverted",
+   "tx_gas": 39432,
+   "frame_gas": [
+    3100,
+    3100,
+    100,
+    8175
+   ],
+   "frame_state_gas": [
+    0,
+    0,
+    0,
+    0
+   ],
+   "rotated_log": false,
+   "fee": 39432000276024,
+   "ok": true,
+   "bad": []
+  },
+  {
+   "label": "[mutant] 32-byte msg only: leanSPHINCS recovery key",
+   "mutant": "32-byte msg for a 40-byte key",
+   "step": 0,
+   "what": "rotate",
+   "expect": "reverted",
+   "got": "reverted",
+   "tx_gas": 363928,
+   "frame_gas": [
+    23600,
+    3100,
+    100,
+    8175
+   ],
+   "frame_state_gas": [
+    0,
+    0,
+    0,
+    0
+   ],
+   "rotated_log": false,
+   "fee": 363928002547496,
+   "ok": true,
+   "bad": []
+  },
+  {
+   "label": "secp256k1 recovery key",
+   "mutant": null,
+   "step": 1,
+   "what": "transfer, new key",
+   "expect": "ok",
+   "got": "ok",
+   "tx_gas": 247283,
+   "frame_gas": [
+    182432,
+    6778,
+    3000
+   ],
+   "frame_state_gas": [
+    0,
+    0,
+    0
+   ],
+   "rotated_log": false,
+   "ok": true,
+   "bad": []
+  }
+ ]
+}

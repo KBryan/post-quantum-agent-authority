@@ -20,6 +20,7 @@ import sys
 
 ROOT = pathlib.Path(__file__).resolve().parent
 sys.path.insert(0, str(ROOT))
+import any_msg  # noqa: E402
 import build as yul  # noqa: E402
 import lean_account as la  # noqa: E402
 import lean_wide  # noqa: E402
@@ -77,13 +78,16 @@ MUTANTS = {
 WIDE_MSG = lean_wide.PATCHES
 
 
+ANY = "any"  # World(wide=ANY): any_msg.py, a claim msg of either length (EIPs #13074)
+
+
 def is_wide(wide):
     return rules.D1 if wide is None else wide
 
 
 def runtime(mutant=None, geth=False, wide=None):
-    patches = WIDE_MSG if is_wide(wide) else []
-    body = lean_wide.apply(BODY) if patches else BODY
+    patches = any_msg.LEAN if wide == ANY else WIDE_MSG if is_wide(wide) else []
+    body = any_msg.apply(BODY, patches)
     for a, b in MUTANTS[mutant] if mutant else []:
         for x, y in patches:
             a, b = a.replace(x, y), b.replace(x, y)
@@ -95,6 +99,8 @@ def runtime(mutant=None, geth=False, wide=None):
 
 
 def init_name(wide=None):
+    if wide == ANY:
+        return "PqaaLeanAccountAnyMsg.hex"
     return "PqaaLeanAccountWide.hex" if is_wide(wide) else "PqaaLeanAccount.hex"
 
 
@@ -107,6 +113,7 @@ class World:
         self.k1, self.k2, self.k3, self.rec, self.stranger = (
             ss.Signer("leanSPHINCS", f"pqaa-lean-{t}", self.p) for t in ("op-1", "op-2", "op-3", "recovery", "stranger"))
         self.secp = ss.Signer("secp256k1", "pqaa-lean-secp-op", self.p)
+        self.two_words = self.k2  # a new key that also uses key1
 
     def code(self, mutant):
         if mutant not in self.codes:
@@ -270,6 +277,8 @@ def cases(w):
 
     def swapped(field, value, drop):
         """The sponsor changes one argument. On the mutant the owner signs the digest that leaves the field out."""
+        k2 = w.two_words if field == 3 else w.k2
+
         def f(c, ok):
             words = [la.args(k2.verifier, k2.key, FAR)[i:i + 32] for i in range(0, 160, 32)]
             signed_words, sent = list(words), list(words)
@@ -336,7 +345,7 @@ def cases(w):
         ("the same signature twice", replay, ["no epoch in the digest"]),
         ("keys A, B, A, then the first signature again", replay_aba, ["current key instead of epoch"]),
         ("the sponsor changes the verifier", swapped(0, lambda v: la.word(nz.ACCEPT_ALL), "no verifier in the digest"), ["no verifier in the digest"]),
-        ("the sponsor changes k", swapped(1, lambda v: la.word(40), "no k in the digest"), ["no k in the digest"]),
+        ("the sponsor changes k", swapped(1, lambda v: la.word(48 if v == la.word(40) else 40), "no k in the digest"), ["no k in the digest"]),
         ("the sponsor changes the key's first word", swapped(2, flip, "no key0 in the digest"), ["no key0 in the digest"]),
         ("the sponsor changes the key's second word", swapped(3, flip, "no key1 in the digest"), ["no key1 in the digest"]),
         ("the sponsor changes the deadline", swapped(4, lambda v: la.word(FAR + 1), "no deadline in the digest"), ["no deadline in the digest"]),
