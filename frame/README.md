@@ -355,6 +355,8 @@ Report: `docs/phase9-report.md`. All of these run without changing the files abo
 - **`geth/eips-13025-vouch/`**: the relayed `vouch` of EIPs#13025, with the `ecRecover` rule of #13032, in a patched go-ethereum,
   with a script that fetches geth and runs the tests: ERC-1271 separation holds, a vouch can be replayed on another chain, also
   with the mainnet code of Safe v1.1.1.
+- **`ens-multichain-signature/`**: one ENS signature for five chains, through `eth_call` on the deployed registrars: it works with the
+  `isValidSignature` message of EIPs#13025 and stops working on the other four chains if the chain ID is added.
 - **`geth/eips-13028-deploy/`**: accounts that deploy themselves through the public mempool (EIPs#13028, and #13025 with calls to
   the Keystore), in a patched go-ethereum pool. Tests, measured gas and one gap in the rules.
 - **`geth/erc8580-upgrade/`**: the two-phase code upgrade proposed for the Private Policy Keystore (ERC-8580, ERCs#2413), in a

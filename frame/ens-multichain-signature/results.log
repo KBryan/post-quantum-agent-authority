@@ -1,0 +1,27 @@
+PASS  message format matches the EIP's test case
+PASS  chain 8453    plain EOA, one signature                        ok
+PASS  chain 8453    message of #13025, the same signature           ok
+PASS  chain 8453    message of #13025, wrong key                    rejected
+PASS  chain 8453    with chain ID, signature made for Base          ok
+PASS  chain 8453    with chain ID, signature made for this chain    ok
+PASS  chain 10      plain EOA, one signature                        ok
+PASS  chain 10      message of #13025, the same signature           ok
+PASS  chain 10      message of #13025, wrong key                    rejected
+PASS  chain 10      with chain ID, signature made for Base          rejected
+PASS  chain 10      with chain ID, signature made for this chain    ok
+PASS  chain 42161   plain EOA, one signature                        ok
+PASS  chain 42161   message of #13025, the same signature           ok
+PASS  chain 42161   message of #13025, wrong key                    rejected
+PASS  chain 42161   with chain ID, signature made for Base          rejected
+PASS  chain 42161   with chain ID, signature made for this chain    ok
+PASS  chain 59144   plain EOA, one signature                        ok
+PASS  chain 59144   message of #13025, the same signature           ok
+PASS  chain 59144   message of #13025, wrong key                    rejected
+PASS  chain 59144   with chain ID, signature made for Base          rejected
+PASS  chain 59144   with chain ID, signature made for this chain    ok
+PASS  chain 534352  plain EOA, one signature                        ok
+PASS  chain 534352  message of #13025, the same signature           ok
+PASS  chain 534352  message of #13025, wrong key                    rejected
+PASS  chain 534352  with chain ID, signature made for Base          rejected
+PASS  chain 534352  with chain ID, signature made for this chain    ok
+26 of 26 checks as expected
