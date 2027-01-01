@@ -379,6 +379,8 @@ Report: `docs/phase9-report.md`. All of these run without changing the files abo
 - **`eels_composable_verifiers.py`**: EIPs#13055 (`HASCLAIM` in proof frames, protocol verifiers as precompiles), on EELS with
   `eels-patches/eels-4209-eips13055.patch` on top of the four. Return values, zero messages and groups of keys, with the
   `GroupVerifier` of the EIP-8571 draft (`upstream/eip-8571-858ff987/`). Results: `results/eels-composable-verifiers/`.
+- **`continuity/run_8585.sh`**: EIP-8585 on EELS `f3ca78c839` with `eels-patches/eels-f3ca78c8-eip8585.patch`. Shows when
+  a retired ECDSA key is returned by `ECRECOVER` again. Results: `results/eip8585-codeless/`.
 - **`lean_signer_e2e.py`**: that account with its recovery signer, rust `pqaa-lean`, on Nethermind. `lean_state.py` fetches the
   state it needs; `lean_test_signer.py` signs with test keys. With `--final-tag finalized` it runs on `devnet/finality/run.sh`, a
   chain that finalises, and waits for the rotations to become final. Results: `results/lean-signer/`; `docs/lean-recovery-signer.md`.

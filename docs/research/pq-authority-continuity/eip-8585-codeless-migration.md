@@ -8,22 +8,25 @@ The rest of this study migrates an account by changing its **code** to `0xef0101
 code alone: the new key goes into a protocol **keystore**, and `ECRECOVER` reads that keystore. This document
 asks what that changes for ERC-8001 consent and ERC-8107 trust.
 
-**Evidence.** No client implements EIP-8585 to our knowledge, so nothing here is measured. **[SPEC]** is read from the text.
-**[SIM]** runs the real application contracts in Foundry against a simulated precompile:
-`contracts/test/continuity/Eip8585Codeless.t.sol`, 13 tests. Proofs are assumed valid; gas is not modelled.
+**Evidence.** No client implements EIP-8585 to our knowledge. **[SPEC]** is read from the text. **[EELS]** runs on the
+execution specs (devnet-0) with EIP-8585 added by our own patch: real secp256k1 and leanSPHINCS proofs, the real
+application contracts, 21 tests and 351 recorded outcomes
+([results](../../../frame/results/eip8585-codeless/README.md)). It shows what the text does when implemented as we
+read it, not what a client team shipped. **[SIM]** is the earlier Foundry run with a simulated precompile
+(`contracts/test/continuity/Eip8585Codeless.t.sol`, 13 tests); the two agree wherever both apply.
 
 ## 1. Result
 
-1. **ERC-8001 and ERC-8107 both work for a codeless account without any change** [SIM]. Recorded acceptances and
+1. **ERC-8001 and ERC-8107 both work for a codeless account without any change** [EELS, SIM]. Recorded acceptances and
    attestations are untouched; the retired ECDSA key is refused; the new key is accepted through `ecrecover`.
 2. **The protection moves.** ERC-8001's code-length rule no longer contributes anything, because the account has no
-   code. Everything rests on EIP-8585's `ECRECOVER` change [SIM].
+   code. Everything rests on EIP-8585's `ECRECOVER` change [EELS, SIM].
 3. **The retired ECDSA key can come back.** If the account later becomes `0xef0101`, EIP-8585 as written lets
-   `ECRECOVER` return it for its old ECDSA key again, unless EIP-8151 is active [SPEC, SIM]. See §4.
+   `ECRECOVER` return it for its old ECDSA key again, unless EIP-8151 is active [SPEC, EELS, SIM]. See §4.
 4. **One key is the whole authority.** There is no native split between an operational and a recovery key, so a
-   stolen key can be used to lock the owner out [SPEC, SIM]. An agent needs a delegate on top. See §5.
+   stolen key can be used to lock the owner out [SPEC, EELS]. An agent needs a delegate on top. See §5.
 5. **The ERC-8001 errata (ERCs#2258) matters more.** The Final reference refuses an EIP-8585 account that also has
-   an EIP-7702 delegate without ERC-1271; the errata accepts it [SIM].
+   an EIP-7702 delegate without ERC-1271; the errata accepts it [EELS, SIM].
 
 ## 2. The two paths
 
@@ -43,7 +46,7 @@ on EIP-8151 as in the first column, and they give no answer to ERC-1271 [SPEC].
 
 ## 3. What applications do
 
-"New key" is the `r = 0` form with a proof of the current key. "Old key" is an ECDSA signature by the retired key. [SIM]
+"New key" is the `r = 0` form with a proof of the current key. "Old key" is an ECDSA signature by the retired key. [EELS, SIM]
 
 | State of the account | Key | ERC-8001 reference | ERC-8001 errata | ERC-8107 | ERC-2612 permit | OZ SignatureChecker |
 |---|---|---|---|---|---|---|
@@ -56,7 +59,7 @@ on EIP-8151 as in the first column, and they give no answer to ERC-1271 [SPEC].
 | Key set, then `0xef0101`, EIP-8585 as written | Old | Refused¹ | Refused¹ | **Accepted** | **Accepted** | Refused¹ |
 | Same, with EIP-8151 or the fix in §4 | Old | Refused | Refused | Refused | Refused | Refused |
 
-¹ By the wallet, if its ERC-1271 does not accept ECDSA. The stand-in represents such a wallet.
+¹ By the wallet, if its ERC-1271 does not accept ECDSA. The wallet in the EELS run answers only to its post-quantum key.
 
 **Row 4 is the argument against splitting the EIP.** A reply in the EIP's thread suggests handling `ecrecover`
 separately. In the `0xef0101` study, ERC-8001 refused the retired key even without EIP-8151, because the account had
@@ -98,9 +101,20 @@ EIP-8585: "If `signer` has a keystore record and is an EOA, it returns empty out
    runs `SETSELFDELEGATE`. Its code becomes `0xef0101 ‖ …`.
 3. The condition "is an EOA" is now false. `ECRECOVER` returns the account for its old ECDSA key again.
 
+**Reproduced in EELS**, by both routes in step 2. One `permit`, signed before the migration, is refused while the account
+is codeless and accepted after the move, and the 7 tokens it allows are then transferred:
+
+| `ECRECOVER` rule | Codeless | After `0xef0101` |
+|---|---|---|
+| EIP-8585 as written, no EIP-8151 | Refused | **Accepted, tokens moved** |
+| EIP-8585 as written, with EIP-8151 | Refused | Refused |
+| EIP-8585 without "and is an EOA", no EIP-8151 | Refused | Refused |
+| EIP-8151 alone | Accepted | Refused |
+| Neither | Accepted | Accepted |
+
 `permit` and ERC-8107 accept that signature. Whoever has broken the key can then take allowances or issue trust. The
 old key does **not** regain the right to send transactions or sign EIP-7702 authorizations: those rules test only the
-record.
+record [EELS].
 
 EIP-8151 closes this, but EIP-8585 does not require it, and it is not scheduled. The EIP's security section says that
 after such a move the *stored* key has no effect; it does not say that the *old* key returns. Its rationale says the
@@ -108,7 +122,7 @@ rules that depend on a record "hold for good".
 
 **Smallest fix:** drop "and is an EOA" from that sentence. Only an EOA can create a record, and the only way for it
 to stop being an EOA is `0xef0101`. The condition therefore has no other effect than this one, and removing it also
-saves the account access it costs. The simulation shows no difference for accounts that stay EOAs.
+saves the account access it costs. The runs show no difference for accounts that stay EOAs.
 Alternatively the EIP could require EIP-8151, or state the consequence.
 
 ## 5. Authority for agents
@@ -150,14 +164,17 @@ direct sending by the agent and adds a dependency on an unscheduled EIP. It is n
 | ERC-8001 | No change to the standard. One more reason for the errata (ERCs#2258) |
 | ERC-8107 | No change. ECDSA-first is the right order for delegated EIP-8585 accounts |
 | PQAA accounts | No change. They test claims and approvals, not `ecrecover` |
-| EIP-8585 | Report §4. First reproduce it in a client with the precompile change |
+| EIP-8585 | Report §4; it is reproduced. The comment awaits the owner |
 | Later | Repeat §3 on a client once one implements the EIP |
 
 ## 7. Limits
 
-- The precompile is a model written from the text by this study. The applications are real; the protocol is not.
-- `0xef0101` is a stand-in, since revm refuses to write it. ERC-1271 results for it represent a wallet that rejects ECDSA.
+- EIP-8585 is our reading in both environments: a patch in EELS, a model in Foundry. No independent implementation exists.
+- devnet-0 implements an older EIP-8141 (32-byte messages and keys, Keccak signature hash). The set-delegate operation,
+  `SETSELFDELEGATE` and EIP-8151 are the devnet's own. EIP-8141's newer set-key operation was not run.
+- The social recovery example of §5 was checked only in Foundry.
 - Not covered: gas, mempool behaviour, new accounts whose address derives from a post-quantum key, and EIP-8565 vouching.
 - The EIP is a few days old and still changing.
 
-Reproduce: `cd contracts && forge test --match-contract Eip8585CodelessTest`.
+Reproduce: the commands in the [results README](../../../frame/results/eip8585-codeless/README.md), and
+`cd contracts && forge test --match-contract Eip8585CodelessTest`.

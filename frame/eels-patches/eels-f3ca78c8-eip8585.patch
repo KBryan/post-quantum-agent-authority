@@ -1,0 +1,412 @@
+diff --git a/packages/testing/src/execution_testing/test_types/transaction_types.py b/packages/testing/src/execution_testing/test_types/transaction_types.py
+index 3433df5d1..f323081fb 100644
+--- a/packages/testing/src/execution_testing/test_types/transaction_types.py
++++ b/packages/testing/src/execution_testing/test_types/transaction_types.py
+@@ -106,6 +106,7 @@ class FrameFlag(IntFlag):
+     APPROVE_PAYMENT = 1
+     APPROVE_EXECUTION = 2
+     ATOMIC_BATCH = 4
++    DEFAULT_CODE = 8
+ 
+ 
+ class FrameStatus(IntEnum):
+diff --git a/src/ethereum/forks/bogota/fork.py b/src/ethereum/forks/bogota/fork.py
+index f2051fba1..d09813ee4 100644
+--- a/src/ethereum/forks/bogota/fork.py
++++ b/src/ethereum/forks/bogota/fork.py
+@@ -103,6 +103,7 @@ from .vm.gas import (
+     settle_transaction_gas,
+ )
+ from .vm.interpreter import TransactionOutput, process_top_level
++from .vm.keystore_8585 import has_record
+ 
+ BASE_FEE_MAX_CHANGE_DENOMINATOR = Uint(8)
+ ELASTICITY_MULTIPLIER = Uint(2)
+@@ -597,6 +598,9 @@ def check_transaction(
+         raise InvalidSenderError("not EOA")
+     if is_ecdsa_disabled_delegation(sender_code):
+         raise InvalidSenderError("ECDSA-disabled delegation")
++    # EIP-8585
++    if has_record(tx_state, sender):
++        raise InvalidSenderError("sender has a keystore record")
+ 
+     # Split the EVM gas into an execution-gas grant (capped by the
+     # remaining execution-gas budget) and a state gas reservoir.
+diff --git a/src/ethereum/forks/bogota/transactions/frame_transaction.py b/src/ethereum/forks/bogota/transactions/frame_transaction.py
+index c73f096fc..37289dce8 100644
+--- a/src/ethereum/forks/bogota/transactions/frame_transaction.py
++++ b/src/ethereum/forks/bogota/transactions/frame_transaction.py
+@@ -181,6 +181,11 @@ class FrameFlag(UintFlag, boundary=STRICT):
+     [`Frame`]: ref:ethereum.forks.bogota.transactions.frame_transaction.Frame
+     """  # noqa: E501
+ 
++    DEFAULT_CODE = Uint(8)
++    """
++    EIP-8585: the frame executes the default code of an EOA.
++    """
++
+ 
+ APPROVE_SCOPE_MASK: Final[FrameFlag] = (
+     FrameFlag.APPROVE_PAYMENT | FrameFlag.APPROVE_EXECUTION
+@@ -649,6 +654,13 @@ def validate_frame_transaction(
+                     "approve execution frame must target sender"
+                 )
+ 
++        if FrameFlag.DEFAULT_CODE in frame.flags:
++            if frame.mode != FrameMode.VERIFY and not (
++                frame.mode == FrameMode.SENDER
++                and resolve_frame_target(tx, frame) == tx.sender
++            ):
++                raise InvalidFrameError("default code flag not allowed")
++
+         if FrameFlag.ATOMIC_BATCH in frame.flags:
+             if frame.mode == FrameMode.VERIFY:
+                 raise InvalidFrameError(
+diff --git a/src/ethereum/forks/bogota/vm/eoa_delegation.py b/src/ethereum/forks/bogota/vm/eoa_delegation.py
+index e2fdb4cda..dbae62161 100644
+--- a/src/ethereum/forks/bogota/vm/eoa_delegation.py
++++ b/src/ethereum/forks/bogota/vm/eoa_delegation.py
+@@ -254,6 +254,12 @@ def validate_authorization(
+     if is_ecdsa_disabled_delegation(authority_code):
+         return None
+ 
++    # EIP-8585: nor does the key of an authority with a keystore record.
++    from .keystore_8585 import has_record
++
++    if has_record(tx_state, authority):
++        return None
++
+     authority_nonce = authority_account.nonce
+     if authority_nonce != auth.nonce:
+         return None
+diff --git a/src/ethereum/forks/bogota/vm/frame_interpreter.py b/src/ethereum/forks/bogota/vm/frame_interpreter.py
+index 1518766b7..ac5c8c5a1 100644
+--- a/src/ethereum/forks/bogota/vm/frame_interpreter.py
++++ b/src/ethereum/forks/bogota/vm/frame_interpreter.py
+@@ -40,7 +40,6 @@ from ..transactions.frame_transaction import (
+     FrameFlag,
+     FrameMode,
+     FrameStatus,
+-    proves_claim,
+     resolve_claim,
+     resolve_frame_target,
+ )
+@@ -56,6 +55,7 @@ from . import (
+ )
+ from .eoa_delegation import (
+     ECDSA_DISABLED_DELEGATION_MARKER,
++    EOA_DELEGATION_MARKER,
+     NULL_ADDRESS,
+     is_valid_delegation,
+     resolve_delegated_code_address,
+@@ -69,8 +69,8 @@ from .gas import (
+     charge_gas_from_meter,
+ )
+ from .interpreter import TransactionOutput, process_call
++from .keystore_8585 import authenticates, has_record, is_eoa
+ from .precompiled_contracts.mapping import PRE_COMPILED_CONTRACTS
+-from .protocol_verifiers import SECP256K1_VERIFIER_ADDRESS, address_key
+ from .protocol_verifiers.mapping import PROTOCOL_VERIFIERS
+ from .runtime import get_valid_jump_destinations
+ 
+@@ -341,13 +341,9 @@ def proves_secp256k1_signature(
+     frame_context = tx_env.frame_context
+     assert frame_context is not None
+ 
+-    return proves_claim(
+-        frame_context.tx,
+-        frame_context.signature_hash,
+-        verifier=Bytes32(address_key(SECP256K1_VERIFIER_ADDRESS)),
+-        key=Bytes32(address_key(address)),
+-        msg=frame_context.signature_hash,
+-    )
++    # EIP-8585: the account's current key, which is its secp256k1 key unless
++    # it has a keystore record or a post-quantum address.
++    return authenticates(tx_env, address, frame_context.signature_hash)
+ 
+ 
+ def proves_default_code_signature(
+@@ -437,12 +433,31 @@ def execute_default_set_delegate_code(
+     if len(data) != SET_DELEGATE_DATA_LENGTH:
+         return FrameStatus.FAILURE
+     delegate_address = Address(data[4:])
+-    if delegate_address == NULL_ADDRESS:
++    plain = FrameFlag.DEFAULT_CODE in frame.flags
++    if delegate_address == NULL_ADDRESS and not plain:
+         return FrameStatus.FAILURE
+ 
+     if not proves_secp256k1_signature(tx_env, tx.sender):
+         return FrameStatus.FAILURE
+ 
++    if plain:
++        # EIP-8585: set an EIP-7702 delegation, or clear it.
++        had_code = (
++            get_account(tx_state, tx.sender).code_hash != EMPTY_CODE_HASH
++        )
++        charge_gas_from_meter(gas_meter, GasCosts.ACCOUNT_WRITE)
++        if delegate_address == NULL_ADDRESS:
++            set_code(tx_state, tx.sender, b"")
++        else:
++            if not had_code:
++                charge_frame_state_gas(frame_context, StateGasCosts.AUTH_BASE)
++            set_code(
++                tx_state,
++                tx.sender,
++                EOA_DELEGATION_MARKER + delegate_address,
++            )
++        return FrameStatus.SUCCESS
++
+     if not is_account_alive(tx_state, tx.sender):
+         charge_frame_state_gas(frame_context, StateGasCosts.NEW_ACCOUNT)
+ 
+@@ -637,11 +652,32 @@ def execute_frame(
+         )
+ 
+     target_account = get_account(tx_state, resolved_target)
++    # EIP-8585: the flag runs the default code in place of a delegate's, and
++    # without it an EOA with a keystore record validates nothing.
++    default_code_flag = FrameFlag.DEFAULT_CODE in frame.flags
++    target_is_eoa = is_eoa(tx_state, resolved_target)
++    if (default_code_flag and not target_is_eoa) or (
++        frame.mode == FrameMode.VERIFY
++        and not default_code_flag
++        and target_is_eoa
++        and has_record(tx_state, resolved_target)
++    ):
++        return FrameOutcome(
++            receipt=FrameReceipt(
++                status=FrameStatus.FAILURE,
++                gas_used=GasUsed(execution=execution_budget, state=Uint(0)),
++                logs=(),
++            ),
++            refund_counter=0,
++            accounts_to_delete=set(),
++        )
+     if (
+         frame.mode == FrameMode.VERIFY
+         and resolved_target not in PROTOCOL_VERIFIERS
+         and resolved_target not in PRE_COMPILED_CONTRACTS
+-        and target_account.code_hash == EMPTY_CODE_HASH
++        and (
++            target_account.code_hash == EMPTY_CODE_HASH or default_code_flag
++        )
+     ):
+         try:
+             status = execute_default_verify_code(tx_env, frame)
+@@ -696,7 +732,9 @@ def execute_frame(
+     if (
+         frame.mode == FrameMode.SENDER
+         and resolved_target == tx.sender
+-        and target_account.code_hash == EMPTY_CODE_HASH
++        and (
++            target_account.code_hash == EMPTY_CODE_HASH or default_code_flag
++        )
+         and frame.data[:4] == SET_DELEGATE_SELECTOR
+     ):
+         try:
+diff --git a/src/ethereum/forks/bogota/vm/keystore_8585.py b/src/ethereum/forks/bogota/vm/keystore_8585.py
+new file mode 100644
+index 000000000..33cd6f035
+--- /dev/null
++++ b/src/ethereum/forks/bogota/vm/keystore_8585.py
+@@ -0,0 +1,133 @@
++"""
++EIP-8585 (codeless post-quantum EOAs), test implementation for
++post-quantum-agent-authority. Text: ethereum/EIPs 13161a65.
++
++Not modelled: keys other than 32 bytes and 40-byte messages (this devnet's
++claims are 32 + 32 bytes), `HASCLAIM` in proof frames, and the keystore
++address being warm from the start of a transaction.
++"""
++
++import os
++from typing import Optional, Tuple
++
++from ethereum_types.bytes import Bytes, Bytes20, Bytes32
++from ethereum_types.numeric import U256
++
++from ethereum.crypto.hash import Hash32, keccak256
++from ethereum.state import Address
++from ethereum.utils.byte import left_pad_zero_bytes
++
++from ..state_tracker import (
++    TransactionState,
++    get_account,
++    get_code,
++    get_storage,
++)
++from ..transactions.frame_transaction import (
++    FrameMode,
++    proves_claim,
++    resolve_claim,
++    resolve_frame_target,
++)
++from . import TransactionEnvironment
++from .protocol_verifiers import SECP256K1_VERIFIER_ADDRESS, address_key
++
++KEYSTORE_ADDRESS = Address(Bytes20(bytes(18) + b"\x85\x85"))
++MAGIC = b"\x50"
++ECRECOVER_DOMAIN = b"\x19\x00"
++
++RULES = ("off", "only8151", "as8585", "record", "both")
++
++
++def ecrecover_rule() -> str:
++    """
++    Variant of the `ECRECOVER` change under test, from `PQAA_8585_RULE`:
++
++    off       neither EIP-8585 nor EIP-8151
++    only8151  EIP-8151's code check alone (the devnet's own rule, default)
++    as8585    EIP-8585 as written, without EIP-8151
++    record    EIP-8585 without the condition "and is an EOA"
++    both      EIP-8585 as written and EIP-8151
++    """
++    rule = os.environ.get("PQAA_8585_RULE", "only8151")
++    assert rule in RULES, rule
++    return rule
++
++
++def is_eoa(tx_state: TransactionState, address: Address) -> bool:
++    """Code is empty or exactly `0xef0100 || address`."""
++    code = get_code(tx_state, get_account(tx_state, address).code_hash)
++    return not code or (len(code) == 23 and code[:3] == b"\xef\x01\x00")
++
++
++def record_base(address: Address) -> Bytes32:
++    """First storage slot of the account's keystore record."""
++    return Bytes32(keccak256(left_pad_zero_bytes(address, 32)))
++
++
++def has_record(tx_state: TransactionState, address: Address) -> bool:
++    """Whether slot `base` of the account's record is set."""
++    return get_storage(
++        tx_state, KEYSTORE_ADDRESS, record_base(address)
++    ) != U256(0)
++
++
++def record(
++    tx_state: TransactionState, address: Address
++) -> Optional[Tuple[Bytes, Bytes]]:
++    """The account's `(verifier, key)`, or `None`."""
++    base = record_base(address)
++    word = get_storage(tx_state, KEYSTORE_ADDRESS, base)
++    if word == U256(0):
++        return None
++    following = Bytes32(
++        (int.from_bytes(base, "big") + 1).to_bytes(32, "big")
++    )
++    data = (
++        word.to_be_bytes32()
++        + get_storage(tx_state, KEYSTORE_ADDRESS, following).to_be_bytes32()
++    )
++    assert data[20] == 32, "only 32-byte keys are modelled"
++    return data[:20], data[21:53]
++
++
++def authenticates(
++    tx_env: TransactionEnvironment, account: Address, msg: Hash32
++) -> bool:
++    """`authenticates` of the EIP for one 32-byte message."""
++    frame_context = tx_env.frame_context
++    if frame_context is None:
++        return False
++    tx, sig_hash = frame_context.tx, frame_context.signature_hash
++    current = record(tx_env.state, account)
++    if current is not None:
++        verifier, key = current
++        return proves_claim(
++            tx,
++            sig_hash,
++            Bytes32(left_pad_zero_bytes(verifier, 32)),
++            Bytes32(key),
++            Bytes32(msg),
++        )
++    if proves_claim(
++        tx,
++        sig_hash,
++        Bytes32(address_key(SECP256K1_VERIFIER_ADDRESS)),
++        Bytes32(address_key(account)),
++        Bytes32(msg),
++    ):
++        return True
++    for frame in tx.frames:
++        if frame.mode != FrameMode.PROOF:
++            continue
++        key, claimed, _ = resolve_claim(frame, sig_hash)
++        verifier = resolve_frame_target(tx, frame)
++        derived = keccak256(MAGIC + verifier + key)[12:]
++        if claimed == msg and derived == account:
++            return True
++    return False
++
++
++def ecrecover_message(account: Address, message_hash: Bytes) -> Hash32:
++    """The message an account's key signs for `ECRECOVER` with `r = 0`."""
++    return keccak256(ECRECOVER_DOMAIN + account + message_hash)
+diff --git a/src/ethereum/forks/bogota/vm/precompiled_contracts/ecrecover.py b/src/ethereum/forks/bogota/vm/precompiled_contracts/ecrecover.py
+index 2bff73665..8b9dfe0bf 100644
+--- a/src/ethereum/forks/bogota/vm/precompiled_contracts/ecrecover.py
++++ b/src/ethereum/forks/bogota/vm/precompiled_contracts/ecrecover.py
+@@ -57,7 +57,19 @@ def ecrecover(evm: Evm) -> None:
+         EOA_DELEGATION_MARKER_LENGTH,
+     )
+ 
++    from ...vm.keystore_8585 import (
++        KEYSTORE_ADDRESS,
++        authenticates,
++        ecrecover_message,
++        ecrecover_rule,
++        has_record,
++        is_eoa,
++        record_base,
++    )
++
+     data = evm.call_data
++    rule = ecrecover_rule()
++    is_8585 = rule in ("as8585", "record", "both")
+ 
+     # GAS
+     charge_gas(evm, GasCosts.PRECOMPILE_ECRECOVER)
+@@ -69,6 +81,18 @@ def ecrecover(evm: Evm) -> None:
+     r = U256.from_be_bytes(buffer_read(data, U256(64), U256(32)))
+     s = U256.from_be_bytes(buffer_read(data, U256(96), U256(32)))
+ 
++    # EIP-8585: with a zero `r`, `s` names the account, and the proof is a
++    # claim of its current key in this transaction.
++    if is_8585 and r == U256(0):
++        if v != U256(27) or s >= U256(2**160):
++            return
++        account = Address(s.to_be_bytes32()[12:])
++        if is_eoa(evm.tx_env.state, account) and authenticates(
++            evm.tx_env, account, ecrecover_message(account, message_hash)
++        ):
++            evm.output = left_pad_zero_bytes(account, 32)
++        return
++
+     if v != U256(27) and v != U256(28):
+         return
+     if U256(0) >= r or r >= SECP256K1N:
+@@ -84,6 +108,23 @@ def ecrecover(evm: Evm) -> None:
+ 
+     address = Address(keccak256(public_key)[12:32])
+ 
++    # EIP-8585: an EOA with a keystore record is not returned for its ECDSA
++    # signatures. `record` drops the condition that it is an EOA.
++    if is_8585:
++        slot = (KEYSTORE_ADDRESS, record_base(address))
++        if slot in evm.accessed_storage_keys:
++            charge_gas(evm, GasCosts.WARM_ACCESS)
++        else:
++            charge_gas(evm, GasCosts.COLD_STORAGE_ACCESS)
++            evm.accessed_storage_keys.add(slot)
++        if has_record(evm.tx_env.state, address):
++            if rule == "record" or is_eoa(evm.tx_env.state, address):
++                return
++    if rule in ("off", "as8585", "record"):
++        # No EIP-8151 in these variants.
++        evm.output = left_pad_zero_bytes(address, 32)
++        return
++
+     # GAS (STATE-INDEPENDENT)
+     is_cold_access = address not in evm.accessed_addresses
+     if is_cold_access:
