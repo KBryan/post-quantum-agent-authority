@@ -1,0 +1,1189 @@
+{
+    "vr_app": "main",
+    "vr_assumptions": [],
+    "vr_cache": {
+        "enabled": false,
+        "hits": 0,
+        "misses": 0
+    },
+    "vr_compiler": {
+        "commit": "4da32f5706e316885290aaea6cbc43da2a8ecc59",
+        "name": "verumc",
+        "version": "0.1.22"
+    },
+    "vr_deployedBy": null,
+    "vr_deploys": [],
+    "vr_failed": 0,
+    "vr_failures": [],
+    "vr_inputs": [
+        {
+            "path": "CommercePolicy.verum",
+            "role": "source",
+            "sha256": "d65e9d93d3ffaec80b83040b284973b65d18a44aaa33c5523d04fb592e7d9154"
+        }
+    ],
+    "vr_modes": [
+        {
+            "vmr_failures": 0,
+            "vmr_mode": "generic connector: ALL participants are honest"
+        },
+        {
+            "vmr_failures": 0,
+            "vmr_mode": "generic connector: NO participants are honest"
+        }
+    ],
+    "vr_networkAssumptions": [],
+    "vr_obligations": [
+        {
+            "at": "./CommercePolicy.verum:106:1:invariant",
+            "by": "solver",
+            "count": 1,
+            "kind": "while invariant before loop",
+            "message": "the policy holds no money",
+            "mode": "generic connector: NO participants are honest",
+            "status": "proved"
+        },
+        {
+            "at": "./CommercePolicy.verum:107:46:application",
+            "by": "solver",
+            "count": 124,
+            "kind": "assert",
+            "message": "sub wraparound",
+            "mode": "generic connector: NO participants are honest",
+            "status": "proved"
+        },
+        {
+            "at": "./CommercePolicy.verum:107:1:invariant",
+            "by": "solver",
+            "count": 1,
+            "kind": "while invariant before loop",
+            "message": "P1: reserved + settled <= budget",
+            "mode": "generic connector: NO participants are honest",
+            "status": "proved"
+        },
+        {
+            "at": "./CommercePolicy.verum:103:72:application",
+            "by": "solver",
+            "count": 895,
+            "kind": "assert",
+            "message": "sub wraparound",
+            "mode": "generic connector: NO participants are honest",
+            "status": "proved"
+        },
+        {
+            "at": "./CommercePolicy.verum:103:84:application",
+            "by": "solver",
+            "count": 895,
+            "kind": "assert",
+            "message": "add overflow",
+            "mode": "generic connector: NO participants are honest",
+            "status": "proved"
+        },
+        {
+            "at": "./CommercePolicy.verum:108:51:application",
+            "by": "solver",
+            "count": 122,
+            "kind": "assert",
+            "message": "Map.reduce must give the same result for every order of the entries",
+            "mode": "generic connector: NO participants are honest",
+            "status": "proved"
+        },
+        {
+            "at": "./CommercePolicy.verum:108:1:invariant",
+            "by": "solver",
+            "count": 1,
+            "kind": "while invariant before loop",
+            "message": "each reservation is counted once",
+            "mode": "generic connector: NO participants are honest",
+            "status": "proved"
+        },
+        {
+            "at": "./CommercePolicy.verum:109:1:invariant",
+            "by": "solver",
+            "count": 1,
+            "kind": "while invariant before loop",
+            "message": "a known status",
+            "mode": "generic connector: NO participants are honest",
+            "status": "proved"
+        },
+        {
+            "at": "./CommercePolicy.verum:192:30:application",
+            "by": "solver",
+            "count": 11,
+            "kind": "assert",
+            "message": "sub wraparound",
+            "mode": "generic connector: NO participants are honest",
+            "status": "proved"
+        },
+        {
+            "at": "./CommercePolicy.verum:193:33:application",
+            "by": "solver",
+            "count": 11,
+            "kind": "assert",
+            "message": "sub wraparound",
+            "mode": "generic connector: NO participants are honest",
+            "status": "proved"
+        },
+        {
+            "at": "./CommercePolicy.verum:193:45:application",
+            "by": "solver",
+            "count": 11,
+            "kind": "assert",
+            "message": "sub wraparound",
+            "mode": "generic connector: NO participants are honest",
+            "status": "proved"
+        },
+        {
+            "at": "./CommercePolicy.verum:194:25:application",
+            "by": "solver",
+            "count": 11,
+            "kind": "assert",
+            "message": "add overflow",
+            "mode": "generic connector: NO participants are honest",
+            "status": "proved"
+        },
+        {
+            "at": "./CommercePolicy.verum:195:16:application",
+            "by": "solver",
+            "count": 11,
+            "kind": "assert",
+            "message": "add overflow",
+            "mode": "generic connector: NO participants are honest",
+            "status": "proved"
+        },
+        {
+            "at": "./CommercePolicy.verum:195:7:application",
+            "by": "solver",
+            "count": 11,
+            "kind": "assert",
+            "message": "P1: a supplement stays in the budget",
+            "mode": "generic connector: NO participants are honest",
+            "status": "proved"
+        },
+        {
+            "at": "./CommercePolicy.verum:196:7:application",
+            "by": "solver",
+            "count": 11,
+            "kind": "assert",
+            "message": "P2: a supplement within its limit",
+            "mode": "generic connector: NO participants are honest",
+            "status": "proved"
+        },
+        {
+            "at": "./CommercePolicy.verum:197:68:application",
+            "by": "solver",
+            "count": 11,
+            "kind": "assert",
+            "message": "add overflow",
+            "mode": "generic connector: NO participants are honest",
+            "status": "proved"
+        },
+        {
+            "at": "./CommercePolicy.verum:197:7:application",
+            "by": "solver",
+            "count": 11,
+            "kind": "assert",
+            "message": "P3: the new price is the old price and the supplement",
+            "mode": "generic connector: NO participants are honest",
+            "status": "proved"
+        },
+        {
+            "at": "./CommercePolicy.verum:200:43:application",
+            "by": "solver",
+            "count": 11,
+            "kind": "assert",
+            "message": "add overflow",
+            "mode": "generic connector: NO participants are honest",
+            "status": "proved"
+        },
+        {
+            "at": "./CommercePolicy.verum:201:21:application",
+            "by": "solver",
+            "count": 11,
+            "kind": "assert",
+            "message": "add overflow",
+            "mode": "generic connector: NO participants are honest",
+            "status": "proved"
+        },
+        {
+            "at": "./CommercePolicy.verum:106:1:invariant",
+            "by": "solver",
+            "count": 121,
+            "kind": "while invariant after loop",
+            "message": "the policy holds no money",
+            "mode": "generic connector: NO participants are honest",
+            "status": "proved"
+        },
+        {
+            "at": "./CommercePolicy.verum:107:1:invariant",
+            "by": "solver",
+            "count": 121,
+            "kind": "while invariant after loop",
+            "message": "P1: reserved + settled <= budget",
+            "mode": "generic connector: NO participants are honest",
+            "status": "proved"
+        },
+        {
+            "at": "./CommercePolicy.verum:108:1:invariant",
+            "by": "solver",
+            "count": 121,
+            "kind": "while invariant after loop",
+            "message": "each reservation is counted once",
+            "mode": "generic connector: NO participants are honest",
+            "status": "proved"
+        },
+        {
+            "at": "./CommercePolicy.verum:109:1:invariant",
+            "by": "solver",
+            "count": 121,
+            "kind": "while invariant after loop",
+            "message": "a known status",
+            "mode": "generic connector: NO participants are honest",
+            "status": "proved"
+        },
+        {
+            "at": "./CommercePolicy.verum:212:59:application",
+            "by": "solver",
+            "count": 11,
+            "kind": "assert",
+            "message": "sub wraparound",
+            "mode": "generic connector: NO participants are honest",
+            "status": "proved"
+        },
+        {
+            "at": "./CommercePolicy.verum:213:71:application",
+            "by": "solver",
+            "count": 11,
+            "kind": "assert",
+            "message": "add overflow",
+            "mode": "generic connector: NO participants are honest",
+            "status": "proved"
+        },
+        {
+            "at": "./CommercePolicy.verum:214:81:application",
+            "by": "solver",
+            "count": 11,
+            "kind": "assert",
+            "message": "sub wraparound",
+            "mode": "generic connector: NO participants are honest",
+            "status": "proved"
+        },
+        {
+            "at": "./CommercePolicy.verum:214:68:application",
+            "by": "solver",
+            "count": 11,
+            "kind": "assert",
+            "message": "add overflow",
+            "mode": "generic connector: NO participants are honest",
+            "status": "proved"
+        },
+        {
+            "at": "./CommercePolicy.verum:228:41:application",
+            "by": "solver",
+            "count": 11,
+            "kind": "assert",
+            "message": "sub wraparound",
+            "mode": "generic connector: NO participants are honest",
+            "status": "proved"
+        },
+        {
+            "at": "./CommercePolicy.verum:229:38:application",
+            "by": "solver",
+            "count": 11,
+            "kind": "assert",
+            "message": "sub wraparound",
+            "mode": "generic connector: NO participants are honest",
+            "status": "proved"
+        },
+        {
+            "at": "./CommercePolicy.verum:229:25:application",
+            "by": "solver",
+            "count": 11,
+            "kind": "assert",
+            "message": "sub wraparound",
+            "mode": "generic connector: NO participants are honest",
+            "status": "proved"
+        },
+        {
+            "at": "./CommercePolicy.verum:232:15:application",
+            "by": "solver",
+            "count": 11,
+            "kind": "assert",
+            "message": "sub wraparound",
+            "mode": "generic connector: NO participants are honest",
+            "status": "proved"
+        },
+        {
+            "at": "./CommercePolicy.verum:161:28:application",
+            "by": "solver",
+            "count": 11,
+            "kind": "assert",
+            "message": "sub wraparound",
+            "mode": "generic connector: NO participants are honest",
+            "status": "proved"
+        },
+        {
+            "at": "./CommercePolicy.verum:161:40:application",
+            "by": "solver",
+            "count": 11,
+            "kind": "assert",
+            "message": "sub wraparound",
+            "mode": "generic connector: NO participants are honest",
+            "status": "proved"
+        },
+        {
+            "at": "./CommercePolicy.verum:162:25:application",
+            "by": "solver",
+            "count": 11,
+            "kind": "assert",
+            "message": "add overflow",
+            "mode": "generic connector: NO participants are honest",
+            "status": "proved"
+        },
+        {
+            "at": "./CommercePolicy.verum:163:16:application",
+            "by": "solver",
+            "count": 11,
+            "kind": "assert",
+            "message": "add overflow",
+            "mode": "generic connector: NO participants are honest",
+            "status": "proved"
+        },
+        {
+            "at": "./CommercePolicy.verum:163:7:application",
+            "by": "solver",
+            "count": 11,
+            "kind": "assert",
+            "message": "P1: a new order stays in the budget",
+            "mode": "generic connector: NO participants are honest",
+            "status": "proved"
+        },
+        {
+            "at": "./CommercePolicy.verum:164:7:application",
+            "by": "solver",
+            "count": 11,
+            "kind": "assert",
+            "message": "P2: a payment within its limit",
+            "mode": "generic connector: NO participants are honest",
+            "status": "proved"
+        },
+        {
+            "at": "./CommercePolicy.verum:272:34:application",
+            "by": "solver",
+            "count": 11,
+            "kind": "assert",
+            "message": "sub wraparound",
+            "mode": "generic connector: NO participants are honest",
+            "status": "proved"
+        },
+        {
+            "at": "./CommercePolicy.verum:252:25:application",
+            "by": "solver",
+            "count": 11,
+            "kind": "assert",
+            "message": "sub wraparound",
+            "mode": "generic connector: NO participants are honest",
+            "status": "proved"
+        },
+        {
+            "at": "./CommercePolicy.verum:254:63:application",
+            "by": "solver",
+            "count": 11,
+            "kind": "assert",
+            "message": "add overflow",
+            "mode": "generic connector: NO participants are honest",
+            "status": "proved"
+        },
+        {
+            "at": "./CommercePolicy.verum:254:55:application",
+            "by": "solver",
+            "count": 11,
+            "kind": "assert",
+            "message": "add overflow",
+            "mode": "generic connector: NO participants are honest",
+            "status": "proved"
+        },
+        {
+            "at": "./CommercePolicy.verum:254:85:application",
+            "by": "solver",
+            "count": 11,
+            "kind": "assert",
+            "message": "add overflow",
+            "mode": "generic connector: NO participants are honest",
+            "status": "proved"
+        },
+        {
+            "at": "./CommercePolicy.verum:254:7:application",
+            "by": "solver",
+            "count": 11,
+            "kind": "assert",
+            "message": "settling moves money and adds none",
+            "mode": "generic connector: NO participants are honest",
+            "status": "proved"
+        },
+        {
+            "at": "./CommercePolicy.verum:279:6:application",
+            "by": "solver",
+            "count": 1,
+            "kind": "assert",
+            "message": "balance zero at application exit",
+            "mode": "generic connector: NO participants are honest",
+            "status": "proved"
+        },
+        {
+            "at": "reach standard library:57:5:application",
+            "by": "solver",
+            "count": 1,
+            "kind": "require",
+            "message": "a payment fits in an order",
+            "mode": "generic connector: ALL participants are honest",
+            "status": "proved"
+        },
+        {
+            "at": "reach standard library:57:5:application",
+            "by": "solver",
+            "count": 1,
+            "kind": "require",
+            "message": "an order fits in the budget",
+            "mode": "generic connector: ALL participants are honest",
+            "status": "proved"
+        },
+        {
+            "at": "reach standard library:57:5:application",
+            "by": "solver",
+            "count": 1,
+            "kind": "require",
+            "message": "a period has a length",
+            "mode": "generic connector: ALL participants are honest",
+            "status": "proved"
+        },
+        {
+            "at": "reach standard library:57:5:application",
+            "by": "solver",
+            "count": 1,
+            "kind": "require",
+            "message": "the desk is not the owner",
+            "mode": "generic connector: ALL participants are honest",
+            "status": "proved"
+        },
+        {
+            "at": "./CommercePolicy.verum:60:10:dot",
+            "by": "solver",
+            "count": 1,
+            "kind": "require",
+            "message": "network token pay amount",
+            "mode": "generic connector: ALL participants are honest",
+            "status": "proved"
+        },
+        {
+            "at": "./CommercePolicy.verum:106:1:invariant",
+            "by": "weaker-mode",
+            "count": 1,
+            "kind": "while invariant before loop",
+            "message": "the policy holds no money",
+            "mode": "generic connector: ALL participants are honest",
+            "status": "proved"
+        },
+        {
+            "at": "./CommercePolicy.verum:107:46:application",
+            "by": "weaker-mode",
+            "count": 1,
+            "kind": "assert",
+            "message": "sub wraparound",
+            "mode": "generic connector: ALL participants are honest",
+            "status": "proved"
+        },
+        {
+            "at": "./CommercePolicy.verum:107:1:invariant",
+            "by": "weaker-mode",
+            "count": 1,
+            "kind": "while invariant before loop",
+            "message": "P1: reserved + settled <= budget",
+            "mode": "generic connector: ALL participants are honest",
+            "status": "proved"
+        },
+        {
+            "at": "./CommercePolicy.verum:103:72:application",
+            "by": "solver",
+            "count": 896,
+            "kind": "assert",
+            "message": "sub wraparound",
+            "mode": "generic connector: ALL participants are honest",
+            "status": "proved"
+        },
+        {
+            "at": "./CommercePolicy.verum:103:84:application",
+            "by": "solver",
+            "count": 896,
+            "kind": "assert",
+            "message": "add overflow",
+            "mode": "generic connector: ALL participants are honest",
+            "status": "proved"
+        },
+        {
+            "at": "./CommercePolicy.verum:108:51:application",
+            "by": "solver",
+            "count": 122,
+            "kind": "assert",
+            "message": "Map.reduce must give the same result for every order of the entries",
+            "mode": "generic connector: ALL participants are honest",
+            "status": "proved"
+        },
+        {
+            "at": "./CommercePolicy.verum:108:1:invariant",
+            "by": "solver",
+            "count": 1,
+            "kind": "while invariant before loop",
+            "message": "each reservation is counted once",
+            "mode": "generic connector: ALL participants are honest",
+            "status": "proved"
+        },
+        {
+            "at": "./CommercePolicy.verum:109:1:invariant",
+            "by": "solver",
+            "count": 1,
+            "kind": "while invariant before loop",
+            "message": "a known status",
+            "mode": "generic connector: ALL participants are honest",
+            "status": "proved"
+        },
+        {
+            "at": "./CommercePolicy.verum:107:46:application",
+            "by": "solver",
+            "count": 123,
+            "kind": "assert",
+            "message": "sub wraparound",
+            "mode": "generic connector: ALL participants are honest",
+            "status": "proved"
+        },
+        {
+            "at": "./CommercePolicy.verum:105:57:dot",
+            "by": "solver",
+            "count": 121,
+            "kind": "require",
+            "message": "network token pay amount",
+            "mode": "generic connector: ALL participants are honest",
+            "status": "proved"
+        },
+        {
+            "at": "reach standard library:57:5:application",
+            "by": "solver",
+            "count": 11,
+            "kind": "require",
+            "message": "the `allowing` rule of Desk.amend",
+            "mode": "generic connector: ALL participants are honest",
+            "status": "proved"
+        },
+        {
+            "at": "reach standard library:57:5:application",
+            "by": "solver",
+            "count": 22,
+            "kind": "require",
+            "message": "the mandate is not active",
+            "mode": "generic connector: ALL participants are honest",
+            "status": "proved"
+        },
+        {
+            "at": "reach standard library:57:5:application",
+            "by": "solver",
+            "count": 11,
+            "kind": "require",
+            "message": "a price never falls",
+            "mode": "generic connector: ALL participants are honest",
+            "status": "proved"
+        },
+        {
+            "at": "reach standard library:57:5:application",
+            "by": "solver",
+            "count": 11,
+            "kind": "require",
+            "message": "over the limit for an order",
+            "mode": "generic connector: ALL participants are honest",
+            "status": "proved"
+        },
+        {
+            "at": "reach standard library:57:5:application",
+            "by": "solver",
+            "count": 22,
+            "kind": "require",
+            "message": "over the limit for a payment",
+            "mode": "generic connector: ALL participants are honest",
+            "status": "proved"
+        },
+        {
+            "at": "./CommercePolicy.verum:192:30:application",
+            "by": "solver",
+            "count": 11,
+            "kind": "assert",
+            "message": "sub wraparound",
+            "mode": "generic connector: ALL participants are honest",
+            "status": "proved"
+        },
+        {
+            "at": "./CommercePolicy.verum:193:33:application",
+            "by": "solver",
+            "count": 11,
+            "kind": "assert",
+            "message": "sub wraparound",
+            "mode": "generic connector: ALL participants are honest",
+            "status": "proved"
+        },
+        {
+            "at": "./CommercePolicy.verum:193:45:application",
+            "by": "solver",
+            "count": 11,
+            "kind": "assert",
+            "message": "sub wraparound",
+            "mode": "generic connector: ALL participants are honest",
+            "status": "proved"
+        },
+        {
+            "at": "./CommercePolicy.verum:194:25:application",
+            "by": "solver",
+            "count": 11,
+            "kind": "assert",
+            "message": "add overflow",
+            "mode": "generic connector: ALL participants are honest",
+            "status": "proved"
+        },
+        {
+            "at": "./CommercePolicy.verum:195:16:application",
+            "by": "solver",
+            "count": 11,
+            "kind": "assert",
+            "message": "add overflow",
+            "mode": "generic connector: ALL participants are honest",
+            "status": "proved"
+        },
+        {
+            "at": "./CommercePolicy.verum:195:7:application",
+            "by": "solver",
+            "count": 11,
+            "kind": "assert",
+            "message": "P1: a supplement stays in the budget",
+            "mode": "generic connector: ALL participants are honest",
+            "status": "proved"
+        },
+        {
+            "at": "./CommercePolicy.verum:196:7:application",
+            "by": "solver",
+            "count": 11,
+            "kind": "assert",
+            "message": "P2: a supplement within its limit",
+            "mode": "generic connector: ALL participants are honest",
+            "status": "proved"
+        },
+        {
+            "at": "./CommercePolicy.verum:197:68:application",
+            "by": "solver",
+            "count": 11,
+            "kind": "assert",
+            "message": "add overflow",
+            "mode": "generic connector: ALL participants are honest",
+            "status": "proved"
+        },
+        {
+            "at": "./CommercePolicy.verum:197:7:application",
+            "by": "solver",
+            "count": 11,
+            "kind": "assert",
+            "message": "P3: the new price is the old price and the supplement",
+            "mode": "generic connector: ALL participants are honest",
+            "status": "proved"
+        },
+        {
+            "at": "./CommercePolicy.verum:200:43:application",
+            "by": "solver",
+            "count": 11,
+            "kind": "assert",
+            "message": "add overflow",
+            "mode": "generic connector: ALL participants are honest",
+            "status": "proved"
+        },
+        {
+            "at": "./CommercePolicy.verum:201:21:application",
+            "by": "solver",
+            "count": 11,
+            "kind": "assert",
+            "message": "add overflow",
+            "mode": "generic connector: ALL participants are honest",
+            "status": "proved"
+        },
+        {
+            "at": "./CommercePolicy.verum:106:1:invariant",
+            "by": "solver",
+            "count": 121,
+            "kind": "while invariant after loop",
+            "message": "the policy holds no money",
+            "mode": "generic connector: ALL participants are honest",
+            "status": "proved"
+        },
+        {
+            "at": "./CommercePolicy.verum:107:1:invariant",
+            "by": "solver",
+            "count": 121,
+            "kind": "while invariant after loop",
+            "message": "P1: reserved + settled <= budget",
+            "mode": "generic connector: ALL participants are honest",
+            "status": "proved"
+        },
+        {
+            "at": "./CommercePolicy.verum:108:1:invariant",
+            "by": "solver",
+            "count": 121,
+            "kind": "while invariant after loop",
+            "message": "each reservation is counted once",
+            "mode": "generic connector: ALL participants are honest",
+            "status": "proved"
+        },
+        {
+            "at": "./CommercePolicy.verum:109:1:invariant",
+            "by": "solver",
+            "count": 121,
+            "kind": "while invariant after loop",
+            "message": "a known status",
+            "mode": "generic connector: ALL participants are honest",
+            "status": "proved"
+        },
+        {
+            "at": "reach standard library:57:5:application",
+            "by": "solver",
+            "count": 11,
+            "kind": "require",
+            "message": "the `allowing` rule of Desk.applied",
+            "mode": "generic connector: ALL participants are honest",
+            "status": "proved"
+        },
+        {
+            "at": "./CommercePolicy.verum:212:59:application",
+            "by": "solver",
+            "count": 11,
+            "kind": "assert",
+            "message": "sub wraparound",
+            "mode": "generic connector: ALL participants are honest",
+            "status": "proved"
+        },
+        {
+            "at": "./CommercePolicy.verum:213:71:application",
+            "by": "solver",
+            "count": 11,
+            "kind": "assert",
+            "message": "add overflow",
+            "mode": "generic connector: ALL participants are honest",
+            "status": "proved"
+        },
+        {
+            "at": "./CommercePolicy.verum:214:81:application",
+            "by": "solver",
+            "count": 11,
+            "kind": "assert",
+            "message": "sub wraparound",
+            "mode": "generic connector: ALL participants are honest",
+            "status": "proved"
+        },
+        {
+            "at": "./CommercePolicy.verum:214:68:application",
+            "by": "solver",
+            "count": 11,
+            "kind": "assert",
+            "message": "add overflow",
+            "mode": "generic connector: ALL participants are honest",
+            "status": "proved"
+        },
+        {
+            "at": "reach standard library:57:5:application",
+            "by": "solver",
+            "count": 11,
+            "kind": "require",
+            "message": "the `allowing` rule of Desk.failed",
+            "mode": "generic connector: ALL participants are honest",
+            "status": "proved"
+        },
+        {
+            "at": "./CommercePolicy.verum:228:41:application",
+            "by": "solver",
+            "count": 11,
+            "kind": "assert",
+            "message": "sub wraparound",
+            "mode": "generic connector: ALL participants are honest",
+            "status": "proved"
+        },
+        {
+            "at": "./CommercePolicy.verum:229:38:application",
+            "by": "solver",
+            "count": 11,
+            "kind": "assert",
+            "message": "sub wraparound",
+            "mode": "generic connector: ALL participants are honest",
+            "status": "proved"
+        },
+        {
+            "at": "./CommercePolicy.verum:229:25:application",
+            "by": "solver",
+            "count": 11,
+            "kind": "assert",
+            "message": "sub wraparound",
+            "mode": "generic connector: ALL participants are honest",
+            "status": "proved"
+        },
+        {
+            "at": "./CommercePolicy.verum:232:15:application",
+            "by": "solver",
+            "count": 11,
+            "kind": "assert",
+            "message": "sub wraparound",
+            "mode": "generic connector: ALL participants are honest",
+            "status": "proved"
+        },
+        {
+            "at": "reach standard library:57:5:application",
+            "by": "solver",
+            "count": 11,
+            "kind": "require",
+            "message": "the `allowing` rule of Desk.freeze",
+            "mode": "generic connector: ALL participants are honest",
+            "status": "proved"
+        },
+        {
+            "at": "reach standard library:57:5:application",
+            "by": "solver",
+            "count": 11,
+            "kind": "require",
+            "message": "not active",
+            "mode": "generic connector: ALL participants are honest",
+            "status": "proved"
+        },
+        {
+            "at": "reach standard library:57:5:application",
+            "by": "solver",
+            "count": 11,
+            "kind": "require",
+            "message": "the `allowing` rule of Desk.open",
+            "mode": "generic connector: ALL participants are honest",
+            "status": "proved"
+        },
+        {
+            "at": "reach standard library:57:5:application",
+            "by": "solver",
+            "count": 11,
+            "kind": "require",
+            "message": "the owner has not approved this merchant",
+            "mode": "generic connector: ALL participants are honest",
+            "status": "proved"
+        },
+        {
+            "at": "reach standard library:57:5:application",
+            "by": "solver",
+            "count": 11,
+            "kind": "require",
+            "message": "not the approved service",
+            "mode": "generic connector: ALL participants are honest",
+            "status": "proved"
+        },
+        {
+            "at": "reach standard library:57:5:application",
+            "by": "solver",
+            "count": 11,
+            "kind": "require",
+            "message": "this order exists",
+            "mode": "generic connector: ALL participants are honest",
+            "status": "proved"
+        },
+        {
+            "at": "reach standard library:57:5:application",
+            "by": "solver",
+            "count": 11,
+            "kind": "require",
+            "message": "this order holds nothing yet",
+            "mode": "generic connector: ALL participants are honest",
+            "status": "proved"
+        },
+        {
+            "at": "./CommercePolicy.verum:161:28:application",
+            "by": "solver",
+            "count": 11,
+            "kind": "assert",
+            "message": "sub wraparound",
+            "mode": "generic connector: ALL participants are honest",
+            "status": "proved"
+        },
+        {
+            "at": "./CommercePolicy.verum:161:40:application",
+            "by": "solver",
+            "count": 11,
+            "kind": "assert",
+            "message": "sub wraparound",
+            "mode": "generic connector: ALL participants are honest",
+            "status": "proved"
+        },
+        {
+            "at": "./CommercePolicy.verum:162:25:application",
+            "by": "solver",
+            "count": 11,
+            "kind": "assert",
+            "message": "add overflow",
+            "mode": "generic connector: ALL participants are honest",
+            "status": "proved"
+        },
+        {
+            "at": "./CommercePolicy.verum:163:16:application",
+            "by": "solver",
+            "count": 11,
+            "kind": "assert",
+            "message": "add overflow",
+            "mode": "generic connector: ALL participants are honest",
+            "status": "proved"
+        },
+        {
+            "at": "./CommercePolicy.verum:163:7:application",
+            "by": "solver",
+            "count": 11,
+            "kind": "assert",
+            "message": "P1: a new order stays in the budget",
+            "mode": "generic connector: ALL participants are honest",
+            "status": "proved"
+        },
+        {
+            "at": "./CommercePolicy.verum:164:7:application",
+            "by": "solver",
+            "count": 11,
+            "kind": "assert",
+            "message": "P2: a payment within its limit",
+            "mode": "generic connector: ALL participants are honest",
+            "status": "proved"
+        },
+        {
+            "at": "reach standard library:57:5:application",
+            "by": "solver",
+            "count": 11,
+            "kind": "require",
+            "message": "the `allowing` rule of Desk.refund",
+            "mode": "generic connector: ALL participants are honest",
+            "status": "proved"
+        },
+        {
+            "at": "./CommercePolicy.verum:272:34:application",
+            "by": "solver",
+            "count": 11,
+            "kind": "assert",
+            "message": "sub wraparound",
+            "mode": "generic connector: ALL participants are honest",
+            "status": "proved"
+        },
+        {
+            "at": "reach standard library:57:5:application",
+            "by": "solver",
+            "count": 11,
+            "kind": "require",
+            "message": "the `allowing` rule of Desk.revoke",
+            "mode": "generic connector: ALL participants are honest",
+            "status": "proved"
+        },
+        {
+            "at": "reach standard library:57:5:application",
+            "by": "solver",
+            "count": 11,
+            "kind": "require",
+            "message": "revoked before",
+            "mode": "generic connector: ALL participants are honest",
+            "status": "proved"
+        },
+        {
+            "at": "reach standard library:57:5:application",
+            "by": "solver",
+            "count": 11,
+            "kind": "require",
+            "message": "the `allowing` rule of Desk.settle",
+            "mode": "generic connector: ALL participants are honest",
+            "status": "proved"
+        },
+        {
+            "at": "reach standard library:57:5:application",
+            "by": "solver",
+            "count": 11,
+            "kind": "require",
+            "message": "only the owner settles now",
+            "mode": "generic connector: ALL participants are honest",
+            "status": "proved"
+        },
+        {
+            "at": "./CommercePolicy.verum:252:25:application",
+            "by": "solver",
+            "count": 11,
+            "kind": "assert",
+            "message": "sub wraparound",
+            "mode": "generic connector: ALL participants are honest",
+            "status": "proved"
+        },
+        {
+            "at": "./CommercePolicy.verum:254:63:application",
+            "by": "solver",
+            "count": 11,
+            "kind": "assert",
+            "message": "add overflow",
+            "mode": "generic connector: ALL participants are honest",
+            "status": "proved"
+        },
+        {
+            "at": "./CommercePolicy.verum:254:55:application",
+            "by": "solver",
+            "count": 11,
+            "kind": "assert",
+            "message": "add overflow",
+            "mode": "generic connector: ALL participants are honest",
+            "status": "proved"
+        },
+        {
+            "at": "./CommercePolicy.verum:254:85:application",
+            "by": "solver",
+            "count": 11,
+            "kind": "assert",
+            "message": "add overflow",
+            "mode": "generic connector: ALL participants are honest",
+            "status": "proved"
+        },
+        {
+            "at": "./CommercePolicy.verum:254:7:application",
+            "by": "solver",
+            "count": 11,
+            "kind": "assert",
+            "message": "settling moves money and adds none",
+            "mode": "generic connector: ALL participants are honest",
+            "status": "proved"
+        },
+        {
+            "at": "reach standard library:57:5:application",
+            "by": "solver",
+            "count": 11,
+            "kind": "require",
+            "message": "the `allowing` rule of Owner.approveMerchant",
+            "mode": "generic connector: ALL participants are honest",
+            "status": "proved"
+        },
+        {
+            "at": "reach standard library:57:5:application",
+            "by": "solver",
+            "count": 11,
+            "kind": "require",
+            "message": "the `allowing` rule of Owner.removeMerchant",
+            "mode": "generic connector: ALL participants are honest",
+            "status": "proved"
+        },
+        {
+            "at": "reach standard library:57:5:application",
+            "by": "solver",
+            "count": 11,
+            "kind": "require",
+            "message": "the `allowing` rule of Owner.unfreeze",
+            "mode": "generic connector: ALL participants are honest",
+            "status": "proved"
+        },
+        {
+            "at": "reach standard library:57:5:application",
+            "by": "solver",
+            "count": 11,
+            "kind": "require",
+            "message": "not frozen",
+            "mode": "generic connector: ALL participants are honest",
+            "status": "proved"
+        },
+        {
+            "at": "./CommercePolicy.verum:279:6:application",
+            "by": "solver",
+            "count": 1,
+            "kind": "assert",
+            "message": "balance zero at application exit",
+            "mode": "generic connector: ALL participants are honest",
+            "status": "proved"
+        },
+        {
+            "at": null,
+            "by": "simplification",
+            "count": 30,
+            "kind": "assert",
+            "message": null,
+            "mode": null,
+            "status": "proved"
+        }
+    ],
+    "vr_omittedRepeats": 0,
+    "vr_options": {
+        "allowOversized": false,
+        "companionCheck": "require",
+        "companionNoSolver": false,
+        "exports": null,
+        "sol": true,
+        "source": "CommercePolicy.verum",
+        "threads": 15,
+        "verifyFailOnce": false,
+        "verifyTimeout": 120000
+    },
+    "vr_outputs": {
+        "creationCode": {
+            "sha256": "54adf24ab6301fa2de3d3709765c7d1677ffaece30b0f4f308242009453d3b65"
+        },
+        "files": [
+            {
+                "file": "CommercePolicy.main.sol",
+                "sha256": "c223da6e0c5ea47d52a56936c4c95e6fdaa6c0dd2716ba5d18dfc72004ea893b"
+            },
+            {
+                "file": "CommercePolicy.main.abi.json",
+                "sha256": "b188f68555263388f6f72d394cc467894aac85dc1941b453d05f8d9ff33bbb3e"
+            },
+            {
+                "file": "CommercePolicy.main.errors.json",
+                "sha256": "880c9fa1a8979d31f13804b6ea8b67666647b5ab60be8a6bad58543d052c108f"
+            }
+        ]
+    },
+    "vr_queries": {
+        "sha256": "87ad37447174c23feb7990c514d6284e13dedc3d78b99a18bf81aae42ba7d9ad"
+    },
+    "vr_schemaVersion": "1.0",
+    "vr_solc": {
+        "settings": {
+            "debug": {
+                "debugInfo": [],
+                "revertStrings": "strip"
+            },
+            "evmVersion": "paris",
+            "metadata": {
+                "bytecodeHash": "none"
+            },
+            "optimizer": {
+                "details": {
+                    "constantOptimizer": true,
+                    "cse": true,
+                    "deduplicate": true,
+                    "inliner": true,
+                    "jumpdestRemover": true,
+                    "orderLiterals": true,
+                    "peephole": true,
+                    "yul": true,
+                    "yulDetails": {
+                        "stackAllocation": true
+                    }
+                },
+                "enabled": true,
+                "runs": 1
+            },
+            "viaIR": true
+        },
+        "version": "0.8.26+commit.8a97fa7a.Darwin.appleclang"
+    },
+    "vr_solidity": [],
+    "vr_solver": {
+        "name": "z3",
+        "version": "4.12.5"
+    },
+    "vr_source": "CommercePolicy.verum",
+    "vr_stuckFunds": [],
+    "vr_succeeded": 6165,
+    "vr_theoremCount": 6165,
+    "vr_timedOut": 0,
+    "vr_vacuous": [],
+    "vr_vacuousUndecided": 0,
+    "vr_verified": true,
+    "vr_verifyArithmetic": true
+}

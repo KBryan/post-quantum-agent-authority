@@ -1,0 +1,1272 @@
+{
+    "compiler": {
+        "name": "verumc",
+        "version": "0.1.22"
+    },
+    "error": "ReachError(uint256)",
+    "errors": [
+        {
+            "callStack": [],
+            "message": "token.allowance",
+            "number": 0,
+            "source": null
+        },
+        {
+            "callStack": [],
+            "message": "token.transferFrom",
+            "number": 1,
+            "source": null
+        },
+        {
+            "callStack": [],
+            "message": "token.transfer",
+            "number": 2,
+            "source": null
+        },
+        {
+            "callStack": [],
+            "message": "token.burn",
+            "number": 3,
+            "source": null
+        },
+        {
+            "callStack": [],
+            "message": "token.destroy",
+            "number": 4,
+            "source": null
+        },
+        {
+            "callStack": [],
+            "message": "token.approve",
+            "number": 5,
+            "source": null
+        },
+        {
+            "callStack": [],
+            "message": "token.balanceOf",
+            "number": 6,
+            "source": null
+        },
+        {
+            "callStack": [],
+            "message": "Incorrect state: not leaf",
+            "number": 7,
+            "source": {
+                "column": null,
+                "excerpt": "book: () -> (UInt, UInt, UInt, UInt)                      // the fields of `Book`",
+                "file": "CommercePolicy.verum",
+                "line": 51
+            }
+        },
+        {
+            "callStack": [],
+            "message": "Incorrect state: not leaf",
+            "number": 8,
+            "source": {
+                "column": null,
+                "excerpt": "budget: UInt",
+                "file": "CommercePolicy.verum",
+                "line": 45
+            }
+        },
+        {
+            "callStack": [],
+            "message": "Incorrect state: not leaf",
+            "number": 9,
+            "source": {
+                "column": null,
+                "excerpt": "desk: Address",
+                "file": "CommercePolicy.verum",
+                "line": 43
+            }
+        },
+        {
+            "callStack": [],
+            "message": "Incorrect state: not leaf",
+            "number": 10,
+            "source": {
+                "column": null,
+                "excerpt": "expiry: UInt",
+                "file": "CommercePolicy.verum",
+                "line": 48
+            }
+        },
+        {
+            "callStack": [],
+            "message": "Incorrect state: not leaf",
+            "number": 11,
+            "source": {
+                "column": null,
+                "excerpt": "maxOrder: UInt",
+                "file": "CommercePolicy.verum",
+                "line": 47
+            }
+        },
+        {
+            "callStack": [],
+            "message": "Incorrect state: not leaf",
+            "number": 12,
+            "source": {
+                "column": null,
+                "excerpt": "maxPayment: UInt",
+                "file": "CommercePolicy.verum",
+                "line": 46
+            }
+        },
+        {
+            "callStack": [],
+            "message": "Incorrect state: not leaf",
+            "number": 13,
+            "source": {
+                "column": null,
+                "excerpt": "merchant: (Address) -> Bool",
+                "file": "CommercePolicy.verum",
+                "line": 49
+            }
+        },
+        {
+            "callStack": [],
+            "message": "Incorrect state: not leaf",
+            "number": 14,
+            "source": {
+                "column": null,
+                "excerpt": "order: (Bytes(32)) -> (Address, UInt, UInt, UInt, UInt)   // the fields of `Order`, in order",
+                "file": "CommercePolicy.verum",
+                "line": 50
+            }
+        },
+        {
+            "callStack": [],
+            "message": "Incorrect state: not leaf",
+            "number": 15,
+            "source": {
+                "column": null,
+                "excerpt": "owner: Address",
+                "file": "CommercePolicy.verum",
+                "line": 44
+            }
+        },
+        {
+            "callStack": [],
+            "message": "locked",
+            "number": 16,
+            "source": {
+                "column": null,
+                "excerpt": "Deployer publishes (owner, desk, category, budget, maxPayment, maxOrder, period, expiry)",
+                "file": "CommercePolicy.verum",
+                "line": 60
+            }
+        },
+        {
+            "callStack": [],
+            "message": "time check",
+            "number": 17,
+            "source": {
+                "column": null,
+                "excerpt": "Deployer publishes (owner, desk, category, budget, maxPayment, maxOrder, period, expiry)",
+                "file": "CommercePolicy.verum",
+                "line": 60
+            }
+        },
+        {
+            "callStack": [
+                {
+                    "calledAt": {
+                        "column": null,
+                        "excerpt": "check(maxPayment > 0 and maxPayment <= maxOrder, \"a payment fits in an order\")",
+                        "file": "CommercePolicy.verum",
+                        "line": 62
+                    },
+                    "definedAt": null,
+                    "function": "check"
+                }
+            ],
+            "message": "a payment fits in an order",
+            "number": 18,
+            "source": {
+                "column": null,
+                "excerpt": "check(maxPayment > 0 and maxPayment <= maxOrder, \"a payment fits in an order\")",
+                "file": "CommercePolicy.verum",
+                "line": 62
+            }
+        },
+        {
+            "callStack": [
+                {
+                    "calledAt": {
+                        "column": null,
+                        "excerpt": "check(maxOrder <= budget and budget < UInt.max, \"an order fits in the budget\")",
+                        "file": "CommercePolicy.verum",
+                        "line": 63
+                    },
+                    "definedAt": null,
+                    "function": "check"
+                }
+            ],
+            "message": "an order fits in the budget",
+            "number": 19,
+            "source": {
+                "column": null,
+                "excerpt": "check(maxOrder <= budget and budget < UInt.max, \"an order fits in the budget\")",
+                "file": "CommercePolicy.verum",
+                "line": 63
+            }
+        },
+        {
+            "callStack": [
+                {
+                    "calledAt": {
+                        "column": null,
+                        "excerpt": "check(period > 0, \"a period has a length\")",
+                        "file": "CommercePolicy.verum",
+                        "line": 64
+                    },
+                    "definedAt": null,
+                    "function": "check"
+                }
+            ],
+            "message": "a period has a length",
+            "number": 20,
+            "source": {
+                "column": null,
+                "excerpt": "check(period > 0, \"a period has a length\")",
+                "file": "CommercePolicy.verum",
+                "line": 64
+            }
+        },
+        {
+            "callStack": [
+                {
+                    "calledAt": {
+                        "column": null,
+                        "excerpt": "check(owner != desk, \"the desk is not the owner\")",
+                        "file": "CommercePolicy.verum",
+                        "line": 65
+                    },
+                    "definedAt": null,
+                    "function": "check"
+                }
+            ],
+            "message": "the desk is not the owner",
+            "number": 21,
+            "source": {
+                "column": null,
+                "excerpt": "check(owner != desk, \"the desk is not the owner\")",
+                "file": "CommercePolicy.verum",
+                "line": 65
+            }
+        },
+        {
+            "callStack": [],
+            "message": "verify network token pay amount",
+            "number": 22,
+            "source": {
+                "column": null,
+                "excerpt": "Deployer publishes (owner, desk, category, budget, maxPayment, maxOrder, period, expiry)",
+                "file": "CommercePolicy.verum",
+                "line": 60
+            }
+        },
+        {
+            "callStack": [],
+            "message": "not expired yet",
+            "number": 23,
+            "source": {
+                "column": null,
+                "excerpt": "enforce(start < expiry, \"not expired yet\")",
+                "file": "CommercePolicy.verum",
+                "line": 68
+            }
+        },
+        {
+            "callStack": [],
+            "message": "state check",
+            "number": 24,
+            "source": {
+                "column": null,
+                "excerpt": "reduce (reserved = 0, settled = 0, last = 0, status = ACTIVE)",
+                "file": "CommercePolicy.verum",
+                "line": 105
+            }
+        },
+        {
+            "callStack": [],
+            "message": "locked",
+            "number": 25,
+            "source": {
+                "column": null,
+                "excerpt": "reduce (reserved = 0, settled = 0, last = 0, status = ACTIVE)",
+                "file": "CommercePolicy.verum",
+                "line": 105
+            }
+        },
+        {
+            "callStack": [],
+            "message": "time check",
+            "number": 26,
+            "source": {
+                "column": null,
+                "excerpt": "reduce (reserved = 0, settled = 0, last = 0, status = ACTIVE)",
+                "file": "CommercePolicy.verum",
+                "line": 105
+            }
+        },
+        {
+            "callStack": [],
+            "message": "verify network token pay amount",
+            "number": 27,
+            "source": {
+                "column": null,
+                "excerpt": "reduce (reserved = 0, settled = 0, last = 0, status = ACTIVE)",
+                "file": "CommercePolicy.verum",
+                "line": 105
+            }
+        },
+        {
+            "callStack": [
+                {
+                    "calledAt": {
+                        "column": null,
+                        "excerpt": "on api Desk.amend(id, revision, oldPrice, newPrice) allowing this == desk",
+                        "file": "CommercePolicy.verum",
+                        "line": 175
+                    },
+                    "definedAt": null,
+                    "function": "check"
+                }
+            ],
+            "message": "the `allowing` rule of Desk.amend",
+            "number": 28,
+            "source": {
+                "column": null,
+                "excerpt": "on api Desk.amend(id, revision, oldPrice, newPrice) allowing this == desk",
+                "file": "CommercePolicy.verum",
+                "line": 175
+            }
+        },
+        {
+            "callStack": [
+                {
+                    "calledAt": {
+                        "column": null,
+                        "excerpt": "check(status == ACTIVE, \"the mandate is not active\")",
+                        "file": "CommercePolicy.verum",
+                        "line": 177
+                    },
+                    "definedAt": null,
+                    "function": "check"
+                }
+            ],
+            "message": "the mandate is not active",
+            "number": 29,
+            "source": {
+                "column": null,
+                "excerpt": "check(status == ACTIVE, \"the mandate is not active\")",
+                "file": "CommercePolicy.verum",
+                "line": 177
+            }
+        },
+        {
+            "callStack": [
+                {
+                    "calledAt": {
+                        "column": null,
+                        "excerpt": "check(newPrice >= oldPrice, \"a price never falls\")",
+                        "file": "CommercePolicy.verum",
+                        "line": 178
+                    },
+                    "definedAt": null,
+                    "function": "check"
+                }
+            ],
+            "message": "a price never falls",
+            "number": 30,
+            "source": {
+                "column": null,
+                "excerpt": "check(newPrice >= oldPrice, \"a price never falls\")",
+                "file": "CommercePolicy.verum",
+                "line": 178
+            }
+        },
+        {
+            "callStack": [
+                {
+                    "calledAt": {
+                        "column": null,
+                        "excerpt": "check(newPrice <= maxOrder, \"over the limit for an order\")",
+                        "file": "CommercePolicy.verum",
+                        "line": 179
+                    },
+                    "definedAt": null,
+                    "function": "check"
+                }
+            ],
+            "message": "over the limit for an order",
+            "number": 31,
+            "source": {
+                "column": null,
+                "excerpt": "check(newPrice <= maxOrder, \"over the limit for an order\")",
+                "file": "CommercePolicy.verum",
+                "line": 179
+            }
+        },
+        {
+            "callStack": [
+                {
+                    "calledAt": {
+                        "column": null,
+                        "excerpt": "check(newPrice - oldPrice <= maxPayment, \"over the limit for a payment\")",
+                        "file": "CommercePolicy.verum",
+                        "line": 180
+                    },
+                    "definedAt": null,
+                    "function": "check"
+                }
+            ],
+            "message": "over the limit for a payment",
+            "number": 32,
+            "source": {
+                "column": null,
+                "excerpt": "check(newPrice - oldPrice <= maxPayment, \"over the limit for a payment\")",
+                "file": "CommercePolicy.verum",
+                "line": 180
+            }
+        },
+        {
+            "callStack": [],
+            "message": "the order is not open",
+            "number": 33,
+            "source": {
+                "column": null,
+                "excerpt": "enforce(o.stage == OPEN, \"the order is not open\")",
+                "file": "CommercePolicy.verum",
+                "line": 184
+            }
+        },
+        {
+            "callStack": [],
+            "message": "the owner has not approved this merchant",
+            "number": 34,
+            "source": {
+                "column": null,
+                "excerpt": "enforce(isMerchant(o.merchant), \"the owner has not approved this merchant\")",
+                "file": "CommercePolicy.verum",
+                "line": 185
+            }
+        },
+        {
+            "callStack": [],
+            "message": "not the current revision",
+            "number": 35,
+            "source": {
+                "column": null,
+                "excerpt": "enforce(revision == o.revision and oldPrice == o.price, \"not the current revision\")",
+                "file": "CommercePolicy.verum",
+                "line": 186
+            }
+        },
+        {
+            "callStack": [],
+            "message": "an amendment is pending",
+            "number": 36,
+            "source": {
+                "column": null,
+                "excerpt": "enforce(o.pending == 0, \"an amendment is pending\")",
+                "file": "CommercePolicy.verum",
+                "line": 187
+            }
+        },
+        {
+            "callStack": [],
+            "message": "the mandate has expired",
+            "number": 37,
+            "source": {
+                "column": null,
+                "excerpt": "enforce(now >= start and now < expiry, \"the mandate has expired\")",
+                "file": "CommercePolicy.verum",
+                "line": 189
+            }
+        },
+        {
+            "callStack": [],
+            "message": "over the available budget",
+            "number": 38,
+            "source": {
+                "column": null,
+                "excerpt": "enforce(supplement <= budget - reserved - paid, \"over the available budget\")",
+                "file": "CommercePolicy.verum",
+                "line": 193
+            }
+        },
+        {
+            "callStack": [],
+            "message": "the order holds its price",
+            "number": 39,
+            "source": {
+                "column": null,
+                "excerpt": "enforce(heldBy(id) == o.price, \"the order holds its price\")",
+                "file": "CommercePolicy.verum",
+                "line": 198
+            }
+        },
+        {
+            "callStack": [],
+            "message": "verify network token pay amount",
+            "number": 40,
+            "source": {
+                "column": null,
+                "excerpt": "reduce (reserved = 0, settled = 0, last = 0, status = ACTIVE)",
+                "file": "CommercePolicy.verum",
+                "line": 105
+            }
+        },
+        {
+            "callStack": [
+                {
+                    "calledAt": {
+                        "column": null,
+                        "excerpt": "on api Desk.applied(id, revision, newPrice) allowing this == desk as k {",
+                        "file": "CommercePolicy.verum",
+                        "line": 209
+                    },
+                    "definedAt": null,
+                    "function": "check"
+                }
+            ],
+            "message": "the `allowing` rule of Desk.applied",
+            "number": 41,
+            "source": {
+                "column": null,
+                "excerpt": "on api Desk.applied(id, revision, newPrice) allowing this == desk as k {",
+                "file": "CommercePolicy.verum",
+                "line": 209
+            }
+        },
+        {
+            "callStack": [],
+            "message": "no amendment is pending",
+            "number": 42,
+            "source": {
+                "column": null,
+                "excerpt": "enforce(o.stage == OPEN and o.pending > 0, \"no amendment is pending\")",
+                "file": "CommercePolicy.verum",
+                "line": 211
+            }
+        },
+        {
+            "callStack": [],
+            "message": "they fit",
+            "number": 43,
+            "source": {
+                "column": null,
+                "excerpt": "enforce(o.revision < UInt.max and o.price <= UInt.max - o.pending, \"they fit\")",
+                "file": "CommercePolicy.verum",
+                "line": 212
+            }
+        },
+        {
+            "callStack": [],
+            "message": "not the next revision",
+            "number": 44,
+            "source": {
+                "column": null,
+                "excerpt": "enforce(revision == o.revision + 1, \"not the next revision\")",
+                "file": "CommercePolicy.verum",
+                "line": 213
+            }
+        },
+        {
+            "callStack": [],
+            "message": "not the agreed price",
+            "number": 45,
+            "source": {
+                "column": null,
+                "excerpt": "enforce(newPrice == o.price + (o.pending - 1), \"not the agreed price\")",
+                "file": "CommercePolicy.verum",
+                "line": 214
+            }
+        },
+        {
+            "callStack": [],
+            "message": "verify network token pay amount",
+            "number": 46,
+            "source": {
+                "column": null,
+                "excerpt": "reduce (reserved = 0, settled = 0, last = 0, status = ACTIVE)",
+                "file": "CommercePolicy.verum",
+                "line": 105
+            }
+        },
+        {
+            "callStack": [
+                {
+                    "calledAt": {
+                        "column": null,
+                        "excerpt": "on api Desk.failed(id, revision, oldPrice) allowing this == desk as k {",
+                        "file": "CommercePolicy.verum",
+                        "line": 223
+                    },
+                    "definedAt": null,
+                    "function": "check"
+                }
+            ],
+            "message": "the `allowing` rule of Desk.failed",
+            "number": 47,
+            "source": {
+                "column": null,
+                "excerpt": "on api Desk.failed(id, revision, oldPrice) allowing this == desk as k {",
+                "file": "CommercePolicy.verum",
+                "line": 223
+            }
+        },
+        {
+            "callStack": [],
+            "message": "no amendment is pending",
+            "number": 48,
+            "source": {
+                "column": null,
+                "excerpt": "enforce(o.stage == OPEN and o.pending > 0, \"no amendment is pending\")",
+                "file": "CommercePolicy.verum",
+                "line": 225
+            }
+        },
+        {
+            "callStack": [],
+            "message": "the order has changed",
+            "number": 49,
+            "source": {
+                "column": null,
+                "excerpt": "enforce(revision == o.revision and oldPrice == o.price, \"the order has changed\")",
+                "file": "CommercePolicy.verum",
+                "line": 226
+            }
+        },
+        {
+            "callStack": [],
+            "message": "the order holds the supplement",
+            "number": 50,
+            "source": {
+                "column": null,
+                "excerpt": "enforce(h <= reserved and o.pending - 1 <= h, \"the order holds the supplement\")",
+                "file": "CommercePolicy.verum",
+                "line": 228
+            }
+        },
+        {
+            "callStack": [],
+            "message": "verify network token pay amount",
+            "number": 51,
+            "source": {
+                "column": null,
+                "excerpt": "reduce (reserved = 0, settled = 0, last = 0, status = ACTIVE)",
+                "file": "CommercePolicy.verum",
+                "line": 105
+            }
+        },
+        {
+            "callStack": [
+                {
+                    "calledAt": {
+                        "column": null,
+                        "excerpt": "on api Desk.freeze() allowing this == desk",
+                        "file": "CommercePolicy.verum",
+                        "line": 129
+                    },
+                    "definedAt": null,
+                    "function": "check"
+                }
+            ],
+            "message": "the `allowing` rule of Desk.freeze",
+            "number": 52,
+            "source": {
+                "column": null,
+                "excerpt": "on api Desk.freeze() allowing this == desk",
+                "file": "CommercePolicy.verum",
+                "line": 129
+            }
+        },
+        {
+            "callStack": [
+                {
+                    "calledAt": {
+                        "column": null,
+                        "excerpt": "checking { check(status == ACTIVE, \"not active\") }",
+                        "file": "CommercePolicy.verum",
+                        "line": 130
+                    },
+                    "definedAt": null,
+                    "function": "check"
+                }
+            ],
+            "message": "not active",
+            "number": 53,
+            "source": {
+                "column": null,
+                "excerpt": "checking { check(status == ACTIVE, \"not active\") }",
+                "file": "CommercePolicy.verum",
+                "line": 130
+            }
+        },
+        {
+            "callStack": [],
+            "message": "verify network token pay amount",
+            "number": 54,
+            "source": {
+                "column": null,
+                "excerpt": "reduce (reserved = 0, settled = 0, last = 0, status = ACTIVE)",
+                "file": "CommercePolicy.verum",
+                "line": 105
+            }
+        },
+        {
+            "callStack": [
+                {
+                    "calledAt": {
+                        "column": null,
+                        "excerpt": "on api Desk.open(id, merchant, service, price) allowing this == desk",
+                        "file": "CommercePolicy.verum",
+                        "line": 147
+                    },
+                    "definedAt": null,
+                    "function": "check"
+                }
+            ],
+            "message": "the `allowing` rule of Desk.open",
+            "number": 55,
+            "source": {
+                "column": null,
+                "excerpt": "on api Desk.open(id, merchant, service, price) allowing this == desk",
+                "file": "CommercePolicy.verum",
+                "line": 147
+            }
+        },
+        {
+            "callStack": [
+                {
+                    "calledAt": {
+                        "column": null,
+                        "excerpt": "check(status == ACTIVE, \"the mandate is not active\")",
+                        "file": "CommercePolicy.verum",
+                        "line": 149
+                    },
+                    "definedAt": null,
+                    "function": "check"
+                }
+            ],
+            "message": "the mandate is not active",
+            "number": 56,
+            "source": {
+                "column": null,
+                "excerpt": "check(status == ACTIVE, \"the mandate is not active\")",
+                "file": "CommercePolicy.verum",
+                "line": 149
+            }
+        },
+        {
+            "callStack": [
+                {
+                    "calledAt": {
+                        "column": null,
+                        "excerpt": "check(isMerchant(merchant), \"the owner has not approved this merchant\")",
+                        "file": "CommercePolicy.verum",
+                        "line": 150
+                    },
+                    "definedAt": null,
+                    "function": "check"
+                }
+            ],
+            "message": "the owner has not approved this merchant",
+            "number": 57,
+            "source": {
+                "column": null,
+                "excerpt": "check(isMerchant(merchant), \"the owner has not approved this merchant\")",
+                "file": "CommercePolicy.verum",
+                "line": 150
+            }
+        },
+        {
+            "callStack": [
+                {
+                    "calledAt": {
+                        "column": null,
+                        "excerpt": "check(service == category, \"not the approved service\")",
+                        "file": "CommercePolicy.verum",
+                        "line": 151
+                    },
+                    "definedAt": null,
+                    "function": "check"
+                }
+            ],
+            "message": "not the approved service",
+            "number": 58,
+            "source": {
+                "column": null,
+                "excerpt": "check(service == category, \"not the approved service\")",
+                "file": "CommercePolicy.verum",
+                "line": 151
+            }
+        },
+        {
+            "callStack": [
+                {
+                    "calledAt": {
+                        "column": null,
+                        "excerpt": "check(price > 0 and price <= maxPayment, \"over the limit for a payment\")",
+                        "file": "CommercePolicy.verum",
+                        "line": 152
+                    },
+                    "definedAt": null,
+                    "function": "check"
+                }
+            ],
+            "message": "over the limit for a payment",
+            "number": 59,
+            "source": {
+                "column": null,
+                "excerpt": "check(price > 0 and price <= maxPayment, \"over the limit for a payment\")",
+                "file": "CommercePolicy.verum",
+                "line": 152
+            }
+        },
+        {
+            "callStack": [
+                {
+                    "calledAt": {
+                        "column": null,
+                        "excerpt": "check(isNone(orders[id]), \"this order exists\")",
+                        "file": "CommercePolicy.verum",
+                        "line": 153
+                    },
+                    "definedAt": null,
+                    "function": "check"
+                }
+            ],
+            "message": "this order exists",
+            "number": 60,
+            "source": {
+                "column": null,
+                "excerpt": "check(isNone(orders[id]), \"this order exists\")",
+                "file": "CommercePolicy.verum",
+                "line": 153
+            }
+        },
+        {
+            "callStack": [
+                {
+                    "calledAt": {
+                        "column": null,
+                        "excerpt": "check(isNone(held[id]), \"this order holds nothing yet\")",
+                        "file": "CommercePolicy.verum",
+                        "line": 154
+                    },
+                    "definedAt": null,
+                    "function": "check"
+                }
+            ],
+            "message": "this order holds nothing yet",
+            "number": 61,
+            "source": {
+                "column": null,
+                "excerpt": "check(isNone(held[id]), \"this order holds nothing yet\")",
+                "file": "CommercePolicy.verum",
+                "line": 154
+            }
+        },
+        {
+            "callStack": [],
+            "message": "the mandate has expired",
+            "number": 62,
+            "source": {
+                "column": null,
+                "excerpt": "enforce(now >= start and now < expiry, \"the mandate has expired\")",
+                "file": "CommercePolicy.verum",
+                "line": 158
+            }
+        },
+        {
+            "callStack": [],
+            "message": "over the available budget",
+            "number": 63,
+            "source": {
+                "column": null,
+                "excerpt": "enforce(price <= budget - reserved - paid, \"over the available budget\")",
+                "file": "CommercePolicy.verum",
+                "line": 161
+            }
+        },
+        {
+            "callStack": [],
+            "message": "verify network token pay amount",
+            "number": 64,
+            "source": {
+                "column": null,
+                "excerpt": "reduce (reserved = 0, settled = 0, last = 0, status = ACTIVE)",
+                "file": "CommercePolicy.verum",
+                "line": 105
+            }
+        },
+        {
+            "callStack": [
+                {
+                    "calledAt": {
+                        "column": null,
+                        "excerpt": "on api Desk.refund(id, amount) allowing this == desk as k {",
+                        "file": "CommercePolicy.verum",
+                        "line": 264
+                    },
+                    "definedAt": null,
+                    "function": "check"
+                }
+            ],
+            "message": "the `allowing` rule of Desk.refund",
+            "number": 65,
+            "source": {
+                "column": null,
+                "excerpt": "on api Desk.refund(id, amount) allowing this == desk as k {",
+                "file": "CommercePolicy.verum",
+                "line": 264
+            }
+        },
+        {
+            "callStack": [],
+            "message": "the order is not open",
+            "number": 66,
+            "source": {
+                "column": null,
+                "excerpt": "enforce(o.stage == OPEN, \"the order is not open\")",
+                "file": "CommercePolicy.verum",
+                "line": 266
+            }
+        },
+        {
+            "callStack": [],
+            "message": "an amendment is pending",
+            "number": 67,
+            "source": {
+                "column": null,
+                "excerpt": "enforce(o.pending == 0, \"an amendment is pending\")",
+                "file": "CommercePolicy.verum",
+                "line": 267
+            }
+        },
+        {
+            "callStack": [],
+            "message": "not the price of the order",
+            "number": 68,
+            "source": {
+                "column": null,
+                "excerpt": "enforce(amount == o.price and heldBy(id) == o.price, \"not the price of the order\")",
+                "file": "CommercePolicy.verum",
+                "line": 268
+            }
+        },
+        {
+            "callStack": [],
+            "message": "it was reserved",
+            "number": 69,
+            "source": {
+                "column": null,
+                "excerpt": "enforce(amount <= reserved, \"it was reserved\")",
+                "file": "CommercePolicy.verum",
+                "line": 269
+            }
+        },
+        {
+            "callStack": [],
+            "message": "verify network token pay amount",
+            "number": 70,
+            "source": {
+                "column": null,
+                "excerpt": "reduce (reserved = 0, settled = 0, last = 0, status = ACTIVE)",
+                "file": "CommercePolicy.verum",
+                "line": 105
+            }
+        },
+        {
+            "callStack": [
+                {
+                    "calledAt": {
+                        "column": null,
+                        "excerpt": "on api Desk.revoke() allowing this == desk",
+                        "file": "CommercePolicy.verum",
+                        "line": 137
+                    },
+                    "definedAt": null,
+                    "function": "check"
+                }
+            ],
+            "message": "the `allowing` rule of Desk.revoke",
+            "number": 71,
+            "source": {
+                "column": null,
+                "excerpt": "on api Desk.revoke() allowing this == desk",
+                "file": "CommercePolicy.verum",
+                "line": 137
+            }
+        },
+        {
+            "callStack": [
+                {
+                    "calledAt": {
+                        "column": null,
+                        "excerpt": "checking { check(status != REVOKED, \"revoked before\") }",
+                        "file": "CommercePolicy.verum",
+                        "line": 138
+                    },
+                    "definedAt": null,
+                    "function": "check"
+                }
+            ],
+            "message": "revoked before",
+            "number": 72,
+            "source": {
+                "column": null,
+                "excerpt": "checking { check(status != REVOKED, \"revoked before\") }",
+                "file": "CommercePolicy.verum",
+                "line": 138
+            }
+        },
+        {
+            "callStack": [],
+            "message": "verify network token pay amount",
+            "number": 73,
+            "source": {
+                "column": null,
+                "excerpt": "reduce (reserved = 0, settled = 0, last = 0, status = ACTIVE)",
+                "file": "CommercePolicy.verum",
+                "line": 105
+            }
+        },
+        {
+            "callStack": [
+                {
+                    "calledAt": {
+                        "column": null,
+                        "excerpt": "on api Desk.settle(id, amount, byOwner) allowing this == desk",
+                        "file": "CommercePolicy.verum",
+                        "line": 240
+                    },
+                    "definedAt": null,
+                    "function": "check"
+                }
+            ],
+            "message": "the `allowing` rule of Desk.settle",
+            "number": 74,
+            "source": {
+                "column": null,
+                "excerpt": "on api Desk.settle(id, amount, byOwner) allowing this == desk",
+                "file": "CommercePolicy.verum",
+                "line": 240
+            }
+        },
+        {
+            "callStack": [
+                {
+                    "calledAt": {
+                        "column": null,
+                        "excerpt": "checking { check(status == ACTIVE or byOwner, \"only the owner settles now\") }",
+                        "file": "CommercePolicy.verum",
+                        "line": 241
+                    },
+                    "definedAt": null,
+                    "function": "check"
+                }
+            ],
+            "message": "only the owner settles now",
+            "number": 75,
+            "source": {
+                "column": null,
+                "excerpt": "checking { check(status == ACTIVE or byOwner, \"only the owner settles now\") }",
+                "file": "CommercePolicy.verum",
+                "line": 241
+            }
+        },
+        {
+            "callStack": [],
+            "message": "the order is not open",
+            "number": 76,
+            "source": {
+                "column": null,
+                "excerpt": "enforce(o.stage == OPEN, \"the order is not open\")",
+                "file": "CommercePolicy.verum",
+                "line": 244
+            }
+        },
+        {
+            "callStack": [],
+            "message": "an amendment is pending",
+            "number": 77,
+            "source": {
+                "column": null,
+                "excerpt": "enforce(o.pending == 0, \"an amendment is pending\")",
+                "file": "CommercePolicy.verum",
+                "line": 245
+            }
+        },
+        {
+            "callStack": [],
+            "message": "not the price of the order",
+            "number": 78,
+            "source": {
+                "column": null,
+                "excerpt": "enforce(amount == o.price and heldBy(id) == o.price, \"not the price of the order\")",
+                "file": "CommercePolicy.verum",
+                "line": 246
+            }
+        },
+        {
+            "callStack": [],
+            "message": "it was reserved",
+            "number": 79,
+            "source": {
+                "column": null,
+                "excerpt": "enforce(amount <= reserved, \"it was reserved\")",
+                "file": "CommercePolicy.verum",
+                "line": 247
+            }
+        },
+        {
+            "callStack": [],
+            "message": "after the start",
+            "number": 80,
+            "source": {
+                "column": null,
+                "excerpt": "enforce(now >= start, \"after the start\")",
+                "file": "CommercePolicy.verum",
+                "line": 249
+            }
+        },
+        {
+            "callStack": [],
+            "message": "verify network token pay amount",
+            "number": 81,
+            "source": {
+                "column": null,
+                "excerpt": "reduce (reserved = 0, settled = 0, last = 0, status = ACTIVE)",
+                "file": "CommercePolicy.verum",
+                "line": 105
+            }
+        },
+        {
+            "callStack": [
+                {
+                    "calledAt": {
+                        "column": null,
+                        "excerpt": "on api Owner.approveMerchant(m) allowing this == owner as k {",
+                        "file": "CommercePolicy.verum",
+                        "line": 111
+                    },
+                    "definedAt": null,
+                    "function": "check"
+                }
+            ],
+            "message": "the `allowing` rule of Owner.approveMerchant",
+            "number": 82,
+            "source": {
+                "column": null,
+                "excerpt": "on api Owner.approveMerchant(m) allowing this == owner as k {",
+                "file": "CommercePolicy.verum",
+                "line": 111
+            }
+        },
+        {
+            "callStack": [],
+            "message": "verify network token pay amount",
+            "number": 83,
+            "source": {
+                "column": null,
+                "excerpt": "reduce (reserved = 0, settled = 0, last = 0, status = ACTIVE)",
+                "file": "CommercePolicy.verum",
+                "line": 105
+            }
+        },
+        {
+            "callStack": [
+                {
+                    "calledAt": {
+                        "column": null,
+                        "excerpt": "on api Owner.removeMerchant(m) allowing this == owner as k {",
+                        "file": "CommercePolicy.verum",
+                        "line": 116
+                    },
+                    "definedAt": null,
+                    "function": "check"
+                }
+            ],
+            "message": "the `allowing` rule of Owner.removeMerchant",
+            "number": 84,
+            "source": {
+                "column": null,
+                "excerpt": "on api Owner.removeMerchant(m) allowing this == owner as k {",
+                "file": "CommercePolicy.verum",
+                "line": 116
+            }
+        },
+        {
+            "callStack": [],
+            "message": "verify network token pay amount",
+            "number": 85,
+            "source": {
+                "column": null,
+                "excerpt": "reduce (reserved = 0, settled = 0, last = 0, status = ACTIVE)",
+                "file": "CommercePolicy.verum",
+                "line": 105
+            }
+        },
+        {
+            "callStack": [
+                {
+                    "calledAt": {
+                        "column": null,
+                        "excerpt": "on api Owner.unfreeze() allowing this == owner",
+                        "file": "CommercePolicy.verum",
+                        "line": 121
+                    },
+                    "definedAt": null,
+                    "function": "check"
+                }
+            ],
+            "message": "the `allowing` rule of Owner.unfreeze",
+            "number": 86,
+            "source": {
+                "column": null,
+                "excerpt": "on api Owner.unfreeze() allowing this == owner",
+                "file": "CommercePolicy.verum",
+                "line": 121
+            }
+        },
+        {
+            "callStack": [
+                {
+                    "calledAt": {
+                        "column": null,
+                        "excerpt": "checking { check(status == FROZEN, \"not frozen\") }",
+                        "file": "CommercePolicy.verum",
+                        "line": 122
+                    },
+                    "definedAt": null,
+                    "function": "check"
+                }
+            ],
+            "message": "not frozen",
+            "number": 87,
+            "source": {
+                "column": null,
+                "excerpt": "checking { check(status == FROZEN, \"not frozen\") }",
+                "file": "CommercePolicy.verum",
+                "line": 122
+            }
+        },
+        {
+            "callStack": [],
+            "message": "this contract does not take ETH now",
+            "number": 88,
+            "source": null
+        }
+    ],
+    "schemaVersion": "1.0",
+    "sol": {
+        "file": "CommercePolicy.main.sol",
+        "sha256": "c223da6e0c5ea47d52a56936c4c95e6fdaa6c0dd2716ba5d18dfc72004ea893b"
+    }
+}

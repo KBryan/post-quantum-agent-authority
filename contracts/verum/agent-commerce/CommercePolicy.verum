@@ -1,0 +1,279 @@
+verum 0.1
+// The financial mandate of research/ens-native-commerce: what a purchasing agent may commit and pay.
+// It holds no money and calls nobody. `desk`, the buyer of the orders, asks it before it moves money and tells it
+// afterwards what the order contract did. Amounts are raw token units.
+
+type Order = {
+  merchant: Address,
+  price: UInt,
+  revision: UInt,
+  pending: UInt,     // the supplement of a pending amendment, plus one; 0 if there is none
+  stage: UInt
+}
+type Book = { reserved: UInt, settled: UInt, period: UInt, status: UInt }    // `settled` in `period`
+
+protocol main {
+  setOptions({ connectors: [ETH] })
+  participant Deployer {
+    owner: Address
+    desk: Address
+    category: Bytes(32)     // the one service that may be bought
+    budget: UInt            // for each period
+    maxPayment: UInt        // for each transfer from the desk to the order contract
+    maxOrder: UInt          // for the total price of an order
+    period: UInt            // seconds
+    expiry: UInt            // a timestamp, in seconds: from then on nothing new is committed
+  }
+  api Owner by rule {
+    approveMerchant: (Address) -> ()
+    removeMerchant: (Address) -> ()
+    unfreeze: () -> ()
+  }
+  api Desk by rule {
+    freeze: () -> ()
+    revoke: () -> ()
+    open: (Bytes(32), Address, Bytes(32), UInt) -> ()
+    amend: (Bytes(32), UInt, UInt, UInt) -> UInt
+    applied: (Bytes(32), UInt, UInt) -> ()
+    failed: (Bytes(32), UInt, UInt) -> ()
+    settle: (Bytes(32), UInt, Bool) -> ()
+    refund: (Bytes(32), UInt) -> ()
+  }
+  view Mandate {
+    desk: Address
+    owner: Address
+    budget: UInt
+    maxPayment: UInt
+    maxOrder: UInt
+    expiry: UInt
+    merchant: (Address) -> Bool
+    order: (Bytes(32)) -> (Address, UInt, UInt, UInt, UInt)   // the fields of `Order`, in order
+    book: () -> (UInt, UInt, UInt, UInt)                      // the fields of `Book`
+  }
+  events Log { book(UInt, UInt, UInt, UInt) }
+
+  at Deployer {
+    let (owner, desk, category, budget, maxPayment, maxOrder, period, expiry) =
+      reveal((interact.owner, interact.desk, interact.category, interact.budget,
+        interact.maxPayment, interact.maxOrder, interact.period, interact.expiry))
+  }
+  Deployer publishes (owner, desk, category, budget, maxPayment, maxOrder, period, expiry)
+    checking {
+      check(maxPayment > 0 and maxPayment <= maxOrder, "a payment fits in an order")
+      check(maxOrder <= budget and budget < UInt.max, "an order fits in the budget")
+      check(period > 0, "a period has a length")
+      check(owner != desk, "the desk is not the owner")
+    } {
+    let start = thisConsensusSecs()
+    enforce(start < expiry, "not expired yet")
+
+    let ACTIVE = 0
+    let FROZEN = 1
+    let REVOKED = 2
+    let OPEN = 1
+    let SETTLED = 2
+    let REFUNDED = 3
+
+    let merchants = Map.new(Bool)
+    let orders = Map.new(Bytes(32), Order)
+    let held = Map.new(Bytes(32), UInt)            // what each open order holds of the budget
+    let books = Map.new(UInt, Book)
+    fn orderOf(id: Bytes(32)) -> Order =
+      fromSome(orders[id], { merchant: desk, price: 0, revision: 0, pending: 0, stage: 0 })
+    fn heldBy(id: Bytes(32)) -> UInt = fromSome(held[id], 0)
+    fn isMerchant(a: Address) -> Bool = fromSome(merchants[a], false)
+
+    Mandate.desk = desk
+    Mandate.owner = owner
+    Mandate.budget = budget
+    Mandate.maxPayment = maxPayment
+    Mandate.maxOrder = maxOrder
+    Mandate.expiry = expiry
+    Mandate.merchant = isMerchant
+    Mandate.order = fn(id) {
+      let o = orderOf(id)
+      (o.merchant, o.price, o.revision, o.pending, o.stage)
+    }
+    Mandate.book = fn() {
+      let b = fromSome(books[0], { reserved: 0, settled: 0, period: 0, status: ACTIVE })
+      (b.reserved, b.settled, b.period, b.status)
+    }
+
+    // For the proof only: what the open orders hold adds up to `reserved`.
+    fn addUp(a, b) = if b <= UInt.max and a <= UInt.max - b { a + b } else { UInt.max }
+
+    reduce (reserved = 0, settled = 0, last = 0, status = ACTIVE)
+      invariant balance() == 0, "the policy holds no money"
+      invariant reserved <= budget and settled <= budget - reserved, "P1: reserved + settled <= budget"
+      invariant Map.reduce(held, 0, addUp) == reserved, "each reservation is counted once"
+      invariant status <= REVOKED, "a known status"
+      while true {
+        on api Owner.approveMerchant(m) allowing this == owner as k {
+          merchants[m] = true
+          k(())
+          next (reserved, settled, last, status)
+        }
+        on api Owner.removeMerchant(m) allowing this == owner as k {
+          delete merchants[m]
+          k(())
+          next (reserved, settled, last, status)
+        }
+        on api Owner.unfreeze() allowing this == owner
+          checking { check(status == FROZEN, "not frozen") }
+          as k {
+          books[0] = { reserved: reserved, settled: settled, period: last, status: ACTIVE }
+          Log.book(reserved, settled, last, ACTIVE)
+          k(())
+          next (reserved, settled, last, ACTIVE)
+        }
+        on api Desk.freeze() allowing this == desk
+          checking { check(status == ACTIVE, "not active") }
+          as k {
+          books[0] = { reserved: reserved, settled: settled, period: last, status: FROZEN }
+          Log.book(reserved, settled, last, FROZEN)
+          k(())
+          next (reserved, settled, last, FROZEN)
+        }
+        on api Desk.revoke() allowing this == desk
+          checking { check(status != REVOKED, "revoked before") }
+          as k {
+          books[0] = { reserved: reserved, settled: settled, period: last, status: REVOKED }
+          Log.book(reserved, settled, last, REVOKED)
+          k(())
+          next (reserved, settled, last, REVOKED)
+        }
+
+        // A new order: its whole price is reserved, and the desk pays it to the order contract.
+        on api Desk.open(id, merchant, service, price) allowing this == desk
+          checking {
+            check(status == ACTIVE, "the mandate is not active")
+            check(isMerchant(merchant), "the owner has not approved this merchant")
+            check(service == category, "not the approved service")
+            check(price > 0 and price <= maxPayment, "over the limit for a payment")
+            check(isNone(orders[id]), "this order exists")
+            check(isNone(held[id]), "this order holds nothing yet")
+          }
+          as k {
+          let now = thisConsensusSecs()
+          enforce(now >= start and now < expiry, "the mandate has expired")
+          let current = (now - start) / period
+          let paid = if current == last { settled } else { 0 }
+          enforce(price <= budget - reserved - paid, "over the available budget")
+          let total = reserved + price
+          assert(total + paid <= budget, "P1: a new order stays in the budget")
+          assert(price <= maxPayment and price <= maxOrder, "P2: a payment within its limit")
+          assert(status == ACTIVE and now < expiry and isMerchant(merchant) and service == category, "P8: inside the mandate")
+          orders[id] = { merchant, price, revision: 0, pending: 0, stage: OPEN }
+          held[id] = price
+          books[0] = { reserved: total, settled: paid, period: current, status: status }
+          Log.book(total, paid, current, status)
+          k(())
+          next (total, paid, current, status)
+        }
+
+        // Consent to an amendment: the supplement is reserved before the order contract may collect it.
+        on api Desk.amend(id, revision, oldPrice, newPrice) allowing this == desk
+          checking {
+            check(status == ACTIVE, "the mandate is not active")
+            check(newPrice >= oldPrice, "a price never falls")
+            check(newPrice <= maxOrder, "over the limit for an order")
+            check(newPrice - oldPrice <= maxPayment, "over the limit for a payment")
+          }
+          as k {
+          let o = orderOf(id)
+          enforce(o.stage == OPEN, "the order is not open")
+          enforce(isMerchant(o.merchant), "the owner has not approved this merchant")
+          enforce(revision == o.revision and oldPrice == o.price, "not the current revision")
+          enforce(o.pending == 0, "an amendment is pending")
+          let now = thisConsensusSecs()
+          enforce(now >= start and now < expiry, "the mandate has expired")
+          let current = (now - start) / period
+          let paid = if current == last { settled } else { 0 }
+          let supplement = newPrice - o.price
+          enforce(supplement <= budget - reserved - paid, "over the available budget")
+          let total = reserved + supplement
+          assert(total + paid <= budget, "P1: a supplement stays in the budget")
+          assert(supplement <= maxPayment and newPrice <= maxOrder, "P2: a supplement within its limit")
+          assert(newPrice == oldPrice + supplement, "P3: the new price is the old price and the supplement")
+          enforce(heldBy(id) == o.price, "the order holds its price")
+          // `pending` is the supplement plus one, so that an amendment without one is pending too
+          orders[id] = { ..o, pending: supplement + 1 }
+          held[id] = o.price + supplement
+          books[0] = { reserved: total, settled: paid, period: current, status: status }
+          Log.book(total, paid, current, status)
+          k(supplement)
+          next (total, paid, current, status)
+        }
+
+        // The order contract applied it: `revision` and `newPrice` are what it says now.
+        on api Desk.applied(id, revision, newPrice) allowing this == desk as k {
+          let o = orderOf(id)
+          enforce(o.stage == OPEN and o.pending > 0, "no amendment is pending")
+          enforce(o.revision < UInt.max and o.price <= UInt.max - o.pending, "they fit")
+          enforce(revision == o.revision + 1, "not the next revision")
+          enforce(newPrice == o.price + (o.pending - 1), "not the agreed price")
+          assert(revision == o.revision + 1, "P4: one revision more")
+          assert(newPrice == o.price + (o.pending - 1), "P3: the new price is the old price and the supplement")
+          orders[id] = { ..o, price: newPrice, revision: revision, pending: 0 }
+          k(())
+          next (reserved, settled, last, status)
+        }
+
+        // It can no longer be applied: the supplement is free again.
+        on api Desk.failed(id, revision, oldPrice) allowing this == desk as k {
+          let o = orderOf(id)
+          enforce(o.stage == OPEN and o.pending > 0, "no amendment is pending")
+          enforce(revision == o.revision and oldPrice == o.price, "the order has changed")
+          let h = heldBy(id)
+          enforce(h <= reserved and o.pending - 1 <= h, "the order holds the supplement")
+          let total = reserved - (o.pending - 1)
+          assert(revision == o.revision and oldPrice == o.price, "P5: the order stays as it was")
+          orders[id] = { ..o, pending: 0 }
+          held[id] = h - (o.pending - 1)
+          books[0] = { reserved: total, settled: settled, period: last, status: status }
+          Log.book(total, settled, last, status)
+          k(())
+          next (total, settled, last, status)
+        }
+
+        // The delivery is accepted: what was reserved is spent. Once frozen or revoked, only the owner decides.
+        on api Desk.settle(id, amount, byOwner) allowing this == desk
+          checking { check(status == ACTIVE or byOwner, "only the owner settles now") }
+          as k {
+          let o = orderOf(id)
+          enforce(o.stage == OPEN, "the order is not open")
+          enforce(o.pending == 0, "an amendment is pending")
+          enforce(amount == o.price and heldBy(id) == o.price, "not the price of the order")
+          enforce(amount <= reserved, "it was reserved")
+          let now = thisConsensusSecs()
+          enforce(now >= start, "after the start")
+          let current = (now - start) / period
+          let paid = if current == last { settled } else { 0 }
+          let total = reserved - amount
+          assert(o.stage != SETTLED, "P7: an order is settled once")
+          assert(total + (paid + amount) == reserved + paid, "settling moves money and adds none")
+          orders[id] = { ..o, pending: 0, stage: SETTLED }
+          delete held[id]
+          books[0] = { reserved: total, settled: paid + amount, period: current, status: status }
+          Log.book(total, paid + amount, current, status)
+          k(())
+          next (total, paid + amount, current, status)
+        }
+
+        // The order was cancelled or its deadline passed: its money is back at the desk.
+        on api Desk.refund(id, amount) allowing this == desk as k {
+          let o = orderOf(id)
+          enforce(o.stage == OPEN, "the order is not open")
+          enforce(o.pending == 0, "an amendment is pending")
+          enforce(amount == o.price and heldBy(id) == o.price, "not the price of the order")
+          enforce(amount <= reserved, "it was reserved")
+          orders[id] = { ..o, pending: 0, stage: REFUNDED }
+          delete held[id]
+          books[0] = { reserved: reserved - amount, settled: settled, period: last, status: status }
+          Log.book(reserved - amount, settled, last, status)
+          k(())
+          next (reserved - amount, settled, last, status)
+        }
+      }
+  }
+}
