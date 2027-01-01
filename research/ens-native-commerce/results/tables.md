@@ -6,14 +6,14 @@ Written by `report.py` from the last run. Gas is `gasUsed` of receipts on a loca
 
 | Phase | plain accounts, Verum policy | plain accounts, Solidity policy | PQAuthorityAccounts, Verum policy | plain accounts, Verum, Amsterdam | PQAuthorityAccounts, Verum, Amsterdam |
 |---|---|---|---|---|---|
-| deployment | 25,317,192 | 20,857,946 | 35,779,380 | 177,567,602 | 251,653,010 |
+| deployment | 25,317,192 | 20,857,946 | 35,779,392 | 177,567,602 | 251,652,986 |
 | identity | 2,041,683 | 2,041,683 | 2,041,695 | 6,704,363 | 6,704,375 |
-| trust | 169,182 | 169,182 | 472,906 | 510,062 | 962,729 |
-| authority | 256,655 | 132,329 | 1,065,645 | 516,915 | 1,663,822 |
-| order | 1,194,336 | 1,011,978 | 2,460,152 | 4,033,760 | 5,569,550 |
-| amendment | 981,207 | 804,296 | 1,945,874 | 2,573,083 | 3,681,330 |
-| settlement | 270,096 | 174,737 | 736,053 | 641,980 | 1,139,031 |
-| **one amended order** | **2,445,639** | **1,991,011** | **5,142,079** | **7,248,823** | **10,389,911** |
+| trust | 169,182 | 169,182 | 485,857 | 510,062 | 984,362 |
+| authority | 256,655 | 132,329 | 1,082,913 | 516,915 | 1,642,345 |
+| order | 1,194,336 | 1,011,978 | 2,447,129 | 4,033,760 | 5,569,454 |
+| amendment | 981,207 | 804,296 | 1,967,315 | 2,573,083 | 3,702,831 |
+| settlement | 270,096 | 174,737 | 727,431 | 641,980 | 1,117,422 |
+| **one amended order** | **2,445,639** | **1,991,011** | **5,141,875** | **7,248,823** | **10,389,707** |
 | its transactions | 10 | 10 | 12 | 10 | 12 |
 | its calldata, bytes | 3,432 | 3,432 | 36,976 | 3,432 | 36,976 |
 
@@ -75,25 +75,25 @@ Assumed, not measured: ETH at $3,000, 5 gwei on L1, 0.01 gwei on an L2, 1 gwei f
 
 | Phase | Step | Gas | Calldata |
 |---|---|---|---|
-| authority | grant the agent's key five functions of the desk | 344,460 | 2980 |
-| trust | the owner endorses its validator (ERC-1271 approval) | 297,436 | 3140 |
+| authority | grant the agent's key five functions of the desk | 361,632 | 2980 |
+| trust | the owner endorses its validator (ERC-1271 approval) | 310,387 | 3140 |
 | trust | the owner endorses its validator | 90,845 | 260 |
 | trust | the validator endorses A | 84,625 | 356 |
-| authority | the owner approves a merchant | 338,521 | 3012 |
-| authority | the owner approves a merchant | 338,617 | 3012 |
+| authority | the owner approves a merchant | 347,227 | 3012 |
+| authority | the owner approves a merchant | 330,007 | 3012 |
 | authority | fund the desk with test tokens | 44,047 | 68 |
-| order | propose the order, and accept it for the buyer | 631,492 | 3556 |
-| order | the provider accepts (ERC-1271 approval) | 296,767 | 3108 |
-| order | the provider accepts | 336,263 | 3268 |
-| order | execute the agreement and fund the order | 931,182 | 3940 |
-| order | the provider agrees at the order contract | 264,448 | 3044 |
-| amendment | propose the amendment, reserve 120, and accept it for the buyer | 807,182 | 3524 |
-| amendment | the provider accepts the amendment (ERC-1271 approval) | 275,452 | 3108 |
-| amendment | the provider accepts the amendment | 306,875 | 3268 |
+| order | propose the order, and accept it for the buyer | 640,114 | 3556 |
+| order | the provider accepts (ERC-1271 approval) | 283,816 | 3108 |
+| order | the provider accepts | 340,544 | 3268 |
+| order | execute the agreement and fund the order | 918,279 | 3940 |
+| order | the provider agrees at the order contract | 264,376 | 3044 |
+| amendment | propose the amendment, reserve 120, and accept it for the buyer | 802,877 | 3524 |
+| amendment | the provider accepts the amendment (ERC-1271 approval) | 279,697 | 3108 |
+| amendment | the provider accepts the amendment | 324,095 | 3268 |
 | amendment | anyone applies the amendment | 136,743 | 740 |
-| amendment | bring the mandate in line | 419,622 | 3172 |
-| settlement | the provider submits its work | 283,709 | 3108 |
-| settlement | the agent accepts the work, and the escrow pays | 452,344 | 3140 |
+| amendment | bring the mandate in line | 423,903 | 3172 |
+| settlement | the provider submits its work | 275,051 | 3108 |
+| settlement | the agent accepts the work, and the escrow pays | 452,380 | 3140 |
 
 ## TLC
 

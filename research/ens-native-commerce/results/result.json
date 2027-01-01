@@ -1,6 +1,6 @@
 {
  "experiment": "ENS-native autonomous agent commerce",
- "repositoryCommit": "2d8da3ed27e12a44e1d1e1f7451d8d04766ec8a0",
+ "repositoryCommit": "9ad91f8e191cbebf57bbc503dd02c87ccbec976f",
  "uncommittedChanges": false,
  "revisions": {
   "checked": "2026-12-31",
@@ -180,11 +180,11 @@
   ],
   "test": {
    "osaka": {
-    "passed": 50,
+    "passed": 51,
     "failed": 0
    },
    "amsterdam": {
-    "passed": 50,
+    "passed": 51,
     "failed": 0
    }
   },
@@ -867,7 +867,7 @@
    "checks": 109,
    "gasByPhase": {
     "deployment": {
-     "gas": 35779380,
+     "gas": 35779392,
      "transactions": 13,
      "calldataBytes": 170576
     },
@@ -877,7 +877,7 @@
      "calldataBytes": 336
     },
     "authority": {
-     "gas": 1065645,
+     "gas": 1082913,
      "transactions": 4,
      "calldataBytes": 9072
     },
@@ -887,22 +887,22 @@
      "calldataBytes": 3460
     },
     "trust": {
-     "gas": 472906,
+     "gas": 485857,
      "transactions": 3,
      "calldataBytes": 3756
     },
     "order": {
-     "gas": 2460152,
+     "gas": 2447129,
      "transactions": 5,
      "calldataBytes": 16916
     },
     "amendment": {
-     "gas": 1945874,
+     "gas": 1967315,
      "transactions": 5,
      "calldataBytes": 13812
     },
     "settlement": {
-     "gas": 736053,
+     "gas": 727431,
      "transactions": 2,
      "calldataBytes": 6248
     }
@@ -965,7 +965,7 @@
    "checks": 109,
    "gasByPhase": {
     "deployment": {
-     "gas": 251653010,
+     "gas": 251652986,
      "transactions": 13,
      "calldataBytes": 170576
     },
@@ -975,7 +975,7 @@
      "calldataBytes": 336
     },
     "authority": {
-     "gas": 1663822,
+     "gas": 1642345,
      "transactions": 4,
      "calldataBytes": 9072
     },
@@ -985,22 +985,22 @@
      "calldataBytes": 3460
     },
     "trust": {
-     "gas": 962729,
+     "gas": 984362,
      "transactions": 3,
      "calldataBytes": 3756
     },
     "order": {
-     "gas": 5569550,
+     "gas": 5569454,
      "transactions": 5,
      "calldataBytes": 16916
     },
     "amendment": {
-     "gas": 3681330,
+     "gas": 3702831,
      "transactions": 5,
      "calldataBytes": 13812
     },
     "settlement": {
-     "gas": 1139031,
+     "gas": 1117422,
      "transactions": 2,
      "calldataBytes": 6248
     }
