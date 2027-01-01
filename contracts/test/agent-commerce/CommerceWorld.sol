@@ -135,7 +135,7 @@ abstract contract CommerceWorld is PQAABase {
     function _deployPolicy(bool verum, address owner_, address desk_, bytes32 category) internal returns (address) {
         uint256 end = block.timestamp + 365 days;
         if (verum) {
-            // Loaded as an artifact, which VerumArtifact.sol makes, so that a change elsewhere does not compile it again.
+            // Loaded as an artifact, which GeneratedPolicy.t.sol makes, so that a change elsewhere does not compile it again.
             return deployCode(
                 "CommercePolicy.main.sol:ReachContract",
                 abi.encode(0, owner_, desk_, category, 500, 150, 300, MONTH, end)
