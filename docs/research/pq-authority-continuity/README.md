@@ -33,6 +33,7 @@ are kept apart from findings about these two standards ([findings.md](findings.m
 | [research-methodology.md](research-methodology.md) | all | Environments, evidence classes, harness design, self-test |
 | [authority-model.md](authority-model.md) | 2 | `S(t) = (A,B,D,K,R,I,T,C,N)`, continuity predicates, transitions |
 | [account-migration.md](account-migration.md) | 3 | End-to-end migration on EELS devnet-0, atomicity, receipts |
+| [eip-8585-codeless-migration.md](eip-8585-codeless-migration.md) | 3 (added 2026-12-31) | Second migration path: EIP-8585 keystore accounts without code; simulated |
 | [legacy-compatibility.md](legacy-compatibility.md) | 4 | Stages A–D; [matrices/account-compatibility.csv](matrices/account-compatibility.csv) |
 | [erc8001-consent-continuity.md](erc8001-consent-continuity.md) | 5 | 8001-A to 8001-G; [matrices/consent-continuity.csv](matrices/consent-continuity.csv) |
 | [erc8107-trust-continuity.md](erc8107-trust-continuity.md) | 6 | 8107-A to 8107-G; [matrices/trust-continuity.csv](matrices/trust-continuity.csv) |
