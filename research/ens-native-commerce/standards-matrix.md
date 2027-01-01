@@ -42,15 +42,19 @@ vectors: 69 of 69 in Python, where one more, the ML-DSA signature, is skipped wi
 | ERC-8001's published reference with signers that follow the text | refused: it signs under the domain name `ERC-8001-Core`, and the text says `ERC-8001`. ERCs#2258 corrects it |
 | `AgentCard` as buyer under ERC-8448 | not possible: no allowance, no ERC-1271 |
 | A Verum contract as a party | not possible in 0.1.22: a view cannot be named `isValidSignature` |
-| ERC-8448 with a check of trust or mandate at execution | no place for it; the allowance is the only lever |
+| ERC-8448 with a check of trust at execution | the reference has no place for it. A mandate still counts through the allowance, as the ERC intends |
 | ERC-8107 with names that exist only in ENSv2 | not covered by ERC-8107 |
 | The ERC-8547 profile with a contract that builds its own intents | `unknown` from the chain alone; `confirmed` when the agent supplies the intent |
 
 ## Worth raising upstream
 
-Nothing was posted.
+1. **ERC-8001:** ERCs#2258 (open) corrects the published reference, which refuses signatures that follow the standard.
+2. **Verum:** exact external names for views and APIs, reported as [verified-solidity#269](https://github.com/KBryan/verified-solidity/issues/269).
+3. **The ERC-8547 profile's `read.mjs`:** it finds an intent only in the transaction's calldata and takes no other source. The profile needs no change: its section 3 lets the agent supply the intent.
 
-1. **ERC-8001:** merge ERCs#2258. The published reference refuses signatures that follow the standard.
-2. **ERC-8448:** say what happens to a provider whose submitted work is never accepted, or that it is out of scope; and name the allowance as the place where a buyer's spending policy still counts after consent.
-3. **ERC-8547 profile:** say how intents that a contract builds reach the verifier. They are in no calldata.
-4. **Verum:** external names for views ([example](../../contracts/verum/agent-commerce/README.md)).
+**Not gaps in ERC-8448,** although an earlier version of this page listed them:
+
+- *Submitted work that is never accepted.* The ERC says that it gives no payment, adjudication, review timeout or refund rule for submitted work, and that a deployment must specify its own. The limit is
+  this experiment's: it uses the reference as it is and adds no such rule.
+- *A spending policy after consent.* The Rationale says that an external budget stays authoritative at execution and may be reduced or revoked after both parties accept. Taking the allowance away is how this
+  experiment does that.

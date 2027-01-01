@@ -14,7 +14,7 @@
 
 **Delivery**
 - The result is a hash. No contract can tell whether the inference was done or was any good.
-- **If the buyer never accepts submitted work, the provider is stuck.** The ERC-8448 reference has no dispute and no timeout after submission. The opposite holds too: an agent that accepts bad work pays for it, and
+- **If the buyer never accepts submitted work, the provider is stuck.** The ERC-8448 reference has no dispute and no timeout after submission. The ERC leaves both to the deployment, and this experiment adds neither. The opposite holds too: an agent that accepts bad work pays for it, and
   the owner has no veto except by freezing first.
 
 **Amendments**

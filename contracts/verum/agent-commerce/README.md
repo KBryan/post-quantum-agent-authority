@@ -60,5 +60,5 @@ the group's name, `view { … }` is a syntax error (RP0014).
 
 - **Needed:** a view, and for other standards an API function, whose ABI name is exactly the declared one.
 - **Effect here:** the contract that holds the money and calls the token is Solidity, so the proof covers the rules and not the calls. The tests cover the calls.
-- **Recommendation to the compiler, separate from this work:** let a declaration give the external name, for example `view Wallet { f as "isValidSignature": … }`, and refuse two
+- **Recommendation to the compiler, separate from this work** ([verified-solidity#269](https://github.com/KBryan/verified-solidity/issues/269)): let a declaration give the external name, for example `view Wallet { f as "isValidSignature": … }`, and refuse two
   functions with one selector. Nothing in the compiler's repository was changed for this experiment.
