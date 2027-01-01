@@ -164,7 +164,7 @@ direct sending by the agent and adds a dependency on an unscheduled EIP. It is n
 | ERC-8001 | No change to the standard. One more reason for the errata (ERCs#2258) |
 | ERC-8107 | No change. ECDSA-first is the right order for delegated EIP-8585 accounts |
 | PQAA accounts | No change. They test claims and approvals, not `ecrecover` |
-| EIP-8585 | Report §4; it is reproduced. The comment awaits the owner |
+| EIP-8585 | §4 reported on 2027-01-01 ([Magicians 30949/12](https://ethereum-magicians.org/t/30949/12)); no reply yet |
 | Later | Repeat §3 on a client once one implements the EIP |
 
 ## 7. Limits

@@ -1,19 +1,13 @@
-# Draft: EIP-8585 thread (Ethereum Magicians 30949). NOT POSTED
+# EIP-8585 thread comment (posted)
 
-> I think a retired ECDSA key can come back in one case. `ECRECOVER` returns empty output "if `signer` has a keystore
-> record and is an EOA". If the account later moves to `0xef0101` code, through EIP-8141's set-delegate operation or a
-> delegate that runs `SETSELFDELEGATE`, it is no longer an EOA. `ECRECOVER` then returns it for its old ECDSA
-> signatures again, unless EIP-8151 is active. EIP-8585 does not require EIP-8151.
->
-> I tested this by adding EIP-8585 to EELS devnet-0. It is my reading of the text, not a client team's. A `permit`
-> signed before `setKey` is refused while the account is codeless. After the move, the same `permit` is accepted and
-> the tokens can be transferred. With EIP-8151 active it stays refused. The old key does not get transactions or 7702
-> authorizations back, since those rules look only at the record.
->
-> Dropping "and is an EOA" from that sentence fixes it, and I saw no change for accounts that stay EOAs. As far as I
-> can tell, `0xef0101` is the only way an account with a record stops being an EOA, so the condition has no other effect.
-> It would also save the account access. Is there a case the condition is there for?
->
-> Patch, tests and results: LINK
+Posted 2027-01-01 as [Ethereum Magicians 30949/12](https://ethereum-magicians.org/t/30949/12). Text as posted:
 
-Before posting: replace LINK with the merged commit, and check that the EIP's sentence has not changed.
+> I think I found a case where a retired ECDSA key starts working again.
+>
+> `ECRECOVER` ignores the old key only while the account "is an EOA". If the account later moves to a smart wallet (`0xef0101` code), that's no longer true, and its old ECDSA signatures are accepted again unless EIP-8151 is active.
+>
+> I added EIP-8585 to EELS, based on my own reading of the text, and tried it with a `permit` signed before `setKey`. It was refused at first, then accepted after the move, and the tokens could be transferred. The old key still can't send transactions.
+>
+> Dropping "and is an EOA" fixed it in my tests, with no change for accounts that stay EOAs. Is there a reason for that condition that I'm missing?
+>
+> Patch and results: https://github.com/KBryan/post-quantum-agent-authority/tree/d50bb5a95da2978ada0f7b12bdb0b2be9b0c6787/frame/results/eip8585-codeless
