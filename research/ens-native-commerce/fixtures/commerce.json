@@ -1,0 +1,13 @@
+{
+ "note": "Synthetic. Nobody owns these names, the endpoints do not exist, and the amounts are raw units of a test token.",
+ "mandate": {"budget": 500, "maxPayment": 150, "maxOrder": 300, "periodDays": 30, "expiresAfterDays": 365, "category": "ai-inference"},
+ "services": {
+  "inference-a.provider.eth": {"models": ["synthetic-large-1"], "pricing": {"list": "0.000010 units per token", "volume": "25,000,000 tokens for 220 units"}, "endpoint": "https://inference-a.example/v1", "termsVersion": "2027-01"},
+  "inference-b.provider.eth": {"models": ["synthetic-large-1"], "pricing": {"list": "0.000009 units per token"}, "endpoint": "https://inference-b.example/v1", "termsVersion": "2027-01"}
+ },
+ "orders": [
+  {"price": 100, "scope": {"service": "ai-inference", "model": "synthetic-large-1", "tokens": 10000000, "days": 30, "termsVersion": "2027-01"}},
+  {"price": 220, "scope": {"service": "ai-inference", "model": "synthetic-large-1", "tokens": 25000000, "days": 30, "termsVersion": "2027-01"}}
+ ],
+ "delivery": {"kind": "synthetic", "tokensDelivered": 25000000, "note": "made up by this demo: no inference was run"}
+}
