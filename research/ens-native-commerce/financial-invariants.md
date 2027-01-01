@@ -30,7 +30,9 @@ FORMALLY_PROVED_MODEL is used for nothing: no model was proved.
 
 Also **VERIFIER_PROVED**: what the open orders hold adds up to `reserved`, so each reservation is counted once; the policy holds no money; no arithmetic overflows.
 
-For P4, P5, P7 and P8 the source also has an `assert`. The proof report lists no obligation for them, so they are not claimed as proved.
+For P4, P5, P7 and P8 the source also has an `assert`. It repeats the check just before it, so the compiler settles it
+without the solver and the proof report lists nothing under these names. They are therefore not claimed as proved. They are not empty either: for P4 and P8 a control removes the check, and the verifier then
+refuses the program at that `assert`.
 
 ## The proof
 

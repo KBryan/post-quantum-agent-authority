@@ -66,7 +66,7 @@ def solidity(m):
         (d / "lib").symlink_to(C / "lib")
         change(d / file, old, new)
         p = subprocess.run(["forge", "test", "--match-path", suite, "--match-contract", contract], cwd=d, capture_output=True, text=True)
-        failed = sorted({l.split("]", 1)[1].split("(")[0].strip() for l in p.stdout.splitlines() if l.startswith("[FAIL")})
+        failed = sorted({re.search(r"(\w+)\([^()]*\) \(", l + " (").group(1) for l in re.findall(r"^\[FAIL.*\] (\w+\(.*)$", p.stdout, re.M)})
         if p.returncode and not failed:
             return name, "broken", (p.stdout + p.stderr)[-500:]
         return name, "forge test" if failed else "NOT NOTICED", failed
