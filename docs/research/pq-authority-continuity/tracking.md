@@ -48,6 +48,7 @@ Status on 2026-12-20. "Done" means executed with recorded output, not proven in 
 | 11 | geth | Done: replay of all 23 fixtures, unmodified lightclient fork | [MEAS] | 〃 |
 | 11 | Nethermind | **Not run** | — | 〃 |
 | 12 | Economics | Done for 17 steps on devnet-0 | [MEAS] | economic-analysis.md |
+| 3 | EIP-8585 codeless migration (added 2026-12-31) | Done: text analysis, Foundry simulation, and EELS devnet-0 with our EIP-8585 patch (21 tests); independent client **not run** (none exists) | [SPEC], [SIM], [EELS] | eip-8585-codeless-migration.md |
 | 13 | Gap analysis | Done: G1–G9 | [SPEC], [MEAS] | standards-gap-analysis.md |
 
 ## Dependencies

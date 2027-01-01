@@ -1,0 +1,352 @@
+test,probe,expected,observed
+test_named_form_needs_the_current_key[rule_as8585],"no proof: r = 0, 8001 vendored",refused,refused
+test_named_form_needs_the_current_key[rule_as8585],"no proof: r = 0, 8001 errata",refused,refused
+test_named_form_needs_the_current_key[rule_as8585],"no proof: r = 0, 8107",refused,refused
+test_named_form_needs_the_current_key[rule_as8585],"no proof: r = 0, permit",refused,refused
+test_named_form_needs_the_current_key[rule_as8585],"no proof: r = 0, SignatureChecker",refused,refused
+test_named_form_needs_the_current_key[rule_as8585],"bound to another account: r = 0, 8001 vendored",refused,refused
+test_named_form_needs_the_current_key[rule_as8585],"bound to another account: r = 0, 8001 errata",refused,refused
+test_named_form_needs_the_current_key[rule_as8585],"bound to another account: r = 0, 8107",refused,refused
+test_named_form_needs_the_current_key[rule_as8585],"bound to another account: r = 0, permit",refused,refused
+test_named_form_needs_the_current_key[rule_as8585],"bound to another account: r = 0, SignatureChecker",refused,refused
+test_named_form_needs_the_current_key[rule_as8585],"bare hash: r = 0, 8001 vendored",refused,refused
+test_named_form_needs_the_current_key[rule_as8585],"bare hash: r = 0, 8001 errata",refused,refused
+test_named_form_needs_the_current_key[rule_as8585],"bare hash: r = 0, 8107",refused,refused
+test_named_form_needs_the_current_key[rule_as8585],"bare hash: r = 0, permit",refused,refused
+test_named_form_needs_the_current_key[rule_as8585],"bare hash: r = 0, SignatureChecker",refused,refused
+test_named_form_needs_the_current_key[rule_as8585],"rotated-out key: r = 0, 8001 vendored",refused,refused
+test_named_form_needs_the_current_key[rule_as8585],"rotated-out key: r = 0, 8001 errata",refused,refused
+test_named_form_needs_the_current_key[rule_as8585],"rotated-out key: r = 0, 8107",refused,refused
+test_named_form_needs_the_current_key[rule_as8585],"rotated-out key: r = 0, permit",refused,refused
+test_named_form_needs_the_current_key[rule_as8585],"rotated-out key: r = 0, SignatureChecker",refused,refused
+test_named_form_needs_the_current_key[rule_as8585],"current key: r = 0, 8001 vendored",accepted,accepted
+test_named_form_needs_the_current_key[rule_as8585],"current key: r = 0, 8001 errata",accepted,accepted
+test_named_form_needs_the_current_key[rule_as8585],"current key: r = 0, 8107",accepted,accepted
+test_named_form_needs_the_current_key[rule_as8585],"current key: r = 0, permit",accepted,accepted
+test_named_form_needs_the_current_key[rule_as8585],"current key: r = 0, SignatureChecker",accepted,accepted
+test_named_form_needs_the_current_key[rule_both],"no proof: r = 0, 8001 vendored",refused,refused
+test_named_form_needs_the_current_key[rule_both],"no proof: r = 0, 8001 errata",refused,refused
+test_named_form_needs_the_current_key[rule_both],"no proof: r = 0, 8107",refused,refused
+test_named_form_needs_the_current_key[rule_both],"no proof: r = 0, permit",refused,refused
+test_named_form_needs_the_current_key[rule_both],"no proof: r = 0, SignatureChecker",refused,refused
+test_named_form_needs_the_current_key[rule_both],"bound to another account: r = 0, 8001 vendored",refused,refused
+test_named_form_needs_the_current_key[rule_both],"bound to another account: r = 0, 8001 errata",refused,refused
+test_named_form_needs_the_current_key[rule_both],"bound to another account: r = 0, 8107",refused,refused
+test_named_form_needs_the_current_key[rule_both],"bound to another account: r = 0, permit",refused,refused
+test_named_form_needs_the_current_key[rule_both],"bound to another account: r = 0, SignatureChecker",refused,refused
+test_named_form_needs_the_current_key[rule_both],"bare hash: r = 0, 8001 vendored",refused,refused
+test_named_form_needs_the_current_key[rule_both],"bare hash: r = 0, 8001 errata",refused,refused
+test_named_form_needs_the_current_key[rule_both],"bare hash: r = 0, 8107",refused,refused
+test_named_form_needs_the_current_key[rule_both],"bare hash: r = 0, permit",refused,refused
+test_named_form_needs_the_current_key[rule_both],"bare hash: r = 0, SignatureChecker",refused,refused
+test_named_form_needs_the_current_key[rule_both],"rotated-out key: r = 0, 8001 vendored",refused,refused
+test_named_form_needs_the_current_key[rule_both],"rotated-out key: r = 0, 8001 errata",refused,refused
+test_named_form_needs_the_current_key[rule_both],"rotated-out key: r = 0, 8107",refused,refused
+test_named_form_needs_the_current_key[rule_both],"rotated-out key: r = 0, permit",refused,refused
+test_named_form_needs_the_current_key[rule_both],"rotated-out key: r = 0, SignatureChecker",refused,refused
+test_named_form_needs_the_current_key[rule_both],"current key: r = 0, 8001 vendored",accepted,accepted
+test_named_form_needs_the_current_key[rule_both],"current key: r = 0, 8001 errata",accepted,accepted
+test_named_form_needs_the_current_key[rule_both],"current key: r = 0, 8107",accepted,accepted
+test_named_form_needs_the_current_key[rule_both],"current key: r = 0, permit",accepted,accepted
+test_named_form_needs_the_current_key[rule_both],"current key: r = 0, SignatureChecker",accepted,accepted
+test_named_form_needs_the_current_key[rule_record],"no proof: r = 0, 8001 vendored",refused,refused
+test_named_form_needs_the_current_key[rule_record],"no proof: r = 0, 8001 errata",refused,refused
+test_named_form_needs_the_current_key[rule_record],"no proof: r = 0, 8107",refused,refused
+test_named_form_needs_the_current_key[rule_record],"no proof: r = 0, permit",refused,refused
+test_named_form_needs_the_current_key[rule_record],"no proof: r = 0, SignatureChecker",refused,refused
+test_named_form_needs_the_current_key[rule_record],"bound to another account: r = 0, 8001 vendored",refused,refused
+test_named_form_needs_the_current_key[rule_record],"bound to another account: r = 0, 8001 errata",refused,refused
+test_named_form_needs_the_current_key[rule_record],"bound to another account: r = 0, 8107",refused,refused
+test_named_form_needs_the_current_key[rule_record],"bound to another account: r = 0, permit",refused,refused
+test_named_form_needs_the_current_key[rule_record],"bound to another account: r = 0, SignatureChecker",refused,refused
+test_named_form_needs_the_current_key[rule_record],"bare hash: r = 0, 8001 vendored",refused,refused
+test_named_form_needs_the_current_key[rule_record],"bare hash: r = 0, 8001 errata",refused,refused
+test_named_form_needs_the_current_key[rule_record],"bare hash: r = 0, 8107",refused,refused
+test_named_form_needs_the_current_key[rule_record],"bare hash: r = 0, permit",refused,refused
+test_named_form_needs_the_current_key[rule_record],"bare hash: r = 0, SignatureChecker",refused,refused
+test_named_form_needs_the_current_key[rule_record],"rotated-out key: r = 0, 8001 vendored",refused,refused
+test_named_form_needs_the_current_key[rule_record],"rotated-out key: r = 0, 8001 errata",refused,refused
+test_named_form_needs_the_current_key[rule_record],"rotated-out key: r = 0, 8107",refused,refused
+test_named_form_needs_the_current_key[rule_record],"rotated-out key: r = 0, permit",refused,refused
+test_named_form_needs_the_current_key[rule_record],"rotated-out key: r = 0, SignatureChecker",refused,refused
+test_named_form_needs_the_current_key[rule_record],"current key: r = 0, 8001 vendored",accepted,accepted
+test_named_form_needs_the_current_key[rule_record],"current key: r = 0, 8001 errata",accepted,accepted
+test_named_form_needs_the_current_key[rule_record],"current key: r = 0, 8107",accepted,accepted
+test_named_form_needs_the_current_key[rule_record],"current key: r = 0, permit",accepted,accepted
+test_named_form_needs_the_current_key[rule_record],"current key: r = 0, SignatureChecker",accepted,accepted
+test_retired_key_across_states[move_set_delegate-rule_as8585],"before migration: ECDSA, 8001 vendored",accepted,accepted
+test_retired_key_across_states[move_set_delegate-rule_as8585],"before migration: ECDSA, 8001 errata",accepted,accepted
+test_retired_key_across_states[move_set_delegate-rule_as8585],"before migration: ECDSA, 8107",accepted,accepted
+test_retired_key_across_states[move_set_delegate-rule_as8585],"before migration: ECDSA, permit",accepted,accepted
+test_retired_key_across_states[move_set_delegate-rule_as8585],"before migration: ECDSA, SignatureChecker",accepted,accepted
+test_retired_key_across_states[move_set_delegate-rule_as8585],codeless: late permit,refused,refused
+test_retired_key_across_states[move_set_delegate-rule_as8585],"codeless with record: ECDSA, 8001 vendored",refused,refused
+test_retired_key_across_states[move_set_delegate-rule_as8585],"codeless with record: ECDSA, 8001 errata",refused,refused
+test_retired_key_across_states[move_set_delegate-rule_as8585],"codeless with record: ECDSA, 8107",refused,refused
+test_retired_key_across_states[move_set_delegate-rule_as8585],"codeless with record: ECDSA, permit",refused,refused
+test_retired_key_across_states[move_set_delegate-rule_as8585],"codeless with record: ECDSA, SignatureChecker",refused,refused
+test_retired_key_across_states[move_set_delegate-rule_as8585],"codeless with record: r = 0, 8001 vendored",accepted,accepted
+test_retired_key_across_states[move_set_delegate-rule_as8585],"codeless with record: r = 0, 8001 errata",accepted,accepted
+test_retired_key_across_states[move_set_delegate-rule_as8585],"codeless with record: r = 0, 8107",accepted,accepted
+test_retired_key_across_states[move_set_delegate-rule_as8585],"codeless with record: r = 0, permit",accepted,accepted
+test_retired_key_across_states[move_set_delegate-rule_as8585],"codeless with record: r = 0, SignatureChecker",accepted,accepted
+test_retired_key_across_states[move_set_delegate-rule_as8585],earlier allowance spent,accepted,accepted
+test_retired_key_across_states[move_set_delegate-rule_as8585],moved: late permit,accepted,accepted
+test_retired_key_across_states[move_set_delegate-rule_as8585],moved: transferFrom with that allowance,accepted,accepted
+test_retired_key_across_states[move_set_delegate-rule_as8585],"moved with record: ECDSA, 8001 vendored",refused,refused
+test_retired_key_across_states[move_set_delegate-rule_as8585],"moved with record: ECDSA, 8001 errata",refused,refused
+test_retired_key_across_states[move_set_delegate-rule_as8585],"moved with record: ECDSA, 8107",accepted,accepted
+test_retired_key_across_states[move_set_delegate-rule_as8585],"moved with record: ECDSA, permit",accepted,accepted
+test_retired_key_across_states[move_set_delegate-rule_as8585],"moved with record: ECDSA, SignatureChecker",refused,refused
+test_retired_key_across_states[move_set_delegate-rule_both],"before migration: ECDSA, 8001 vendored",accepted,accepted
+test_retired_key_across_states[move_set_delegate-rule_both],"before migration: ECDSA, 8001 errata",accepted,accepted
+test_retired_key_across_states[move_set_delegate-rule_both],"before migration: ECDSA, 8107",accepted,accepted
+test_retired_key_across_states[move_set_delegate-rule_both],"before migration: ECDSA, permit",accepted,accepted
+test_retired_key_across_states[move_set_delegate-rule_both],"before migration: ECDSA, SignatureChecker",accepted,accepted
+test_retired_key_across_states[move_set_delegate-rule_both],codeless: late permit,refused,refused
+test_retired_key_across_states[move_set_delegate-rule_both],"codeless with record: ECDSA, 8001 vendored",refused,refused
+test_retired_key_across_states[move_set_delegate-rule_both],"codeless with record: ECDSA, 8001 errata",refused,refused
+test_retired_key_across_states[move_set_delegate-rule_both],"codeless with record: ECDSA, 8107",refused,refused
+test_retired_key_across_states[move_set_delegate-rule_both],"codeless with record: ECDSA, permit",refused,refused
+test_retired_key_across_states[move_set_delegate-rule_both],"codeless with record: ECDSA, SignatureChecker",refused,refused
+test_retired_key_across_states[move_set_delegate-rule_both],"codeless with record: r = 0, 8001 vendored",accepted,accepted
+test_retired_key_across_states[move_set_delegate-rule_both],"codeless with record: r = 0, 8001 errata",accepted,accepted
+test_retired_key_across_states[move_set_delegate-rule_both],"codeless with record: r = 0, 8107",accepted,accepted
+test_retired_key_across_states[move_set_delegate-rule_both],"codeless with record: r = 0, permit",accepted,accepted
+test_retired_key_across_states[move_set_delegate-rule_both],"codeless with record: r = 0, SignatureChecker",accepted,accepted
+test_retired_key_across_states[move_set_delegate-rule_both],earlier allowance spent,accepted,accepted
+test_retired_key_across_states[move_set_delegate-rule_both],moved: late permit,refused,refused
+test_retired_key_across_states[move_set_delegate-rule_both],moved: transferFrom with that allowance,refused,refused
+test_retired_key_across_states[move_set_delegate-rule_both],"moved with record: ECDSA, 8001 vendored",refused,refused
+test_retired_key_across_states[move_set_delegate-rule_both],"moved with record: ECDSA, 8001 errata",refused,refused
+test_retired_key_across_states[move_set_delegate-rule_both],"moved with record: ECDSA, 8107",refused,refused
+test_retired_key_across_states[move_set_delegate-rule_both],"moved with record: ECDSA, permit",refused,refused
+test_retired_key_across_states[move_set_delegate-rule_both],"moved with record: ECDSA, SignatureChecker",refused,refused
+test_retired_key_across_states[move_set_delegate-rule_off],"before migration: ECDSA, 8001 vendored",accepted,accepted
+test_retired_key_across_states[move_set_delegate-rule_off],"before migration: ECDSA, 8001 errata",accepted,accepted
+test_retired_key_across_states[move_set_delegate-rule_off],"before migration: ECDSA, 8107",accepted,accepted
+test_retired_key_across_states[move_set_delegate-rule_off],"before migration: ECDSA, permit",accepted,accepted
+test_retired_key_across_states[move_set_delegate-rule_off],"before migration: ECDSA, SignatureChecker",accepted,accepted
+test_retired_key_across_states[move_set_delegate-rule_off],"codeless with record: ECDSA, 8001 vendored",accepted,accepted
+test_retired_key_across_states[move_set_delegate-rule_off],"codeless with record: ECDSA, 8001 errata",accepted,accepted
+test_retired_key_across_states[move_set_delegate-rule_off],"codeless with record: ECDSA, 8107",accepted,accepted
+test_retired_key_across_states[move_set_delegate-rule_off],"codeless with record: ECDSA, permit",accepted,accepted
+test_retired_key_across_states[move_set_delegate-rule_off],"codeless with record: ECDSA, SignatureChecker",accepted,accepted
+test_retired_key_across_states[move_set_delegate-rule_off],"codeless with record: r = 0, 8001 vendored",refused,refused
+test_retired_key_across_states[move_set_delegate-rule_off],"codeless with record: r = 0, 8001 errata",refused,refused
+test_retired_key_across_states[move_set_delegate-rule_off],"codeless with record: r = 0, 8107",refused,refused
+test_retired_key_across_states[move_set_delegate-rule_off],"codeless with record: r = 0, permit",refused,refused
+test_retired_key_across_states[move_set_delegate-rule_off],"codeless with record: r = 0, SignatureChecker",refused,refused
+test_retired_key_across_states[move_set_delegate-rule_off],earlier allowance spent,accepted,accepted
+test_retired_key_across_states[move_set_delegate-rule_off],moved: late permit,accepted,accepted
+test_retired_key_across_states[move_set_delegate-rule_off],moved: transferFrom with that allowance,accepted,accepted
+test_retired_key_across_states[move_set_delegate-rule_off],"moved with record: ECDSA, 8001 vendored",refused,refused
+test_retired_key_across_states[move_set_delegate-rule_off],"moved with record: ECDSA, 8001 errata",refused,refused
+test_retired_key_across_states[move_set_delegate-rule_off],"moved with record: ECDSA, 8107",accepted,accepted
+test_retired_key_across_states[move_set_delegate-rule_off],"moved with record: ECDSA, permit",accepted,accepted
+test_retired_key_across_states[move_set_delegate-rule_off],"moved with record: ECDSA, SignatureChecker",refused,refused
+test_retired_key_across_states[move_set_delegate-rule_only8151],"before migration: ECDSA, 8001 vendored",accepted,accepted
+test_retired_key_across_states[move_set_delegate-rule_only8151],"before migration: ECDSA, 8001 errata",accepted,accepted
+test_retired_key_across_states[move_set_delegate-rule_only8151],"before migration: ECDSA, 8107",accepted,accepted
+test_retired_key_across_states[move_set_delegate-rule_only8151],"before migration: ECDSA, permit",accepted,accepted
+test_retired_key_across_states[move_set_delegate-rule_only8151],"before migration: ECDSA, SignatureChecker",accepted,accepted
+test_retired_key_across_states[move_set_delegate-rule_only8151],"codeless with record: ECDSA, 8001 vendored",accepted,accepted
+test_retired_key_across_states[move_set_delegate-rule_only8151],"codeless with record: ECDSA, 8001 errata",accepted,accepted
+test_retired_key_across_states[move_set_delegate-rule_only8151],"codeless with record: ECDSA, 8107",accepted,accepted
+test_retired_key_across_states[move_set_delegate-rule_only8151],"codeless with record: ECDSA, permit",accepted,accepted
+test_retired_key_across_states[move_set_delegate-rule_only8151],"codeless with record: ECDSA, SignatureChecker",accepted,accepted
+test_retired_key_across_states[move_set_delegate-rule_only8151],"codeless with record: r = 0, 8001 vendored",refused,refused
+test_retired_key_across_states[move_set_delegate-rule_only8151],"codeless with record: r = 0, 8001 errata",refused,refused
+test_retired_key_across_states[move_set_delegate-rule_only8151],"codeless with record: r = 0, 8107",refused,refused
+test_retired_key_across_states[move_set_delegate-rule_only8151],"codeless with record: r = 0, permit",refused,refused
+test_retired_key_across_states[move_set_delegate-rule_only8151],"codeless with record: r = 0, SignatureChecker",refused,refused
+test_retired_key_across_states[move_set_delegate-rule_only8151],earlier allowance spent,accepted,accepted
+test_retired_key_across_states[move_set_delegate-rule_only8151],moved: late permit,refused,refused
+test_retired_key_across_states[move_set_delegate-rule_only8151],moved: transferFrom with that allowance,refused,refused
+test_retired_key_across_states[move_set_delegate-rule_only8151],"moved with record: ECDSA, 8001 vendored",refused,refused
+test_retired_key_across_states[move_set_delegate-rule_only8151],"moved with record: ECDSA, 8001 errata",refused,refused
+test_retired_key_across_states[move_set_delegate-rule_only8151],"moved with record: ECDSA, 8107",refused,refused
+test_retired_key_across_states[move_set_delegate-rule_only8151],"moved with record: ECDSA, permit",refused,refused
+test_retired_key_across_states[move_set_delegate-rule_only8151],"moved with record: ECDSA, SignatureChecker",refused,refused
+test_retired_key_across_states[move_set_delegate-rule_record],"before migration: ECDSA, 8001 vendored",accepted,accepted
+test_retired_key_across_states[move_set_delegate-rule_record],"before migration: ECDSA, 8001 errata",accepted,accepted
+test_retired_key_across_states[move_set_delegate-rule_record],"before migration: ECDSA, 8107",accepted,accepted
+test_retired_key_across_states[move_set_delegate-rule_record],"before migration: ECDSA, permit",accepted,accepted
+test_retired_key_across_states[move_set_delegate-rule_record],"before migration: ECDSA, SignatureChecker",accepted,accepted
+test_retired_key_across_states[move_set_delegate-rule_record],codeless: late permit,refused,refused
+test_retired_key_across_states[move_set_delegate-rule_record],"codeless with record: ECDSA, 8001 vendored",refused,refused
+test_retired_key_across_states[move_set_delegate-rule_record],"codeless with record: ECDSA, 8001 errata",refused,refused
+test_retired_key_across_states[move_set_delegate-rule_record],"codeless with record: ECDSA, 8107",refused,refused
+test_retired_key_across_states[move_set_delegate-rule_record],"codeless with record: ECDSA, permit",refused,refused
+test_retired_key_across_states[move_set_delegate-rule_record],"codeless with record: ECDSA, SignatureChecker",refused,refused
+test_retired_key_across_states[move_set_delegate-rule_record],"codeless with record: r = 0, 8001 vendored",accepted,accepted
+test_retired_key_across_states[move_set_delegate-rule_record],"codeless with record: r = 0, 8001 errata",accepted,accepted
+test_retired_key_across_states[move_set_delegate-rule_record],"codeless with record: r = 0, 8107",accepted,accepted
+test_retired_key_across_states[move_set_delegate-rule_record],"codeless with record: r = 0, permit",accepted,accepted
+test_retired_key_across_states[move_set_delegate-rule_record],"codeless with record: r = 0, SignatureChecker",accepted,accepted
+test_retired_key_across_states[move_set_delegate-rule_record],earlier allowance spent,accepted,accepted
+test_retired_key_across_states[move_set_delegate-rule_record],moved: late permit,refused,refused
+test_retired_key_across_states[move_set_delegate-rule_record],moved: transferFrom with that allowance,refused,refused
+test_retired_key_across_states[move_set_delegate-rule_record],"moved with record: ECDSA, 8001 vendored",refused,refused
+test_retired_key_across_states[move_set_delegate-rule_record],"moved with record: ECDSA, 8001 errata",refused,refused
+test_retired_key_across_states[move_set_delegate-rule_record],"moved with record: ECDSA, 8107",refused,refused
+test_retired_key_across_states[move_set_delegate-rule_record],"moved with record: ECDSA, permit",refused,refused
+test_retired_key_across_states[move_set_delegate-rule_record],"moved with record: ECDSA, SignatureChecker",refused,refused
+test_retired_key_across_states[move_setselfdelegate-rule_as8585],"before migration: ECDSA, 8001 vendored",accepted,accepted
+test_retired_key_across_states[move_setselfdelegate-rule_as8585],"before migration: ECDSA, 8001 errata",accepted,accepted
+test_retired_key_across_states[move_setselfdelegate-rule_as8585],"before migration: ECDSA, 8107",accepted,accepted
+test_retired_key_across_states[move_setselfdelegate-rule_as8585],"before migration: ECDSA, permit",accepted,accepted
+test_retired_key_across_states[move_setselfdelegate-rule_as8585],"before migration: ECDSA, SignatureChecker",accepted,accepted
+test_retired_key_across_states[move_setselfdelegate-rule_as8585],codeless: late permit,refused,refused
+test_retired_key_across_states[move_setselfdelegate-rule_as8585],"codeless with record: ECDSA, 8001 vendored",refused,refused
+test_retired_key_across_states[move_setselfdelegate-rule_as8585],"codeless with record: ECDSA, 8001 errata",refused,refused
+test_retired_key_across_states[move_setselfdelegate-rule_as8585],"codeless with record: ECDSA, 8107",refused,refused
+test_retired_key_across_states[move_setselfdelegate-rule_as8585],"codeless with record: ECDSA, permit",refused,refused
+test_retired_key_across_states[move_setselfdelegate-rule_as8585],"codeless with record: ECDSA, SignatureChecker",refused,refused
+test_retired_key_across_states[move_setselfdelegate-rule_as8585],"codeless with record: r = 0, 8001 vendored",accepted,accepted
+test_retired_key_across_states[move_setselfdelegate-rule_as8585],"codeless with record: r = 0, 8001 errata",accepted,accepted
+test_retired_key_across_states[move_setselfdelegate-rule_as8585],"codeless with record: r = 0, 8107",accepted,accepted
+test_retired_key_across_states[move_setselfdelegate-rule_as8585],"codeless with record: r = 0, permit",accepted,accepted
+test_retired_key_across_states[move_setselfdelegate-rule_as8585],"codeless with record: r = 0, SignatureChecker",accepted,accepted
+test_retired_key_across_states[move_setselfdelegate-rule_as8585],"delegated with record: ECDSA, 8001 vendored",refused,refused
+test_retired_key_across_states[move_setselfdelegate-rule_as8585],"delegated with record: ECDSA, 8001 errata",refused,refused
+test_retired_key_across_states[move_setselfdelegate-rule_as8585],"delegated with record: ECDSA, 8107",refused,refused
+test_retired_key_across_states[move_setselfdelegate-rule_as8585],"delegated with record: ECDSA, permit",refused,refused
+test_retired_key_across_states[move_setselfdelegate-rule_as8585],"delegated with record: ECDSA, SignatureChecker",refused,refused
+test_retired_key_across_states[move_setselfdelegate-rule_as8585],"delegated with record: r = 0, 8001 vendored",refused,refused
+test_retired_key_across_states[move_setselfdelegate-rule_as8585],"delegated with record: r = 0, 8001 errata",accepted,accepted
+test_retired_key_across_states[move_setselfdelegate-rule_as8585],"delegated with record: r = 0, 8107",accepted,accepted
+test_retired_key_across_states[move_setselfdelegate-rule_as8585],"delegated with record: r = 0, permit",accepted,accepted
+test_retired_key_across_states[move_setselfdelegate-rule_as8585],"delegated with record: r = 0, SignatureChecker",refused,refused
+test_retired_key_across_states[move_setselfdelegate-rule_as8585],earlier allowance spent,accepted,accepted
+test_retired_key_across_states[move_setselfdelegate-rule_as8585],moved: late permit,accepted,accepted
+test_retired_key_across_states[move_setselfdelegate-rule_as8585],moved: transferFrom with that allowance,accepted,accepted
+test_retired_key_across_states[move_setselfdelegate-rule_as8585],"moved with record: ECDSA, 8001 vendored",refused,refused
+test_retired_key_across_states[move_setselfdelegate-rule_as8585],"moved with record: ECDSA, 8001 errata",refused,refused
+test_retired_key_across_states[move_setselfdelegate-rule_as8585],"moved with record: ECDSA, 8107",accepted,accepted
+test_retired_key_across_states[move_setselfdelegate-rule_as8585],"moved with record: ECDSA, permit",accepted,accepted
+test_retired_key_across_states[move_setselfdelegate-rule_as8585],"moved with record: ECDSA, SignatureChecker",refused,refused
+test_retired_key_across_states[move_setselfdelegate-rule_both],"before migration: ECDSA, 8001 vendored",accepted,accepted
+test_retired_key_across_states[move_setselfdelegate-rule_both],"before migration: ECDSA, 8001 errata",accepted,accepted
+test_retired_key_across_states[move_setselfdelegate-rule_both],"before migration: ECDSA, 8107",accepted,accepted
+test_retired_key_across_states[move_setselfdelegate-rule_both],"before migration: ECDSA, permit",accepted,accepted
+test_retired_key_across_states[move_setselfdelegate-rule_both],"before migration: ECDSA, SignatureChecker",accepted,accepted
+test_retired_key_across_states[move_setselfdelegate-rule_both],codeless: late permit,refused,refused
+test_retired_key_across_states[move_setselfdelegate-rule_both],"codeless with record: ECDSA, 8001 vendored",refused,refused
+test_retired_key_across_states[move_setselfdelegate-rule_both],"codeless with record: ECDSA, 8001 errata",refused,refused
+test_retired_key_across_states[move_setselfdelegate-rule_both],"codeless with record: ECDSA, 8107",refused,refused
+test_retired_key_across_states[move_setselfdelegate-rule_both],"codeless with record: ECDSA, permit",refused,refused
+test_retired_key_across_states[move_setselfdelegate-rule_both],"codeless with record: ECDSA, SignatureChecker",refused,refused
+test_retired_key_across_states[move_setselfdelegate-rule_both],"codeless with record: r = 0, 8001 vendored",accepted,accepted
+test_retired_key_across_states[move_setselfdelegate-rule_both],"codeless with record: r = 0, 8001 errata",accepted,accepted
+test_retired_key_across_states[move_setselfdelegate-rule_both],"codeless with record: r = 0, 8107",accepted,accepted
+test_retired_key_across_states[move_setselfdelegate-rule_both],"codeless with record: r = 0, permit",accepted,accepted
+test_retired_key_across_states[move_setselfdelegate-rule_both],"codeless with record: r = 0, SignatureChecker",accepted,accepted
+test_retired_key_across_states[move_setselfdelegate-rule_both],"delegated with record: ECDSA, 8001 vendored",refused,refused
+test_retired_key_across_states[move_setselfdelegate-rule_both],"delegated with record: ECDSA, 8001 errata",refused,refused
+test_retired_key_across_states[move_setselfdelegate-rule_both],"delegated with record: ECDSA, 8107",refused,refused
+test_retired_key_across_states[move_setselfdelegate-rule_both],"delegated with record: ECDSA, permit",refused,refused
+test_retired_key_across_states[move_setselfdelegate-rule_both],"delegated with record: ECDSA, SignatureChecker",refused,refused
+test_retired_key_across_states[move_setselfdelegate-rule_both],"delegated with record: r = 0, 8001 vendored",refused,refused
+test_retired_key_across_states[move_setselfdelegate-rule_both],"delegated with record: r = 0, 8001 errata",accepted,accepted
+test_retired_key_across_states[move_setselfdelegate-rule_both],"delegated with record: r = 0, 8107",accepted,accepted
+test_retired_key_across_states[move_setselfdelegate-rule_both],"delegated with record: r = 0, permit",accepted,accepted
+test_retired_key_across_states[move_setselfdelegate-rule_both],"delegated with record: r = 0, SignatureChecker",refused,refused
+test_retired_key_across_states[move_setselfdelegate-rule_both],earlier allowance spent,accepted,accepted
+test_retired_key_across_states[move_setselfdelegate-rule_both],moved: late permit,refused,refused
+test_retired_key_across_states[move_setselfdelegate-rule_both],moved: transferFrom with that allowance,refused,refused
+test_retired_key_across_states[move_setselfdelegate-rule_both],"moved with record: ECDSA, 8001 vendored",refused,refused
+test_retired_key_across_states[move_setselfdelegate-rule_both],"moved with record: ECDSA, 8001 errata",refused,refused
+test_retired_key_across_states[move_setselfdelegate-rule_both],"moved with record: ECDSA, 8107",refused,refused
+test_retired_key_across_states[move_setselfdelegate-rule_both],"moved with record: ECDSA, permit",refused,refused
+test_retired_key_across_states[move_setselfdelegate-rule_both],"moved with record: ECDSA, SignatureChecker",refused,refused
+test_retired_key_across_states[move_setselfdelegate-rule_off],"before migration: ECDSA, 8001 vendored",accepted,accepted
+test_retired_key_across_states[move_setselfdelegate-rule_off],"before migration: ECDSA, 8001 errata",accepted,accepted
+test_retired_key_across_states[move_setselfdelegate-rule_off],"before migration: ECDSA, 8107",accepted,accepted
+test_retired_key_across_states[move_setselfdelegate-rule_off],"before migration: ECDSA, permit",accepted,accepted
+test_retired_key_across_states[move_setselfdelegate-rule_off],"before migration: ECDSA, SignatureChecker",accepted,accepted
+test_retired_key_across_states[move_setselfdelegate-rule_off],"codeless with record: ECDSA, 8001 vendored",accepted,accepted
+test_retired_key_across_states[move_setselfdelegate-rule_off],"codeless with record: ECDSA, 8001 errata",accepted,accepted
+test_retired_key_across_states[move_setselfdelegate-rule_off],"codeless with record: ECDSA, 8107",accepted,accepted
+test_retired_key_across_states[move_setselfdelegate-rule_off],"codeless with record: ECDSA, permit",accepted,accepted
+test_retired_key_across_states[move_setselfdelegate-rule_off],"codeless with record: ECDSA, SignatureChecker",accepted,accepted
+test_retired_key_across_states[move_setselfdelegate-rule_off],"codeless with record: r = 0, 8001 vendored",refused,refused
+test_retired_key_across_states[move_setselfdelegate-rule_off],"codeless with record: r = 0, 8001 errata",refused,refused
+test_retired_key_across_states[move_setselfdelegate-rule_off],"codeless with record: r = 0, 8107",refused,refused
+test_retired_key_across_states[move_setselfdelegate-rule_off],"codeless with record: r = 0, permit",refused,refused
+test_retired_key_across_states[move_setselfdelegate-rule_off],"codeless with record: r = 0, SignatureChecker",refused,refused
+test_retired_key_across_states[move_setselfdelegate-rule_off],"delegated with record: ECDSA, 8001 vendored",refused,refused
+test_retired_key_across_states[move_setselfdelegate-rule_off],"delegated with record: ECDSA, 8001 errata",accepted,accepted
+test_retired_key_across_states[move_setselfdelegate-rule_off],"delegated with record: ECDSA, 8107",accepted,accepted
+test_retired_key_across_states[move_setselfdelegate-rule_off],"delegated with record: ECDSA, permit",accepted,accepted
+test_retired_key_across_states[move_setselfdelegate-rule_off],"delegated with record: ECDSA, SignatureChecker",refused,refused
+test_retired_key_across_states[move_setselfdelegate-rule_off],earlier allowance spent,accepted,accepted
+test_retired_key_across_states[move_setselfdelegate-rule_off],moved: late permit,accepted,accepted
+test_retired_key_across_states[move_setselfdelegate-rule_off],moved: transferFrom with that allowance,accepted,accepted
+test_retired_key_across_states[move_setselfdelegate-rule_off],"moved with record: ECDSA, 8001 vendored",refused,refused
+test_retired_key_across_states[move_setselfdelegate-rule_off],"moved with record: ECDSA, 8001 errata",refused,refused
+test_retired_key_across_states[move_setselfdelegate-rule_off],"moved with record: ECDSA, 8107",accepted,accepted
+test_retired_key_across_states[move_setselfdelegate-rule_off],"moved with record: ECDSA, permit",accepted,accepted
+test_retired_key_across_states[move_setselfdelegate-rule_off],"moved with record: ECDSA, SignatureChecker",refused,refused
+test_retired_key_across_states[move_setselfdelegate-rule_only8151],"before migration: ECDSA, 8001 vendored",accepted,accepted
+test_retired_key_across_states[move_setselfdelegate-rule_only8151],"before migration: ECDSA, 8001 errata",accepted,accepted
+test_retired_key_across_states[move_setselfdelegate-rule_only8151],"before migration: ECDSA, 8107",accepted,accepted
+test_retired_key_across_states[move_setselfdelegate-rule_only8151],"before migration: ECDSA, permit",accepted,accepted
+test_retired_key_across_states[move_setselfdelegate-rule_only8151],"before migration: ECDSA, SignatureChecker",accepted,accepted
+test_retired_key_across_states[move_setselfdelegate-rule_only8151],"codeless with record: ECDSA, 8001 vendored",accepted,accepted
+test_retired_key_across_states[move_setselfdelegate-rule_only8151],"codeless with record: ECDSA, 8001 errata",accepted,accepted
+test_retired_key_across_states[move_setselfdelegate-rule_only8151],"codeless with record: ECDSA, 8107",accepted,accepted
+test_retired_key_across_states[move_setselfdelegate-rule_only8151],"codeless with record: ECDSA, permit",accepted,accepted
+test_retired_key_across_states[move_setselfdelegate-rule_only8151],"codeless with record: ECDSA, SignatureChecker",accepted,accepted
+test_retired_key_across_states[move_setselfdelegate-rule_only8151],"codeless with record: r = 0, 8001 vendored",refused,refused
+test_retired_key_across_states[move_setselfdelegate-rule_only8151],"codeless with record: r = 0, 8001 errata",refused,refused
+test_retired_key_across_states[move_setselfdelegate-rule_only8151],"codeless with record: r = 0, 8107",refused,refused
+test_retired_key_across_states[move_setselfdelegate-rule_only8151],"codeless with record: r = 0, permit",refused,refused
+test_retired_key_across_states[move_setselfdelegate-rule_only8151],"codeless with record: r = 0, SignatureChecker",refused,refused
+test_retired_key_across_states[move_setselfdelegate-rule_only8151],"delegated with record: ECDSA, 8001 vendored",refused,refused
+test_retired_key_across_states[move_setselfdelegate-rule_only8151],"delegated with record: ECDSA, 8001 errata",accepted,accepted
+test_retired_key_across_states[move_setselfdelegate-rule_only8151],"delegated with record: ECDSA, 8107",accepted,accepted
+test_retired_key_across_states[move_setselfdelegate-rule_only8151],"delegated with record: ECDSA, permit",accepted,accepted
+test_retired_key_across_states[move_setselfdelegate-rule_only8151],"delegated with record: ECDSA, SignatureChecker",refused,refused
+test_retired_key_across_states[move_setselfdelegate-rule_only8151],earlier allowance spent,accepted,accepted
+test_retired_key_across_states[move_setselfdelegate-rule_only8151],moved: late permit,refused,refused
+test_retired_key_across_states[move_setselfdelegate-rule_only8151],moved: transferFrom with that allowance,refused,refused
+test_retired_key_across_states[move_setselfdelegate-rule_only8151],"moved with record: ECDSA, 8001 vendored",refused,refused
+test_retired_key_across_states[move_setselfdelegate-rule_only8151],"moved with record: ECDSA, 8001 errata",refused,refused
+test_retired_key_across_states[move_setselfdelegate-rule_only8151],"moved with record: ECDSA, 8107",refused,refused
+test_retired_key_across_states[move_setselfdelegate-rule_only8151],"moved with record: ECDSA, permit",refused,refused
+test_retired_key_across_states[move_setselfdelegate-rule_only8151],"moved with record: ECDSA, SignatureChecker",refused,refused
+test_retired_key_across_states[move_setselfdelegate-rule_record],"before migration: ECDSA, 8001 vendored",accepted,accepted
+test_retired_key_across_states[move_setselfdelegate-rule_record],"before migration: ECDSA, 8001 errata",accepted,accepted
+test_retired_key_across_states[move_setselfdelegate-rule_record],"before migration: ECDSA, 8107",accepted,accepted
+test_retired_key_across_states[move_setselfdelegate-rule_record],"before migration: ECDSA, permit",accepted,accepted
+test_retired_key_across_states[move_setselfdelegate-rule_record],"before migration: ECDSA, SignatureChecker",accepted,accepted
+test_retired_key_across_states[move_setselfdelegate-rule_record],codeless: late permit,refused,refused
+test_retired_key_across_states[move_setselfdelegate-rule_record],"codeless with record: ECDSA, 8001 vendored",refused,refused
+test_retired_key_across_states[move_setselfdelegate-rule_record],"codeless with record: ECDSA, 8001 errata",refused,refused
+test_retired_key_across_states[move_setselfdelegate-rule_record],"codeless with record: ECDSA, 8107",refused,refused
+test_retired_key_across_states[move_setselfdelegate-rule_record],"codeless with record: ECDSA, permit",refused,refused
+test_retired_key_across_states[move_setselfdelegate-rule_record],"codeless with record: ECDSA, SignatureChecker",refused,refused
+test_retired_key_across_states[move_setselfdelegate-rule_record],"codeless with record: r = 0, 8001 vendored",accepted,accepted
+test_retired_key_across_states[move_setselfdelegate-rule_record],"codeless with record: r = 0, 8001 errata",accepted,accepted
+test_retired_key_across_states[move_setselfdelegate-rule_record],"codeless with record: r = 0, 8107",accepted,accepted
+test_retired_key_across_states[move_setselfdelegate-rule_record],"codeless with record: r = 0, permit",accepted,accepted
+test_retired_key_across_states[move_setselfdelegate-rule_record],"codeless with record: r = 0, SignatureChecker",accepted,accepted
+test_retired_key_across_states[move_setselfdelegate-rule_record],"delegated with record: ECDSA, 8001 vendored",refused,refused
+test_retired_key_across_states[move_setselfdelegate-rule_record],"delegated with record: ECDSA, 8001 errata",refused,refused
+test_retired_key_across_states[move_setselfdelegate-rule_record],"delegated with record: ECDSA, 8107",refused,refused
+test_retired_key_across_states[move_setselfdelegate-rule_record],"delegated with record: ECDSA, permit",refused,refused
+test_retired_key_across_states[move_setselfdelegate-rule_record],"delegated with record: ECDSA, SignatureChecker",refused,refused
+test_retired_key_across_states[move_setselfdelegate-rule_record],"delegated with record: r = 0, 8001 vendored",refused,refused
+test_retired_key_across_states[move_setselfdelegate-rule_record],"delegated with record: r = 0, 8001 errata",accepted,accepted
+test_retired_key_across_states[move_setselfdelegate-rule_record],"delegated with record: r = 0, 8107",accepted,accepted
+test_retired_key_across_states[move_setselfdelegate-rule_record],"delegated with record: r = 0, permit",accepted,accepted
+test_retired_key_across_states[move_setselfdelegate-rule_record],"delegated with record: r = 0, SignatureChecker",refused,refused
+test_retired_key_across_states[move_setselfdelegate-rule_record],earlier allowance spent,accepted,accepted
+test_retired_key_across_states[move_setselfdelegate-rule_record],moved: late permit,refused,refused
+test_retired_key_across_states[move_setselfdelegate-rule_record],moved: transferFrom with that allowance,refused,refused
+test_retired_key_across_states[move_setselfdelegate-rule_record],"moved with record: ECDSA, 8001 vendored",refused,refused
+test_retired_key_across_states[move_setselfdelegate-rule_record],"moved with record: ECDSA, 8001 errata",refused,refused
+test_retired_key_across_states[move_setselfdelegate-rule_record],"moved with record: ECDSA, 8107",refused,refused
+test_retired_key_across_states[move_setselfdelegate-rule_record],"moved with record: ECDSA, permit",refused,refused
+test_retired_key_across_states[move_setselfdelegate-rule_record],"moved with record: ECDSA, SignatureChecker",refused,refused
