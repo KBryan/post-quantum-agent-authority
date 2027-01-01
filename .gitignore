@@ -11,3 +11,9 @@ tla/**/*.old
 # Editor and OS files
 .idea/
 .DS_Store
+
+# research/ens-native-commerce
+contracts/out-*/
+contracts/cache-*/
+research/ens-native-commerce/results/logs/
+__pycache__/

@@ -1,0 +1,212 @@
+verum 0.1
+// What the verifier does not prove: who is let in, and that the numbers are the right ones.
+// Run with `verumc --test CommercePolicy.test.verum`. Examples, not a proof.
+import "CommercePolicy.verum" as Policy
+
+let owner = account("owner")
+let desk = account("desk")
+let agent = account("agent")
+let shop = account("shop")
+let other = account("other")
+let service = "ai-inference--------------------"
+let gpu = "gpu-rental----------------------"
+let one = "order-1-------------------------"
+let two = "order-2-------------------------"
+let month = 2_592_000
+let late = 100 * month
+
+fn start() -> App {
+  let app = deploy(Policy.main, owner, { owner, desk, category: service, budget: 500, maxPayment: 150, maxOrder: 300,
+    period: month, expiry: late })
+  send(app.Owner.approveMerchant(shop), { from: owner })
+  app
+}
+fn book(app: App, reserved: UInt, settled: UInt, status: UInt) {
+  let (r, s, p, x) = app.Mandate.book()
+  expect(r == reserved, "reserved")
+  expect(s == settled, "settled")
+  expect(x == status, "status")
+}
+fn order(app: App, id: Bytes(32), price: UInt, revision: UInt, pending: UInt, stage: UInt) {
+  let (m, a, b, c, d) = app.Mandate.order(id)
+  expect(a == price, "price")
+  expect(b == revision, "revision")
+  expect(c == pending, "pending")
+  expect(d == stage, "stage")
+}
+fn open(app: App, id: Bytes(32), price: UInt) { send(app.Desk.open(id, shop, service, price), { from: desk }) }
+
+// 100, then 220: available 400, then 280
+fn test_the_scenario() {
+  let app = start()
+  open(app, one, 100)
+  book(app, 100, 0, 0)
+  expect(send(app.Desk.amend(one, 0, 100, 220), { from: desk }) == 120, "the supplement")
+  book(app, 220, 0, 0)
+  order(app, one, 100, 0, 121, 1)
+  send(app.Desk.applied(one, 1, 220), { from: desk })
+  book(app, 220, 0, 0)
+  order(app, one, 220, 1, 0, 1)
+  send(app.Desk.settle(one, 220, false), { from: desk })
+  book(app, 0, 220, 0)
+  order(app, one, 220, 1, 0, 2)
+}
+
+fn test_a_failed_amendment_frees_the_supplement_and_can_be_tried_again() {
+  let app = start()
+  open(app, one, 100)
+  send(app.Desk.amend(one, 0, 100, 220), { from: desk })
+  refused(app.Desk.amend(one, 0, 100, 200), { from: desk }, "an amendment is pending")
+  refused(app.Desk.settle(one, 100, false), { from: desk }, "an amendment is pending")
+  refused(app.Desk.refund(one, 100), { from: desk }, "an amendment is pending")
+  refused(app.Desk.failed(one, 1, 100), { from: desk }, "the order has changed")
+  send(app.Desk.failed(one, 0, 100), { from: desk })
+  book(app, 100, 0, 0)
+  order(app, one, 100, 0, 0, 1)
+  refused(app.Desk.failed(one, 0, 100), { from: desk }, "no amendment is pending")
+  refused(app.Desk.applied(one, 1, 220), { from: desk }, "no amendment is pending")
+  send(app.Desk.amend(one, 0, 100, 220), { from: desk })
+  refused(app.Desk.applied(one, 2, 220), { from: desk }, "not the next revision")
+  refused(app.Desk.applied(one, 1, 219), { from: desk }, "not the agreed price")
+  send(app.Desk.applied(one, 1, 220), { from: desk })
+}
+
+fn test_an_amendment_without_a_supplement() {
+  let app = start()
+  open(app, one, 100)
+  expect(send(app.Desk.amend(one, 0, 100, 100), { from: desk }) == 0, "no supplement")
+  order(app, one, 100, 0, 1, 1)
+  send(app.Desk.applied(one, 1, 100), { from: desk })
+  book(app, 100, 0, 0)
+  order(app, one, 100, 1, 0, 1)
+}
+
+fn test_limits() {
+  let app = start()
+  refused(app.Desk.open(one, shop, service, 151), { from: desk }, "over the limit for a payment")
+  refused(app.Desk.open(one, shop, service, 0), { from: desk }, "over the limit for a payment")
+  refused(app.Desk.open(one, shop, gpu, 100), { from: desk }, "not the approved service")
+  refused(app.Desk.open(one, other, service, 100), { from: desk }, "the owner has not approved this merchant")
+  open(app, one, 150)
+  refused(app.Desk.open(one, shop, service, 1), { from: desk }, "this order exists")
+  refused(app.Desk.amend(one, 0, 150, 301), { from: desk }, "over the limit for an order")
+  refused(app.Desk.amend(one, 0, 150, 149), { from: desk }, "a price never falls")
+  refused(app.Desk.amend(one, 0, 149, 160), { from: desk }, "not the current revision")
+  refused(app.Desk.amend(one, 1, 150, 160), { from: desk }, "not the current revision")
+  refused(app.Desk.amend(two, 0, 0, 1), { from: desk }, "the order is not open")
+  send(app.Desk.amend(one, 0, 150, 300), { from: desk })
+  open(app, two, 150)
+  book(app, 450, 0, 0)
+  refused(app.Desk.amend(two, 0, 150, 201), { from: desk }, "over the available budget")
+  refused(app.Desk.open(gpu, shop, service, 51), { from: desk }, "over the available budget")
+  send(app.Desk.amend(two, 0, 150, 200), { from: desk })
+  book(app, 500, 0, 0)
+  refused(app.Desk.open(gpu, shop, service, 1), { from: desk }, "over the available budget")
+}
+
+fn test_each_order_ends_once() {
+  let app = start()
+  open(app, one, 100)
+  open(app, two, 50)
+  refused(app.Desk.settle(one, 99, false), { from: desk }, "not the price of the order")
+  send(app.Desk.settle(one, 100, false), { from: desk })
+  refused(app.Desk.settle(one, 100, false), { from: desk }, "the order is not open")
+  refused(app.Desk.refund(one, 100), { from: desk }, "the order is not open")
+  send(app.Desk.refund(two, 50), { from: desk })
+  refused(app.Desk.refund(two, 50), { from: desk }, "the order is not open")
+  refused(app.Desk.settle(two, 50, true), { from: desk }, "the order is not open")
+  book(app, 0, 100, 0)
+}
+
+fn test_frozen_and_revoked() {
+  let app = start()
+  open(app, one, 100)
+  send(app.Desk.amend(one, 0, 100, 120), { from: desk })
+  send(app.Desk.freeze(), { from: desk })
+  refused(app.Desk.open(two, shop, service, 1), { from: desk }, "the mandate is not active")
+  send(app.Desk.applied(one, 1, 120), { from: desk })
+  refused(app.Desk.amend(one, 1, 120, 130), { from: desk }, "the mandate is not active")
+  refused(app.Desk.settle(one, 120, false), { from: desk }, "only the owner settles now")
+  send(app.Owner.unfreeze(), { from: owner })
+  refused(app.Owner.unfreeze(), { from: owner }, "not frozen")
+  send(app.Desk.amend(one, 1, 120, 130), { from: desk })
+  send(app.Desk.revoke(), { from: desk })
+  refused(app.Owner.unfreeze(), { from: owner }, "not frozen")
+  refused(app.Desk.freeze(), { from: desk }, "not active")
+  send(app.Desk.failed(one, 1, 120), { from: desk })
+  send(app.Desk.settle(one, 120, true), { from: desk })
+  book(app, 0, 120, 2)
+}
+
+// A reservation counts in every period until it ends, and is spent in the period in which it is settled.
+fn test_periods() {
+  let app = start()
+  open(app, one, 150)
+  open(app, two, 150)
+  send(app.Desk.settle(one, 150, false), { from: desk })
+  refused(app.Desk.open(gpu, shop, service, 150), { from: owner }, "the `allowing` rule of Desk.open")
+  send(app.Desk.open(gpu, shop, service, 150), { from: desk })
+  refused(app.Desk.open(service, shop, service, 51), { from: desk }, "over the available budget")
+  waitSecs(month)
+  send(app.Desk.open(service, shop, service, 150), { from: desk })
+  book(app, 450, 0, 0)
+  waitSecs(late)
+  refused(app.Desk.open(month32(), shop, service, 1), { from: desk }, "the mandate has expired")
+  send(app.Desk.settle(two, 150, false), { from: desk })
+  book(app, 300, 150, 0)
+}
+fn month32() -> Bytes(32) { "order-5-------------------------" }
+
+fn test_merchants_are_the_owners_choice() {
+  let app = start()
+  open(app, one, 100)
+  send(app.Owner.removeMerchant(shop), { from: owner })
+  refused(app.Desk.amend(one, 0, 100, 120), { from: desk }, "the owner has not approved this merchant")
+  refused(app.Desk.open(two, shop, service, 1), { from: desk }, "the owner has not approved this merchant")
+  send(app.Desk.settle(one, 100, false), { from: desk })
+}
+
+fn test_nobody_else(caller: { a: Address | a != desk and a != owner }, n: UInt) {
+  let app = start()
+  open(app, one, 100)
+  refused(app.Owner.approveMerchant(caller), { from: caller }, "the `allowing` rule of Owner.approveMerchant")
+  refused(app.Owner.removeMerchant(shop), { from: caller }, "the `allowing` rule of Owner.removeMerchant")
+  refused(app.Owner.unfreeze(), { from: caller }, "the `allowing` rule of Owner.unfreeze")
+  refused(app.Desk.freeze(), { from: caller }, "the `allowing` rule of Desk.freeze")
+  refused(app.Desk.revoke(), { from: caller }, "the `allowing` rule of Desk.revoke")
+  refused(app.Desk.open(two, shop, service, n), { from: caller }, "the `allowing` rule of Desk.open")
+  refused(app.Desk.amend(one, 0, 100, n), { from: caller }, "the `allowing` rule of Desk.amend")
+  refused(app.Desk.applied(one, 1, n), { from: caller }, "the `allowing` rule of Desk.applied")
+  refused(app.Desk.failed(one, 0, n), { from: caller }, "the `allowing` rule of Desk.failed")
+  refused(app.Desk.settle(one, n, true), { from: caller }, "the `allowing` rule of Desk.settle")
+  refused(app.Desk.refund(one, n), { from: caller }, "the `allowing` rule of Desk.refund")
+}
+// The desk cannot widen its mandate, and the owner does not act as the desk.
+fn test_the_desk_is_not_the_owner() {
+  let app = start()
+  refused(app.Owner.approveMerchant(other), { from: desk }, "the `allowing` rule of Owner.approveMerchant")
+  send(app.Desk.freeze(), { from: desk })
+  refused(app.Owner.unfreeze(), { from: desk }, "the `allowing` rule of Owner.unfreeze")
+  refused(app.Owner.approveMerchant(other), { from: agent }, "the `allowing` rule of Owner.approveMerchant")
+}
+
+fn test_two_orders(a: { n: UInt | n > 0 and n <= 150 }, b: { n: UInt | n > 0 and n <= 150 }, up: { n: UInt | n <= 150 }) {
+  let app = start()
+  open(app, one, a)
+  open(app, two, b)
+  send(app.Desk.amend(one, 0, a, a + up), { from: desk })
+  book(app, a + b + up, 0, 0)
+  send(app.Desk.applied(one, 1, a + up), { from: desk })
+  send(app.Desk.settle(one, a + up, false), { from: desk })
+  book(app, b, a + up, 0)
+  send(app.Desk.refund(two, b), { from: desk })
+  book(app, 0, a + up, 0)
+}
+
+fn test_a_bad_mandate_is_refused() {
+  refused(deploy(Policy.main, owner, { owner, desk, category: service, budget: 500, maxPayment: 301, maxOrder: 300, period: month, expiry: late }), "a payment fits in an order")
+  refused(deploy(Policy.main, owner, { owner, desk, category: service, budget: 299, maxPayment: 150, maxOrder: 300, period: month, expiry: late }), "an order fits in the budget")
+  refused(deploy(Policy.main, owner, { owner, desk, category: service, budget: 500, maxPayment: 150, maxOrder: 300, period: 0, expiry: late }), "a period has a length")
+  refused(deploy(Policy.main, owner, { owner, desk, category: service, budget: 500, maxPayment: 150, maxOrder: 300, period: month, expiry: 0 }), "not expired yet")
+  refused(deploy(Policy.main, owner, { owner, desk: owner, category: service, budget: 500, maxPayment: 150, maxOrder: 300, period: month, expiry: late }), "the desk is not the owner")
+}
