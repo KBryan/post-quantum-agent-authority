@@ -1,0 +1,47 @@
+=== RUN   TestEscapeBindsNullifier
+    negative_test.go:44: RESULT circuit rejects nullifier of nonce 2 with commitment of nonce 1
+    negative_test.go:44: RESULT circuit rejects random nullifier
+    negative_test.go:44: RESULT circuit rejects wrong secret
+    negative_test.go:44: RESULT circuit rejects another account's salt
+--- PASS: TestEscapeBindsNullifier (0.01s)
+=== RUN   TestNullifierEscapeLinkage
+    nullifier_test.go:159: UpdateVerifier: 691909 constraints
+    nullifier_test.go:159: EscapeVerifier: 12133 constraints
+    nullifier_test.go:424: alice/1 spends through the escape hatch at nonce 0 (block 12, gas 547423)
+    nullifier_test.go:424: carol/1 spends through the escape hatch at nonce 0 (block 13, gas 363835)
+    nullifier_test.go:402: bob updates nonce 0→1 (block 14, gas 1835202)
+    nullifier_test.go:402: alice updates nonce 0→1 (block 15, gas 941804)
+    nullifier_test.go:402: carol updates nonce 0→1 (block 16, gas 941780)
+    nullifier_test.go:402: bob updates nonce 1→2 (block 17, gas 929626)
+    nullifier_test.go:424: alice/2 spends through the escape hatch at nonce 1 (block 18, gas 366374)
+    nullifier_test.go:424: alice/4 spends through the escape hatch at nonce 1 (block 19, gas 364207)
+    nullifier_test.go:402: carol updates nonce 1→2 (block 20, gas 941780)
+    nullifier_test.go:402: alice updates nonce 1→2 (block 21, gas 929638)
+    nullifier_test.go:402: bob updates nonce 2→3 (block 22, gas 929638)
+    nullifier_test.go:424: carol/2 spends through the escape hatch at nonce 2 (block 23, gas 366410)
+    nullifier_test.go:424: dave/1 spends through the escape hatch at nonce 0 (block 24, gas 363811)
+    nullifier_test.go:424: dave/2 spends through the escape hatch at nonce 0 (block 25, gas 363847)
+    nullifier_test.go:424: alice/1 spends through the escape hatch at nonce 2 (block 26, gas 268478)
+    nullifier_test.go:547: observer: 7 updates, 7 accounts that used the escape hatch
+    nullifier_test.go:551: observer group: [alice/1 alice/2 alice/4] with 2 update(s)
+    nullifier_test.go:551: observer group: [carol/1] with 1 update(s)
+    nullifier_test.go:551: observer group: [carol/2] with 1 update(s)
+    nullifier_test.go:551: observer group: [dave/1 dave/2] with 0 update(s)
+    nullifier_test.go:586: 
+        RESULT alice linked to carol: false
+        RESULT alice's two updates both in alice/1's group: true
+        RESULT alice/1 (nonce 0, 2) linked to alice/2 (nonce 1): true
+        RESULT alice/2 (nonce 1) linked to alice/4 (nonce 1): true
+        RESULT alice/3 (never used the escape hatch) seen by the observer: false
+        RESULT bob's three updates linked to each other: false
+        RESULT carol/1 (nonce 0) linked to carol/2 (nonce 2): false
+        RESULT dave/1 linked to dave/2 (both nonce 0, no update): true
+        RESULT default policy (nonce 0) spends after the first update, nullifier checked: blocked: execution reverted: not live
+        RESULT default policy (nonce 0) spends after two updates, without nullifier check: ACCEPTED
+        RESULT old policy (nonce 1) spends after its nullifier is spent, nullifier checked: blocked: execution reverted: not live
+        RESULT old policy (nonce 1) spends after replacement, escape hatch without nullifier check: ACCEPTED
+        RESULT proof made for another recipient: blocked: execution reverted
+        RESULT second update from nonce 0 (valid proof): blocked: execution reverted: nullified
+--- PASS: TestNullifierEscapeLinkage (44.71s)
+PASS
+ok  	pqaa/erc8580nullifier	45.226s
